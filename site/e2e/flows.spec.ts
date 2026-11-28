@@ -112,11 +112,39 @@ test('casebook reader: five sections, old links and progress', async ({ page }) 
 })
 
 test('casebook reader: another case opens on its case brief', async ({ page }) => {
-  await page.goto('/design/customer-support-automation')
+  // This case has an interview view, so its full casebook lives at /full.
+  await page.goto('/design/customer-support-automation/full')
   await hydrated(page)
   await expect(page.locator('#case-brief')).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Casebook sections' }).getByRole('link')).toHaveCount(5)
   await expect(page.getByText(/\bG\d{2}\b/)).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Casebook view' }).getByRole('link', { name: 'Full casebook' })).toHaveAttribute('aria-current', 'page')
+})
+
+test('casebook interview view: main page, widgets, deep link and old anchors', async ({ page }) => {
+  await page.goto('/design/customer-support-automation')
+  await hydrated(page)
+  const view = page.getByRole('navigation', { name: 'Casebook view' })
+  await expect(view.getByRole('link', { name: 'Interview view' })).toHaveAttribute('aria-current', 'page')
+  await expect(view.getByRole('link', { name: 'Full casebook' })).toHaveAttribute('href', '/design/customer-support-automation/full')
+  await expect(page.getByRole('tab')).toHaveCount(3)
+  await expect(page.locator('#walkthrough')).toBeVisible()
+
+  // The walkthrough's flow widget steps a scenario to its outcome.
+  const widget = page.locator('#walkthrough .iv-w')
+  await widget.getByRole('button', { name: 'Identity fails' }).click()
+  await widget.getByRole('button', { name: 'Next', exact: true }).click()
+  await widget.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(widget.locator('.iv-w-outcome')).toBeVisible()
+
+  // Each section points to the full casebook to go deeper.
+  await page.getByRole('tab', { name: 'Quick review' }).click()
+  await expect(page.locator('#quick-review')).toBeVisible()
+  await expect(page.locator('#quick-review').getByRole('link', { name: 'Read the full quick review' })).toHaveAttribute('href', '/design/customer-support-automation/full#quick-review')
+
+  // An anchor this view lacks goes on to the full casebook.
+  await page.goto('/design/customer-support-automation#practice')
+  await page.waitForURL('**/design/customer-support-automation/full#practice')
 })
 
 // ENH-30: a client simulation is scored on its own round, with no round picker, and keeps its

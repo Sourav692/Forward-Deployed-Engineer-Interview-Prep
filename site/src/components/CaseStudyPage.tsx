@@ -6,6 +6,9 @@ import { JsonLd } from '@/components/JsonLd'
 import { CaseStudyView } from '@/components/CaseStudyView'
 import { CasebookReader } from '@/components/CasebookReader'
 import { getCasebookRewrite } from '@/lib/casebook-content'
+import { CasebookInterview, type InterviewPayload } from '@/components/CasebookInterview'
+import { fullCasebookHref } from '@/lib/casebook-interview'
+import './casebook-interview.css'
 import { CASEBOOK_MODULE } from '@/lib/scenario'
 import { Breadcrumbs, type Crumb } from '@/components/learn/Breadcrumbs'
 import { BeforeYouStart, Fact, WhereNext } from '@/components/PageIntro'
@@ -28,10 +31,15 @@ export async function CaseStudyPage({
   study,
   crumbs,
   partOf,
+  interview = null,
+  view = 'interview',
 }: {
   study: CaseStudy
   crumbs: Crumb[]
   partOf: { name: string; path: string }
+  /** The case's interview view, when it has one: /design/<slug> shows it, /full the reader. */
+  interview?: InterviewPayload | null
+  view?: 'interview' | 'full'
 }) {
   const rewrite = study.ref.moduleId === CASEBOOK_MODULE ? await getCasebookRewrite(study.ref.slug) : null
   const meta = familyMeta(study.ref.trackId)
@@ -39,6 +47,9 @@ export async function CaseStudyPage({
   // The Introduction is the case's landing page, not one of its documents.
   const documents = documentsOf(study).filter((d) => d.tab !== 'intro')
   const minutes = rewrite ? (study.ref.minutes ?? 0) : documents.reduce((sum, d) => sum + d.minutes, 0)
+  const caseHref = scenarioHref(study.ref)
+  const showInterview = Boolean(interview) && view === 'interview'
+  const pagePath = interview && view === 'full' ? fullCasebookHref(caseHref) : caseHref
 
   return (
     <div className={rewrite ? "casebook-rewrite-page pb-20 pt-8" : "pb-20 pt-8"}>
@@ -46,7 +57,7 @@ export async function CaseStudyPage({
         data={learningResourceJsonLd({
           name: study.title,
           description: caseDescription(study),
-          path: scenarioHref(study.ref),
+          path: pagePath,
           minutes,
           partOf,
           type: 'Case study',
@@ -61,7 +72,8 @@ export async function CaseStudyPage({
         facts={[
           { term: 'Kind', value: MODES[meta.mode].label },
           { term: 'Level', value: itemLevel(`${study.ref.trackId}/${study.ref.slug}`, meta.difficulty) },
-          ...(rewrite ? [{ term: 'Sections', value: '5' }] : SHOW_STUDY_TIME
+          ...(showInterview ? [{ term: 'View', value: 'Interview prep' }] : []),
+          ...(rewrite ? [{ term: 'Sections', value: showInterview ? '3' : '5' }] : SHOW_STUDY_TIME
             ? [{ term: 'Reading time', value: documents.length > 1 ? `${documents.length} documents, ${minutes} min in total` : `${minutes} min` }]
             : documents.length > 1
               ? [{ term: 'Documents', value: String(documents.length) }]
@@ -69,7 +81,7 @@ export async function CaseStudyPage({
         ]}
         updated={rewrite?.updated ?? study.ref.updated}
         twins={twins}
-        report={{ title: study.title, path: scenarioHref(study.ref) }}
+        report={{ title: study.title, path: pagePath }}
       >
         {/* A chapters case says all of this on its Introduction page instead. */}
         {!rewrite && !hasChapters(study) && (
@@ -79,7 +91,23 @@ export async function CaseStudyPage({
         )}
       </PageHead>
 
-      {rewrite ? <>
+      {interview && <ViewToggle caseHref={caseHref} view={view} />}
+
+      {showInterview && interview ? (
+        <>
+          <div className="iv-intro">
+            <p>
+              <strong>Interview view.</strong> The design walkthrough, technical deep dives and quick review, condensed
+              into bullets, tables and lines to say out loud, with an interactive diagram in each section.
+            </p>
+            <p>
+              Want to go deep? The <a href={fullCasebookHref(caseHref)}>full casebook</a> has the case brief, the
+              complete reasoning in prose, the original diagrams, practice questions with worked answers and the sources.
+            </p>
+          </div>
+          <CasebookInterview payload={interview} fullHref={fullCasebookHref(caseHref)} />
+        </>
+      ) : rewrite ? <>
         <CasebookReader payload={rewrite} progressId={`${study.ref.trackId}/${study.ref.slug}`} legacyTabs={(study.ref.tabs ?? []).map(tab => tab.id)} />
       </> : <CaseStudyView study={study} />}
 
@@ -139,3 +167,19 @@ function DocumentLink({ document: d }: { document: CaseDocument }) {
   )
 }
 
+/** Interview view (the case's main page) and the full casebook, as two linked pages. */
+function ViewToggle({ caseHref, view }: { caseHref: string; view: 'interview' | 'full' }) {
+  return (
+    <nav className="iv-toggle" aria-label="Casebook view">
+      <span className="iv-toggle-links">
+        <a href={caseHref} aria-current={view === 'interview' ? 'page' : undefined}>Interview view</a>
+        <a href={fullCasebookHref(caseHref)} aria-current={view === 'full' ? 'page' : undefined}>Full casebook</a>
+      </span>
+      <p className="iv-toggle-note">
+        {view === 'interview'
+          ? 'Condensed for interview prep. Switch to the full casebook to go deep.'
+          : 'The complete case in five sections. Switch to the interview view for the condensed version.'}
+      </p>
+    </nav>
+  )
+}

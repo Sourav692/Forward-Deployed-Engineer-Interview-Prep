@@ -1,0 +1,138 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: run an idea through the gates and bucket rules",
+    "subtitle": "Pick a use case from the insurer's list, then step through how it reaches its bucket.",
+    "cols": 7,
+    "nodes": [
+      {"id": "card", "label": "Use-case<br>card", "row": 1, "col": 1},
+      {"id": "g1", "label": "Gate: measurable<br>outcome?", "row": 1, "col": 2, "kind": "gate"},
+      {"id": "g2", "label": "Gate: owner<br>and SME?", "row": 1, "col": 3, "kind": "gate"},
+      {"id": "g3", "label": "Gate: permissible<br>decision?", "row": 1, "col": 4, "kind": "gate"},
+      {"id": "g4", "label": "Gate: right<br>tool?", "row": 1, "col": 5, "kind": "gate"},
+      {"id": "kind", "label": "Commodity or<br>shared component?", "row": 1, "col": 6, "kind": "gate"},
+      {"id": "score", "label": "Weighted score<br>(7 dimensions)", "row": 1, "col": 7},
+      {"id": "x1", "label": "Back to sponsor", "row": 2, "col": 2, "kind": "outcome"},
+      {"id": "x2", "label": "Not scored", "row": 2, "col": 3, "kind": "outcome"},
+      {"id": "x3", "label": "Reshape or reject<br>(No)", "row": 2, "col": 4, "kind": "outcome"},
+      {"id": "x4", "label": "Route: rules / model<br>team / procurement", "row": 2, "col": 5, "kind": "outcome"},
+      {"id": "buy", "label": "Buy / Enabler", "row": 2, "col": 6, "kind": "outcome"},
+      {"id": "now", "label": "&ge; 3.8 and no<br>dimension &lt; 3?", "row": 2, "col": 7, "kind": "gate"},
+      {"id": "next", "label": "&ge; 3.3?", "row": 3, "col": 7, "kind": "gate"},
+      {"id": "no", "label": "&lt; 2.6?", "row": 3, "col": 6, "kind": "gate"},
+      {"id": "bNow", "label": "NOW", "row": 3, "col": 5, "kind": "outcome"},
+      {"id": "bNext", "label": "NEXT", "row": 3, "col": 4, "kind": "outcome"},
+      {"id": "bNo", "label": "NO", "row": 3, "col": 3, "kind": "outcome"},
+      {"id": "bLater", "label": "LATER", "row": 3, "col": 2, "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "#7 call wrap-up", "outcome": "<b>Now</b> at 4.10, and wave 1: high-volume, low-risk, and it builds the gateway, eval harness and observability.", "steps": [
+        ["card", "Card filled: contact-centre agents, 1.2M calls a year, draft for the agent to approve."],
+        ["g1", "Metric: wrap-up minutes per call. The baseline must be measured before the pilot."],
+        ["g2", "Business owner and SME named."],
+        ["g3", "The agent checks the note before saving: no unreviewed customer decision."],
+        ["g4", "A language model is the right tool for summarising calls."],
+        ["kind", "Not a commodity, not a shared component."],
+        ["score", "0.25×4 + 0.15×4 + 0.15×4 + 0.10×4 + 0.15×4 + 0.10×5 + 0.10×4 = <b>4.10</b>."],
+        ["now", "4.10 ≥ 3.8 and every dimension ≥ 3: the floor holds."],
+        ["bNow", "Bucket: Now."]
+      ]},
+      {"name": "#20 HR policy assistant", "fail": ["now"], "outcome": "<b>Next</b>: it ties the Now items at 3.85, but a value of 2 breaks the floor. It becomes a cheap second tenant of the retrieval enabler.", "steps": [
+        ["card", "Card filled."],
+        ["g1", "Passes."], ["g2", "Passes."], ["g3", "Passes."], ["g4", "Passes."],
+        ["kind", "Not commodity, not shared."],
+        ["score", "Score <b>3.85</b>, the same as #6 and #13."],
+        ["now", "Value = 2, below the floor of 3. Easy, fast and reusable, but not worth a wave-1 slot."],
+        ["next", "3.85 ≥ 3.3."],
+        ["bNext", "Bucket: Next."]
+      ]},
+      {"name": "#4 auto-sent denial letters", "fail": ["g3"], "outcome": "<b>No</b>: an unreviewed adverse decision on a customer. The reshaped version, a draft the adjuster approves, folds into claims intake (#1).", "steps": [
+        ["card", "Card filled; decision type = act (send a denial)."],
+        ["g1", "Passes."], ["g2", "Passes."],
+        ["g3", "FAILS: the model would take an adverse action on a customer with no human review."],
+        ["x3", "Reshaped into decision support, or rejected. Rule 1 means a gate failure is No, even though it would score 2.75 (Later)."]
+      ]},
+      {"name": "#29 autonomous settlement", "outcome": "<b>Later</b> at 2.75: value contributes 1.25, but risk and time to value are both 1. It becomes the roadmap's destination, not the first stop.", "steps": [
+        ["card", "The executive's favourite: decide and pay small auto claims without an adjuster."],
+        ["g1", "Passes."], ["g2", "Passes."], ["g3", "Passes as a scored item."], ["g4", "Passes."],
+        ["kind", "Not commodity, not shared."],
+        ["score", "1.25 + 0.30 + 0.45 + 0.20 + 0.15 + 0.10 + 0.30 = <b>2.75</b>."],
+        ["now", "Below 3.8."],
+        ["next", "Below 3.3."],
+        ["no", "Not under 2.6."],
+        ["bLater", "Bucket: Later. The four-step route starts with #1 and #2."]
+      ]},
+      {"name": "#24 board pack", "fail": ["no"], "outcome": "<b>No</b> despite passing every gate: 2.05 is under the 2.6 line.", "steps": [
+        ["card", "Card filled."],
+        ["g1", "Passes."], ["g2", "Passes."], ["g3", "Passes."], ["g4", "Passes."],
+        ["kind", "Not commodity, not shared."],
+        ["score", "Score <b>2.05</b>."],
+        ["now", "Below 3.8."],
+        ["next", "Below 3.3."],
+        ["no", "Under 2.6: rule 6 says No, even with every gate passed."],
+        ["bNo", "Bucket: No."]
+      ]}
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: the four-step route for #29",
+    "subtitle": "Step through the evidence gates. Pick a scenario where the evidence doesn't arrive to see the route stop safely.",
+    "actors": [
+      {"id": "model", "label": "Model<br>(#1, #2, #29)"},
+      {"id": "adj", "label": "Adjuster"},
+      {"id": "money", "label": "Claim<br>payment"},
+      {"id": "lead", "label": "Claims leadership<br>+ compliance", "kind": "gate"},
+      {"id": "po", "label": "Portfolio office<br>(evidence)", "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Evidence arrives at every step", "outcome": "Straight-through settlement for the narrowest segment only, with sampled audit. The case for automation was made by the insurer's own numbers.", "steps": [
+        [["model", "adj"], "Step 1: #1 and #2 summarise and extract small auto claims for adjusters.", ""],
+        [["po"], "Evidence: extraction accuracy on the golden set; adjuster adoption.", "good"],
+        [["model", "adj"], "Step 2: settlement recommendation shown beside the adjuster's own, in shadow. No money moves on the model's say-so.", ""],
+        [["po"], "Evidence: agreement rate with adjusters, broken down by claim segment.", "good"],
+        [["model", "adj", "money"], "Step 3: one-click approval, claims under a low cap, one region.", ""],
+        [["po"], "Evidence: override rate falling; no rise in complaints or leakage.", "good"],
+        [["model", "money", "lead"], "Step 4: straight-through for the narrowest segment, with sampled audit.", ""],
+        [["lead", "po"], "Segment error rate below the human baseline, signed off by claims leadership and compliance.", "good"]
+      ]},
+      {"name": "Shadow agreement too low", "outcome": "The route stops at step 2. Claims summaries and extraction still deliver value, and no money ever moved on the model's say-so.", "steps": [
+        [["model", "adj"], "Step 1: #1 and #2 in use by adjusters.", ""],
+        [["po"], "Accuracy and adoption evidence in.", "good"],
+        [["model", "adj"], "Step 2: settlement recommendation in shadow beside the adjuster.", ""],
+        [["po"], "Agreement with adjusters too low for the segment.", "bad"],
+        [["po", "adj"], "Route stops here. Earlier steps keep running and keep their value.", "good"]
+      ]},
+      {"name": "Overrides don't fall", "outcome": "The route stops at step 3, under a low cap in one region, before any straight-through payment.", "steps": [
+        [["model", "adj"], "Steps 1 and 2 passed: accuracy, adoption and agreement are in.", "good"],
+        [["model", "adj", "money"], "Step 3: one-click approval, low cap, one region.", ""],
+        [["adj", "po"], "Override rate isn't falling, or complaints or leakage rise.", "bad"],
+        [["lead", "po"], "No step 4. The blast radius stayed at one region under a low cap.", "good"]
+      ]}
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the Practice follow-ups, not this page.",
+    "cards": [
+      {"q": "Why not pick the most impressive demo?", "a": "The demo <b>hides production cost</b>. Lead with a method instead.", "source": "page"},
+      {"q": "What's the first question about 'prioritise'?", "a": "Which decision the ranking feeds: <b>one pilot</b> or a <b>funded portfolio</b>. They need different answers.", "source": "page"},
+      {"q": "Name the four gates.", "a": "<b>Measurable outcome</b>, <b>named owner and SME</b>, <b>permissible decision</b>, <b>right tool</b>. A high value can't buy back a fatal flaw.", "source": "page"},
+      {"q": "State the seven weights.", "a": "Value <b>25%</b>, feasibility <b>15%</b>, data <b>15%</b>, evaluability <b>10%</b>, risk (inverted) <b>15%</b>, time to value <b>10%</b>, reuse <b>10%</b>.", "source": "page"},
+      {"q": "Estimate #7's value.", "a": "1.2M calls × 3 min × $0.75 × 70% ≈ <b>$1.9M</b> a year, before run cost. The slide said $5M.", "source": "page"},
+      {"q": "What are the bucket lines?", "a": "Now <b>≥ 3.8</b> with no dimension below 3; Next <b>≥ 3.3</b>; Later below that; <b>under 2.6</b> is No.", "source": "page"},
+      {"q": "What are the bucket totals?", "a": "<b>5</b> Now, <b>7</b> Next, <b>10</b> Later, <b>3</b> Enablers, <b>2</b> Buy, <b>3</b> No.", "source": "page"},
+      {"q": "Which items are decided, and which depend on the sponsor?", "a": "Decided: <b>#7 (4.10), #1 (4.00), #6 (3.85)</b>. Depends: <b>#12</b> drops out when speed dominates; <b>#13</b> swaps with #2 when value dominates.", "source": "page"},
+      {"q": "What are the five stress tests?", "a": "<b>Compensation, dependencies, double counting, false precision, monoculture.</b> Only items that survive reweighting are decided.", "source": "page"},
+      {"q": "Lay out the waves.", "a": "0: weeks 1–4; 1: months 2–4; 2: months 4–8; 3: months 8–14; 4: months 14–24.", "source": "page"},
+      {"q": "What's wave 1, and why?", "a": "<b>#7 call wrap-up</b> with the gateway, eval harness and observability underneath: high-volume, low-risk, and it builds the platform.", "source": "page"},
+      {"q": "What happens to the executive's favourite?", "a": "<b>#29</b> becomes the destination, reached in <b>four evidence-gated steps</b> via decision support and shadow mode.", "source": "page"},
+      {"q": "Give the one-minute cost line.", "a": "The expensive thing is people rebuilding plumbing. Build it once under the first high-volume use case, cap what's in flight, kill on schedule. Then the <b>tenth use case costs a fraction of the first</b>, and that ratio is the number to report.", "source": "page"},
+      {"q": "\"The CEO wants the chatbot first.\"", "a": "Put it through the same card and gates in front of the sponsor. #8 scores <b>2 on risk</b>, so it can't clear the floor; show the route through retrieval and decision support.", "source": "added"},
+      {"q": "\"How do you know the value estimates are right?\"", "a": "They aren't; they're <b>ranges</b>. Rank on bands, keep the dollar figure visible, replace with pilot data at the quarterly re-score.", "source": "added"},
+      {"q": "\"Two items tie. How do you break it?\"", "a": "<b>Platform reuse, then evaluability.</b> Reuse first, because it lowers cost per use case to production for every later card.", "source": "added"},
+      {"q": "\"A business unit builds its own anyway.\"", "a": "Offer the gateway and eval harness as the <b>cheaper path</b>. Shadow AI is a symptom of a slow front door, not a policy problem.", "source": "added"}
+    ]
+  }
+}

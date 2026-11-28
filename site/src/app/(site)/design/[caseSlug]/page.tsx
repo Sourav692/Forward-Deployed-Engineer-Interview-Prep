@@ -4,11 +4,14 @@ import { getAllScenarios, getCaseStudy } from '@/lib/content'
 import { CASEBOOK_MODULE, qualifiedTitle, scenarioHref } from '@/lib/scenario'
 import { pageMetadata } from '@/lib/seo'
 import { CaseStudyPage, caseDescription } from '@/components/CaseStudyPage'
+import { getCasebookInterview } from '@/lib/casebook-interview'
 
 /**
  * /design/<case-slug>: one casebook design (ENH-16). The URL drops the theme, so slugs
  * must be unique across themes; `check:curriculum` and the build both fail on a clash.
  * Saved progress keys on `<theme>/<slug>` (CaseStudyView), not on the URL.
+ * A case with an interview view (Interview_View) shows it here; its full casebook reader
+ * moves to /design/<slug>/full. Old reader anchors on this URL go on to /full.
  */
 
 type Params = { caseSlug: string }
@@ -44,9 +47,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function CasePage({ params }: { params: Promise<Params> }) {
   const study = await load((await params).caseSlug)
   if (!study) notFound()
+  const interview = await getCasebookInterview(study.ref.slug)
   return (
     <CaseStudyPage
       study={study}
+      interview={interview}
+      view="interview"
       crumbs={[
         { label: 'Casebook', href: '/design' },
         { label: study.ref.trackTitle, href: `/design#${study.ref.trackId}` },
