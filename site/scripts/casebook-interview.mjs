@@ -5,8 +5,8 @@ import { Marked } from 'marked'
 
 /**
  * The casebook's interview view (/design/<slug>) from
- * `02_System_Design_Case_Studies/Interview_View/<slug>/`: walkthrough.md, deep-dives.md,
- * quick-review.md and widgets.json, authored with the casebook-interview-view skill.
+ * `02_System_Design_Case_Studies/Interview_View/<slug>/`: case-brief.md, walkthrough.md,
+ * deep-dives.md, quick-review.md and widgets.json, authored with the casebook-interview-view skill.
  * Each becomes `content/casebook-interview/<slug>.json`; never edit content/ directly.
  * The full casebook (Casebook_Rewrites) stays the source of truth and moves to
  * /design/<slug>/full for cases that have an interview view.
@@ -17,6 +17,7 @@ import { Marked } from 'marked'
  */
 
 export const INTERVIEW_SECTIONS = [
+  { id: 'case-brief', label: 'Case brief' },
   { id: 'walkthrough', label: 'Design walkthrough' },
   { id: 'deep-dives', label: 'Technical deep dives' },
   { id: 'quick-review', label: 'Quick review' },

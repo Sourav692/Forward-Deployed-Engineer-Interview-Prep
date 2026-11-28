@@ -18,10 +18,10 @@ import sys
 import markdown
 
 SECTIONS = {
+    "case-brief": "Case brief",
     "walkthrough": "Design walkthrough",
     "deep-dives": "Technical deep dives",
     "quick-review": "Quick review",
-    "case-brief": "Case brief",
     "practice": "Practice",
 }
 

@@ -11,7 +11,7 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-SECTIONS = {"walkthrough": "Design walkthrough", "deep-dives": "Technical deep dives", "quick-review": "Quick review"}
+SECTIONS = {"case-brief": "Case brief", "walkthrough": "Design walkthrough", "deep-dives": "Technical deep dives", "quick-review": "Quick review"}
 
 
 def section(md, title):

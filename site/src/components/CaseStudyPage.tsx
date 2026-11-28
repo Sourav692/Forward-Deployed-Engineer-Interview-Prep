@@ -73,7 +73,7 @@ export async function CaseStudyPage({
           { term: 'Kind', value: MODES[meta.mode].label },
           { term: 'Level', value: itemLevel(`${study.ref.trackId}/${study.ref.slug}`, meta.difficulty) },
           ...(showInterview ? [{ term: 'View', value: 'Interview prep' }] : []),
-          ...(rewrite ? [{ term: 'Sections', value: showInterview ? '3' : '5' }] : SHOW_STUDY_TIME
+          ...(rewrite ? [{ term: 'Sections', value: showInterview && interview ? String(interview.sections.length) : '5' }] : SHOW_STUDY_TIME
             ? [{ term: 'Reading time', value: documents.length > 1 ? `${documents.length} documents, ${minutes} min in total` : `${minutes} min` }]
             : documents.length > 1
               ? [{ term: 'Documents', value: String(documents.length) }]
@@ -97,12 +97,12 @@ export async function CaseStudyPage({
         <>
           <div className="iv-intro">
             <p>
-              <strong>Interview view.</strong> The design walkthrough, technical deep dives and quick review, condensed
-              into bullets, tables and lines to say out loud, with an interactive diagram in each section.
+              <strong>Interview view.</strong> The case brief, design walkthrough, technical deep dives and quick review,
+              condensed into bullets, tables and lines to say out loud, with interactive diagrams to step through.
             </p>
             <p>
-              Want to go deep? The <a href={fullCasebookHref(caseHref)}>full casebook</a> has the case brief, the
-              complete reasoning in prose, the original diagrams, practice questions with worked answers and the sources.
+              Want to go deep? The <a href={fullCasebookHref(caseHref)}>full casebook</a> has the complete reasoning in
+              prose, the original diagrams, practice questions with worked answers and the sources.
             </p>
           </div>
           <CasebookInterview payload={interview} fullHref={fullCasebookHref(caseHref)} />
