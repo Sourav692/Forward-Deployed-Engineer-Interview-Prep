@@ -8,8 +8,9 @@ import { liveRounds } from '@/lib/interview-rounds'
 import { getExercises, getLearnManifest, getTracks, learnHref, learnTracks, trackModules } from '@/lib/learn'
 import { groupHref, liveGroups } from '@/lib/learn-stages'
 import { PATHS } from '@/lib/paths'
-import { MODULE_AREAS, scenarioHref } from '@/lib/scenario'
+import { CASEBOOK_MODULE, MODULE_AREAS, scenarioHref } from '@/lib/scenario'
 import { absoluteUrl } from '@/lib/seo'
+import { fullCasebookHref, interviewSlugs } from '@/lib/casebook-interview'
 
 /**
  * `/sitemap.xml` (plan §11, SEO-01; ENH-19): every public page at its canonical URL,
@@ -33,6 +34,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Pages with a source: cases and worksheets, the Story Bank, synced lessons.
   const scenarios = await getAllScenarios()
   for (const ref of scenarios) add(scenarioHref(ref), ref.updated)
+  // A case with an interview view also has its full casebook at /design/<slug>/full.
+  const interview = new Set(await interviewSlugs())
+  for (const ref of scenarios) if (ref.moduleId === CASEBOOK_MODULE && interview.has(ref.slug)) add(fullCasebookHref(scenarioHref(ref)), ref.updated)
   add(STORY_BANK.href, (await getStoryBank())?.updated)
   const lessons = getLearnManifest()
   for (const lesson of lessons) if (lesson.kind === 'sync') add(lesson.href, lesson.updated)

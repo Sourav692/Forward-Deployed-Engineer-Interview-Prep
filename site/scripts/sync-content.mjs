@@ -19,6 +19,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { syncCasebookRewrites } from './casebook-rewrites.mjs'
+import { syncCasebookInterview } from './casebook-interview.mjs'
 import { siteText } from './site-text-edits.mjs'
 import { renderDiagrams } from './render-diagrams.mjs'
 import { explorerSources, writeExplorers } from './explorers.mjs'
@@ -295,6 +296,12 @@ async function main() {
 
   // Reading module: the five-section casebooks at /design, from Casebook_Rewrites.
   modules.push(await syncCasebookRewrites({ repoRoot: REPO_ROOT, siteDir: SITE_DIR, sourceUrls }))
+  // Its interview view (/design/<slug>, the full casebook moving to /full), from Interview_View.
+  await syncCasebookInterview({
+    repoRoot: REPO_ROOT,
+    siteDir: SITE_DIR,
+    slugs: modules.at(-1).tracks.flatMap((track) => track.scenarios.map((scenario) => scenario.slug)),
+  })
 
   // Company-oriented material: packs tailored to a specific interview loop.
   if (COMPANY_PREP_PUBLISHED) {

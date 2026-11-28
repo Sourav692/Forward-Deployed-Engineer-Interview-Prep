@@ -1,0 +1,131 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: trace a request through the controls",
+    "subtitle": "Pick a scenario, then press Play or step through it.",
+    "cols": 6,
+    "nodes": [
+      {"id": "gw", "label": "Channel<br>gateway", "row": 1, "col": 1},
+      {"id": "id", "label": "Identity<br>verification", "row": 1, "col": 2},
+      {"id": "rt", "label": "Intent &amp; risk<br>router", "row": 1, "col": 3},
+      {"id": "rv", "label": "Retrieval +<br>bounded planner", "row": 1, "col": 4},
+      {"id": "llm", "label": "LLM draft /<br>proposed action", "row": 1, "col": 5},
+      {"id": "pg", "label": "Deterministic<br>policy gateway", "row": 1, "col": 6, "kind": "gate"},
+      {"id": "gen", "label": "Generic help<br>or handoff", "row": 2, "col": 2, "kind": "outcome"},
+      {"id": "dr", "label": "Direct read-only<br>tool", "row": 2, "col": 3},
+      {"id": "auto", "label": "Auto-resolve", "row": 2, "col": 5, "kind": "outcome"},
+      {"id": "appr", "label": "Manager<br>approval queue", "row": 2, "col": 6, "kind": "outcome"},
+      {"id": "au", "label": "Audit + quality evaluation store", "row": 3, "col": 1, "span": 3},
+      {"id": "ex", "label": "Tool execution (scoped, idempotency key)", "row": 3, "col": 4, "span": 2},
+      {"id": "hum", "label": "Human queue<br>+ full context", "row": 3, "col": 6, "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Order status", "outcome": "Answered from live order facts. No draft, no gate, no planner.", "steps": [
+        ["gw", "Chat message normalised into one conversation envelope."],
+        ["id", "Account-specific question, so identity is verified and an assurance level assigned."],
+        ["rt", "Router tags it informational: a single lookup."],
+        ["dr", "Direct read-only call under the verified identity. Answer only from returned facts."],
+        ["au", "Decision and outcome recorded."]
+      ]},
+      {"name": "Refund under threshold", "outcome": "Refund executed automatically: policy passed and confidence was high.", "steps": [
+        ["gw", "Double-charge message normalised into one envelope."],
+        ["id", "Identity verified with sufficient assurance."],
+        ["rt", "Tagged money-moving. Multi-system case goes to retrieval."],
+        ["rv", "Live ledger fetched from billing plus the versioned refund policy."],
+        ["llm", "LLM proposes a typed refund action. It's still only a recommendation."],
+        ["pg", "Gateway checks assurance, allowlist, scope, freshness and threshold. All pass."],
+        ["auto", "Calibrator: high confidence + policy pass = auto-resolve."],
+        ["ex", "Executed with scoped credentials and an idempotency key."],
+        ["au", "Outcome confirmed, then recorded for calibration."]
+      ]},
+      {"name": "Refund over threshold", "outcome": "Paused for manager approval. Executed only after approval, with live eligibility rechecked.", "steps": [
+        ["gw", "Double-charge message normalised into one envelope."],
+        ["id", "Identity verified."],
+        ["rt", "Tagged money-moving."],
+        ["rv", "Live ledger plus versioned policy retrieved."],
+        ["llm", "Refund proposed."],
+        ["pg", "Amount crosses the threshold, so human review is required."],
+        ["appr", "Waits in the manager queue. Approval is bound to amount, order, case version and policy version."],
+        ["ex", "Approved: live eligibility rechecked, then executed with an idempotency key."],
+        ["au", "Approver, rule and action record audited."]
+      ]},
+      {"name": "Billing timeout", "fail": ["rv", "pg"], "outcome": "Action blocked on incomplete facts. Case handed to a human with the failure reason.", "steps": [
+        ["gw", "Double-charge message arrives."],
+        ["id", "Identity verified."],
+        ["rt", "Tagged money-moving."],
+        ["rv", "Billing lookup TIMES OUT. Facts are incomplete."],
+        ["llm", "Generator may still draft a reply..."],
+        ["pg", "...but the gateway BLOCKS the action: source facts are incomplete. A timeout never turns a blocked action into an allowed one."],
+        ["hum", "Routed to the human queue with failure reason, evidence and conversation history."],
+        ["au", "Outage and fallback logged for routing and incident review."]
+      ]},
+      {"name": "Identity fails", "fail": ["id"], "outcome": "Fail closed: no account data or tools. Generic help or handoff only.", "steps": [
+        ["gw", "Message normalised into one envelope."],
+        ["id", "Verification FAILS. Account tools stay unavailable, not half-working."],
+        ["gen", "Only generic FAQ help or a handoff is offered."]
+      ]}
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: write-contract drills",
+    "subtitle": "Pick a failure, then step through how the write boundary handles it.",
+    "actors": [
+      {"id": "cl", "label": "Client /<br>chat app"},
+      {"id": "api", "label": "API<br>(write boundary)", "kind": "gate"},
+      {"id": "db", "label": "Case store<br>(versioned)"},
+      {"id": "led", "label": "Action record<br>+ ledger"},
+      {"id": "hu", "label": "Human<br>agent", "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Duplicate message", "outcome": "One case only. The retry returns case_123, and no case_124 is created.", "steps": [
+        [["cl", "api"], "Client → POST /v1/support/messages  Idempotency-Key: msg_9f1c", ""],
+        [["api", "db"], "API creates case_123 (state: triaged, risk: medium) and stores the key", ""],
+        [["api", "cl"], "Response to the client TIMES OUT", "bad"],
+        [["cl", "api"], "Client retries with the SAME key msg_9f1c", ""],
+        [["api", "db"], "Key already seen → look up the stored result. No new case.", ""],
+        [["api", "cl"], "200 {case_id: case_123, next_action: draft_for_agent}. Log: deduplicated at write boundary", "good"]
+      ]},
+      {"name": "Refund timeout", "outcome": "No blind retry. The ledger decides: confirm, keep pending or escalate.", "steps": [
+        [["api", "led"], "Approved refund sent with idempotency key + args_hash", ""],
+        [["led", "api"], "Payment call TIMES OUT. Outcome is UNKNOWN.", "bad"],
+        [["api", "db"], "Mark the action pending_reconciliation. Do NOT call payment again.", ""],
+        [["api", "led"], "Query the action record / ledger for this operation ID", ""],
+        [["led", "api"], "Ledger shows the refund succeeded → mark the action complete (immutable)", "good"],
+        [["api", "cl"], "Tell the customer: refund confirmed. (If still unknown: 'submitted', keep pending or escalate.)", "good"]
+      ]},
+      {"name": "Human edited first (409)", "outcome": "The stale machine write is rejected. The human's newer decision stands.", "steps": [
+        [["api", "db"], "Automation reads case_123 at version 4", ""],
+        [["hu", "db"], "Agent escalates the case → version becomes 5", ""],
+        [["api", "db"], "Automation writes 'resolved' expecting version 4", ""],
+        [["db", "api"], "Version mismatch → 409 Conflict: transition no longer allowed", "bad"],
+        [["api"], "Automation re-reads version 5 and backs off. Nothing overwritten.", "good"]
+      ]},
+      {"name": "Bad arguments (422)", "outcome": "Rejected at the boundary. No action record executes, and the case can hand off.", "steps": [
+        [["cl", "api"], "Proposed action: refund amount = \"twelve\", order_id missing", ""],
+        [["api"], "Typed schema validation runs before anything touches a tool", ""],
+        [["api", "cl"], "422 Unprocessable: typed validation failed", "bad"],
+        [["api", "hu"], "Case keeps its version. Optionally hand off with the validation error as the stop reason.", "good"]
+      ]}
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' are built from this page's facts, not from its question list.",
+    "cards": [
+      {"q": "Why not a general chatbot?", "a": "It must decide whether to <b>answer, approve, act or hand off</b>.", "source": "page"},
+      {"q": "The model is confident. Can it just act?", "a": "Confidence helps <b>routing</b>. It never overrides policy or missing facts, and the gateway still enforces permission.", "source": "page"},
+      {"q": "How do you prevent a duplicate refund?", "a": "<b>Idempotency</b>, an immutable action record, and <b>ledger reconciliation</b> after a timeout.", "source": "page"},
+      {"q": "Why a human? How does takeover work?", "a": "A <b>structured handoff</b> carries evidence, attempted actions and the stop reason.", "source": "page"},
+      {"q": "What do you automate first?", "a": "<b>High-volume, low-harm, stable, reversible</b> intents.", "source": "page"},
+      {"q": "What proves success?", "a": "<b>Safe automation and customer outcomes</b>, not deflection alone.", "source": "page"},
+      {"q": "Leadership wants 80% autonomy.", "a": "Define <b>resolved-without-recontact</b> first. Expand only where intent-level safety holds.", "source": "page"},
+      {"q": "Costs spiked. What do you do?", "a": "<b>Measure by intent</b>, route by risk, bound the work, cache safe FAQ answers.", "source": "page"},
+      {"q": "Give me the one-sentence design.", "a": "A routed decision pipeline: the <b>model suggests</b>, the <b>gateway decides</b>, risky work reaches a human with context.", "source": "added"},
+      {"q": "Billing lookup times out mid-refund. What happens?", "a": "The gateway <b>blocks the action</b> and hands off with the missing-fact reason.", "source": "added"},
+      {"q": "What are the p95 targets?", "a": "<b>3 s</b> routine, <b>8 s</b> ambiguous, <b>15 s</b> for the high-risk handoff bundle.", "source": "added"},
+      {"q": "What changes for multi-tenant?", "a": "A <b>tenant predicate</b> on every retrieval and tool call, gated on <b>zero</b> ACL red-team violations.", "source": "added"}
+    ]
+  }
+}
