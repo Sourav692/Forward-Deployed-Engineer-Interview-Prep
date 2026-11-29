@@ -607,7 +607,7 @@ for (const width of [1280, 390]) {
     }
     // Casebook source figures scale to their column in every section.
     for (const panel of ['case-brief', 'walkthrough', 'deep-dives']) {
-      await page.goto(`/design/decomposition-classics-67-68-69#${panel}`)
+      await page.goto(`/design/decomposition-classics-67-68-69/full#${panel}`)
       await hydrated(page)
       const sizes = await page.$$eval('.casebook-reader .source-diagram img', (images) => images
         .filter((el) => el.getClientRects().length > 0)

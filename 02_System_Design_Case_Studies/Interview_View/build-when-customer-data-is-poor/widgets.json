@@ -1,0 +1,153 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: one claim through readiness and the repair pipeline",
+    "subtitle": "Pick a scenario from the warranty case, then step through where the claim or the project goes.",
+    "cols": 6,
+    "nodes": [
+      {"id": "data", "label": "ERP-A, ERP-B<br>and scans", "row": 1, "col": 1},
+      {"id": "ready", "label": "Readiness score:<br>build or narrow?", "row": 1, "col": 2, "kind": "gate"},
+      {"id": "ingest", "label": "Ingest: hash,<br>source, arrival", "row": 1, "col": 3},
+      {"id": "gates", "label": "Quality gates:<br>schema, required,<br>placeholders", "row": 1, "col": 4, "kind": "gate"},
+      {"id": "extract", "label": "Extract to schema<br>with confidence", "row": 1, "col": 5},
+      {"id": "norm", "label": "Normalise: code list,<br>cross-ERP match", "row": 1, "col": 6},
+      {"id": "notyet", "label": "NOT YET: fix the<br>data at its source", "row": 2, "col": 2, "kind": "outcome"},
+      {"id": "quar", "label": "Quarantine<br>with reason", "row": 2, "col": 4, "kind": "outcome"},
+      {"id": "conf", "label": "Field confidence<br>&ge; threshold?", "row": 2, "col": 6, "kind": "gate"},
+      {"id": "draft", "label": "Draft with<br>cited evidence", "row": 3, "col": 6},
+      {"id": "review", "label": "Review queue:<br>adjuster fixes field", "row": 3, "col": 5},
+      {"id": "decide", "label": "Adjuster<br>decides", "row": 3, "col": 4},
+      {"id": "labels", "label": "Adjudicated<br>label store", "row": 3, "col": 3, "kind": "outcome"},
+      {"id": "evalgate", "label": "Gold set, thresholds,<br>defect clusters,<br>eval gate", "row": 3, "col": 2, "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Clean claim, confident fields", "outcome": "<b>Draft with cited evidence</b>, and the adjuster still decides. In phase 1 no claim is auto-decided (FR5), and the decision lands in the label store.", "steps": [
+        ["data", "A claim arrives from one ERP with its attachments."],
+        ["ready", "Week 1 already said <b>build</b>: outcomes agree at κ = 0.81, a usable label."],
+        ["ingest", "Source and arrival recorded; content hashed so an unchanged record is never re-extracted."],
+        ["gates", "Schema, required fields and placeholder checks pass."],
+        ["extract", "Serial number, part, failure description and invoice amount extracted, each with a confidence."],
+        ["norm", "Description mapped to the one agreed code list."],
+        ["conf", "Every field clears its own threshold."],
+        ["draft", "Recommendation drafted, citing the fields it used."],
+        ["decide", "The adjuster makes the decision. A person still makes every decision in the first release."],
+        ["labels", "Decision stored with reviewer and time."]
+      ]},
+      {"name": "The brief's claim: serial below threshold", "fail": ["conf"], "outcome": "<b>One field to a person</b>: the adjuster corrects the serial in the tool, decides the claim, and both the correction and the decision become labels.", "steps": [
+        ["data", "Acquired company's ERP, code \"OTHER\", empty serial, scanned invoice, twin claim in the parent ERP."],
+        ["ready", "Build or narrow: failure codes (κ = 0.52) are a field to repair, not a label."],
+        ["ingest", "Records which ERP it came from and when, and hashes its content."],
+        ["gates", "Finds \"OTHER\" and the empty serial. <b>Flagged, not rejected</b>, because extraction may recover the serial from the scan."],
+        ["extract", "Serial read from the invoice scan at 0.72 confidence (an illustrative value)."],
+        ["norm", "Description mapped to the agreed list; the twin claim in the other ERP is linked."],
+        ["conf", "The serial falls below its field threshold."],
+        ["review", "Only that one field goes to the adjuster, who corrects it in the tool with the original value kept."],
+        ["decide", "The adjuster decides the claim."],
+        ["labels", "Field correction and decision both land in the label store."],
+        ["evalgate", "The label store feeds gold-set growth, per-field threshold tuning and defect clusters; the eval gate guards any threshold change."]
+      ]},
+      {"name": "Record fails the schema outright", "fail": ["gates"], "outcome": "<b>Quarantined with its reason</b>, still queryable. Never defaulted. The quarantine report becomes the evidence for the data contract.", "steps": [
+        ["data", "A record arrives, for example from a new claim-form version that moved a field."],
+        ["ready", "Project already in build."],
+        ["ingest", "Hashed and recorded with source and arrival."],
+        ["gates", "Fails the schema check outright: no value is guessed."],
+        ["quar", "Quarantined with the reason, queryable after the job exits. A spike here is how schema drift shows up."]
+      ]},
+      {"name": "A red field nothing can route around", "fail": ["ready"], "outcome": "<b>Not yet</b>: a data project with a date, not an AI project with a hope.", "steps": [
+        ["data", "Week 1 profiling and the day-3 relabel are done."],
+        ["ready", "The target decision depends on a field that scores red, no design routes around it, and no human process can generate the missing truth."],
+        ["notyet", "Fix the data at its source. The same repair later stops the defects arriving again next month."]
+      ]},
+      {"name": "Rescan of an unchanged invoice", "outcome": "<b>The hash doesn't catch it</b>: a rescan hashes differently, so cross-ERP matching in normalisation links the duplicate.", "steps": [
+        ["data", "The same invoice arrives again as a fresh scan."],
+        ["ready", "Project in build."],
+        ["ingest", "Content hash differs: the hash catches only byte-identical content, so this looks new."],
+        ["gates", "Passes the gates."],
+        ["extract", "Extracted again: the cost the hash saves only for exact re-sends."],
+        ["norm", "Matching links it to the existing claim, so it doesn't survive as a duplicate."],
+        ["conf", "Fields routed by confidence as usual."]
+      ]}
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: does this correction become a trusted label?",
+    "subtitle": "Step through the review queue under different conditions. Watch which corrections reach the label store and which are lost.",
+    "actors": [
+      {"id": "pipe", "label": "Pipeline<br>(hash, extract)"},
+      {"id": "router", "label": "Confidence<br>router", "kind": "gate"},
+      {"id": "adj", "label": "Adjuster"},
+      {"id": "expert", "label": "Adjudicator"},
+      {"id": "store", "label": "Label store", "kind": "outcome"},
+      {"id": "gate", "label": "Eval gate", "kind": "gate"}
+    ],
+    "scenarios": [
+      {"name": "Correction made in the tool", "outcome": "A trusted label: original value kept, reviewer and time recorded. It feeds per-field thresholds from measured precision.", "steps": [
+        [["pipe", "router"], "serial extracted, confidence below its field threshold", ""],
+        [["router", "adj"], "route ONLY this field to the review queue", ""],
+        [["adj"], "correct the field in the tool; original value kept", "good"],
+        [["adj", "store"], "label written with reviewer and time (within one day, FR6)", "good"],
+        [["store", "router"], "per-field threshold retuned from measured precision", "good"],
+        [["store", "gate"], "time-split gold set grows; eval gate checks any threshold change", "good"]
+      ]},
+      {"name": "Fixed directly in the ERP", "outcome": "The correction is lost. Labels never improve and the system never gets better data than it started with.", "steps": [
+        [["pipe", "router"], "failure code extracted with low confidence", ""],
+        [["router", "adj"], "field sent to review", ""],
+        [["adj"], "adjuster fixes the claim directly in the ERP, around the tool", "bad"],
+        [["store"], "no trace the system can learn from", "bad"],
+        [["router"], "threshold stays set from caution, not measured precision", "bad"]
+      ]},
+      {"name": "Two reviewers disagree", "outcome": "Adjudication, not the last click: a designated expert settles it and records why.", "steps": [
+        [["router", "adj"], "ambiguous failure code: the weak-supervision rules disagree", ""],
+        [["adj"], "reviewer A codes it one way; reviewer B another", "bad"],
+        [["adj", "expert"], "disagreement sent to adjudication", ""],
+        [["expert", "store"], "settled code stored with the reason", "good"],
+        [["store"], "reviewer agreement tracked; low-agreement labels weighted down", "good"]
+      ]},
+      {"name": "No audit above the threshold", "outcome": "Fix: send a small random sample of high-confidence fields to review, or threshold tuning has no evidence above the threshold.", "steps": [
+        [["pipe", "router"], "high-confidence fields auto-accepted", ""],
+        [["router", "adj"], "only low-confidence fields ever reach reviewers", ""],
+        [["store"], "label store says little about fields accepted on their own", "bad"],
+        [["router", "adj"], "random audit sample of auto-accepted fields added to review", "good"],
+        [["store", "gate"], "gold set topped up with the audit sample; eval no longer drifts toward the easy cases", "good"]
+      ]},
+      {"name": "Automation bias in phase 4", "outcome": "A falling catch rate on seeded known-wrong drafts shows review has become rubber-stamping. Blind-reviewed claims keep eval labels clean.", "steps": [
+        [["router", "adj"], "drafts now shown live; queue seeded with known-wrong drafts", ""],
+        [["adj"], "adjuster accepts a seeded wrong draft", "bad"],
+        [["gate"], "catch rate on seeded drafts falling: review is rubber-stamping", "bad"],
+        [["router", "adj"], "a slice of claims reviewed blind, without the draft", "good"],
+        [["adj", "store"], "only blind labels feed evaluation", "good"]
+      ]}
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the full casebook's Practice follow-ups, not this page.",
+    "cards": [
+      {"q": "What do you do before picking a model?", "a": "Test whether the data can support a <b>measurable improvement</b> in one decision.", "source": "page"},
+      {"q": "What do the clarifying questions find out?", "a": "Which data defects <b>touch the decision being improved</b>, and whether a <b>rules or form fix is enough</b>.", "source": "page"},
+      {"q": "Which of the eight failure types is most dangerous, and why?", "a": "<b>Inconsistent labels</b>, because they look like ground truth.", "source": "page"},
+      {"q": "What does the one-week readiness assessment produce, and what's its key measurement?", "a": "A scorecard and a <b>build, narrow or not-yet</b> decision. Key measurement: <b>day 3's two-SME relabel, scored with kappa</b>.", "source": "page"},
+      {"q": "When do you say \"not yet\"?", "a": "Only when <b>a red field blocks every route</b> and <b>no human process can supply the truth</b>.", "source": "page"},
+      {"q": "Describe the architecture in one line.", "a": "A <b>data-repair pipeline</b> with a small decision layer on top.", "source": "page"},
+      {"q": "What do quality gates do with a bad record, and what fixes defects at source?", "a": "Gates at ingestion <b>quarantine</b> bad records instead of defaulting them. <b>Data contracts</b> fix defects at source.", "source": "page"},
+      {"q": "What makes the review queue a label factory?", "a": "Corrections <b>in the tool</b>, deduplication, <b>time splits</b> and <b>adjudication</b>.", "source": "page"},
+      {"q": "How is the eval set built?", "a": "Starts <b>small and trusted</b>, is <b>sized honestly</b> and is <b>reported per stratum</b>.", "source": "page"},
+      {"q": "How do you tell the customer their data is poor?", "a": "With <b>measurements</b>, and frame <b>phase 0 as value</b>.", "source": "page"},
+      {"q": "How does the forty-five-minute answer run, and where does it end?", "a": "It <b>front-loads diagnosis</b>, and the spoken answer <b>ends on shadow mode</b>.", "source": "page"},
+      {"q": "What's the dominant cost?", "a": "<b>Expert time</b>, so spend it only where confidence is low and keep every correction.", "source": "page"},
+      {"q": "Give the scenario numbers.", "a": "<b>12,000</b> claims a month, peaks of <b>1,500</b> a day, <b>11</b> adjuster minutes per claim (source assumptions).", "source": "page"},
+      {"q": "What did week 1 find?", "a": "<b>14%</b> of claims in both ERPs, <b>38%</b> coded \"OTHER\", <b>27%</b> missing serial number, <b>55%</b> of invoices and photos scanned.", "source": "page"},
+      {"q": "State the agreement numbers and the floor.", "a": "κ = <b>0.81</b> on outcomes (usable label), κ = <b>0.52</b> on failure codes (not ground truth). Floor <b>0.60</b>, green from <b>0.75</b>.", "source": "page"},
+      {"q": "What are the targets?", "a": "<b>11 to 6</b> minutes per claim; \"OTHER\" <b>under 10%</b> on new claims; defect clusters to engineering <b>within two weeks</b> instead of about a quarter.", "source": "page"},
+      {"q": "Name the three phase gates.", "a": "Field precision <b>≥ 95%</b> (phase 1); system-versus-adjudicated κ <b>≥ 0.70</b> (phase 2); adjuster agreement <b>≥ 85%</b> in shadow (phase 3).", "source": "page"},
+      {"q": "How big must the eval set be at p = 0.8?", "a": "About <b>1,000</b> cases per arm for a 5-point gain; <b>200</b> cases detect only about <b>11</b> points.", "source": "page"},
+      {"q": "What's the routing warning?", "a": "<b>94%</b> offline against an 81% baseline, about <b>78%</b> in production; about <b>83%</b> after dedup, time split and adjudicated relabel.", "source": "page"},
+      {"q": "\"The customer says there's no time for a readiness week.\"", "a": "Scope it to <b>two days on one decision</b>. Skipping it means discovering the same facts in production, more expensively, after the customer has seen wrong recommendations.", "source": "added"},
+      {"q": "\"What if the experts themselves disagree?\"", "a": "Their disagreement is <b>a finding, not an obstacle</b>. Write a label guide, adjudicate the disputed cases, measure κ again. A task humans can't agree on can't have an accuracy target.", "source": "added"},
+      {"q": "\"Can't a large model just handle messy data?\"", "a": "It reads messy text well, which is why extraction works. It <b>can't recover a missing or wrong fact</b>, and it can't be evaluated against labels nobody trusts.", "source": "added"},
+      {"q": "\"How do you know the data is getting better?\"", "a": "Track the <b>quarantine rate</b>, the <b>placeholder rate</b> on new records and <b>κ against adjudicated labels</b>, on the same dashboard as model quality.", "source": "added"}
+    ]
+  }
+}
