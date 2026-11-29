@@ -1,0 +1,146 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: trace a turn through memory",
+    "subtitle": "Pick a scenario, then press Play or step through it. The request path sits in the 300 ms budget; the bottom row runs after the reply.",
+    "cols": 6,
+    "nodes": [
+      {"id": "client", "label": "Client<br>(web, phone, chat)", "row": 1, "col": 1},
+      {"id": "gw", "label": "Gateway<br>(auth, rate limit)", "row": 1, "col": 2, "kind": "gate"},
+      {"id": "id", "label": "Identity service<br>(user_id from auth)", "row": 1, "col": 3, "kind": "gate"},
+      {"id": "reads", "label": "Five parallel reads<br>(timeout on each)", "row": 1, "col": 4},
+      {"id": "build", "label": "Context builder<br>(fixed order)", "row": 1, "col": 5},
+      {"id": "model", "label": "Assistant model<br>+ tools", "row": 1, "col": 6},
+      {"id": "closed", "label": "Fail closed:<br>request refused", "row": 2, "col": 2, "kind": "outcome"},
+      {"id": "noread", "label": "No identity,<br>no memory read", "row": 2, "col": 3, "kind": "outcome"},
+      {"id": "honest", "label": "Answer without it:<br>'couldn't find it'", "row": 2, "col": 5, "kind": "outcome"},
+      {"id": "stream", "label": "Stream reply", "row": 2, "col": 6, "kind": "outcome"},
+      {"id": "reject", "label": "Rejected:<br>not stored", "row": 3, "col": 1, "kind": "outcome"},
+      {"id": "episode", "label": "Episode writer<br>(append, embed, index)", "row": 3, "col": 2},
+      {"id": "upsert", "label": "Upsert by stable key<br>(one prior version)", "row": 3, "col": 3},
+      {"id": "policy", "label": "Policy filter<br>(category + source turn)", "row": 3, "col": 4, "kind": "gate"},
+      {"id": "queue", "label": "Write queue<br>(after the reply)", "row": 3, "col": 5},
+      {"id": "ckpt", "label": "Checkpoint turn<br>by thread_id", "row": 3, "col": 6}
+    ],
+    "scenarios": [
+      {"name": "Sam moves the Lisbon flight", "outcome": "Sam gets an answer about the right booking from a new conversation on a new channel. One new episode is stored; no new semantic fact, because 'move it to Friday' is a one-off task detail.", "steps": [
+        ["client", "Sam opens the chat app (illustrative trace): 'Can you move the flight you booked to Friday?'"],
+        ["gw", "Gateway authenticates the chat account and applies the rate limit."],
+        ["id", "Identity service resolves the chat account to the same user_id as the web account, so both channels share one memory."],
+        ["reads", "Five reads fan out at once: thread checkpoint (empty, new conversation), session state, every semantic fact (preferred_name = Sam), the episode digest, and a vector search over this user's episodes that returns 'booked flight to Lisbon'."],
+        ["build", "System prompt, facts, digest, top-k episodes, summary, recent turns, then the message. Stable parts first so the prefix can cache."],
+        ["model", "The model replies to Sam about the Lisbon flight and calls the booking tool."],
+        ["stream", "The reply streams. Everything so far is the only work inside the 300 ms memory budget."],
+        ["ckpt", "The turn is checkpointed by thread_id, a durable step that survives a restart."],
+        ["queue", "Long-term writes go on the queue, with the source turn kept so a retry needs no new turn."],
+        ["episode", "One new episode for the changed booking, with a stable task identity so a retry can't append it twice."]
+      ]},
+      {"name": "Restated preference: 'I always want a window seat'", "outcome": "One row for the stable key, the old value one version back with its date. 'This time' would have been an episode, not a fact.", "steps": [
+        ["id", "user_id from the auth session, as on every turn."],
+        ["reads", "Semantic facts are fetched by key (about 50 per user)."],
+        ["build", "Prompt assembled within its token budget."],
+        ["stream", "Reply streams first; no extraction on the reply path."],
+        ["ckpt", "Turn checkpointed, so the fact is already visible in this thread."],
+        ["queue", "Candidate fact queued; cross-conversation freshness only needs seconds."],
+        ["policy", "The model extractor proposes the candidate. The policy allows the category, and it came from the user's own turn."],
+        ["upsert", "Overwrite the stable key in place, keep the previous value one version back, store a timestamp and the source turn. Rows per key stays exactly 1."]
+      ]},
+      {"name": "An email tries to become a preference", "fail": ["policy"], "outcome": "Memory poisoning blocked: text the assistant read isn't something the user said. Recording the source turn on every fact is how this is caught.", "steps": [
+        ["model", "The assistant reads an email with the mail tool. Its text states a 'preference' for the user (illustrative)."],
+        ["stream", "Reply streams normally."],
+        ["queue", "The extractor proposes a candidate fact from that turn."],
+        ["policy", "Source check: the candidate came from tool output, not the user's own turn. Barred categories such as health or payment data are also stopped here."],
+        ["reject", "Rejected and not stored. Semantic memory accepts facts only from the user's own turns."]
+      ]},
+      {"name": "Episode search misses its timeout", "fail": ["reads"], "outcome": "The turn stays inside the budget and the assistant says it couldn't find the booking instead of guessing. A fluent invented booking would be worse.", "steps": [
+        ["id", "user_id resolved from auth."],
+        ["reads", "Key reads and the checkpoint return. The episode search misses its timeout, so the miss is logged rather than blowing the budget."],
+        ["build", "Builder degrades: fewer episodes, same fixed order."],
+        ["model", "The model has no matching episode and must not invent one."],
+        ["honest", "The assistant answers without it and says it couldn't find the booking."]
+      ]},
+      {"name": "Identity can't be resolved", "fail": ["id"], "outcome": "Fail closed. Without a trusted user_id no namespace is safe to read, so the turn reads no memory at all.", "steps": [
+        ["client", "A request arrives from a channel."],
+        ["gw", "The gateway passes the session through. (On an auth failure it fails closed and refuses the request.)"],
+        ["id", "The identity service can't resolve a user_id. Nothing below it may choose a user, and the model never supplies one."],
+        ["noread", "No memory is read: not the checkpoint, the facts, the digest or the episodes."]
+      ]}
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: memory mechanisms under failure",
+    "subtitle": "Pick a scenario, then step through which rule stops it.",
+    "actors": [
+      {"id": "usr", "label": "User /<br>user turn"},
+      {"id": "mdl", "label": "Assistant<br>model"},
+      {"id": "idn", "label": "Identity<br>service", "kind": "gate"},
+      {"id": "q", "label": "Write queue<br>+ writers"},
+      {"id": "sem", "label": "Semantic<br>store"},
+      {"id": "epi", "label": "Episodes +<br>vector index"},
+      {"id": "del", "label": "Deletion<br>job", "kind": "gate"}
+    ],
+    "scenarios": [
+      {"name": "user_id taken from a tool argument", "outcome": "With user_id read from the server-side session on every request, the model has no way to pick another user's namespace. Cross-user read tests at zero run before every release.", "steps": [
+        [["usr", "mdl"], "A turn asks the assistant to look up another user's preferences (illustrative).", ""],
+        [["mdl", "sem"], "In the broken build, the memory tool takes user_id as an argument the model fills in.", "bad"],
+        [["sem", "mdl"], "One user reads another's facts. Anything the model can set, a prompt can set.", "bad"],
+        [["idn"], "Debug: audit namespace derivation first; the usual cause is a user_id from the wrong place.", ""],
+        [["idn", "sem"], "Fix: every namespace tuple takes user_id from the auth session, never from a tool-call argument.", "good"],
+        [["idn", "epi"], "Add a cross-user read test that would have caught it, run before every release.", "good"]
+      ]},
+      {"name": "Forget my name while an old write is queued", "outcome": "The name stays gone everywhere, including the checkpoint and running summary of the thread where it was said. (Drill authored by the casebook, not the source.)", "steps": [
+        [["usr", "q"], "Thread A: 'call me Sam'. After the reply the writer extracts it; the policy allows a name.", ""],
+        [["q", "sem"], "Upsert preferred_name under (semantic, user_id) with a timestamp and source turn.", "good"],
+        [["usr", "idn", "sem"], "Thread B next day: same user_id, the semantic read returns the name. The empty thread checkpoint doesn't matter.", "good"],
+        [["usr", "del"], "'Forget my name' while an extraction job for an older turn is still queued.", ""],
+        [["del", "sem", "epi"], "Delete the key and its prior version; scrub matching episodes, their vectors and the digest.", ""],
+        [["q", "sem"], "The queued job would recreate the name.", "bad"],
+        [["del", "q"], "Fix: writers check a deletion marker per key or per user before committing.", "good"],
+        [["del"], "Redact thread A's checkpoint and running summary too, or reopening thread A brings the name back.", "good"],
+        [["del"], "Tests: cross-thread recall, rows per key equal to one, and a forget-then-drain check that the name stays gone.", "good"]
+      ]},
+      {"name": "Global index filters after ranking", "outcome": "Partitioning the index by user, or filtering during the search, returns this user's top-k. At 100 episodes an exact comparison of about 100 × 1,024 multiply-adds needs no approximate index.", "steps": [
+        [["usr", "mdl"], "'What did I book last week?'", ""],
+        [["mdl", "epi"], "Query embedded and sent to a global approximate nearest-neighbour index over all 100M episode vectors.", ""],
+        [["epi"], "The index ranks globally, then filters to this user's 100 episodes.", "bad"],
+        [["epi", "mdl"], "Fewer than k results, or none: this user's records rarely reach the global top candidates.", "bad"],
+        [["epi"], "Fix: partition the index by user, or use an engine that applies the user_id filter during the search.", "good"],
+        [["epi", "mdl"], "This user's episodes, sorted by recency, inside the 60 ms search assumption.", "good"]
+      ]},
+      {"name": "Expired session still readable", "outcome": "A scheduled sweeper, or an age check on read, keeps expired session context out of the prompt. Recheck the library details against the version you deploy.", "steps": [
+        [["q"], "Session state written with a TTL: 'planning the Lisbon trip'.", ""],
+        [["q"], "The TTL passes. In the LangGraph store, expiry is enforced by a sweep, not checked on every read.", ""],
+        [["mdl", "q"], "A get on SqliteStore, or PostgresStore by default, returns the entry past its TTL. InMemoryStore has no TTL at all.", "bad"],
+        [["q"], "Fix: schedule the sweeper, or set omit_expired on PostgresStore to hide expired rows on read.", "good"],
+        [["mdl"], "If a few seconds of staleness matter, check the entry's age on read.", "good"]
+      ]}
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the full casebook's follow-ups, not this page.",
+    "cards": [
+      {"q": "What happens on every turn, in order?", "a": "Resolve <b>user_id from auth</b> → read the scopes <b>in parallel</b> → assemble a <b>bounded</b> prompt → reply → <b>write from a queue</b>.", "source": "page"},
+      {"q": "Name the three boundaries.", "a": "Isolation = the <b>identity service</b>. Latency = the <b>parallel fan-out</b>. Write = the <b>queue</b>.", "source": "page"},
+      {"q": "Give the four scopes with key, write rule and lifetime.", "a": "<b>Thread:</b> thread_id, checkpoint each step, retention such as 30 days. <b>Session:</b> session_id, overwrite, TTL with a scheduled sweeper. <b>Semantic:</b> (semantic, user_id) + stable key, overwrite with one prior version, fetch all ~50. <b>Episodic:</b> (episodic, user_id) + fresh key, append per task, newest 100 then a digest.", "source": "page"},
+      {"q": "Where do procedural memory and enterprise knowledge go?", "a": "Procedural memory needs <b>human approval outside the model's reach</b>. Enterprise knowledge stays in <b>retrieval, not memory</b>.", "source": "page"},
+      {"q": "What does the 300 ms budget cover?", "a": "<b>Reads</b> on the critical path at p95. Writes run after the reply.", "source": "page"},
+      {"q": "State the requirements as tests.", "a": "Recall <b>20 turns later</b> and across conversations, <b>zero cross-user reads</b>, flat prompt size, deletion everywhere.", "source": "page"},
+      {"q": "Run the sizing.", "a": "1M users × 30 turns → about <b>1,050 turns/s</b> at peak, <b>2,100</b> long-term reads/s, about <b>5,250</b> store reads/s across the five-way fan-out, about <b>20 days</b> of raw episodes at five tasks a day, <b>5M</b> episode writes a day, ≤ <b>100M</b> episodes, about <b>400 GB</b> of vectors, about <b>7%</b> more model calls for summary folds. All assumptions.", "source": "page"},
+      {"q": "How is context bounded?", "a": "Store every turn; send a running summary past <b>~15 turns</b> plus recent turns in a <b>fixed order</b>, stable prefix first. Trimming the prompt <b>doesn't trim storage</b>.", "source": "page"},
+      {"q": "What are the write rules?", "a": "Key facts by what they are, <b>append events</b>, keep <b>one prior version</b>, persist transient details only as episodes, extract with a model <b>behind a policy filter on the queue</b>.", "source": "page"},
+      {"q": "What's the read path's latency and fallback?", "a": "About <b>115 ms</b> (5 + 40 + 60 + 10), a timeout on every read, and answer without episodes when search times out.", "source": "page"},
+      {"q": "What does governance cover?", "a": "Show stored rows; delete everywhere including <b>prior versions, digest, vectors and caches</b>; name retention per scope; <b>pin residency per user</b>.", "source": "page"},
+      {"q": "List the ten failure modes.", "a": "Random keys, untrimmed stores, reset summaries, unbounded episodes, scans, model-supplied identity, expired sessions still readable, stale preferences, over-storing extractors, <b>memory poisoning</b>.", "source": "page"},
+      {"q": "What do you measure, and where do the 45 minutes go?", "a": "Recall of planted facts and <b>false memories</b>, not fluency. The rubric has <b>eight lines</b>; the 45 minutes go to <b>scopes, bounds and isolation</b>.", "source": "page"},
+      {"q": "Memory made the bill go up. One line?", "a": "Memory cost is <b>writes and read-back tokens</b>: retrieve a few, summarise in steps, extract small and late.", "source": "page"},
+      {"q": "Give the closing answer.", "a": "Four scopes with four keys, reads in parallel inside 300 ms, writes after the reply, user_id from auth, and a recall harness that proves the assistant remembers the right person's facts and nothing it never heard.", "source": "page"},
+      {"q": "Why three long-term memory types, not one table with an extra column?", "a": "Each has a different write rule (<b>overwrite, append, approval-gated</b>), and one table can't hold three disciplines consistently. A shared column invites a write path that applies the wrong rule, such as appending a preference.", "source": "added"},
+      {"q": "The demo worked with 5 facts; a pilot user has 500.", "a": "That's the <b>scan becoming visible</b>: add the index and the episode cap. Size the pilot user's search and test with realistic history before the next release.", "source": "added"},
+      {"q": "Why not use a million-token context window?", "a": "The context window is <b>working memory</b>: wiped each conversation, costs tokens every turn and slows the first token. It does nothing for <b>isolation or deletion</b>.", "source": "added"},
+      {"q": "The customer wants it to remember everything forever.", "a": "Ask for <b>retention and compliance</b> requirements first. Forever means an unbounded index, slower search for long-tenure users and a larger deletion surface; the cap and digest keep the gist.", "source": "added"}
+    ]
+  }
+}

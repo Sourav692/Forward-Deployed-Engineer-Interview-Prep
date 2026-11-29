@@ -1,0 +1,700 @@
+{
+ "walkthrough": {
+  "type": "flow",
+  "title": "Interactive: trace a request through the answer path",
+  "subtitle": "Pick a scenario, then press Play or step through it. Gates that guard identity and permissions fail closed; speed and convenience degrade.",
+  "cols": 6,
+  "nodes": [
+   {
+    "id": "client",
+    "label": "Client<br>(SSE)",
+    "row": 1,
+    "col": 1,
+    "kind": "step"
+   },
+   {
+    "id": "gw",
+    "label": "Gateway: SSO,<br>token bucket, budget",
+    "row": 1,
+    "col": 2,
+    "kind": "gate"
+   },
+   {
+    "id": "guard",
+    "label": "Input<br>guard",
+    "row": 1,
+    "col": 3,
+    "kind": "gate"
+   },
+   {
+    "id": "fq",
+    "label": "Fair queue<br>(department weight)",
+    "row": 1,
+    "col": 4,
+    "kind": "step"
+   },
+   {
+    "id": "orch",
+    "label": "Orchestrator<br>(prefix-stable order)",
+    "row": 1,
+    "col": 5,
+    "kind": "step"
+   },
+   {
+    "id": "ret",
+    "label": "Retrieval:<br>permission filter first",
+    "row": 1,
+    "col": 6,
+    "kind": "gate"
+   },
+   {
+    "id": "cache",
+    "label": "Cache key: version,<br>model, scope",
+    "row": 2,
+    "col": 6,
+    "kind": "gate"
+   },
+   {
+    "id": "router",
+    "label": "Model<br>router",
+    "row": 2,
+    "col": 5,
+    "kind": "step"
+   },
+   {
+    "id": "primary",
+    "label": "Primary model:<br>retry inside breaker",
+    "row": 2,
+    "col": 4,
+    "kind": "gate"
+   },
+   {
+    "id": "fallback",
+    "label": "Warm fallback<br>provider",
+    "row": 2,
+    "col": 3,
+    "kind": "gate"
+   },
+   {
+    "id": "out",
+    "label": "Output check:<br>PII + citation",
+    "row": 2,
+    "col": 2,
+    "kind": "gate"
+   },
+   {
+    "id": "stream",
+    "label": "Stream answer<br>+ trace",
+    "row": 2,
+    "col": 1,
+    "kind": "outcome"
+   },
+   {
+    "id": "wait",
+    "label": "Waits or<br>refused",
+    "row": 3,
+    "col": 2,
+    "kind": "outcome"
+   },
+   {
+    "id": "degraded",
+    "label": "Labelled \"try<br>again shortly\"",
+    "row": 3,
+    "col": 3,
+    "kind": "outcome"
+   },
+   {
+    "id": "noresults",
+    "label": "Closed: no filter,<br>no results",
+    "row": 3,
+    "col": 6,
+    "kind": "outcome"
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Finance analyst, travel policy",
+    "outcome": "Answered by the <b>small model</b> with a citation, streamed back. The trace records tokens, cost, stage timings, the model and the outcome.",
+    "steps": [
+     [
+      "client",
+      "A finance analyst asks: \"What is the limit for client dinners in the travel policy?\" (the source's illustrative request)."
+     ],
+     [
+      "gw",
+      "SSO token validated; her token bucket and department budget have room."
+     ],
+     [
+      "guard",
+      "Input guard screens the text: rule-based first, model-based second."
+     ],
+     [
+      "fq",
+      "Fair queue places the request by her department's weight."
+     ],
+     [
+      "orch",
+      "Frozen system prompt first, so the provider's prefix cache can reuse it."
+     ],
+     [
+      "ret",
+      "Retrieval returns only policy chunks her groups may open."
+     ],
+     [
+      "cache",
+      "Cache misses."
+     ],
+     [
+      "router",
+      "Router classifies it as an easy lookup: small model."
+     ],
+     [
+      "primary",
+      "Small model answers inside retry and a breaker."
+     ],
+     [
+      "out",
+      "Citation present, no personal data leaks."
+     ],
+     [
+      "stream",
+      "Answer streams back over SSE."
+     ]
+    ]
+   },
+   {
+    "name": "50-page upload overdraws the bucket",
+    "fail": [
+     "gw"
+    ],
+    "outcome": "The request <b>waits or is refused</b> at the gateway, before any provider call. The cap fires before the API call, not after.",
+    "steps": [
+     [
+      "client",
+      "A user sends a question with a 50-page upload: it can cost as much as fifty short questions."
+     ],
+     [
+      "gw",
+      "The gateway estimates tokens with a real tokeniser and reserves input plus the output ceiling. The token bucket (sized in tokens, not only requests) would overdraw."
+     ],
+     [
+      "wait",
+      "The request waits for the bucket to refill or is refused. Nothing reached a model, so nothing was spent."
+     ]
+    ]
+   },
+   {
+    "name": "Primary provider down",
+    "fail": [
+     "primary"
+    ],
+    "outcome": "The <b>warm fallback</b> answers with its own validated prompt; the response is tagged with the model that answered.",
+    "steps": [
+     [
+      "client",
+      "An employee asks a question during the Monday spike."
+     ],
+     [
+      "gw",
+      "Identity, bucket and budget pass."
+     ],
+     [
+      "guard",
+      "Screen passes."
+     ],
+     [
+      "fq",
+      "Queued by department weight."
+     ],
+     [
+      "orch",
+      "Context assembled; tools under a step cap."
+     ],
+     [
+      "ret",
+      "Permission-filtered retrieval returns chunks."
+     ],
+     [
+      "cache",
+      "Cache miss."
+     ],
+     [
+      "router",
+      "Routed to the primary model."
+     ],
+     [
+      "primary",
+      "Retries with backoff (honouring retry-after on a 429) fail; after enough failures the breaker opens."
+     ],
+     [
+      "fallback",
+      "Traffic moves to the warm fallback, which serves a steady share every day and has its own eval run."
+     ],
+     [
+      "out",
+      "Citation and PII checks pass."
+     ],
+     [
+      "stream",
+      "Answer streams back, tagged with the fallback model so cost and quality shifts are visible."
+     ]
+    ]
+   },
+   {
+    "name": "Both providers fail",
+    "fail": [
+     "primary",
+     "fallback"
+    ],
+    "outcome": "The person sees a <b>labelled \"try again shortly\"</b> answer: degrade in front of people. No error page, no silent failure.",
+    "steps": [
+     [
+      "client",
+      "A request arrives during a wider outage."
+     ],
+     [
+      "gw",
+      "Admitted. Under load the gateway sheds the async lane first."
+     ],
+     [
+      "orch",
+      "Context assembled."
+     ],
+     [
+      "ret",
+      "Permission-filtered retrieval runs."
+     ],
+     [
+      "cache",
+      "Cache miss."
+     ],
+     [
+      "router",
+      "Routed."
+     ],
+     [
+      "primary",
+      "Breaker open: no retries pile onto a provider that is already down."
+     ],
+     [
+      "fallback",
+      "The fallback fails too."
+     ],
+     [
+      "degraded",
+      "Labelled \"try again shortly\" answer. A provider outage degrades, never errors."
+     ]
+    ]
+   },
+   {
+    "name": "Permission filter unavailable",
+    "fail": [
+     "ret"
+    ],
+    "outcome": "Retrieval <b>fails closed</b>: no filter, no results. Anything guarding permissions refuses rather than degrades.",
+    "steps": [
+     [
+      "client",
+      "An employee asks about a document set."
+     ],
+     [
+      "gw",
+      "Identity established; permission scope derived once per request."
+     ],
+     [
+      "guard",
+      "Screen passes."
+     ],
+     [
+      "fq",
+      "Queued."
+     ],
+     [
+      "orch",
+      "Orchestrator asks retrieval for context."
+     ],
+     [
+      "ret",
+      "The permission filter cannot run, so the filter-before-search rule cannot be met."
+     ],
+     [
+      "noresults",
+      "No filter, no results. Zero answers may cite a document the user cannot open."
+     ]
+    ]
+   }
+  ]
+ },
+ "deep-dives": {
+  "type": "sequence",
+  "title": "Interactive: metering and the failover chain",
+  "subtitle": "Step through how the gateway meters a call and how retry, breaker and fallback handle failures.",
+  "actors": [
+   {
+    "id": "user",
+    "label": "User"
+   },
+   {
+    "id": "gw",
+    "label": "Gateway +<br>budget meter",
+    "kind": "gate"
+   },
+   {
+    "id": "retry",
+    "label": "Retry<br>(backoff)"
+   },
+   {
+    "id": "breaker",
+    "label": "Circuit<br>breaker",
+    "kind": "gate"
+   },
+   {
+    "id": "primary",
+    "label": "Primary<br>provider"
+   },
+   {
+    "id": "fallback",
+    "label": "Warm<br>fallback"
+   },
+   {
+    "id": "ops",
+    "label": "Alert /<br>on-call",
+    "kind": "outcome"
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Meter before the call",
+    "outcome": "The budget is checked <b>before</b> the call and settled after, so buckets do not drift by the gap between the ceiling and the real output.",
+    "steps": [
+     [
+      [
+       "user",
+       "gw"
+      ],
+      "Request arrives. Gateway estimates input tokens with a real tokeniser (a word-count heuristic underestimates).",
+      ""
+     ],
+     [
+      [
+       "gw"
+      ],
+      "Checks the user's and department's budget; reserves input estimate + the request's output ceiling.",
+      "good"
+     ],
+     [
+      [
+       "gw",
+       "breaker",
+       "primary"
+      ],
+      "Calls the provider.",
+      ""
+     ],
+     [
+      [
+       "primary",
+       "gw"
+      ],
+      "Response reports actual usage.",
+      ""
+     ],
+     [
+      [
+       "gw"
+      ],
+      "Settle: release the unused part of the output reservation.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "One bad call: 429 with retry-after",
+    "outcome": "<b>Retry handles one bad call.</b> The breaker stays closed and the user never sees the blip.",
+    "steps": [
+     [
+      [
+       "gw",
+       "breaker",
+       "retry",
+       "primary"
+      ],
+      "Call goes out through the closed breaker.",
+      ""
+     ],
+     [
+      [
+       "primary",
+       "retry"
+      ],
+      "429 with a retry-after header.",
+      "bad"
+     ],
+     [
+      [
+       "retry"
+      ],
+      "Waits at least as long as retry-after says, with jitter.",
+      ""
+     ],
+     [
+      [
+       "retry",
+       "primary"
+      ],
+      "Retry succeeds.",
+      "good"
+     ],
+     [
+      [
+       "primary",
+       "user"
+      ],
+      "Answer streams back.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Spend-cap 429",
+    "outcome": "A reached monthly spend cap <b>won't clear with retries</b>: it goes to an alert, not the retry loop.",
+    "steps": [
+     [
+      [
+       "gw",
+       "retry",
+       "primary"
+      ],
+      "Call goes out.",
+      ""
+     ],
+     [
+      [
+       "primary",
+       "retry"
+      ],
+      "429: monthly spend cap reached. No retry-after header.",
+      "bad"
+     ],
+     [
+      [
+       "retry",
+       "ops"
+      ],
+      "Not retried. Routed to an alert.",
+      "good"
+     ],
+     [
+      [
+       "ops"
+      ],
+      "Owner (finance partner plus product owner) acts on the budget; the retry loop never hammers the cap.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Provider down: breaker opens",
+    "outcome": "<b>A breaker handles a bad dependency.</b> The warm fallback answers; the response is tagged with the model that answered.",
+    "steps": [
+     [
+      [
+       "gw",
+       "breaker",
+       "retry",
+       "primary"
+      ],
+      "Calls fail repeatedly.",
+      "bad"
+     ],
+     [
+      [
+       "retry",
+       "primary"
+      ],
+      "Retries with backoff also fail.",
+      "bad"
+     ],
+     [
+      [
+       "breaker"
+      ],
+      "Breaker opens: stops sending traffic to the primary for a while, so retries don't pile on.",
+      "good"
+     ],
+     [
+      [
+       "breaker",
+       "fallback"
+      ],
+      "Traffic moves to the warm fallback: its own prompt, its own eval, a steady daily share.",
+      ""
+     ],
+     [
+      [
+       "fallback",
+       "user"
+      ],
+      "Answer served, tagged with the fallback model.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Cold fallback, then everything fails",
+    "outcome": "Degrade in front of people: the user gets a <b>labelled \"try again shortly\"</b> answer. The async lane stops and alerts instead of writing a half-finished report.",
+    "steps": [
+     [
+      [
+       "breaker"
+      ],
+      "Primary breaker is open.",
+      "bad"
+     ],
+     [
+      [
+       "breaker",
+       "fallback"
+      ],
+      "Traffic moves to a fallback that never served real traffic.",
+      ""
+     ],
+     [
+      [
+       "fallback"
+      ],
+      "Tool schemas and structured-output contracts aren't portable: the fallback fails at the worst moment.",
+      "bad"
+     ],
+     [
+      [
+       "fallback",
+       "user"
+      ],
+      "Labelled \"try again shortly\" answer: the person can judge it.",
+      "good"
+     ],
+     [
+      [
+       "ops"
+      ],
+      "Async lane stops and alerts. Fix: keep the fallback warm with a steady traffic share and its own eval.",
+      "good"
+     ]
+    ]
+   }
+  ]
+ },
+ "quick-review": {
+  "type": "flashcards",
+  "title": "Interactive: flashcard drill",
+  "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the Practice follow-ups, not this page.",
+  "cards": [
+   {
+    "q": "What did 100 volunteers prove?",
+    "a": "<b>Usefulness</b>, and nothing about cost, tail latency, permissions or adoption.",
+    "source": "page"
+   },
+   {
+    "q": "What do demos hide?",
+    "a": "<b>Traffic shape, tail latency, usage expansion, governance cost</b>, plus drifting prompts, pilot-sized quotas and one-person support.",
+    "source": "page"
+   },
+   {
+    "q": "Size the traffic.",
+    "a": "100,000 licensed &times; 30% active &times; 8 = <b>240,000</b> a day; 80% in 8 hours &asymp; 6.7/s; 3&times; peak &asymp; <b>20/s</b>.",
+    "source": "page"
+   },
+   {
+    "q": "What does one request carry?",
+    "a": "<b>6,000</b> input tokens (1,500 system and tools, 3,500 retrieved, 1,000 history) + <b>500</b> output. 1.44B in and 120M out a day; &asymp; 7.8M tokens a minute at peak.",
+    "source": "page"
+   },
+   {
+    "q": "Little's Law at peak?",
+    "a": "20/s &times; 5 s &asymp; <b>100</b> in flight. Halve latency, halve the slots.",
+    "source": "page"
+   },
+   {
+    "q": "Walk the cost levers.",
+    "a": "Pilot &asymp; $400 a month; naive &asymp; <b>$122,000</b>; routing 70% &asymp; $80,000; prefix cache &asymp; $74,000; 350-token output cap &asymp; <b>$67,000</b>. About 300&times;, not 1,000&times;.",
+    "source": "page"
+   },
+   {
+    "q": "Why 300&times; and not 1,000&times;?",
+    "a": "Only 30% of licensed users are active. <b>Adoption is a cost variable.</b>",
+    "source": "page"
+   },
+   {
+    "q": "What breaks at each tenfold step?",
+    "a": "<b>Identity</b> first, <b>capacity</b> second, <b>fairness and organisation</b> last. Fix each before the next step.",
+    "source": "page"
+   },
+   {
+    "q": "Name the three boundaries.",
+    "a": "<b>Admission</b>: the gateway. <b>Isolation</b>: retrieval and the cache key. <b>Change</b>: the control plane.",
+    "source": "page"
+   },
+   {
+    "q": "What does the gateway do?",
+    "a": "Identity, per-user limits, a fair queue, <b>metering before the call</b>, routing and safe caching.",
+    "source": "page"
+   },
+   {
+    "q": "What's the failover chain?",
+    "a": "Retry <b>inside</b> a breaker, a <b>warm fallback with its own eval</b>, then degradation. Never promise more uptime than the provider gives.",
+    "source": "page"
+   },
+   {
+    "q": "State the requirements.",
+    "a": "20/s sustained, 40/s burst for 10 minutes; first token &lt; 2 s p95, full answer &lt; 10 s p95; 99.9% own service; zero forbidden citations; &le; 20% p95 impact; budget &plusmn;10%; rollback &lt; 5 minutes.",
+    "source": "page"
+   },
+   {
+    "q": "How does rollout go?",
+    "a": "Shadow, canary for <b>48 hours</b>, waves of 1% &rarr; 10% &rarr; 50% &rarr; 100%, promote on the sponsor's sign-off. Rollback is a <b>pointer flip</b>.",
+    "source": "page"
+   },
+   {
+    "q": "How do you gate evaluation?",
+    "a": "Eval set from <b>production traffic</b>, gated on slices against the serving version, security held at <b>zero</b>.",
+    "source": "page"
+   },
+   {
+    "q": "How do you measure adoption?",
+    "a": "<b>Week-4 retention</b> and <b>override rate</b>; investigate a stall from data, to sessions, to users.",
+    "source": "page"
+   },
+   {
+    "q": "Answer the cost pivot.",
+    "a": "Routing, prefix caching, output caps, batching and budgets before the call, proved by <b>cost per successful task</b>.",
+    "source": "page"
+   },
+   {
+    "q": "How many sub-requests can an agent request become?",
+    "a": "<b>5&ndash;20</b>. Batch API runs at <b>50%</b> of standard cost.",
+    "source": "page"
+   },
+   {
+    "q": "Why not just autoscale?",
+    "a": "LLM load doesn't correlate with CPU. The limits are <b>provider tokens per minute, cost and fairness</b>, none of which more servers fix.",
+    "source": "added"
+   },
+   {
+    "q": "Build the fallback now or later?",
+    "a": "<b>Now</b>, warm, with its own eval. A cold fallback fails the first time it matters.",
+    "source": "added"
+   },
+   {
+    "q": "What do you cut to launch faster?",
+    "a": "The <b>answer cache</b> and the <b>model cascade</b>. Never identity, permission filtering or rollback.",
+    "source": "added"
+   },
+   {
+    "q": "One department wants a custom prompt. What do you do?",
+    "a": "A <b>configuration per department</b> behind the same gate, never a fork. A fork escapes the eval gate and the rollback pointer.",
+    "source": "added"
+   }
+  ]
+ }
+}
