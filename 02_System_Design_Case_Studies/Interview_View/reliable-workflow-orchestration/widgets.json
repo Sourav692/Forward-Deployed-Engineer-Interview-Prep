@@ -1,0 +1,156 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: trace order o-123 through the orchestrator",
+    "subtitle": "Pick a scenario, then press Play or step through it.",
+    "cols": 6,
+    "nodes": [
+      {"id": "api", "label": "Workflow API<br>(start:o-123)", "row": 1, "col": 1, "kind": "gate"},
+      {"id": "hist", "label": "Durable<br>history store", "row": 1, "col": 2},
+      {"id": "sched", "label": "Scheduler<br>(reads history)", "row": 1, "col": 3},
+      {"id": "queue", "label": "Activity<br>task queues", "row": 1, "col": 4},
+      {"id": "worker", "label": "Worker", "row": 1, "col": 5},
+      {"id": "pay", "label": "Payment provider<br>(pay:o-123)", "row": 1, "col": 6, "kind": "gate"},
+      {"id": "timer", "label": "Timer + signal/<br>approval gateway", "row": 2, "col": 3, "kind": "gate"},
+      {"id": "breaker", "label": "Bounded timeout +<br>circuit breaker", "row": 2, "col": 4, "kind": "gate"},
+      {"id": "crm", "label": "CRM update<br>(crm:o-123)", "row": 2, "col": 5},
+      {"id": "mail", "label": "Receipt email<br>(mail:o-123)", "row": 2, "col": 6},
+      {"id": "done", "label": "Closed: completed<br>+ audit summary", "row": 3, "col": 1, "kind": "outcome"},
+      {"id": "failed", "label": "Ended visibly<br>failed", "row": 3, "col": 2, "kind": "outcome"},
+      {"id": "comp", "label": "Compensation engine<br>(refund:o-123)", "row": 3, "col": 3},
+      {"id": "esc", "label": "Remind, escalate<br>or expire by policy", "row": 3, "col": 4, "kind": "outcome"},
+      {"id": "dlq", "label": "Fallback queue /<br>dead letter / person", "row": 3, "col": 5, "span": 2, "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Happy path", "outcome": "Each effect landed once under its own key, and the audit summary is built from history last.", "steps": [
+        ["api", "POST /v1/workflows/order_approval with Idempotency-Key start:o-123. A retried start returns the same instance ID."],
+        ["hist", "The opening event is written to durable history before anything downstream changes."],
+        ["sched", "The scheduler reads history, finds the amount positive, and enters the approval wait."],
+        ["timer", "A durable timer holds the seven-day deadline; the approval arrives later as a signal. Nothing sleeps in memory."],
+        ["queue", "The scheduler dispatches the payment activity and records the attempt."],
+        ["worker", "A worker takes the activity from the queue."],
+        ["pay", "Charge sent with pay:o-123; the provider returns a receipt."],
+        ["hist", "The completion receipt is committed to history."],
+        ["crm", "CRM update runs under crm:o-123."],
+        ["mail", "Receipt email runs under mail:o-123."],
+        ["done", "The workflow closes with an audit summary: route, waits, retries, interventions and final effect."]
+      ]},
+      {"name": "Approval sits past the threshold", "fail": ["timer"], "outcome": "No failure alarm fires. The wait is a first-class state, and policy decides whether to remind, escalate to a manager or let the request expire.", "steps": [
+        ["api", "Workflow started under start:o-123."],
+        ["hist", "Opening event recorded."],
+        ["sched", "Scheduler enters the approval wait."],
+        ["timer", "The approval waits. No worker polls; the deadline is a durable Timer row."],
+        ["timer", "The timeout threshold is passed, and the instance is routed to the queue that should act on it."],
+        ["esc", "By policy: send the reminder again, escalate to a manager or let the request expire. Never an improvised sleep loop."]
+      ]},
+      {"name": "Worker crashes after payment", "fail": ["worker"], "outcome": "One charge. The redelivered call reused pay:o-123, so the provider returned the existing charge; history and the receipt decided, not worker memory.", "steps": [
+        ["sched", "Scheduler dispatches the payment activity and logs an attempt."],
+        ["queue", "The queue hands it to a worker."],
+        ["pay", "Charge sent with pay:o-123; the payment system reports success."],
+        ["worker", "The worker dies before the completion receipt is written."],
+        ["sched", "No completion arrived or a timeout expired. The scheduler chooses a path from the state on record."],
+        ["queue", "Transient case: the queue redelivers the activity."],
+        ["pay", "The redelivered call reuses pay:o-123, so the provider returns the existing charge instead of charging again."],
+        ["hist", "The worker records the completion receipt."],
+        ["crm", "The run continues at the first unfinished step."]
+      ]},
+      {"name": "CRM fails permanently", "fail": ["crm"], "outcome": "Refund issued under refund:o-123; the run ends visibly failed, not quietly half-done.", "steps": [
+        ["pay", "Charge succeeded under pay:o-123; the receipt is in history."],
+        ["crm", "The CRM update under crm:o-123 returns a permanent error."],
+        ["sched", "The workflow does not claim full success; the failure is terminal after partial completion."],
+        ["comp", "The compensation engine issues the refund under refund:o-123 through the queue and records it."],
+        ["hist", "The failure and the compensation are recorded in history."],
+        ["failed", "The workflow ends visibly failed with an audit summary."]
+      ]},
+      {"name": "External API never answers", "fail": ["crm"], "outcome": "The dependency stopped being hammered and the worker pool was shielded; the work waits for a scheduled retry, a fallback queue or a person.", "steps": [
+        ["queue", "The CRM activity is dispatched."],
+        ["worker", "The worker calls the internal system under crm:o-123."],
+        ["crm", "No answer. No progress inside a known limit."],
+        ["breaker", "The bounded timeout fires; after repeated errors the circuit breaker stops calling the dependency for a while."],
+        ["sched", "Backoff spaces the retries: min(cap, base × 2^n) + jitter."],
+        ["dlq", "Still down for a long stretch: a fallback queue, dead-letter handling or a person stepping in."]
+      ]}
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: idempotency and concurrency drills",
+    "subtitle": "Pick a failure, then step through which record or key stops the duplicate.",
+    "actors": [
+      {"id": "sch", "label": "Scheduler"},
+      {"id": "wk", "label": "Worker(s)"},
+      {"id": "hist", "label": "History +<br>ActivityReceipt", "kind": "gate"},
+      {"id": "pay", "label": "Payment<br>provider", "kind": "gate"},
+      {"id": "crm", "label": "CRM"},
+      {"id": "cust", "label": "Customer", "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Crash between charge and receipt", "outcome": "One charge. Recovery trusted the provider's key and the record, not the worker's memory.", "steps": [
+        [["hist"], "HistoryEvent: intent to charge o-123 written before the call.", ""],
+        [["wk", "pay"], "charge(o-123, key = pay:o-123) succeeds at the provider.", ""],
+        [["wk"], "Worker crashes before writing the done entry or the ActivityReceipt.", "bad"],
+        [["sch", "hist"], "Lease expires; history shows intent but no completion. Attempted is not completed.", ""],
+        [["sch", "wk"], "Activity redelivered with the same key pay:o-123.", ""],
+        [["wk", "pay"], "Provider recognises pay:o-123 and returns the existing charge.", "good"],
+        [["wk", "hist"], "ActivityReceipt(pay:o-123, external_ref, captured) written; run continues at the CRM step.", "good"]
+      ]},
+      {"name": "Slow worker races its redelivery", "outcome": "The key protects concurrent calls as well as later retries: the second same-key request is refused while the first executes.", "steps": [
+        [["sch"], "The lease on worker A expires. That presumes A is dead but does not prove it.", ""],
+        [["sch", "wk"], "Worker B receives the redelivered charge activity.", ""],
+        [["wk", "pay"], "Worker A, merely slow, is still executing charge under pay:o-123.", "bad"],
+        [["wk", "pay"], "Worker B sends the same key while A's request is in flight.", ""],
+        [["pay", "wk"], "Stripe answers with a conflict and saves nothing for B's request.", "good"],
+        [["wk", "pay"], "B retries later and gets A's saved result. One charge.", "good"]
+      ]},
+      {"name": "One key for the whole workflow", "outcome": "With one key per side-effecting action, the CRM retry and the refund each run under their own key and nothing is suppressed.", "steps": [
+        [["wk", "pay"], "Charge stored under a shared workflow key.", ""],
+        [["wk", "crm"], "CRM retry under the same key collides with the payment's stored result.", "bad"],
+        [["wk", "pay"], "Refund under the same key is suppressed as a 'duplicate' of the charge.", "bad"],
+        [["cust"], "The customer stays charged for a failed order.", "bad"],
+        [["hist"], "Fix: pay:o-123, crm:o-123, mail:o-123, refund:o-123, one per action.", "good"]
+      ]},
+      {"name": "Card declined, customer updates card", "outcome": "The deliberate second attempt runs under pay:o-123:2, recorded in history first, so it is a new charge on purpose, never an accidental duplicate.", "steps": [
+        [["wk", "pay"], "charge under pay:o-123 is declined.", ""],
+        [["pay"], "Stripe saves the first response once execution starts, including a decline or a 500 error.", ""],
+        [["wk", "pay"], "A retry under pay:o-123 returns that saved failure.", "bad"],
+        [["hist"], "The customer updates the card; key pay:o-123:2 is written to history before the call.", "good"],
+        [["wk", "pay"], "charge under pay:o-123:2 succeeds and its receipt is stored.", "good"]
+      ]},
+      {"name": "Two workers advance one instance", "outcome": "Optimistic concurrency lets only one write win; the stale worker retries or aborts instead of moving the instance from old state.", "steps": [
+        [["wk", "hist"], "Workers A and B both read WorkflowInstance o-123 at the same version.", ""],
+        [["wk", "hist"], "A writes: update where version = expected_version. Succeeds, and the version moves on.", "good"],
+        [["wk", "hist"], "B writes with the now-stale expected version.", "bad"],
+        [["hist", "wk"], "No row matches; B must retry from fresh state or abort.", "good"]
+      ]}
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the Practice follow-ups in the full casebook, not this page.",
+    "cards": [
+      {"q": "State the goal in one line.", "a": "Apply each business effect of a long-running process <b>exactly once</b>, keep its <b>state visible</b>, and <b>compensate</b> when a step fails.", "source": "page"},
+      {"q": "Why is payment the riskiest step?", "a": "It <b>cannot be reversed</b>. Whatever else degrades, the design must still <b>block a second payment</b>.", "source": "page"},
+      {"q": "What does the control plane hold, and what does the data plane do?", "a": "Control plane: <b>registry, scheduler, timers, signal gateway, compensation engine, operations UI</b>. It decides. Data plane: <b>queues and workers</b>. They act, so decisions scale apart from side effects.", "source": "page"},
+      {"q": "Who owns progress?", "a": "Only the <b>durable history store</b>. Queues deliver, workers suggest effects, and the scheduler rebuilds its view from history each time.", "source": "page"},
+      {"q": "The worker dies after payment succeeds. What decides the next move?", "a": "<b>History and the completion receipt</b> decide whether to redeliver or compensate. Worker memory never does.", "source": "page"},
+      {"q": "Name the idempotency keys.", "a": "One per side-effecting action: <code>pay:</code>, <code>crm:</code>, <code>mail:</code>, <code>refund:</code>.", "source": "page"},
+      {"q": "Retry vs compensation?", "a": "<b>Capped exponential backoff with jitter</b> spaces out attempts. Only an <b>explicit step such as a refund</b> reverses a charge that landed.", "source": "page"},
+      {"q": "How is the seven-day approval modelled?", "a": "A <b>durable timer state</b>, reminded, escalated or expired by policy. Never a sleep loop.", "source": "page"},
+      {"q": "Which steps fail closed, degrade or queue?", "a": "<b>Fail closed:</b> approval completion, payment authorisation, repairs. <b>Degrade:</b> email. <b>Queue:</b> CRM sync.", "source": "page"},
+      {"q": "How do you stop a stuck CRM connector hurting other tenants?", "a": "Partition <b>retry and dead-letter lanes by tenant and dependency</b>.", "source": "page"},
+      {"q": "How do definition changes reach running instances?", "a": "They don't by default: each running instance is <b>pinned to its starting definition version</b>, and changes ship as <b>new versions</b>.", "source": "page"},
+      {"q": "Orchestrated saga or choreography?", "a": "<b>Orchestrated saga</b>, because with choreography nobody can point to where a run stands.", "source": "page"},
+      {"q": "Derive the base rate and storage.", "a": "10 million active workflows, 100 million activities a day ≈ <b>1,157/s</b> average; peaks <b>3x to 10x</b>, headroom at least double the observed peak. 40 events × 1 KB × 10 million ≈ <b>400 GB</b> raw; 2 KB events ≈ <b>800 GB</b>. Documents in object storage behind <code>payload_ref</code>.", "source": "page"},
+      {"q": "What breaks first at 10x?", "a": "At 1 billion activities a day, about <b>11.6k/s</b>: replay latency, queue hot spots, storage fan-out or cost, <b>before application-server CPU</b>.", "source": "page"},
+      {"q": "Two caveats on idempotency sources?", "a": "The <b>409/422</b> split comes from an <b>expired IETF draft</b>. Stripe can <b>prune keys after 24 hours</b>.", "source": "page"},
+      {"q": "Give the gate order.", "a": "Model one workflow → prove <b>replay determinism and crash recovery</b> → add <b>operator visibility</b> → migrate <b>by version behind a canary</b>.", "source": "page"},
+      {"q": "Which six numbers do you watch?", "a": "Completion time, retries, stuck age, duplicated effects, compensations and manual repairs.", "source": "page"},
+      {"q": "Close in one sentence.", "a": "A durable orchestrator owns progress in append-only history, every side effect runs under its own idempotency key with a stored receipt, waits are timers and signals, failures follow a named policy with explicit compensation, and I ship one workflow only after replay and crash recovery prove nobody is ever charged twice.", "source": "page"},
+      {"q": "Where is the idempotency boundary?", "a": "At <b>each side-effecting business action</b>, not around the whole workflow. Match strictness to the harm a duplicate does: payment is irreversible, so <b>strictest</b>; email is a notification, so it needs duplicate suppression but can be <b>looser</b>.", "source": "added"},
+      {"q": "How do you roll out a new definition for running workflows?", "a": "Backward-compatible definitions, or pin new instances to a versioned definition while old ones finish. For in-flight changes, a deliberate migration path, compatibility layer or controlled cutover. Routine: <b>try on fresh instances, canary, check outcomes, then widen</b>.", "source": "added"},
+      {"q": "The interviewer pushes: faster recovery, stronger correctness, many tenants. What changes?", "a": "<b>Faster recovery:</b> automate more compensations, accept a higher chance an automated undo is wrong. <b>Stronger correctness:</b> fail closed more often, accept deeper queues and more human work. <b>Many tenants:</b> sharper blast-radius boundaries, retry and dead-letter lanes partitioned by tenant and dependency, tighter operator permissions.", "source": "added"},
+      {"q": "Repair the weak answer: 'I'd just retry until it works.'", "a": "Separate <b>transient from permanent</b> failures; add limits and backoff, plus a clear <b>dead-letter or human escalation</b> path.", "source": "added"}
+    ]
+  }
+}

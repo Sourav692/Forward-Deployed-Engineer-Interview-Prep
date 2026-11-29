@@ -1,0 +1,666 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: trace a request through the corrected design",
+    "subtitle": "Pick a scenario, then press Play or step through it. Recommendation stays dim: the Frankfurt request never starts it.",
+    "cols": 6,
+    "nodes": [
+      {
+        "id": "auth",
+        "label": "Auth (SSO/OIDC)<br>+ load balancer",
+        "row": 1,
+        "col": 1
+      },
+      {
+        "id": "gw",
+        "label": "API gateway<br>(rate limit inside)",
+        "row": 1,
+        "col": 2,
+        "kind": "gate"
+      },
+      {
+        "id": "cache",
+        "label": "Semantic cache<br>(checked first)",
+        "row": 1,
+        "col": 3,
+        "kind": "gate"
+      },
+      {
+        "id": "sup",
+        "label": "Supervisor<br>(spawn only needed)",
+        "row": 1,
+        "col": 4
+      },
+      {
+        "id": "syn",
+        "label": "Synthesiser<br>(settle conflicts)",
+        "row": 1,
+        "col": 5,
+        "kind": "gate"
+      },
+      {
+        "id": "reply",
+        "label": "Reply + cache<br>write-back",
+        "row": 1,
+        "col": 6,
+        "kind": "outcome"
+      },
+      {
+        "id": "thr",
+        "label": "Refused or<br>delayed",
+        "row": 2,
+        "col": 2,
+        "kind": "outcome"
+      },
+      {
+        "id": "hit",
+        "label": "Cached reply<br>(no agent spawned)",
+        "row": 2,
+        "col": 3,
+        "kind": "outcome"
+      },
+      {
+        "id": "search",
+        "label": "Search<br>(EMEA vector DB)",
+        "row": 2,
+        "col": 4
+      },
+      {
+        "id": "pay",
+        "label": "Payment<br>(idempotent, once)",
+        "row": 2,
+        "col": 5,
+        "kind": "gate"
+      },
+      {
+        "id": "pending",
+        "label": "Booking pending<br>policy check",
+        "row": 2,
+        "col": 6,
+        "kind": "outcome"
+      },
+      {
+        "id": "rec",
+        "label": "Recommendation<br>(idle)",
+        "row": 3,
+        "col": 2
+      },
+      {
+        "id": "pricing",
+        "label": "Pricing<br>(fare quote)",
+        "row": 3,
+        "col": 3
+      },
+      {
+        "id": "policy",
+        "label": "Policy<br>(rules lookup)",
+        "row": 3,
+        "col": 4
+      },
+      {
+        "id": "book",
+        "label": "Booking<br>(hold fare, no pay)",
+        "row": 3,
+        "col": 5
+      },
+      {
+        "id": "release",
+        "label": "Hold released,<br>nothing charged",
+        "row": 3,
+        "col": 6,
+        "kind": "outcome"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Cache hit",
+        "outcome": "An equivalent question was answered recently, so the cost is one cache lookup and no agent is spawned.",
+        "steps": [
+          [
+            "auth",
+            "SSO with OpenID Connect confirms the traveller; the load balancer picks a free API instance."
+          ],
+          [
+            "gw",
+            "The gateway applies rate limiting on the path every request already takes: no extra hop."
+          ],
+          [
+            "cache",
+            "Plain code checks the semantic cache before the supervisor's own model call. It hits."
+          ],
+          [
+            "hit",
+            "The stored answer goes straight back. No specialist starts."
+          ]
+        ]
+      },
+      {
+        "name": "Frankfurt booking, Policy clears",
+        "outcome": "One consistent reply. Payment ran once, with an idempotency key, only after Policy cleared the fare. Route and policy guidance may be cached; booking and payment details never are.",
+        "steps": [
+          [
+            "auth",
+            "Traveller in Frankfurt asks for a Singapore flight next Tuesday that fits company policy."
+          ],
+          [
+            "gw",
+            "Within the rate limit, so the gateway hands the request on."
+          ],
+          [
+            "cache",
+            "Cache lookup misses: a small delay, then the request continues."
+          ],
+          [
+            "sup",
+            "Supervisor starts Search, Pricing, Booking and Policy. Recommendation stays idle."
+          ],
+          [
+            "search",
+            "Search queries the EMEA vector store inside its own loop."
+          ],
+          [
+            "pricing",
+            "Pricing quotes the fare, in parallel with Search and the Policy rules lookup."
+          ],
+          [
+            "policy",
+            "Policy looks up the company's travel rules."
+          ],
+          [
+            "book",
+            "Booking checks availability and holds the fare through the Flight server once Search and Pricing supply it. It does not pay yet."
+          ],
+          [
+            "syn",
+            "Synthesiser collects the four results. Policy clears the held fare."
+          ],
+          [
+            "pay",
+            "Booking commits payment as one idempotent step, so a retried call cannot charge twice."
+          ],
+          [
+            "reply",
+            "One grounded reply goes to the user; only the reusable part is written back to the cache."
+          ]
+        ]
+      },
+      {
+        "name": "Policy overrides Booking",
+        "fail": [
+          "book"
+        ],
+        "outcome": "Policy wins and the hold is released. The override chose between keeping and releasing a hold, never between charging and refunding.",
+        "steps": [
+          [
+            "gw",
+            "Request passes the gateway's rate limit."
+          ],
+          [
+            "cache",
+            "Cache misses."
+          ],
+          [
+            "sup",
+            "Supervisor starts Search, Pricing, Booking and Policy."
+          ],
+          [
+            "search",
+            "Search finds the route from the EMEA store."
+          ],
+          [
+            "pricing",
+            "Pricing quotes the fare."
+          ],
+          [
+            "policy",
+            "Policy says this fare breaks the company's rules."
+          ],
+          [
+            "book",
+            "Booking has already held the fare it chose, but has not paid."
+          ],
+          [
+            "syn",
+            "Synthesiser settles the clash: Policy overrides Booking."
+          ],
+          [
+            "release",
+            "The hold is released and the user sees one consistent answer. Nothing to refund."
+          ]
+        ]
+      },
+      {
+        "name": "Over the rate limit",
+        "fail": [
+          "gw"
+        ],
+        "outcome": "The request is refused or delayed at the gateway, on the one path every request takes. No dead-end Rate Limiter box, no extra hop.",
+        "steps": [
+          [
+            "auth",
+            "Authenticated request arrives through the load balancer."
+          ],
+          [
+            "gw",
+            "The gateway's throttling rule finds the caller over the set rate."
+          ],
+          [
+            "thr",
+            "Refused or delayed before the cache, the supervisor or any agent does any work."
+          ]
+        ]
+      },
+      {
+        "name": "Policy agent times out",
+        "fail": [
+          "policy"
+        ],
+        "outcome": "No booking goes out that Policy has not cleared. A missing Recommendation could be left out and labelled; a missing Policy ruling cannot. (Timeout handling from the full casebook's Practice drill.)",
+        "steps": [
+          [
+            "cache",
+            "Cache misses."
+          ],
+          [
+            "sup",
+            "Supervisor starts Search, Pricing, Booking and Policy."
+          ],
+          [
+            "search",
+            "Search returns route content."
+          ],
+          [
+            "pricing",
+            "Pricing returns the fare."
+          ],
+          [
+            "book",
+            "Booking holds the fare, no payment."
+          ],
+          [
+            "policy",
+            "Policy fails to answer within its deadline, even after a retry."
+          ],
+          [
+            "syn",
+            "Synthesiser must not send a booking Policy has not cleared, so it holds the action."
+          ],
+          [
+            "pending",
+            "The user is told the booking is pending a policy check."
+          ]
+        ]
+      }
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: mechanism drills",
+    "subtitle": "Pick a drill, then step through which component does what, and where it would go wrong.",
+    "actors": [
+      {
+        "id": "usr",
+        "label": "Traveller",
+        "kind": "outcome"
+      },
+      {
+        "id": "cache",
+        "label": "Semantic<br>cache",
+        "kind": "gate"
+      },
+      {
+        "id": "sup",
+        "label": "Supervisor"
+      },
+      {
+        "id": "book",
+        "label": "Booking<br>agent"
+      },
+      {
+        "id": "pol",
+        "label": "Policy<br>agent"
+      },
+      {
+        "id": "syn",
+        "label": "Synthesiser",
+        "kind": "gate"
+      },
+      {
+        "id": "mcp",
+        "label": "Flight / Payment<br>MCP servers"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Tuesday vs Wednesday",
+        "outcome": "Embedding similarity handles the wording; route, date, cabin and company must match exactly, so the Wednesday request runs fresh.",
+        "steps": [
+          [
+            [
+              "usr",
+              "cache"
+            ],
+            "Earlier: 'Fly Frankfurt to Singapore next Tuesday' answered and cached.",
+            ""
+          ],
+          [
+            [
+              "usr",
+              "cache"
+            ],
+            "Now: 'FRA to SIN on Wednesday'. The two embed almost identically.",
+            ""
+          ],
+          [
+            [
+              "cache"
+            ],
+            "Pure similarity would return Tuesday's answer for a Wednesday flight.",
+            "bad"
+          ],
+          [
+            [
+              "cache"
+            ],
+            "Extracted parameters compared exactly: the date differs, so it is a miss.",
+            "good"
+          ],
+          [
+            [
+              "cache",
+              "sup"
+            ],
+            "Request continues to the supervisor, which picks the agents it needs.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Hold, then Policy override",
+        "outcome": "Booking held but never paid, so Policy's override only releases a hold. No charge, no refund.",
+        "steps": [
+          [
+            [
+              "sup",
+              "book",
+              "pol"
+            ],
+            "Supervisor starts Booking (after the Search and Pricing fare) and the Policy rules lookup.",
+            ""
+          ],
+          [
+            [
+              "book",
+              "mcp"
+            ],
+            "Booking checks availability and holds a fare through the Flight server, maybe several calls, in its own loop.",
+            ""
+          ],
+          [
+            [
+              "book",
+              "mcp"
+            ],
+            "Charging now would be a mistake: a later merge step cannot take a payment back.",
+            "bad"
+          ],
+          [
+            [
+              "pol",
+              "syn"
+            ],
+            "Policy rules the fare breaks the company's rules.",
+            ""
+          ],
+          [
+            [
+              "syn",
+              "mcp"
+            ],
+            "Synthesiser applies Policy over Booking; the hold is released.",
+            "good"
+          ],
+          [
+            [
+              "syn",
+              "usr"
+            ],
+            "One consistent answer reaches the traveller.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Payment retry",
+        "outcome": "The idempotency key makes the retry safe: one fare, one charge.",
+        "steps": [
+          [
+            [
+              "pol",
+              "syn"
+            ],
+            "Policy clears the held fare.",
+            ""
+          ],
+          [
+            [
+              "book",
+              "mcp"
+            ],
+            "Booking commits payment with an idempotency key.",
+            ""
+          ],
+          [
+            [
+              "book",
+              "mcp"
+            ],
+            "The call's reply is lost, so Booking retries.",
+            ""
+          ],
+          [
+            [
+              "mcp"
+            ],
+            "Without the key, the retry could charge twice.",
+            "bad"
+          ],
+          [
+            [
+              "mcp",
+              "book"
+            ],
+            "Same key, so the server treats it as the same request and charges once.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Discovery is not authorisation",
+        "outcome": "The tool server trusts a token issued for this user, not whichever agent calls it. (This caution is the casebook's addition, not the source's.)",
+        "steps": [
+          [
+            [
+              "book",
+              "mcp"
+            ],
+            "Booking finds the Payment server's tools with <code>tools/list</code> on a server it is connected to.",
+            ""
+          ],
+          [
+            [
+              "book",
+              "mcp"
+            ],
+            "Knowing the tool exists says nothing about which user may use it.",
+            "bad"
+          ],
+          [
+            [
+              "usr",
+              "book"
+            ],
+            "The user's identity from authentication travels with the request.",
+            ""
+          ],
+          [
+            [
+              "book",
+              "mcp"
+            ],
+            "The server requires a token issued for that user (MCP authorisation over HTTP builds on OAuth 2.1).",
+            "good"
+          ],
+          [
+            [
+              "pol"
+            ],
+            "The same identity lets Policy apply the right company's rules.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "What may be written back",
+        "outcome": "Reusable guidance may be cached; live fares need a fresh check, and bookings, payments and personal details never are. (Casebook reasoning; the source leaves cacheability open.)",
+        "steps": [
+          [
+            [
+              "syn",
+              "usr"
+            ],
+            "Synthesiser sends the reply: route guidance, a live fare and the traveller's booking.",
+            ""
+          ],
+          [
+            [
+              "syn",
+              "cache"
+            ],
+            "Caching the whole reply would replay one user's booking and details to the next user.",
+            "bad"
+          ],
+          [
+            [
+              "syn",
+              "cache"
+            ],
+            "Route and policy guidance with no user-specific or live-priced content may be written back.",
+            "good"
+          ],
+          [
+            [
+              "cache"
+            ],
+            "A cached fare may be stale by the time a second user asks, so it is left out.",
+            "good"
+          ],
+          [
+            [
+              "cache"
+            ],
+            "A booking or payment is an action, not an answer: never replayed.",
+            "good"
+          ]
+        ]
+      }
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the full casebook's Practice follow-ups, not this page.",
+    "cards": [
+      {
+        "q": "Say the corrected order.",
+        "a": "Authenticate → balance load → gateway (rate limiting) → supervisor checks the <b>semantic cache</b> (hit = reply, no agent) → miss: spawn <b>only needed specialists</b>, each in its own loop calling the shared backend → <b>synthesiser</b> merges and settles conflicts → reply, <b>written back to the cache</b>. Monitoring traces every stage.",
+        "source": "page"
+      },
+      {
+        "q": "Fault 1: rate limiter box off the load balancer, leading nowhere. Fix and question?",
+        "a": "Fix: rate limiting <b>inside the API gateway</b>. Question: is each box a component, or a <b>policy that belongs inside another</b>?",
+        "source": "page"
+      },
+      {
+        "q": "Fault 2: cache after all five agents. Fix and question?",
+        "a": "Fix: the supervisor <b>checks the cache before spawning</b>; a hit spawns nothing. Question: does the cache come <b>ahead of the work it avoids</b>?",
+        "source": "page"
+      },
+      {
+        "q": "Fault 3: one compulsory retrieval stage. Fix and question?",
+        "a": "Fix: each agent retrieves <b>in its own loop, only when needed</b>. Question: are agents <b>made to retrieve without need</b>?",
+        "source": "page"
+      },
+      {
+        "q": "Fault 4: one shared LLM, tool and MCP stage. Fix and question?",
+        "a": "Fix: a <b>shared backend</b> each agent calls on demand. Question: does every agent <b>loop and call tools by itself</b>?",
+        "source": "page"
+      },
+      {
+        "q": "Fault 5: no merge step. Fix and question?",
+        "a": "Fix: a <b>named synthesiser</b> that settles conflicts. Question: <b>where do results meet</b>, and who settles disagreements?",
+        "source": "page"
+      },
+      {
+        "q": "Shared or per-agent retrieval?",
+        "a": "Shared puts <b>residency and guardrails in one place</b> but every agent depends on it; per-agent matches LangGraph and CrewAI but risks <b>duplicate embedding stacks</b>. The mistake is drawing <b>RAG as a peer of the agents</b>.",
+        "source": "page"
+      },
+      {
+        "q": "When does another agent pay off?",
+        "a": "Extra agents cost <b>coordination and synthesis</b>. They pay off when <b>tools, guardrails or scaling differ</b>, as for Booking and Policy.",
+        "source": "page"
+      },
+      {
+        "q": "Semantic or traditional cache?",
+        "a": "Semantic matching catches <b>near-duplicates</b>, so a hit <b>skips the whole fan-out</b>. Deciding <b>what may be reused</b> is the hard part.",
+        "source": "page"
+      },
+      {
+        "q": "Regional or global stores?",
+        "a": "Regional eases <b>residency</b> and cuts <b>latency</b>; global is <b>simpler and consistent</b>. Regional stores help with GDPR residency but <b>are not compliance by themselves</b>.",
+        "source": "page"
+      },
+      {
+        "q": "What stays open until the customer answers?",
+        "a": "<b>Cacheable queries</b>, the <b>cache hit-rate target</b>, the <b>p95 latency target</b>, <b>each region's residency rules</b> and the <b>traffic mix</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Why do Search and Recommendation retrieve, but Booking and Policy rarely?",
+        "a": "Search and Recommendation need <b>regional travel content</b>; Booking works through booking and payment services and Policy applies rules. So each agent retrieves <b>inside its own loop</b>.",
+        "source": "page"
+      },
+      {
+        "q": "What does monitoring track?",
+        "a": "Across every stage: <b>latency</b>, <b>token usage</b>, <b>cache hit rate</b> and a <b>trace per agent</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Give the closing answer in one breath.",
+        "a": "Check the cache first, start only the agents a query needs, let each agent use the shared backend in its own loop, and let a synthesiser settle what they return before the reply goes out and back into the cache.",
+        "source": "page"
+      },
+      {
+        "q": "The Policy agent times out on a booking request. What does the synthesiser do?",
+        "a": "It must <b>not send a booking Policy has not cleared</b>. Hold the action, <b>retry Policy within a deadline</b>, and if it still fails, tell the user the booking is <b>pending a policy check</b>. A missing Recommendation can be left out and labelled. State per agent which outputs are <b>required</b> and which are <b>optional</b>.",
+        "source": "added"
+      },
+      {
+        "q": "Which queries may be served from the cache?",
+        "a": "General, slowly changing answers (baggage rules, destination guidance). Live fares and availability need a <b>short expiry or a fresh check</b>. One user's details or one company's policy must be <b>scoped</b> to that user or company. Bookings and payments are <b>actions, never replayed</b>. Ask for freshness and personalisation rules before naming a hit-rate target.",
+        "source": "added"
+      },
+      {
+        "q": "A team wants to add a Visa agent. Does it earn its place?",
+        "a": "Only if its <b>tools, guardrails or scaling needs differ</b> from every existing agent's. If visa checks need their own data and rules and can <b>block a booking</b> as Policy can, yes, and the synthesiser needs a rule for it. If it is one lookup, give Policy or Search a <b>visa tool</b>.",
+        "source": "added"
+      },
+      {
+        "q": "Who owns the regional vector DBs and the MCP tool registry?",
+        "a": "The source names this as the Staff gap and does not answer it. Give each shared service a <b>named owning team</b> for availability, access rules and changes, with agent teams as <b>consumers</b>. Without an owner, per-agent retrieval drifts into <b>duplicate embedding stacks</b>.",
+        "source": "added"
+      }
+    ]
+  }
+}
