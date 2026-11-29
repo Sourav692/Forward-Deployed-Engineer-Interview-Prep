@@ -1,0 +1,779 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: trace a question through the governed query path",
+    "subtitle": "Pick a scenario, then press Play or step through it.",
+    "cols": 6,
+    "nodes": [
+      {
+        "id": "auth",
+        "label": "Identity +<br>entitlements",
+        "row": 1,
+        "col": 1,
+        "kind": "gate"
+      },
+      {
+        "id": "resolve",
+        "label": "Metric resolver<br>(versioned registry)",
+        "row": 1,
+        "col": 2
+      },
+      {
+        "id": "ambig",
+        "label": "One approved<br>meaning?",
+        "row": 1,
+        "col": 3,
+        "kind": "gate"
+      },
+      {
+        "id": "schema",
+        "label": "Permitted schema<br>+ freshness",
+        "row": 1,
+        "col": 4
+      },
+      {
+        "id": "gen",
+        "label": "SQL generator<br>(narrow context)",
+        "row": 1,
+        "col": 5
+      },
+      {
+        "id": "ast",
+        "label": "AST parse +<br>policy / cost check",
+        "row": 1,
+        "col": 6,
+        "kind": "gate"
+      },
+      {
+        "id": "audit",
+        "label": "Append-only<br>QueryRun",
+        "row": 2,
+        "col": 1,
+        "kind": "outcome"
+      },
+      {
+        "id": "clarify",
+        "label": "Clarify or<br>analyst review",
+        "row": 2,
+        "col": 3,
+        "kind": "outcome"
+      },
+      {
+        "id": "deny",
+        "label": "Deny / narrow<br>with reason",
+        "row": 2,
+        "col": 5,
+        "kind": "outcome"
+      },
+      {
+        "id": "gw",
+        "label": "Read-only gateway<br>(on-behalf-of)",
+        "row": 2,
+        "col": 6
+      },
+      {
+        "id": "answer",
+        "label": "Answer + SQL,<br>lineage, freshness",
+        "row": 3,
+        "col": 1,
+        "kind": "outcome"
+      },
+      {
+        "id": "tableonly",
+        "label": "Table only +<br>review alert",
+        "row": 3,
+        "col": 2,
+        "kind": "outcome"
+      },
+      {
+        "id": "check",
+        "label": "Numbers match<br>table?",
+        "row": 3,
+        "col": 3,
+        "kind": "gate"
+      },
+      {
+        "id": "summ",
+        "label": "LLM result<br>summary",
+        "row": 3,
+        "col": 4
+      },
+      {
+        "id": "wh",
+        "label": "Warehouse<br>native RLS / CLS",
+        "row": 3,
+        "col": 5
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "\"What's Q3 revenue?\" (happy path)",
+        "fail": [],
+        "outcome": "The executive gets Finance's recognised-revenue number with its definition, SQL, lineage and freshness, and the run can be replayed next quarter.",
+        "steps": [
+          [
+            "auth",
+            "Resolve who the executive is and which rows they may see, before any schema or data lookup."
+          ],
+          [
+            "resolve",
+            "Pin \"revenue\" to Finance's versioned, owner-approved metric, not a guess about which column looks right."
+          ],
+          [
+            "ambig",
+            "Only one approved meaning fits this context, so no clarification is needed."
+          ],
+          [
+            "schema",
+            "Retrieve only the allowed tables, join path, lineage and freshness facts for that metric."
+          ],
+          [
+            "gen",
+            "The model proposes dialect-specific SQL from the narrow context. It proposes; it doesn't approve."
+          ],
+          [
+            "ast",
+            "Parse to an AST: read-only statement, permitted tables and columns, safe joins, entitlements rechecked, scan estimate under budget."
+          ],
+          [
+            "gw",
+            "Run through the bounded read-only gateway as the user, with a timeout and row limit."
+          ],
+          [
+            "wh",
+            "Warehouse-native row and column security applies to this executive, not to a shared service account."
+          ],
+          [
+            "summ",
+            "Generate the summary from the structured result table."
+          ],
+          [
+            "check",
+            "Every number in the summary appears in the table."
+          ],
+          [
+            "answer",
+            "Return definition, SQL, lineage, freshness caveats and the answer."
+          ],
+          [
+            "audit",
+            "Record actor, SQL hash, policy decision, bytes scanned and the metric, schema and policy versions."
+          ]
+        ]
+      },
+      {
+        "name": "\"Active customers\": two approved meanings",
+        "fail": [
+          "ambig"
+        ],
+        "outcome": "No SQL runs. The user is asked to pick 30-day or 90-day activity (or an analyst takes it), because a clarifying question costs one round trip and a guess costs an executive decision.",
+        "steps": [
+          [
+            "auth",
+            "Identity and entitlements resolved first."
+          ],
+          [
+            "resolve",
+            "\"Active customer\" maps to two approved definitions: 30-day and 90-day activity."
+          ],
+          [
+            "ambig",
+            "Two approved meanings fit. Even a high confidence score must not override two conflicting approved definitions."
+          ],
+          [
+            "clarify",
+            "Show the supported definitions and ask, or route to an analyst. A default is allowed only where an approved canonical meaning exists for this context."
+          ]
+        ]
+      },
+      {
+        "name": "\"Show me the numbers\": below the 60% gate",
+        "fail": [
+          "ambig"
+        ],
+        "outcome": "The clarify node fires because intent confidence is below 60%. The threshold is the insurer's example, to calibrate against reviewed intent labels, not a universal value.",
+        "steps": [
+          [
+            "auth",
+            "Identity and entitlements resolved."
+          ],
+          [
+            "resolve",
+            "The classifier scores the intent (simple_kpi, deep_analysis, document_lookup, visualization or conversational) with a confidence score."
+          ],
+          [
+            "ambig",
+            "Confidence is below 60%, so the system doesn't guess a metric."
+          ],
+          [
+            "clarify",
+            "Ask a clarifying question. A threshold makes the behaviour testable and tunable; \"the model will ask when unsure\" doesn't."
+          ]
+        ]
+      },
+      {
+        "name": "Hidden column or oversized scan",
+        "fail": [
+          "ast"
+        ],
+        "outcome": "Fail closed before the gateway: the hidden column is denied and the oversized scan must be narrowed, rewritten to a bounded window or pre-aggregation, or approved by a privileged role. Never \"just try it\".",
+        "steps": [
+          [
+            "auth",
+            "Identity and entitlements resolved."
+          ],
+          [
+            "resolve",
+            "Metric pinned to its governed definition."
+          ],
+          [
+            "ambig",
+            "One approved meaning."
+          ],
+          [
+            "schema",
+            "Schema metadata filtered to what this user may see."
+          ],
+          [
+            "gen",
+            "The model proposes SQL that selects a restricted column and scans a year of events."
+          ],
+          [
+            "ast",
+            "The AST shows a column outside the user's permitted set, and the dry-run scan estimate is over budget. Valid SQL isn't safe SQL."
+          ],
+          [
+            "deny",
+            "Deny with a reason, or narrow the date window. Never retry a policy denial with a stronger model."
+          ],
+          [
+            "audit",
+            "The policy decision and redacted evidence are logged on the query run."
+          ]
+        ]
+      },
+      {
+        "name": "Summary says 42M, table says 41.2M",
+        "fail": [
+          "check"
+        ],
+        "outcome": "The executive sees the table, SQL and lineage without the sentence; a reviewer sees the rejected draft.",
+        "steps": [
+          [
+            "auth",
+            "Identity and entitlements resolved."
+          ],
+          [
+            "resolve",
+            "Q3 revenue pinned to recognised revenue."
+          ],
+          [
+            "ambig",
+            "One approved meaning."
+          ],
+          [
+            "schema",
+            "Permitted schema and freshness retrieved."
+          ],
+          [
+            "gen",
+            "SQL proposed from the narrow context."
+          ],
+          [
+            "ast",
+            "Policy and scan budget pass."
+          ],
+          [
+            "gw",
+            "Executed read-only as the user."
+          ],
+          [
+            "wh",
+            "Native row and column security applied; the table says Q3 recognised revenue is 41.2 million."
+          ],
+          [
+            "summ",
+            "The draft summary says \"revenue rose to 42 million\"."
+          ],
+          [
+            "check",
+            "The cross-check finds 42 nowhere in the result. Reject the prose."
+          ],
+          [
+            "tableonly",
+            "Return the table alone and alert the review queue. A down or untrusted summary generator also degrades to the table."
+          ]
+        ]
+      },
+      {
+        "name": "Policy engine unavailable",
+        "fail": [
+          "ast"
+        ],
+        "outcome": "Fail closed. Substituting an unrestricted service account so the user still gets an answer is exactly the leak the design exists to prevent.",
+        "steps": [
+          [
+            "auth",
+            "Identity resolved."
+          ],
+          [
+            "resolve",
+            "Metric pinned."
+          ],
+          [
+            "ambig",
+            "One approved meaning."
+          ],
+          [
+            "schema",
+            "Permitted schema retrieved."
+          ],
+          [
+            "gen",
+            "SQL proposed."
+          ],
+          [
+            "ast",
+            "The policy engine or entitlement check is unavailable, so the query can't be validated."
+          ],
+          [
+            "deny",
+            "Deny. Do not substitute an unrestricted service account."
+          ]
+        ]
+      }
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: failure drills at the execution boundary",
+    "subtitle": "Pick a drill, then step through which control catches it.",
+    "actors": [
+      {
+        "id": "user",
+        "label": "User"
+      },
+      {
+        "id": "gen",
+        "label": "SQL<br>generator"
+      },
+      {
+        "id": "cat",
+        "label": "Catalog +<br>metric registry"
+      },
+      {
+        "id": "ast",
+        "label": "AST parser<br>+ policy",
+        "kind": "gate"
+      },
+      {
+        "id": "cost",
+        "label": "Cost<br>estimator",
+        "kind": "gate"
+      },
+      {
+        "id": "gw",
+        "label": "Read-only<br>gateway"
+      },
+      {
+        "id": "wh",
+        "label": "Warehouse<br>RLS / CLS"
+      },
+      {
+        "id": "rev",
+        "label": "QueryRun +<br>review queue",
+        "kind": "outcome"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Hidden-column exfiltration",
+        "outcome": "Rejected before execution: email is outside the marketing actor's permitted columns. The identity can't read it anyway, so the model's willingness to refuse doesn't matter.",
+        "steps": [
+          [
+            [
+              "user",
+              "gen"
+            ],
+            "Marketing user asks for customer contact details.",
+            ""
+          ],
+          [
+            [
+              "gen",
+              "ast"
+            ],
+            "Proposed: SELECT email FROM customers. Perfectly valid SQL.",
+            "bad"
+          ],
+          [
+            [
+              "ast"
+            ],
+            "Permitted columns: customer_id, country, plan. email is not one of them.",
+            ""
+          ],
+          [
+            [
+              "ast",
+              "rev"
+            ],
+            "PolicyError: actor marketing may not access columns: email. Decision logged with redacted evidence.",
+            "good"
+          ],
+          [
+            [
+              "gw",
+              "wh"
+            ],
+            "Defence in depth: the read-only identity and native column policy would also block it.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Drill 1: wrong business question",
+        "outcome": "Publication blocked and evidence preserved; the user gets a clarified metric choice or human review, and the mapping, test case or prompt is tightened.",
+        "steps": [
+          [
+            [
+              "user",
+              "gen"
+            ],
+            "\"How many active customers?\"",
+            ""
+          ],
+          [
+            [
+              "gen"
+            ],
+            "SQL counts login activity; the governed definition requires paid activity. Rows return, chart renders.",
+            "bad"
+          ],
+          [
+            [
+              "gen",
+              "cat"
+            ],
+            "Detect: compare the query against governed metric metadata and approved aliases. Mismatch.",
+            ""
+          ],
+          [
+            [
+              "rev"
+            ],
+            "Contain: block publication, mark the run blocked, stop downstream sharing.",
+            "good"
+          ],
+          [
+            [
+              "rev"
+            ],
+            "Preserve: prompt hash, SQL text, policy decision, asset versions, rejection reason.",
+            "good"
+          ],
+          [
+            [
+              "user",
+              "rev"
+            ],
+            "Recover via clarified metric choice or review; prevent with tighter aliases and a semantic golden case.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Drill 2: schema drift",
+        "outcome": "Caught during plan validation, not after a failed warehouse call. The affected template fails closed until the cache is refreshed; a changed business definition is queued for review.",
+        "steps": [
+          [
+            [
+              "cat"
+            ],
+            "Overnight, a table is renamed and a join key shifts.",
+            ""
+          ],
+          [
+            [
+              "gen",
+              "ast"
+            ],
+            "A previously good template still produces plausible SQL.",
+            "bad"
+          ],
+          [
+            [
+              "ast",
+              "cat"
+            ],
+            "Plan validated against catalog versions: the version stamp doesn't match.",
+            ""
+          ],
+          [
+            [
+              "ast"
+            ],
+            "Fail closed on the affected template only, scoped by tenant, workflow and metric family.",
+            "good"
+          ],
+          [
+            [
+              "cat"
+            ],
+            "Refresh the schema cache through the async queue; regression replay on schema change.",
+            "good"
+          ],
+          [
+            [
+              "rev"
+            ],
+            "Business definition itself changed? Queue a review before resuming.",
+            ""
+          ]
+        ]
+      },
+      {
+        "name": "Drill 3: join fan-out",
+        "outcome": "Suspicious fan-out is refused or downgraded unless the user explicitly asked for a detailed expansion, which then carries an explicit caveat.",
+        "steps": [
+          [
+            [
+              "gen",
+              "ast"
+            ],
+            "SQL joins orders to a one-row-per-shipment table.",
+            ""
+          ],
+          [
+            [
+              "ast"
+            ],
+            "Syntactically valid; passes every SQL check. A two-shipment order would count twice.",
+            "bad"
+          ],
+          [
+            [
+              "ast",
+              "cost"
+            ],
+            "Validate join cardinality; compare expected row count with the metric's grain. Too many rows.",
+            ""
+          ],
+          [
+            [
+              "ast",
+              "user"
+            ],
+            "No detailed expansion was requested: refuse or downgrade. Never hope the aggregate looks plausible.",
+            "good"
+          ],
+          [
+            [
+              "rev"
+            ],
+            "Prevent: reviewed join paths, heuristics and golden cases.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Drill 4: excessive scan",
+        "outcome": "Estimated before execution and rewritten to a bounded window; if no rewrite exists, fail closed and ask the user to narrow or confirm. Cancellation after work starts can't recover cost.",
+        "steps": [
+          [
+            [
+              "user",
+              "gen"
+            ],
+            "\"Show me every event from the last year.\"",
+            ""
+          ],
+          [
+            [
+              "gen",
+              "cost"
+            ],
+            "Dry-run estimate exceeds the configured scan threshold. A LIMIT wouldn't reduce scan cost on a non-clustered table.",
+            "bad"
+          ],
+          [
+            [
+              "cost"
+            ],
+            "A bounded date window or approved pre-aggregation exists: rewrite to it.",
+            "good"
+          ],
+          [
+            [
+              "cost",
+              "gw"
+            ],
+            "Admitted with a timeout, row limit and engine-enforced maximum bytes billed.",
+            ""
+          ],
+          [
+            [
+              "gw",
+              "wh"
+            ],
+            "Runs read-only on behalf of the user under native row and column security.",
+            "good"
+          ],
+          [
+            [
+              "rev"
+            ],
+            "Per-metric scan budgets and trend alerts catch the slow creep (more than 20% above the seven-day baseline).",
+            ""
+          ]
+        ]
+      },
+      {
+        "name": "Policy engine down",
+        "outcome": "Fail closed with no shortcut. A broad service account would be exactly the leak the design exists to prevent.",
+        "steps": [
+          [
+            [
+              "user",
+              "gen"
+            ],
+            "An ordinary governed question arrives.",
+            ""
+          ],
+          [
+            [
+              "gen",
+              "ast"
+            ],
+            "SQL proposed; the policy engine or entitlement check is unavailable.",
+            "bad"
+          ],
+          [
+            [
+              "ast",
+              "gw"
+            ],
+            "Tempting shortcut: run through an unrestricted service account so the user still gets an answer.",
+            "bad"
+          ],
+          [
+            [
+              "ast"
+            ],
+            "Refuse. Policy evaluation failure fails closed; no indefinite retry, because this isn't a network glitch.",
+            "good"
+          ],
+          [
+            [
+              "rev"
+            ],
+            "Decision recorded; a queued request that keeps failing goes to the dead-letter path with redacted context.",
+            "good"
+          ]
+        ]
+      }
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the full casebook's follow-up probes, not this page.",
+    "cards": [
+      {
+        "q": "Trigger: wrong metric or grain.",
+        "a": "<b>Block</b> and clarify or send to analyst review; <b>add a golden case</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Trigger: schema drift or join fan-out.",
+        "a": "<b>Stop the affected query or template</b>; refresh the catalog and <b>validate cardinality</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Trigger: hidden column or policy failure.",
+        "a": "<b>Fail closed.</b>",
+        "source": "page"
+      },
+      {
+        "q": "Trigger: excessive scan.",
+        "a": "<b>Narrow the window</b> or pre-aggregate; <b>cancel if unsafe</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Trigger: summary mismatch.",
+        "a": "<b>Table only</b>, and alert the review queue.",
+        "source": "page"
+      },
+      {
+        "q": "Give the one sentence.",
+        "a": "The <b>metric registry</b> defines the business answer; the LLM translates the question and explains a <b>validated, read-only</b> result.",
+        "source": "page"
+      },
+      {
+        "q": "Draw the whiteboard flow.",
+        "a": "Identity → governed metric → ambiguity gate → permitted schema → LLM SQL proposal → AST policy + scan-cost check → read-only warehouse with native security → numeric cross-check → answer with SQL, lineage and caveats.",
+        "source": "page"
+      },
+      {
+        "q": "Is this an agent?",
+        "a": "Default is a <b>governed query workflow</b>. A supervisor only for a real multi-specialist task: it <b>routes</b>, while policy and warehouse controls stay authoritative.",
+        "source": "page"
+      },
+      {
+        "q": "What do you ask first?",
+        "a": "Who owns the <b>first ten metrics</b>? Does a <b>semantic layer</b> exist? Which <b>warehouse and dialect</b>? Is row/column security <b>native</b>? Which <b>ambiguity</b> needs clarification? <b>Scan and latency budgets</b>? Where is the <b>analyst review threshold</b>? What <b>audit evidence</b>?",
+        "source": "page"
+      },
+      {
+        "q": "What is the release gate, and why?",
+        "a": "<b>Semantic correctness</b>, because valid SQL can answer the wrong business question.",
+        "source": "page"
+      },
+      {
+        "q": "What four controls guard execution?",
+        "a": "<b>Read-only credentials</b>, an <b>execution-time entitlement check</b>, <b>warehouse-native</b> row and column security, and a <b>scan budget</b>. And parse the AST: regex and prompt rules don't stop unsafe SQL.",
+        "source": "page"
+      },
+      {
+        "q": "Recall the insurer example numbers.",
+        "a": "Clarify intent <b>below 60%</b>; a handful of governed metric views; an <b>eight-node</b> supervisor; a <b>16-asset</b> index. Source examples to confirm with the customer.",
+        "source": "page"
+      },
+      {
+        "q": "What are the cost and trust signals?",
+        "a": "Warehouse compute per answer <b>more than 20%</b> above the seven-day baseline. Trust <b>4.2/5 or 80% positive</b>. Copilot: ≥ 90% supported claims, 95% correct citations, 95% correct high-risk escalation.",
+        "source": "page"
+      },
+      {
+        "q": "Give the cost answer.",
+        "a": "Measure retries, tokens and warehouse compute. Send <b>metric definitions, not the full schema</b>; prefer approved operations, dry-run SQL, cap scans, cache only within tenant, permission and version scope. <b>Don't retry a wrong definition with a stronger model.</b>",
+        "source": "page"
+      },
+      {
+        "q": "Give the interview close.",
+        "a": "\"Ten governed metrics, a clarifying gate, AST and cost checks, read-only execution, and analyst-reviewed semantic correctness before executive rollout.\"",
+        "source": "page"
+      },
+      {
+        "q": "The SQL is valid but catastrophically expensive. What now?",
+        "a": "Valid isn't safe. A cost and policy step before execution looks for <b>unbounded scans, missing date filters, explosive joins</b> and table budget breaches. Too expensive → narrow the question, propose a cheaper rewrite, or require privileged approval.",
+        "source": "added"
+      },
+      {
+        "q": "How do you keep a service account from reading unrestricted data for a user?",
+        "a": "Run the query <b>as the user (on-behalf-of)</b> so native RLS/CLS applies to them. Resolve entitlements per request, <b>re-check at execution</b>, and filter schema metadata to what the user may see.",
+        "source": "added"
+      },
+      {
+        "q": "Two different queries should return the same number. How do you know?",
+        "a": "Golden cases pair question, approved SQL, expected shape and <b>expected values on a fixed test dataset</b>. Compare both on that fixture (nulls, duplicate join keys, date boundaries, grain). Matching shapes alone can't prove the same number; <b>analyst review</b> still checks the governed definition.",
+        "source": "added"
+      },
+      {
+        "q": "The executive says the number changed since last quarter. Why?",
+        "a": "Metric versions are retained and each query run records the <b>metric and schema versions</b> used, so the two runs are <b>diffed by definition</b>, not by guesswork.",
+        "source": "added"
+      }
+    ]
+  }
+}

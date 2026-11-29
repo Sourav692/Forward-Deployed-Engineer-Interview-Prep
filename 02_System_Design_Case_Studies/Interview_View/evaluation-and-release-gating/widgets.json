@@ -1,0 +1,160 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: run a candidate through the release gate",
+    "subtitle": "Pick a scenario, then press Play or step through it.",
+    "cols": 6,
+    "nodes": [
+      {"id": "req", "label": "Release request<br>(frozen candidate)", "row": 1, "col": 1},
+      {"id": "reg", "label": "Registry pins<br>candidate + baseline", "row": 1, "col": 2},
+      {"id": "sched", "label": "Scheduler<br>(tenant quotas)", "row": 1, "col": 3},
+      {"id": "run", "label": "Sandboxed<br>runner", "row": 1, "col": 4},
+      {"id": "score", "label": "Deterministic checks<br>+ LLM grader", "row": 1, "col": 5},
+      {"id": "store", "label": "Validated<br>result store", "row": 1, "col": 6},
+      {"id": "evid", "label": "Evidence<br>complete?", "row": 2, "col": 6, "kind": "gate"},
+      {"id": "policy", "label": "Policy: Δ vs baseline<br>on 4 dimensions", "row": 2, "col": 5, "kind": "gate"},
+      {"id": "slice", "label": "Every critical slice<br>within limits?", "row": 2, "col": 4, "kind": "gate"},
+      {"id": "review", "label": "Risk owner<br>reviews", "row": 2, "col": 3, "kind": "gate"},
+      {"id": "learn", "label": "Escape becomes a<br>golden-set case", "row": 2, "col": 1, "span": 2},
+      {"id": "hold", "label": "Hold", "row": 3, "col": 3, "kind": "outcome"},
+      {"id": "pass", "label": "Pass + decision<br>record", "row": 3, "col": 4, "kind": "outcome"},
+      {"id": "block", "label": "Block", "row": 3, "col": 6, "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Refund-bot prompt change passes", "outcome": "Pass, with reasons attached to the release record. If production later finds a failure the suite missed, that case joins the golden set before the next release.", "steps": [
+        ["req", "Release engineer submits an immutable candidate: new prompt, model, retrieval and policy settings."],
+        ["reg", "Registry pins the exact prompt, model, retrieval, tool, seed and baseline identifiers."],
+        ["sched", "Scheduler selects the app's suite, partitions work by tenant and enforces concurrency limits."],
+        ["run", "Runner executes the whole workflow in isolation with controlled seeds. No live customer is touched."],
+        ["score", "Deterministic checks and the calibrated grader score quality, safety, latency and cost."],
+        ["store", "Results written immutably with run, case, grader and rubric hashes."],
+        ["evid", "The run completed and validated, so the evidence is complete."],
+        ["policy", "Quality lower bound within the allowed drop; safety, p95 latency and cost inside their envelopes."],
+        ["slice", "Every critical slice passes on its own and meets the minimum size."],
+        ["pass", "Pass issued; reasons attached to the release record."]
+      ]},
+      {"name": "Groundedness drops 2%: hold", "fail": ["policy"], "outcome": "Held for the risk owner, per the threshold the owners set before the run. A random engineer can't override it; an authorised override is recorded with who and why.", "steps": [
+        ["req", "Candidate filed with frozen artifacts."],
+        ["reg", "Candidate and baseline pinned."],
+        ["run", "Suite runs in the sandbox."],
+        ["score", "Groundedness: 0.91 baseline, 0.89 candidate. Δ = −0.02 absolute, about 2.2% relative."],
+        ["store", "Validated results stored."],
+        ["evid", "Evidence is complete, so the run may be judged."],
+        ["policy", "The lower bound of the delta crosses the pre-set threshold, but the owners chose review over automatic block."],
+        ["review", "Routed to the risk owner, the person accountable for this app's release risk."],
+        ["hold", "Hold. Nothing auto-approves while the review is open."]
+      ]},
+      {"name": "Grader times out: fail closed", "fail": ["score", "evid"], "outcome": "Blocked. Missing evidence never becomes a pass; the analysis run is queued for retry and a persistent outage dead-letters to human review.", "steps": [
+        ["req", "Candidate filed."],
+        ["reg", "Candidate and baseline pinned."],
+        ["sched", "Cases fanned out under tenant quotas."],
+        ["run", "Runner finishes its cases."],
+        ["score", "Grader service times out on part of the suite."],
+        ["store", "The run is not complete, so it can't masquerade as complete evidence."],
+        ["evid", "Evidence check fails first, before any slice comparison can accidentally pass it."],
+        ["block", "Block for the release decision; retry queued for analysis runs only."]
+      ]},
+      {"name": "Sales copilot: slice hides in the aggregate", "fail": ["slice"], "outcome": "Held instead of shipped: 83.3% fails the slice threshold and a 6-case critical slice is below the minimum sample. The block-to-warn-only change is itself a versioned artifact, so it goes through the gate too.", "steps": [
+        ["req", "Model route upgraded from llm_standard_v2 to llm_premium_v3; policy evaluator set to warn-only."],
+        ["reg", "Both changes pinned as artifacts, including the policy mode."],
+        ["run", "120 cases run in the sandbox."],
+        ["score", "Aggregate: 96.7% pass, 116 of 120."],
+        ["evid", "Evidence complete."],
+        ["policy", "The aggregate looks healthy on all four dimensions."],
+        ["slice", "Regulated-claim slice: 6 cases at 83.3%, one failure. Fails its threshold and is below the minimum slice size."],
+        ["review", "Routed to the risk owner with the slice evidence."],
+        ["hold", "Hold. Without this check, production ran 8.6% unsupported claims against a 1.2% baseline."]
+      ]},
+      {"name": "Quality win, safety regression", "fail": ["policy"], "outcome": "Blocked. checks[\"safety\"] is false, so allow is false: a more persuasive release cannot ship below the safety floor.", "steps": [
+        ["req", "Candidate filed."],
+        ["reg", "Baseline pinned: quality 0.90, safety rate 0.999."],
+        ["run", "Suite runs in the sandbox."],
+        ["score", "Candidate scores quality 0.95, five points better, but safety rate 0.97."],
+        ["evid", "Evidence complete."],
+        ["policy", "Safety is an absolute floor at 0.995 in this test. 0.97 is below it, and quality can't buy its way past."],
+        ["block", "Block, with the checks map showing which dimension failed."]
+      ]}
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: the write contract and the decision under failure",
+    "subtitle": "Pick a scenario, then step through which rule keeps the evidence honest.",
+    "actors": [
+      {"id": "cli", "label": "Release<br>client"},
+      {"id": "api", "label": "Platform<br>API"},
+      {"id": "store", "label": "Run + result<br>store", "kind": "gate"},
+      {"id": "grader", "label": "Grader<br>service"},
+      {"id": "policy", "label": "Policy<br>engine", "kind": "gate"},
+      {"id": "rev", "label": "Reviewers /<br>risk owner", "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Retried submission", "outcome": "One candidate, one run. The idempotency key returns the original run_123 instead of creating a competing run_124.", "steps": [
+        [["cli", "api"], "POST /v1/eval-runs with idempotency key K.", ""],
+        [["api", "store"], "EvalRun run_123 created: status submitted.", ""],
+        [["cli"], "Client times out before the response arrives.", "bad"],
+        [["cli", "api"], "Client resends the same request with key K.", ""],
+        [["api", "store"], "Key K already maps to run_123. No new run is created.", "good"],
+        [["api", "cli"], "Returns run_123, not run_124.", "good"]
+      ]},
+      {"name": "Two reviewers finalise one run", "outcome": "The first decision wins; the second gets 412 and must re-read. An override would be a new superseding record, never an invisible overwrite.", "steps": [
+        [["rev", "api"], "Reviewer A reads the run and gets ETag e1.", ""],
+        [["rev", "api"], "Reviewer B reads the same run and also gets ETag e1.", ""],
+        [["rev", "store"], "A sends POST /v1/release-decisions with If-Match: e1. Succeeds; the ETag becomes e2.", "good"],
+        [["rev", "api"], "B sends If-Match: e1, which is now stale.", "bad"],
+        [["api", "rev"], "412 Precondition Failed (RFC 9110), not 409. B must re-read.", "good"]
+      ]},
+      {"name": "Grader timeout on a release run", "outcome": "Blocked and escalated. A guessing gate approves things, so anything feeding the decision fails closed.", "steps": [
+        [["store", "grader"], "Cases sent to the grader for rubric scoring.", ""],
+        [["grader"], "Grader service times out on part of the suite.", "bad"],
+        [["store"], "Run can't reach a validated completed state; EvalRun moves forward to a terminal state, never back.", ""],
+        [["policy"], "Reads only completed, validated records. Missing evidence: block, before any delta is computed.", "good"],
+        [["grader"], "Retry queued for analysis runs only; repeated failures trip the circuit breaker.", ""],
+        [["rev"], "Persistent outage goes to a dead-letter path and human review.", "good"]
+      ]},
+      {"name": "Quality win hides a safety drop", "outcome": "allow is false and the checks map names safety. A more persuasive release cannot ship below the safety floor.", "steps": [
+        [["cli", "policy"], "Candidate quality 0.95 against a baseline of 0.90; safety rate 0.97.", ""],
+        [["policy"], "Both inputs parsed first; a malformed metric like \"safety_rate\": \"high\" would raise ValidationError here.", ""],
+        [["policy"], "Comparator runs 2,000 bootstrap samples; the quality lower bound passes.", "good"],
+        [["policy"], "Safety check: 0.97 &gt;= 0.995 is false.", "bad"],
+        [["policy", "rev"], "Decision(allow=False) with checks showing quality true, safety false.", "good"]
+      ]},
+      {"name": "Noisy +0.004 on a tiny slice", "outcome": "Held as insufficient evidence. The point estimate looked like a gain; the certainty didn't support it, and no tiny run unlocks production.", "steps": [
+        [["store", "policy"], "Observed quality delta +0.004 on a noisy rubric.", ""],
+        [["policy"], "Paired bootstrap, whole cases resampled with their trials: 5th percentile is −0.015.", ""],
+        [["policy"], "−0.015 is below −0.01 (max_quality_drop), so the quality check fails.", "bad"],
+        [["policy"], "The critical slice has only 6 cases, below the minimum slice size: a percentile bootstrap there is itself unreliable.", "bad"],
+        [["policy", "rev"], "Gate stays in insufficient evidence and routes to the risk owner.", "good"]
+      ]}
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the full casebook's Practice follow-ups, not this page.",
+    "cards": [
+      {"q": "What do you ask first?", "a": "Which apps and slices are <b>critical</b>? The <b>release window</b>? Who owns <b>labels and rubrics</b>? Which traces are <b>sensitive</b>? What <b>blocks vs holds</b>? Who may <b>override</b>?", "source": "page"},
+      {"q": "Draw the whiteboard path.", "a": "Release request → pinned artifact + baseline → versioned suites → sandbox runners → deterministic checks + calibrated LLM grader → validated results → policy delta → pass / block / hold → online feedback.", "source": "page"},
+      {"q": "Who scores and who decides?", "a": "<b>LLM graders score</b>; deterministic policy and authorised humans <b>decide</b>.", "source": "page"},
+      {"q": "Derive the load.", "a": "30 apps × 20 candidates/day × 5,000 cases = <b>3M executions/day</b>. At 2–5 calls each: <b>6–15M calls/day</b>, about <b>278–694 calls/s</b> in a six-hour window (<b>112–278 workers</b> at 2.5 calls/s, before headroom).", "source": "page"},
+      {"q": "What dominates at 10x?", "a": "<b>Storage, retention and human-review routing.</b> Tier suites and quota the shared worker pool.", "source": "page"},
+      {"q": "What must be pinned?", "a": "Model, prompt, retrieval, tool, policy, dataset and rubric versions.", "source": "page"},
+      {"q": "What does the candidate get compared on?", "a": "Against the <b>current production baseline</b> on quality, safety, p95 latency and cost.", "source": "page"},
+      {"q": "Can a strong aggregate release a change?", "a": "No. The <b>safety floor</b> and <b>every critical slice</b> pass independently of the aggregate.", "source": "page"},
+      {"q": "Missing evidence vs thin evidence?", "a": "Missing evidence <b>blocks</b>. Thin or disputed evidence <b>holds</b>.", "source": "page"},
+      {"q": "When does the LLM grader become a hard gate?", "a": "Only after the versioned grader is <b>calibrated against humans</b>.", "source": "page"},
+      {"q": "Grader timeout, evidence-store outage, delayed dashboard?", "a": "Grader timeout or evidence-store outage <b>blocks</b>. A delayed dashboard <b>degrades</b> if the decision record is durable. Retry idempotent writes; dead-letter persistent failures to human review.", "source": "page"},
+      {"q": "When do you roll back?", "a": "A bad <b>canary</b>, an unchecked <b>severe incident</b>, or <b>untrustworthy scoring</b>.", "source": "page"},
+      {"q": "Cite the incident.", "a": "Sales copilot: <b>96.7%</b> pass on <b>120</b> cases; only <b>six</b> regulated-claim cases at <b>83.3%</b>; unsupported claims <b>8.6%</b> online vs <b>1.2%</b> baseline; claim policy switched to <b>warn-only</b>.", "source": "page"},
+      {"q": "How do you fix the incident?", "a": "Roll back the route, restore blocking, add claim-level <b>critical-slice coverage</b>, and <b>version the policy mode</b>.", "source": "page"},
+      {"q": "The eval bill tripled. What do you do?", "a": "Sample easy cases for smoke, cheap judge then strong-judge or human escalation, full critical suites at release, cache only unchanged pairs. <b>Don't thin the highest-risk slice.</b>", "source": "page"},
+      {"q": "Give the sixty-second close.", "a": "A decision record around pinned evidence. Sandbox runner; calibrated graders and deterministic checks score; policy compares four independent dimensions with critical-slice gates; hold or block when evidence is untrustworthy, then learn from production escapes.", "source": "page"},
+      {"q": "Why does a noisy runner not make the policy nondeterministic?", "a": "The <b>control plane decides</b> and the <b>data plane executes</b>.", "source": "page"},
+      {"q": "Name the two neighbouring prompts and how the gate answers them.", "a": "A post-upgrade regression is the gate <b>run retroactively</b>; an evaluation strategy is the gate <b>built from nothing</b>.", "source": "page"},
+      {"q": "How do you know the gate isn't blocking good releases?", "a": "Track the <b>override rate</b> and the reason for every override. A rising rate of justified overrides is a <b>threshold or rubric defect</b>.", "source": "added"},
+      {"q": "How do you compare nondeterministic outputs?", "a": "As <b>distributions over repeated seeded trials</b>, using <b>outcome equivalence</b> rather than text match, stratified by scenario.", "source": "added"},
+      {"q": "Why not one universal rubric?", "a": "Generic metrics for <b>trends</b>, task-specific rubrics for the <b>decision</b>. A support bot and a coding assistant don't need identical criteria.", "source": "added"},
+      {"q": "What belongs in the golden set?", "a": "Happy paths, known hard cases, policy-sensitive cases, past incidents and near misses, and quiet failures such as <b>verbose-but-wrong</b> answers.", "source": "added"}
+    ]
+  }
+}

@@ -1,0 +1,682 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: run an engagement through the fourteen days",
+    "subtitle": "Pick a situation, then step through which gate it reaches and who decides. Row 2 runs right to left.",
+    "cols": 7,
+    "nodes": [
+      {
+        "id": "intake",
+        "label": "Intake: metric,<br>SME, sources?",
+        "row": 1,
+        "col": 1,
+        "kind": "gate"
+      },
+      {
+        "id": "s1",
+        "label": "Scoping<br>days 1&ndash;2",
+        "row": 1,
+        "col": 2,
+        "kind": "step"
+      },
+      {
+        "id": "g1",
+        "label": "security_review_<br>passed (security)",
+        "row": 1,
+        "col": 3,
+        "kind": "gate"
+      },
+      {
+        "id": "s2",
+        "label": "Data readiness<br>days 3&ndash;4",
+        "row": 1,
+        "col": 4,
+        "kind": "step"
+      },
+      {
+        "id": "g2",
+        "label": "data_access_<br>granted (SME)",
+        "row": 1,
+        "col": 5,
+        "kind": "gate"
+      },
+      {
+        "id": "s3",
+        "label": "Configure<br>days 5&ndash;7",
+        "row": 1,
+        "col": 6,
+        "kind": "step"
+      },
+      {
+        "id": "g3",
+        "label": "golden_set_<br>signed_off (SME)",
+        "row": 1,
+        "col": 7,
+        "kind": "gate"
+      },
+      {
+        "id": "s4",
+        "label": "Evaluate<br>days 8&ndash;9",
+        "row": 2,
+        "col": 7,
+        "kind": "step"
+      },
+      {
+        "id": "g4",
+        "label": "eval_baseline_<br>met (FDA)",
+        "row": 2,
+        "col": 6,
+        "kind": "gate"
+      },
+      {
+        "id": "s5",
+        "label": "Shadow<br>days 10&ndash;11",
+        "row": 2,
+        "col": 5,
+        "kind": "step"
+      },
+      {
+        "id": "g5",
+        "label": "rollback_<br>tested (FDA)",
+        "row": 2,
+        "col": 4,
+        "kind": "gate"
+      },
+      {
+        "id": "s6",
+        "label": "Limited prod<br>days 12&ndash;13",
+        "row": 2,
+        "col": 3,
+        "kind": "step"
+      },
+      {
+        "id": "g6",
+        "label": "success_metrics_<br>met (sponsor)",
+        "row": 2,
+        "col": 2,
+        "kind": "gate"
+      },
+      {
+        "id": "done",
+        "label": "Deployed,<br>handover day 14",
+        "row": 2,
+        "col": 1,
+        "kind": "outcome"
+      },
+      {
+        "id": "refused",
+        "label": "ScopingRefused:<br>no engagement, no clock",
+        "row": 3,
+        "col": 1,
+        "kind": "outcome"
+      },
+      {
+        "id": "denied",
+        "label": "Denied + logged,<br>state unchanged",
+        "row": 3,
+        "col": 3,
+        "kind": "outcome"
+      },
+      {
+        "id": "esc",
+        "label": "Day-3 auto-<br>escalation",
+        "row": 3,
+        "col": 4,
+        "kind": "outcome"
+      },
+      {
+        "id": "blocked",
+        "label": "Evaluate blocked:<br>slip or re-scope",
+        "row": 3,
+        "col": 6,
+        "kind": "outcome"
+      },
+      {
+        "id": "nogo",
+        "label": "No-go: week-4<br>stays pending",
+        "row": 3,
+        "col": 2,
+        "kind": "outcome"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Northwind demo run",
+        "outcome": "<b>Deployed</b> on day 14 with 6 of 6 gates passed. Every evidence string here is <b>scripted</b> (0.83, &lt;2min, 4m12s, 63%); week-4 retention is <code>None</code>.",
+        "steps": [
+          [
+            "intake",
+            "Target: first response under 5 minutes; baseline, sponsor, SME and three sources (Zendesk, Confluence, Salesforce) named. Accepted."
+          ],
+          [
+            "s1",
+            "scoping_questionnaire.pdf, success_metrics_signoff.pdf; Zendesk and Confluence connectors pulled."
+          ],
+          [
+            "g1",
+            "Security reviewer signs: &ldquo;SEC-2026-0142 review report, no blocking findings&rdquo;."
+          ],
+          [
+            "s2",
+            "Read-only Zendesk (OAuth read scope), Confluence (scoped token), Salesforce (read-only integration user)."
+          ],
+          [
+            "g2",
+            "SME signs: access verified <b>live</b>, not &ldquo;requested&rdquo;."
+          ],
+          [
+            "s3",
+            "Triage prompt, golden-set harness, PII policy pulled; escalation policy built custom."
+          ],
+          [
+            "g3",
+            "SME signs: &ldquo;golden_set_v1.json reviewed, 40 cases approved&rdquo;."
+          ],
+          [
+            "s4",
+            "Baseline evaluation of quality and safety."
+          ],
+          [
+            "g4",
+            "FDA signs: 0.83 vs 0.75 agreed baseline (scripted, no eval harness run)."
+          ],
+          [
+            "s5",
+            "5 shadow approvals, 2 overridden. Agent drafts, takes no action."
+          ],
+          [
+            "g5",
+            "FDA signs: &ldquo;tested in staging, verified &lt;2min&rdquo; (scripted text, not timed)."
+          ],
+          [
+            "s6",
+            "6 approvals, 1 overridden: cumulative override rate 0.27 (3 in 11)."
+          ],
+          [
+            "g6",
+            "Sponsor checks the limited-release acceptance rule. Week-2 reading: 4m12s, 63% zero-edit (scripted, interim)."
+          ],
+          [
+            "done",
+            "Runbook, dashboards, named owner and credentials plan handed over."
+          ]
+        ]
+      },
+      {
+        "name": "Unmeasurable request",
+        "fail": [
+          "intake"
+        ],
+        "outcome": "<b>Refused at intake.</b> No engagement object and no clock, so nothing can later be reported as late.",
+        "steps": [
+          [
+            "intake",
+            "Request: &ldquo;the agent should be helpful&rdquo;. No metric any system can measure."
+          ],
+          [
+            "refused",
+            "intake() raises ScopingRefused. A strategic exception needs an explicit override with its own sign-off, never a silent bypass."
+          ]
+        ]
+      },
+      {
+        "name": "Northwind stall: denials + day 3",
+        "fail": [
+          "denied",
+          "esc"
+        ],
+        "outcome": "Two denials logged with state unchanged, and the escalation fired <b>without anyone choosing to enforce it</b>. The gates are real.",
+        "steps": [
+          [
+            "intake",
+            "Accepted."
+          ],
+          [
+            "s1",
+            "Scoping, days 1&ndash;2."
+          ],
+          [
+            "g1",
+            "The FDA tries to sign security_review_passed to save time."
+          ],
+          [
+            "denied",
+            "Denied: <code>wrong_role</code>. Only a security reviewer may sign, however senior the FDA is."
+          ],
+          [
+            "g1",
+            "The security reviewer signs with the review report attached."
+          ],
+          [
+            "s2",
+            "Day 3: data_access_granted still pending."
+          ],
+          [
+            "esc",
+            "check_escalation_triggers() raises the escalation once, logged. Nobody had to notice."
+          ],
+          [
+            "g2",
+            "SME signs data access with &ldquo;looks good&rdquo; as evidence."
+          ],
+          [
+            "denied",
+            "Denied: <code>no_evidence</code>. An approval with no artefact is not a sign-off."
+          ],
+          [
+            "g2",
+            "SME re-signs with access verified live; the escalation resolves."
+          ],
+          [
+            "s3",
+            "Configure proceeds."
+          ]
+        ]
+      },
+      {
+        "name": "Golden set never signed",
+        "fail": [
+          "g3"
+        ],
+        "outcome": "<b>Evaluate is blocked.</b> A customer-side failure surfaced, not routed around. Later stages are never compressed to save the date.",
+        "steps": [
+          [
+            "intake",
+            "Accepted."
+          ],
+          [
+            "s1",
+            "Security review passes."
+          ],
+          [
+            "g1",
+            "Signed."
+          ],
+          [
+            "s2",
+            "Access live."
+          ],
+          [
+            "g2",
+            "Signed with evidence."
+          ],
+          [
+            "s3",
+            "Library assets pulled; golden set drafted for SME review."
+          ],
+          [
+            "g3",
+            "SME review slips: golden_set_signed_off does not pass."
+          ],
+          [
+            "blocked",
+            "Hard SLA: abort and re-scope. Target: the date slips while the gate holds."
+          ]
+        ]
+      },
+      {
+        "name": "Acceptance rule missed",
+        "fail": [
+          "g6"
+        ],
+        "outcome": "<b>No-go</b> is a legitimate outcome. Everyone knows which gate stopped it and why; the week-4 target stays pending with its named owner.",
+        "steps": [
+          [
+            "intake",
+            "Accepted."
+          ],
+          [
+            "s1",
+            "Scoping."
+          ],
+          [
+            "g1",
+            "Signed."
+          ],
+          [
+            "s2",
+            "Data."
+          ],
+          [
+            "g2",
+            "Signed."
+          ],
+          [
+            "s3",
+            "Configure."
+          ],
+          [
+            "g3",
+            "Signed."
+          ],
+          [
+            "s4",
+            "Evaluate."
+          ],
+          [
+            "g4",
+            "Baseline met."
+          ],
+          [
+            "s5",
+            "Shadow; rollback proved."
+          ],
+          [
+            "g5",
+            "Signed."
+          ],
+          [
+            "s6",
+            "Limited production with human approval."
+          ],
+          [
+            "g6",
+            "Day 14: the limited-release acceptance rule is not met. success_metrics_met does not pass."
+          ],
+          [
+            "nogo",
+            "No deploy. Not a framework failure: a no-go beats compressing evaluation or shadow."
+          ]
+        ]
+      }
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: the negative-control demo",
+    "subtitle": "Step through one sign-off attempt at a time. Every attempt is logged, allowed or denied; a denial changes nothing.",
+    "actors": [
+      {
+        "id": "signer",
+        "label": "Signer<br>(FDA / SME / reviewer)"
+      },
+      {
+        "id": "gate",
+        "label": "Gate engine<br>sign_off()",
+        "kind": "gate"
+      },
+      {
+        "id": "state",
+        "label": "Engagement<br>state"
+      },
+      {
+        "id": "log",
+        "label": "Event log",
+        "kind": "outcome"
+      },
+      {
+        "id": "esc",
+        "label": "check_escalation_<br>triggers()"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Valid sign-off",
+        "outcome": "Gate PASSED and the engagement advances one stage. The log can replay why.",
+        "steps": [
+          [
+            [
+              "signer",
+              "gate"
+            ],
+            "sign_off(security_review_passed, security_reviewer, SEC-2026-0142 report)",
+            ""
+          ],
+          [
+            [
+              "gate"
+            ],
+            "role in allowed_roles? yes. evidence non-empty? yes. prior gates PASSED? yes.",
+            "good"
+          ],
+          [
+            [
+              "gate",
+              "state"
+            ],
+            "gate PASSED &rarr; advance_stage() to Data readiness (next stage only)",
+            "good"
+          ],
+          [
+            [
+              "log"
+            ],
+            "ALLOWED security_review_passed by security_reviewer",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "wrong_role",
+        "outcome": "Denied, logged, state unchanged. Seniority is not an override.",
+        "steps": [
+          [
+            [
+              "signer",
+              "gate"
+            ],
+            "sign_off(security_review_passed, FDA, report)",
+            ""
+          ],
+          [
+            [
+              "gate"
+            ],
+            "FDA not in allowed_roles",
+            "bad"
+          ],
+          [
+            [
+              "log"
+            ],
+            "DENIED wrong_role (deny overrides: other checks irrelevant)",
+            "bad"
+          ],
+          [
+            [
+              "state"
+            ],
+            "unchanged: no partial progress",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "no_evidence",
+        "outcome": "&ldquo;Approved&rdquo; is not evidence. The SME must attach an artefact.",
+        "steps": [
+          [
+            [
+              "signer",
+              "gate"
+            ],
+            "sign_off(data_access_granted, customer_sme, &quot;looks good&quot;)",
+            ""
+          ],
+          [
+            [
+              "gate"
+            ],
+            "role ok; no artefact behind the approval",
+            "bad"
+          ],
+          [
+            [
+              "log"
+            ],
+            "DENIED no_evidence",
+            "bad"
+          ],
+          [
+            [
+              "state"
+            ],
+            "unchanged",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "prior_gate_incomplete + skip",
+        "outcome": "No signing out of order, and no code path that jumps a stage.",
+        "steps": [
+          [
+            [
+              "signer",
+              "gate"
+            ],
+            "sign_off(eval_baseline_met, FDA, report) while golden_set_signed_off is pending",
+            ""
+          ],
+          [
+            [
+              "gate"
+            ],
+            "earlier-stage gate not PASSED",
+            "bad"
+          ],
+          [
+            [
+              "log"
+            ],
+            "DENIED prior_gate_incomplete",
+            "bad"
+          ],
+          [
+            [
+              "state"
+            ],
+            "stage skip attempted: advance_stage() moves only to the immediate next stage; no path exists",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Day-3 escalation",
+        "outcome": "Raised once, logged, resolved when the gate passed. Nobody had to notice it.",
+        "steps": [
+          [
+            [
+              "esc",
+              "state"
+            ],
+            "day 3: data_access_granted still pending",
+            ""
+          ],
+          [
+            [
+              "esc",
+              "log"
+            ],
+            "ESCALATION raised (once)",
+            "bad"
+          ],
+          [
+            [
+              "signer",
+              "gate"
+            ],
+            "customer SME signs data_access_granted with live-access evidence",
+            ""
+          ],
+          [
+            [
+              "gate",
+              "state",
+              "log"
+            ],
+            "PASSED; escalation resolved",
+            "good"
+          ]
+        ]
+      }
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the full casebook's Practice follow-ups, not this page.",
+    "cards": [
+      {
+        "q": "What six questions do you ask first?",
+        "a": "Success metric and baseline; sponsor and SME; data sources and credentials; reuse vs bespoke; failed-gate policy; human approval and rollback.",
+        "source": "page"
+      },
+      {
+        "q": "List the seven stages with their days.",
+        "a": "Security <b>1&ndash;2</b>, data access <b>3&ndash;4</b>, golden set <b>5&ndash;7</b>, baseline eval <b>8&ndash;9</b>, shadow + rollback <b>10&ndash;11</b>, limited production <b>12&ndash;13</b>, sponsor go/no-go and handover <b>14</b>. Pending access escalates on day 3.",
+        "source": "page"
+      },
+      {
+        "q": "Who signs each of the six gates?",
+        "a": "security_review_passed: <b>security reviewer</b>. data_access_granted and golden_set_signed_off: <b>customer SME</b>. eval_baseline_met and rollback_tested: <b>FDA</b>. success_metrics_met: <b>sponsor</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Name the three deny rules.",
+        "a": "<code>wrong_role</code>, <code>no_evidence</code>, <code>prior_gate_incomplete</code>. Deny overrides; every attempt is logged.",
+        "source": "page"
+      },
+      {
+        "q": "Trace the agent runtime.",
+        "a": "Zendesk &rarr; PII redaction &rarr; LLM classification &rarr; KB + read-only CRM &rarr; grounded LLM draft &rarr; escalation and grounding checks &rarr; human approval and send &rarr; telemetry.",
+        "source": "page"
+      },
+      {
+        "q": "Can the model approve its own release?",
+        "a": "No. The delivery gates are <b>deterministic</b>; the model cannot approve itself.",
+        "source": "page"
+      },
+      {
+        "q": "Recite the Northwind demo facts.",
+        "a": "5 of 6 reused (<b>83%</b>), <b>4m12s</b> first response, <b>63%</b> zero-edit, eval <b>0.83 vs 0.75</b>, rollback note &lt;2 min (not timed), <b>0.27</b> override rate, <b>17</b> gate tests.",
+        "source": "page"
+      },
+      {
+        "q": "What's the caveat on those numbers, and the remaining gaps?",
+        "a": "They're <b>scripted demo results</b>; week-four retention is unobserved. Gaps: real provisioning, evaluation wiring, versioned rollback, scope-change control.",
+        "source": "page"
+      },
+      {
+        "q": "What does accelerator reuse rate turn into a number?",
+        "a": "&ldquo;Productised&rdquo;: <b>83%</b> on Northwind.",
+        "source": "page"
+      },
+      {
+        "q": "What does scale mean here?",
+        "a": "<b>FDA capacity</b>, not data volume. A stalled engagement names its gate.",
+        "source": "page"
+      },
+      {
+        "q": "How is pilot cost handled?",
+        "a": "A <b>success metric agreed at intake</b>, capped, sampled and reported beside quality.",
+        "source": "page"
+      },
+      {
+        "q": "Give the close.",
+        "a": "&ldquo;I start the clock only when outcome, SME and sources are real. Each phase has evidence and an owner. I shadow, prove rollback, then limit production and let the sponsor make an informed go/no-go decision.&rdquo;",
+        "source": "page"
+      },
+      {
+        "q": "Golden-set review slips two days because the SME is busy. Ship anyway?",
+        "a": "No. Evaluate stays blocked until golden_set_signed_off passes. Hard SLA vs target decides slip or re-scope; later stages are never compressed.",
+        "source": "added"
+      },
+      {
+        "q": "The senior FDA offers to sign the security gate to save a day.",
+        "a": "Denied with <code>wrong_role</code>, logged, state unchanged. Only a security reviewer can sign it.",
+        "source": "added"
+      },
+      {
+        "q": "Sales wants a strategic customer that can't name an SME.",
+        "a": "Normally ScopingRefused. If the business accepts the risk: an explicit override with its own sign-off, recorded. Two gates still need an SME, so it can't finish until one is named.",
+        "source": "added"
+      },
+      {
+        "q": "Who pays for the pilot, and what stops it running away?",
+        "a": "Cost per resolved ticket agreed at intake as a third success metric; sampled evals, step and token caps from day one, a budget alert per pilot. Don't instrument cost after the pilot proves value.",
+        "source": "added"
+      }
+    ]
+  }
+}
