@@ -1,0 +1,724 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: trace a nightly run through the pipeline",
+    "subtitle": "Pick a scenario, then press Play or step through it.",
+    "cols": 6,
+    "nodes": [
+      {
+        "id": "api",
+        "label": "Job API<br>(idempotent request)",
+        "row": 1,
+        "col": 1,
+        "kind": "gate"
+      },
+      {
+        "id": "plan",
+        "label": "Planner: snapshot<br>+ manifest",
+        "row": 1,
+        "col": 2,
+        "kind": "gate"
+      },
+      {
+        "id": "queue",
+        "label": "Durable leased<br>queue",
+        "row": 1,
+        "col": 3
+      },
+      {
+        "id": "work",
+        "label": "Autoscaled<br>workers",
+        "row": 1,
+        "col": 4
+      },
+      {
+        "id": "coord",
+        "label": "Rate-limit<br>coordinator",
+        "row": 1,
+        "col": 5,
+        "kind": "gate"
+      },
+      {
+        "id": "model",
+        "label": "Model<br>endpoint",
+        "row": 1,
+        "col": 6
+      },
+      {
+        "id": "publish",
+        "label": "Publish complete<br>dataset",
+        "row": 2,
+        "col": 1,
+        "kind": "outcome"
+      },
+      {
+        "id": "recon",
+        "label": "Reconcile vs<br>manifest",
+        "row": 2,
+        "col": 2,
+        "kind": "gate"
+      },
+      {
+        "id": "ckpt",
+        "label": "Checkpoint,<br>then ack lease",
+        "row": 2,
+        "col": 3
+      },
+      {
+        "id": "sink",
+        "label": "Idempotent sink<br>(job, record, model_version)",
+        "row": 2,
+        "col": 4
+      },
+      {
+        "id": "valid",
+        "label": "Typed<br>validation",
+        "row": 2,
+        "col": 5,
+        "kind": "gate"
+      },
+      {
+        "id": "quar",
+        "label": "Quarantine<br>(reason + lineage)",
+        "row": 2,
+        "col": 6,
+        "kind": "outcome"
+      },
+      {
+        "id": "closed",
+        "label": "Run stopped<br>(fail closed)",
+        "row": 3,
+        "col": 1,
+        "kind": "outcome"
+      },
+      {
+        "id": "eta",
+        "label": "ETA forecaster",
+        "row": 3,
+        "col": 2,
+        "kind": "gate"
+      },
+      {
+        "id": "policy",
+        "label": "Pre-agreed policy:<br>publish 90% or hold",
+        "row": 3,
+        "col": 3,
+        "kind": "outcome"
+      },
+      {
+        "id": "stop",
+        "label": "Stop leasing,<br>page the owner",
+        "row": 3,
+        "col": 4,
+        "kind": "outcome"
+      },
+      {
+        "id": "retry",
+        "label": "Retry later<br>with backoff",
+        "row": 3,
+        "col": 6,
+        "kind": "outcome"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Happy path: Tuesday on time",
+        "fail": [],
+        "outcome": "Every manifest ID has exactly one validated result, so the publication manifest is promoted atomically before 6 a.m.",
+        "steps": [
+          [
+            "api",
+            "Operations creates Tuesday's job; the idempotency key means a client retry can't create a second job."
+          ],
+          [
+            "plan",
+            "Input, model, prompt and schema versions freeze; the manifest lists partitions balanced by processing cost."
+          ],
+          [
+            "queue",
+            "Durable leases hand out opaque partition IDs, never payloads."
+          ],
+          [
+            "work",
+            "A worker reads its range once and chunks it into batches of 64."
+          ],
+          [
+            "coord",
+            "The coordinator grants capacity before the call, under provider and per-tenant quotas."
+          ],
+          [
+            "model",
+            "The model labels the batch."
+          ],
+          [
+            "valid",
+            "Typed validation accepts the output."
+          ],
+          [
+            "sink",
+            "Each result is upserted under (job_id, record_id, model_version)."
+          ],
+          [
+            "ckpt",
+            "Only after the sink write does the checkpoint advance, then the lease is acknowledged."
+          ],
+          [
+            "eta",
+            "The forecaster shows the run landing before the deadline."
+          ],
+          [
+            "recon",
+            "Manifest IDs, unique results and quarantined records agree."
+          ],
+          [
+            "publish",
+            "Publish the complete dataset."
+          ]
+        ]
+      },
+      {
+        "name": "429, then garbage JSON",
+        "fail": [
+          "model",
+          "valid"
+        ],
+        "outcome": "The 429 record is retried later and succeeds; the record that is malformed twice goes to quarantine instead of an infinite retry loop.",
+        "steps": [
+          [
+            "work",
+            "Worker 7 holds the lease on r-1042's partition (illustrative ID)."
+          ],
+          [
+            "coord",
+            "Capacity granted, but the provider is near its token quota."
+          ],
+          [
+            "model",
+            "Provider returns 429: nothing ran, so nothing is written."
+          ],
+          [
+            "retry",
+            "Retry scheduled with exponential backoff and jitter, capped attempts."
+          ],
+          [
+            "model",
+            "Second call: one record comes back as garbage JSON."
+          ],
+          [
+            "valid",
+            "ValidationError: one bounded retry without backoff, still malformed."
+          ],
+          [
+            "quar",
+            "Quarantined with reason and lineage. A second bad answer means the input or prompt is wrong."
+          ]
+        ]
+      },
+      {
+        "name": "Worker crash after the sink write",
+        "fail": [
+          "work"
+        ],
+        "outcome": "Replay is harmless: the same key means the upsert changes nothing, at the cost of one repeated model call.",
+        "steps": [
+          [
+            "queue",
+            "Worker 7 leases a partition."
+          ],
+          [
+            "model",
+            "The model labels r-1042."
+          ],
+          [
+            "valid",
+            "Validation accepts it."
+          ],
+          [
+            "sink",
+            "Result upserted under (job_id, r-1042, model_version)."
+          ],
+          [
+            "work",
+            "Worker 7 crashes before the checkpoint advances."
+          ],
+          [
+            "queue",
+            "The lease expires; another worker replays the partition from the last checkpoint."
+          ],
+          [
+            "sink",
+            "Same key: the first validated commit is preserved and the repeat changes nothing."
+          ],
+          [
+            "ckpt",
+            "Checkpoint advances, then the lease is acknowledged."
+          ],
+          [
+            "recon",
+            "Reconciliation counts r-1042 once as a unique committed result."
+          ]
+        ]
+      },
+      {
+        "name": "45% done at 4 a.m.",
+        "fail": [
+          "eta"
+        ],
+        "outcome": "The named owner applies the option agreed before launch: publish the clearly labelled 90% that is done, or hold everything. Nobody improvises.",
+        "steps": [
+          [
+            "eta",
+            "Observed ≈3,125 records/s; the remaining 55M in 7,200 s needs ≈7,640/s, about 2.4× observed."
+          ],
+          [
+            "coord",
+            "Find the bottleneck: compute, a hot partition, provider throttling or sink backpressure."
+          ],
+          [
+            "work",
+            "Raise concurrency only if quota and sink both have headroom; split hot partitions with deterministic IDs."
+          ],
+          [
+            "stop",
+            "Deadline not reachable: stop new leases, checkpoint everything, page the owner with the exact incomplete count."
+          ],
+          [
+            "recon",
+            "Reconciliation checks manifest ID sets against the stored policy."
+          ],
+          [
+            "policy",
+            "Publish the labelled subset or hold, exactly as agreed. Never silently publish a partial dataset."
+          ]
+        ]
+      },
+      {
+        "name": "Broken snapshot hash",
+        "fail": [
+          "plan"
+        ],
+        "outcome": "Fail closed: the run stops rather than guess, because a retry against an unknown input can't prove what it retried.",
+        "steps": [
+          [
+            "api",
+            "Job request accepted with its deadline and publication policy."
+          ],
+          [
+            "plan",
+            "The snapshot hash doesn't match (or the model version is unknown)."
+          ],
+          [
+            "closed",
+            "The planner stops the run. Fail closed on the snapshot hash, the model version and the checkpoint."
+          ]
+        ]
+      }
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: worker-loop and contract drills",
+    "subtitle": "Pick a failure, then step through which rule keeps the result single and the progress honest.",
+    "actors": [
+      {
+        "id": "cli",
+        "label": "Client /<br>operator"
+      },
+      {
+        "id": "api",
+        "label": "Job API",
+        "kind": "gate"
+      },
+      {
+        "id": "q",
+        "label": "Queue<br>(leases)"
+      },
+      {
+        "id": "w",
+        "label": "Worker"
+      },
+      {
+        "id": "lim",
+        "label": "Limiter",
+        "kind": "gate"
+      },
+      {
+        "id": "m",
+        "label": "Model"
+      },
+      {
+        "id": "s",
+        "label": "Sink",
+        "kind": "gate"
+      },
+      {
+        "id": "c",
+        "label": "Checkpoint",
+        "kind": "outcome"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Crash after upsert_many(), before complete()",
+        "outcome": "The distinct record_id count equals the row count: one logical result per key, even though the model ran twice.",
+        "steps": [
+          [
+            [
+              "q",
+              "w"
+            ],
+            "queue.lease(job_id); source.read(range) reads the records once.",
+            ""
+          ],
+          [
+            [
+              "w",
+              "lim"
+            ],
+            "limiter.acquire(tokens): admission control before the quota breach.",
+            ""
+          ],
+          [
+            [
+              "w",
+              "m"
+            ],
+            "model.classify_batch(batch) for one batch of 64; validate_output(raw) passes.",
+            ""
+          ],
+          [
+            [
+              "w",
+              "s"
+            ],
+            "sink.upsert_many(key=record_id). The stored key is the full triple.",
+            "good"
+          ],
+          [
+            [
+              "w"
+            ],
+            "Worker crashes before checkpoints.advance() and queue.complete().",
+            "bad"
+          ],
+          [
+            [
+              "q"
+            ],
+            "Lease expires; the partition becomes visible again. No supervisor had to notice.",
+            ""
+          ],
+          [
+            [
+              "q",
+              "w",
+              "m"
+            ],
+            "A new worker replays from the last checkpoint against the same immutable snapshot.",
+            ""
+          ],
+          [
+            [
+              "w",
+              "s"
+            ],
+            "Same keys: first validated commit kept; a different hash would be recorded as a conflict.",
+            "good"
+          ],
+          [
+            [
+              "w",
+              "c"
+            ],
+            "checkpoints.advance() only after the sink write, then queue.complete().",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Same idempotency key, different payload",
+        "outcome": "One job, one id. A reused key with a different payload is a conflict, not a merge.",
+        "steps": [
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "POST /v1/batch-jobs with key K; the response times out at the client.",
+            ""
+          ],
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "Client retries with key K and the same payload.",
+            ""
+          ],
+          [
+            [
+              "api"
+            ],
+            "Same key, same payload: returns the original job. Still one job and one id.",
+            "good"
+          ],
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "A third call reuses K with a different payload.",
+            "bad"
+          ],
+          [
+            [
+              "api"
+            ],
+            "Rejected as a conflict (IETF draft section 2.7, Stripe idempotent requests).",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Malformed output twice",
+        "outcome": "Quarantined as a data-quality problem with lineage. Waiting longer would not fix a wrong input or prompt.",
+        "steps": [
+          [
+            [
+              "w",
+              "m"
+            ],
+            "model.classify_batch(batch) returns output that fails the typed boundary.",
+            "bad"
+          ],
+          [
+            [
+              "w"
+            ],
+            "ValidationError: queue.retry(backoff=False), exactly once.",
+            ""
+          ],
+          [
+            [
+              "w",
+              "m"
+            ],
+            "The second answer is malformed too.",
+            "bad"
+          ],
+          [
+            [
+              "w"
+            ],
+            "Re-raised as a data-quality problem; no loop until a lucky answer appears.",
+            "good"
+          ],
+          [
+            [
+              "w",
+              "s"
+            ],
+            "Record goes to quarantine with reason and lineage; nothing invalid is stored.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Provider throttles (429)",
+        "outcome": "Backoff at the coordinator keeps a quota squeeze from becoming a retry storm, and pending partitions stay durable.",
+        "steps": [
+          [
+            [
+              "w",
+              "lim"
+            ],
+            "limiter.acquire(tokens) grants capacity.",
+            ""
+          ],
+          [
+            [
+              "w",
+              "m"
+            ],
+            "Provider returns 429: rejected up front, so generally no tokens billed. Check usage records.",
+            "bad"
+          ],
+          [
+            [
+              "w",
+              "q"
+            ],
+            "TransientError: queue.retry(backoff=True) with jitter and capped attempts.",
+            ""
+          ],
+          [
+            [
+              "lim"
+            ],
+            "Repeated 429s: the coordinator slows leases; a circuit breaker stops failing calls.",
+            "good"
+          ],
+          [
+            [
+              "q"
+            ],
+            "Pending partitions stay durable in the queue; nothing is lost.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Two operators press pause",
+        "outcome": "Optimistic concurrency via ETag: neither operator overwrites the other's view, and a retried pause is harmless.",
+        "steps": [
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "Operator A: POST /v1/batch-jobs/{id}/pause with the current ETag.",
+            ""
+          ],
+          [
+            [
+              "api",
+              "q"
+            ],
+            "New leases stop; progress is preserved.",
+            "good"
+          ],
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "Operator B sends pause with the now-stale ETag.",
+            "bad"
+          ],
+          [
+            [
+              "api"
+            ],
+            "Conditional request fails; B rereads the state instead of overwriting it.",
+            "good"
+          ],
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "Pause on an already terminal job returns a state conflict, not a pretend success.",
+            "good"
+          ]
+        ]
+      }
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the Practice follow-up bank, not this page.",
+    "cards": [
+      {
+        "q": "What do you ask first?",
+        "a": "\"Is <b>6 a.m. a hard deadline</b>, and can we <b>publish partial results</b>?\" Then token distribution, provider quotas, permanent errors, fallback approval, replay or version requirements.",
+        "source": "page"
+      },
+      {
+        "q": "Restate the target in one sentence.",
+        "a": "A <b>replayable, cost-controlled batch by deadline</b> with clear recovery decisions when behind schedule.",
+        "source": "page"
+      },
+      {
+        "q": "Draw the whiteboard path.",
+        "a": "Job API → immutable snapshot + partition manifest → durable leases → workers → rate coordinator → classifier model or LLM → typed validation → idempotent sink → checkpoint + ack → reconcile + publish.",
+        "source": "page"
+      },
+      {
+        "q": "Who owns the workflow: the model or orchestration?",
+        "a": "The model <b>classifies or extracts</b>; <b>deterministic orchestration</b> owns the workflow.",
+        "source": "page"
+      },
+      {
+        "q": "When does the checkpoint advance?",
+        "a": "<b>Only after the sink write succeeds.</b>",
+        "source": "page"
+      },
+      {
+        "q": "Derive the rate.",
+        "a": "100M / 21,600 s ≈ <b>4,630 records/s</b>; +15% headroom ≈ <b>5,320/s</b>. At 10x (1B records) ≈ <b>53,200/s</b> with margin.",
+        "source": "page"
+      },
+      {
+        "q": "Derive the token load.",
+        "a": "270 tokens a record (250 in, 20 out): 100M × 270 ≈ <b>27B tokens</b> a run before retries, ≈ <b>1.43M tokens/s</b> at the planning rate.",
+        "source": "page"
+      },
+      {
+        "q": "What do retries cost?",
+        "a": "5% retries ≈ <b>5% more spend</b>; a 429 rejected up front <b>generally costs nothing</b>. Confirm against measured token and latency distributions.",
+        "source": "page"
+      },
+      {
+        "q": "4 a.m., 45% complete. What do you do?",
+        "a": "Forecast the remaining capacity; inspect <b>quota, hot shards, compute and the sink</b>; raise concurrency only with headroom; approved fallback or labelled partial only if policy allows. If impossible: <b>preserve checkpoints, stop leasing, page the owner</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Name the four failure policies.",
+        "a": "<b>Fail closed</b> (snapshot hash, model version, checkpoint), <b>degrade</b>, <b>queue</b>, <b>human intervention</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Why an immutable snapshot?",
+        "a": "It and the pinned <b>model, prompt and schema</b> make replay meaningful.",
+        "source": "page"
+      },
+      {
+        "q": "What gives one logical result under retries?",
+        "a": "A unique (<code>job_id</code>, <code>record_id</code>, <code>model_version</code>) key.",
+        "source": "page"
+      },
+      {
+        "q": "Transient vs permanent failures?",
+        "a": "Transient: retry with <b>backoff and jitter</b>. Permanent: <b>quarantine with lineage</b>.",
+        "source": "page"
+      },
+      {
+        "q": "What do you watch during the run?",
+        "a": "The <b>ETA</b>, the <b>oldest partition</b>, <b>throttles</b>, <b>cost per million records</b> and <b>reconciliation counts</b>.",
+        "source": "page"
+      },
+      {
+        "q": "What changes for the document variant?",
+        "a": "Add <b>OCR</b>, <b>typed extraction</b>, <b>human review</b> and <b>versioned reprocessing</b>.",
+        "source": "page"
+      },
+      {
+        "q": "How do you answer both cost pivots?",
+        "a": "<b>Change detection</b>: never reprocess or re-embed what didn't change.",
+        "source": "page"
+      },
+      {
+        "q": "How do you rebalance a hot partition?",
+        "a": "Detect it through <b>lag, runtime histograms and queue age</b>; split with a <b>deterministic key</b>; move only the unprocessed remainder and record the new ownership in the manifest.",
+        "source": "added"
+      },
+      {
+        "q": "How do you avoid paying twice after a timeout?",
+        "a": "Treat the timeout as <b>ambiguous</b>. Idempotency keys, checkpoints and write-side dedup protect the result; <b>reconcile provider request or batch status</b> before resubmitting. Sink dedup doesn't prevent paying for a second call.",
+        "source": "added"
+      },
+      {
+        "q": "A worker dies after writing 40 of 64 results, before the checkpoint moves. What does the sink hold?",
+        "a": "<b>64 logical results.</b> The 40 replay under the same keys and stay single rows; the other 24 are written for the first time. If replay skips the 40, only 24 need new inference; API calls depend on packing. Record regenerated tokens and repeated requests as replay spend.",
+        "source": "added"
+      },
+      {
+        "q": "At 2 a.m. the provider halves your quota. Which policy, and what happens?",
+        "a": "The <b>Queue</b> policy (drill 2): immediate backoff and circuit breaker, pending partitions stay durable; smaller batches, rebalance, defer low-priority partitions. The forecaster recalculates; if unreachable, the pre-agreed contingency owner takes over.",
+        "source": "added"
+      }
+    ]
+  }
+}

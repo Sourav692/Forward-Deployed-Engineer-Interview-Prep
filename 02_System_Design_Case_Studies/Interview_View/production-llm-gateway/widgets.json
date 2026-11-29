@@ -1,0 +1,156 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: trace a support turn through the gateway",
+    "subtitle": "Pick a scenario, then press Play or step through it.",
+    "cols": 6,
+    "nodes": [
+      {"id": "auth", "label": "Auth +<br>rate limit", "row": 1, "col": 1, "kind": "gate"},
+      {"id": "rules", "label": "Rule input guard<br>(mask PII)", "row": 1, "col": 2, "kind": "gate"},
+      {"id": "cache", "label": "Cache lookup<br>(masked key)", "row": 1, "col": 3, "kind": "gate"},
+      {"id": "token", "label": "Token cap<br>(8,000 in)", "row": 1, "col": 4, "kind": "gate"},
+      {"id": "route", "label": "Router ∥<br>LLM intent guard", "row": 1, "col": 5},
+      {"id": "pacer", "label": "Spend ledger<br>+ pacer", "row": 1, "col": 6, "kind": "gate"},
+      {"id": "reject", "label": "Explicit<br>rejection", "row": 2, "col": 4, "kind": "outcome"},
+      {"id": "provb", "label": "Provider B<br>(portable schema)", "row": 2, "col": 5},
+      {"id": "prova", "label": "Provider A<br>(retry in breaker)", "row": 2, "col": 6},
+      {"id": "release", "label": "Validated answer<br>+ model tag", "row": 3, "col": 1, "kind": "outcome"},
+      {"id": "llmout", "label": "LLM output check<br>(risky replies)", "row": 3, "col": 2, "kind": "gate"},
+      {"id": "outrules", "label": "Rule output<br>validator", "row": 3, "col": 3, "kind": "gate"},
+      {"id": "typed", "label": "Typed failure<br>to the agent", "row": 3, "col": 4, "kind": "outcome"},
+      {"id": "degrade", "label": "Labelled degradation<br>or human handoff", "row": 3, "col": 5, "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Safe FAQ cache hit", "outcome": "Answered from cache after output validation. No metering or generation cost, though the hit still pays for gateway infrastructure and safety processing.", "steps": [
+        ["auth", "Session identified; policy tags the data class. Unauthenticated traffic would stop here, before any spend."],
+        ["rules", "Microsecond rule guard: no injection pattern matched; any PII is masked before lookup."],
+        ["cache", "Exact match on the masked text plus tenant, permission, document and prompt versions. A reusable FAQ answer exists."],
+        ["outrules", "Output rules still run: PII re-check and banned phrases."],
+        ["release", "Cached FAQ answer released."]
+      ]},
+      {"name": "Account question, simple turn", "outcome": "A validated small-model answer tagged with its model and provider. Live account answers are never written to the reusable cache.", "steps": [
+        ["auth", "Session identified; policy assigns the data class."],
+        ["rules", "The account number is masked before the cache or any provider sees it."],
+        ["cache", "Live account question: bypasses reusable caching, so it's treated as a miss."],
+        ["token", "Real tokenizer count is under the 8,000-token input cap."],
+        ["route", "Router and intent guard read the same masked input in parallel. Label: simple. Intent: in scope."],
+        ["pacer", "Spend is under 80%, so the call is admitted and metered."],
+        ["prova", "Small model on provider A answers inside the deadline."],
+        ["outrules", "Rule validator re-runs PII detection on the reply."],
+        ["llmout", "Account data counts as risky, so the reply is buffered until the semantic check passes."],
+        ["release", "Answer released with its model and provider tag; no cache write for a live account answer."]
+      ]},
+      {"name": "Budget at 95%, complex turn", "fail": ["pacer"], "outcome": "At 95% the pacer allows only the small model, so complex work goes to a person. At 100%, only cache and handoff remain.", "steps": [
+        ["auth", "Authenticated turn."],
+        ["rules", "PII masked; no injection pattern."],
+        ["cache", "Cache miss."],
+        ["token", "Within the token cap."],
+        ["route", "Router labels the turn complex: it would need the five-call large-model path."],
+        ["pacer", "Ledger shows 95% of the $500 day spent. Small model only; complex turns go to humans."],
+        ["degrade", "Human handoff for this complex turn. A plain hard cap that ran out at 4 p.m. would have failed availability instead."]
+      ]},
+      {"name": "Oversized request", "fail": ["token"], "outcome": "Rejected explicitly before the paid call. The gateway never silently truncates context.", "steps": [
+        ["auth", "Authenticated turn."],
+        ["rules", "PII masked."],
+        ["cache", "Cache miss."],
+        ["token", "Pre-call count exceeds the 8,000 input-token cap (a runaway context)."],
+        ["reject", "Explicit rejection with a logged reason, before any money is spent."]
+      ]},
+      {"name": "Provider A outage, then both down", "fail": ["prova", "provb"], "outcome": "With B healthy the customer gets a B-tagged answer. With both down, the agent gets a typed failure and the customer a labelled degraded reply or handoff, never a fake answer.", "steps": [
+        ["pacer", "An agent step is admitted and metered at the model face."],
+        ["prova", "Provider A errors. One deadline-bounded retry fails; three failures trip the breaker, so later calls skip A at once."],
+        ["provb", "Fallback to B with a portable prompt and tool schema, only while time and budget remain. If B answers, output validation runs and the reply is tagged with B."],
+        ["provb", "Now suppose B shares A's upstream and fails too."],
+        ["typed", "Model face returns a typed failure, so the agent can't treat degraded prose as real model state and book a refund on stale facts."],
+        ["degrade", "Edge responder gives the customer a labelled answer from safe cached context, or a human handoff."]
+      ]}
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: failure drills at the model face",
+    "subtitle": "Pick a failure, then step through which control handles it.",
+    "actors": [
+      {"id": "cust", "label": "Customer /<br>agent", "kind": "outcome"},
+      {"id": "gw", "label": "Gateway<br>guards + cache"},
+      {"id": "led", "label": "Ledger +<br>pacer", "kind": "gate"},
+      {"id": "brk", "label": "Breaker", "kind": "gate"},
+      {"id": "pa", "label": "Provider A"},
+      {"id": "pb", "label": "Fallback<br>pool"}
+    ],
+    "scenarios": [
+      {"name": "429 storm on the interactive path", "outcome": "The request fails over inside its deadline instead of burning 2.1 s of backoff before attempt four.", "steps": [
+        [["gw", "pa"], "Call to provider A with a request deadline set.", ""],
+        [["pa", "gw"], "429 with a Retry-After header.", ""],
+        [["gw"], "Fixed schedule 0.3 + 0.6 + 1.2 s = 2.1 s before attempt four, plus attempt timeouts.", "bad"],
+        [["gw"], "Retry-After is the floor for the next attempt; it exceeds the remaining deadline.", ""],
+        [["gw", "pb"], "Fail over at once to the allowed fallback with portable prompts and tools.", "good"],
+        [["pb", "cust"], "Answer validated and tagged with the fallback's model and provider.", "good"]
+      ]},
+      {"name": "Breaker trips and recovers", "outcome": "Closed, open, half-open, closed. Without the probe the breaker would never find its way back to healthy.", "steps": [
+        [["brk", "pa"], "Closed: calls admitted. Three failures reach failure_threshold=3.", "bad"],
+        [["brk"], "Open: calls to A rejected immediately; traffic goes to the fallback.", "good"],
+        [["brk"], "After cooldown_seconds=5.0 the breaker goes half-open.", ""],
+        [["brk", "pa"], "Half-open admits one probe; it succeeds.", "good"],
+        [["brk"], "Under flapping load: count failures over a sliding window and require more than one good probe before closing.", ""],
+        [["brk"], "Closed again: A is back in rotation.", "good"]
+      ]},
+      {"name": "Primary dies mid-stream", "outcome": "The partial answer is discarded with a visible restart notice (or a handoff), and both providers are recorded on the trace.", "steps": [
+        [["pa", "cust"], "Provider A streams tokens; several are already on the customer's screen.", ""],
+        [["pa"], "A fails mid-sentence.", "bad"],
+        [["pb", "cust"], "Tempting: let B silently continue the sentence from a different model.", "bad"],
+        [["gw", "cust"], "Instead: discard the partial answer with a visible restart notice, or hand off.", "good"],
+        [["gw"], "Trace records both providers for the turn.", "good"]
+      ]},
+      {"name": "Two customers, one masked key", "outcome": "Cacheability comes from data class and intent, decided before lookup, so one customer's balance never answers another's.", "steps": [
+        [["cust", "gw"], "Customer 1: 'What is the balance on [ACCOUNT]?' after masking.", ""],
+        [["gw"], "If cached by key alone, customer 2's masked question hashes to the same key.", "bad"],
+        [["gw"], "Policy tags the request as a live account question before lookup.", "good"],
+        [["gw", "led"], "Bypass the reusable cache; admit and meter a fresh call.", "good"],
+        [["gw"], "Only output-validated, reusable FAQ answers are ever written to the cache.", "good"]
+      ]},
+      {"name": "Concurrent calls, last of the budget", "outcome": "Atomic reservations stop parallel calls overspending the same balance. This protocol is the casebook's teaching addition; the source gives only pre-call caps and a live ledger.", "steps": [
+        [["gw", "led"], "Several agent calls arrive at once near the end of the day's $500.", ""],
+        [["led"], "Each checks the remaining balance separately and is admitted.", "bad"],
+        [["led"], "Together they overspend the same remaining balance.", "bad"],
+        [["led"], "Fix: atomically reserve each call's bounded potential cost, including output cap, retry reservation and guard spend.", "good"],
+        [["led"], "Reconcile with provider-reported usage after each call.", "good"]
+      ]},
+      {"name": "Region-bound outage", "outcome": "Recovery stays inside the allowed pool. A global fallback would restore an answer and breach residency.", "steps": [
+        [["gw"], "Policy and PII findings tag the data as bound to one region.", ""],
+        [["gw", "pa"], "Routed to the in-region endpoint with contractual no-retention.", ""],
+        [["pa"], "In-region endpoint goes down.", "bad"],
+        [["gw"], "Global pool is forbidden, even though it would answer.", "good"],
+        [["gw", "pb"], "Another in-region endpoint or self-hosted replica set, if available.", "good"],
+        [["gw", "cust"], "If none can answer: human handoff. Traces and logs stay in the same region.", "good"]
+      ]}
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the full casebook's Practice self-checks, not this page.",
+    "cards": [
+      {"q": "What do the two faces protect?", "a": "The <b>edge face</b> protects customer-facing input and output. The <b>model face</b> sees every one of an agent's <b>5 to 20</b> potential sub-requests.", "source": "page"},
+      {"q": "What are the gateway's four verbs?", "a": "<b>Screen, meter, route and recover</b>, with a trace across every step.", "source": "page"},
+      {"q": "How do 30,000 turns split?", "a": "<b>9,000</b> cache hits, <b>14,700</b> small calls and <b>6,300</b> five-call large turns.", "source": "page"},
+      {"q": "What does the day cost, and where does it go?", "a": "About <b>$245</b> against <b>$500</b>. Complex work consumes about <b>96%</b>.", "source": "page"},
+      {"q": "What are the two sensitivity numbers?", "a": "A <b>40%</b> complex miss share raises spend to about <b>$323</b>. The unchanged mix binds near <b>61,000</b> daily turns.", "source": "page"},
+      {"q": "What goes into the exact cache key?", "a": "<b>Masked text</b> plus <b>tenant, permission, document and prompt versions</b>. Semantic lookup also needs embeddings and a threshold.", "source": "page"},
+      {"q": "When is the cache written?", "a": "Only <b>after output validation</b> passes, so a blocked answer never becomes a hit.", "source": "page"},
+      {"q": "What are the pacing thresholds?", "a": "Admit before spending, pace at <b>80%, 95% and 100%</b>, then reconcile usage.", "source": "page"},
+      {"q": "Name the recovery chain and each link's job.", "a": "<b>Retry</b> handles a blip, a <b>breaker</b> remembers bad dependency health, <b>fallback</b> selects another permitted provider, <b>degradation</b> supplies the human-facing floor. Machines receive <b>typed errors</b>.", "source": "page"},
+      {"q": "Give the illustrative breaker settings.", "a": "Trips at <b>three failures</b>, probes after <b>five seconds</b>, needs <b>half-open</b> recovery.", "source": "page"},
+      {"q": "Give the three latency sums.", "a": "Common path about <b>2.4 s</b>, risky output about <b>2.9 s</b>, serial input plus output checks about <b>3.4 s</b>. Run independent input checks in parallel.", "source": "page"},
+      {"q": "What do five-call turns need?", "a": "<b>First-token measurement</b>. Deadline-bound retries and buffered risky output prevent misleading latency claims.", "source": "page"},
+      {"q": "What goes in the trace, and how is it stored?", "a": "Cost, usage, actual model and provider, prompt version, guard reason, cache, tools, retries, timeouts and outcome. <b>Redact before writing</b> and retain in the <b>same allowed region</b>.", "source": "page"},
+      {"q": "What does residency change?", "a": "Restricted pools need <b>restricted fallback</b>. In-network models turn token spend into <b>GPU-hours</b> and may need earlier handoff.", "source": "page"},
+      {"q": "Name the five residual failures.", "a": "Residual <b>injection</b>, <b>correlated providers</b>, <b>pacing quality drift</b>, <b>stale caches</b> and <b>log leaks</b>.", "source": "page"},
+      {"q": "How do you answer the over-budget pivot?", "a": "<b>Measure, route, bound and cache safely</b>. Validate with <b>cost per resolved conversation</b>.", "source": "page"},
+      {"q": "Why does the model face return a typed error, not a degraded string?", "a": "An agent could treat degraded prose as real model state and issue a <b>refund or booking at a stale price</b>. The typed error forces explicit failure handling.", "source": "added"},
+      {"q": "Why can't p95 full-answer latency be under 3 s here?", "a": "Five sequential calls take <b>5 to 10 s</b> and complex turns are <b>21%</b> of all turns, so the fastest 79% can't cover the 95th percentile. Agree first-token measurement.", "source": "added"},
+      {"q": "Why is the source's SemanticCache class not semantic?", "a": "It <b>hashes normalised text</b> into exact keys, so paraphrases miss. Semantic lookup needs embeddings, similarity search and a tuned threshold.", "source": "added"},
+      {"q": "What does the naive design cost?", "a": "All 30,000 turns as five large-model calls: 5 × $0.0075 = <b>$0.0375</b> a turn, <b>$1,125</b> a day, <b>2.25×</b> the $500 cap.", "source": "added"}
+    ]
+  }
+}

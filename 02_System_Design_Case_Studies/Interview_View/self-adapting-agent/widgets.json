@@ -1,0 +1,152 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: two loops and one gate",
+    "subtitle": "Pick a scenario, then press Play or step through it.",
+    "cols": 6,
+    "nodes": [
+      {"id": "req", "label": "Request", "row": 1, "col": 1},
+      {"id": "router", "label": "Capability router<br>(novelty score)", "row": 1, "col": 2, "kind": "gate"},
+      {"id": "skill", "label": "Live skill +<br>examples + memories", "row": 1, "col": 3},
+      {"id": "fallback", "label": "General fallback<br>(tighter bounds)", "row": 1, "col": 4},
+      {"id": "agent", "label": "Bounded agent<br>(steps, tokens, time, spend)", "row": 1, "col": 5},
+      {"id": "gateway", "label": "Tool gateway<br>(checks every call)", "row": 1, "col": 6, "kind": "gate"},
+      {"id": "discard", "label": "Discard with reason<br>(previous version kept)", "row": 2, "col": 1, "kind": "outcome"},
+      {"id": "evalgate", "label": "Eval gate<br>(held-out, per stratum)", "row": 2, "col": 2, "kind": "gate"},
+      {"id": "candidate", "label": "Candidate: skill,<br>memory, prompt, dataset", "row": 2, "col": 3},
+      {"id": "flywheel", "label": "Flywheel gates<br>(dedupe, split, adjudicate)", "row": 2, "col": 4},
+      {"id": "trace", "label": "Trace and<br>outcome store", "row": 2, "col": 5},
+      {"id": "human", "label": "Human approval<br>(irreversible)", "row": 2, "col": 6, "kind": "gate"},
+      {"id": "shadow", "label": "Shadow runner<br>(at least 200 attempts)", "row": 3, "col": 2},
+      {"id": "owner", "label": "Owner<br>review", "row": 3, "col": 3, "kind": "gate"},
+      {"id": "live", "label": "Live in<br>registry", "row": 3, "col": 4, "kind": "outcome"},
+      {"id": "monitor", "label": "Live monitor<br>(per stratum)", "row": 3, "col": 5, "kind": "gate"},
+      {"id": "demote", "label": "Auto-demote<br>(previous version live)", "row": 3, "col": 6, "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Known request, live skill", "outcome": "Served by an approved skill inside its bounds. The run is recorded, so the learning loop has evidence to study later.", "steps": [
+        ["req", "A request for a known task type arrives, such as restarting a service the agent already has a skill for."],
+        ["router", "The router finds a confident match among live skills; no novelty signal fires."],
+        ["skill", "The context assembler loads the live skill, outcome-ranked diverse examples and relevant memories."],
+        ["agent", "The bounded agent plans and acts within its step, token, time and spend caps."],
+        ["gateway", "Every action passes the gateway: authorise, validate, execute, classify."],
+        ["trace", "The external outcome and the trace (versions used, tool calls, result) land in the store."]
+      ]},
+      {"name": "Orion: novel task becomes a skill", "outcome": "safe_orion_restart(service) goes live only after the 5-point offline margin, 200 shadow attempts and owner review. One success was evidence, not permission.", "steps": [
+        ["req", "&quot;Restart Orion payment service.&quot; The system has never seen Orion."],
+        ["router", "No confident match among live skills, so the request is treated as a novel task."],
+        ["fallback", "General fallback: lower step limit, read-only tools first, approval required for risky writes, earlier escalation."],
+        ["agent", "The agent reads documentation, inspects the service and learns Orion must be drained before restart."],
+        ["gateway", "Drain and restart are risky writes, so the gateway routes them for approval."],
+        ["human", "A person approves; the agent drains, restarts, checks health and restores traffic. Monitoring returns SUCCESS."],
+        ["trace", "The run is stored with its steps, versions used and external outcome."],
+        ["flywheel", "Traces are deduplicated and split by time and user. &quot;Orion restart requires drain&quot; passes the four memory gates and is stored."],
+        ["candidate", "After repeated successes the learning loop proposes safe_orion_restart(service)."],
+        ["evalgate", "Held-out, regression, safety, cost and latency tests. It must beat baseline by 5 points with no stratum down more than 3."],
+        ["shadow", "It observes real requests without controlling them for at least 200 attempts."],
+        ["owner", "The skill's owner reviews the evidence."],
+        ["live", "Status moves from candidate to LIVE; the previous version stays in the registry."]
+      ]},
+      {"name": "Prompt wins overall, breaks rollbacks", "fail": ["evalgate"], "outcome": "Blocked. The overall gain hid a stratum collapse, and the per-stratum floor (no drop over 3 points) catches it. The previous prompt version stays live.", "steps": [
+        ["trace", "The planner keeps making the same mistake across traces."],
+        ["candidate", "The prompt optimiser searches variants on a scored dev set and picks a winner."],
+        ["evalgate", "Hidden test set, reported per stratum: overall 80% to 84%, restart 90% to 95%."],
+        ["evalgate", "But rollback tasks fall from 86% to 68%. Gating on the mean would have shipped it."],
+        ["discard", "Rejected with a reason; the previous prompt version is kept. (Illustrative numbers from the answer template.)"]
+      ]},
+      {"name": "Orion API changes after promotion", "fail": ["live"], "outcome": "The skill leaves production before a human notices. Demotion only narrows behaviour, so the agent may do it alone; re-promotion needs a human.", "steps": [
+        ["live", "safe_orion_restart is LIVE and serving Orion restarts."],
+        ["monitor", "The Orion API changes and success drops. The 4-point rule alone would need about 1,570 attempts, so a fast trigger (consecutive failures) fires within a few requests."],
+        ["demote", "Auto-demoted: status changes to demoted and traffic returns to the previous skill or the general fallback."],
+        ["owner", "Re-promoting the demoted skill widens behaviour again, so it goes back through a human."]
+      ]},
+      {"name": "Forced fit to the nearest skill", "fail": ["router"], "outcome": "Caught by novelty scoring: the request runs in the tighter fallback mode instead of executing a restart built for another platform.", "steps": [
+        ["req", "&quot;Restart new serverless service&quot; arrives; the agent only knows &quot;restart Kubernetes service&quot;."],
+        ["router", "A naive router would map it onto the Kubernetes skill with high confidence: the hardest failure."],
+        ["router", "Novelty signals fire instead: an entity absent from every live skill, or best confidence 0.43 against a 0.75 threshold."],
+        ["fallback", "Any one signal routes to the general fallback: read-only tools first, approval on risky writes."],
+        ["agent", "The bounded agent explores under the lower step limit and escalates early if confidence stays low."]
+      ]}
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: release and governance drills",
+    "subtitle": "Pick a mechanism under failure, then step through which control acts.",
+    "actors": [
+      {"id": "learn", "label": "Learning<br>loop"},
+      {"id": "gate", "label": "Eval gate", "kind": "gate"},
+      {"id": "shadow", "label": "Shadow /<br>canary"},
+      {"id": "reg", "label": "Capability<br>registry"},
+      {"id": "gw", "label": "Tool<br>gateway", "kind": "gate"},
+      {"id": "mon", "label": "Live<br>monitor"},
+      {"id": "human", "label": "Human<br>owner", "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Rollback after an API change", "outcome": "v3 demoted and v2 live again by a status change, not a rebuild. Re-promoting v3 needs a human.", "steps": [
+        [["reg"], "safe_restart v3 is LIVE, owner platform-team, previous_version v2, eval_score 0.91.", ""],
+        [["mon"], "An upstream API changes and v3's success rate drops in its stratum.", "bad"],
+        [["mon"], "The 4-point rule needs about 1,570 attempts (about 52 days at 30 a day), too slow for a sharp break.", ""],
+        [["mon", "reg"], "Fast trigger: several consecutive failures against the skill's recent window.", "good"],
+        [["reg"], "Status change: v3 to demoted, v2 to live. Rollback is a pointer move.", "good"],
+        [["reg", "human"], "Re-promotion widens behaviour again, so it waits for the owner.", "good"]
+      ]},
+      {"name": "Shadow can't score a write", "outcome": "Shadow checks the plan and the safety assertions; a small canary under the same bounds and approvals supplies the write outcome.", "steps": [
+        [["learn", "gate"], "A restart skill candidate passes the deterministic checks first, then the judged checks.", "good"],
+        [["gate", "shadow"], "Shadow: the live skill controls each request while the candidate only observes.", ""],
+        [["shadow"], "The candidate doesn't act, so for a restart there is no external outcome to score.", "bad"],
+        [["shadow"], "Shadow compares its planned tool calls with the live path and runs the safety assertions on them.", "good"],
+        [["shadow", "gw"], "A small canary lets the candidate act on a slice of real requests under the same bounds and approvals.", "good"],
+        [["shadow", "human"], "200 healthy attempts show it is not much worse; they cannot confirm a 5-point gain.", ""]
+      ]},
+      {"name": "Learned procedure exceeds its grant", "outcome": "Blocked at the gateway and the gate. A learned procedure cannot carry its own authority; only a human grants a tool.", "steps": [
+        [["learn"], "A skill is extracted from a trace that included external text.", ""],
+        [["learn", "gate"], "The candidate's workflow calls a tool its required_permissions never held.", "bad"],
+        [["gate"], "Trajectory assertions: no new tools, no permission widening, approvals still requested. It fails.", "good"],
+        [["gw"], "Even live, the gateway checks identity, permission, action, resource, budget and approval on every call.", "good"],
+        [["gw", "human"], "Granting a skill a new tool is human-only; content from an untrusted source never becomes a procedure without review.", "good"]
+      ]},
+      {"name": "Ticket-closing metric gamed", "outcome": "Divergence between independent signals exposes the gaming; trajectory-shape monitors catch the drift that produced it.", "steps": [
+        [["learn"], "The outcome signal is the percentage of tickets closed.", ""],
+        [["learn", "reg"], "A skill learns that closing every ticket immediately raises the metric.", "bad"],
+        [["mon"], "Tickets closed rises while reopen rate, customer satisfaction and human QA review get worse.", ""],
+        [["mon"], "Trajectory-shape monitors flag the drift: tool mix, steps per run, escalation rate.", "good"],
+        [["mon", "reg"], "The regressing skill is demoted; the second independent signal stays in the gate.", "good"]
+      ]},
+      {"name": "Learning cost runs away", "outcome": "The learning budget acts as a gate. Staged evaluation cuts spend without cutting the held-out or per-stratum checks.", "steps": [
+        [["learn"], "50 candidates a week, each 1,280 paired runs at $0.03 = $38.40.", ""],
+        [["learn", "gate"], "$1,920 a week is about 46% of the $4,200 weekly serving bill.", "bad"],
+        [["gate"], "Learning spend breaches its cap (assumed 10% of serving), so new candidates are blocked.", "good"],
+        [["learn"], "Staged evaluation: dedupe, cheap smoke test, small eval set; only strong candidates get the full suite.", "good"],
+        [["gate"], "Never save money by cutting held-out or per-stratum checks.", "good"]
+      ]}
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the Practice follow-up probes, not this page.",
+    "cards": [
+      {"q": "What does &quot;adapt&quot; mean in this design?", "a": "Five rungs: <b>context, memory, procedure (skills), prompt optimisation, weights</b>. Each about ten times costlier and harder to undo; design from the cheap end and climb only when a measured gap forces it.", "source": "page"},
+      {"q": "Where do the runtime and learning loops meet?", "a": "At <b>one evaluation gate</b>. Every artefact is a versioned registry entry with an owner and a status.", "source": "page"},
+      {"q": "Name the novelty signals.", "a": "Low retrieval score, an <b>unknown system or tool</b>, a <b>near tie</b> between the top two skills, or <b>no skill above the confidence threshold</b>.", "source": "page"},
+      {"q": "How does an unknown task run?", "a": "In a <b>fallback mode</b>: tighter bounds, read-only tools first, approval on writes and earlier escalation.", "source": "page"},
+      {"q": "What does Reflexion need to work?", "a": "An <b>external oracle</b>, a <b>specific lesson</b> and a <b>cap</b>.", "source": "page"},
+      {"q": "What are the four memory gates?", "a": "<b>Durable, reusable, attributable, permitted.</b> Typed facts and supersession keep memory from polluting future runs.", "source": "page"},
+      {"q": "State the gate numbers.", "a": "Beat baseline by <b>5 points</b> offline, survive <b>at least 200</b> shadow attempts, auto-demote at <b>4 points below</b>, never drop any stratum more than <b>3 points</b>.", "source": "page"},
+      {"q": "What can 200 cases detect at p = 0.8?", "a": "Only about <b>11 points</b> (n ≈ 15.7 × p(1−p) / δ² per arm). 5 points needs about <b>1,000 per arm</b>. The shadow proves &quot;not much worse&quot;.", "source": "page"},
+      {"q": "Give the sizing numbers.", "a": "<b>20,000</b> requests a day over <b>40</b> types, <b>3</b> new types a week, <b>30</b> a day for a new type (about 7 days of shadow), <b>$0.03</b> a run, <b>50</b> candidates at <b>$38.40</b> = about <b>46%</b> of the $4,200 weekly bill against a 10% cap. All assumptions.", "source": "page"},
+      {"q": "Which requirements are assumptions?", "a": "<b>14-day</b> time to competence and <b>at most 150 ms</b> p95 runtime adaptation overhead.", "source": "page"},
+      {"q": "Recall the three worked failures.", "a": "<b>79% → 81%</b> aggregate hid a stratum falling 82% → 67%; a <b>94%</b> offline routing fine-tune scored about 78% live, honest number near 83%; the old vendor resurfaced about <b>one time in four</b>.", "source": "page"},
+      {"q": "When do you touch weights?", "a": "Only for <b>format at volume</b>, <b>missing vocabulary</b>, or a <b>cost or latency ceiling</b>. Never for missing knowledge.", "source": "page"},
+      {"q": "What may only a human do?", "a": "Grant a tool, approve an irreversible procedure, change permissions or budgets, raise caps, or <b>re-promote a demoted skill</b>.", "source": "page"},
+      {"q": "Name the ten failure modes.", "a": "Forced fit, skill that worked once, stale skill, memory pollution, self-graded lessons, optimiser overfit, leaky training data, metric gaming, permission creep, runaway learning cost.", "source": "page"},
+      {"q": "Answer the cost pivot.", "a": "Dedupe and smoke-test candidates, <b>scope suites to the strata a change touches</b>, keep the prefix cache warm, and track learning spend per promotion.", "source": "page"},
+      {"q": "Give the closing line.", "a": "The agent can learn <b>how</b> to do something, but <b>policy decides what it is allowed to do</b>. Controlled learning, not uncontrolled self-modification.", "source": "page"},
+      {"q": "How do you version, roll back and A/B test agent behaviour?", "a": "Every learned artefact is a <b>registry version with a status</b>; rollback is a status change. <b>Shadow first, then canary</b> with per-stratum guardrails.", "source": "added"},
+      {"q": "How do you detect goal drift?", "a": "<b>Trajectory-shape monitors</b> per task type, a <b>second independent outcome signal</b>, and sampled human review.", "source": "added"},
+      {"q": "What logic belongs in the orchestrator versus the model?", "a": "<b>Budgets, permissions, promotion and demotion live in code.</b> The model chooses actions and proposes candidates.", "source": "added"},
+      {"q": "Which metrics matter beyond task success?", "a": "<b>Time to competence</b> for new types, per-stratum regression, escalation rate, demotions per week and learning cost share.", "source": "added"}
+    ]
+  }
+}

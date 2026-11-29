@@ -1,0 +1,703 @@
+{
+ "walkthrough": {
+  "type": "flow",
+  "title": "Interactive: trace a proposal to its receipt",
+  "subtitle": "Pick a scenario, then press Play or step through which control decides.",
+  "cols": 6,
+  "nodes": [
+   {
+    "id": "auth",
+    "label": "Authenticate +<br>delegation",
+    "row": 1,
+    "col": 1,
+    "kind": "gate"
+   },
+   {
+    "id": "plan",
+    "label": "LLM planner:<br>one bounded step",
+    "row": 1,
+    "col": 2
+   },
+   {
+    "id": "reg",
+    "label": "Tool registry<br>(typed schema)",
+    "row": 1,
+    "col": 3
+   },
+   {
+    "id": "val",
+    "label": "Validate args,<br>data class, limits",
+    "row": 1,
+    "col": 4,
+    "kind": "gate"
+   },
+   {
+    "id": "pol",
+    "label": "Policy decision<br>point",
+    "row": 1,
+    "col": 5,
+    "kind": "gate"
+   },
+   {
+    "id": "appr",
+    "label": "Approval bound to<br>payload + expiry",
+    "row": 1,
+    "col": 6,
+    "kind": "gate"
+   },
+   {
+    "id": "esc",
+    "label": "Fail closed:<br>queue + escalate",
+    "row": 2,
+    "col": 1,
+    "kind": "outcome"
+   },
+   {
+    "id": "stop",
+    "label": "Stop and<br>record",
+    "row": 2,
+    "col": 4,
+    "kind": "outcome"
+   },
+   {
+    "id": "brk",
+    "label": "Credential broker:<br>scoped token",
+    "row": 2,
+    "col": 6
+   },
+   {
+    "id": "done",
+    "label": "Receipt: continue<br>or stop",
+    "row": 3,
+    "col": 1,
+    "kind": "outcome"
+   },
+   {
+    "id": "led",
+    "label": "Audit ledger<br>+ task state",
+    "row": 3,
+    "col": 2
+   },
+   {
+    "id": "rec",
+    "label": "Reconciliation<br>(uncertain)",
+    "row": 3,
+    "col": 3,
+    "kind": "outcome"
+   },
+   {
+    "id": "sor",
+    "label": "Systems of record<br>(CRM, refund)",
+    "row": 3,
+    "col": 4
+   },
+   {
+    "id": "gw",
+    "label": "Idempotent<br>gateway",
+    "row": 3,
+    "col": 5
+   },
+   {
+    "id": "kill",
+    "label": "Kill switch +<br>budgets check",
+    "row": 3,
+    "col": 6,
+    "kind": "gate"
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "CRM note update (allowed)",
+    "fail": [],
+    "outcome": "One scoped write, one receipt. The planner continues only from the recorded result.",
+    "steps": [
+     [
+      "auth",
+      "The delegating support agent is authenticated; delegation rights say CRM notes are in scope."
+     ],
+     [
+      "plan",
+      "The planner proposes the smallest next step: update the CRM note for this case."
+     ],
+     [
+      "reg",
+      "The registry returns the exact contract: field names and data-sensitivity labels."
+     ],
+     [
+      "val",
+      "Shape, required fields and data class pass. No amount, so no refund limit applies."
+     ],
+     [
+      "pol",
+      "Policy compares action, role, data class and effect. A CRM note update passes: allow, with scopes."
+     ],
+     [
+      "brk",
+      "The broker mints a short-lived token for one tenant, one workflow, one action, one expiry."
+     ],
+     [
+      "kill",
+      "Budgets have room and the gateway checks the current cancellation epoch before the write."
+     ],
+     [
+      "gw",
+      "The gateway executes once with an idempotency key built from canonicalised arguments."
+     ],
+     [
+      "sor",
+      "The CRM records the note. The CRM owns customer attributes, not the task state."
+     ],
+     [
+      "led",
+      "Input, policy result, tool result and side effects go to the tamper-evident ledger."
+     ],
+     [
+      "done",
+      "A proposal is not proof; the receipt is. The planner decides whether another step is justified."
+     ]
+    ]
+   },
+   {
+    "name": "Refund needs approval",
+    "fail": [],
+    "outcome": "Executed once, after a human approved the exact payload and the gateway revalidated the snapshot.",
+    "steps": [
+     [
+      "auth",
+      "A support agent is not a finance approver, so refund authority isn't delegated to them."
+     ],
+     [
+      "plan",
+      "The planner proposes one refund for this case, never the whole workflow."
+     ],
+     [
+      "reg",
+      "The refund tool's schema carries data class and a risk label."
+     ],
+     [
+      "val",
+      "Amount, account and destination are within the task's limits."
+     ],
+     [
+      "pol",
+      "Policy returns needs-approval: refunds above the threshold cross a human boundary."
+     ],
+     [
+      "appr",
+      "The approver signs off; the record binds reviewer, timestamp, rationale, payload, tenant, record version, amount and expiry."
+     ],
+     [
+      "brk",
+      "Only an approved-and-revalidated action reaches the broker for a scoped token."
+     ],
+     [
+      "kill",
+      "Value limits keep the number and total value of refunds in flight bounded."
+     ],
+     [
+      "gw",
+      "The gateway revalidates the snapshot at execution time, then calls the refund service once."
+     ],
+     [
+      "sor",
+      "The refund service owns whether money moved; the CRM view is reconciled against its receipt."
+     ],
+     [
+      "led",
+      "Proposal, policy verdict, approval and receipt are all recorded and replayable."
+     ],
+     [
+      "done",
+      "The receipt closes the step."
+     ]
+    ]
+   },
+   {
+    "name": "$5,000 refund on a $500 limit",
+    "fail": [
+     "val"
+    ],
+    "outcome": "Rejected before any authorisation logic runs, however confident the model sounds.",
+    "steps": [
+     [
+      "auth",
+      "The user is authenticated."
+     ],
+     [
+      "plan",
+      "The planner confidently proposes 'refund $5,000'."
+     ],
+     [
+      "reg",
+      "The registry resolves the refund schema and its action limits."
+     ],
+     [
+      "val",
+      "The $500 task limit rejects the proposal. Validation runs before policy, so policy never sees it."
+     ],
+     [
+      "stop",
+      "Stop and record: the proposal and its rejection are kept as evidence."
+     ]
+    ]
+   },
+   {
+    "name": "Refund succeeds, response lost",
+    "fail": [
+     "gw"
+    ],
+    "outcome": "Unknown outcome goes to reconciliation via the operation key. A timeout is never permission to repeat a payment.",
+    "steps": [
+     [
+      "pol",
+      "The refund was approved and the snapshot still matches."
+     ],
+     [
+      "brk",
+      "A scoped token is minted for this one action."
+     ],
+     [
+      "kill",
+      "Budgets and cancellation epoch pass."
+     ],
+     [
+      "gw",
+      "The operation is persisted before dispatch; the refund service completes, but the response is lost."
+     ],
+     [
+      "sor",
+      "The effect may already exist downstream; the gateway can't assume either way."
+     ],
+     [
+      "rec",
+      "Mark the action uncertain. Query the operation key or transaction record: confirmed returns the stored receipt, pending keeps reconciling, unknowable escalates. Never a blind retry."
+     ]
+    ]
+   },
+   {
+    "name": "Policy engine unavailable",
+    "fail": [
+     "pol"
+    ],
+    "outcome": "Fail closed for every write. Say this row slowly. Only explicitly allowed, non-sensitive reads may degrade.",
+    "steps": [
+     [
+      "auth",
+      "The user is authenticated."
+     ],
+     [
+      "plan",
+      "The planner proposes a CRM write."
+     ],
+     [
+      "reg",
+      "The registry resolves the schema."
+     ],
+     [
+      "val",
+      "Arguments validate."
+     ],
+     [
+      "pol",
+      "The policy decision point can't be reached. No answer means no write."
+     ],
+     [
+      "esc",
+      "The write does not proceed. Queue the work, notify the operator and keep the evidence. Never fall back to a broad static secret."
+     ]
+    ]
+   }
+  ]
+ },
+ "deep-dives": {
+  "type": "sequence",
+  "title": "Interactive: follow-up drills",
+  "subtitle": "Pick an incident or pivot, then step through what each part does.",
+  "actors": [
+   {
+    "id": "usr",
+    "label": "Support agent /<br>user"
+   },
+   {
+    "id": "pln",
+    "label": "Planner"
+   },
+   {
+    "id": "pol",
+    "label": "Validator +<br>policy",
+    "kind": "gate"
+   },
+   {
+    "id": "gw",
+    "label": "Tool<br>gateway",
+    "kind": "gate"
+   },
+   {
+    "id": "app",
+    "label": "Downstream app<br>/ MCP server"
+   },
+   {
+    "id": "led",
+    "label": "Ledger +<br>evaluator"
+   },
+   {
+    "id": "ops",
+    "label": "Operator",
+    "kind": "outcome"
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Refund near miss (8 July 2026)",
+    "outcome": "Enforcement worked and the planner failed. Contain, audit the twelve allowed calls, then fix with defence in depth, not a prompt edit.",
+    "steps": [
+     [
+      [
+       "usr",
+       "pln"
+      ],
+      "user_intent=\"handle delayed VIP shipments from yesterday\"",
+      ""
+     ],
+     [
+      [
+       "pln"
+      ],
+      "planned_tool_calls=18 selected_tool=refund_customer planner_model=agent_planner_2026_07",
+      "bad"
+     ],
+     [
+      [
+       "pln",
+       "pol",
+       "gw"
+      ],
+      "refund_amount_eur=740.00 approval_state=missing max_allowed_without_approval_eur=250.00",
+      "bad"
+     ],
+     [
+      [
+       "gw"
+      ],
+      "tool_call_blocked=true block_reason=approval_required policy_decision=deny",
+      "good"
+     ],
+     [
+      [
+       "gw",
+       "led"
+      ],
+      "blocked_calls=6 allowed_calls=12 planner_policy_compliance_score=0.42",
+      "bad"
+     ],
+     [
+      [
+       "led"
+      ],
+      "Two stories: gateway success, planner failure. 'No unauthorised money moved' is not 'no money moved'.",
+      ""
+     ],
+     [
+      [
+       "ops"
+      ],
+      "Contain: disable bulk refund planning, VIP refunds to review-ticket mode, user confirmation for financial actions.",
+      "good"
+     ],
+     [
+      [
+       "ops",
+       "led"
+      ],
+      "Audit the twelve allowed calls; preserve proposals, policy context, schema and gateway records.",
+      "good"
+     ],
+     [
+      [
+       "ops",
+       "pln"
+      ],
+      "Root cause: prompt made 'more action-oriented', examples omitted bulk-action approval boundaries.",
+      ""
+     ],
+     [
+      [
+       "pol",
+       "gw"
+      ],
+      "Prevent: risk-aware schemas with the threshold, policy simulation, risk classifier, enforcement kept in the gateway.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Agent repeats the CRM lookup",
+    "outcome": "A control-loop bug: step budgets, better tool routing, cached results and explicit stopping criteria.",
+    "steps": [
+     [
+      [
+       "pln",
+       "gw",
+       "app"
+      ],
+      "CRM lookup #1 returns an observation.",
+      ""
+     ],
+     [
+      [
+       "pln",
+       "gw",
+       "app"
+      ],
+      "Same lookup again, and again, until the request times out.",
+      "bad"
+     ],
+     [
+      [
+       "led"
+      ],
+      "Trace shows repeated tool-and-observation pairs; the state transition is missing.",
+      ""
+     ],
+     [
+      [
+       "pln"
+      ],
+      "Ask: which tool repeats, which observation triggers it, is state preserved between steps?",
+      ""
+     ],
+     [
+      [
+       "pol"
+      ],
+      "Now: max steps, a deterministic route for the known intent.",
+      "good"
+     ],
+     [
+      [
+       "gw"
+      ],
+      "Cache the read-only result within the request, keyed by tenant, permission and version.",
+      "good"
+     ],
+     [
+      [
+       "ops"
+      ],
+      "Later: agent budget tests, trace-based loop detection, unit tests for tool selection and loop prevention.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Tool workflow times out",
+    "outcome": "Not always an LLM issue. Redesign slow side effects as async and keep the user informed.",
+    "steps": [
+     [
+      [
+       "usr",
+       "pln"
+      ],
+      "A request needs an external workflow.",
+      ""
+     ],
+     [
+      [
+       "gw",
+       "app"
+      ],
+      "Serial calls to a slow external API exceed the response deadline.",
+      "bad"
+     ],
+     [
+      [
+       "led"
+      ],
+      "Trace the calls and find the critical-path dependency.",
+      ""
+     ],
+     [
+      [
+       "gw"
+      ],
+      "Set per-tool timeouts and parallelise read-only calls.",
+      "good"
+     ],
+     [
+      [
+       "gw",
+       "usr"
+      ],
+      "Return a clearly limited partial answer, or an async job ID with status.",
+      "good"
+     ],
+     [
+      [
+       "ops"
+      ],
+      "Later: dependency SLAs and circuit breakers; a workflow design review before adding tools.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Bearer token forwarded downstream",
+    "outcome": "Applications trust enterprise identity, not the LLM. Each target gets a credential issued for it.",
+    "steps": [
+     [
+      [
+       "usr",
+       "gw"
+      ],
+      "Request arrives with the user's identity, an OAuth token and RBAC or ABAC context.",
+      ""
+     ],
+     [
+      [
+       "gw",
+       "app"
+      ],
+      "Naive design forwards the same incoming bearer token to every downstream application.",
+      "bad"
+     ],
+     [
+      [
+       "app"
+      ],
+      "For HTTP MCP, the server validates token audience: a token not issued for it is refused.",
+      "good"
+     ],
+     [
+      [
+       "gw"
+      ],
+      "Exchange the token, or use the approved delegated credential for each target.",
+      "good"
+     ],
+     [
+      [
+       "gw",
+       "app"
+      ],
+      "The gateway establishes actor and tenant, so the backend never trusts the model directly.",
+      "good"
+     ],
+     [
+      [
+       "led"
+      ],
+      "The audit record travels with the request; the model got context to reason with, never a secret.",
+      "good"
+     ]
+    ]
+   }
+  ]
+ },
+ "quick-review": {
+  "type": "flashcards",
+  "title": "Interactive: flashcard drill",
+  "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the Practice self-checks in the full casebook, not this page.",
+  "cards": [
+   {
+    "q": "What is the case in one sentence?",
+    "a": "The <b>model proposes</b>; <b>deterministic systems decide</b>; the <b>idempotent gateway executes once</b> and records a <b>receipt</b>.",
+    "source": "page"
+   },
+   {
+    "q": "What do you name in the first two minutes?",
+    "a": "The <b>disagreement</b> between operations, security and finance. It is the design problem.",
+    "source": "page"
+   },
+   {
+    "q": "What do you ask first?",
+    "a": "Which actions are <b>reversible</b>, where the <b>money boundary</b> sits, <b>whose identity</b> the agent acts as, what needs <b>approval</b>, which systems are the <b>record</b>, what <b>audit</b> must keep, how to <b>stop in-flight work</b>, and the <b>peak task and tool load</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Walk the request path.",
+    "a": "Authenticate → propose one step → resolve a registered tool → validate arguments and data class → evaluate policy → approval if needed → mint a scoped capability → execute with an operation key → persist the receipt → decide whether to continue.",
+    "source": "page"
+   },
+   {
+    "q": "Who owns truth and who owns progress?",
+    "a": "<b>Business systems own truth.</b> Workflow state owns progress.",
+    "source": "page"
+   },
+   {
+    "q": "Name the four controls.",
+    "a": "Keep <b>observations untrusted</b>, <b>credentials narrow</b>, <b>proposals validated</b> and <b>dangerous dimensions bounded</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Which records are required?",
+    "a": "Task, tool definition, proposal, policy decision, approval and receipt.",
+    "source": "page"
+   },
+   {
+    "q": "When do writes fail closed, and what happens to a lost response?",
+    "a": "Writes fail closed on missing <b>policy</b>, <b>credentials</b> or <b>durable evidence</b>. Recheck approval snapshot and expiry. <b>Reconcile</b> lost responses instead of repeating them.",
+    "source": "page"
+   },
+   {
+    "q": "What load does the source assume, and what changes at tenfold growth?",
+    "a": "<b>50,000</b> users, <b>20</b> peak tasks/s, <b>10</b> actions/task, <b>40 to 60</b> model calls/s in bursts. At 10x: <b>partition and apply backpressure</b>. Tool and value limits constrain damage as well as load.",
+    "source": "page"
+   },
+   {
+    "q": "What do large tool catalogs need?",
+    "a": "<b>Task-relevant schema discovery</b> and <b>enterprise identity at every backend</b>.",
+    "source": "page"
+   },
+   {
+    "q": "What is the rollout order and the expansion gate?",
+    "a": "Read-only first, then reversible CRM writes with proven rollback; money stays reviewed in the pilot. <b>Zero observed unsafe and duplicate effects</b> gate each expansion. Watch denials, overrides, approval delay and business completion together.",
+    "source": "page"
+   },
+   {
+    "q": "What can't a kill switch do?",
+    "a": "It withdraws new authority and pauses work, but <b>can't undo completed effects</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Give the refund near-miss numbers and the two things to separate.",
+    "a": "<b>18</b> planned, <b>6</b> blocked, <b>12</b> allowed; the <b>€740</b> request exceeded the <b>€250</b> no-approval limit. Separate the <b>planner's unsafe proposals</b> from the <b>gateway's successful denial</b>, and audit the twelve allowed as well as the six blocked.",
+    "source": "page"
+   },
+   {
+    "q": "The agent is slow or looping. What do you do?",
+    "a": "Trace, route known intents, bound steps and retries, cache safe reads with <b>tenant, permission and version in the key</b>, move slow effects to async jobs. <b>Never extend an unbounded loop</b> to make it more capable.",
+    "source": "page"
+   },
+   {
+    "q": "What is reusable and what does each customer bring?",
+    "a": "Policy, broker, approval, gateway and ledger are the <b>reusable control plane</b>; each customer brings <b>adapters and configuration</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Give the final mental model and the closing line.",
+    "a": "Propose, validate, decide, approve if needed, scope the credential, execute once, record, then stop or repeat within budget. \"I would let the model interpret and propose, keep authority in policy and approval, execute only through a scoped idempotent gateway, and expand autonomy only when unsafe and duplicate effects stay at zero.\"",
+    "source": "page"
+   },
+   {
+    "q": "Why is \"the model refuses\" not a security control?",
+    "a": "The model sees information and <b>doesn't inherit trust</b>; anything it reads can manipulate it. Enforcement lives in the <b>policy point, broker and gateway</b>, so an injected instruction fails there even if the model is fooled.",
+    "source": "added"
+   },
+   {
+    "q": "What does an approval bind to, and why?",
+    "a": "A snapshot of <b>tenant, record version, amount and expiry</b>, recorded with reviewer, timestamp, rationale and the exact payload. If the record changes before execution, the approval is invalid and re-requested.",
+    "source": "added"
+   },
+   {
+    "q": "Why does validation run before policy?",
+    "a": "So malformed or over-limit arguments, such as a <b>$5,000</b> refund on a <b>$500</b> task, are rejected before any authorisation logic runs, whatever the model's confidence.",
+    "source": "added"
+   },
+   {
+    "q": "When does the agent stop?",
+    "a": "On risk, ambiguity, missing state, a stale approval, a policy or broker failure, or a budget ceiling on steps, retries or spend. It <b>pauses, escalates or fails closed</b>; it never improvises around the missing control.",
+    "source": "added"
+   }
+  ]
+ }
+}

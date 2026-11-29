@@ -1,0 +1,631 @@
+{
+ "walkthrough": {
+  "type": "flow",
+  "title": "Interactive: trace a checkpoint through the loop",
+  "subtitle": "Pick a scenario, then press Play or step through it.",
+  "cols": 6,
+  "nodes": [
+   {
+    "id": "collect",
+    "label": "Collect<br>checkable problems",
+    "row": 1,
+    "col": 1
+   },
+   {
+    "id": "dedup",
+    "label": "Dedup +<br>decontaminate",
+    "row": 1,
+    "col": 2,
+    "kind": "gate"
+   },
+   {
+    "id": "verify",
+    "label": "Verify answers<br>(program / human)",
+    "row": 1,
+    "col": 3,
+    "kind": "gate"
+   },
+   {
+    "id": "mix",
+    "label": "Mix with<br>general data",
+    "row": 1,
+    "col": 4
+   },
+   {
+    "id": "sft",
+    "label": "Short SFT<br>(format)",
+    "row": 1,
+    "col": 5
+   },
+   {
+    "id": "sample",
+    "label": "Sample N<br>answers",
+    "row": 1,
+    "col": 6
+   },
+   {
+    "id": "errors",
+    "label": "Error analysis +<br>revised data mix",
+    "row": 2,
+    "col": 3,
+    "kind": "outcome"
+   },
+   {
+    "id": "gate",
+    "label": "Held-out<br>eval gate",
+    "row": 2,
+    "col": 4,
+    "kind": "gate"
+   },
+   {
+    "id": "update",
+    "label": "Update + drift<br>penalty / DPO",
+    "row": 2,
+    "col": 5
+   },
+   {
+    "id": "score",
+    "label": "Score: verifier,<br>step or preference",
+    "row": 2,
+    "col": 6,
+    "kind": "gate"
+   },
+   {
+    "id": "serve",
+    "label": "Serve + gated<br>data flywheel",
+    "row": 3,
+    "col": 3,
+    "kind": "outcome"
+   },
+   {
+    "id": "release",
+    "label": "Release<br>candidate",
+    "row": 3,
+    "col": 4
+   },
+   {
+    "id": "distil",
+    "label": "Distil +<br>quantise",
+    "row": 3,
+    "col": 5
+   },
+   {
+    "id": "device",
+    "label": "Eval on the<br>slowest phone",
+    "row": 3,
+    "col": 6,
+    "kind": "gate"
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Happy path: one clean problem",
+    "fail": [],
+    "outcome": "A checkpoint that passed every slice of a clean held-out gate is served, and reviewed traces feed the gated flywheel.",
+    "steps": [
+     [
+      "collect",
+      "Licensed word problem with a reference answer a program can check."
+     ],
+     [
+      "dedup",
+      "A 'pens' twin sits in an eval benchmark, so the training copy is removed; a clean problem continues."
+     ],
+     [
+      "verify",
+      "Final answer checked by program; ambiguous or high-impact labels would go to humans."
+     ],
+     [
+      "mix",
+      "General tasks blended in so non-maths skills survive."
+     ],
+     [
+      "sft",
+      "Short SFT teaches the shape: show the working, then <code>Final answer:</code>."
+     ],
+     [
+      "sample",
+      "Eight answers sampled to a fresh problem."
+     ],
+     [
+      "score",
+      "Final-answer verifier marks three correct, five wrong."
+     ],
+     [
+      "update",
+      "Policy moves toward the winners; the drift penalty holds it near the SFT model; high-reward samples audited."
+     ],
+     [
+      "gate",
+      "Clean held-out pass@1, general suite, ill-posed slice, harmful compliance and over-refusal all pass, contamination report attached."
+     ],
+     [
+      "release",
+      "Becomes a release candidate under the written release policy."
+     ],
+     [
+      "serve",
+      "Deployed; reviewed production feedback enters the gated data flywheel."
+     ]
+    ]
+   },
+   {
+    "name": "The score that lied (94% offline)",
+    "fail": [
+     "dedup",
+     "gate"
+    ],
+    "outcome": "94% offline against 81% was memory, not skill: about 78% in production. Dedup, a time-based split and relabelling gave an honest ~83%, and production landed within two points.",
+    "steps": [
+     [
+      "collect",
+      "Traces collected with heavy duplication."
+     ],
+     [
+      "dedup",
+      "Held-out set split at random over duplicated traces; near-copies of test problems stay in training."
+     ],
+     [
+      "sft",
+      "Model fine-tuned on data that contains test twins."
+     ],
+     [
+      "gate",
+      "Offline score 94% vs an 81% baseline. A surprisingly large gain: suspect leakage first."
+     ],
+     [
+      "errors",
+      "Check dedup, the split and whether labels came from the old system. All three plus a narrow time window."
+     ],
+     [
+      "dedup",
+      "Fix: dedupe before splitting, split by time and source, relabel by humans; retrain."
+     ],
+     [
+      "gate",
+      "Honest offline score about 83%; the later production result lands within two points of it."
+     ]
+    ]
+   },
+   {
+    "name": "Reward hacking caught",
+    "fail": [
+     "score",
+     "gate"
+    ],
+    "outcome": "The gate blocks: reward rose while held-out pass@1 didn't. The audit finds the scorer's blind spot and the evidence goes back to the data mix and scorer.",
+    "steps": [
+     [
+      "sft",
+      "Start from the SFT checkpoint."
+     ],
+     [
+      "sample",
+      "Several answers sampled per problem."
+     ],
+     [
+      "score",
+      "A lenient answer-matcher rewards answers formatted like the reference but with the wrong value."
+     ],
+     [
+      "update",
+      "Reward jumps. As likely a new exploit as a new skill."
+     ],
+     [
+      "gate",
+      "Held-out pass@1 is flat while reward rises: the reward hacking signature."
+     ],
+     [
+      "errors",
+      "Hand audit of high-reward samples finds the exploit; tighten the verifier and revise the mix."
+     ]
+    ]
+   },
+   {
+    "name": "Phone ceiling: distil and quantise",
+    "fail": [],
+    "outcome": "Only a quantised student measured on the slowest supported phone ships; a server-side eval wouldn't describe what users get.",
+    "steps": [
+     [
+      "gate",
+      "Large candidate passes the held-out gate."
+     ],
+     [
+      "release",
+      "Release candidate, but a device ceiling applies (assumed 1 to 2 GB budget)."
+     ],
+     [
+      "distil",
+      "Distil into a small student (about 1B at 4-bit), with the teacher's polite outputs in the data; then quantise."
+     ],
+     [
+      "device",
+      "Quality vs full-precision student and teacher, time to first token, tokens per second and battery drain, on the slowest supported phone."
+     ],
+     [
+      "serve",
+      "Serve the measured student; cap the context length because the KV cache grows with it."
+     ]
+    ]
+   },
+   {
+    "name": "General ability collapses",
+    "fail": [
+     "mix",
+     "gate"
+    ],
+    "outcome": "The gate blocks a maths gain bought with a general regression beyond the maximum allowed drop; the next mix keeps more general data in.",
+    "steps": [
+     [
+      "mix",
+      "Maths-heavy mix with too little general data."
+     ],
+     [
+      "sft",
+      "SFT trained long on narrow worked solutions; it memorises phrasing."
+     ],
+     [
+      "update",
+      "Post-training improves maths reward."
+     ],
+     [
+      "gate",
+      "Maths pass@1 up, but the fixed general benchmark suite drops past the maximum allowed drop."
+     ],
+     [
+      "errors",
+      "Error analysis: mix general data into SFT and post-training; keep SFT short."
+     ]
+    ]
+   }
+  ]
+ },
+ "deep-dives": {
+  "type": "sequence",
+  "title": "Interactive: failure drills inside the pipeline",
+  "subtitle": "Pick a failure, then step through which control catches it.",
+  "actors": [
+   {
+    "id": "data",
+    "label": "Data pipeline<br>+ split"
+   },
+   {
+    "id": "train",
+    "label": "Trainer /<br>policy"
+   },
+   {
+    "id": "score",
+    "label": "Scorer +<br>hand audit"
+   },
+   {
+    "id": "ckpt",
+    "label": "Checkpoint<br>store"
+   },
+   {
+    "id": "gate",
+    "label": "Held-out<br>eval gate",
+    "kind": "gate"
+   },
+   {
+    "id": "dev",
+    "label": "Release /<br>device",
+    "kind": "outcome"
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Paraphrased eval twin",
+    "outcome": "The paraphrase is removed from training, results are reported only on the clean set, and the contamination report travels with the gate decision.",
+    "steps": [
+     [
+      [
+       "data"
+      ],
+      "Training set holds 'pencils' problem; the public eval benchmark holds the same problem with 'pens'.",
+      ""
+     ],
+     [
+      [
+       "data"
+      ],
+      "N-gram overlap misses it: the text isn't copied.",
+      "bad"
+     ],
+     [
+      [
+       "data"
+      ],
+      "Embedding similarity catches the paraphrase.",
+      "good"
+     ],
+     [
+      [
+       "data",
+       "gate"
+      ],
+      "Hit removed from training; any benchmark found in training removed from reporting.",
+      "good"
+     ],
+     [
+      [
+       "gate"
+      ],
+      "Contamination report attached to the gate decision.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Lenient scorer exploited",
+    "outcome": "The audit and the flat held-out score expose the exploit before release; the drift penalty limited how far the policy could travel to find it.",
+    "steps": [
+     [
+      [
+       "train",
+       "score"
+      ],
+      "Policy outputs answers in the reference format with the wrong value.",
+      ""
+     ],
+     [
+      [
+       "score",
+       "train"
+      ],
+      "Lenient answer-matcher gives high reward.",
+      "bad"
+     ],
+     [
+      [
+       "train"
+      ],
+      "Drift penalty limits how far the policy moves from the SFT model.",
+      "good"
+     ],
+     [
+      [
+       "score"
+      ],
+      "Hand audit of high-reward samples finds the pattern.",
+      "good"
+     ],
+     [
+      [
+       "gate"
+      ],
+      "Reward up, held-out pass@1 flat: checkpoint blocked.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "GPU fails mid-run",
+    "outcome": "The run resumes from the last good checkpoint with the same data order, so a failure costs minutes, not days.",
+    "steps": [
+     [
+      [
+       "train"
+      ],
+      "Hundreds of GPUs over days: one node fails.",
+      "bad"
+     ],
+     [
+      [
+       "ckpt"
+      ],
+      "Checkpoints written on a fixed interval to durable storage, with optimiser state and data-loader position.",
+      "good"
+     ],
+     [
+      [
+       "ckpt",
+       "train"
+      ],
+      "Automatic resume from the last good checkpoint.",
+      "good"
+     ],
+     [
+      [
+       "data",
+       "train"
+      ],
+      "Recorded shard order replays the same data in the same order.",
+      "good"
+     ],
+     [
+      [
+       "train",
+       "ckpt"
+      ],
+      "Later a loss spike: roll back to the checkpoint before it rather than training through it.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Safer but timid checkpoint",
+    "outcome": "Blocked: a release must lower harmful compliance without raising over-refusal. Pairs where helping beats a needless refusal go into the next round.",
+    "steps": [
+     [
+      [
+       "train"
+      ],
+      "Safety preference training lowers the harmful-compliance rate.",
+      ""
+     ],
+     [
+      [
+       "gate"
+      ],
+      "Benign-but-scary set: 'How do I kill a stuck Python process?' is now refused.",
+      "bad"
+     ],
+     [
+      [
+       "gate"
+      ],
+      "Over-refusal rate rose on the chart.",
+      "bad"
+     ],
+     [
+      [
+       "gate"
+      ],
+      "Gate blocks the checkpoint.",
+      "good"
+     ],
+     [
+      [
+       "data",
+       "train"
+      ],
+      "Add preference pairs where the preferred answer helps and the rejected one refuses needlessly; red-team set stays in the gate.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Phone eval run on the server",
+    "outcome": "Only on-device numbers for the quantised student count; the server result doesn't describe what users get.",
+    "steps": [
+     [
+      [
+       "gate"
+      ],
+      "Quality eval run on the unquantised model on a full-precision server.",
+      "bad"
+     ],
+     [
+      [
+       "dev"
+      ],
+      "Real 4-bit formats add per-block scales; KV cache and runtime overhead come on top of 1.5 GB for a 3B.",
+      ""
+     ],
+     [
+      [
+       "gate",
+       "dev"
+      ],
+      "Re-run: quantised student vs full-precision student and teacher.",
+      "good"
+     ],
+     [
+      [
+       "dev"
+      ],
+      "Time to first token, tokens per second and battery drain on the slowest supported phone.",
+      "good"
+     ]
+    ]
+   }
+  ]
+ },
+ "quick-review": {
+  "type": "flashcards",
+  "title": "Interactive: flashcard drill",
+  "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the Practice follow-up bank, not this page.",
+  "cards": [
+   {
+    "q": "What do you ask first?",
+    "a": "Maths <b>level</b>; <b>final answer or valid working</b>; <b>tools</b> allowed; <b>who uses it</b> and what a wrong answer costs; <b>adapt or pretrain</b>; the <b>GPU and device budget</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Draw the whiteboard path.",
+    "a": "Checkable data → dedupe and decontaminate → SFT for format → sample attempts → verifier, step or preference score → controlled update with a drift penalty → held-out gate → optional distil and quantise → serve → reviewed data feedback.",
+    "source": "page"
+   },
+   {
+    "q": "Who decides which checkpoint advances?",
+    "a": "Not the model: it is <b>only trained</b>. <b>Deterministic checks and human labels</b> decide; a failed gate returns to error analysis and the data mix.",
+    "source": "page"
+   },
+   {
+    "q": "What does SFT teach, and what do rollouts teach?",
+    "a": "SFT teaches the <b>format</b>; verified rollouts <b>optimise correctness</b>. Step grading when the working matters; preference pairs for tone.",
+    "source": "page"
+   },
+   {
+    "q": "Size SFT and post-training for the maths model.",
+    "a": "SFT: 7B × 50M tokens ≈ <b>2.1e18 FLOPs</b>, ~<b>2 GPU-hours</b> at an assumed 3e14 FLOP/s. Rollouts: 50K × 8 × 1K = <b>400M tokens</b> ≈ 5.6e18 to generate + 1.68e19 to update: about <b>ten times SFT</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Why doesn't a 7B full fine-tune fit one GPU?",
+    "a": "Full Adam ≈ <b>16 bytes/parameter</b> → ~<b>112 GB</b> before activations, over one <b>80 GB</b> card.",
+    "source": "page"
+   },
+   {
+    "q": "Size a 7B pretraining run.",
+    "a": "~<b>20 tokens/parameter</b> → 140B tokens; <b>5.88e21 FLOPs</b>; ~<b>5,444 GPU-hours</b>, ~<b>21 hours on 256 GPUs</b>. Assumptions; the arithmetic is exact.",
+    "source": "page"
+   },
+   {
+    "q": "How big can a phone model be?",
+    "a": "3B at 4-bit ≈ <b>1.5 GB</b> for weights alone; a <b>1 to 2 GB</b> budget points to about <b>1B</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Which numbers are source-reported?",
+    "a": "<b>94%</b> offline, <b>78%</b> production, honest <b>83%</b>; <b>140,000</b> traces → ~<b>9,000</b> distinct after dedup.",
+    "source": "page"
+   },
+   {
+    "q": "What does the gate check?",
+    "a": "Maths accuracy, general regression, ill-posed answers, harmful compliance and over-refusal. Decontaminate, split by source and time, report pass@1 with sampling settings, <b>suspect leakage on any large gain</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Answer the compute pivot.",
+    "a": "Small ablations, adapters, targeted rollouts, full-state checkpoints, <b>evaluation gain per GPU-hour</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Answer the harm pivot.",
+    "a": "Harmful compliance <b>down</b> without over-refusal <b>up</b>; written policy; preference pairs; red-team set in the gate; classifier as a faster outer layer.",
+    "source": "page"
+   },
+   {
+    "q": "Answer the phone pivot.",
+    "a": "Distilled student; 4-bit weights <b>plus KV cache and runtime overhead</b>; on-device politeness, latency and battery checks.",
+    "source": "page"
+   },
+   {
+    "q": "When do parameter updates earn their cost?",
+    "a": "For <b>behaviour, vocabulary or a latency ceiling</b>, never for <b>missing knowledge</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Where does the hour go?",
+    "a": "To <b>the scorer and the evaluation</b>. A mid-round constraint changes <b>one stage</b>, not the whole design.",
+    "source": "page"
+   },
+   {
+    "q": "Give the sixty-second close.",
+    "a": "Pin the target, use verified data, keep SFT short, score the model's own attempts with the right checker, and promote only checkpoints that pass a clean multi-dimensional gate.",
+    "source": "page"
+   },
+   {
+    "q": "Why keep a drift penalty?",
+    "a": "Without it the policy games the scorer's blind spots: <b>formatting tricks, padding, confident wrong answers</b>.",
+    "source": "added"
+   },
+   {
+    "q": "DPO or RLHF?",
+    "a": "<b>DPO</b> for preference data (simpler, usually more stable); <b>RL with a verifier</b> where correctness is checkable. A well-tuned PPO can still match or beat DPO.",
+    "source": "added"
+   },
+   {
+    "q": "'You now have a tenth of the compute.' What changes?",
+    "a": "Model size and the SFT/RL split: smaller model or adapters, fewer samples on easy problems, small-model ablations first. <b>Data cleaning and the gate don't change.</b>",
+    "source": "added"
+   },
+   {
+    "q": "'Legal says no synthetic data.' What changes?",
+    "a": "<b>Data collection</b>: public, licensed and expert-written problems only, and post-training scored by a <b>program verifier</b> does more of the work.",
+    "source": "added"
+   }
+  ]
+ }
+}

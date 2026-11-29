@@ -1,0 +1,158 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: take a release and a document through the enclave",
+    "subtitle": "Pick a scenario, then press Play or step through it. The top rows are the asynchronous release path; the bottom row is the synchronous document request.",
+    "cols": 6,
+    "nodes": [
+      {"id": "build", "label": "Connected build<br>(pinned deps)", "row": 1, "col": 1},
+      {"id": "sign", "label": "Scan, attest,<br>sign, export", "row": 1, "col": 2},
+      {"id": "stage", "label": "Transfer staging<br>(quarantine)", "row": 1, "col": 3, "kind": "gate"},
+      {"id": "verify", "label": "Verify offline:<br>intact? signed?", "row": 1, "col": 4, "kind": "gate"},
+      {"id": "registry", "label": "Offline registry<br>+ package mirror", "row": 1, "col": 5},
+      {"id": "canary", "label": "Canary node +<br>acceptance tests", "row": 1, "col": 6, "kind": "gate"},
+      {"id": "hold", "label": "Fail closed: quarantine,<br>keep evidence", "row": 2, "col": 4, "kind": "outcome"},
+      {"id": "rollback", "label": "Roll back to tested<br>rollback bundle", "row": 2, "col": 5, "kind": "outcome"},
+      {"id": "approve", "label": "Human approves<br>promotion", "row": 2, "col": 6, "kind": "gate"},
+      {"id": "promote", "label": "Promoted:<br>active release", "row": 3, "col": 6, "kind": "outcome"},
+      {"id": "fallback", "label": "Pre-approved smaller<br>model, or queue", "row": 3, "col": 4},
+      {"id": "user", "label": "Analyst submits<br>packet", "row": 4, "col": 1},
+      {"id": "idp", "label": "Local identity<br>provider", "row": 4, "col": 2, "kind": "gate"},
+      {"id": "pipe", "label": "Document pipeline<br>(OCR, chunk, retrieve)", "row": 4, "col": 3},
+      {"id": "model", "label": "Local model<br>server", "row": 4, "col": 4, "kind": "gate"},
+      {"id": "tele", "label": "Local telemetry<br>(audit event)", "row": 4, "col": 5},
+      {"id": "result", "label": "Typed result +<br>model version", "row": 4, "col": 6, "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Clean release", "outcome": "Promoted after it proved, offline, that it is intact, complete and compatible, passed the canary and got a human's approval. Users never waited on any of it.", "steps": [
+        ["build", "Code, system packages and model versions pinned to known revisions on the connected side."],
+        ["sign", "Bundle scanned for policy violations, given a provenance attestation, signed and exported with a manifest of every artifact hash and dependency."],
+        ["stage", "Transfer zone checks integrity, policy conformance and chain of custody before anything moves inward."],
+        ["verify", "Signature checked against the enclave's own trust roots; every artifact hash matches the signed manifest."],
+        ["registry", "Imported. The runtime can now pull approved files, images and libraries from the local mirror. Every declared dependency resolves."],
+        ["canary", "One node takes a small share of traffic. Acceptance covers identity, document handling, output quality, latency, local logging and tested recovery."],
+        ["approve", "Promotion is a privileged action: a human approves it, and the approval lands in the audit trail."],
+        ["promote", "Promoted with an optimistic-concurrency revision token, so no second operator can push a conflicting release at the same moment."]
+      ]},
+      {"name": "Missing transitive package", "fail": ["canary"], "outcome": "Fail closed. Promotion never wrote partial state, the running release is untouched and the evidence is kept. Prevention: a dependency-closure preflight before the bundle reaches the enclave.", "steps": [
+        ["build", "A new patch is built, but one transitive dependency never makes it into the exported set."],
+        ["sign", "The bundle is signed. The signature is valid: it signs what was there, not what was missing."],
+        ["stage", "Bundle quarantined and inspected."],
+        ["verify", "Signature and listed hashes pass."],
+        ["registry", "Imported, but the offline mirror lacks one transitive package."],
+        ["canary", "The orchestrator tries to resolve the dependency from the mirror: missing. Promotion stalls and the canary stays isolated. 'Just retry' can't create a file nobody copied in."],
+        ["hold", "Telemetry logs the failed rollout; the registry holds the bundle in quarantine. Captured: dependency graph, bundle hash, manifest version, signer metadata, logs. Operator told: incomplete mirrored set, not a runtime defect. Repair on the connected side, prove closure, re-verify, re-transfer."]
+      ]},
+      {"name": "Corrupted in transfer", "fail": ["verify"], "outcome": "Refused before installation. A bundle that verifies at its origin but fails at the boundary is hostile or damaged until shown otherwise.", "steps": [
+        ["build", "Bundle built and checked at its origin."],
+        ["sign", "Signed and exported."],
+        ["stage", "Arrives in the transfer staging zone."],
+        ["verify", "Hash and signature are checked at every hop, not only where it was built. One artifact's hash no longer matches the signed manifest."],
+        ["hold", "Fail closed. The bad artifact is set aside for investigation, never overwritten. Recovery: copy again from the release origin and check hash and signature."]
+      ]},
+      {"name": "Canary latency regression", "fail": ["canary"], "outcome": "Rolled back to the tested rollback bundle, which exists as a prepared artifact. 'We'll debug it live' is not a plan.", "steps": [
+        ["stage", "A verified bundle clears quarantine."],
+        ["verify", "Intact, complete and compatible, proved offline."],
+        ["registry", "Imported to the local registry."],
+        ["canary", "Canary latency regresses outside the band users accept. A latency regression on the canary is a rollback trigger."],
+        ["rollback", "Operations rolls back to the last known-good bundle, stored, tested and signed. The failing bundle goes to quarantine for review; the decision is audited."]
+      ]},
+      {"name": "Document request under GPU pressure", "fail": ["model"], "outcome": "A typed result from the pre-approved smaller model (or the request waits for capacity). The node never crashes, and nothing leaves the enclave.", "steps": [
+        ["user", "An analyst inside the enclave submits a packet to classify, extract or redact."],
+        ["idp", "The local identity provider confirms who the analyst is. Authentication stays inside the boundary."],
+        ["pipe", "OCR, parsing, chunking and retrieval run locally, sharded on document ID so retries stay deterministic."],
+        ["model", "The requested model would exceed GPU memory. Never let the node crash and hope the scheduler sorts it out."],
+        ["fallback", "Degrade: route to a smaller model that was verified in advance, or queue until a compatible worker frees up."],
+        ["tele", "Audit event and metrics written to the local telemetry stack. Nothing is exported."],
+        ["result", "The analyst gets a typed result tagged with the model version that produced it."]
+      ]}
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: release-gate drills",
+    "subtitle": "Pick a mistake or attack, then step through which record, guard or check stops it.",
+    "actors": [
+      {"id": "op", "label": "Operator /<br>analyst"},
+      {"id": "api", "label": "API<br>(analyze, validate, promote)"},
+      {"id": "ver", "label": "verify_bundle", "kind": "gate"},
+      {"id": "bun", "label": "Bundle<br>on disk"},
+      {"id": "dep", "label": "Deployment state<br>(revision token)", "kind": "gate"},
+      {"id": "aud", "label": "Offline audit log<br>(append-only)", "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Tampered model file", "outcome": "IntegrityError before deployment, an audit event recorded and the tampered file still on disk as evidence.", "steps": [
+        [["bun"], "Bundle written, signed by offline-root-1, manifest maps model.bin to its hash.", ""],
+        [["bun"], "model.bin overwritten with b\"tampered\".", "bad"],
+        [["api", "ver"], "verify_bundle(bundle, trusted_key, audit_log) called.", ""],
+        [["ver"], "Signer matches the pinned local key; signature field present.", ""],
+        [["ver", "bun"], "model.bin hashed in 1 MB chunks: hash mismatch.", ""],
+        [["ver", "aud"], "Audit event appended: \"hash mismatch: model.bin\".", "good"],
+        [["ver", "api"], "IntegrityError raised. Nothing is promoted.", "good"],
+        [["bun"], "Tampered file left in place: evidence preserved, not overwritten.", "good"]
+      ]},
+      {"name": "Validate resent after a timeout", "outcome": "One logical validation record. The repeat returns the same outcome and moves no state forward.", "steps": [
+        [["op", "api"], "POST /v1/admin/releases/validate for a bundle.", ""],
+        [["api", "ver"], "Manifest signature, artifact hashes and declared dependencies checked: pass.", ""],
+        [["api", "op"], "The response times out before reaching the operator.", "bad"],
+        [["op", "api"], "Operator resends with the same idempotency key and bundle hash.", ""],
+        [["api"], "Matching key and hash: return the same validation outcome.", "good"],
+        [["api", "aud"], "No second state change; one logical validation record unless the content changed.", "good"]
+      ]},
+      {"name": "Two operators promote at once", "outcome": "Only one promotion lands. The other gets a stable error and must re-read before it can act.", "steps": [
+        [["op", "dep"], "Operators A and B both read deployment state at revision r1.", ""],
+        [["op", "api"], "A sends promote for release X with token r1.", ""],
+        [["api", "dep"], "Authorisation and policy pass; token matches; X goes validated to active; revision becomes r2.", "good"],
+        [["op", "api"], "B sends promote for an incompatible release Y, still with token r1.", "bad"],
+        [["api", "dep"], "Token r1 no longer current: the target changed since B last read it. Write refused.", "good"],
+        [["api", "aud"], "Refusal recorded; only automatic retries are safe reads and validation, never this promote.", "good"]
+      ]},
+      {"name": "Old signed bundle replayed", "outcome": "With the version signed, the older bundle is refused unless a recorded rollback decision allows it.", "steps": [
+        [["op", "api"], "An older bundle, validly signed, is submitted after a newer release is installed.", ""],
+        [["ver"], "The sketch signs only signer and the artifact map: no version, no expiry.", "bad"],
+        [["ver"], "Hashes and signature all check out, so the sketch would accept it. The Update Framework calls this a rollback attack.", "bad"],
+        [["ver"], "Fix: the version is part of the signed material.", "good"],
+        [["ver", "dep"], "Signed version is older than the installed release and no recorded rollback decision exists: refuse.", "good"],
+        [["ver", "aud"], "Refusal and reason appended to the audit log.", "good"]
+      ]},
+      {"name": "Same idempotency key, new body", "outcome": "Rejected as a conflict, because the key no longer names one operation.", "steps": [
+        [["op", "api"], "POST /v1/documents/analyze with idempotency key k and document A.", ""],
+        [["api"], "Typed result returned with a request ID and a pointer to the model version.", ""],
+        [["op", "api"], "Same key k sent again with an identical body.", ""],
+        [["api", "op"], "Same result, or a stable 'already processed' reply.", "good"],
+        [["op", "api"], "Same key k sent with a different document B.", "bad"],
+        [["api", "op"], "Rejected as a conflict instead of returning A's result.", "good"]
+      ]}
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the full casebook's Practice follow-ups, not this page.",
+    "cards": [
+      {"q": "Say the outcome line.", "a": "Maintainable AI that runs locally and <b>never crosses</b> the enclave's <b>network, artifact, identity or audit</b> boundaries.", "source": "page"},
+      {"q": "Which assumption do you defend first, and why?", "a": "<b>No internet at runtime.</b> Relaxing it later simplifies the design; assuming the reverse breaks it.", "source": "page"},
+      {"q": "How does the customer measure success?", "a": "<b>Analyst turnaround per case</b>, which they can check from inside the enclave.", "source": "page"},
+      {"q": "What are the case's fixed facts?", "a": "<b>1,000</b> users, <b>20 QPS</b> peak, <b>50 million</b> pages, a <b>fixed GPU pool</b>.", "source": "page"},
+      {"q": "Why is a 24 GB card too tight?", "a": "The illustrative estimate is about <b>22 GB</b> per replica, which leaves too thin a margin.", "source": "page"},
+      {"q": "The formula gives 477 replicas. What now?", "a": "20 QPS × 2,000 tokens ÷ (120 tokens/s × 70%) = <b>477</b>. Challenge the request mix: retrieval, rules, batch, smaller model, offline preprocessing, narrower interactive scope. <b>Never ask for hardware.</b>", "source": "page"},
+      {"q": "Describe the architecture in one breath.", "a": "A <b>connected build world</b> and an <b>offline runtime</b>, with <b>signing and the transfer staging zone</b> as the only bridge. Nine components in dependency order. Requests synchronous, updates asynchronous.", "source": "page"},
+      {"q": "What is the system of record for deployable artifacts?", "a": "The <b>offline registry</b>. No runtime falls back to an older cached copy.", "source": "page"},
+      {"q": "State the first production gate.", "a": "No bundle enters the enclave until it has proved, offline, that it is <b>intact, complete and compatible</b>.", "source": "page"},
+      {"q": "Why declare dependencies in the manifest?", "a": "So a missing package <b>fails before installation, not at runtime</b>.", "source": "page"},
+      {"q": "A transitive package is missing. What happens?", "a": "<b>Fail closed</b>, keep the evidence, leave the running release untouched, and add a <b>closure preflight</b>.", "source": "page"},
+      {"q": "Give the policy for: stale index, ingestion backlog, GPU memory pressure, certificate expiry.", "a": "Stale index <b>degrades</b> with a freshness warning. Ingestion <b>queues</b> in a bounded buffer. Memory pressure falls back to a <b>pre-approved smaller model</b> or queues. Certificate expiry <b>stops admin actions</b> while permitted reads degrade.", "source": "page"},
+      {"q": "What always needs a human?", "a": "<b>Trust-root updates and promotion.</b>", "source": "page"},
+      {"q": "Why is every observability path local-first?", "a": "Because <b>a library that calls home is a leak</b>.", "source": "page"},
+      {"q": "Name the three records.", "a": "<b>ReleaseManifest</b> (what may deploy), <b>ModelDeployment</b> (what is live, staged to retired), append-only <b>OfflineAuditEvent</b> (who did what).", "source": "page"},
+      {"q": "What do both verifier sketches need before production?", "a": "They use <b>HMAC scaffolding</b>. They need a real asymmetric signature, path containment, proven dependency closure and durable audit.", "source": "page"},
+      {"q": "The model weights changed but the index didn't. Now what?", "a": "Version model and index as a <b>compatible pair</b>. Changed embeddings or tokenisation force a rebuild or a parallel index. <b>Keep the old pair serving</b> until compatibility is proved.", "source": "page"},
+      {"q": "Give the four trade-off defaults.", "a": "<b>Smallest model</b> that clears the bar on the customer's documents; <b>containers or appliance</b> by their existing standard; <b>fewer, more trusted releases</b> with security patches on a separate track; <b>start central</b>, workstations for isolated teams.", "source": "page"},
+      {"q": "Name the four delivery phases.", "a": "Identical staging, rehearsed signed transfer, one-node canary, tested rollback bundle with runbooks. Each has an <b>owner and exit gate</b>.", "source": "page"},
+      {"q": "How do patches enter an air-gapped network?", "a": "Through <b>controlled import</b>, never casual copying: built outside, signed, scanned and packaged; carried by a customer-approved mechanism into quarantine; signature, dependency manifest and regression tests checked; then canary and promote. Emergency security updates take a <b>faster, pre-agreed path</b> but still need provenance and validation.", "source": "added"},
+      {"q": "With no cloud telemetry, how do you find faults?", "a": "On site, by design: local audit events, metrics, health checks, trace correlation IDs, structured logs and <b>replayable fixtures</b>. Record index revision, document hash, model version, request context and service logs so you can reproduce offline.", "source": "added"},
+      {"q": "How do you prove build provenance?", "a": "As <b>chain of custody</b>: artifact hashes, reproducible build steps, pinned dependency manifests, signed commits or tags, a verification record at every handoff, and attestations (SLSA is one format). <b>Never claim absolute proof.</b>", "source": "added"},
+      {"q": "How would you dashboard this?", "a": "<b>Three causal rows</b>: user outcome on top, service behaviour in the middle, operational control at the bottom. Not a wall of green lights.", "source": "added"}
+    ]
+  }
+}

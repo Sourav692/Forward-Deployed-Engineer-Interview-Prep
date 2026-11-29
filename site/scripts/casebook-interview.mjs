@@ -55,7 +55,13 @@ function render(markdown, section, file) {
     },
   })
   // Wrap tables so wide ones scroll inside the reading column, not the page.
-  const html = marked.parse(body).replace(/<table>/g, '<div class="iv-table"><table>').replace(/<\/table>/g, '</table></div>')
+  // Checklist items are static gates, not form fields: a disabled checkbox needs a label
+  // for screen readers, so draw the box as decoration instead.
+  const html = marked
+    .parse(body)
+    .replace(/<table>/g, '<div class="iv-table"><table>')
+    .replace(/<\/table>/g, '</table></div>')
+    .replace(/<input (?:checked="" )?disabled="" type="checkbox">\s?/g, '<span class="iv-check" aria-hidden="true"></span>')
   if (/<script|\son\w+=|<iframe|<style/i.test(html)) throw new Error(`${file}: executable or styled HTML is not allowed`)
   return { html, toc, widgets }
 }
@@ -66,7 +72,7 @@ export async function syncCasebookInterview({ repoRoot, siteDir, slugs }) {
   await mkdir(out, { recursive: true })
   if (!existsSync(source)) return []
   const done = []
-  const folders = (await readdir(source, { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name).sort()
+  const folders = (await readdir(source, { withFileTypes: true })).filter(d => d.isDirectory() && /^[a-z0-9-]+$/.test(d.name)).map(d => d.name).sort()
   for (const slug of folders) {
     if (!slugs.includes(slug)) throw new Error(`Interview_View/${slug} has no casebook case with that slug`)
     const dir = join(source, slug)

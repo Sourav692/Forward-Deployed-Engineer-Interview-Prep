@@ -1,0 +1,708 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: trace a request through the hot and slow lanes",
+    "subtitle": "Pick a scenario, then press Play or step through it.",
+    "cols": 6,
+    "nodes": [
+      {
+        "id": "key",
+        "label": "IDE request<br>(persistent connection)",
+        "row": 1,
+        "col": 1
+      },
+      {
+        "id": "auth",
+        "label": "Auth + licence<br>+ rate limit",
+        "row": 1,
+        "col": 2,
+        "kind": "gate"
+      },
+      {
+        "id": "funnel",
+        "label": "Context<br>funnel",
+        "row": 1,
+        "col": 3
+      },
+      {
+        "id": "cache",
+        "label": "Scoped completion<br>cache",
+        "row": 1,
+        "col": 4,
+        "kind": "gate"
+      },
+      {
+        "id": "retr",
+        "label": "ACL-filtered retrieval<br>+ permission recheck",
+        "row": 1,
+        "col": 5,
+        "kind": "gate"
+      },
+      {
+        "id": "prompt",
+        "label": "Prompt<br>builder",
+        "row": 1,
+        "col": 6
+      },
+      {
+        "id": "show",
+        "label": "Stream to editor",
+        "row": 2,
+        "col": 1,
+        "kind": "outcome"
+      },
+      {
+        "id": "silent",
+        "label": "Suppress:<br>show nothing",
+        "row": 2,
+        "col": 2,
+        "kind": "outcome"
+      },
+      {
+        "id": "validate",
+        "label": "Validation<br>(syntax, APIs, secrets,<br>licence, unsafe)",
+        "row": 2,
+        "col": 3,
+        "kind": "gate"
+      },
+      {
+        "id": "small",
+        "label": "Small fast LLM<br>(~200 ms)",
+        "row": 2,
+        "col": 4
+      },
+      {
+        "id": "large",
+        "label": "Large reasoning<br>LLM",
+        "row": 2,
+        "col": 5
+      },
+      {
+        "id": "router",
+        "label": "Model router<br>(task from IDE)",
+        "row": 2,
+        "col": 6,
+        "kind": "gate"
+      },
+      {
+        "id": "tel",
+        "label": "Record events<br>(no source)",
+        "row": 3,
+        "col": 1,
+        "kind": "outcome"
+      },
+      {
+        "id": "reviewed",
+        "label": "Stream reviewed<br>result",
+        "row": 3,
+        "col": 3,
+        "kind": "outcome"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Alex types, cache miss",
+        "outcome": "A validated completion that reuses compute_gst() reaches the editor inside 300 ms; acceptance is logged without the source.",
+        "steps": [
+          [
+            "key",
+            "Alex types <code>def calculate_total(items):</code> in a private repository; the extension sends context over a persistent connection."
+          ],
+          [
+            "auth",
+            "Identity and licence checked; the system already knows what the code host says Alex may read."
+          ],
+          [
+            "funnel",
+            "Current function, file, imports, cursor, open tabs and recent edits. Never the whole repository."
+          ],
+          [
+            "cache",
+            "~10 ms lookup keyed by tenant, permission scope, code version and prompt version: miss."
+          ],
+          [
+            "retr",
+            "Semantic search for \"calculate tax\" finds <code>compute_gst()</code> inside Alex's ACL; access and freshness rechecked just before the prompt."
+          ],
+          [
+            "prompt",
+            "Bounded prompt from ~40 ms of context assembly. The context window is a ceiling, not a target."
+          ],
+          [
+            "router",
+            "A keystroke is a completion, so the router picks the small model with a short output cap."
+          ],
+          [
+            "small",
+            "Streams a short completion in about 200 ms."
+          ],
+          [
+            "validate",
+            "~50 ms: parse, symbol check against the index, secret and licence filters. Pass."
+          ],
+          [
+            "show",
+            "Ghost text appears. 10 + 40 + 200 + 50 = 300 ms, which is why a stage gets trimmed for headroom."
+          ],
+          [
+            "tel",
+            "Accept, partial accept or reject recorded with latency by stage and a hash, never the code."
+          ]
+        ]
+      },
+      {
+        "name": "Safe cache hit",
+        "outcome": "The hit skips embedding, retrieval and the model, and is still validated before display.",
+        "steps": [
+          [
+            "key",
+            "A repeated request: framework boilerplate the assistant completed before."
+          ],
+          [
+            "auth",
+            "Same developer, same licence."
+          ],
+          [
+            "funnel",
+            "Same small context."
+          ],
+          [
+            "cache",
+            "Exact match inside the same tenant and permission scope, same code and prompt version: hit."
+          ],
+          [
+            "validate",
+            "Validation still runs, because rules or permissions may have changed since the entry was stored."
+          ],
+          [
+            "show",
+            "Completion streams to the editor."
+          ],
+          [
+            "tel",
+            "Cache hit recorded; hit rate is a cost metric, measured rather than assumed."
+          ]
+        ]
+      },
+      {
+        "name": "\"Explain this\" on the slow lane",
+        "outcome": "A reviewed explanation on the slow lane. A second or two is acceptable, and no keystroke queued behind it.",
+        "steps": [
+          [
+            "key",
+            "Alex selects a function and picks the \"explain\" menu action."
+          ],
+          [
+            "auth",
+            "Authenticated; the gateway sheds the slow path first if limits bind."
+          ],
+          [
+            "funnel",
+            "Same scoped funnel as the hot path."
+          ],
+          [
+            "cache",
+            "Miss."
+          ],
+          [
+            "retr",
+            "Same permission-filtered retrieval: only code Alex could open in the code host."
+          ],
+          [
+            "prompt",
+            "Task-specific, versioned prompt template."
+          ],
+          [
+            "router",
+            "Task type read from the IDE request, not from a model's opinion: explanation."
+          ],
+          [
+            "large",
+            "Larger reasoning model on its own isolated lane."
+          ],
+          [
+            "validate",
+            "Validated before streaming; generated tests run in an isolated, restricted environment."
+          ],
+          [
+            "reviewed",
+            "Reviewed result streams. A refactor request never queues ahead of keystroke completions."
+          ]
+        ]
+      },
+      {
+        "name": "Invented API, no time left",
+        "fail": [
+          "small",
+          "validate"
+        ],
+        "outcome": "Nothing is shown. Silence costs the developer nothing; a call to a method that doesn't exist costs trust.",
+        "steps": [
+          [
+            "key",
+            "A keystroke in a module using a third-party client."
+          ],
+          [
+            "funnel",
+            "Small context assembled."
+          ],
+          [
+            "cache",
+            "Miss."
+          ],
+          [
+            "retr",
+            "Authorised snippets retrieved."
+          ],
+          [
+            "prompt",
+            "Bounded prompt built."
+          ],
+          [
+            "router",
+            "Completion, so the small model."
+          ],
+          [
+            "small",
+            "The completion calls a method that doesn't exist. It looks correct until it compiles."
+          ],
+          [
+            "validate",
+            "Symbol check against the workspace, dependency versions and indexed commit: unresolved. Regenerate only if time allows, and the budget is spent."
+          ],
+          [
+            "silent",
+            "Suppressed. A late or invalid suggestion is never shown; the stage that overran is logged."
+          ]
+        ]
+      },
+      {
+        "name": "Access revoked, no new push",
+        "fail": [
+          "retr"
+        ],
+        "outcome": "The suggestion uses only code Alex may still read. Guessing about access is the one thing the design never does.",
+        "steps": [
+          [
+            "key",
+            "Alex lost read access to a neighbouring private repository. No code was pushed."
+          ],
+          [
+            "auth",
+            "Identity still valid."
+          ],
+          [
+            "funnel",
+            "Local context gathered."
+          ],
+          [
+            "cache",
+            "The permission change invalidated affected entries on its own, not at the next push: miss."
+          ],
+          [
+            "retr",
+            "Chunks whose ACL is out of date are refused outright and an index refresh is triggered."
+          ],
+          [
+            "prompt",
+            "Prompt built from authorised local context only."
+          ],
+          [
+            "router",
+            "Small model."
+          ],
+          [
+            "small",
+            "Short completion."
+          ],
+          [
+            "validate",
+            "Validated."
+          ],
+          [
+            "show",
+            "Completion streams from authorised context. Stale permission records fail closed."
+          ]
+        ]
+      }
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: cache, permission and secret drills",
+    "subtitle": "Pick a mistake or failure, then step through which control stops it.",
+    "actors": [
+      {
+        "id": "dev",
+        "label": "Developer<br>IDE"
+      },
+      {
+        "id": "cache",
+        "label": "Completion<br>cache"
+      },
+      {
+        "id": "mirror",
+        "label": "Permission mirror<br>+ index",
+        "kind": "gate"
+      },
+      {
+        "id": "model",
+        "label": "Small<br>LLM"
+      },
+      {
+        "id": "val",
+        "label": "Validator",
+        "kind": "gate"
+      },
+      {
+        "id": "tel",
+        "label": "Telemetry<br>+ audit",
+        "kind": "outcome"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Semantic false hit",
+        "outcome": "Exact match is the safer start. A semantic cache waits until the hit rate justifies the risk, with a conservative threshold and a false-hit budget.",
+        "steps": [
+          [
+            [
+              "dev",
+              "cache"
+            ],
+            "Invoice module: <code>total = sum(</code> is completed with an invoice helper and stored.",
+            ""
+          ],
+          [
+            [
+              "dev",
+              "cache"
+            ],
+            "Metrics module: nearly identical text passes the similarity threshold.",
+            ""
+          ],
+          [
+            [
+              "cache",
+              "dev"
+            ],
+            "The cache serves the invoice helper confidently. Not stale, just wrong for this request.",
+            "bad"
+          ],
+          [
+            [
+              "cache"
+            ],
+            "Fix: exact match first, keyed by repository and content version, prompt and model route, language.",
+            "good"
+          ],
+          [
+            [
+              "cache",
+              "model"
+            ],
+            "The metrics request misses and goes through the funnel and the permission-filtered index.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Access revoked without a push",
+        "outcome": "Revocation invalidates cached entries and forces a recheck on its own. An ACL version is not a code-push version.",
+        "steps": [
+          [
+            [
+              "mirror"
+            ],
+            "A developer loses access to a repository. No new code is pushed.",
+            ""
+          ],
+          [
+            [
+              "cache"
+            ],
+            "If invalidation waited for the next push or a convenient expiry, entries from that repo would still match.",
+            "bad"
+          ],
+          [
+            [
+              "mirror",
+              "cache"
+            ],
+            "The permission change invalidates the affected entries now.",
+            "good"
+          ],
+          [
+            [
+              "dev",
+              "cache"
+            ],
+            "Next keystroke: miss.",
+            ""
+          ],
+          [
+            [
+              "cache",
+              "mirror"
+            ],
+            "Retrieval rechecks access and refuses chunks the developer can no longer read.",
+            "good"
+          ],
+          [
+            [
+              "val",
+              "dev"
+            ],
+            "Suggestion from authorised context only, still validated before display.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Cache key without the permission scope",
+        "outcome": "A cross-scope hit is a security incident even if the code compiles. The release gate for cross-repository leaks is 0.",
+        "steps": [
+          [
+            [
+              "cache"
+            ],
+            "The cache key omits the permission signature.",
+            "bad"
+          ],
+          [
+            [
+              "cache",
+              "dev"
+            ],
+            "Developer B receives a completion built from developer A's private repository.",
+            "bad"
+          ],
+          [
+            [
+              "val"
+            ],
+            "It compiles. Irrelevant: it's an incident, not a bug.",
+            ""
+          ],
+          [
+            [
+              "cache"
+            ],
+            "Disable the cache path and purge the affected entries.",
+            "good"
+          ],
+          [
+            [
+              "tel"
+            ],
+            "Leak suite: the same completion requested by developers with different access must show nothing crossing.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Secret in context and output",
+        "outcome": "Masked on the way in, suppressed on the way out, audited without storing the secret. Scanning lowers the risk; it can't promise \"never\".",
+        "steps": [
+          [
+            [
+              "dev"
+            ],
+            "The open buffer contains a credential.",
+            ""
+          ],
+          [
+            [
+              "dev"
+            ],
+            "It is masked before the context leaves the IDE.",
+            "good"
+          ],
+          [
+            [
+              "model",
+              "val"
+            ],
+            "The model emits a memorised credential anyway.",
+            "bad"
+          ],
+          [
+            [
+              "val"
+            ],
+            "The output secret scan catches it; the suggestion is suppressed.",
+            "good"
+          ],
+          [
+            [
+              "val",
+              "tel"
+            ],
+            "Audit event written without storing the secret.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Validation service down",
+        "outcome": "No validation, no suggestion. The editor keeps working, and the gap is visible in telemetry.",
+        "steps": [
+          [
+            [
+              "model",
+              "val"
+            ],
+            "The small model returns a completion; the validation service is unreachable.",
+            ""
+          ],
+          [
+            [
+              "model",
+              "dev"
+            ],
+            "Showing it unvalidated would put unchecked code in the editor.",
+            "bad"
+          ],
+          [
+            [
+              "val"
+            ],
+            "Fail closed: never show unvalidated code.",
+            "good"
+          ],
+          [
+            [
+              "dev"
+            ],
+            "No suggestion; the developer keeps typing.",
+            "good"
+          ],
+          [
+            [
+              "tel"
+            ],
+            "Validation failure recorded as an event, without source.",
+            "good"
+          ]
+        ]
+      }
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the Practice follow-ups in the full casebook, not this page.",
+    "cards": [
+      {
+        "q": "Say the case in one sentence.",
+        "a": "A private-code completion is a <b>context and latency product</b>. Cache early, retrieve only authorised snippets, use a small LLM, validate, then show.",
+        "source": "page"
+      },
+      {
+        "q": "What do you ask first?",
+        "a": "Real-time <b>p95</b> and first-token target; IDEs, languages and tasks; whole-repo context; the <b>code-host ACL</b>; private or on-prem; <b>training consent</b>; validation rules; peak load and cost budget; how productivity will be proven.",
+        "source": "page"
+      },
+      {
+        "q": "What happens on push?",
+        "a": "Code host and ACL → <b>symbol and dependency chunks</b> → embeddings → the index <b>with ACL metadata</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Trace a keystroke.",
+        "a": "Extension → authentication → context funnel → <b>scoped cache hit or authorised retrieval</b> → small LLM → validation (syntax, APIs, secrets, licence, unsafe patterns) → editor.",
+        "source": "page"
+      },
+      {
+        "q": "Where do explicit tasks go, and what about a tool-using chat mode?",
+        "a": "A <b>larger reasoning model</b> on a separate slow lane. A tool-using chat mode is a <b>separate acting-agent surface</b> with its own tool and approval controls.",
+        "source": "page"
+      },
+      {
+        "q": "Give the latency budget.",
+        "a": "Inline p95 <b>under 300 ms</b>: ~10 ms cache + ~40 ms context + ~200 ms streamed inference + ~50 ms validation. That uses the whole limit, so <b>reserve headroom</b>. The stage budget is illustrative.",
+        "source": "page"
+      },
+      {
+        "q": "First-token target and cost metric?",
+        "a": "Example first-token target <b>under 100 ms</b>. Measure cost <b>per thousand completions</b>, not only per request.",
+        "source": "page"
+      },
+      {
+        "q": "How do you introduce caching safely?",
+        "a": "<b>Exact cache first</b>; semantic cache only with a <b>conservative threshold</b> and a tenant, permission and version key.",
+        "source": "page"
+      },
+      {
+        "q": "Which model serves which task?",
+        "a": "<b>Small model</b> for completion; <b>large model</b> for explicit explain, test, fix and refactor.",
+        "source": "page"
+      },
+      {
+        "q": "The validation service is down. What ships?",
+        "a": "<b>No suggestion.</b> Symbol-index and security validation happen before display.",
+        "source": "page"
+      },
+      {
+        "q": "Where must source code never go?",
+        "a": "Into <b>training</b> without consent, and into <b>telemetry</b> ever.",
+        "source": "page"
+      },
+      {
+        "q": "Backend down, index down, ACL stale: what happens?",
+        "a": "Backend slow or down → <b>silence</b>. Index down → authorised local context or safe cache. ACL stale → <b>refuse</b> the affected snippet.",
+        "source": "page"
+      },
+      {
+        "q": "The cache crosses a permission scope. Now what?",
+        "a": "It's an <b>incident</b>: disable the cache path and purge.",
+        "source": "page"
+      },
+      {
+        "q": "Secret in output, failed validation, large model down?",
+        "a": "Secret in output or failed validation → <b>suppress</b>. Large model down → a <b>visible slow-task queue</b> with the hot path protected.",
+        "source": "page"
+      },
+      {
+        "q": "How do you prove it's useful?",
+        "a": "<b>Acceptance</b> per task, language and repository is the product signal. Productivity: a <b>matched-control</b> comparison of time-to-merge, rework and defects, with power decided in advance.",
+        "source": "page"
+      },
+      {
+        "q": "What are the release gates?",
+        "a": "<b>Zero</b> cross-repository and secret leaks, hallucinated APIs blocked, p95 <b>under 300 ms</b>.",
+        "source": "page"
+      },
+      {
+        "q": "How do you roll out?",
+        "a": "One repository and <b>three developers</b> with different access → <b>silent mode</b> → live for one team → add repositories and tasks one at a time.",
+        "source": "page"
+      },
+      {
+        "q": "What's the memory line?",
+        "a": "\"Cache first, retrieve on a miss, route by task, validate before display.\"",
+        "source": "page"
+      },
+      {
+        "q": "How do you avoid leaking customer code?",
+        "a": "Isolate by <b>tenant</b>. No training on private repositories without permission. Retrieve only what the user may access. <b>Mask</b> sensitive information before prompts. Offer private or on-prem deployment. Strict access control and an <b>audit trail</b>.",
+        "source": "added"
+      },
+      {
+        "q": "How do you get below 300 ms?",
+        "a": "Lightweight model for inline; stream tokens; <b>persistent IDE connections</b>; cache embeddings and frequent completions; background semantic indexing; inference close to users; limit retrieved context; speculative decoding where supported.",
+        "source": "added"
+      },
+      {
+        "q": "How do you personalise?",
+        "a": "Learn coding style, prioritise project APIs, use accepted vs rejected suggestions, respect repository standards and lint rules, tailor prompts to developer and team, keep raw source protected, refine retrieval on feedback. <b>Only after the hot path is trusted.</b>",
+        "source": "added"
+      },
+      {
+        "q": "How do you prevent insecure code generation?",
+        "a": "Security filters and unsafe-pattern removal in validation; <b>static analysis and test execution</b> on the slow path; secret scanning on output; a <b>planted-vulnerability red-team suite</b> in the release gate.",
+        "source": "added"
+      }
+    ]
+  }
+}

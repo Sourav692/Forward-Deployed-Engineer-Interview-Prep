@@ -1,0 +1,691 @@
+{
+ "walkthrough": {
+  "type": "flow",
+  "title": "Interactive: run each prompt through the six steps",
+  "subtitle": "Pick a prompt and situation, then step through the method. Failure paths show a live re-plan when the interviewer changes a constraint.",
+  "cols": 6,
+  "nodes": [
+   {
+    "id": "prompt",
+    "label": "Vague<br>prompt",
+    "row": 1,
+    "col": 1
+   },
+   {
+    "id": "mission",
+    "label": "Mission +<br>hidden conflict",
+    "row": 1,
+    "col": 2
+   },
+   {
+    "id": "owners",
+    "label": "Owners, north star,<br>guardrails",
+    "row": 1,
+    "col": 3
+   },
+   {
+    "id": "inputs",
+    "label": "Input map: owner<br>+ quality risk",
+    "row": 1,
+    "col": 4
+   },
+   {
+    "id": "risk",
+    "label": "Riskiest unknown<br>first",
+    "row": 1,
+    "col": 5
+   },
+   {
+    "id": "skel",
+    "label": "Walking skeleton /<br>first slice",
+    "row": 1,
+    "col": 6
+   },
+   {
+    "id": "evalg",
+    "label": "Backtest &rarr; shadow<br>&rarr; matched pilot?",
+    "row": 2,
+    "col": 6,
+    "kind": "gate"
+   },
+   {
+    "id": "sign",
+    "label": "Named owner<br>signs?",
+    "row": 2,
+    "col": 5,
+    "kind": "gate"
+   },
+   {
+    "id": "curve",
+    "label": "Constraint<br>changed?",
+    "row": 2,
+    "col": 4,
+    "kind": "gate"
+   },
+   {
+    "id": "replan",
+    "label": "Re-derive, say what<br>coverage is lost",
+    "row": 2,
+    "col": 3
+   },
+   {
+    "id": "nonai",
+    "label": "Recommend a<br>non-software fix",
+    "row": 2,
+    "col": 2,
+    "kind": "outcome"
+   },
+   {
+    "id": "expand",
+    "label": "Expand the<br>pilot",
+    "row": 3,
+    "col": 6,
+    "kind": "outcome"
+   },
+   {
+    "id": "hold",
+    "label": "Shadow only: no<br>decision changes",
+    "row": 3,
+    "col": 5,
+    "kind": "outcome"
+   },
+   {
+    "id": "shrink",
+    "label": "Smaller pilot,<br>coverage stated",
+    "row": 3,
+    "col": 3,
+    "kind": "outcome"
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "911: travel dominates at night",
+    "outcome": "<b>Expand</b> only if the target district's 90th percentile improves and no other district's worsens. The dispatcher still accepts or overrides every recommendation.",
+    "steps": [
+     [
+      "prompt",
+      "A major city wants faster 911 response. Call data, traffic sensors, ambulance GPS. 60 minutes."
+     ],
+     [
+      "mission",
+      "Speed vs. cost vs. equity. Assumed target: 90th percentile for priority-one calls at 8 minutes, in every district. No new budget in year one."
+     ],
+     [
+      "owners",
+      "Dispatcher uses it, EMS operations chief owns placement, council answers for equity. Guardrails: worst district's 90th percentile, utilisation, uncovered calls at peaks."
+     ],
+     [
+      "inputs",
+      "Sensors are thinnest in outer districts, so GPS (real travel) is the stronger ground truth for travel time."
+     ],
+     [
+      "risk",
+      "No one knows where the minutes go: join call records to GPS and segment answer, triage, dispatch, travel."
+     ],
+     [
+      "skel",
+      "Slice one is a report. Assume travel dominates in two outer districts at night, so slice two is an idle-unit pre-positioning recommendation."
+     ],
+     [
+      "evalg",
+      "Backtest re-simulating unit availability call by call, then pilot one district at night against a matched district."
+     ],
+     [
+      "sign",
+      "Two checks gate expansion, and the owners named in step 2 decide. Watch the dispatcher override rate."
+     ],
+     [
+      "expand",
+      "Assume both checks pass: expand."
+     ]
+    ]
+   },
+   {
+    "name": "Bank fraud: the model-risk gate",
+    "outcome": "<b>Honest 90-day deliverable:</b> the single queue plus a validated shadow model, and a go or no-go for a limited pilot. Not a production model deciding on transactions.",
+    "steps": [
+     [
+      "prompt",
+      "Unify fraud detection across three acquired systems; none of the data is labelled consistently. Scope the first 90 days."
+     ],
+     [
+      "mission",
+      "Single queue, shared rules or one new model? Only the single queue honestly fits in 90 days."
+     ],
+     [
+      "owners",
+      "North star: fraud losses caught per investigator hour. Model risk and compliance approve anything that changes a decision."
+     ],
+     [
+      "inputs",
+      "A's label includes chargebacks later found legitimate; in B unlabelled means not investigated; C's customer identifiers differ."
+     ],
+     [
+      "risk",
+      "Can one consistent label exist? Days 1-15 Discover, days 16-40 Unify: entity resolution plus a relabelled stratified sample."
+     ],
+     [
+      "skel",
+      "Days 41-60: one investigator queue across A, B and C, with no new model. Cross-system fraud becomes visible."
+     ],
+     [
+      "evalg",
+      "Days 61-80: shadow model on one fraud type must beat legacy rules on the relabelled holdout at the agreed false-positive rate."
+     ],
+     [
+      "sign",
+      "Days 81-90: model risk approval, or a documented reason to wait. Model risk was brought in during Discover."
+     ],
+     [
+      "hold",
+      "Nothing changes a decision until model risk signs."
+     ]
+    ]
+   },
+   {
+    "name": "Bank fraud: system C withheld",
+    "fail": [
+     "curve"
+    ],
+    "outcome": "<b>Re-planned:</b> a single queue across A and B, reported as two of three systems. Don't claim unification.",
+    "steps": [
+     [
+      "prompt",
+      "Same 90-day fraud prompt."
+     ],
+     [
+      "mission",
+      "Single investigator queue first."
+     ],
+     [
+      "inputs",
+      "System C sends nightly files with different customer identifiers."
+     ],
+     [
+      "curve",
+      "Curveball: C's vendor won't release data for 60 days."
+     ],
+     [
+      "replan",
+      "Deliver the queue across A and B; design entity resolution to accept C when it arrives. Cross-system fraud touching C stays invisible."
+     ],
+     [
+      "shrink",
+      "Coverage reported as two of three systems."
+     ]
+    ]
+   },
+   {
+    "name": "911: GPS feed lost",
+    "fail": [
+     "curve"
+    ],
+    "outcome": "<b>Re-planned:</b> sensor travel estimates and dispatch status codes, wider error bars on the equity guardrail, and a pilot that stays in a sensor-rich district until GPS returns.",
+    "steps": [
+     [
+      "prompt",
+      "Same 911 prompt."
+     ],
+     [
+      "mission",
+      "90th percentile for priority-one calls, by district."
+     ],
+     [
+      "inputs",
+      "The plan leaned on GPS because sensors are thin in outer districts."
+     ],
+     [
+      "risk",
+      "Interval segmentation from the joined call and GPS data."
+     ],
+     [
+      "skel",
+      "Pre-positioning recommendation for two outer districts at night."
+     ],
+     [
+      "curve",
+      "The canonical curveball: you lost access to the GPS feed. Live positions, new tracks and live availability are gone."
+     ],
+     [
+      "replan",
+      "GPS history still trains the travel-time model. Fall back to traffic-sensor estimates; take availability from dispatch log status codes. Outer-district estimates get worse."
+     ],
+     [
+      "shrink",
+      "Wider equity error bars; pilot in a sensor-rich district."
+     ]
+    ]
+   },
+   {
+    "name": "Medication: no bedside scanning",
+    "fail": [
+     "curve"
+    ],
+    "outcome": "<b>Judgement call:</b> measure ordered against dispensed timing, say that wrong-patient and wrong-time administration stay invisible, and say the strongest recommendation may be bedside scanning itself, not software.",
+    "steps": [
+     [
+      "prompt",
+      "Reduce medication errors in post-surgery care. Patient records, dispensing logs, nurse schedules."
+     ],
+     [
+      "mission",
+      "The system may only flag risk for a nurse or pharmacist, never change an order."
+     ],
+     [
+      "owners",
+      "North star: measured target errors per 1,000 doses administered. Guardrails: alerts per nurse per shift, override rate, time added."
+     ],
+     [
+      "inputs",
+      "The gap: the data shows ordered and dispensed, but dispensed is not administered."
+     ],
+     [
+      "risk",
+      "Incident reports undercount, so measure a baseline error rate first."
+     ],
+     [
+      "curve",
+      "Curveball: there is no bedside scanning, so no administration records."
+     ],
+     [
+      "replan",
+      "Measure what can be measured: ordered against dispensed timing."
+     ],
+     [
+      "nonai",
+      "The \"is AI the right solution?\" judgement: recommend bedside scanning."
+     ]
+    ]
+   }
+  ]
+ },
+ "deep-dives": {
+  "type": "sequence",
+  "title": "Interactive: failure modes and their controls",
+  "subtitle": "Each scenario takes one failure from the three cases' failure tables and shows the control that stops it.",
+  "actors": [
+   {
+    "id": "feeds",
+    "label": "Data<br>feeds"
+   },
+   {
+    "id": "join",
+    "label": "Join /<br>reconcile"
+   },
+   {
+    "id": "model",
+    "label": "Model /<br>rules"
+   },
+   {
+    "id": "human",
+    "label": "Human<br>check"
+   },
+   {
+    "id": "gate",
+    "label": "Gate<br>owner",
+    "kind": "gate"
+   },
+   {
+    "id": "log",
+    "label": "Outcome<br>log",
+    "kind": "outcome"
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "911: GPS marks a busy unit available",
+    "outcome": "Stale status fails closed: the optimiser never counts a unit that can't respond.",
+    "steps": [
+     [
+      [
+       "feeds"
+      ],
+      "GPS status: unit 'available'. Dispatch status: on a call.",
+      ""
+     ],
+     [
+      [
+       "join"
+      ],
+      "Reconcile GPS status with dispatch status.",
+      ""
+     ],
+     [
+      [
+       "join",
+       "model"
+      ],
+      "Status is stale: treat the unit as unavailable (fails closed).",
+      "good"
+     ],
+     [
+      [
+       "model",
+       "human"
+      ],
+      "Coverage recommendation and its reason reach the dispatcher.",
+      ""
+     ],
+     [
+      [
+       "human",
+       "log"
+      ],
+      "Dispatcher accepts or overrides; the reason is logged.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "911: outage during a major incident",
+    "outcome": "The console degrades to the standard dispatch view. No call waits on the model.",
+    "steps": [
+     [
+      [
+       "feeds",
+       "join"
+      ],
+      "Calls keep arriving during a major incident.",
+      ""
+     ],
+     [
+      [
+       "model"
+      ],
+      "Recommendation service is down.",
+      "bad"
+     ],
+     [
+      [
+       "human"
+      ],
+      "Console degrades to the standard dispatch view.",
+      "good"
+     ],
+     [
+      [
+       "human",
+       "log"
+      ],
+      "Dispatch continues on the baseline; the outage removes only the addition.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Fraud: three label definitions",
+    "outcome": "Train only on the reconciled label, treat unlabelled as unknown, and let a human write every label.",
+    "steps": [
+     [
+      [
+       "feeds"
+      ],
+      "A counts some later-legitimate chargebacks as fraud; B's unlabelled cases were never investigated.",
+      ""
+     ],
+     [
+      [
+       "model"
+      ],
+      "Training on the raw union would learn the labelling team, not the fraud.",
+      "bad"
+     ],
+     [
+      [
+       "join",
+       "human"
+      ],
+      "Label reconciliation: one written definition; senior investigators review a relabelled stratified sample.",
+      "good"
+     ],
+     [
+      [
+       "join"
+      ],
+      "Unlabelled is treated as unknown: sample and relabel, never negative training data.",
+      "good"
+     ],
+     [
+      [
+       "model",
+       "human"
+      ],
+      "Note summariser suggests a reason; a human writes the label.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Fraud: entity resolution merges two customers",
+    "outcome": "The match threshold is set on a hand-checked sample and merges stay reviewable.",
+    "steps": [
+     [
+      [
+       "feeds",
+       "join"
+      ],
+      "System C identifies customers differently from A and B.",
+      ""
+     ],
+     [
+      [
+       "join"
+      ],
+      "Two real customers are merged into one entity.",
+      "bad"
+     ],
+     [
+      [
+       "human"
+      ],
+      "Risk: one customer's fraud blocks another's card.",
+      "bad"
+     ],
+     [
+      [
+       "join",
+       "human"
+      ],
+      "Match threshold set on a hand-checked sample; merges are reviewable.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Fraud: model wants to act before validation",
+    "outcome": "Shadow only until model risk signs, so no regulatory breach.",
+    "steps": [
+     [
+      [
+       "model"
+      ],
+      "Shadow model scores transactions beside legacy rules.",
+      ""
+     ],
+     [
+      [
+       "model",
+       "gate"
+      ],
+      "Proposal: let the model change decisions now.",
+      "bad"
+     ],
+     [
+      [
+       "gate"
+      ],
+      "Blocked: shadow only until model risk signs.",
+      "good"
+     ],
+     [
+      [
+       "gate",
+       "log"
+      ],
+      "Validation pack: data, method, performance and limits; go or no-go for a limited pilot.",
+      "good"
+     ]
+    ]
+   },
+   {
+    "name": "Medication: alert flood and stale weight",
+    "outcome": "Pharmacist confirmation first, a per-shift alert ceiling, and stale weight shown as its own flag.",
+    "steps": [
+     [
+      [
+       "feeds",
+       "join"
+      ],
+      "Reconcile ordered, dispensed and administered doses.",
+      ""
+     ],
+     [
+      [
+       "model"
+      ],
+      "Rules fire on dose per kg; the weight on file is stale.",
+      "bad"
+     ],
+     [
+      [
+       "model",
+       "human"
+      ],
+      "Weight age shown with the flag; stale weight is itself a flag.",
+      "good"
+     ],
+     [
+      [
+       "human"
+      ],
+      "Pharmacist confirms or dismisses before any nurse is alerted.",
+      "good"
+     ],
+     [
+      [
+       "human",
+       "log"
+      ],
+      "Confirmed flags reach one ward under the per-shift alert ceiling; dismissed flags are logged too.",
+      "good"
+     ],
+     [
+      [
+       "log",
+       "gate"
+      ],
+      "Override reasons read weekly: a cluster of identical overrides means a rule is wrong.",
+      "good"
+     ]
+    ]
+   }
+  ]
+ },
+ "quick-review": {
+  "type": "flashcards",
+  "title": "Interactive: flashcard drill",
+  "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the Practice follow-up probes, not this page.",
+  "cards": [
+   {
+    "q": "What does the round score, and what does it fail?",
+    "a": "It scores <b>clarifying questions</b> and <b>narrated reasoning</b>. It fails <b>architecture-first</b> answers and <b>hand-waved evaluation</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Name the six steps on the sixty-minute clock.",
+    "a": "Mission → owners → input map → ordered workstreams → walking skeleton → live re-plan.",
+    "source": "page"
+   },
+   {
+    "q": "Why does the input map carry owner and quality-risk columns?",
+    "a": "They stop anyone <b>choosing a model before they understand its data</b>.",
+    "source": "page"
+   },
+   {
+    "q": "What sets the workstream order, and what is it in all three cases?",
+    "a": "Which unknown <b>could kill the project</b>. In all three: <b>the data</b>.",
+    "source": "page"
+   },
+   {
+    "q": "What do you answer the follow-up probes with?",
+    "a": "Human boundaries, guardrail metrics, staged evaluation (<b>backtest, shadow, matched pilot</b>) and the <b>existing process as fallback</b>.",
+    "source": "page"
+   },
+   {
+    "q": "911 response in one line.",
+    "a": "Decompose <b>time to scene</b> first, protect the <b>worst district's 90th percentile</b>, model = travel-time regression plus coverage optimisation, <b>dispatcher in charge</b>.",
+    "source": "page"
+   },
+   {
+    "q": "911: the GPS feed is lost. What changes?",
+    "a": "<b>Sensor estimates</b>, <b>wider equity error bars</b> and a <b>sensor-rich pilot district</b>.",
+    "source": "page"
+   },
+   {
+    "q": "Bank fraud in one line.",
+    "a": "A <b>single investigator queue</b> and <b>one reconciled label</b> in <b>90 days</b>, with a shadow model on <b>one fraud type</b> that changes nothing until <b>model risk signs</b>.",
+    "source": "page"
+   },
+   {
+    "q": "What does 'unlabelled' mean in the fraud data?",
+    "a": "<b>Uninvestigated</b>, not legitimate.",
+    "source": "page"
+   },
+   {
+    "q": "Fraud: system C is withheld. What do you report?",
+    "a": "<b>Two of three systems</b>, not unification.",
+    "source": "page"
+   },
+   {
+    "q": "Medication errors in one line.",
+    "a": "The system <b>only flags</b>, measures the error rate <b>before</b> trying to reduce it, and treats <b>alert fatigue as a safety risk</b>. Pharmacists confirm before nurses are alerted.",
+    "source": "page"
+   },
+   {
+    "q": "How are nurse schedules used?",
+    "a": "<b>Aggregated by ward and shift</b>, never used to rank nurses.",
+    "source": "page"
+   },
+   {
+    "q": "Medication: no bedside scanning. Best recommendation?",
+    "a": "It <b>may be scanning itself</b>, not software.",
+    "source": "page"
+   },
+   {
+    "q": "Side by side, what changes and what never does?",
+    "a": "The <b>mission</b>, the <b>riskiest input</b> and the <b>human boundary</b> change. The <b>language model is never the core</b>.",
+    "source": "page"
+   },
+   {
+    "q": "What must each two-minute opener do?",
+    "a": "Name the <b>hidden conflict</b> and the <b>first slice</b> before anything is drawn.",
+    "source": "page"
+   },
+   {
+    "q": "Where does the money go? (cost pivot)",
+    "a": "<b>People, not tokens.</b> Cheap in compute, expensive in people: sample human review, reuse the reviewed set for evaluation, keep language models <b>on notes, in batch, off the event streams</b>.",
+    "source": "page"
+   },
+   {
+    "q": "When do you route to human-in-the-loop?",
+    "a": "When the action is <b>irreversible, regulated or clinical</b>; in V1 of all three, always. Where the human sits: <b>dispatcher</b> at the console, <b>model risk</b> at the gate, <b>pharmacist</b> before the nurse.",
+    "source": "added"
+   },
+   {
+    "q": "How do you detect goal drift?",
+    "a": "Watch the <b>guardrails</b>, not only the target. A fraud model can raise catch rate by declining more customers; a coverage optimiser can cut the average by abandoning far districts.",
+    "source": "added"
+   },
+   {
+    "q": "How do you degrade gracefully when the model is unavailable?",
+    "a": "The existing process stays primary: dispatcher's <b>standard view</b>, <b>legacy fraud rules</b>, pharmacy's <b>order-time checks</b>. An outage removes the addition, never the baseline.",
+    "source": "added"
+   },
+   {
+    "q": "Design an evaluation harness.",
+    "a": "Backtest → shadow → pilot against a <b>matched comparison</b>. Hold out a labelled set never trained on: <b>relabelled</b> to the one definition (fraud), <b>pharmacist-reviewed</b> (medication).",
+    "source": "added"
+   }
+  ]
+ }
+}
