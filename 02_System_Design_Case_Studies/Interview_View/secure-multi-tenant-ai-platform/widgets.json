@@ -1,0 +1,691 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: trace a request through the tenant gates",
+    "subtitle": "Pick a scenario, then press Play or step through it.",
+    "cols": 6,
+    "nodes": [
+      {
+        "id": "gw",
+        "label": "API gateway<br>(verify token)",
+        "row": 1,
+        "col": 1,
+        "kind": "gate"
+      },
+      {
+        "id": "dir",
+        "label": "Tenant directory<br>(immutable context)",
+        "row": 1,
+        "col": 2
+      },
+      {
+        "id": "pdp",
+        "label": "Policy decision<br>point",
+        "row": 1,
+        "col": 3,
+        "kind": "gate"
+      },
+      {
+        "id": "sched",
+        "label": "Regional<br>scheduler",
+        "row": 1,
+        "col": 4,
+        "kind": "gate"
+      },
+      {
+        "id": "quota",
+        "label": "Pre-call<br>quota",
+        "row": 1,
+        "col": 5,
+        "kind": "gate"
+      },
+      {
+        "id": "svc",
+        "label": "Tenant-aware<br>service",
+        "row": 1,
+        "col": 6
+      },
+      {
+        "id": "denied",
+        "label": "Fail closed<br>+ audit",
+        "row": 2,
+        "col": 2,
+        "kind": "outcome"
+      },
+      {
+        "id": "degrade",
+        "label": "Queue or reject<br>that tenant only",
+        "row": 2,
+        "col": 5,
+        "kind": "outcome"
+      },
+      {
+        "id": "stores",
+        "label": "Tenant-scoped<br>stores",
+        "row": 2,
+        "col": 6
+      },
+      {
+        "id": "answer",
+        "label": "Answer in<br>verified context",
+        "row": 3,
+        "col": 2,
+        "kind": "outcome"
+      },
+      {
+        "id": "audit",
+        "label": "Audit +<br>usage ledger",
+        "row": 3,
+        "col": 3
+      },
+      {
+        "id": "typed",
+        "label": "Typed output<br>check",
+        "row": 3,
+        "col": 4,
+        "kind": "gate"
+      },
+      {
+        "id": "llm",
+        "label": "Fair LLM<br>inference",
+        "row": 3,
+        "col": 5
+      },
+      {
+        "id": "vec",
+        "label": "Vector retrieval +<br>chunk-tenant check",
+        "row": 3,
+        "col": 6,
+        "kind": "gate"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Maya asks about Acme contracts",
+        "fail": [],
+        "outcome": "Maya gets an answer built only from Acme bytes, with a tenant-scoped audit and usage event.",
+        "steps": [
+          [
+            "gw",
+            "SSO token from Acme's IdP validated: signature, issuer, audience, expiry. Any tenant ID in the request body is ignored."
+          ],
+          [
+            "dir",
+            "Principal maps to tenant <code>acme</code>; immutable actor, tenant, role and region context is created."
+          ],
+          [
+            "pdp",
+            "Policy allows this action and resource for Acme in its region."
+          ],
+          [
+            "sched",
+            "Routed to an allowed region (Acme may be Frankfurt-only) and the shared tier; Acme's keys and retention policy selected."
+          ],
+          [
+            "quota",
+            "Tokens, concurrency and budget metered before inference: within quota, admitted."
+          ],
+          [
+            "svc",
+            "Service runs on the immutable context only."
+          ],
+          [
+            "stores",
+            "Scoped rows, object namespace, cache key (tenant, permission signature, version) and queue envelope."
+          ],
+          [
+            "vec",
+            "Tenant filter at query time, then <code>request.tenant_id == chunk.doc_tenant_id</code> holds for every chunk."
+          ],
+          [
+            "llm",
+            "Fair shared inference: Globex's burst doesn't make Maya wait."
+          ],
+          [
+            "typed",
+            "Typed model output validated before any persistence or downstream action."
+          ],
+          [
+            "audit",
+            "Tenant-scoped audit and usage events emitted."
+          ],
+          [
+            "answer",
+            "Answer returned only within the verified context."
+          ]
+        ]
+      },
+      {
+        "name": "Globex goes over quota",
+        "fail": [],
+        "outcome": "Only Globex is queued or rejected. Its neighbours keep their latency, because the check ran before inference.",
+        "steps": [
+          [
+            "gw",
+            "Globex user's token validated."
+          ],
+          [
+            "dir",
+            "Immutable context: tenant <code>globex</code>."
+          ],
+          [
+            "pdp",
+            "Policy allows the action."
+          ],
+          [
+            "sched",
+            "Allowed region and tier chosen."
+          ],
+          [
+            "quota",
+            "Globex's token, concurrency or budget limit is exceeded. The check runs before the model call, so no spend happens."
+          ],
+          [
+            "degrade",
+            "Request queued or rejected for Globex only. Capacity pressure degrades; it never fails other tenants."
+          ]
+        ]
+      },
+      {
+        "name": "Report query forgets the tenant predicate",
+        "fail": [
+          "stores"
+        ],
+        "outcome": "Fail closed: no data, never all data. A failed-access audit event records the reason and the user gets a denied response.",
+        "steps": [
+          [
+            "gw",
+            "Acme token validated."
+          ],
+          [
+            "dir",
+            "Immutable context: tenant <code>acme</code>."
+          ],
+          [
+            "pdp",
+            "Allow."
+          ],
+          [
+            "sched",
+            "Placement decided."
+          ],
+          [
+            "quota",
+            "Admit."
+          ],
+          [
+            "svc",
+            "A new report path queries without a tenant key."
+          ],
+          [
+            "stores",
+            "The store refuses the unscoped read: RLS on a non-owner app role returns no rows or an error."
+          ],
+          [
+            "denied",
+            "Rejected (or 404, or no result), audited with identity, trace, operation and the missing scope. No default tenant is substituted."
+          ]
+        ]
+      },
+      {
+        "name": "Neighbour's chunk reaches retrieval",
+        "fail": [
+          "vec"
+        ],
+        "outcome": "The post-retrieval invariant blocks the response, so a Globex chunk never enters Acme's prompt.",
+        "steps": [
+          [
+            "gw",
+            "Acme token validated."
+          ],
+          [
+            "dir",
+            "Immutable context: tenant <code>acme</code>."
+          ],
+          [
+            "pdp",
+            "Allow."
+          ],
+          [
+            "sched",
+            "Placement decided."
+          ],
+          [
+            "quota",
+            "Admit."
+          ],
+          [
+            "svc",
+            "Service runs on the immutable context."
+          ],
+          [
+            "stores",
+            "Scoped stores read."
+          ],
+          [
+            "vec",
+            "Query-time tenant filter is missing or wrong (as in the leak incident), and a Globex chunk comes back. <code>request.tenant_id == chunk.doc_tenant_id</code> fails."
+          ],
+          [
+            "denied",
+            "Fail closed on the invariant: block the response and audit it."
+          ]
+        ]
+      },
+      {
+        "name": "Request routed to a disallowed region",
+        "fail": [
+          "sched"
+        ],
+        "outcome": "Rejected at the scheduler, alerted and audited: sending protected data to an unauthorised region is a residency breach.",
+        "steps": [
+          [
+            "gw",
+            "Token validated."
+          ],
+          [
+            "dir",
+            "Immutable context with the tenant's allowed regions."
+          ],
+          [
+            "pdp",
+            "Action allowed in principle."
+          ],
+          [
+            "sched",
+            "The only available route is outside the tenant's allowed regions."
+          ],
+          [
+            "denied",
+            "Reject at the scheduler, alert and audit the route. Security defects fail closed."
+          ]
+        ]
+      }
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: isolation mechanisms under failure",
+    "subtitle": "Pick a drill, then step through which control holds or breaks.",
+    "actors": [
+      {
+        "id": "usr",
+        "label": "Tenant<br>user"
+      },
+      {
+        "id": "app",
+        "label": "App /<br>rag-api"
+      },
+      {
+        "id": "db",
+        "label": "Database<br>(RLS)",
+        "kind": "gate"
+      },
+      {
+        "id": "vec",
+        "label": "Vector<br>retriever"
+      },
+      {
+        "id": "acl",
+        "label": "ACL<br>enforcer",
+        "kind": "gate"
+      },
+      {
+        "id": "q",
+        "label": "Fair queue +<br>workers"
+      },
+      {
+        "id": "kms",
+        "label": "KMS +<br>backups"
+      },
+      {
+        "id": "ev",
+        "label": "Evaluator /<br>audit",
+        "kind": "outcome"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Forgotten WHERE clause",
+        "outcome": "The database applies the policy, so the forgotten clause returns only Acme's rows. The failure is no data, never all data.",
+        "steps": [
+          [
+            [
+              "usr",
+              "app"
+            ],
+            "Acme user runs a new report.",
+            ""
+          ],
+          [
+            [
+              "app",
+              "db"
+            ],
+            "Session set to verified tenant <code>acme</code>, scoped to the transaction.",
+            "good"
+          ],
+          [
+            [
+              "app",
+              "db"
+            ],
+            "Developer's query has no <code>WHERE tenant_id = …</code>.",
+            "bad"
+          ],
+          [
+            [
+              "db"
+            ],
+            "RLS policy: rows visible only where <code>tenant_id</code> equals the session value. Only Acme rows return.",
+            "good"
+          ],
+          [
+            [
+              "app",
+              "db"
+            ],
+            "Pooled connection reused for Globex: setting was cleared, so Acme's tenant doesn't carry over.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "App connects as table owner",
+        "outcome": "Protection was silently off. Fix: a separate non-owner role without bypass privileges, FORCE for owner coverage, and tests for reads and INSERT/UPDATE.",
+        "steps": [
+          [
+            [
+              "app",
+              "db"
+            ],
+            "App connects as the table owner, a common development default.",
+            ""
+          ],
+          [
+            [
+              "db"
+            ],
+            "Owners normally bypass RLS; superusers and BYPASSRLS roles always do.",
+            "bad"
+          ],
+          [
+            [
+              "app",
+              "db"
+            ],
+            "An unscoped query now reads across tenants.",
+            "bad"
+          ],
+          [
+            [
+              "app",
+              "db"
+            ],
+            "Reconnect as a non-owner app role, no superuser, no BYPASSRLS; FORCE ROW LEVEL SECURITY where owner coverage is needed.",
+            "good"
+          ],
+          [
+            [
+              "ev"
+            ],
+            "Test row visibility and INSERT/UPDATE checks: a read-only test doesn't prove writes can't cross tenants.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Cross-tenant retrieval leak (filter v3)",
+        "outcome": "Both layers trusted the same connector shortcut, and the evaluator caught it only after the response was served. Roll back v3, purge caches, block mismatched chunks, search mismatch traces, notify the customer.",
+        "steps": [
+          [
+            [
+              "usr",
+              "app"
+            ],
+            "2026-07-08: Acme agent asks about premium onboarding. Request stamped <code>tenant_id=acme</code>.",
+            ""
+          ],
+          [
+            [
+              "app",
+              "vec"
+            ],
+            "Filter <code>v3</code> applies only <code>visibility in ['public','internal']</code>; <code>tenant_id == 'acme'</code> is missing.",
+            "bad"
+          ],
+          [
+            [
+              "vec",
+              "app"
+            ],
+            "<code>doc_tenant_ids=[globex,acme,acme,globex]</code> returned.",
+            "bad"
+          ],
+          [
+            [
+              "app",
+              "acl"
+            ],
+            "ACL check skipped: <code>pre_authorized_connector_flag=true</code>, <code>policy_decision=not_evaluated</code>.",
+            "bad"
+          ],
+          [
+            [
+              "app",
+              "usr"
+            ],
+            "Answer cites Globex's Premium Success Addendum.",
+            "bad"
+          ],
+          [
+            [
+              "ev"
+            ],
+            "<code>tenant_isolation_violation severity=critical</code>, but <code>response_served=true</code>.",
+            "bad"
+          ],
+          [
+            [
+              "app",
+              "vec",
+              "acl"
+            ],
+            "Prevent: a non-bypassable predicate, a post-retrieval tenant check and a negative release gate.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Globex burst of 400 (illustrative)",
+        "outcome": "With fair queues Acme waits about 0.2 seconds instead of about 10, and Globex still finishes at nearly the same time.",
+        "steps": [
+          [
+            [
+              "q"
+            ],
+            "Pool serves 40 requests per second; equal-cost work units (illustrative).",
+            ""
+          ],
+          [
+            [
+              "usr",
+              "q"
+            ],
+            "Globex sends 400 requests in one burst, within its quota; then Acme sends 4.",
+            ""
+          ],
+          [
+            [
+              "q"
+            ],
+            "One FCFS queue: Acme waits behind all 400, about 10 seconds, though it exceeded nothing.",
+            "bad"
+          ],
+          [
+            [
+              "q"
+            ],
+            "Per-tenant queues, equal weights: the scheduler alternates, so Acme is served within the first 8 slots, about 0.2 seconds.",
+            "good"
+          ],
+          [
+            [
+              "q"
+            ],
+            "Token bucket still caps each tenant's rate on top: it meters, fair queuing schedules.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Acme offboards",
+        "outcome": "Crypto-shredding happens only when every recoverable decryption path is gone. Report verified deletion, retained backups, pending key destruction and retention exceptions separately.",
+        "steps": [
+          [
+            [
+              "usr",
+              "app"
+            ],
+            "Acme leaves the platform.",
+            ""
+          ],
+          [
+            [
+              "app",
+              "db"
+            ],
+            "Inventory rows, objects, embeddings, caches, queues, logs and derived artifacts; verified deletion job runs.",
+            "good"
+          ],
+          [
+            [
+              "app",
+              "kms"
+            ],
+            "Delete only the active wrapped-key row.",
+            "bad"
+          ],
+          [
+            [
+              "kms"
+            ],
+            "A backup still holds the wrapped key under a usable shared master key, so it can be decrypted.",
+            "bad"
+          ],
+          [
+            [
+              "kms"
+            ],
+            "Inventory plaintext and wrapped key copies, replicas, cached keys and exports; destroy every path; record pending KMS deletion separately.",
+            "good"
+          ],
+          [
+            [
+              "ev"
+            ],
+            "Completion record with named retention exceptions; backups stay beyond use until overwritten on schedule.",
+            "good"
+          ]
+        ]
+      }
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Every card comes from this page.",
+    "cards": [
+      {
+        "q": "What is the core rule?",
+        "a": "Derive tenant context from <b>verified identity once</b>; enforce it <b>independently everywhere</b>; <b>meter before</b> LLM inference.",
+        "source": "page"
+      },
+      {
+        "q": "Draw the request flow.",
+        "a": "Verified IdP → tenant directory → immutable context → policy and allowed region → pre-call quota → tenant-scoped stores and retrieval → chunk-tenant post-check → LLM inference → typed output check → audit and usage.",
+        "source": "page"
+      },
+      {
+        "q": "What do you ask first?",
+        "a": "Data classes; residency for data, logs and backups; shared versus dedicated exceptions; peak skew and per-tenant SLO; federated identity and keys; contractual budgets; verified export and deletion; audit evidence.",
+        "source": "page"
+      },
+      {
+        "q": "Name the seven layers.",
+        "a": "<b>Row, object, cache, queue, log, vector index, key.</b>",
+        "source": "page"
+      },
+      {
+        "q": "How does the store refuse an unscoped read?",
+        "a": "RLS bound to the session, with an app role that is <b>not owner, superuser or BYPASSRLS</b>.",
+        "source": "page"
+      },
+      {
+        "q": "What goes in a cache key?",
+        "a": "<b>Tenant, permission signature and version.</b>",
+        "source": "page"
+      },
+      {
+        "q": "What do per-tenant keys buy?",
+        "a": "Storage access yields <b>ciphertext</b>; crypto-shredding needs <b>verified destruction of every decryption path</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Give the illustrative sizing.",
+        "a": "500 tenants, 50k active users, <b>200 QPS</b> peak, <b>20x</b> skew; 0.4 QPS mean per tenant hides concentration. At 10x: 5,000 tenants, 2,000 QPS, partitioning replaces pooled-plus-quotas.",
+        "source": "page"
+      },
+      {
+        "q": "Shared or dedicated?",
+        "a": "Shared enforced rows by default → separate namespace → dedicated region, cluster and keys when <b>risk, residency, SLO or contention</b> justifies it, on measurable thresholds. <code>C_tenant = C_fixed/N + C_usage + C_isolation</code>.",
+        "source": "page"
+      },
+      {
+        "q": "Rate limit versus fair queue?",
+        "a": "Token bucket caps a tenant's own usage; <b>weighted fair queuing</b> decides order under contention; reserved lanes protect contracts. Budgets checked before the call.",
+        "source": "page"
+      },
+      {
+        "q": "Missing predicate or mismatched retrieved chunk?",
+        "a": "<b>Fail closed</b>, audit, stop the path.",
+        "source": "page"
+      },
+      {
+        "q": "Cross-tenant cache hit?",
+        "a": "<b>Security incident</b>; disable, purge, inspect the served window.",
+        "source": "page"
+      },
+      {
+        "q": "Queue leaks metadata?",
+        "a": "<b>Quarantine</b>, investigate, rotate credentials if needed.",
+        "source": "page"
+      },
+      {
+        "q": "One tenant over quota?",
+        "a": "<b>Degrade that tenant</b>; the fair queue protects others.",
+        "source": "page"
+      },
+      {
+        "q": "Policy or key unavailable?",
+        "a": "<b>Block</b> the protected operation.",
+        "source": "page"
+      },
+      {
+        "q": "Regional control outage?",
+        "a": "<b>Safe local-policy reads only</b>; queue or block sensitive changes.",
+        "source": "page"
+      },
+      {
+        "q": "Walk the leak drill.",
+        "a": "Filter v3 dropped tenant equality and a connector flag skipped the ACL. Roll back v3, purge caches, block mismatched chunks, search mismatch traces, notify the customer; add a non-bypassable predicate, a post-retrieval check and a negative release gate. <b>Isolation failure, not hallucination.</b>",
+        "source": "page"
+      },
+      {
+        "q": "What gates release and rollout?",
+        "a": "Adversarial isolation suite; any unexplained boundary failure blocks promotion; <b>zero</b> confirmed cross-tenant incidents. Internal tenants → suite → small shared tenants on conservative quotas → policy-justified dedicated tier, each with owner, go/no-go and rollback by tenant and region.",
+        "source": "page"
+      }
+    ]
+  }
+}

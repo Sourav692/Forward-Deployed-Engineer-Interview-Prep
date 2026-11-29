@@ -1,0 +1,145 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: trace one event through routing, idempotency and the guardrail",
+    "subtitle": "Pick a Cascade Robotics scenario, then press Play or step through it.",
+    "cols": 7,
+    "nodes": [
+      {"id": "adapt", "label": "Channel adapter<br>→ canonical Event", "row": 1, "col": 1},
+      {"id": "route", "label": "Priority match<br>(live triggers)", "row": 1, "col": 2, "kind": "gate"},
+      {"id": "lock", "label": "Entity lock<br>(target_entity_id)", "row": 1, "col": 3, "kind": "gate"},
+      {"id": "orch", "label": "Orchestrator<br>(pinned spec,<br>next_step_index)", "row": 1, "col": 4},
+      {"id": "args", "label": "validate_args<br>(typed schema)", "row": 1, "col": 5, "kind": "gate"},
+      {"id": "idem", "label": "Idempotency key<br>already applied?", "row": 1, "col": 6, "kind": "gate"},
+      {"id": "guard", "label": "authorize_step<br>(ordered deny)", "row": 1, "col": 7, "kind": "gate"},
+      {"id": "nomatch", "label": "no_trigger_match", "row": 2, "col": 2, "kind": "outcome"},
+      {"id": "locked", "label": "entity_locked", "row": 2, "col": 3, "kind": "outcome"},
+      {"id": "halted", "label": "HALTED<br>(named reason)", "row": 2, "col": 5, "kind": "outcome"},
+      {"id": "noop", "label": "Replay = no-op<br>(not charged)", "row": 2, "col": 6, "kind": "outcome"},
+      {"id": "exec", "label": "Scoped tool<br>runs once", "row": 2, "col": 7},
+      {"id": "done", "label": "COMPLETED<br>+ run trace", "row": 3, "col": 4, "kind": "outcome"},
+      {"id": "pause", "label": "PAUSED_FOR_<br>APPROVAL", "row": 3, "col": 5, "kind": "outcome"},
+      {"id": "deny", "label": "Denied: halt and<br>escalate (named rule)", "row": 3, "col": 6, "kind": "outcome"},
+      {"id": "ckpt", "label": "Checkpoint<br>next_step_index", "row": 3, "col": 7}
+    ],
+    "scenarios": [
+      {"name": "High-priority ticket: draft reply", "outcome": "A non-destructive step runs after the two budget checks, checkpoints, and the decision is on the trace. The run continues or finishes.", "steps": [
+        ["adapt", "A Zendesk webhook becomes one Event: channel, event_type, tenant_id, target_entity_id, payload, raw_ref."],
+        ["route", "wf_ticket_triage (priority 10) and wf_legacy_ticket_tagger (priority 1) both match webhook / ticket.created. Triage wins."],
+        ["lock", "acquire_lock(target_entity_id, run_id) succeeds: no other run is active on this ticket."],
+        ["orch", "The run pins wf_ticket_triage v1 and starts at next_step_index = 0."],
+        ["args", "draft_reply's arguments are resolved and pass the typed schema."],
+        ["idem", "New key {tenant_id}:{run_id}:{step_name}:{args_hash}, so this is a new step."],
+        ["guard", "draft_reply is non-destructive: it passes after step_budget_exceeded and spend_cap_exceeded are checked."],
+        ["exec", "The scoped tool drafts the reply."],
+        ["ckpt", "Checkpoint saves the next index; the allow decision is logged with its rule."],
+        ["done", "With no further steps, the run ends COMPLETED with its run trace."]
+      ]},
+      {"name": "$500 refund on a $50 cap", "fail": ["guard"], "outcome": "Refused with spend_cap_exceeded, never clamped to $50. Even after an authorised cap change, issue_refund isn't on Cascade's autonomous allow-list, so it would pause for a human.", "steps": [
+        ["adapt", "A billing complaint asking for $500 becomes a tenant-scoped Event."],
+        ["route", "The live triage workflow matches and wins on priority."],
+        ["lock", "The ticket's lock is free."],
+        ["orch", "The orchestrator reaches the issue_refund step."],
+        ["args", "issue_refund(order_id: str, amount_usd: float) validates: the amount is typed, not free text."],
+        ["idem", "No key has been applied for this action yet."],
+        ["guard", "Rule 2: spend so far plus the real $500 exceeds the $50 cap. Autonomy doesn't bypass it; deny overrides."],
+        ["deny", "The run halts with spend_cap_exceeded and a plain reason on the trace. Raising the cap is a separate, authorised policy change."]
+      ]},
+      {"name": "Destructive step needs approval", "fail": ["guard"], "outcome": "The run pauses safely. It stays PAUSED_FOR_APPROVAL indefinitely until an approver resumes it at next_step_index; it never silently expires into either action.", "steps": [
+        ["orch", "A LIVE workflow reaches a refund within the cap."],
+        ["args", "Typed arguments validate."],
+        ["idem", "New action key: not a replay."],
+        ["guard", "Rules 1 to 4 pass. Rule 5: issue_refund is destructive, not allow-listed for autonomous use on this tenant, and no approver is present."],
+        ["pause", "needs_human_approval. A role-checked approver (never the author) can resume the run from its checkpoint."]
+      ]},
+      {"name": "Second run on an in-flight ticket", "fail": ["lock"], "outcome": "Refused with entity_locked, never a silent no-op. In production, record the event and replay it after the lock is released, or the customer's follow-up is silently skipped.", "steps": [
+        ["adapt", "A follow-up message on the same ticket becomes an Event with the same target_entity_id."],
+        ["route", "A live workflow matches on priority."],
+        ["lock", "acquire_lock refuses: another run is already active on this entity."],
+        ["locked", "route() returns the named reason entity_locked. In the demo the refused event ends here."]
+      ]},
+      {"name": "Retried refund after approval", "fail": ["idem"], "outcome": "The key exists after the first apply, so the retry is a free no-op: still one refund, and no second charge against the spend cap.", "steps": [
+        ["orch", "An approved refund step is retried after a transient failure; the loop reruns it."],
+        ["args", "The stored, canonicalised arguments are reused, so the args_hash is the same."],
+        ["idem", "The idempotency check runs before authorisation: this key is already applied."],
+        ["noop", "_apply_side_effect() returns False. Before retry, 1 apply; after retry, still 1. The budget and approval logic are never touched."]
+      ]}
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: durability and idempotency drills",
+    "subtitle": "Pick a failure, then step through which control catches it.",
+    "actors": [
+      {"id": "chan", "label": "Channel /<br>adapter"},
+      {"id": "orch", "label": "Orchestrator<br>(_continue)"},
+      {"id": "idem", "label": "Idempotency<br>store", "kind": "gate"},
+      {"id": "guard", "label": "Guardrail<br>(authorize_step)", "kind": "gate"},
+      {"id": "lock", "label": "Lock /<br>lease"},
+      {"id": "tool", "label": "Refund tool /<br>provider", "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Crash after step 0, then resume (run_001)", "outcome": "One loop, one checkpoint: the draft never reruns, the refund waits for approval, and a repeated step 1 finds its key and does nothing.", "steps": [
+        [["orch"], "run_workflow(..., crash_after_step=0) on wf_ticket_triage v1. Step 0 drafts the reply at 0.02 USD operating cost.", ""],
+        [["orch"], "Checkpoint saved: next_step_index = 1. The state is set to CRASHED.", "bad"],
+        [["orch"], "resume() calls the same _continue() loop and starts at step 1. External call count shows step 0 never ran again.", "good"],
+        [["orch", "guard"], "Step 1, the refund, is denied without approval: the run is PAUSED_FOR_APPROVAL.", ""],
+        [["orch", "guard"], "An approval arrives an hour later; the run resumes at next_step_index = 1 and the valid approval allows the step.", ""],
+        [["orch", "tool"], "The refund applies and its idempotency key is recorded. The run is COMPLETED.", "good"],
+        [["orch", "idem"], "A repeated step 1 finds the same key already present: no-op, no duplicate refund.", "good"]
+      ]},
+      {"name": "Bug 1: the cap checks the wrong number", "outcome": "The fix reads args[\"amount_usd\"] for a financial tool, so the $500 refund is denied. Operating cost and money moved for the customer stay separate.", "steps": [
+        [["orch", "guard"], "A $500 refund reaches authorize_step on a workflow with a $5 spend cap.", ""],
+        [["guard"], "The cost function charges the flat nominal fee per tool call: 0.02 USD.", "bad"],
+        [["guard", "tool"], "0.02 USD fits under $5, so the $500 refund passes authorisation.", "bad"],
+        [["guard"], "Fix: a financial tool's cost is the real amount in its own validated arguments, amount_usd.", "good"],
+        [["guard"], "Now $500 is checked against $5 and the step is denied with spend_cap_exceeded.", "good"]
+      ]},
+      {"name": "Bug 2: a replay is charged again", "outcome": "With the idempotency check moved before authorisation, a replay is a free no-op that never touches the budget or approval logic, and it may advance the checkpoint.", "steps": [
+        [["orch", "tool"], "An approved run's refund applies once; its cost is added to the run total.", ""],
+        [["orch"], "The refund step is retried.", ""],
+        [["orch", "idem"], "The idempotency guard correctly skips the second refund.", "good"],
+        [["orch", "guard"], "But the retry still went through authorize_step(), and its cost was added to the run total again.", "bad"],
+        [["guard"], "False denial: spend_cap_exceeded, though nothing extra happened in the real world.", "bad"],
+        [["orch", "idem"], "Fix: after caller and tenant access checks, check the key before authorisation. Cost accounting is a side effect too.", "good"]
+      ]},
+      {"name": "Stale lease without a fencing token", "outcome": "The resource rejects the stale token. A payment provider won't check tokens, so for an external refund the provider idempotency key and reconciliation remain the safeguard.", "steps": [
+        [["orch", "lock"], "Worker A holds a lease on the ticket, then pauses.", ""],
+        [["lock"], "The lease expires while A is paused; worker B is granted it.", ""],
+        [["orch", "tool"], "A wakes and tries to keep writing on its stale lease.", "bad"],
+        [["lock"], "Each grant carries a monotonically increasing token, such as from a database sequence. Redlock doesn't produce one.", ""],
+        [["lock", "orch"], "The protected resource sees A's older token and rejects the write.", "good"]
+      ]},
+      {"name": "Slack redelivers an event", "outcome": "Redelivery is normal. Acknowledge fast, process asynchronously, deduplicate on event_id, and map the delivery back to the same logical run so its action keys match.", "steps": [
+        [["chan"], "Slack sends an event; no 2xx response arrives within three seconds.", "bad"],
+        [["chan"], "Slack retries, up to three times, each marked with an x-slack-retry-num header.", ""],
+        [["chan"], "Fix: the adapter acknowledges fast and processes asynchronously.", "good"],
+        [["chan", "orch"], "Deduplicate on Slack's event_id. A fresh run_id per delivery would mean the key never matches.", "good"],
+        [["orch", "idem"], "The same logical run hits the same action key, so the redelivery is a no-op.", "good"]
+      ]}
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the full casebook's Practice follow-ups, not this page.",
+    "cards": [
+      {"q": "What do you ask first?", "a": "How <b>non-technical</b> is authoring? Which <b>channels</b>? <b>Read-only or destructive</b> actions? <b>Blast radius</b>? <b>Multi-tenant</b> from day one?", "source": "page"},
+      {"q": "Draw the whiteboard path.", "a": "Channel adapter → canonical tenant Event → live-trigger priority → entity lock → pinned-spec orchestrator → typed args → action idempotency → guardrail or approval → scoped tool → checkpoint and trace.", "source": "page"},
+      {"q": "Where does an LLM fit?", "a": "The demonstrated engine has <b>no LLM</b>. A future model proposes values or a draft spec; <b>code and humans authorise actions</b>.", "source": "page"},
+      {"q": "Why both priority and a lock?", "a": "<b>Priority</b> chooses which workflow should run; a <b>lock</b> stops two that can collide.", "source": "page"},
+      {"q": "How does recovery work?", "a": "Resume and fresh execution share <b>one loop</b> at <code>next_step_index</code>.", "source": "page"},
+      {"q": "What's the idempotency key, and when is it checked?", "a": "<code>{tenant_id}:{run_id}:{step_name}:{args_hash}</code>, checked after caller and tenant access, <b>before authorisation or billing</b>.", "source": "page"},
+      {"q": "In what order does the guardrail deny?", "a": "Step cap → <b>real-dollar</b> spend cap → shadow → not-live → missing destructive-action authority.", "source": "page"},
+      {"q": "How does a workflow earn autonomy?", "a": "<code>DRAFT → TESTING → SHADOW → LIVE → AUTONOMOUS</code>, one step at a time, <b>never self-approved</b>.", "source": "page"},
+      {"q": "A $500 refund meets a $50 tenant cap. What happens?", "a": "<b>Refused, never clamped.</b>", "source": "page"},
+      {"q": "Tell the two bugs.", "a": "<b>Wrong cost:</b> a nominal API fee was checked against a $5 cap; correct the amount. <b>Replay:</b> the cap was charged again despite no second refund; place idempotency before authorisation.", "source": "page"},
+      {"q": "What does the demo prove, and what's still missing?", "a": "<b>21 deterministic tests.</b> Its in-process stores still need durable shared replacements for production.", "source": "page"},
+      {"q": "Give the sixty-second close.", "a": "Non-technical intent becomes a reviewable spec. Deterministic routing, guardrails, idempotency and checkpointing decide whether a real action can run once and recover safely; the model never grants itself authority.", "source": "page"},
+      {"q": "How does a user try a workflow before it's live?", "a": "<b>Shadow mode:</b> live traffic, decisions made, every destructive write mocked, unconditionally and even for an admin. TESTING before it replays sample or historical input.", "source": "added"},
+      {"q": "How is a bad workflow stopped mid-flight?", "a": "The <b>step budget</b> and <b>spend cap</b> halt it with a named rule; the <b>entity lock</b> stops a second run on the same ticket compounding the damage. It ends <code>HALTED_BUDGET</code> with its reason on the trace.", "source": "added"},
+      {"q": "Pivot: \"the bill exploded.\" What do you say?", "a": "Users will build loops, so the platform bounds them. Step budget, real-dollar spend cap and idempotency already exist; add <b>token metering</b> into <code>total_cost_usd</code> and a <b>per-tenant daily breaker</b>. Measure, route, bound, cache, never across tenants.", "source": "added"},
+      {"q": "Give a case that trips the step budget but not the spend cap, and the reverse.", "a": "A <b>30-step</b> chain of cheap steps halts at a <b>5-step</b> cap. A single <b>$500</b> refund trips a <b>$50</b> cap on step one. Both halt; neither retries or clamps.", "source": "added"}
+    ]
+  }
+}
