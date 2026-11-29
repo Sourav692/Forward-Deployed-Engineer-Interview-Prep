@@ -637,7 +637,7 @@ test('diagrams are in the served HTML', async ({ request }) => {
   expect(html).toMatch(/<img[^>]*alt="Diagram: [^"]+"/)
   // Casebook figures in every section, not only the open one, are in the served HTML
   // with a text alternative.
-  const casebook = await (await request.get('/design/air-gapped-ai-system')).text()
+  const casebook = await (await request.get('/design/air-gapped-ai-system/full')).text()
   expect(casebook.match(/class="source-diagram"/g)?.length).toBeGreaterThanOrEqual(8)
   expect(casebook).toMatch(/<img[^>]*class="diagram-light"[^>]*alt="[^"]+"|<img[^>]*alt="[^"]+"[^>]*class="diagram-light"/)
 })

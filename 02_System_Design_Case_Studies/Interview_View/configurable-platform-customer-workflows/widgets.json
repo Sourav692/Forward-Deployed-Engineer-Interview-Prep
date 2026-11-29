@@ -1,0 +1,701 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: follow a configuration change from edit to live",
+    "subtitle": "Pick a scenario, then press Play or step through it.",
+    "cols": 6,
+    "nodes": [
+      {
+        "id": "edit",
+        "label": "Admin edits<br>config",
+        "row": 1,
+        "col": 1
+      },
+      {
+        "id": "save",
+        "label": "Save draft<br>(fast, durable)",
+        "row": 1,
+        "col": 2
+      },
+      {
+        "id": "validate",
+        "label": "Schema and<br>rule validator",
+        "row": 1,
+        "col": 3,
+        "kind": "gate"
+      },
+      {
+        "id": "harness",
+        "label": "Tenant test<br>harness",
+        "row": 1,
+        "col": 4,
+        "kind": "gate"
+      },
+      {
+        "id": "registry",
+        "label": "Registry: publish<br>immutable version",
+        "row": 1,
+        "col": 5
+      },
+      {
+        "id": "flag",
+        "label": "Tenant flag:<br>one tenant, then cohort",
+        "row": 1,
+        "col": 6,
+        "kind": "gate"
+      },
+      {
+        "id": "dlq",
+        "label": "Queue or<br>dead-letter path",
+        "row": 2,
+        "col": 1,
+        "kind": "outcome"
+      },
+      {
+        "id": "reject",
+        "label": "Rejected:<br>nothing written",
+        "row": 2,
+        "col": 3,
+        "span": 2,
+        "kind": "outcome"
+      },
+      {
+        "id": "freeze",
+        "label": "Freeze version,<br>block new runs",
+        "row": 2,
+        "col": 5,
+        "kind": "outcome"
+      },
+      {
+        "id": "runtime",
+        "label": "Workflow<br>runtime",
+        "row": 2,
+        "col": 6
+      },
+      {
+        "id": "rollback",
+        "label": "Rollback: new ledger<br>event, prior version",
+        "row": 3,
+        "col": 1,
+        "kind": "outcome"
+      },
+      {
+        "id": "promote",
+        "label": "Promote:<br>active version",
+        "row": 3,
+        "col": 2,
+        "kind": "outcome"
+      },
+      {
+        "id": "accept",
+        "label": "Acceptance<br>gate",
+        "row": 3,
+        "col": 3,
+        "kind": "gate"
+      },
+      {
+        "id": "observe",
+        "label": "Observe: latency,<br>adapter errors, loops",
+        "row": 3,
+        "col": 4
+      },
+      {
+        "id": "loop",
+        "label": "Max-hop /<br>max-revisit guard",
+        "row": 3,
+        "col": 5,
+        "kind": "gate"
+      },
+      {
+        "id": "adapter",
+        "label": "Adapter SDK<br>(timeout, retries)",
+        "row": 3,
+        "col": 6
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Acme version 17, happy path",
+        "outcome": "Version 17 clears the acceptance gate and becomes Acme's active version. Other tenants never left their own versions.",
+        "steps": [
+          [
+            "edit",
+            "Acme's admin adds a compliance approval after the manager approval and a CRM sync, against template tpl-9 (the step details are illustrative)."
+          ],
+          [
+            "save",
+            "The draft is stored quickly and durably. Nothing is live yet."
+          ],
+          [
+            "validate",
+            "Structure, approval rules and adapter mappings pass. No cycle in the approval graph."
+          ],
+          [
+            "harness",
+            "Contract tests replay a form submission, approval routing, odd inputs and a stubbed CRM call."
+          ],
+          [
+            "registry",
+            "Configuration version 17 is stored as an immutable artifact with schema version, author and release metadata."
+          ],
+          [
+            "flag",
+            "An operator creates a deployment with an idempotency key; the tenant flag exposes version 17 to Acme only."
+          ],
+          [
+            "runtime",
+            "Acme's workflows run on version 17."
+          ],
+          [
+            "adapter",
+            "The CRM sync goes through the adapter SDK with a timeout and retries."
+          ],
+          [
+            "observe",
+            "Support watches step latency, adapter errors and loop detection."
+          ],
+          [
+            "accept",
+            "The release clears the acceptance gate."
+          ],
+          [
+            "promote",
+            "Version 17 becomes the active version for Acme."
+          ]
+        ]
+      },
+      {
+        "name": "Cycle caught at publish",
+        "fail": [
+          "validate"
+        ],
+        "outcome": "Publication fails closed: the draft goes back for a fix and the registry is unchanged.",
+        "steps": [
+          [
+            "edit",
+            "The new rule sends compliance back to the manager under a condition that never turns false."
+          ],
+          [
+            "save",
+            "The draft saves; saving doesn't wait for the full checks."
+          ],
+          [
+            "validate",
+            "Cycle detection finds an approval graph with no topological order."
+          ],
+          [
+            "reject",
+            "Rejected with nothing written. A declared rework edge with a revisit cap would have been allowed."
+          ]
+        ]
+      },
+      {
+        "name": "Loop reaches runtime",
+        "fail": [
+          "validate",
+          "harness",
+          "loop"
+        ],
+        "outcome": "Only that workflow version is frozen; support flips Acme's flag back to the previous immutable version and every other tenant keeps running.",
+        "steps": [
+          [
+            "edit",
+            "A loop that only shows up through hidden state or a race between events."
+          ],
+          [
+            "save",
+            "Draft saved."
+          ],
+          [
+            "validate",
+            "The validator catches structural errors but misses this semantic cycle (loop detection not enabled)."
+          ],
+          [
+            "harness",
+            "No tenant-specific contract test covers the cyclic path, so the harness misses it too."
+          ],
+          [
+            "registry",
+            "An immutable bad version is published."
+          ],
+          [
+            "flag",
+            "The flag limits exposure to one tenant or a small cohort, not everyone."
+          ],
+          [
+            "runtime",
+            "Requests circulate, generating notifications and holding work."
+          ],
+          [
+            "loop",
+            "Repeated state transitions trip the max-hop or max-revisit guard; the audit log raises alerts."
+          ],
+          [
+            "freeze",
+            "Freeze that version, halt only the affected execution group, block new starts. Requests with side effects queue for operator review."
+          ],
+          [
+            "rollback",
+            "Flag back to the last known-good version; the migration service preserves or remaps instance state. Evidence kept: revision, transition trace, operator actions."
+          ]
+        ]
+      },
+      {
+        "name": "Adapter timeout mid-run",
+        "fail": [
+          "adapter"
+        ],
+        "outcome": "The customer's work is held, not failed on the spot; repeat failures land where a person can inspect them.",
+        "steps": [
+          [
+            "flag",
+            "Version 17 is already live for Acme."
+          ],
+          [
+            "runtime",
+            "A workflow reaches its CRM sync step."
+          ],
+          [
+            "adapter",
+            "The CRM adapter hits its timeout. A timeout is transient, so bounded retries with backoff are worth it."
+          ],
+          [
+            "dlq",
+            "After the capped retries, the job goes to a queue or the dead-letter path. Backpressure defers non-critical work."
+          ]
+        ]
+      },
+      {
+        "name": "Canary misbehaves",
+        "fail": [
+          "observe",
+          "accept"
+        ],
+        "outcome": "Rollback appends a new ConfigDeployment event pointing Acme at its previous version; history is never edited.",
+        "steps": [
+          [
+            "registry",
+            "A new version is published as an immutable artifact."
+          ],
+          [
+            "flag",
+            "Canary: the flag exposes it to one low-risk tenant first."
+          ],
+          [
+            "runtime",
+            "Early tenants run the new version."
+          ],
+          [
+            "observe",
+            "Integrations throw errors nobody predicted and incidents climb among the earliest tenants."
+          ],
+          [
+            "accept",
+            "Any one rollback trigger is enough: the acceptance gate fails."
+          ],
+          [
+            "rollback",
+            "Flag switched back; a new ledger event points at the prior immutable version. In-flight instances follow the separate migration plan."
+          ]
+        ]
+      }
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: deployment and publish drills",
+    "subtitle": "Pick a retry, rejection or rollback, then step through which record or check decides it.",
+    "actors": [
+      {
+        "id": "cli",
+        "label": "Ops<br>client"
+      },
+      {
+        "id": "api",
+        "label": "Deployments<br>API",
+        "kind": "gate"
+      },
+      {
+        "id": "log",
+        "label": "Idempotency<br>write log"
+      },
+      {
+        "id": "val",
+        "label": "Publish<br>checks",
+        "kind": "gate"
+      },
+      {
+        "id": "reg",
+        "label": "Configuration<br>registry"
+      },
+      {
+        "id": "led",
+        "label": "ConfigDeployment<br>ledger"
+      },
+      {
+        "id": "flag",
+        "label": "Feature flag<br>service",
+        "kind": "outcome"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Timeout, then retry",
+        "outcome": "One deployment, dep-555, however many times the client retries with the same key and body.",
+        "steps": [
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "POST /v1/tenants/acme/deployments {configVersion: 17, templateId: \"tpl-9\"}, key deploy-2024-11-18-001",
+            ""
+          ],
+          [
+            [
+              "api",
+              "led"
+            ],
+            "Create dep-555, state=deployed.",
+            ""
+          ],
+          [
+            [
+              "api",
+              "log"
+            ],
+            "Store key + result + body fingerprint, scoped to tenant and caller.",
+            "good"
+          ],
+          [
+            [
+              "api",
+              "cli"
+            ],
+            "201 Created, deployment_id=dep-555. The client times out before reading it.",
+            "bad"
+          ],
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "Retry: same key, same body.",
+            ""
+          ],
+          [
+            [
+              "api",
+              "log"
+            ],
+            "Key and fingerprint match: replay the stored result.",
+            "good"
+          ],
+          [
+            [
+              "api",
+              "cli"
+            ],
+            "Same reply, still dep-555. No dep-556 appears.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Same key, changed body",
+        "outcome": "422 Unprocessable Content: a reused key never becomes a quiet update to version 18.",
+        "steps": [
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "POST with key deploy-2024-11-18-001 but configVersion: 18.",
+            ""
+          ],
+          [
+            [
+              "api",
+              "log"
+            ],
+            "Key found; body fingerprint differs from the first use.",
+            "bad"
+          ],
+          [
+            [
+              "api",
+              "cli"
+            ],
+            "422 Unprocessable Content, as the IETF Idempotency-Key draft recommends.",
+            "good"
+          ],
+          [
+            [
+              "led"
+            ],
+            "Ledger unchanged: dep-555 still points at version 17.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Retry while still in flight",
+        "outcome": "409 Conflict: the client waits and retries, and the first request finishes once.",
+        "steps": [
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "First POST is still being processed.",
+            ""
+          ],
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "Retry arrives with the same key before the first completes.",
+            ""
+          ],
+          [
+            [
+              "api",
+              "log"
+            ],
+            "Key is recorded as in progress.",
+            "bad"
+          ],
+          [
+            [
+              "api",
+              "cli"
+            ],
+            "409 Conflict. No second deployment is started.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Unknown adapter at publish",
+        "outcome": "Publish fails closed: registry.versions(\"cfg-2\") still has length 0.",
+        "steps": [
+          [
+            [
+              "cli",
+              "val"
+            ],
+            "publish(\"cfg-2\"): one manager approval, slaHours 24, adapter \"unknown\"; allowlist holds only crm.",
+            ""
+          ],
+          [
+            [
+              "val"
+            ],
+            "validateWorkflowConfig: structure is sound (parse).",
+            "good"
+          ],
+          [
+            [
+              "val"
+            ],
+            "validatePolicy: role present, positive SLA, no duplicate role (validate).",
+            "good"
+          ],
+          [
+            [
+              "val"
+            ],
+            "validateAdapterMappings: unknown_adapter (authorise-by-policy).",
+            "bad"
+          ],
+          [
+            [
+              "val",
+              "cli"
+            ],
+            "Return ok:false with the structured error; persist never runs.",
+            "good"
+          ],
+          [
+            [
+              "reg"
+            ],
+            "No version written for cfg-2.",
+            "good"
+          ]
+        ]
+      },
+      {
+        "name": "Rollback, ledger first",
+        "outcome": "The old deployment record is untouched and the flag ends up matching the ledger, so the bad version stops serving.",
+        "steps": [
+          [
+            [
+              "cli",
+              "api"
+            ],
+            "POST /v1/deployments/dep-555/rollback with an idempotency key, naming the earlier good version.",
+            ""
+          ],
+          [
+            [
+              "api"
+            ],
+            "Checks tenant scope plus raised ops rights or an explicit sign-off route.",
+            "good"
+          ],
+          [
+            [
+              "api",
+              "led"
+            ],
+            "Append a new rollback event. The previous record is never overwritten.",
+            "good"
+          ],
+          [
+            [
+              "led",
+              "flag"
+            ],
+            "Flag change is attempted from the ledger event and fails (illustrative).",
+            "bad"
+          ],
+          [
+            [
+              "led",
+              "flag"
+            ],
+            "Replay the flag change from the ledger until it succeeds, so ledger and flag can't drift.",
+            "good"
+          ],
+          [
+            [
+              "api",
+              "cli"
+            ],
+            "Returns the new deployment record.",
+            "good"
+          ]
+        ]
+      }
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the Practice follow-ups in the full casebook, not this page.",
+    "cards": [
+      {
+        "q": "What is the outcome, and how do you measure it?",
+        "a": "One stable product core with customisation that is <b>safe, versioned and supportable</b>, so ten customers never become ten forks. Measure variations shipped with <b>no fork, hotfix or escalation</b>, not configurable fields.",
+        "source": "page"
+      },
+      {
+        "q": "Why is authorship an architecture question?",
+        "a": "Customer admins, not engineers, write much of the config, so they need <b>validation, previews, narrow building blocks and safe defaults</b>.",
+        "source": "page"
+      },
+      {
+        "q": "What does each plane do?",
+        "a": "The <b>control plane</b> writes, checks, versions and promotes; the <b>data plane</b> runs live workflows. Risky change stays off the hot path.",
+        "source": "page"
+      },
+      {
+        "q": "Publishing vs exposure?",
+        "a": "An immutable version goes live through a <b>tenant flag</b>, one tenant then a cohort; rollback flips the flag back.",
+        "source": "page"
+      },
+      {
+        "q": "Which record says what is live?",
+        "a": "The append-only <code>ConfigDeployment</code> ledger, not <code>TenantConfig</code>, so a rollback is a <b>new event</b>.",
+        "source": "page"
+      },
+      {
+        "q": "What is the publish order, and why?",
+        "a": "parse → validate → authorise-by-policy → persist. Cheap checks fail fast, and <b>nothing is written until all pass</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Same key: what does the deployments API return?",
+        "a": "Same key and body → the <b>same deployment</b>. Changed body → <b>422</b>. Retry still in flight → <b>409</b>.",
+        "source": "page"
+      },
+      {
+        "q": "What happens to custom code?",
+        "a": "<b>Off by default.</b> Approved extensions run sandboxed with least privilege, resource caps and outbound limits.",
+        "source": "page"
+      },
+      {
+        "q": "How do approval loops fail?",
+        "a": "<b>Closed.</b> Cycle detection at publish or a max-hop guard at runtime; the tenant falls back to the last known-good version.",
+        "source": "page"
+      },
+      {
+        "q": "Where can an exception live?",
+        "a": "Configuration, adapter, shared service or core, <b>tested in that decision order</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Do the load arithmetic.",
+        "a": "1,000 versions/day ≈ <b>42/hour</b>; half in a 2-hour window ≈ <b>250/hour</b>, roughly 6x, before retries.",
+        "source": "page"
+      },
+      {
+        "q": "Validation costs 2–10 seconds. What changes?",
+        "a": "Save is <b>fast and durable</b>, validation is <b>queued and bounded</b>, deployment is <b>idempotent and retryable</b>.",
+        "source": "page"
+      },
+      {
+        "q": "What sets deployment capacity?",
+        "a": "<b>Fan-out</b> across tenants, regions and integrations, not human edits.",
+        "source": "page"
+      },
+      {
+        "q": "What changes at 10,000 and 100,000 versions a day?",
+        "a": "Partition by tenant ID. 10,000: separate queues, worker pools, tighter plugin caps. 100,000: <b>per-tenant quotas, sharded queues, firmer isolation</b>.",
+        "source": "page"
+      },
+      {
+        "q": "What are the sketch caps?",
+        "a": "50 fields, 10 approvals, 20 integrations, SLA of 1–168 hours, <b>all illustrative</b>.",
+        "source": "page"
+      },
+      {
+        "q": "Name the four rollout gates.",
+        "a": "Pattern stable; customer accepts support and rollback; config cuts custom work; <b>customers two and three reuse it</b>. Widen only while fork count stays at zero.",
+        "source": "page"
+      },
+      {
+        "q": "When may a config publish, and when do you roll back?",
+        "a": "Publish when validation passes, adapters are healthy, rollback is rehearsed and the champion agrees. Roll back on repeated validation failures, unexpected integration errors, rising early-tenant incidents or unstable approvals.",
+        "source": "page"
+      },
+      {
+        "q": "Give the one-answer close.",
+        "a": "One small stable core; tenant differences in validated declarative config, published as <b>immutable versions</b> behind a flag, with an <b>append-only ledger</b>; deny arbitrary code, fail closed on loops, widen only when a second and third customer reuse it without a fork.",
+        "source": "page"
+      },
+      {
+        "q": "What becomes core product?",
+        "a": "The stable execution model, identity and authorisation primitives, shared state transitions, audit logging, validation and admin tools. Labels, field definitions, approval routing and connector parameters go in <b>versioned configuration</b>. Promote only after several customers reuse it.",
+        "source": "added"
+      },
+      {
+        "q": "How do you version configurations?",
+        "a": "A published version is <b>frozen</b> with human-readable diffs. Save runs the schema check; publish runs the compatibility check. Production runs only a <b>pinned version</b>, never a loose draft.",
+        "source": "added"
+      },
+      {
+        "q": "When is a one-off fork acceptable?",
+        "a": "All three hold: nobody else could reuse it, the value outweighs the support cost, and it can be <b>fenced off from the core</b>. Also when refusing it would make the core less reliable or secure for everyone.",
+        "source": "added"
+      },
+      {
+        "q": "How do you sandbox extensions?",
+        "a": "Constrain what it executes, which networks and data it reaches, and its side effects: <b>least privilege, explicit interfaces, resource limits, timeouts</b>, shipped as an inspectable artifact with audited data access.",
+        "source": "added"
+      }
+    ]
+  }
+}
