@@ -7,7 +7,8 @@
       "deep-dives": "checked",
       "quick-review": "checked",
       "added_items": 4,
-      "notes": "Approved reference. Headings and numbers aligned with the source on 28 November 2026; checks pass. Added: 4 flashcards built from the page's facts."
+      "notes": "Approved reference. Headings and numbers aligned with the source on 28 November 2026; checks pass. Added: 4 flashcards built from the page's facts.",
+      "case-brief": "checked"
     },
     {
       "slug": "deep-research-agent",
@@ -15,7 +16,8 @@
       "deep-dives": "checked",
       "quick-review": "checked",
       "added_items": 4,
-      "notes": "Pilot. Added: 4 flashcards from the Practice follow-up bank. Drill scenarios are built from source statements."
+      "notes": "Pilot. Added: 4 flashcards from the Practice follow-up bank. Drill scenarios are built from source statements.",
+      "case-brief": "checked"
     },
     {
       "slug": "prioritize-ai-use-cases",
@@ -23,7 +25,8 @@
       "deep-dives": "checked",
       "quick-review": "checked",
       "added_items": 4,
-      "notes": "Pilot, product-judgement case: walkthrough widget is a decision tree. Added: 4 flashcards from the Practice follow-ups."
+      "notes": "Pilot, product-judgement case: walkthrough widget is a decision tree. Added: 4 flashcards from the Practice follow-ups.",
+      "case-brief": "checked"
     }
   ],
   "site": "Live at /design/<slug> once merged; full casebook at /design/<slug>/full."

@@ -127,7 +127,9 @@ test('casebook interview view: main page, widgets, deep link and old anchors', a
   const view = page.getByRole('navigation', { name: 'Casebook view' })
   await expect(view.getByRole('link', { name: 'Interview view' })).toHaveAttribute('aria-current', 'page')
   await expect(view.getByRole('link', { name: 'Full casebook' })).toHaveAttribute('href', '/design/customer-support-automation/full')
-  await expect(page.getByRole('tab')).toHaveCount(3)
+  await expect(page.getByRole('tab')).toHaveCount(4)
+  await expect(page.locator('#case-brief')).toBeVisible()
+  await page.getByRole('tab', { name: 'Design walkthrough' }).click()
   await expect(page.locator('#walkthrough')).toBeVisible()
 
   // The walkthrough's flow widget steps a scenario to its outcome.
