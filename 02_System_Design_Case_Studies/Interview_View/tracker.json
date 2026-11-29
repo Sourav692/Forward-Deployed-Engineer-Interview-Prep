@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "cases": [
     {
       "slug": "customer-support-automation",
@@ -27,7 +27,277 @@
       "added_items": 4,
       "notes": "Pilot, product-judgement case: walkthrough widget is a decision tree. Added: 4 flashcards from the Practice follow-ups.",
       "case-brief": "checked"
+    },
+    {
+      "slug": "agent-platform-for-non-technical-users",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "air-gapped-ai-system",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "build-when-customer-data-is-poor",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "configurable-platform-customer-workflows",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "consumer-scale-chat-service",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "decomposition-classics-67-68-69",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "document-review-copilot",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "enterprise-chatbot-platform",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "enterprise-coding-assistant",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "enterprise-knowledge-assistant",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "evaluation-and-release-gating",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "high-volume-batch-pipeline",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "llm-inference-serving",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "logistics-exception-handling",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "model-development-and-post-training",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "nl-over-governed-data",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "observability-and-production-diagnosis",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 3,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 3 flashcards built from the page's facts."
+    },
+    {
+      "slug": "personal-assistant-with-memory",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "production-llm-gateway",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "real-time-call-assistant",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "recruiting-platform",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 3,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 3 flashcards built from the page's facts."
+    },
+    {
+      "slug": "reliable-workflow-orchestration",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "sales-copilot",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "scale-prototype-to-production",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "scoping-to-deployed-agent",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "secure-multi-tenant-ai-platform",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 0,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 0 flashcards built from the page's facts."
+    },
+    {
+      "slug": "self-adapting-agent",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "sre-incident-response-agent",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "tool-using-agent-with-safety-controls",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
+    },
+    {
+      "slug": "travel-agent-worked-example",
+      "case-brief": "checked",
+      "walkthrough": "checked",
+      "deep-dives": "checked",
+      "quick-review": "checked",
+      "added_items": 4,
+      "notes": "Batch rollout, merged 29 November 2026 (PRs #383-#387). Heading, number, table and browser checks pass. Added: 4 flashcards built from the page's facts."
     }
   ],
-  "site": "Live at /design/<slug> once merged; full casebook at /design/<slug>/full."
+  "site": "Live at /design/<slug>; full casebook at /design/<slug>/full."
 }
