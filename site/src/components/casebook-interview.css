@@ -56,8 +56,8 @@
 .iv-body li { margin-block: var(--space-3xs); }
 .iv-body li::marker { color: var(--color-accent); }
 .iv-body li > ul, .iv-body li > ol { margin-block: var(--space-3xs); }
-.iv-body li:has(> input[type='checkbox']) { list-style: none; margin-left: -1.4rem; }
-.iv-body input[type='checkbox'] { margin-right: var(--space-xs); accent-color: var(--color-accent); }
+.iv-body li:has(> .iv-check) { list-style: none; margin-left: -1.4rem; }
+.iv-check { display: inline-block; width: .85em; height: .85em; margin-right: var(--space-xs); border: 1.5px solid var(--color-accent); vertical-align: -1px; }
 .iv-body hr { display: none; }
 .iv-body blockquote { margin: var(--space-md) 0; padding: var(--space-sm) var(--space-md); border-left: 3px solid var(--color-accent); background: var(--color-paper-2); }
 .iv-body blockquote p { margin: 0; }

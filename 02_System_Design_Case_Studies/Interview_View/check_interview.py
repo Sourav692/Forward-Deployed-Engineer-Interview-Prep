@@ -5,6 +5,7 @@ Reads ../Casebook_Rewrites/<slug>/casebook.md and ./<slug>/*.md, *.html, widgets
 Prints a report; exits 1 if any check fails. Heading and number misses need a human look:
 the condensed text may carry the item under different words.
 """
+import html
 import json
 import pathlib
 import re
@@ -24,7 +25,7 @@ def plain(text):
     text = re.sub(r'(href|src)="[^"]*"', "", text)
     text = re.sub(r"\{#[^}]*\}", "", text)
     text = re.sub(r"</?[A-Za-z!][^<>]*>", " ", text)
-    return text
+    return html.unescape(text)  # so `&#x27;` is not read as the number 27
 
 
 def numbers(text):
@@ -48,7 +49,9 @@ def norm(s):
 
 
 def table_rows(text):
-    return [len(re.findall(r"<tr>", t)) - 1 for t in re.findall(r"<table>.*?</table>", text, re.S)]
+    # Source tables are mostly inline HTML; some casebooks use Markdown tables instead.
+    html = [len(re.findall(r"<tr>", t)) - 1 for t in re.findall(r"<table>.*?</table>", text, re.S)]
+    return html + md_rows(re.sub(r"<table>.*?</table>", "", text, flags=re.S))
 
 
 def md_rows(text):
@@ -77,7 +80,7 @@ def main():
             continue
         s, o = section(src, title), md_path.read_text()
         on = norm(plain(o)).replace(" ", "")
-        miss_h = [h for h in headings(s) if norm(re.sub(r"^\d+\.\s*", "", h)).replace(" ", "") not in on]
+        miss_h = [h for h in headings(s) if norm(re.sub(r"^\d+\.\s*", "", plain(h))).replace(" ", "") not in on]
         o_nums = {n.replace(",", "") for n in re.findall(r"\$?\d[\d,]*(?:\.\d+)?", plain(o))}
         miss_n = sorted(n for n in numbers(s) if n not in o_nums and n.lstrip("$") not in {x.lstrip("$") for x in o_nums})
         src_rows, out_rows = sorted(table_rows(s), reverse=True), sorted(md_rows(o), reverse=True)

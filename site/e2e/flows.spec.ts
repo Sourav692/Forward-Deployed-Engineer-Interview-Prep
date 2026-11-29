@@ -85,7 +85,9 @@ test('learn flow: module → lesson → mark read persists → module progress',
 // valid as hash aliases, and read progress still keys on theme/slug.
 test('casebook reader: five sections, old links and progress', async ({ page }) => {
   const key = 'fd:v1:read:knowledge-retrieval/enterprise-knowledge-assistant'
-  await page.goto(CASE_STUDY)
+  // The case's main page is its interview view; the five-section reader is at /full.
+  const READER = `${CASE_STUDY}/full`
+  await page.goto(READER)
   await hydrated(page)
   const sections = page.getByRole('navigation', { name: 'Casebook sections' })
   await expect(sections.getByRole('link')).toHaveCount(5)
@@ -95,13 +97,13 @@ test('casebook reader: five sections, old links and progress', async ({ page }) 
   await expect(page.getByText(/\bG01\b/)).toHaveCount(0)
 
   // An old tab id opens the section that now holds its content.
-  await page.goto(`${CASE_STUDY}#deep-dive`)
+  await page.goto(`${READER}#deep-dive`)
   await hydrated(page)
   await expect(page.locator('#deep-dives')).toBeVisible()
   await expect(page.locator('#case-brief')).toBeHidden()
 
   // Marking a section read is reversible and saved under the old progress key.
-  await page.goto(`${CASE_STUDY}#walkthrough`)
+  await page.goto(`${READER}#walkthrough`)
   await hydrated(page)
   const mark = page.getByRole('button', { name: 'Mark walkthrough as read' })
   await mark.click()
@@ -468,7 +470,7 @@ test('casebook: old case URL redirects and saved progress survives the move', as
   await page.goto('/modules/15-fde-case-studies/knowledge-retrieval/enterprise-knowledge-assistant')
   await expect(page).toHaveURL(CASE_STUDY)
   await hydrated(page)
-  await expect(page.locator('.casebook-reader #case-brief')).toBeVisible()
+  await expect(page.locator('#case-brief')).toBeVisible()
   expect((await fdStorage(page))['fd:v1:read:knowledge-retrieval/enterprise-knowledge-assistant']).toContain('main')
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Casebook' })).toHaveAttribute('href', '/design')
   await page.goto('/learn/ai-systems-design/scenario-library')
