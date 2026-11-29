@@ -9774,6 +9774,33 @@
   ],
   "exercises": [
     {
+      "track": "ai-engineering-foundations",
+      "slug": "exercise",
+      "title": "Exercise: one question through two providers",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/exercise.md",
+      "href": "/learn/ai-engineering-foundations/exercise",
+      "estMinutes": 10,
+      "updated": "2026-11-29"
+    },
+    {
+      "track": "prompt-and-context-engineering",
+      "slug": "exercise",
+      "title": "Exercise: one triage task, three prompts, two models",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/exercise.md",
+      "href": "/learn/prompt-and-context-engineering/exercise",
+      "estMinutes": 9,
+      "updated": "2026-11-29"
+    },
+    {
+      "track": "langchain-and-langgraph-fundamentals",
+      "slug": "exercise",
+      "title": "Exercise: from a chain to a graph with an approval gate",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/exercise.md",
+      "href": "/learn/langchain-and-langgraph-fundamentals/exercise",
+      "estMinutes": 10,
+      "updated": "2026-11-29"
+    },
+    {
       "track": "llm-and-retrieval",
       "slug": "exercise",
       "title": "Exercise: a measured baseline and two chunkings",
@@ -9781,6 +9808,96 @@
       "href": "/learn/llm-and-retrieval/exercise",
       "estMinutes": 6,
       "updated": "2026-11-28"
+    },
+    {
+      "track": "retrieval-quality-engineering",
+      "slug": "exercise",
+      "title": "Exercise: fix the failing questions, then cite every claim",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/exercise.md",
+      "href": "/learn/retrieval-quality-engineering/exercise",
+      "estMinutes": 12,
+      "updated": "2026-11-29"
+    },
+    {
+      "track": "agentic-systems",
+      "slug": "exercise",
+      "title": "Exercise: one task as a workflow and as a ReAct agent",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/exercise.md",
+      "href": "/learn/agentic-systems/exercise",
+      "estMinutes": 10,
+      "updated": "2026-11-29"
+    },
+    {
+      "track": "advanced-agents",
+      "slug": "exercise",
+      "title": "Exercise: a developer, a tester and a gate",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/exercise.md",
+      "href": "/learn/advanced-agents/exercise",
+      "estMinutes": 11,
+      "updated": "2026-11-29"
+    },
+    {
+      "track": "agentic-and-self-correcting-rag",
+      "slug": "exercise",
+      "title": "Exercise: a relevance grader and a web fallback",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/exercise.md",
+      "href": "/learn/agentic-and-self-correcting-rag/exercise",
+      "estMinutes": 10,
+      "updated": "2026-11-29"
+    },
+    {
+      "track": "memory-and-multi-agent-rag",
+      "slug": "exercise",
+      "title": "Exercise: memory that survives a new thread",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/exercise.md",
+      "href": "/learn/memory-and-multi-agent-rag/exercise",
+      "estMinutes": 10,
+      "updated": "2026-11-29"
+    },
+    {
+      "track": "multi-agent-systems",
+      "slug": "exercise",
+      "title": "Exercise: one agent or a supervisor and two workers",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/exercise.md",
+      "href": "/learn/multi-agent-systems/exercise",
+      "estMinutes": 10,
+      "updated": "2026-11-29"
+    },
+    {
+      "track": "agent-protocols-mcp-and-a2a",
+      "slug": "exercise",
+      "title": "Exercise: the course retriever as an MCP server",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/exercise.md",
+      "href": "/learn/agent-protocols-mcp-and-a2a/exercise",
+      "estMinutes": 10,
+      "updated": "2026-11-29"
+    },
+    {
+      "track": "hierarchical-memory-and-graph-rag",
+      "slug": "exercise",
+      "title": "Exercise: a summary tree against flat retrieval",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/exercise.md",
+      "href": "/learn/hierarchical-memory-and-graph-rag/exercise",
+      "estMinutes": 10,
+      "updated": "2026-11-29"
+    },
+    {
+      "track": "fine-tuning-and-model-adaptation",
+      "slug": "exercise",
+      "title": "Exercise: a LoRA adapter against the RAG baseline",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/exercise.md",
+      "href": "/learn/fine-tuning-and-model-adaptation/exercise",
+      "estMinutes": 10,
+      "updated": "2026-11-29"
+    },
+    {
+      "track": "architecture-synthesis-and-capstone",
+      "slug": "exercise",
+      "title": "Exercise: choose an architecture for the support assistant",
+      "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p14_architecture_decisions/exercise.md",
+      "href": "/learn/architecture-synthesis-and-capstone/exercise",
+      "estMinutes": 12,
+      "updated": "2026-11-29"
     }
   ]
 }

@@ -24,15 +24,20 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "title": "AI Engineering Foundations",
         "whyItMatters": "Every later part calls a model, handles its data and pays for its tokens.",
         "outcomes": "Use Python data tools, call provider APIs, run Hugging Face models, judge fine-tuning",
-        "exercise": "Call one question through two providers and compare cost, latency and answer",
+        "exercise": "Call one question through two local open models behind one wrapper and compare cost, latency and answer",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Model choice, cost and fine-tuning questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table has latency, tokens and cost for both models with load time kept out of the latency, and you can name the fact one model's answer drops and why that decides the choice",
         "modules": [
           "python-and-data-toolkit-refresher",
           "llm-provider-apis-and-model-selection",
           "hugging-face-models-and-gradio-demos"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: one question through two providers",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/exercise.md"
+        }
       }
     ]
   },
@@ -59,11 +64,16 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercise": "Run one task through three prompt patterns and two models, and compare the results",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Prompt design and structured output questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table has all six model and pattern rows from one strict parser, and you can name the ticket every configuration misroutes and why",
         "modules": [
           "prompt-engineering-patterns",
           "multimodal-prompting"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: one triage task, three prompts, two models",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/exercise.md"
+        }
       }
     ]
   },
@@ -90,13 +100,18 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercise": "Turn a chain into a LangGraph graph with a checkpoint and a human approval step",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Framework selection and state management questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table shows the graph's drafts match the chain's answers, and you can name the reply the billing gate let through unreviewed and why each reviewed reply sent two notices",
         "modules": [
           "langchain-core-models-prompts-and-parsers",
           "lcel-runnables-and-chains",
           "langchain-and-langgraph",
           "langgraph-runtime-persistence-hitl-and-streaming"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: from a chain to a graph with an approval gate",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/exercise.md"
+        }
       }
     ]
   },
@@ -164,10 +179,10 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "title": "Retrieval Quality & RAG Applications",
         "whyItMatters": "The model answers from the top-k, so getting the right chunks there decides answer quality, and a product also shows its sources.",
         "outcomes": "Use hybrid search and fusion, transform and route queries, rerank results, then build complete RAG systems with citations, structured data, images and LlamaIndex",
-        "exercise": "Take one failing question set and fix it with hybrid search, a query rewrite or a reranker, then add per-claim citations",
+        "exercise": "Diagnose the questions the baseline misses, fix them with a reranker or a query expansion, then add per-claim citations and check every quote in code",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Retrieval quality and end-to-end RAG design questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table has the baseline, reranker and expansion rows with the questions each fixes and loses, and you can show one cited claim that fails the check and why",
         "modules": [
           "retrieval-hybrid-rerank",
           "query-transformation-and-routing",
@@ -175,7 +190,12 @@ export const RAG_TRACKS: CurriculumTrack[] = [
           "end-to-end-rag-systems",
           "multimodal-rag",
           "framework-fluency-llamaindex"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: fix the failing questions, then cite every claim",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/exercise.md"
+        }
       }
     ]
   },
@@ -199,15 +219,20 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "title": "Agent Foundations",
         "whyItMatters": "Agentic RAG in the next part is built from exactly these loops, tools and patterns.",
         "outcomes": "Build the agent loop and tools, ReAct agents and the five workflow patterns",
-        "exercise": "Build one task as a workflow and as a ReAct agent, and compare calls, cost and failures",
+        "exercise": "Build one task as a workflow and as a ReAct agent, and compare model calls, tokens and failures",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Agent design and workflow-versus-agent questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table has calls, tokens and correct answers for the workflow and the agent on the same 20 questions, and you can name each failed run's question and the design you keep",
         "modules": [
           "the-agent-loop-and-tool-calling",
           "react-agents-and-langchain-create-agent",
           "agentic-workflow-patterns"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: one task as a workflow and as a ReAct agent",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/exercise.md"
+        }
       }
     ]
   },
@@ -231,15 +256,20 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "title": "Advanced Agents",
         "whyItMatters": "Long tasks need an agent that plans, checks its own work and stops for a human before it acts.",
         "outcomes": "Build planning and reflection loops, coding, computer-use and deep agents, and human approval steps",
-        "exercise": "Give a deep agent a developer and a tester sub-agent and log each iteration until the tests pass",
+        "exercise": "Give a deep agent a developer and a tester sub-agent, log each iteration until the tests pass or a cap stops it, then gate the hand-off",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Planning, reflection and agent harness questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your log has a row per iteration up to the cap, and you can say from the spec check and the reference whether the developer or the tester was wrong",
         "modules": [
           "planning-reflection-and-reasoning-patterns",
           "coding-computer-use-and-deep-agents",
           "human-approval-and-applied-single-agent-builds"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: a developer, a tester and a gate",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/exercise.md"
+        }
       }
     ]
   },
@@ -263,17 +293,22 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "title": "Agentic RAG",
         "whyItMatters": "Retrieval that checks and corrects itself is how production RAG handles the questions a baseline gets wrong.",
         "outcomes": "Grade and rewrite, build CRAG and Self-RAG, route by query type, use RAG as an agent tool",
-        "exercise": "Add a relevance grader and a web fallback to the baseline, and measure what changes",
+        "exercise": "Add a relevance grader and a web fallback (a local folder of pages) to the baseline, and measure what changes",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Agentic RAG and reliability questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table has the baseline, grader and grader plus web rows with model calls, and you can name each question the grader refused wrongly and each one the fallback answered from another company's page",
         "modules": [
           "agentic-rag-foundations-grading-and-query-rewriting",
           "self-correcting-rag-crag-and-self-rag",
           "adaptive-rag-and-query-routing",
           "rag-as-an-agent-tool",
           "reliability-feedback-loops-and-diversity"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: a relevance grader and a web fallback",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/exercise.md"
+        }
       }
     ]
   },
@@ -300,11 +335,16 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercise": "Add cross-session memory to an agent and check what it recalls in a new thread",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Memory design questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table has recall in a new thread for the checkpointer alone and with a store, and you can name each miss as a write or read failure and show that another user's thread leaks none of the facts",
         "modules": [
           "conversation-memory-and-conversational-rag",
           "memory-and-state"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: memory that survives a new thread",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/exercise.md"
+        }
       }
     ]
   },
@@ -331,12 +371,17 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercise": "Split one agent into a supervisor and two workers, and compare cost and answers",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Multi-agent design questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table has calls, tokens and judged answers for the single agent and the supervisor on the same 20 questions, and you can name each question the split wins or loses and what decided it",
         "modules": [
           "multi-agent-architectures",
           "collaboration-control-and-parallel-agents",
           "multi-agent-applied-builds-and-deep-agents"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: one agent or a supervisor and two workers",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/exercise.md"
+        }
       }
     ]
   },
@@ -363,13 +408,18 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercise": "Wrap the course's retriever as an MCP server and call it from an agent",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "MCP and agent interoperability questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table shows the MCP tool returning the same passages as the function, and you can say which tool argument the server keeps for itself and the question an agent lost without that",
         "modules": [
           "mcp-foundations",
           "building-mcp-servers-and-clients",
           "mcp-applications-and-rag-over-mcp",
           "a2a-agent-to-agent-protocol"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: the course retriever as an MCP server",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/exercise.md"
+        }
       }
     ]
   },
@@ -395,12 +445,17 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercise": "Answer a whole-corpus question with a summary tree and compare it with flat retrieval",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Advanced retrieval architecture questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table has facts in context and facts in answer for flat chunks and the collapsed tree at k = 4, and you can name the question where a summary pushed out the chunk that held the facts",
         "modules": [
           "hierarchical-and-memory-augmented-retrieval",
           "knowledge-graphs-with-neo4j",
           "graphrag-techniques"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: a summary tree against flat retrieval",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/exercise.md"
+        }
       }
     ]
   },
@@ -427,10 +482,15 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercise": "Fine-tune a small model on refund and billing questions and score it against the RAG baseline",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Fine-tune versus RAG questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table scores the RAG baseline, the base model and the LoRA adapter on the same questions, and you can show from the fact-change row why the refund window belongs in the index",
         "modules": [
           "fine-tuning-fundamentals"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: a LoRA adapter against the RAG baseline",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/exercise.md"
+        }
       }
     ]
   },
@@ -453,13 +513,18 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "title": "Architecture Decisions",
         "whyItMatters": "Interviews ask you to pick a design and defend it, not to list every technique.",
         "outcomes": "Compare the agentic RAG architectures side by side and choose one for a problem",
-        "exercise": "Choose an architecture for a real problem, build it and write up the trade-offs",
+        "exercise": "Build three architectures for one support problem, run them on the same questions and write the decision record",
         "assessment": "Each module's Interview questions",
         "interviewRelevance": "Design round questions",
-        "doneWhen": "You can answer every module's Interview questions without notes",
+        "doneWhen": "Your table has plain RAG, a ReAct agent and graded RAG on the same 20 questions, and you can name the stage behind every declined or wrong reply and the design the rule picks",
         "modules": [
           "agentic-rag-architectures-choosing-a-design"
-        ]
+        ],
+        "exercisePage": {
+          "slug": "exercise",
+          "title": "Exercise: choose an architecture for the support assistant",
+          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p14_architecture_decisions/exercise.md"
+        }
       }
     ]
   }

@@ -12,6 +12,12 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '2026-11-29',
+    title: 'Every AI Engineering track has an exercise page',
+    summary:
+      'All fourteen AI Engineering tracks now have an exercise page, laid out in the same ten parts as the first one. Each exercise draws on several of the track\'s modules: comparing two models on one question, three prompt patterns, a graph with an approval step, a reranker and checked citations, a workflow against an agent, a developer and a tester agent, a relevance grader with a fallback, memory across threads, a supervisor and two workers, a retriever behind an MCP server, a summary tree, a LoRA adapter against RAG, and an architecture decision. Every worked solution runs on small local models with no API keys, and its numbers come from a real run, including the runs where the small model got things wrong.',
+  },
+  {
     date: '2026-11-28',
     title: 'Exercise pages for AI Engineering tracks',
     summary:
