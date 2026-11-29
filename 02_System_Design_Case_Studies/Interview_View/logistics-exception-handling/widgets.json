@@ -1,0 +1,154 @@
+{
+  "walkthrough": {
+    "type": "flow",
+    "title": "Interactive: trace an exception through detection and the gate",
+    "subtitle": "Pick a case, then press Play or step through which path it takes.",
+    "cols": 6,
+    "nodes": [
+      {"id": "wh", "label": "Webhook ingest<br>validate + dedupe", "row": 1, "col": 1},
+      {"id": "bt", "label": "Batch ingest<br>parse + diff", "row": 1, "col": 2},
+      {"id": "q", "label": "Normalised schema<br>+ regional queue", "row": 1, "col": 3},
+      {"id": "det", "label": "Detection<br>rules + classifier", "row": 1, "col": 4, "kind": "gate"},
+      {"id": "agent", "label": "Resolution agent<br>draft + confidence", "row": 1, "col": 5},
+      {"id": "cus", "label": "Customs / regulatory<br>hold or unknown?", "row": 1, "col": 6, "kind": "gate"},
+      {"id": "aud", "label": "Regional<br>immutable audit", "row": 2, "col": 1, "kind": "outcome"},
+      {"id": "car", "label": "Carrier / ops<br>systems", "row": 2, "col": 2, "kind": "outcome"},
+      {"id": "exec", "label": "Executor<br>idempotency key + breaker", "row": 2, "col": 3, "kind": "gate"},
+      {"id": "state", "label": "Routine scan:<br>update state only", "row": 2, "col": 4, "kind": "outcome"},
+      {"id": "hq", "label": "Regional human<br>approval queue", "row": 2, "col": 5},
+      {"id": "val", "label": "Under $500 and<br>confidence meets threshold?", "row": 2, "col": 6, "kind": "gate"}
+    ],
+    "scenarios": [
+      {"name": "Frankfurt missed scan, auto-resolved", "outcome": "Rebooked <b>once</b> with an idempotency key, and the audit row holds the verdict, the draft and the result. The $320 value and the confidence are illustrative, not from the source.", "steps": [
+        ["wh", "The carrier's webhook reports the parcel's last event; it is validated and deduplicated."],
+        ["q", "One normalised regional event goes onto the queue."],
+        ["det", "Detection types it as a <b>missed scan</b> at the Frankfurt hub and pulls value, route and freeze rules."],
+        ["agent", "Draft: rebook on the next linehaul and tell the customer the new date; confidence above the agreed threshold."],
+        ["cus", "Customs first: typed as a missed scan by detection, and authoritative carrier/customs fields confirm it is non-customs."],
+        ["val", "$320 is under $500 and confidence meets the threshold: eligible for auto-resolve."],
+        ["exec", "Runs once with scoped credentials and an idempotency key, behind a circuit breaker."],
+        ["car", "The carrier rebooks the shipment."],
+        ["aud", "Verdict, draft and result written to the regional immutable audit."]
+      ]},
+      {"name": "Customs hold at 0.99 confidence", "fail": ["cus"], "outcome": "The same confident draft goes to an ops agent. The customs check runs first, so the 0.99 (illustrative) is never compared with anything.", "steps": [
+        ["wh", "A carrier status change arrives by webhook."],
+        ["q", "Normalised and queued."],
+        ["det", "Detection types it as a <b>customs hold</b>. The type comes from detection, not from the agent."],
+        ["agent", "The agent drafts a rebooking with 0.99 confidence."],
+        ["cus", "Customs or regulatory hold: <b>always human</b>. The decision ends here; value and confidence are never checked."],
+        ["hq", "The draft, its signals and its confidence reach a regional ops agent to approve, edit or reject."],
+        ["aud", "Verdict 'customs → human' and the agent's choice are logged with identity and the original draft."]
+      ]},
+      {"name": "Over $500 or a missing field", "fail": ["val"], "outcome": "Any shipment over $500, exactly $500, an unknown currency, a missing conversion, or a missing type, value, confidence or policy version fails closed to a human.", "steps": [
+        ["bt", "A batch drop arrives; the diff emits only changed shipments."],
+        ["q", "The changed row joins the same regional schema, tagged with its detection lag."],
+        ["det", "Detection types it as a weather delay: non-customs."],
+        ["agent", "Draft with a confidence above the threshold."],
+        ["cus", "Not customs, and status confirmed: on to value and confidence."],
+        ["val", "Value is over $500 (or the currency is unknown): <b>no auto path</b>."],
+        ["hq", "An ops agent edits the draft and approves it."],
+        ["exec", "The approved action runs once with an idempotency key."],
+        ["car", "The carrier system applies it."],
+        ["aud", "The original draft, the edit, the approval and the result are all audited."]
+      ]},
+      {"name": "Flaky carrier, circuit open", "fail": ["exec"], "outcome": "The breaker sends the work back to a human instead of piling up retries that delay every other exception. A carrier that cannot honour idempotency keys may be human-only for good.", "steps": [
+        ["wh", "Webhook event validated and deduplicated."],
+        ["det", "Missed scan on a known route."],
+        ["agent", "Rebooking drafted with high confidence."],
+        ["cus", "Non-customs, confirmed."],
+        ["val", "Under $500, confidence meets threshold."],
+        ["exec", "The carrier API keeps failing; retries are limited and the <b>circuit opens</b>."],
+        ["hq", "Carrier circuit open: the case returns to the regional human queue."],
+        ["aud", "The open circuit and the reroute to a human are logged."]
+      ]},
+      {"name": "Stale batch feed, no new row", "fail": ["bt"], "outcome": "Unchanged rows and silence do not remove the deadline check. The agent sees 'cannot establish movement' and how late the case was detected, not a false claim that the parcel is stuck.", "steps": [
+        ["bt", "The next drop shows the shipment unchanged; the diff emits nothing for it."],
+        ["q", "No event, but the persisted expected-scan deadline has a keyed timer or due-state sweep."],
+        ["det", "At the deadline: check late-event allowance and feed health. The feed is stale."],
+        ["agent", "Draft states 'cannot establish movement', with the detection lag shown."],
+        ["cus", "Status is unknown or stale, so it goes to a human like a customs hold."],
+        ["hq", "The ops agent decides with the lag visible."],
+        ["aud", "Verdict and decision logged; batch time-to-detect p50/p95 is tracked apart from webhooks."]
+      ]}
+    ]
+  },
+  "deep-dives": {
+    "type": "sequence",
+    "title": "Interactive: execution, audit and residency drills",
+    "subtitle": "Pick a failure, then step through which control keeps it safe.",
+    "actors": [
+      {"id": "gate", "label": "Policy<br>gate", "kind": "gate"},
+      {"id": "ops", "label": "Ops agent<br>(regional)"},
+      {"id": "exec", "label": "Executor"},
+      {"id": "car", "label": "Carrier<br>API"},
+      {"id": "aud", "label": "Regional<br>audit store", "kind": "gate"},
+      {"id": "sess", "label": "App session<br>(US / EU)", "kind": "outcome"}
+    ],
+    "scenarios": [
+      {"name": "Timed-out rebook", "outcome": "One booking. The retry carries the same key, so a carrier that honours keys returns the first booking instead of making a second.", "steps": [
+        [["gate", "exec"], "Eligible: non-customs, under $500, confidence meets threshold.", ""],
+        [["exec", "aud"], "Persist intent, policy verdict, approved payload hash and operation ID before dispatch.", "good"],
+        [["exec", "car"], "Rebook shipment S on the next linehaul, key S:resolution-v1.", ""],
+        [["car", "exec"], "The carrier books it, but the response is lost and the executor times out.", "bad"],
+        [["exec"], "A timed-out rebook could have succeeded: a blind retry risks a second booking.", "bad"],
+        [["exec", "car"], "Retry with the same key S:resolution-v1.", ""],
+        [["car", "exec"], "Key recognised: the first booking is returned.", "good"],
+        [["exec", "aud"], "Persist the authoritative receipt after confirmation.", "good"]
+      ]},
+      {"name": "Edit while v1 is uncertain", "outcome": "v2 is dispatched only if v1 did not book and the change is still needed and approved. The key tracks the decision, not just the shipment.", "steps": [
+        [["exec", "car"], "S:resolution-v1 was sent; its result is uncertain.", ""],
+        [["ops", "exec"], "An ops agent edits the resolution.", ""],
+        [["exec"], "Dispatching v2 straight away could book twice.", "bad"],
+        [["exec", "car"], "First reconcile S:resolution-v1: did it already book?", "good"],
+        [["exec", "aud"], "Only a distinct, still-needed and approved operation gets S:resolution-v2.", "good"],
+        [["aud"], "Draft, edit and result audited, the same as an automated decision.", "good"]
+      ]},
+      {"name": "Audit store down", "outcome": "No action runs. An action that cannot be logged does not run, and the case waits for a human.", "steps": [
+        [["gate", "exec"], "An eligible auto-resolve arrives.", ""],
+        [["exec", "aud"], "Write intent, verdict, payload hash and operation ID.", ""],
+        [["aud"], "The audit store is unavailable.", "bad"],
+        [["exec"], "No durable intent, so no dispatch. Fail closed.", "good"],
+        [["exec", "ops"], "The case routes to the human queue.", "good"]
+      ]},
+      {"name": "Crash between effect and receipt", "outcome": "The action is uncertain and must be reconciled. The pre-action log proves intent, not completion, and an outbox is not an atomic carrier transaction.", "steps": [
+        [["exec", "aud"], "Intent and operation ID persisted.", "good"],
+        [["exec", "car"], "Carrier call made; the carrier applies the change.", ""],
+        [["exec"], "The executor crashes before writing the receipt.", "bad"],
+        [["aud"], "Intent row with no receipt: an unresolved operation.", ""],
+        [["aud", "car"], "Monitoring flags it; reconcile against the carrier before any further action.", "good"]
+      ]},
+      {"name": "US session queries EU shipments", "outcome": "Denied at the application layer. Storage isolation alone would not stop a service that can reach both regions.", "steps": [
+        [["sess"], "A US ops session requests EU shipment rows.", ""],
+        [["sess"], "A service with credentials in two regions could read both and join them.", "bad"],
+        [["sess"], "Application sessions enforce region access: the query is refused.", "good"],
+        [["aud"], "EU records, model inputs and audit logs stay in the EU data plane.", "good"],
+        [["sess"], "A global dashboard may show EU exception counts or median time-to-draft, never EU shipment rows.", "good"]
+      ]}
+    ]
+  },
+  "quick-review": {
+    "type": "flashcards",
+    "title": "Interactive: flashcard drill",
+    "subtitle": "Say your answer out loud, flip to check, then mark it. Cards marked 'added' come from the full casebook's Practice follow-ups, not this page.",
+    "cards": [
+      {"q": "What do you ask first?", "a": "Feed <b>freshness and rate</b>? <b>Who approves</b>? Which cases may <b>auto-resolve</b>? The <b>value and confidence rule</b>? Where must <b>data reside</b>?", "source": "page"},
+      {"q": "Draw the whiteboard path.", "a": "Webhooks + batch diff → regional normalised queue → cheap detection → agent draft → <b>customs-first policy gate</b> → auto executor or human queue → carrier action → regional audit.", "source": "page"},
+      {"q": "Who decides whether a draft runs?", "a": "<b>The gate.</b> The agent proposes and the gate decides.", "source": "page"},
+      {"q": "Where does the exception type come from?", "a": "From <b>detection</b>, never from the agent's self-label.", "source": "page"},
+      {"q": "When may a case auto-resolve?", "a": "Only when it is <b>non-customs</b>, value is <b>under $500</b> and confidence <b>meets the threshold</b>. Any missing field goes to a human.", "source": "page"},
+      {"q": "Give the event-side numbers.", "a": "About <b>200 webhook events/s</b> at peak; an upper bound of about <b>17.3M</b> events a day; files every <b>2–6 hours</b>.", "source": "page"},
+      {"q": "Give the human-side numbers.", "a": "About <b>150</b> agents, about <b>40</b> concurrent, <b>30–50</b> cases a day each: <b>4,500–7,500</b> human cases a day.", "source": "page"},
+      {"q": "Why does EU data stay in the EU?", "a": "It is <b>the customer's rule</b>, not because GDPR requires it.", "source": "page"},
+      {"q": "How is batch lateness handled?", "a": "Visible <b>on the draft</b> and in <b>split p50/p95</b> time-to-detect.", "source": "page"},
+      {"q": "What makes a carrier action safe to retry?", "a": "An <b>idempotency key per carrier action</b>, tied to shipment and resolution version, plus a <b>circuit breaker</b> that falls back to a human.", "source": "page"},
+      {"q": "What happens if the audit store is down?", "a": "<b>No action.</b> No unaudited action ever runs.", "source": "page"},
+      {"q": "What is the rollout order?", "a": "<b>Offline replay</b> → <b>shadow</b> → <b>one carrier and one region</b> on known-route missed scans.", "source": "page"},
+      {"q": "Which release invariant matters most?", "a": "<b>Zero customs auto-resolves.</b> Also measure detection recall and outcomes, with a <b>matched holdout</b> for reroutes.", "source": "page"},
+      {"q": "Give the sixty-second close.", "a": "Two ingestion paths converge after ingestion. The model only drafts on detected exceptions. An independent customs-first gate and safe executor keep automated actions <b>narrow, auditable and regional</b>.", "source": "page"},
+      {"q": "Why not embed the customs check in the Resolution Agent?", "a": "A confidence-score bug or a mislabelled type could bypass it. A <b>separate gate</b> is independently testable and auditable, and takes the type from detection.", "source": "added"},
+      {"q": "A legacy carrier cannot accept idempotency keys. What do you do?", "a": "That carrier goes <b>human-only regardless of confidence</b>. Say the cost plainly.", "source": "added"},
+      {"q": "A storm disrupts thousands of shipments at once. What happens?", "a": "The <b>queue absorbs the burst</b>, detection scales out statelessly, queue-depth alerts fire. The approval queue is the human bottleneck, so <b>prioritise by value and deadline</b>.", "source": "added"},
+      {"q": "Agentic or deterministic workflow?", "a": "<b>Deterministic</b> for the pipeline and the gate; the model only drafts. The agent is an execution graph with a budget, not an open loop.", "source": "added"}
+    ]
+  }
+}
