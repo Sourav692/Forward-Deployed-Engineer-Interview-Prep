@@ -110,6 +110,10 @@ for (const t of TRACKS) {
     if (s.exercisePage!.slug !== 'exercise') fail(`track ${t.slug}: exercise page slug ${s.exercisePage!.slug} is not "exercise"`)
   }
 }
+// Coverage: every AI Engineering track has an exercise page, like the checkpoint gate below.
+for (const slug of LEARN_STAGES.find((g) => g.slug === 'ai-engineering')?.tracks ?? []) {
+  if (!TRACKS.find((t) => t.slug === slug)?.sections.some((s) => s.exercisePage)) fail(`exercise: AI Engineering track ${slug} has no exercise page`)
+}
 unique('module', MODULES.map((m) => m.slug))
 unique('lesson', LESSONS.map((l) => l.slug))
 for (const t of TRACKS) unique(`section (${t.slug})`, t.sections.map((s) => s.slug))
