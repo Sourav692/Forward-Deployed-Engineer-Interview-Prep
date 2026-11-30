@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[4] / "courses" / "rag-agents-engineering"
 sys.path.insert(0, str(ROOT / "scripts"))
 from curriculum_lib import lesson_dir, load  # noqa: E402
 

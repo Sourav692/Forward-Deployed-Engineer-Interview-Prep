@@ -224,3 +224,5 @@ __marimo__/
 
 # course-content exports (Forward Deployed .md + .html pairs)
 site-export/
+.deepeval/
+.remember/
