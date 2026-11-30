@@ -157,8 +157,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Tool calling manual loop | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/04a_tool_calling_manual_loop.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/04a_tool_calling_manual_loop.ipynb) |
-| Tool loop errors and evaluation | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/05a_tool_loop_errors_and_evaluation.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/05a_tool_loop_errors_and_evaluation.ipynb) |
+| Tool calling manual loop | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/04a_tool_calling_manual_loop.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/04a_tool_calling_manual_loop.ipynb) |
+| Tool loop errors and evaluation | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/05a_tool_loop_errors_and_evaluation.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/05a_tool_loop_errors_and_evaluation.ipynb) |
 
 ## Key Takeaways
 

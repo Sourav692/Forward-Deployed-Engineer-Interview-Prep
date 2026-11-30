@@ -119,8 +119,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Contextual chunk headers | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05a_contextual_chunk_headers.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05a_contextual_chunk_headers.ipynb) |
-| Contextual retrieval RAG system | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05b_contextual_retrieval_rag_system.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05b_contextual_retrieval_rag_system.ipynb) |
+| Contextual chunk headers | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05a_contextual_chunk_headers.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05a_contextual_chunk_headers.ipynb) |
+| Contextual retrieval RAG system | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05b_contextual_retrieval_rag_system.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/05b_contextual_retrieval_rag_system.ipynb) |
 
 ## Key Takeaways
 

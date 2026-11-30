@@ -154,8 +154,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Multi agent vs monolithic agent | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/01a_multi_agent_vs_monolithic_agent.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/01a_multi_agent_vs_monolithic_agent.ipynb) |
-| Multiagent pattern from scratch (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/01b_multiagent_pattern_from_scratch.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/01b_multiagent_pattern_from_scratch.ipynb) |
+| Multi agent vs monolithic agent | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/01a_multi_agent_vs_monolithic_agent.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/01a_multi_agent_vs_monolithic_agent.ipynb) |
+| Multiagent pattern from scratch (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/01b_multiagent_pattern_from_scratch.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/01b_multiagent_pattern_from_scratch.ipynb) |
 
 ## Key Takeaways
 

@@ -201,7 +201,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| MCP RAG with LangChain | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m40_mcp_applications/projects/06_mcp_rag_with_langchain) | Run locally |
+| MCP RAG with LangChain | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/06_mcp_rag_with_langchain) | Run locally |
 
 ## Key Takeaways
 

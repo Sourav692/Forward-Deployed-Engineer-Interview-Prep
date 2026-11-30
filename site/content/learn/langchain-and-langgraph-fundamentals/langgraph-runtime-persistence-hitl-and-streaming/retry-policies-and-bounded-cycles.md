@@ -198,8 +198,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Retries | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05a_Retries.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05a_Retries.ipynb) |
-| Cycles and Loops | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05b_Cycles_and_Loops.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05b_Cycles_and_Loops.ipynb) |
+| Retries | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05a_Retries.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05a_Retries.ipynb) |
+| Cycles and Loops | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05b_Cycles_and_Loops.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05b_Cycles_and_Loops.ipynb) |
 
 ## Key Takeaways
 

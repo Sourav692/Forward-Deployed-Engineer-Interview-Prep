@@ -24,11 +24,11 @@ The rule you apply comes from lesson 5 of T5.1: keep a change only if it improve
 
 ### Dataset
 
-The Larkspur Cloud handbook (13 files) and its 30-question golden set, in [data/](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/exercise/data/README.md). 25 questions have evidence spans. The other 5 are out of corpus and are not scored for retrieval.
+The Larkspur Cloud handbook (13 files) and its 30-question golden set, in [data/](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/exercise/data/README.md). 25 questions have evidence spans. The other 5 are out of corpus and are not scored for retrieval.
 
 ### Code
 
-`load_handbook`, `load_jsonl`, `tfidf_retriever`, `hit_rate`, `recall_at_k`, `mrr` and `is_hit` from [src/lab_kit.py](https://github.com/Sourav692/rag-agents-engineering/blob/main/src/lab_kit.py), and the splitters from `langchain_text_splitters`.
+`load_handbook`, `load_jsonl`, `tfidf_retriever`, `hit_rate`, `recall_at_k`, `mrr` and `is_hit` from [src/lab_kit.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/src/lab_kit.py), and the splitters from `langchain_text_splitters`.
 
 ### Environment
 
@@ -133,7 +133,7 @@ Fix a golden set, record a baseline row, change one setting, compare per questio
 
 ## Worked solution
 
-The worked solution is [solution/p04_exercise_solution.ipynb](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/exercise/solution/p04_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/exercise/solution/p04_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it.
+The worked solution is [solution/p04_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/exercise/solution/p04_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/exercise/solution/p04_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it.
 
 Our run: scikit-learn 1.9.1 and langchain-text-splitters 1.1.3, offline.
 
@@ -145,4 +145,4 @@ Our run: scikit-learn 1.9.1 and langchain-text-splitters 1.1.3, offline.
 
 The fixed-size split loses g15, "How do I rotate an API key without downtime?". Its chunk ends at "…keys can be rotated from Settings, then API keys, without downtime:", and the rest of the answer, that the old key keeps working for 24 hours, starts the next chunk. That is a boundary cut, and the 50-character overlap is shorter than the cut-off piece.
 
-The fixed-size split wins no question back, so it is reverted and recursive 500/50 stays the baseline. Recursive 300/0 loses g04 outright, and finds only one of two evidence spans for g01, g17 and g19, which is why its recall falls further than its hit rate. The baseline row matches the TF-IDF reference in [data/larkspur/README.md](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/exercise/data/larkspur/README.md).
+The fixed-size split wins no question back, so it is reverted and recursive 500/50 stays the baseline. Recursive 300/0 loses g04 outright, and finds only one of two evidence spans for g01, g17 and g19, which is why its recall falls further than its hit rate. The baseline row matches the TF-IDF reference in [data/larkspur/README.md](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/exercise/data/larkspur/README.md).

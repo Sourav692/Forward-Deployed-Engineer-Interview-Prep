@@ -122,7 +122,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| MCP servers with claude desktop (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m40_mcp_applications/projects/03_mcp_servers_with_claude_desktop) | Run locally |
+| MCP servers with claude desktop (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/03_mcp_servers_with_claude_desktop) | Run locally |
 
 ## Key Takeaways
 

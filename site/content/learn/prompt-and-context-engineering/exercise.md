@@ -23,11 +23,11 @@ The rule you apply comes from lessons 3 and 4 of T3.1: freeze the prompt set and
 
 ### Dataset
 
-20 labelled support tickets (7 Billing, 7 Technical and 6 Security, with 12 in English and 8 in Spanish, Portuguese, German and French), 3 few-shot example tickets kept apart from them, and the Larkspur handbook, whose support page holds the routing rule. All in [data/](https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/exercise/data/README.md).
+20 labelled support tickets (7 Billing, 7 Technical and 6 Security, with 12 in English and 8 in Spanish, Portuguese, German and French), 3 few-shot example tickets kept apart from them, and the Larkspur handbook, whose support page holds the routing rule. All in [data/](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/exercise/data/README.md).
 
 ### Code
 
-`load_jsonl` from [src/lab_kit.py](https://github.com/Sourav692/rag-agents-engineering/blob/main/src/lab_kit.py), `ChatOllama` from `langchain_ollama`, and `json` from the standard library for the parser.
+`load_jsonl` from [src/lab_kit.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/src/lab_kit.py), `ChatOllama` from `langchain_ollama`, and `json` from the standard library for the parser.
 
 ### Environment
 
@@ -136,7 +136,7 @@ Fix the contract, a labelled set and a strict parser. Run each candidate prompt 
 
 ## Worked solution
 
-The worked solution is [solution/p02_exercise_solution.ipynb](https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/exercise/solution/p02_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/exercise/solution/p02_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama, pull both models and run the notebook top to bottom. In Colab, clone the repository first, because the notebook reads its data and `src/lab_kit.py` from it, and install and start Ollama in the runtime.
+The worked solution is [solution/p02_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/exercise/solution/p02_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/exercise/solution/p02_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama, pull both models and run the notebook top to bottom. In Colab, clone the repository first, because the notebook reads its data and `src/lab_kit.py` from it, and install and start Ollama in the runtime.
 
 Our run: qwen2.5:3b and llama3.2:3b through Ollama 0.40.6, langchain-ollama 1.1.0, offline.
 

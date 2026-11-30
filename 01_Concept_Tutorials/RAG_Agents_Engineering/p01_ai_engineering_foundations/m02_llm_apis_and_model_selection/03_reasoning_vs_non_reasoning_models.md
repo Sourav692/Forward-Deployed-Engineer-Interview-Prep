@@ -110,7 +110,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Reasoning vs NonReasoning | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/mandatory/notebook/03a_Reasoning_vs_NonReasoning.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/mandatory/notebook/03a_Reasoning_vs_NonReasoning.ipynb) |
+| Reasoning vs NonReasoning | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/mandatory/notebook/03a_Reasoning_vs_NonReasoning.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/mandatory/notebook/03a_Reasoning_vs_NonReasoning.ipynb) |
 
 ## Key Takeaways
 

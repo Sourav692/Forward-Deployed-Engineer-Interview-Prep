@@ -135,7 +135,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Developer vs tester agents (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/02a_developer_vs_tester_agents.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/02a_developer_vs_tester_agents.ipynb) |
+| Developer vs tester agents (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/02a_developer_vs_tester_agents.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/02a_developer_vs_tester_agents.ipynb) |
 
 ## Key Takeaways
 

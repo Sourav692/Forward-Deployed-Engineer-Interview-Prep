@@ -151,8 +151,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Prompt Templates | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/05a_Prompt_Templates.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/05a_Prompt_Templates.ipynb) |
-| Few Shot Composition and Serialisation (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m06_langchain_core/optional/notebook/05b_Few_Shot_Composition_and_Serialization.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m06_langchain_core/optional/notebook/05b_Few_Shot_Composition_and_Serialization.ipynb) |
+| Prompt Templates | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/05a_Prompt_Templates.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/05a_Prompt_Templates.ipynb) |
+| Few Shot Composition and Serialisation (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/optional/notebook/05b_Few_Shot_Composition_and_Serialization.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/optional/notebook/05b_Few_Shot_Composition_and_Serialization.ipynb) |
 
 ## Key Takeaways
 

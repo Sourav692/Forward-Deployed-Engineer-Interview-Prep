@@ -257,8 +257,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Text2sql workflow | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04a_text2sql_workflow.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04a_text2sql_workflow.ipynb) |
-| Text2sql react agent | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04b_text2sql_react_agent.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04b_text2sql_react_agent.ipynb) |
+| Text2sql workflow | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04a_text2sql_workflow.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04a_text2sql_workflow.ipynb) |
+| Text2sql react agent | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04b_text2sql_react_agent.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04b_text2sql_react_agent.ipynb) |
 
 ## Key Takeaways
 

@@ -68,8 +68,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| HF setup | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/01a_hf_setup.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/01a_hf_setup.ipynb) |
-| HF basics | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/01b_hf_basics.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/01b_hf_basics.ipynb) |
+| HF setup | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/01a_hf_setup.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/01a_hf_setup.ipynb) |
+| HF basics | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/01b_hf_basics.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/01b_hf_basics.ipynb) |
 
 ## Key Takeaways
 

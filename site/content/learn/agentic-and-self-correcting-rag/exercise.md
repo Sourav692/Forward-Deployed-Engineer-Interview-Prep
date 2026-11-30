@@ -27,11 +27,11 @@ The rule you apply comes from lesson 3 of T9.2: correction earns its calls only 
 
 ### Dataset
 
-The Larkspur Cloud handbook (13 files), eight local pages that stand in for the web, and 20 questions with the facts a correct answer must hold, all in [data/](https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/exercise/data/README.md). Twelve questions come from the golden set with handbook evidence. Five are answered only by a Larkspur page in the web folder. Three have a page on the same topic from another provider, and no Larkspur answer anywhere.
+The Larkspur Cloud handbook (13 files), eight local pages that stand in for the web, and 20 questions with the facts a correct answer must hold, all in [data/](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/exercise/data/README.md). Twelve questions come from the golden set with handbook evidence. Five are answered only by a Larkspur page in the web folder. Three have a page on the same topic from another provider, and no Larkspur answer anywhere.
 
 ### Code
 
-`load_handbook`, `load_jsonl` and `tfidf_retriever` from [src/lab_kit.py](https://github.com/Sourav692/rag-agents-engineering/blob/main/src/lab_kit.py), `RecursiveCharacterTextSplitter` from `langchain_text_splitters`, `ChatOllama` from `langchain_ollama`, and `with_structured_output` with a Pydantic model for the grader.
+`load_handbook`, `load_jsonl` and `tfidf_retriever` from [src/lab_kit.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/src/lab_kit.py), `RecursiveCharacterTextSplitter` from `langchain_text_splitters`, `ChatOllama` from `langchain_ollama`, and `with_structured_output` with a Pydantic model for the grader.
 
 ### Environment
 
@@ -151,7 +151,7 @@ Only for facts that can live outside the corpus, and only with a check on where 
 
 ## Worked solution
 
-The worked solution is [solution/p08_exercise_solution.ipynb](https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/exercise/solution/p08_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/exercise/solution/p08_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama with `qwen2.5:3b` pulled, and run it top to bottom with the default environment. In Colab, clone the repository and install Ollama first, because the notebook reads the data and `src/lab_kit.py` from the repository and calls a local model.
+The worked solution is [solution/p08_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/exercise/solution/p08_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/exercise/solution/p08_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama with `qwen2.5:3b` pulled, and run it top to bottom with the default environment. In Colab, clone the repository and install Ollama first, because the notebook reads the data and `src/lab_kit.py` from the repository and calls a local model.
 
 Our run: qwen2.5:3b through Ollama 0.40.6, langchain-ollama 1.1.0, langchain-core 1.7.0 and scikit-learn 1.9.1, offline.
 

@@ -149,7 +149,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Supervisor workflow with human review (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/03a_supervisor_workflow_with_human_review.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/03a_supervisor_workflow_with_human_review.ipynb) |
+| Supervisor workflow with human review (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/03a_supervisor_workflow_with_human_review.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/03a_supervisor_workflow_with_human_review.ipynb) |
 
 ## Key Takeaways
 

@@ -255,7 +255,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Retrieval with feedback loop | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m32_reliability_feedback/mandatory/notebook/02a_retrieval_with_feedback_loop.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m32_reliability_feedback/mandatory/notebook/02a_retrieval_with_feedback_loop.ipynb) |
+| Retrieval with feedback loop | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m32_reliability_feedback/mandatory/notebook/02a_retrieval_with_feedback_loop.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m32_reliability_feedback/mandatory/notebook/02a_retrieval_with_feedback_loop.ipynb) |
 
 ## Key Takeaways
 

@@ -183,7 +183,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Cross framework agent interop | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/03a_cross_framework_agent_interop.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/03a_cross_framework_agent_interop.ipynb) |
+| Cross framework agent interop | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/03a_cross_framework_agent_interop.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/03a_cross_framework_agent_interop.ipynb) |
 
 ## Key Takeaways
 

@@ -153,8 +153,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Single server MCP | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/01_single_server_mcp) | Run locally |
-| Single server MCP with resources | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/02_single_server_mcp_with_resources) | Run locally |
+| Single server MCP | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/01_single_server_mcp) | Run locally |
+| Single server MCP with resources | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/02_single_server_mcp_with_resources) | Run locally |
 
 ## Key Takeaways
 

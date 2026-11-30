@@ -186,8 +186,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Supervisor pattern | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/04a_supervisor_pattern.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/04a_supervisor_pattern.ipynb) |
-| Hierarchical agents | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/04b_hierarchical_agents.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/04b_hierarchical_agents.ipynb) |
+| Supervisor pattern | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/04a_supervisor_pattern.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/04a_supervisor_pattern.ipynb) |
+| Hierarchical agents | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/04b_hierarchical_agents.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/04b_hierarchical_agents.ipynb) |
 
 ## Key Takeaways
 

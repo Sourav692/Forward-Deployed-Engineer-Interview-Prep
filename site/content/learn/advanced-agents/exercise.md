@@ -25,7 +25,7 @@ The rule you apply comes from lessons 1 and 2 of T8.2: the tests are the reward 
 
 ### Dataset
 
-The spec for one function, `sla_credit(availability, server_charges)`, with three rules from the handbook, two input checks, six worked examples and a request for tests, in [data/](https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/exercise/data/README.md). The Larkspur handbook is copied beside it, and the agents see its SLA page.
+The spec for one function, `sla_credit(availability, server_charges)`, with three rules from the handbook, two input checks, six worked examples and a request for tests, in [data/](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/exercise/data/README.md). The Larkspur handbook is copied beside it, and the agents see its SLA page.
 
 ### Code
 
@@ -152,7 +152,7 @@ Run the tests myself, outside the agent, and read the exit code. Check the tests
 
 ## Worked solution
 
-The worked solution is [solution/p07_exercise_solution.ipynb](https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/exercise/solution/p07_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/exercise/solution/p07_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, with Ollama running and both models pulled. Colab has no Ollama server, so there the notebook runs only if you install and start Ollama in the runtime first.
+The worked solution is [solution/p07_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/exercise/solution/p07_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/exercise/solution/p07_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, with Ollama running and both models pulled. Colab has no Ollama server, so there the notebook runs only if you install and start Ollama in the runtime first.
 
 Our run: qwen2.5:3b and llama3.2:3b through Ollama, deepagents 0.7.32, langgraph 1.2.18, langchain-ollama 1.1.0 and pytest 9.2.0, offline.
 

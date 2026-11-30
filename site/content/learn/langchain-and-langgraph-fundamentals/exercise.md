@@ -25,11 +25,11 @@ Two rules apply. From lesson 4 of T4.2, a migration keeps the old behaviour, so 
 
 ### Dataset
 
-The Larkspur Cloud handbook (13 files) and its golden set, in [data/](https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/exercise/data/README.md). The exercise runs the first 10 questions that have evidence spans, `g01` to `g10`.
+The Larkspur Cloud handbook (13 files) and its golden set, in [data/](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/exercise/data/README.md). The exercise runs the first 10 questions that have evidence spans, `g01` to `g10`.
 
 ### Code
 
-`load_handbook`, `load_jsonl` and `tfidf_retriever` from [src/lab_kit.py](https://github.com/Sourav692/rag-agents-engineering/blob/main/src/lab_kit.py), the recursive splitter from `langchain_text_splitters`, `ChatOllama` from `langchain_ollama`, and `StateGraph`, `InMemorySaver`, `interrupt` and `Command` from `langgraph`.
+`load_handbook`, `load_jsonl` and `tfidf_retriever` from [src/lab_kit.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/src/lab_kit.py), the recursive splitter from `langchain_text_splitters`, `ChatOllama` from `langchain_ollama`, and `StateGraph`, `InMemorySaver`, `interrupt` and `Command` from `langgraph`.
 
 ### Environment
 
@@ -149,7 +149,7 @@ When the work has to stop and continue later, for example to wait for a person, 
 
 ## Worked solution
 
-The worked solution is [solution/p03_exercise_solution.ipynb](https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/exercise/solution/p03_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/exercise/solution/p03_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it, and install and start Ollama in the runtime. The human approval step is scripted: the notebook resumes each paused thread with `Command(resume=...)` and a fixed decision from a list.
+The worked solution is [solution/p03_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/exercise/solution/p03_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/exercise/solution/p03_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it, and install and start Ollama in the runtime. The human approval step is scripted: the notebook resumes each paused thread with `Command(resume=...)` and a fixed decision from a list.
 
 Our run: qwen2.5:3b through Ollama 0.40.6 at temperature 0, LangGraph 1.2.18, langchain-core 1.7.0, langchain-ollama 1.1.0 and scikit-learn 1.9.1, offline.
 

@@ -153,8 +153,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Query expansion | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/01a_query_expansion.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/01a_query_expansion.ipynb) |
-| Query transformations RAG techniques (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/01b_query_transformations_rag_techniques.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/01b_query_transformations_rag_techniques.ipynb) |
+| Query expansion | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/01a_query_expansion.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/01a_query_expansion.ipynb) |
+| Query transformations RAG techniques (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/01b_query_transformations_rag_techniques.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/01b_query_transformations_rag_techniques.ipynb) |
 
 ## Key Takeaways
 

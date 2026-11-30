@@ -149,8 +149,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Why LLMs forget | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/01a_why_llms_forget.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/01a_why_llms_forget.ipynb) |
-| Classic memory classes and chains (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m33_short_term_memory_conversation_state/optional/notebook/01b_classic_memory_classes_and_chains.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m33_short_term_memory_conversation_state/optional/notebook/01b_classic_memory_classes_and_chains.ipynb) |
+| Why LLMs forget | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/01a_why_llms_forget.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/01a_why_llms_forget.ipynb) |
+| Classic memory classes and chains (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/optional/notebook/01b_classic_memory_classes_and_chains.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/optional/notebook/01b_classic_memory_classes_and_chains.ipynb) |
 
 ## Key Takeaways
 

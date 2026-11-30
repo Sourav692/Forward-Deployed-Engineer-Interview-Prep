@@ -25,11 +25,11 @@ The rule you apply comes from lesson 5 of T12.3: once retrieval is an MCP tool, 
 
 ### Dataset
 
-The Larkspur Cloud handbook (13 files) and its 30-question golden set, plus `agent_questions.jsonl`: 10 of the golden questions with the key facts a right answer must hold. All in [data/](https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/exercise/data/README.md). The direct calls are scored on the 25 questions with evidence spans.
+The Larkspur Cloud handbook (13 files) and its 30-question golden set, plus `agent_questions.jsonl`: 10 of the golden questions with the key facts a right answer must hold. All in [data/](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/exercise/data/README.md). The direct calls are scored on the 25 questions with evidence spans.
 
 ### Code
 
-`load_handbook`, `load_jsonl`, `tfidf_retriever`, `hit_rate`, `recall_at_k`, `mrr` and `is_hit` from [src/lab_kit.py](https://github.com/Sourav692/rag-agents-engineering/blob/main/src/lab_kit.py). `FastMCP` and `ClientSession` from the `mcp` SDK, `load_mcp_tools` and `MultiServerMCPClient` from `langchain-mcp-adapters`, `create_agent` from LangChain and `ChatOllama` from `langchain-ollama`.
+`load_handbook`, `load_jsonl`, `tfidf_retriever`, `hit_rate`, `recall_at_k`, `mrr` and `is_hit` from [src/lab_kit.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/src/lab_kit.py). `FastMCP` and `ClientSession` from the `mcp` SDK, `load_mcp_tools` and `MultiServerMCPClient` from `langchain-mcp-adapters`, `create_agent` from LangChain and `ChatOllama` from `langchain-ollama`.
 
 ### Environment
 
@@ -154,7 +154,7 @@ The query, because only the host knows the question. Chunking, ranking and usual
 
 ## Worked solution
 
-The worked solution is [solution/p11_exercise_solution.ipynb](https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/exercise/solution/p11_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/exercise/solution/p11_exercise_solution.ipynb)), with the server in [solution/handbook_server.py](https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/exercise/solution/handbook_server.py). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama, and run it top to bottom with the default environment. In Colab, clone the repository first and install Ollama in the runtime, because the notebook reads the corpus and `src/lab_kit.py` from the repository and calls a local model.
+The worked solution is [solution/p11_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/exercise/solution/p11_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/exercise/solution/p11_exercise_solution.ipynb)), with the server in [solution/handbook_server.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/exercise/solution/handbook_server.py). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama, and run it top to bottom with the default environment. In Colab, clone the repository first and install Ollama in the runtime, because the notebook reads the corpus and `src/lab_kit.py` from the repository and calls a local model.
 
 Our run: qwen2.5:3b and llama3.2:3b through Ollama 0.40.6, mcp 1.30.0, langchain-mcp-adapters 0.3.2, langchain 1.4.7, langchain-ollama 1.1.0 and scikit-learn 1.9.1, offline.
 

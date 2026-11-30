@@ -168,7 +168,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| LlamaIndex wikipedia agent (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m31_rag_as_agent_tool/optional/notebook/03a_llamaindex_wikipedia_agent/README.md) | Run locally |
+| LlamaIndex wikipedia agent (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m31_rag_as_agent_tool/optional/notebook/03a_llamaindex_wikipedia_agent/README.md) | Run locally |
 
 ## Key Takeaways
 

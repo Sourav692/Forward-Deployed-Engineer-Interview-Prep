@@ -224,8 +224,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Blackboard intro | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/01a_blackboard_intro.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/01a_blackboard_intro.ipynb) |
-| Blackboard research team (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m36_collaboration_parallel_agents/optional/notebook/01b_blackboard_research_team.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m36_collaboration_parallel_agents/optional/notebook/01b_blackboard_research_team.ipynb) |
+| Blackboard intro | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/01a_blackboard_intro.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/01a_blackboard_intro.ipynb) |
+| Blackboard research team (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/optional/notebook/01b_blackboard_research_team.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/optional/notebook/01b_blackboard_research_team.ipynb) |
 
 ## Key Takeaways
 

@@ -149,8 +149,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Evaluation lab | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/06_evaluation/06a_evaluation_lab.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/06_evaluation/06a_evaluation_lab.ipynb) |
-| Evaluation lecture (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/06_evaluation/06b_evaluation_lecture.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/06_evaluation/06b_evaluation_lecture.ipynb) |
+| Evaluation lab | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/06_evaluation/06a_evaluation_lab.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/06_evaluation/06a_evaluation_lab.ipynb) |
+| Evaluation lecture (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/06_evaluation/06b_evaluation_lecture.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/06_evaluation/06b_evaluation_lecture.ipynb) |
 
 ## Key Takeaways
 

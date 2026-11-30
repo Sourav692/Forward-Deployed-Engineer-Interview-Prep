@@ -169,7 +169,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Combined memory agent sqlite | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/03a_combined_memory_agent_sqlite.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/03a_combined_memory_agent_sqlite.ipynb) |
+| Combined memory agent sqlite | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/03a_combined_memory_agent_sqlite.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/03a_combined_memory_agent_sqlite.ipynb) |
 
 ## Key Takeaways
 

@@ -200,8 +200,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Orchestrator worker send API | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/04a_orchestrator_worker_send_api.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/04a_orchestrator_worker_send_api.ipynb) |
-| Orchestrator worker lcel map (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m24_agentic_workflow_patterns/optional/notebook/04b_orchestrator_worker_lcel_map.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m24_agentic_workflow_patterns/optional/notebook/04b_orchestrator_worker_lcel_map.ipynb) |
+| Orchestrator worker send API | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/04a_orchestrator_worker_send_api.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/04a_orchestrator_worker_send_api.ipynb) |
+| Orchestrator worker lcel map (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/optional/notebook/04b_orchestrator_worker_lcel_map.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/optional/notebook/04b_orchestrator_worker_lcel_map.ipynb) |
 
 ## Key Takeaways
 

@@ -1,10 +1,11 @@
 /**
  * Vendors the theory pages of the RAG & Agents Engineering course
- * (github.com/Sourav692/rag-agents-engineering) into `01_Concept_Tutorials/RAG_Agents_Engineering/`
- * (AI Engineering integration, task FE-01).
- * The course repository stays the place to edit them; this copy is regenerated, never edited.
+ * (`courses/rag-agents-engineering/`, merged into this repository on 30 November 2026) into
+ * `01_Concept_Tutorials/RAG_Agents_Engineering/` (AI Engineering integration, task FE-01).
+ * The course folder stays the place to edit them; this copy is regenerated, never edited.
  *
- *   npm run import:rag-theory -- --from ../../rag-agents-engineering
+ *   npm run import:rag-theory            (reads ../courses/rag-agents-engineering)
+ *   npm run import:rag-theory -- --from <another checkout of the course folder>
  *
  * The pages to write are the `source` of every lesson in rag-tracks.ts (the course's export),
  * so export the curriculum first. A module `<part>/<module>/` in the course keeps its theory
@@ -19,7 +20,9 @@
  *    `learn.mjs` turns into /learn URLs; a heading anchor becomes the site's `lesson-…` id
  *    of its `## ` section. Labs link to /labs/rag/<module>/, SVG figures to
  *    /learn-assets/rag/<module>/ (both copied into public/), anything else in the course
- *    repository to GitHub. A link that resolves to nothing fails the import;
+ *    folder to GitHub, in this repository. A link to the old course repository
+ *    (github.com/Sourav692/rag-agents-engineering/blob|tree/main/<path>) is read as <path> in
+ *    the course folder. A link that resolves to nothing fails the import;
  *  - `<!-- lab: … -->` becomes a ```lab fence (src and title lines); a Mermaid diagram followed
  *    by `<!-- animated: … -->` becomes an ```animated fence holding that SVG figure (FE-12),
  *    which shows its finished frame without script, so the Mermaid version is not kept;
@@ -38,8 +41,8 @@
  * An animated figure that could run script or make a request (a script, an event handler, an
  * src or href, an external url()) fails the import, as a lab does.
  * The import fails on a placeholder (TODO, TBD, XXX, [FILL), on an exported page with no course
- * page, and when the course repository has uncommitted theory changes, so `source.json` names
- * the exact commit.
+ * page, and when the course folder has uncommitted theory changes, so `source.json` names
+ * the exact commit (the last commit of this repository that touched the course folder).
  */
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -49,7 +52,10 @@ import { githubSlug, readingSlug } from './learn.mjs'
 import { RAG_LESSONS, RAG_MODULES, RAG_TRACKS } from '../src/lib/rag-tracks.ts'
 import { namesVendor, siteText } from './site-text-edits.mjs'
 
-const REPO = 'Sourav692/rag-agents-engineering'
+const REPO = 'Sourav692/Forward-Deployed-Engineer-Interview-Prep'
+// The course's folder in REPO, and its former repository, whose links are read as course paths.
+const COURSE_DIR = 'courses/rag-agents-engineering'
+const OLD_COURSE_URL = /^https:\/\/github\.com\/Sourav692\/rag-agents-engineering\/(?:blob|tree)\/main\/([^?#]*)(#.*)?$/
 const SITE = resolve(import.meta.dirname, '..')
 const OUT = join(SITE, '..', '01_Concept_Tutorials', 'RAG_Agents_Engineering')
 const ASSETS = join(SITE, 'public', 'learn-assets', 'rag')
@@ -382,7 +388,7 @@ export function importTheory(from) {
   if (!existsSync(join(from, 'THEORY.md'))) throw new Error(`${from} is not a rag-agents-engineering checkout`)
   if (git(from, 'status', '--porcelain', '--', ':(glob)p[0-9][0-9]_*/m[0-9][0-9]_*/*/theory/**', ':(glob)p[0-9][0-9]_*/exercise/**'))
     throw new Error('the theory or exercise pages have uncommitted changes; commit them first')
-  const commit = git(from, 'rev-parse', 'HEAD')
+  const commit = git(from, 'log', '-1', '--format=%H', '--', '.')
 
   // Every page the export names, its vendored path and its anchors.
   const pages = [] // { src, out, md, mod }
@@ -438,9 +444,10 @@ export function importTheory(from) {
     }
     const link = (target) => {
       if (target.startsWith('colab:')) return link(target.slice(6)).replace(`https://github.com/${REPO}/blob/`, `https://colab.research.google.com/github/${REPO}/blob/`)
-      if (/^(https?:|mailto:)/.test(target)) return target
-      const [path, anchor] = target.split('#')
-      const abs = path ? resolve(dirname(p.src), decodeURI(path)) : p.src
+      const old = target.match(OLD_COURSE_URL)
+      if (!old && /^(https?:|mailto:)/.test(target)) return target
+      const [path, anchor] = old ? [old[1], old[2]?.slice(1)] : target.split('#')
+      const abs = old ? resolve(from, decodeURI(path)) : path ? resolve(dirname(p.src), decodeURI(path)) : p.src
       if (anchors.has(abs)) {
         const hit = anchor ? findAnchor(abs, anchor) : { out: pages.find((q) => q.src === abs).out, id: '' }
         if (!hit) return target
@@ -462,7 +469,7 @@ export function importTheory(from) {
         copies.set(abs, join(ASSETS, svg[1], svg[2]))
         return `/learn-assets/rag/${svg[1]}/${svg[2]}`
       }
-      return `https://github.com/${REPO}/${statSync(abs).isDirectory() ? 'tree' : 'blob'}/main/${course}${anchor ? `#${anchor}` : ''}`
+      return `https://github.com/${REPO}/${statSync(abs).isDirectory() ? 'tree' : 'blob'}/main/${COURSE_DIR}/${course}${anchor ? `#${anchor}` : ''}`
     }
     const moduleLink = (code) => {
       const m = byNum.get(code.slice(1))
@@ -519,25 +526,25 @@ export function importTheory(from) {
     if (dest.endsWith('.html')) writeFileSync(dest, siteLab(readFileSync(src, 'utf8'), posix(relative(from, src))))
     else cpSync(src, dest)
   }
-  writeFileSync(join(OUT, 'source.json'), `${JSON.stringify({ repo: REPO, commit }, null, 2)}\n`)
+  writeFileSync(join(OUT, 'source.json'), `${JSON.stringify({ repo: REPO, path: COURSE_DIR, commit }, null, 2)}\n`)
   writeFileSync(
     join(OUT, 'README.md'),
     '# RAG & Agents Engineering theory (vendored)\n\n' +
-      `Generated from [${REPO}](https://github.com/${REPO}) at the commit in \`source.json\` by ` +
-      '`site/scripts/rag-theory-import.mjs`. Do not edit these files: change the theory pages in the course ' +
-      'repository, commit there, then run `npm run import:rag-theory -- --from <path to the course repo>` from `site/`.\n',
+      `Generated from \`${COURSE_DIR}/\` at the commit in \`source.json\` by ` +
+      '`site/scripts/rag-theory-import.mjs`. Do not edit these files: change the theory pages in ' +
+      '`courses/rag-agents-engineering/`, commit, then run `npm run import:rag-theory` from `site/`.\n',
   )
   return { pages: pages.length, modules: modules.size, copies: copies.size, commit }
 }
 
 if (import.meta.main) {
   const at = process.argv.indexOf('--from')
-  if (at === -1 || !process.argv[at + 1]) {
-    console.error('usage: node scripts/rag-theory-import.mjs --from <path to rag-agents-engineering>')
+  if (at !== -1 && !process.argv[at + 1]) {
+    console.error('usage: node scripts/rag-theory-import.mjs [--from <path to the course folder>]')
     process.exit(2)
   }
   try {
-    const r = importTheory(resolve(process.argv[at + 1]))
+    const r = importTheory(at === -1 ? join(SITE, '..', COURSE_DIR) : resolve(process.argv[at + 1]))
     console.log(`rag theory: ${r.pages} pages from ${r.modules} modules, ${r.copies} labs and figures, commit ${r.commit.slice(0, 7)}`)
   } catch (error) {
     console.error(`rag theory import failed: ${error.message}`)

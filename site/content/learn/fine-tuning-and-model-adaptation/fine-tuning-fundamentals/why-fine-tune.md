@@ -168,8 +168,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Why finetuning lab | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/01_why_finetune/01a_why_finetuning_lab.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/01_why_finetune/01a_why_finetuning_lab.ipynb) |
-| Why finetuning lecture (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/01_why_finetune/01b_why_finetuning_lecture.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/01_why_finetune/01b_why_finetuning_lecture.ipynb) |
+| Why finetuning lab | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/01_why_finetune/01a_why_finetuning_lab.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/01_why_finetune/01a_why_finetuning_lab.ipynb) |
+| Why finetuning lecture (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/01_why_finetune/01b_why_finetuning_lecture.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/01_why_finetune/01b_why_finetuning_lecture.ipynb) |
 
 ## Key Takeaways
 

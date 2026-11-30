@@ -268,7 +268,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Simple agentic RAG | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/01a_simple_agentic_rag.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/01a_simple_agentic_rag.ipynb) |
+| Simple agentic RAG | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/01a_simple_agentic_rag.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/01a_simple_agentic_rag.ipynb) |
 
 ## Key Takeaways
 

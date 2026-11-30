@@ -163,7 +163,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Adding prompt and resource features | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/05a_adding_prompt_and_resource_features.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/05a_adding_prompt_and_resource_features.ipynb) |
+| Adding prompt and resource features | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/05a_adding_prompt_and_resource_features.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/05a_adding_prompt_and_resource_features.ipynb) |
 
 ## Key Takeaways
 

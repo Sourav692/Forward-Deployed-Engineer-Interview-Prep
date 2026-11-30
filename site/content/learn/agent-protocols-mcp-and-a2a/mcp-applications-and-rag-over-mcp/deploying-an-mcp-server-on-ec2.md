@@ -107,7 +107,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Deploy MCP server on EC2 (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m40_mcp_applications/projects/08_deploy_mcp_server_on_ec2) | Run locally |
+| Deploy MCP server on EC2 (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/08_deploy_mcp_server_on_ec2) | Run locally |
 
 ## Key Takeaways
 

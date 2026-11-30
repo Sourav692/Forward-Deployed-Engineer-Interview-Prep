@@ -131,7 +131,7 @@ flowchart LR
 The notebook measures these properties three ways:
 
 - **Judges written from scratch.** A strong chat model, asked for structured output, returns a score from 0 to 1. The correctness prompt compares the answer with a reference; the faithfulness prompt asks whether the answer can be deduced from the context, with few-shot examples.
-- **deepeval.** A correctness judge and a faithfulness metric run over two test cases. A contextual relevancy metric is imported and never used. grouse cannot share this environment and needs a separate one, as the [dependency notes](https://github.com/Sourav692/rag-agents-engineering/blob/main/CLAUDE.md#dependency-notes) say.
+- **deepeval.** A correctness judge and a faithfulness metric run over two test cases. A contextual relevancy metric is imported and never used. grouse cannot share this environment and needs a separate one, as the [dependency notes](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/CLAUDE.md#dependency-notes) say.
 - **RAGAS.** Three questions, each with a generated answer, the retrieved contexts and a reference answer, are scored on four metrics. With the locked `ragas` 0.4.3 and `langchain-community` 0.4.2 the cell cannot start: `import ragas` raises `ModuleNotFoundError: No module named 'langchain_community.chat_models.vertexai'`.
 
 The from-scratch faithfulness judge plants a useful edge case. The answer "6" to *what is 3+3?*, with the context "6", is unfaithful under its rule, because the context states the number but not the sum. That is stricter than "the context does not contradict it". Two tools can both report "faithfulness" and mean different tests, a failure we call **definition drift**. Write down which definition each score uses before comparing two architectures on it.
@@ -184,7 +184,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| RAG ecosystem | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p14_architecture_decisions/m46_architecture_synthesis/mandatory/notebook/02a_rag_ecosystem.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p14_architecture_decisions/m46_architecture_synthesis/mandatory/notebook/02a_rag_ecosystem.ipynb) |
+| RAG ecosystem | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p14_architecture_decisions/m46_architecture_synthesis/mandatory/notebook/02a_rag_ecosystem.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p14_architecture_decisions/m46_architecture_synthesis/mandatory/notebook/02a_rag_ecosystem.ipynb) |
 
 ## Key Takeaways
 

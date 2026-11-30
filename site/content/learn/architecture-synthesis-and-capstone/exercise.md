@@ -24,11 +24,11 @@ The requirement is that a wrong answer costs a support ticket and a customer who
 
 ### Dataset
 
-The Larkspur Cloud handbook (13 files) and its golden set, plus `answer_checks.jsonl`, in [data/](https://github.com/Sourav692/rag-agents-engineering/blob/main/p14_architecture_decisions/exercise/data/README.md). The exercise runs 20 golden questions: 15 the handbook answers (9 lookup, 4 multi-hop, 2 numeric) and the 5 out-of-corpus ones, whose only correct reply is the refusal.
+The Larkspur Cloud handbook (13 files) and its golden set, plus `answer_checks.jsonl`, in [data/](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p14_architecture_decisions/exercise/data/README.md). The exercise runs 20 golden questions: 15 the handbook answers (9 lookup, 4 multi-hop, 2 numeric) and the 5 out-of-corpus ones, whose only correct reply is the refusal.
 
 ### Code
 
-`load_handbook`, `load_jsonl`, `tfidf_retriever`, `is_hit` and `normalise` from [src/lab_kit.py](https://github.com/Sourav692/rag-agents-engineering/blob/main/src/lab_kit.py), `RecursiveCharacterTextSplitter`, `ChatOllama`, and `create_agent` with `ModelCallLimitMiddleware` from `langchain.agents`.
+`load_handbook`, `load_jsonl`, `tfidf_retriever`, `is_hit` and `normalise` from [src/lab_kit.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/src/lab_kit.py), `RecursiveCharacterTextSplitter`, `ChatOllama`, and `create_agent` with `ModelCallLimitMiddleware` from `langchain.agents`.
 
 ### Environment
 
@@ -141,7 +141,7 @@ Not before reading which stage fails. Run the candidates on one golden set, scor
 
 ## Worked solution
 
-The worked solution is [solution/p14_exercise_solution.ipynb](https://github.com/Sourav692/rag-agents-engineering/blob/main/p14_architecture_decisions/exercise/solution/p14_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p14_architecture_decisions/exercise/solution/p14_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama, and run it top to bottom with the default environment. In Colab, clone the repository and install Ollama first, because the notebook reads the corpus and `src/lab_kit.py` from the repository and calls a local model.
+The worked solution is [solution/p14_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p14_architecture_decisions/exercise/solution/p14_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p14_architecture_decisions/exercise/solution/p14_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, start Ollama, and run it top to bottom with the default environment. In Colab, clone the repository and install Ollama first, because the notebook reads the corpus and `src/lab_kit.py` from the repository and calls a local model.
 
 Our run: qwen2.5:3b through Ollama 0.40.6, langchain 1.4.7, langchain-ollama 1.1.0 and scikit-learn 1.9.1, offline.
 

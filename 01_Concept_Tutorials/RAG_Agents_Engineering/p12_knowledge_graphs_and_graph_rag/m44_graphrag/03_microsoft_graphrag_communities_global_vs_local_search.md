@@ -147,7 +147,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Microsoft graphrag | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p12_knowledge_graphs_and_graph_rag/m44_graphrag/mandatory/notebook/03a_microsoft_graphrag.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p12_knowledge_graphs_and_graph_rag/m44_graphrag/mandatory/notebook/03a_microsoft_graphrag.ipynb) |
+| Microsoft graphrag | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m44_graphrag/mandatory/notebook/03a_microsoft_graphrag.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m44_graphrag/mandatory/notebook/03a_microsoft_graphrag.ipynb) |
 
 ## Key Takeaways
 

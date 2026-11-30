@@ -159,7 +159,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Advanced retriever patterns | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/06a_advanced_retriever_patterns.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/06a_advanced_retriever_patterns.ipynb) |
+| Advanced retriever patterns | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/06a_advanced_retriever_patterns.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/06a_advanced_retriever_patterns.ipynb) |
 
 ## Key Takeaways
 

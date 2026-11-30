@@ -142,8 +142,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Choosing chunk size | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m12_chunking/mandatory/notebook/04a_choosing_chunk_size.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m12_chunking/mandatory/notebook/04a_choosing_chunk_size.ipynb) |
-| Choose chunk size LlamaIndex (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m12_chunking/optional/notebook/04b_choose_chunk_size_llamaindex.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m12_chunking/optional/notebook/04b_choose_chunk_size_llamaindex.ipynb) |
+| Choosing chunk size | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/mandatory/notebook/04a_choosing_chunk_size.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/mandatory/notebook/04a_choosing_chunk_size.ipynb) |
+| Choose chunk size LlamaIndex (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/04b_choose_chunk_size_llamaindex.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/04b_choose_chunk_size_llamaindex.ipynb) |
 
 ## Key Takeaways
 

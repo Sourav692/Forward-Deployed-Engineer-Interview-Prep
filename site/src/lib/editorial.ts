@@ -91,7 +91,7 @@ export const SITE_NAME = 'Forward Deployed'
 export const AUTHOR = 'Sourav Banerjee'
 
 /** The author's open-source course behind most of the AI Engineering group (MIT licence). */
-export const RAG_COURSE_URL = 'https://github.com/Sourav692/rag-agents-engineering'
+export const RAG_COURSE_URL = 'https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering'
 
 /** "2026-09-27" -> "27 Sep 2026". Parsed by hand so the server, the browser and the sync agree. */
 export function formatDate(iso: string): string {
