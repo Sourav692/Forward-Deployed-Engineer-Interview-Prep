@@ -133,7 +133,7 @@ Fix a golden set, record a baseline row, change one setting, compare per questio
 
 ## Worked solution
 
-The worked solution is [solution/p04_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/exercise/solution/p04_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/exercise/solution/p04_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it.
+The worked solution is [solution/p04_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/exercise/solution/p04_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/exercise/solution/p04_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it.
 
 Our run: scikit-learn 1.9.1 and langchain-text-splitters 1.1.3, offline.
 

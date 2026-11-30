@@ -21,7 +21,7 @@
  *    of its `## ` section. Labs link to /labs/rag/<module>/, SVG figures to
  *    /learn-assets/rag/<module>/ (both copied into public/), anything else in the course
  *    folder to GitHub, in this repository. A link to the old course repository
- *    (github.com/Sourav692/rag-agents-engineering/blob|tree/main/<path>) is read as <path> in
+ *    (github.com/Sourav692/rag-agents-engineering/blob|tree/main/<path>, or its Colab form) is read as <path> in
  *    the course folder. A link that resolves to nothing fails the import;
  *  - `<!-- lab: … -->` becomes a ```lab fence (src and title lines); a Mermaid diagram followed
  *    by `<!-- animated: … -->` becomes an ```animated fence holding that SVG figure (FE-12),
@@ -55,7 +55,7 @@ import { namesVendor, siteText } from './site-text-edits.mjs'
 const REPO = 'Sourav692/Forward-Deployed-Engineer-Interview-Prep'
 // The course's folder in REPO, and its former repository, whose links are read as course paths.
 const COURSE_DIR = 'courses/rag-agents-engineering'
-const OLD_COURSE_URL = /^https:\/\/github\.com\/Sourav692\/rag-agents-engineering\/(?:blob|tree)\/main\/([^?#]*)(#.*)?$/
+const OLD_COURSE_URL = /^https:\/\/(?:github\.com|colab\.research\.google\.com\/github)\/Sourav692\/rag-agents-engineering\/(?:blob|tree)\/main\/([^?#]*)(#.*)?$/
 const SITE = resolve(import.meta.dirname, '..')
 const OUT = join(SITE, '..', '01_Concept_Tutorials', 'RAG_Agents_Engineering')
 const ASSETS = join(SITE, 'public', 'learn-assets', 'rag')
@@ -445,6 +445,7 @@ export function importTheory(from) {
     const link = (target) => {
       if (target.startsWith('colab:')) return link(target.slice(6)).replace(`https://github.com/${REPO}/blob/`, `https://colab.research.google.com/github/${REPO}/blob/`)
       const old = target.match(OLD_COURSE_URL)
+      if (old && target.startsWith('https://colab.')) return link(`colab:${posix(relative(dirname(p.src), join(from, decodeURI(old[1]))))}`)
       if (!old && /^(https?:|mailto:)/.test(target)) return target
       const [path, anchor] = old ? [old[1], old[2]?.slice(1)] : target.split('#')
       const abs = old ? resolve(from, decodeURI(path)) : path ? resolve(dirname(p.src), decodeURI(path)) : p.src
