@@ -175,8 +175,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Self discover (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05a_self_discover.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05a_self_discover.ipynb) |
-| Reflective code generation agent (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05b_reflective_code_generation_agent.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05b_reflective_code_generation_agent.ipynb) |
+| Self discover (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05a_self_discover.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05a_self_discover.ipynb) |
+| Reflective code generation agent (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05b_reflective_code_generation_agent.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05b_reflective_code_generation_agent.ipynb) |
 
 ## Key Takeaways
 

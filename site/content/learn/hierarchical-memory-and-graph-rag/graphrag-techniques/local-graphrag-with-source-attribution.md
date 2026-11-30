@@ -120,7 +120,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Graph RAG local attribution (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p12_knowledge_graphs_and_graph_rag/m44_graphrag/optional/notebook/02a_graph_rag_local_attribution.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p12_knowledge_graphs_and_graph_rag/m44_graphrag/optional/notebook/02a_graph_rag_local_attribution.ipynb) |
+| Graph RAG local attribution (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m44_graphrag/optional/notebook/02a_graph_rag_local_attribution.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m44_graphrag/optional/notebook/02a_graph_rag_local_attribution.ipynb) |
 
 ## Key Takeaways
 

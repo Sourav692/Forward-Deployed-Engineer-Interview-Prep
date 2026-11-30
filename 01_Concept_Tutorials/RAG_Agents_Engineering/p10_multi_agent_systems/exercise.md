@@ -25,11 +25,11 @@ The rule you apply comes from lesson 1 of T11.1: a team buys focus with more mod
 
 ### Dataset
 
-The Larkspur Cloud handbook (13 files) and its 30-question golden set, in [data/](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/exercise/data/README.md). The exercise uses 20 of the questions: the 6 multi-hop, the 4 numeric, the 5 out-of-corpus and the first 5 single-file lookups. 15 have evidence spans and a reference answer. The 5 out-of-corpus ones have neither, and the right reply is to decline.
+The Larkspur Cloud handbook (13 files) and its 30-question golden set, in [data/](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/exercise/data/README.md). The exercise uses 20 of the questions: the 6 multi-hop, the 4 numeric, the 5 out-of-corpus and the first 5 single-file lookups. 15 have evidence spans and a reference answer. The 5 out-of-corpus ones have neither, and the right reply is to decline.
 
 ### Code
 
-`load_handbook`, `load_jsonl`, `tfidf_retriever` and `is_hit` from [src/lab_kit.py](https://github.com/Sourav692/rag-agents-engineering/blob/main/src/lab_kit.py), `create_agent` from `langchain.agents`, `StateGraph` from `langgraph`, `UsageMetadataCallbackHandler` from `langchain_core.callbacks` and `ChatOllama` from `langchain_ollama`.
+`load_handbook`, `load_jsonl`, `tfidf_retriever` and `is_hit` from [src/lab_kit.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/src/lab_kit.py), `create_agent` from `langchain.agents`, `StateGraph` from `langgraph`, `UsageMetadataCallbackHandler` from `langchain_core.callbacks` and `ChatOllama` from `langchain_ollama`.
 
 ### Environment
 
@@ -156,7 +156,7 @@ When one agent's prompt and tool list grow past what it can choose among well. T
 
 ## Worked solution
 
-The worked solution is [solution/p10_exercise_solution.ipynb](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/exercise/solution/p10_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/exercise/solution/p10_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it, and install Ollama in the runtime.
+The worked solution is [solution/p10_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/exercise/solution/p10_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/exercise/solution/p10_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it, and install Ollama in the runtime.
 
 Our run: qwen2.5:3b through Ollama for the agents and the judge, langchain 1.4.7, langgraph 1.2.18, langchain-ollama 1.1.0 and scikit-learn 1.9.1, offline.
 

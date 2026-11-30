@@ -199,8 +199,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Memory and conversational agent | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/06a_memory_and_conversational_agent.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/06a_memory_and_conversational_agent.ipynb) |
-| Memory optimisations | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/06b_memory_optimizations.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/06b_memory_optimizations.ipynb) |
+| Memory and conversational agent | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/06a_memory_and_conversational_agent.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/06a_memory_and_conversational_agent.ipynb) |
+| Memory optimisations | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/06b_memory_optimizations.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/06b_memory_optimizations.ipynb) |
 
 ## Key Takeaways
 

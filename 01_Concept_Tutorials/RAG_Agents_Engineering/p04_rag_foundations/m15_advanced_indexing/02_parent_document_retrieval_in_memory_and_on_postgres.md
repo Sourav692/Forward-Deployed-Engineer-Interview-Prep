@@ -125,8 +125,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Parent document retrieval | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/02a_parent_document_retrieval.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/02a_parent_document_retrieval.ipynb) |
-| Parent document retriever postgres (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/optional/notebook/02b_parent_document_retriever_postgres.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m15_advanced_indexing/optional/notebook/02b_parent_document_retriever_postgres.ipynb) |
+| Parent document retrieval | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/02a_parent_document_retrieval.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/02a_parent_document_retrieval.ipynb) |
+| Parent document retriever postgres (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/optional/notebook/02b_parent_document_retriever_postgres.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/optional/notebook/02b_parent_document_retriever_postgres.ipynb) |
 
 ## Key Takeaways
 

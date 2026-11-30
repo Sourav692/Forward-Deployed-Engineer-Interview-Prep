@@ -163,8 +163,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Build your own server client | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/01_build_your_own_server_client) | Run locally |
-| Multi server client | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/02_multi_server_client) | Run locally |
+| Build your own server client | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/01_build_your_own_server_client) | Run locally |
+| Multi server client | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/02_multi_server_client) | Run locally |
 
 ## Key Takeaways
 

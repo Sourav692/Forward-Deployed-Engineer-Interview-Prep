@@ -98,7 +98,7 @@ Now back to Larkspur. Here are the two examples the failing grader had, and the 
 
 Rows 1 and 2 only teach an easy boundary, because the "no" passage shares no topic with the question. We call this the **easy-boundary grader**. It passes topical near misses and rejects paraphrased answers, the two mistakes from the opening. Adding rows 3 and 4 puts examples on the real boundary and keeps yes and no balanced at two each.
 
-> **Pitfall: tuning to one question.** A fix that makes the refund question pass can break another. Measure the grader against your own labelled pairs before and after each change, which is the T3.1 [lab brief](https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/lab/README.md): three grading prompts, 30 labelled pairs, agreement for each.
+> **Pitfall: tuning to one question.** A fix that makes the refund question pass can break another. Measure the grader against your own labelled pairs before and after each change, which is the T3.1 [lab brief](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/lab/README.md): three grading prompts, 30 labelled pairs, agreement for each.
 
 Few-shot fixes the label set and the boundary. The next five patterns shape other parts of the reply.
 
@@ -196,7 +196,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Prompt engineering patterns | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/01a_prompt_engineering_patterns.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/01a_prompt_engineering_patterns.ipynb) |
+| Prompt engineering patterns | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/01a_prompt_engineering_patterns.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/01a_prompt_engineering_patterns.ipynb) |
 
 ## Key Takeaways
 

@@ -187,7 +187,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Concurrency scripts (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p01_ai_engineering_foundations/m01_python_data_refresher/optional/notebook/06a_concurrency_scripts) | Run locally |
+| Concurrency scripts (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m01_python_data_refresher/optional/notebook/06a_concurrency_scripts) | Run locally |
 
 ## Key Takeaways
 

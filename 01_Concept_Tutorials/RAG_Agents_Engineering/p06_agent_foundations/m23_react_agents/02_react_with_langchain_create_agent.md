@@ -195,7 +195,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| React with create agent | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m23_react_agents/mandatory/notebook/02a_react_with_create_agent.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m23_react_agents/mandatory/notebook/02a_react_with_create_agent.ipynb) |
+| React with create agent | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/02a_react_with_create_agent.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/02a_react_with_create_agent.ipynb) |
 
 ## Key Takeaways
 

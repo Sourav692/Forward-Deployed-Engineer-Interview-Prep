@@ -119,7 +119,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Retrieval strategies | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/03a_retrieval_strategies.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/03a_retrieval_strategies.ipynb) |
+| Retrieval strategies | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/03a_retrieval_strategies.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/03a_retrieval_strategies.ipynb) |
 
 ## Key Takeaways
 

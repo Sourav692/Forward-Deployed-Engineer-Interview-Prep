@@ -127,7 +127,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Contextual compression | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/04a_contextual_compression.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/04a_contextual_compression.ipynb) |
+| Contextual compression | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/04a_contextual_compression.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/04a_contextual_compression.ipynb) |
 
 ## Key Takeaways
 

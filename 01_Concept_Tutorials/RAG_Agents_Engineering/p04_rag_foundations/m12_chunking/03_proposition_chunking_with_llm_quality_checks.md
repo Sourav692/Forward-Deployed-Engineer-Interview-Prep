@@ -126,8 +126,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Proposition chunking | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m12_chunking/mandatory/notebook/03a_proposition_chunking.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m12_chunking/mandatory/notebook/03a_proposition_chunking.ipynb) |
-| Proposition chunking RAG techniques (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m12_chunking/optional/notebook/03b_proposition_chunking_rag_techniques.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m12_chunking/optional/notebook/03b_proposition_chunking_rag_techniques.ipynb) |
+| Proposition chunking | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/mandatory/notebook/03a_proposition_chunking.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/mandatory/notebook/03a_proposition_chunking.ipynb) |
+| Proposition chunking RAG techniques (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/03b_proposition_chunking_rag_techniques.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/03b_proposition_chunking_rag_techniques.ipynb) |
 
 ## Key Takeaways
 

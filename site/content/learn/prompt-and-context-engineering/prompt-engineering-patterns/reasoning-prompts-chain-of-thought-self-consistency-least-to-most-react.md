@@ -265,7 +265,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Advanced prompt engineering patterns | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/02a_advanced_prompt_engineering_patterns.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/02a_advanced_prompt_engineering_patterns.ipynb) |
+| Advanced prompt engineering patterns | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/02a_advanced_prompt_engineering_patterns.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/02a_advanced_prompt_engineering_patterns.ipynb) |
 
 ## Key Takeaways
 

@@ -137,8 +137,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Document loading and metadata | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m11_document_ingestion/mandatory/notebook/01a_document_loading_and_metadata.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m11_document_ingestion/mandatory/notebook/01a_document_loading_and_metadata.ipynb) |
-| Document loaders overview (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m11_document_ingestion/optional/notebook/01b_document_loaders_overview.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m11_document_ingestion/optional/notebook/01b_document_loaders_overview.ipynb) |
+| Document loading and metadata | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m11_document_ingestion/mandatory/notebook/01a_document_loading_and_metadata.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m11_document_ingestion/mandatory/notebook/01a_document_loading_and_metadata.ipynb) |
+| Document loaders overview (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m11_document_ingestion/optional/notebook/01b_document_loaders_overview.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m11_document_ingestion/optional/notebook/01b_document_loaders_overview.ipynb) |
 
 ## Key Takeaways
 

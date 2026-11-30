@@ -197,8 +197,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Planning react vs plan | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01a_planning_react_vs_plan.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01a_planning_react_vs_plan.ipynb) |
-| Planning decompose execute replan | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01b_planning_decompose_execute_replan.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01b_planning_decompose_execute_replan.ipynb) |
+| Planning react vs plan | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01a_planning_react_vs_plan.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01a_planning_react_vs_plan.ipynb) |
+| Planning decompose execute replan | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01b_planning_decompose_execute_replan.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01b_planning_decompose_execute_replan.ipynb) |
 
 ## Key Takeaways
 

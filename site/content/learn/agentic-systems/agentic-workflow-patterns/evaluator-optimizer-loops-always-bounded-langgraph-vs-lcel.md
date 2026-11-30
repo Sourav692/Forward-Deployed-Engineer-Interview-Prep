@@ -191,8 +191,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Evaluator optimiser LangGraph | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05a_evaluator_optimizer_langgraph.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05a_evaluator_optimizer_langgraph.ipynb) |
-| Evaluator optimiser lcel | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05b_evaluator_optimizer_lcel.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05b_evaluator_optimizer_lcel.ipynb) |
+| Evaluator optimiser LangGraph | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05a_evaluator_optimizer_langgraph.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05a_evaluator_optimizer_langgraph.ipynb) |
+| Evaluator optimiser lcel | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05b_evaluator_optimizer_lcel.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05b_evaluator_optimizer_lcel.ipynb) |
 
 ## Key Takeaways
 

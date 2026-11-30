@@ -21,7 +21,7 @@ We call this a **feature-list review**: designs compared by what they contain in
 
 ## The architecture map
 
-The course keeps two inventories of what it teaches. The wider one, [`docs/agentic-architectures.yaml`](https://github.com/Sourav692/rag-agents-engineering/blob/main/docs/agentic-architectures.yaml), rendered as [Agentic Architecture Coverage](https://github.com/Sourav692/rag-agents-engineering/blob/main/docs/agentic-architecture-coverage.md), compares the course with an upstream catalogue of 35 agentic architectures in seven families. It finds all 35 covered: 33 by a dedicated notebook, 1 merged into another notebook and 1 taught as an adaptation. Five of the 35 are retrieval architectures, and all five are on the mandatory track:
+The course keeps two inventories of what it teaches. The wider one, [`docs/agentic-architectures.yaml`](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/docs/agentic-architectures.yaml), rendered as [Agentic Architecture Coverage](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/docs/agentic-architecture-coverage.md), compares the course with an upstream catalogue of 35 agentic architectures in seven families. It finds all 35 covered: 33 by a dedicated notebook, 1 merged into another notebook and 1 taught as an adaptation. Five of the 35 are retrieval architectures, and all five are on the mandatory track:
 
 | # | Architecture | Taught in |
 |---|---|---|
@@ -154,7 +154,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Agentic RAG architectures | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p14_architecture_decisions/m46_architecture_synthesis/mandatory/notebook/01a_AGENTIC_RAG_ARCHITECTURES.md) | Run locally |
+| Agentic RAG architectures | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p14_architecture_decisions/m46_architecture_synthesis/mandatory/notebook/01a_AGENTIC_RAG_ARCHITECTURES.md) | Run locally |
 
 ## Key Takeaways
 

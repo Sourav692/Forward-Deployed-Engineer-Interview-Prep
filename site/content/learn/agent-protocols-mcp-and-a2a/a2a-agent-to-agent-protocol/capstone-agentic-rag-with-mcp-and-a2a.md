@@ -132,7 +132,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| MCP A2A agentic RAG | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m41_a2a_protocol/projects/mcp_a2a_agentic_rag/README.md) | Run locally |
+| MCP A2A agentic RAG | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/projects/mcp_a2a_agentic_rag/README.md) | Run locally |
 
 ## Key Takeaways
 

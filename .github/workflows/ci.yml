@@ -4,15 +4,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-  # course-sync.yml runs these checks on its branch before it moves main.
-  workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: true
 
 concurrency:
-  group: ci-${{ inputs.ref || github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -28,7 +22,6 @@ jobs:
       # and a shallow clone would date every page by its one commit.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref }}
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
@@ -43,20 +36,10 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
 
-      # The AI Engineering topic is vendored from the course repository (OPS-01). Re-import it at
-      # the commit source.json records, so the check below catches hand edits and a stale copy.
-      - name: Read the vendored course commit
-        id: course
-        run: echo "commit=$(node -p "require('../01_Concept_Tutorials/RAG_Agents_Engineering/source.json').commit")" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@v4
-        with:
-          repository: Sourav692/rag-agents-engineering
-          ref: ${{ steps.course.outputs.commit }}
-          path: rag-course
-
+      # The AI Engineering topic is vendored from courses/rag-agents-engineering/ (OPS-01).
+      # Re-import it, so the check below catches hand edits, a stale copy and a stale source.json.
       - name: Re-import the course theory
-        run: npm run import:rag-theory -- --from ../rag-course
+        run: npm run import:rag-theory
 
       - name: Sync content from root sources
         run: npm run sync
@@ -109,8 +92,6 @@ jobs:
       PORT: 3307
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-node@v4
         with:

@@ -209,8 +209,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| React agent LangGraph | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m23_react_agents/mandatory/notebook/01a_react_agent_langgraph.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m23_react_agents/mandatory/notebook/01a_react_agent_langgraph.ipynb) |
-| Tool calling vs react | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m23_react_agents/mandatory/notebook/01b_tool_calling_vs_react.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p06_agent_foundations/m23_react_agents/mandatory/notebook/01b_tool_calling_vs_react.ipynb) |
+| React agent LangGraph | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/01a_react_agent_langgraph.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/01a_react_agent_langgraph.ipynb) |
+| Tool calling vs react | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/01b_tool_calling_vs_react.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/01b_tool_calling_vs_react.ipynb) |
 
 ## Key Takeaways
 

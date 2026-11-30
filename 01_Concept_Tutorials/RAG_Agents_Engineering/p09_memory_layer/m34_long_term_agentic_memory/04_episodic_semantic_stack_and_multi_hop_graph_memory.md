@@ -184,8 +184,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Episodic with semantic memory | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/04a_episodic_with_semantic_memory.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/04a_episodic_with_semantic_memory.ipynb) |
-| Graph memory multi hop (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/04b_graph_memory_multi_hop.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/04b_graph_memory_multi_hop.ipynb) |
+| Episodic with semantic memory | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/04a_episodic_with_semantic_memory.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/04a_episodic_with_semantic_memory.ipynb) |
+| Graph memory multi hop (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/04b_graph_memory_multi_hop.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/optional/notebook/04b_graph_memory_multi_hop.ipynb) |
 
 ## Key Takeaways
 

@@ -186,8 +186,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| SSE transport server client | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/03_sse_transport_server_client) | Run locally |
-| Streamable http client | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/04_streamable_http_client) | Run locally |
+| SSE transport server client | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/03_sse_transport_server_client) | Run locally |
+| Streamable http client | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/04_streamable_http_client) | Run locally |
 
 ## Key Takeaways
 

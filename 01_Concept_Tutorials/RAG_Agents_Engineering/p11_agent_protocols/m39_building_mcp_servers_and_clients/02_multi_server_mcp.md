@@ -139,7 +139,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Multi server MCP | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/03_multi_server_mcp) | Run locally |
+| Multi server MCP | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/03_multi_server_mcp) | Run locally |
 
 ## Key Takeaways
 

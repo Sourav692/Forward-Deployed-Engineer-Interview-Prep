@@ -24,7 +24,7 @@ The rule you apply comes from lessons 1 and 3 of T10.2. The checkpointer remembe
 
 ### Dataset
 
-Six messages from Dana and five questions about her facts, in [data/](https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/exercise/data/README.md). Five messages state one fact each in her first thread. The sixth changes her plan, for the extension.
+Six messages from Dana and five questions about her facts, in [data/](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/exercise/data/README.md). Five messages state one fact each in her first thread. The sixth changes her plan, for the extension.
 
 ### Code
 
@@ -145,7 +145,7 @@ Keep the checkpointer for the thread and add a store namespaced by the authentic
 
 ## Worked solution
 
-The worked solution is [solution/p09_exercise_solution.ipynb](https://github.com/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/exercise/solution/p09_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p09_memory_layer/exercise/solution/p09_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. In Colab, clone the repository first and install Ollama, because the notebook reads its data from the repository and calls a local model.
+The worked solution is [solution/p09_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/exercise/solution/p09_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/exercise/solution/p09_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. In Colab, clone the repository first and install Ollama, because the notebook reads its data from the repository and calls a local model.
 
 Our run: qwen2.5:3b through Ollama at temperature 0, langgraph 1.2.18, langgraph-checkpoint-sqlite 3.1.2, langchain 1.4.7 and langchain-ollama 1.1.0, offline.
 

@@ -164,7 +164,7 @@ The orchestrator's prompt tells it to recall memories at the start of each conve
 
 The second row is a **shared namespace**, and in a multi-user deployment it leaks one engineer's notes into another's session. The user key has to come from authentication. The fourth row is the cost of substring search, and the script's comment names `PostgresStore` as the production replacement.
 
-The module's deployed design, described in [the deep agent overview](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m37_multi_agent_applied_builds/assets/deep_agent_overview.md), runs the same harness behind a FastAPI backend with Server-Sent Events, eight sub-agents and a recursion limit of 100.
+The module's deployed design, described in [the deep agent overview](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/assets/deep_agent_overview.md), runs the same harness behind a FastAPI backend with Server-Sent Events, eight sub-agents and a recursion limit of 100.
 
 ## In practice: Larkspur's support deep agent
 
@@ -189,9 +189,9 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Simple coding agent | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/mandatory/notebook/03a_simple_coding_agent.py) | Run locally |
-| Long term memory agent (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/03b_long_term_memory_agent.py) | Run locally |
-| Skills (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/03c_skills) | Run locally |
+| Simple coding agent | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/mandatory/notebook/03a_simple_coding_agent.py) | Run locally |
+| Long term memory agent (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/03b_long_term_memory_agent.py) | Run locally |
+| Skills (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/optional/notebook/03c_skills) | Run locally |
 
 ## Key Takeaways
 

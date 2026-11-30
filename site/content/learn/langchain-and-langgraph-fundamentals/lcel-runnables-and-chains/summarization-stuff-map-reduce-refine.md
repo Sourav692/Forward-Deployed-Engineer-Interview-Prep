@@ -208,8 +208,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Summarisation Essentials | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05a_Summarization_Essentials.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05a_Summarization_Essentials.ipynb) |
-| Doc Chains to LCEL LangChain v1 | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05b_Doc_Chains_to_LCEL_LangChain_v1.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05b_Doc_Chains_to_LCEL_LangChain_v1.ipynb) |
+| Summarisation Essentials | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05a_Summarization_Essentials.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05a_Summarization_Essentials.ipynb) |
+| Doc Chains to LCEL LangChain v1 | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05b_Doc_Chains_to_LCEL_LangChain_v1.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05b_Doc_Chains_to_LCEL_LangChain_v1.ipynb) |
 
 ## Key Takeaways
 

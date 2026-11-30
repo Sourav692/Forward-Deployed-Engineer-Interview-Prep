@@ -163,7 +163,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| 3 ways fine tuning llama 2 with autotrain (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/07_llama2_autotrain/07a_3_ways_fine_tuning_llama_2_with_autotrain.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/07_llama2_autotrain/07a_3_ways_fine_tuning_llama_2_with_autotrain.ipynb) |
+| 3 ways fine tuning llama 2 with autotrain (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/07_llama2_autotrain/07a_3_ways_fine_tuning_llama_2_with_autotrain.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/07_llama2_autotrain/07a_3_ways_fine_tuning_llama_2_with_autotrain.ipynb) |
 
 ## Key Takeaways
 

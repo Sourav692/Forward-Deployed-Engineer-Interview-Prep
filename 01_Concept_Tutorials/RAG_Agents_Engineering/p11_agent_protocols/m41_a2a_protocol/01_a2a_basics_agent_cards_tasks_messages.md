@@ -127,7 +127,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| A2A protocol basics | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/01a_a2a_protocol_basics.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/01a_a2a_protocol_basics.ipynb) |
+| A2A protocol basics | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/01a_a2a_protocol_basics.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/01a_a2a_protocol_basics.ipynb) |
 
 ## Key Takeaways
 

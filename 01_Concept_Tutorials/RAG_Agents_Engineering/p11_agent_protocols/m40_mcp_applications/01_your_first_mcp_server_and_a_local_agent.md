@@ -137,8 +137,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Build your first MCP server | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m40_mcp_applications/projects/01_build_your_first_mcp_server) | Run locally |
-| MCP servers and local agent | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/tree/main/p11_agent_protocols/m40_mcp_applications/projects/02_mcp_servers_and_local_agent) | Run locally |
+| Build your first MCP server | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/01_build_your_first_mcp_server) | Run locally |
+| MCP servers and local agent | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/02_mcp_servers_and_local_agent) | Run locally |
 
 ## Key Takeaways
 

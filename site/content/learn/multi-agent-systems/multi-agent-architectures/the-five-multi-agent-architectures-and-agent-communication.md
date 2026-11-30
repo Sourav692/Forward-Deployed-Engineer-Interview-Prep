@@ -234,8 +234,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Five multi agent architectures | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/02a_five_multi_agent_architectures.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/02a_five_multi_agent_architectures.ipynb) |
-| Agent communication (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/02b_agent_communication.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/02b_agent_communication.ipynb) |
+| Five multi agent architectures | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/02a_five_multi_agent_architectures.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/02a_five_multi_agent_architectures.ipynb) |
+| Agent communication (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/02b_agent_communication.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/02b_agent_communication.ipynb) |
 
 ## Key Takeaways
 

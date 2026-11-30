@@ -133,8 +133,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Query decomposition | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/06a_query_decomposition.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/06a_query_decomposition.ipynb) |
-| Query decomposition walkthrough (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/06b_query_decomposition_walkthrough.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/06b_query_decomposition_walkthrough.ipynb) |
+| Query decomposition | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/06a_query_decomposition.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/06a_query_decomposition.ipynb) |
+| Query decomposition walkthrough (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/06b_query_decomposition_walkthrough.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/06b_query_decomposition_walkthrough.ipynb) |
 
 ## Key Takeaways
 

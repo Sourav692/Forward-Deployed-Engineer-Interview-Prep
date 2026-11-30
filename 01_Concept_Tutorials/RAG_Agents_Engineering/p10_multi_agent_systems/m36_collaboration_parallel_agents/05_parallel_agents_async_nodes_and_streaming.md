@@ -294,8 +294,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Parallel agents | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05a_parallel_agents.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05a_parallel_agents.ipynb) |
-| Async multi agent streaming | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05b_async_multi_agent_streaming.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05b_async_multi_agent_streaming.ipynb) |
+| Parallel agents | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05a_parallel_agents.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05a_parallel_agents.ipynb) |
+| Async multi agent streaming | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05b_async_multi_agent_streaming.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05b_async_multi_agent_streaming.ipynb) |
 
 ## Key Takeaways
 

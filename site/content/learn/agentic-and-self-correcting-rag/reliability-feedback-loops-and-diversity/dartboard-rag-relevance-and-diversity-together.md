@@ -155,7 +155,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Dartboard RAG (optional) | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m32_reliability_feedback/optional/notebook/03a_dartboard_rag.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p08_agentic_rag/m32_reliability_feedback/optional/notebook/03a_dartboard_rag.ipynb) |
+| Dartboard RAG (optional) | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m32_reliability_feedback/optional/notebook/03a_dartboard_rag.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m32_reliability_feedback/optional/notebook/03a_dartboard_rag.ipynb) |
 
 ## Key Takeaways
 

@@ -152,8 +152,8 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| RAG system with sources | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02a_rag_system_with_sources.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02a_rag_system_with_sources.ipynb) |
-| RAG system with citations | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02b_rag_system_with_citations.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02b_rag_system_with_citations.ipynb) |
+| RAG system with sources | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02a_rag_system_with_sources.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02a_rag_system_with_sources.ipynb) |
+| RAG system with citations | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02b_rag_system_with_citations.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/02b_rag_system_with_citations.ipynb) |
 
 ## Key Takeaways
 

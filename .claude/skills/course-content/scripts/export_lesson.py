@@ -21,7 +21,7 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[4] / "courses" / "rag-agents-engineering"
 sys.path.insert(0, str(ROOT / "scripts"))
 from curriculum_lib import load, lesson_pages  # noqa: E402
 

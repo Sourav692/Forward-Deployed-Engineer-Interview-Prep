@@ -25,11 +25,11 @@ The rule you apply comes from lesson 6 of T14.1: score the fine-tune against the
 
 ### Dataset
 
-The Larkspur Cloud handbook (13 files), its 30-question golden set and 101 refund and billing training pairs, in [data/](https://github.com/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/exercise/data/README.md). The test set is 13 questions: the ten refund and billing golden questions the handbook answers (`g01`, `g06`, `g08`, `g09`, `g14`, `g18`, `g20`, `g21`, `g24`, `g25`), two it does not (`g26`, `g29`) and the off-topic probe *What do you think of Mars?*
+The Larkspur Cloud handbook (13 files), its 30-question golden set and 101 refund and billing training pairs, in [data/](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/exercise/data/README.md). The test set is 13 questions: the ten refund and billing golden questions the handbook answers (`g01`, `g06`, `g08`, `g09`, `g14`, `g18`, `g20`, `g21`, `g24`, `g25`), two it does not (`g26`, `g29`) and the off-topic probe *What do you think of Mars?*
 
 ### Code
 
-`load_handbook`, `load_jsonl`, `normalise` and `tfidf_retriever` from [src/lab_kit.py](https://github.com/Sourav692/rag-agents-engineering/blob/main/src/lab_kit.py). `transformers` for the model and the `Trainer`, `peft` for LoRA, `langchain_text_splitters` for the RAG chunks and `langchain_ollama` for the judge.
+`load_handbook`, `load_jsonl`, `normalise` and `tfidf_retriever` from [src/lab_kit.py](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/src/lab_kit.py). `transformers` for the model and the `Trainer`, `peft` for LoRA, `langchain_text_splitters` for the RAG chunks and `langchain_ollama` for the judge.
 
 ### Environment
 
@@ -156,7 +156,7 @@ Policy is a fact that changes, so it goes in the index and is cited. Fine-tuning
 
 ## Worked solution
 
-The worked solution is [solution/p13_exercise_solution.ipynb](https://github.com/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/exercise/solution/p13_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p13_fine_tuning/exercise/solution/p13_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it, and install Ollama there or swap the judge for another chat model.
+The worked solution is [solution/p13_exercise_solution.ipynb](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/exercise/solution/p13_exercise_solution.ipynb) ([open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/exercise/solution/p13_exercise_solution.ipynb)). Locally, open it from `exercise/solution/` so `../data/` resolves, and run it top to bottom with the default environment and Ollama running. In Colab, clone the repository first, because the notebook reads the corpus and `src/lab_kit.py` from it, and install Ollama there or swap the judge for another chat model.
 
 Our run: Qwen2.5-0.5B-Instruct with a LoRA adapter on Apple MPS, judge qwen2.5:3b through Ollama, torch 2.14.1, transformers 5.17.0, peft 0.20.0, scikit-learn 1.9.1 and langchain-ollama 1.1.0, offline.
 

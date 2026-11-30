@@ -119,7 +119,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Embeddings and model selection | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m13_embeddings/mandatory/notebook/01a_embeddings_and_model_selection.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p04_rag_foundations/m13_embeddings/mandatory/notebook/01a_embeddings_and_model_selection.ipynb) |
+| Embeddings and model selection | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/01a_embeddings_and_model_selection.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/01a_embeddings_and_model_selection.ipynb) |
 
 ## Key Takeaways
 

@@ -166,7 +166,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| GPT 4o and llama 3 2 real world tasks | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/04a_gpt_4o_and_llama_3_2_real_world_tasks.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/04a_gpt_4o_and_llama_3_2_real_world_tasks.ipynb) |
+| GPT 4o and llama 3 2 real world tasks | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/04a_gpt_4o_and_llama_3_2_real_world_tasks.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/04a_gpt_4o_and_llama_3_2_real_world_tasks.ipynb) |
 
 ## Key Takeaways
 

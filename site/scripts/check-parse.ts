@@ -496,7 +496,12 @@ for (const mod of manifest.modules) {
 // phrases are authoring notes (the case index spreadsheet, how a tutorial was regenerated,
 // which viewer draws a diagram) that mean nothing to a visitor.
 const PRIVATE_REPO = 'github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep'
-const COURSE_FILES = `${PRIVATE_REPO}/blob/main/10_AI_System_Design/`
+// Course folders whose files lessons may link to on GitHub.
+const COURSE_FILES = [
+  `${PRIVATE_REPO}/blob/main/10_AI_System_Design/`,
+  `${PRIVATE_REPO}/blob/main/courses/rag-agents-engineering/`,
+  `${PRIVATE_REPO}/tree/main/courses/rag-agents-engineering/`,
+]
 const BUILD_ARTEFACTS = ['CASE_STUDY_INDEX.xlsx', 'Interview-ready v2', 'for a viewer that draws Mermaid']
 for (const dir of [CONTENT]) {
   for (const file of await readdir(dir, { recursive: true })) {
@@ -504,9 +509,12 @@ for (const dir of [CONTENT]) {
     const text = await readFile(join(dir, file), 'utf8')
     // The repository has been public since November 2026. The AI System Design course links its
     // lab code, ADRs and records under 10_AI_System_Design/ there (owner decision, 3 November 2026,
-    // task SDC-05); any other link to the repository is still an authoring leak.
-    if (text.split(PRIVATE_REPO).length > text.split(COURSE_FILES).length) {
-      failures.push(`${relative(SITE_ROOT, join(dir, file))}: links to the repository outside 10_AI_System_Design/`)
+    // task SDC-05), and the RAG & Agents Engineering course its notebooks and files under
+    // courses/rag-agents-engineering/ (merged 30 November 2026); any other link to the repository
+    // is still an authoring leak.
+    const allowed = COURSE_FILES.reduce((n, prefix) => n + text.split(prefix).length - 1, 0)
+    if (text.split(PRIVATE_REPO).length - 1 > allowed) {
+      failures.push(`${relative(SITE_ROOT, join(dir, file))}: links to the repository outside its course folders`)
     }
     if (!file.endsWith('.md')) continue
     for (const phrase of BUILD_ARTEFACTS) {

@@ -147,7 +147,7 @@ The code for this lesson is in these notebooks. Colab runs one in your browser: 
 
 | Notebook | GitHub | Colab |
 |---|---|---|
-| Multimodal google gemini | [Open on GitHub](https://github.com/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m05_multimodal_prompting/mandatory/notebook/01a_multimodal_google_gemini.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/rag-agents-engineering/blob/main/p02_prompt_engineering/m05_multimodal_prompting/mandatory/notebook/01a_multimodal_google_gemini.ipynb) |
+| Multimodal google gemini | [Open on GitHub](https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m05_multimodal_prompting/mandatory/notebook/01a_multimodal_google_gemini.ipynb) | [Open in Colab](https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m05_multimodal_prompting/mandatory/notebook/01a_multimodal_google_gemini.ipynb) |
 
 ## Key Takeaways
 
