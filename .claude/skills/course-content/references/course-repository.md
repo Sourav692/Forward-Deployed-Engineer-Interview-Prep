@@ -105,12 +105,12 @@ node ~/.claude/skills/hallmark/scripts/sloplint.mjs <part>/<module>/*/theory/*/i
 
 ## 8. Update the tracker, then report
 
-Every course-module run ends by updating `/Users/sourav/Github_Repos/rag-agents-engineering/REWRITE_TRACKER.md` through its script before delivery. This includes create, rewrite review, rewrite edit, a single lesson, a partial module and an HTML-only export whose source README is unchanged. Resolve the module from its lesson path or curriculum metadata. A standalone output format does not exempt content belonging to this course. Unrelated standalone topics have no module row. Never hand-edit the table.
+Every course-module run ends by updating `courses/rag-agents-engineering/REWRITE_TRACKER.md` through its script before delivery. This includes create, rewrite review, rewrite edit, a single lesson, a partial module and an HTML-only export whose source README is unchanged. Resolve the module from its lesson path or curriculum metadata. A standalone output format does not exempt content belonging to this course. Unrelated standalone topics have no module row. Never hand-edit the table.
 
-Run from `/Users/sourav/Github_Repos/rag-agents-engineering`:
+Run from `courses/rag-agents-engineering/` in the Forward-Deployed-Engineer-Interview-Prep repository (the skill lives two folders up):
 
 ```bash
-uv run python .claude/skills/course-content/scripts/tracker.py --set <module> "<status>" [--pr "#N"] [--note "<one line>"]
+uv run python ../../.claude/skills/course-content/scripts/tracker.py --set <module> "<status>" [--pr "#N"] [--note "<one line>"]
 ```
 
 | What the run did | Status |

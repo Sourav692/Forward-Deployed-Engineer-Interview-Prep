@@ -4,7 +4,7 @@ Guidance for Claude (and people) working in this repository.
 
 ## What this repo is
 
-The **AI Engineering: LLM Apps, RAG & Agents** course (repo `rag-agents-engineering`): 14 parts, 46 modules, 227 lessons and 382 notebooks, one folder per part at the repo root (`p01_ai_engineering_foundations/` to `p14_architecture_decisions/`). It was **built** from nine source repositories, which were deleted on 17 Nov 2026:
+The **AI Engineering: LLM Apps, RAG & Agents** course, in `courses/rag-agents-engineering/` of the Forward-Deployed-Engineer-Interview-Prep repository (until 30 November 2026 its own repository, now archived). In this file, "repo root" means this course folder. 14 parts, 46 modules, 227 lessons and 382 notebooks, one folder per part at the repo root (`p01_ai_engineering_foundations/` to `p14_architecture_decisions/`). It was **built** from nine source repositories, which were deleted on 17 Nov 2026:
 
 | Key | Source repo (deleted) | Topic |
 |---|---|---|
@@ -128,7 +128,7 @@ Concept explanations with diagrams live inside each module, beside its notebooks
 
 ## forwarddeployedprep.com export
 
-The theory pages are also the AI Engineering topic of forwarddeployedprep.com (plan and status: `.website_plan/2026-10-31-ai-engineering-integration-plan.md`, local only). Three hand-maintained files feed it: `docs/fde-site-slugs.yaml` (frozen site ids; never change a published slug, even when a title changes or a lesson moves to another module: move its entry instead), `docs/fde-site-copy.yaml` (track copy) and `docs/fde-site-mistakes.yaml` (one to four common mistakes per module, each drawn from that module's Check yourself questions; update it when those change). `scripts/export_site_curriculum.py --out <site>/site/src/lib/rag-tracks.ts` writes the site's curriculum data; the site's `npm run import:rag-theory -- --from <this repo>` vendors the pages (its importer read the v1 `theory/` tree and must be pointed at the part folders). Both are deterministic, and tests fail when a part, module or lesson has no slug. The v1 tracks `ingest` and `apps` stay in the slugs file, unused, so their slugs are never reused.
+The theory pages are also the AI Engineering topic of forwarddeployedprep.com (plan and status: `.website_plan/2026-10-31-ai-engineering-integration-plan.md`, local only). Three hand-maintained files feed it: `docs/fde-site-slugs.yaml` (frozen site ids; never change a published slug, even when a title changes or a lesson moves to another module: move its entry instead), `docs/fde-site-copy.yaml` (track copy) and `docs/fde-site-mistakes.yaml` (one to four common mistakes per module, each drawn from that module's Check yourself questions; update it when those change). The site lives in the same repository: `scripts/export_site_curriculum.py --out ../../site/src/lib/rag-tracks.ts` writes its curriculum data, and `npm run import:rag-theory` (run from `../../site/`) vendors the pages from this folder. Commit a course change before running either, and ship the course change and the refreshed site files in one PR. Both are deterministic, and tests fail when a part, module or lesson has no slug. The v1 tracks `ingest` and `apps` stay in the slugs file, unused, so their slugs are never reused.
 
 ## How the migration transformed files (history)
 

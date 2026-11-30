@@ -60,7 +60,7 @@ For other pages on the live site, adapt content in the source/import pipeline an
 
 ## Required rewrite tracking
 
-After rewriting any module or lesson belonging to this course, update `/Users/sourav/Github_Repos/rag-agents-engineering/REWRITE_TRACKER.md` before delivery. This includes partial-module rewrites, review drafts and HTML-only exports even when the source README is unchanged. Resolve the module from the lesson path or curriculum metadata. Output format and destination do not exempt a course rewrite from tracking.
+After rewriting any module or lesson belonging to this course, update `courses/rag-agents-engineering/REWRITE_TRACKER.md` before delivery. This includes partial-module rewrites, review drafts and HTML-only exports even when the source README is unchanged. Resolve the module from the lesson path or curriculum metadata. Output format and destination do not exempt a course rewrite from tracking.
 
 Use `scripts/tracker.py`, never hand-edit the tracker table. Follow [Course repository, step 8](references/course-repository.md#8-update-the-tracker-then-report) for the command and status mapping. Record which lessons were rewritten, artifact paths, validation results and remaining work in the note. Read back the affected row and include its status in the final report. If updating fails, report the failure and do not claim tracking is complete. Unrelated standalone topics have no module row to update.
 
