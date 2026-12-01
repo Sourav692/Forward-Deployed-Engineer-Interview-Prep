@@ -10,6 +10,7 @@ import { britishSpelling } from '../src/lib/spelling.ts'
 import { britishText, coursePage, fileNamesAsTitles, fileTitle, makeRenumber, renumberDiagram, siteAnimation, siteLab, EXERCISE_HEADINGS, siteExercisePage, splitModulePage, transformLine, trimExercisePage, trimLessonPage } from './rag-theory-import.mjs'
 import { parseAnimatedFence, parseLabFence, parseReading } from '../src/lib/reading.ts'
 import { siteText } from './site-text-edits.mjs'
+import { BEHAVIOURAL, RAG_THEORY } from '../src/lib/repo-paths.ts'
 
 assert.equal(britishSpelling('Summarization'), 'Summarisation')
 assert.equal(britishSpelling('analyzing'), 'analysing')
@@ -108,7 +109,7 @@ assert.equal(siteText('x.md', 'See [lesson 6](06_on_databricks_vector_search.md#
 assert.throws(() => siteText('x.md', 'Runs on a Unity Catalog volume.'), /vendor platform/)
 
 // Behavioural pages word the author's story tags for readers.
-assert.equal(siteText('04_Behavioral_and_Leadership/x.md', '**GROUNDED: the insurer**\n**PARTLY GROUNDED.** Fill it.\n**Grounding:** GROUNDED.'),
+assert.equal(siteText(`${BEHAVIOURAL}/x.md`, '**GROUNDED: the insurer**\n**PARTLY GROUNDED.** Fill it.\n**Grounding:** GROUNDED.'),
   '**Example story: the insurer**\n**Add your own detail.** Fill it.\n**Grounding:** nothing beyond your own facts; the story is complete.')
 
 // Each vendored page comes from the course's part folders: the module page in mandatory/theory,
@@ -118,7 +119,7 @@ for (const page of ['mandatory/theory/README.md', 'mandatory/theory/01_a/README.
   mkdirSync(join(course, 'p04_x/m10_y', page, '..'), { recursive: true })
   writeFileSync(join(course, 'p04_x/m10_y', page), '# T\n')
 }
-const vendored = (file: string) => `01_Concept_Tutorials/RAG_Agents_Engineering/p04_x/m10_y/${file}`
+const vendored = (file: string) => `${RAG_THEORY}/p04_x/m10_y/${file}`
 assert.equal(coursePage(course, vendored('00_overview.md')), join(course, 'p04_x/m10_y/mandatory/theory/README.md'))
 assert.equal(coursePage(course, vendored('99_interview_questions.md')), join(course, 'p04_x/m10_y/mandatory/theory/README.md'))
 assert.equal(coursePage(course, vendored('01_a.md')), join(course, 'p04_x/m10_y/mandatory/theory/01_a/README.md'))

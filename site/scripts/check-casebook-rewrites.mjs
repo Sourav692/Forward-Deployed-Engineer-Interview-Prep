@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { CUT } from './site-text-edits.mjs'
+import { CASEBOOK_REWRITES, REFERENCE_LIBRARY, STUDY_PLANS } from '../src/lib/repo-paths.ts'
 
 const digest = value => createHash('sha256').update(value).digest('hex')
 const panels = ['case-brief', 'walkthrough', 'deep-dives', 'practice', 'quick-review']
@@ -23,7 +24,7 @@ export async function checkCasebookRewrites(repoRoot, siteDir, { expected = 33 }
     requireThat(digest(html) === payload.html_sha256, `${slug}: reader payload hash mismatch`)
     requireThat(/^\d{4}-\d{2}-\d{2}$/.test(payload.updated) && Number.isFinite(Date.parse(payload.updated)), `${slug}: invalid update date`)
     requireThat(!/<(?:script|iframe|object|embed)\b|\son[a-z]+\s*=|(?:href|src)\s*=\s*["']\s*javascript:/i.test(html), `${slug}: executable HTML in reading content`)
-    requireThat(!/LIBRARY_MAP\.md|ROADMAP_7_DAY\.md|99_Reference_Library|09_Study_Plans|_private/i.test(html), `${slug}: private source reference`)
+    requireThat(!new RegExp(`LIBRARY_MAP\\.md|ROADMAP_7_DAY\\.md|${REFERENCE_LIBRARY}|${STUDY_PLANS}|_private`, 'i').test(html), `${slug}: private source reference`)
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1])
     requireThat(ids.length === new Set(ids).size, `${slug}: duplicate reader IDs`)
     for (const panel of panels) requireThat(ids.includes(panel), `${slug}: missing ${panel}`)
@@ -45,7 +46,7 @@ export async function checkCasebookRewrites(repoRoot, siteDir, { expected = 33 }
       await readFile(join(siteDir, 'public', link.slice(1)))
     }
     // In a Vercel site-only build, the committed snapshots above remain the contract.
-    const source = join(repoRoot, '02_System_Design_Case_Studies', 'Casebook_Rewrites', slug)
+    const source = join(repoRoot, CASEBOOK_REWRITES, slug)
     let snapshot
     try { snapshot = await readJson(join(source, 'snapshot.json')) }
     catch (error) { if (error.code === 'ENOENT') continue; throw error }

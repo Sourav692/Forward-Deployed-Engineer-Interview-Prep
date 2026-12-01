@@ -1,7 +1,7 @@
 /**
  * Vendors the theory pages of the RAG & Agents Engineering course
  * (`courses/rag-agents-engineering/`, merged into this repository on 30 November 2026) into
- * `01_Concept_Tutorials/RAG_Agents_Engineering/` (AI Engineering integration, task FE-01).
+ * `RAG_THEORY` (repo-paths.ts; AI Engineering integration, task FE-01).
  * The course folder stays the place to edit them; this copy is regenerated, never edited.
  *
  *   npm run import:rag-theory            (reads ../courses/rag-agents-engineering)
@@ -51,13 +51,14 @@ import { britishSpelling, SPELLING_ALLOWED } from '../src/lib/spelling.ts'
 import { githubSlug, readingSlug } from './learn.mjs'
 import { RAG_LESSONS, RAG_MODULES, RAG_TRACKS } from '../src/lib/rag-tracks.ts'
 import { namesVendor, siteText } from './site-text-edits.mjs'
+import { RAG_COURSE, RAG_THEORY } from '../src/lib/repo-paths.ts'
 
 const REPO = 'Sourav692/Forward-Deployed-Engineer-Interview-Prep'
 // The course's folder in REPO, and its former repository, whose links are read as course paths.
-const COURSE_DIR = 'courses/rag-agents-engineering'
+const COURSE_DIR = RAG_COURSE
 const OLD_COURSE_URL = /^https:\/\/(?:github\.com|colab\.research\.google\.com\/github)\/Sourav692\/rag-agents-engineering\/(?:blob|tree)\/main\/([^?#]*)(#.*)?$/
 const SITE = resolve(import.meta.dirname, '..')
-const OUT = join(SITE, '..', '01_Concept_Tutorials', 'RAG_Agents_Engineering')
+const OUT = join(SITE, '..', RAG_THEORY)
 const ASSETS = join(SITE, 'public', 'learn-assets', 'rag')
 const LABS = join(SITE, 'public', 'labs', 'rag')
 const PLACEHOLDER = /\[FILL\b|\bTODO\b|\bTBD\b|\bXXX\b/

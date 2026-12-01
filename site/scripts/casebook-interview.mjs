@@ -2,10 +2,11 @@ import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { Marked } from 'marked'
+import { INTERVIEW_VIEW } from '../src/lib/repo-paths.ts'
 
 /**
  * The casebook's interview view (/design/<slug>) from
- * `02_System_Design_Case_Studies/Interview_View/<slug>/`: case-brief.md, walkthrough.md,
+ * `INTERVIEW_VIEW/<slug>/` (repo-paths.ts): case-brief.md, walkthrough.md,
  * deep-dives.md, quick-review.md and widgets.json, authored with the casebook-interview-view skill.
  * Each becomes `content/casebook-interview/<slug>.json`; never edit content/ directly.
  * The full casebook (Casebook_Rewrites) stays the source of truth and moves to
@@ -67,7 +68,7 @@ function render(markdown, section, file) {
 }
 
 export async function syncCasebookInterview({ repoRoot, siteDir, slugs }) {
-  const source = join(repoRoot, '02_System_Design_Case_Studies', 'Interview_View')
+  const source = join(repoRoot, INTERVIEW_VIEW)
   const out = join(siteDir, 'content', 'casebook-interview')
   await mkdir(out, { recursive: true })
   if (!existsSync(source)) return []

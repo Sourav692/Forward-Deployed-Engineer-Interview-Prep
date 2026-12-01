@@ -20,6 +20,7 @@ import type {
 import { parseReading, type ReadingDocument } from './reading'
 import { parseExercise, type Exercise } from './exercise'
 import { studyTime, type StudyTime } from './study-time'
+import { CASE_STUDIES, CONCEPT_TUTORIALS, DELIVERY, PRACTICE, START_HERE } from './repo-paths'
 import type { ModuleInput } from '@/components/learn/progress-model'
 
 /**
@@ -378,24 +379,24 @@ export const getLessonPage = cache((trackSlug: string, moduleSlug: string, lesso
  * Consolidated lessons are written for the site, so they get no note: the author line says it.
  */
 const SOURCE_NOTES: [prefix: string, note: string][] = [
-  ['01_Concept_Tutorials/FDE_Handbook/', 'From the FDE Handbook'],
-  ['01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/', 'From the RAG and Agent Topic Guides'],
-  ['01_Concept_Tutorials/Agentic_System_Design_Book/', 'From the Agentic System Design Book'],
-  ['01_Concept_Tutorials/Production_and_Platform_Judgment/', 'From the Production and Platform Judgement Guides'],
-  ['01_Concept_Tutorials/GenAI_Engineering_Modules/', 'From the GenAI Engineering Modules'],
-  ['01_Concept_Tutorials/Cost_and_Latency_Optimization/', 'From the Cost and Latency Optimisation Playbook'],
-  ['01_Concept_Tutorials/Consolidated_Lessons/', ''],
-  ['01_Concept_Tutorials/RAG_Agents_Engineering/', 'From the RAG & Agents Engineering course'],
-  ['01_Concept_Tutorials/AI_System_Design_Course/', 'From the Staff AI System Design course'],
-  ['01_Concept_Tutorials/', 'From the Concept Tutorials'],
-  ['02_System_Design_Case_Studies/Classic_Design_Walkthroughs/', 'From the Classic Design Walkthroughs'],
-  ['02_System_Design_Case_Studies/', 'From the System Design Case Studies'],
-  ['03_Practice_Worksheets_and_Keys/Mock_Interviews/', 'From the Mock Interviews'],
-  ['03_Practice_Worksheets_and_Keys/Problem_Decomposition_Bank/', 'From the Problem Decomposition Bank'],
-  ['03_Practice_Worksheets_and_Keys/', 'From the Practice Worksheets'],
-  ['05_FDE_Delivery_and_Scoping/Delivery_Framework/', 'From the FDE Delivery Framework'],
-  ['05_FDE_Delivery_and_Scoping/', 'From the FDE Delivery and Scoping Guides'],
-  ['00_Start_Here/', 'From the Start Here Guides'],
+  [`${CONCEPT_TUTORIALS}/FDE_Handbook/`, 'From the FDE Handbook'],
+  [`${CONCEPT_TUTORIALS}/RAG_and_Agent_Topic_Guides/`, 'From the RAG and Agent Topic Guides'],
+  [`${CONCEPT_TUTORIALS}/Agentic_System_Design_Book/`, 'From the Agentic System Design Book'],
+  [`${CONCEPT_TUTORIALS}/Production_and_Platform_Judgment/`, 'From the Production and Platform Judgement Guides'],
+  [`${CONCEPT_TUTORIALS}/GenAI_Engineering_Modules/`, 'From the GenAI Engineering Modules'],
+  [`${CONCEPT_TUTORIALS}/Cost_and_Latency_Optimization/`, 'From the Cost and Latency Optimisation Playbook'],
+  [`${CONCEPT_TUTORIALS}/Consolidated_Lessons/`, ''],
+  [`${CONCEPT_TUTORIALS}/RAG_Agents_Engineering/`, 'From the RAG & Agents Engineering course'],
+  [`${CONCEPT_TUTORIALS}/AI_System_Design_Course/`, 'From the Staff AI System Design course'],
+  [`${CONCEPT_TUTORIALS}/`, 'From the Concept Tutorials'],
+  [`${CASE_STUDIES}/Classic_Design_Walkthroughs/`, 'From the Classic Design Walkthroughs'],
+  [`${CASE_STUDIES}/`, 'From the System Design Case Studies'],
+  [`${PRACTICE}/Mock_Interviews/`, 'From the Mock Interviews'],
+  [`${PRACTICE}/Problem_Decomposition_Bank/`, 'From the Problem Decomposition Bank'],
+  [`${PRACTICE}/`, 'From the Practice Worksheets'],
+  [`${DELIVERY}/Delivery_Framework/`, 'From the FDE Delivery Framework'],
+  [`${DELIVERY}/`, 'From the FDE Delivery and Scoping Guides'],
+  [`${START_HERE}/`, 'From the Start Here Guides'],
 ]
 
 export function sourceNote(source: string): string {

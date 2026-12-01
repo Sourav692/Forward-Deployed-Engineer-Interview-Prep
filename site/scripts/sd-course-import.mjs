@@ -1,6 +1,6 @@
 /**
- * Splits the AI System Design course (`10_AI_System_Design/stages/NN-<stage>/guide.md`, Stages 0
- * to 12) into site lessons in `01_Concept_Tutorials/AI_System_Design_Course/` (plan
+ * Splits the AI System Design course (`SD_COURSE/stages/NN-<stage>/guide.md`, Stages 0
+ * to 12) into site lessons in `SD_COURSE_LESSONS/` (repo-paths.ts; plan
  * .website_spec/status/in-progress/implementation_plan_ai-system-design-course.md, task SDC-02).
  * The course folder stays the place to edit them; this copy is regenerated, never edited.
  *
@@ -60,11 +60,12 @@ import { githubSlug, headingAnchors, readingSlug } from './learn.mjs'
 import { wordCount } from '../src/lib/editorial.ts'
 import { SD_LESSONS } from '../src/lib/sd-course.ts'
 import { britishText, siteLab } from './rag-theory-import.mjs'
+import { SD_COURSE, SD_COURSE_LESSONS } from '../src/lib/repo-paths.ts'
 
 const SITE = resolve(import.meta.dirname, '..')
 const REPO_ROOT = resolve(SITE, '..')
-const COURSE = '10_AI_System_Design'
-const OUT_REL = '01_Concept_Tutorials/AI_System_Design_Course'
+const COURSE = SD_COURSE
+const OUT_REL = SD_COURSE_LESSONS
 const LABS_REL = 'site/public/labs/system-design'
 // The architecture decision records, one lesson each in the track's last module.
 const ADR_REL = `${COURSE}/architecture/decisions`
@@ -496,7 +497,7 @@ function addLabFence(lines, stage, pages) {
 // ------------------------------------------------------------------ code lab
 
 const TOOLING = ['verify_package.py']
-const TEST_COMMAND = /^python3 10_AI_System_Design\/stages\/[^/]+\/labs\/test_\w+\.py$/
+const TEST_COMMAND = new RegExp(`^python3 ${COURSE}/stages/[^/]+/labs/test_\\w+\\.py$`)
 
 /** The stage's Python lab files, lab code first, then tests; empty when it has none. */
 function labFiles(stage) {
@@ -543,7 +544,7 @@ function addCodeLab(lines, stage, files) {
 }
 
 /** Drops the course's Node simulator checks from command blocks: the site's labs are Python only. */
-const dropNodeChecks = (lines) => lines.filter((line) => !/^node 10_AI_System_Design\/tools\/test_simulator\.cjs\b/.test(line))
+const dropNodeChecks = (lines) => lines.filter((line) => !new RegExp(`^node ${COURSE}/tools/test_simulator\\.cjs\\b`).test(line))
 
 /** Escapes `;` in Mermaid sequence-diagram messages (the text after the arrow's `:`). */
 function escapeSequenceSemicolons(lines) {

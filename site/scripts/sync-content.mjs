@@ -32,11 +32,12 @@ import {
 import { gitDates, learnSnapshotDir, snapshotLearn, syncLearn } from './learn.mjs'
 import { STORY_BANK, TITLE_OVERRIDES, TRACKS, readingMinutes } from '../src/lib/editorial.ts'
 import { scenarioHref } from '../src/lib/scenario.ts'
+import { BEHAVIOURAL, BLITZY, PRACTICE } from '../src/lib/repo-paths.ts'
 
 const SITE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO_ROOT = resolve(SITE_DIR, '..')
 // Worksheet sources; also the presence check for building from the committed snapshot.
-const SOURCE_ROOT = join(REPO_ROOT, '03_Practice_Worksheets_and_Keys')
+const SOURCE_ROOT = join(REPO_ROOT, PRACTICE)
 const OUT_DIR = join(SITE_DIR, 'content')
 const COMPANY_PREP_SNAPSHOT_DIR = join(SITE_DIR, '.company-prep-snapshot')
 // Company-oriented prep (module 16) is unpublished while its packs are reworked for the
@@ -45,7 +46,7 @@ const COMPANY_PREP_SNAPSHOT_DIR = join(SITE_DIR, '.company-prep-snapshot')
 const COMPANY_PREP_PUBLISHED = false
 const LEARN_SNAPSHOT_DIR = learnSnapshotDir(SITE_DIR)
 
-const BEHAVIOURAL_ROOT = join(REPO_ROOT, '04_Behavioral_and_Leadership')
+const BEHAVIOURAL_ROOT = join(REPO_ROOT, BEHAVIOURAL)
 
 /**
  * Every live module and the tracks inside it. Track ids must be unique across all
@@ -313,7 +314,7 @@ async function main() {
       }),
     )
     await rm(COMPANY_PREP_SNAPSHOT_DIR, { recursive: true, force: true })
-    const companyDir = join(REPO_ROOT, '08_Company_Specific_Prep', 'Blitzy')
+    const companyDir = join(REPO_ROOT, BLITZY)
     for (const document of COMPANY_PREP_DOCUMENTS) {
       sourceUrls.set(
         join(companyDir, document.file),

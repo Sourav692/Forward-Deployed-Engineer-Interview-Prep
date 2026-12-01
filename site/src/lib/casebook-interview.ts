@@ -8,7 +8,7 @@ const DIR = () => join(process.cwd(), 'content', 'casebook-interview')
 
 /**
  * The interview view of a casebook, written by `scripts/casebook-interview.mjs` from
- * `02_System_Design_Case_Studies/Interview_View/<slug>/`. A case with one is served at
+ * `INTERVIEW_VIEW/<slug>/` (repo-paths.ts). A case with one is served at
  * /design/<slug>, and its full casebook at /design/<slug>/full.
  */
 export const getCasebookInterview = cache(async (slug: string): Promise<InterviewPayload | null> => {

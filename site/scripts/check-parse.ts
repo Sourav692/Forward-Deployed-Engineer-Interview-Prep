@@ -43,6 +43,7 @@ import { LESSONS, MODULES as CURRICULUM_MODULES, TRACKS as CURRICULUM_TRACKS } f
 import { AREA_TRACKS, curriculumHref } from '../src/lib/curriculum-href.ts'
 import { diagramKey } from '../src/lib/diagram-key.ts'
 import { mermaidFences } from './render-diagrams.mjs'
+import { CASEBOOK_REWRITES, RAG_COURSE, SD_COURSE } from '../src/lib/repo-paths.ts'
 import { CASEBOOK_MODULE, MODULE_AREAS, scenarioHref } from '../src/lib/scenario.ts'
 import { EXERCISE_SLUG, exerciseHref, findUnsafeHtml, headingAnchors, isAllowedSource, lessonDecision, lessonKey, slugGuard, splitH2 } from './learn.mjs'
 import { checkExplorerSnapshots } from './explorers.mjs'
@@ -498,9 +499,9 @@ for (const mod of manifest.modules) {
 const PRIVATE_REPO = 'github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep'
 // Course folders whose files lessons may link to on GitHub.
 const COURSE_FILES = [
-  `${PRIVATE_REPO}/blob/main/10_AI_System_Design/`,
-  `${PRIVATE_REPO}/blob/main/courses/rag-agents-engineering/`,
-  `${PRIVATE_REPO}/tree/main/courses/rag-agents-engineering/`,
+  `${PRIVATE_REPO}/blob/main/${SD_COURSE}/`,
+  `${PRIVATE_REPO}/blob/main/${RAG_COURSE}/`,
+  `${PRIVATE_REPO}/tree/main/${RAG_COURSE}/`,
 ]
 const BUILD_ARTEFACTS = ['CASE_STUDY_INDEX.xlsx', 'Interview-ready v2', 'for a viewer that draws Mermaid']
 for (const dir of [CONTENT]) {
@@ -508,7 +509,7 @@ for (const dir of [CONTENT]) {
     if (!/\.(md|json|html)$/.test(file)) continue
     const text = await readFile(join(dir, file), 'utf8')
     // The repository has been public since November 2026. The AI System Design course links its
-    // lab code, ADRs and records under 10_AI_System_Design/ there (owner decision, 3 November 2026,
+    // lab code, ADRs and records under SD_COURSE there (owner decision, 3 November 2026,
     // task SDC-05), and the RAG & Agents Engineering course its notebooks and files under
     // courses/rag-agents-engineering/ (merged 30 November 2026); any other link to the repository
     // is still an authoring leak.
@@ -693,7 +694,7 @@ const acronymPages = new Map<string, Set<string>>()
 // is emphasis, not an acronym.
 const lowerWords = new Set<string>()
 const scanFiles: string[] = []
-const CASEBOOKS = resolve(SITE_ROOT, '..', '02_System_Design_Case_Studies', 'Casebook_Rewrites')
+const CASEBOOKS = resolve(SITE_ROOT, '..', CASEBOOK_REWRITES)
 for (const mod of manifest.modules) {
   for (const track of mod.tracks) {
     for (const s of track.scenarios) {

@@ -9,12 +9,13 @@
  * is replaced) or a RegExp; a rule that matches nothing fails, so a source edit cannot leave
  * a dead rule behind. After the rules, any surviving `CUT` term fails too.
  */
+import { BEHAVIOURAL as BEHAVIOURAL_ROOT, BEHAVIOURAL_WORKSHEETS, RAG_THEORY } from '../src/lib/repo-paths.ts'
 
 /** Vendor platform names the site never shows. */
 export const CUT = /databricks|unity catalog|delta sync|genie|lakebase|lakeview|unity gateway|agent bricks|\bDBUs?\b/i
 
-const COURSE = '01_Concept_Tutorials/RAG_Agents_Engineering'
-const BEHAVIOURAL = '04_Behavioral_and_Leadership/fde_competencies'
+const COURSE = RAG_THEORY
+const BEHAVIOURAL = BEHAVIOURAL_WORKSHEETS
 
 export const SITE_TEXT_EDITS = {
   [`${BEHAVIOURAL}/01_customer_focus_and_discovery.md`]: [
@@ -120,7 +121,7 @@ export const namesVendor = (text) => CUT.test(text)
  */
 export function siteText(path, markdown) {
   let md = markdown
-  if (path.startsWith('04_Behavioral_and_Leadership/')) {
+  if (path.startsWith(`${BEHAVIOURAL_ROOT}/`)) {
     for (const [from, to] of STORY_TAGS) md = typeof from === 'string' ? md.split(from).join(to) : md.replace(from, to)
     const tag = md.split('\n').find((l) => STORY_TAG.test(l))
     if (tag) throw new Error(`${path}: an author's story tag is left; add a STORY_TAGS rule in site-text-edits.mjs:\n  ${tag.trim()}`)
