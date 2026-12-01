@@ -57,15 +57,30 @@ import { readingMinutes } from '../src/lib/editorial.ts'
  * CI's run after it. CI needs the full history (`fetch-depth: 0`). The returned
  * function gives the newest date of the files it is passed, or null when git knows
  * none of them (or there is no git), and the page then shows no date.
+ *
+ * Dates follow renames: the log runs newest first, so each rename seen maps the old
+ * path to the file's current path, and older commits on the old path date the current
+ * file. A commit whose message carries the trailer `Repo-Layout: move` (a pure layout
+ * move, and the link rewrites that go with it) still maps paths but dates nothing.
  */
 export function gitDates(repoRoot) {
   const dates = new Map()
   try {
     const git = (...args) => execFileSync('git', ['-c', 'core.quotePath=false', ...args], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 1 << 26 })
+    const current = new Map() // historical path -> current path
     let date = null
-    for (const line of git('log', '--format=%x00%as', '--name-only').split('\n')) {
-      if (line.startsWith('\0')) date = line.slice(1)
-      else if (line && date && !(dates.get(line) >= date)) dates.set(line, date)
+    const log = git('log', '-M', '--name-status', '--format=%x00%as %(trailers:key=Repo-Layout,valueonly,separator=%x2C)')
+    for (const line of log.split('\n')) {
+      if (line.startsWith('\0')) {
+        const [day, trailer] = line.slice(1).split(' ')
+        date = /(^|,)\s*move\s*($|,)/i.test(trailer) ? null : day
+        continue
+      }
+      if (!line) continue
+      const [status, path, renamedTo] = line.split('\t')
+      const file = current.get(renamedTo ?? path) ?? renamedTo ?? path
+      if (status.startsWith('R')) current.set(path, file)
+      if (date && !(dates.get(file) >= date)) dates.set(file, date)
     }
     const today = new Date().toLocaleDateString('en-CA')
     const status = git('status', '--porcelain', '-z', '--untracked-files=all').split('\0')
