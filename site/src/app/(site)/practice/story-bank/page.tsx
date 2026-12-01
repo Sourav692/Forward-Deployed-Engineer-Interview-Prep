@@ -17,7 +17,7 @@ import { SHOW_STUDY_TIME } from '@/lib/study-time'
 
 /**
  * The behavioural Story Bank (CONTENT-15): markdown from
- * `04_Behavioral_and_Leadership/story_bank.md`, synced to
+ * `story_bank.md` in `BEHAVIOURAL` (repo-paths.ts), synced to
  * `content/behavioural/` and rendered with the same reading panel as the case studies.
  * It lives at /practice/story-bank beside the worksheets it answers (ENH-17); the static
  * `story-bank` segment takes precedence over the `[worksheetSlug]` route.

@@ -3,11 +3,12 @@ import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { TITLE_OVERRIDES, TRACKS, readingMinutes } from '../src/lib/editorial.ts'
 import { CASEBOOK_MODULE, scenarioHref } from '../src/lib/scenario.ts'
+import { CASEBOOK_REWRITES } from '../src/lib/repo-paths.ts'
 
 const hash = value => createHash('sha256').update(value).digest('hex')
 
 /**
- * Module 15 (the casebook at /design) from `02_System_Design_Case_Studies/Casebook_Rewrites/`.
+ * Module 15 (the casebook at /design) from `CASEBOOK_REWRITES` (repo-paths.ts).
  *
  * Each case's authored Markdown plus its checked reader snapshot become
  * `content/casebooks/<slug>.json`; never edit content/ directly. `casebook-pages.json` fixes
@@ -16,7 +17,7 @@ const hash = value => createHash('sha256').update(value).digest('hex')
  * entry there. `sourceUrls` maps each case folder to its page for the Learn live lessons.
  */
 export async function syncCasebookRewrites({ repoRoot, siteDir, sourceUrls }) {
-  const source = join(repoRoot, '02_System_Design_Case_Studies', 'Casebook_Rewrites')
+  const source = join(repoRoot, CASEBOOK_REWRITES)
   const pages = JSON.parse(await readFile(new URL('./casebook-pages.json', import.meta.url), 'utf8'))
   const onDisk = (await readdir(source, { withFileTypes: true })).filter(item => item.isDirectory()).map(item => item.name).sort()
   const listed = pages.flatMap(track => track.scenarios.map(scenario => scenario.slug)).sort()

@@ -7,6 +7,7 @@
 import { cp, mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { TRACKS } from '../src/lib/editorial.ts'
+import { BLITZY } from '../src/lib/repo-paths.ts'
 
 export const COMPANY_PREP_MODULE_ID = '16-company-oriented-prep'
 export const COMPANY_PREP_TRACK_ID = 'blitzy-prep'
@@ -45,7 +46,7 @@ async function isDirectory(path) {
 }
 
 export async function syncCompanyPrep({ repoRoot, outDir, snapshotDir }) {
-  const sourceDir = join(repoRoot, '08_Company_Specific_Prep', 'Blitzy')
+  const sourceDir = join(repoRoot, BLITZY)
   const track = TRACKS[TRACK_ID]
   if (!track) throw new Error(`Track "${TRACK_ID}" has no editorial entry`)
 

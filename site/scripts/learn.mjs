@@ -49,6 +49,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { LESSONS, MODULES, RENAMED, TRACKS } from '../src/lib/curriculum.ts'
 import { curriculumHref } from '../src/lib/curriculum-href.ts'
 import { readingMinutes } from '../src/lib/editorial.ts'
+import { ALLOWED_ROOTS, PRESENCE_ROOTS } from '../src/lib/repo-paths.ts'
 
 /**
  * When each source last changed, as `YYYY-MM-DD` (audit check PQ-15), from one
@@ -128,26 +129,11 @@ export function stripRepoReferences(markdown) {
   })
 }
 
-/**
- * The only root folders the Learn sync may read (SEC-01). An allow-list, not a
- * deny-list: a new private folder stays private until someone adds it here.
- */
-export const ALLOWED_ROOTS = [
-  '00_Start_Here/',
-  '01_Concept_Tutorials/',
-  '02_System_Design_Case_Studies/',
-  '03_Practice_Worksheets_and_Keys/',
-  '04_Behavioral_and_Leadership/',
-  '05_FDE_Delivery_and_Scoping/',
-  '07_Last_Day_Revision/',
-  '08_Company_Specific_Prep/Blitzy/',
-]
+/** The only root folders the Learn sync may read (SEC-01); the list is in repo-paths.ts. */
+export { ALLOWED_ROOTS }
 
 /** Module statuses whose lessons are not published at all. */
 export const UNPUBLISHED_STATUSES = ['on-hold', 'coming-soon']
-
-/** Folders whose presence means the Learn sources are available. */
-const PRESENCE_ROOTS = ['01_Concept_Tutorials', '05_FDE_Delivery_and_Scoping']
 
 export const isAllowedSource = (source) =>
   !source.includes('..') && !source.toLowerCase().endsWith('.pdf') && ALLOWED_ROOTS.some((root) => source.startsWith(root))
