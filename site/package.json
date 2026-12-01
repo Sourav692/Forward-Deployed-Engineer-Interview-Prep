@@ -7,7 +7,8 @@
   },
   "scripts": {
     "sync": "node scripts/sync-content.mjs",
-    "check:content": "node scripts/check-parse.ts",
+    "check:content": "node scripts/check-parse.ts && node scripts/check-repo-links.ts",
+    "check:repo-links": "node scripts/check-repo-links.ts",
     "check:curriculum": "node scripts/check-curriculum.ts",
     "check:rules": "node scripts/check-progress-rules.ts",
     "check:store": "node scripts/check-progress-store.ts",
