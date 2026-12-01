@@ -23,6 +23,7 @@
     "import:rag-theory": "node scripts/rag-theory-import.mjs",
     "import:sd-course": "node scripts/sd-course-import.mjs",
     "check:rag-import": "node scripts/check-rag-import.ts",
+    "repo:layout": "node scripts/repo-layout.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
