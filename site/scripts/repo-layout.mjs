@@ -24,7 +24,9 @@
  * - Casebook, practice, company prep and the archive list keep their file names.
  * - Another file goes with the area that links to it (when it sits at or below the linking
  *   file's folder) or with the one module folder that took every source of its folder.
- *   Anything else is reported as unplaced and stays where it is; links to it are kept valid.
+ *   Any other file beside an area's sources (an old folder README) goes to
+ *   archive/retired-sources/<old path> with that area; a file beside none goes to
+ *   archive/<old path> with the archive move (company-prep area).
  */
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -77,6 +79,17 @@ const under = (path, dir) => path === dir || path.startsWith(`${dir}/`)
 const isPlaced = (path) => NEW_ROOTS.some((root) => path.startsWith(root))
 const stemOf = (name) => name.replace(/\.[^./]+$/, '')
 const extOf = (name) => name.slice(stemOf(name).length)
+
+/**
+ * Where a leftover content file goes (owner's rules, 1 December 2026): one beside an area's
+ * sources (an old folder README, or a folder its lessons split) is archived as a retired
+ * source with that area; any other is archived under its old path with the archive move.
+ * Returns [new path, area, reason].
+ */
+export const leftoverHome = (file, besideArea) =>
+  besideArea
+    ? [`${RETIRED}/${file}`, besideArea, 'old folder file, archived']
+    : [`archive/${file}`, 'company-prep', 'unlisted file, archived']
 
 // ------------------------------------------------------------------ link rewriting
 
@@ -330,13 +343,15 @@ export function buildTable(files = trackedFiles()) {
         const rel = posix.relative(dir, f)
         const name = posix.basename(f)
         if (targets.size === 1 && !/^readme\.md$/i.test(name)) claim(f, posix.join([...targets][0], rel), moves.get(inDir[0]).area, 'folder went whole to one module')
-        else unplaced.push({ file: f, area: moves.get(inDir[0]).area, why: targets.size > 1 ? `its folder split over ${targets.size} module folders` : 'a folder README (module READMEs are generated, decision 3)' })
+        else claim(f, ...leftoverHome(f, moves.get(inDir[0]).area))
         decided = true
       }
       dir = posix.dirname(dir)
     }
-    if (!decided) unplaced.push({ file: f, area: null, why: 'no source of any area beside it' })
+    if (!decided) claim(f, ...leftoverHome(f, null))
   }
+  // Only a claim conflict can leave a content file behind now.
+  for (const f of leftovers()) unplaced.push({ file: f, area: null, why: 'its archive path is taken' })
 
   // Clashes: two files with one destination.
   const seen = new Map()
@@ -475,7 +490,10 @@ function selfTest() {
   assert.equal(fromX('[ref]: y.md "Title"'), '[ref]: ../m2/y.md "Title"')
   // Left alone: absolute URLs, site paths, anchors, code.
   for (const keep of ['[u](https://example.com/y.md)', '[p](/learn/x)', '[h](#top)', '`[y](y.md)`', '```\n[y](y.md)\n```']) assert.equal(fromX(keep), keep)
-  console.log('repo-layout self-test: 15 checks passed')
+  // Leftover files: beside an area's sources, and beside none.
+  assert.deepEqual(leftoverHome('07_Last_Day_Revision/README.md', 'interview'), ['archive/retired-sources/07_Last_Day_Revision/README.md', 'interview', 'old folder file, archived'])
+  assert.deepEqual(leftoverHome('00_Start_Here/CASE_STUDY_INDEX.xlsx', null), ['archive/00_Start_Here/CASE_STUDY_INDEX.xlsx', 'company-prep', 'unlisted file, archived'])
+  console.log('repo-layout self-test: 17 checks passed')
 }
 
 // ------------------------------------------------------------------ main
