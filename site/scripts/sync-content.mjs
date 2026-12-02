@@ -33,6 +33,7 @@ import { gitDates, learnSnapshotDir, snapshotLearn, syncLearn } from './learn.mj
 import { STORY_BANK, TITLE_OVERRIDES, TRACKS, readingMinutes } from '../src/lib/editorial.ts'
 import { scenarioHref } from '../src/lib/scenario.ts'
 import { BEHAVIOURAL, BLITZY, PRACTICE } from '../src/lib/repo-paths.ts'
+import { writeRepoIndexes } from './repo-indexes.mjs'
 
 const SITE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO_ROOT = resolve(SITE_DIR, '..')
@@ -347,6 +348,10 @@ async function main() {
     storyBankUpdated: updatedOf(join(BEHAVIOURAL_ROOT, STORY_BANK.source)),
   }
   await writeFile(join(OUT_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2))
+
+  // Folder indexes in the site-shaped tree (repo-mirrors-site, decision 3); none until the moves land.
+  const indexes = writeRepoIndexes(REPO_ROOT)
+  if (indexes) console.log(`folder indexes: ${indexes} README.md written`)
 
   // Diagrams last, once every page's markdown is written: each ```mermaid fence becomes
   // public/diagrams/<key>-light|dark.svg, drawn only when new (ENH-24b).
