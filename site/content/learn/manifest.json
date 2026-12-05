@@ -9016,7 +9016,7 @@
       "module": "building-the-story-bank",
       "kind": "live",
       "publish": "own",
-      "source": "04_Behavioral_and_Leadership/story_bank.md",
+      "source": "practice/behavioural/story_bank.md",
       "estMinutes": 33,
       "href": "/practice/story-bank"
     },
@@ -9027,7 +9027,7 @@
       "module": "building-the-story-bank",
       "kind": "live",
       "publish": "own",
-      "source": "04_Behavioral_and_Leadership/fde_competencies/01_customer_focus_and_discovery.md",
+      "source": "practice/behavioural/01_customer_focus_and_discovery.md",
       "estMinutes": 4,
       "href": "/practice/customer-focus-and-discovery"
     },
@@ -9038,7 +9038,7 @@
       "module": "building-the-story-bank",
       "kind": "live",
       "publish": "own",
-      "source": "04_Behavioral_and_Leadership/fde_competencies/02_communication_and_influence.md",
+      "source": "practice/behavioural/02_communication_and_influence.md",
       "estMinutes": 5,
       "href": "/practice/communication-and-influence"
     },
@@ -9049,7 +9049,7 @@
       "module": "building-the-story-bank",
       "kind": "live",
       "publish": "own",
-      "source": "04_Behavioral_and_Leadership/fde_competencies/03_pushback_and_saying_no.md",
+      "source": "practice/behavioural/03_pushback_and_saying_no.md",
       "estMinutes": 4,
       "href": "/practice/pushback-and-saying-no"
     },
@@ -9060,7 +9060,7 @@
       "module": "building-the-story-bank",
       "kind": "live",
       "publish": "own",
-      "source": "04_Behavioral_and_Leadership/fde_competencies/04_delivery_under_pressure.md",
+      "source": "practice/behavioural/04_delivery_under_pressure.md",
       "estMinutes": 4,
       "href": "/practice/delivery-under-pressure"
     },
@@ -9071,7 +9071,7 @@
       "module": "building-the-story-bank",
       "kind": "live",
       "publish": "own",
-      "source": "04_Behavioral_and_Leadership/fde_competencies/05_ownership_standards_and_failure.md",
+      "source": "practice/behavioural/05_ownership_standards_and_failure.md",
       "estMinutes": 6,
       "href": "/practice/ownership-standards-and-failure"
     },
@@ -9082,7 +9082,7 @@
       "module": "building-the-story-bank",
       "kind": "live",
       "publish": "own",
-      "source": "04_Behavioral_and_Leadership/fde_competencies/06_scale_beyond_yourself.md",
+      "source": "practice/behavioural/06_scale_beyond_yourself.md",
       "estMinutes": 4,
       "href": "/practice/scale-beyond-yourself"
     },
@@ -9093,7 +9093,7 @@
       "module": "building-the-story-bank",
       "kind": "live",
       "publish": "own",
-      "source": "04_Behavioral_and_Leadership/fde_competencies/07_leading_people.md",
+      "source": "practice/behavioural/07_leading_people.md",
       "estMinutes": 5,
       "href": "/practice/leading-people"
     },
@@ -9116,7 +9116,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/01_internal_knowledge_assistant.md",
+      "source": "practice/discovery/01_internal_knowledge_assistant.md",
       "estMinutes": 3,
       "href": "/practice/internal-knowledge-assistant"
     },
@@ -9127,7 +9127,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/02_sales_copilot.md",
+      "source": "practice/discovery/02_sales_copilot.md",
       "estMinutes": 2,
       "href": "/practice/sales-copilot"
     },
@@ -9138,7 +9138,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/03_financial_compliance_reviewer.md",
+      "source": "practice/discovery/03_financial_compliance_reviewer.md",
       "estMinutes": 2,
       "href": "/practice/financial-compliance-reviewer"
     },
@@ -9149,7 +9149,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/04_healthcare_prior_auth_assistant.md",
+      "source": "practice/discovery/04_healthcare_prior_auth_assistant.md",
       "estMinutes": 2,
       "href": "/practice/healthcare-prior-auth-assistant"
     },
@@ -9160,7 +9160,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/05_legal_contract_copilot.md",
+      "source": "practice/discovery/05_legal_contract_copilot.md",
       "estMinutes": 2,
       "href": "/practice/legal-contract-copilot"
     },
@@ -9171,7 +9171,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/06_sre_triage_agent.md",
+      "source": "practice/discovery/06_sre_triage_agent.md",
       "estMinutes": 2,
       "href": "/practice/sre-triage-agent"
     },
@@ -9182,7 +9182,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/07_multi_tenant_saas_support.md",
+      "source": "practice/discovery/07_multi_tenant_saas_support.md",
       "estMinutes": 2,
       "href": "/practice/multi-tenant-saas-support"
     },
@@ -9193,7 +9193,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/08_retail_demand_explainer.md",
+      "source": "practice/discovery/08_retail_demand_explainer.md",
       "estMinutes": 2,
       "href": "/practice/retail-demand-explainer"
     },
@@ -9204,7 +9204,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/09_service_now_ticket_agent.md",
+      "source": "practice/discovery/09_service_now_ticket_agent.md",
       "estMinutes": 2,
       "href": "/practice/service-now-ticket-agent"
     },
@@ -9215,7 +9215,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/10_executive_dashboard_copilot.md",
+      "source": "practice/discovery/10_executive_dashboard_copilot.md",
       "estMinutes": 2,
       "href": "/practice/executive-dashboard-copilot"
     },
@@ -9226,7 +9226,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/01_enterprise_knowledge_assistant_rag.md",
+      "source": "practice/system-design/01_enterprise_knowledge_assistant_rag.md",
       "estMinutes": 4,
       "href": "/practice/enterprise-knowledge-assistant-rag"
     },
@@ -9237,7 +9237,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/02_secure_multi_tenant_ai_platform.md",
+      "source": "practice/system-design/02_secure_multi_tenant_ai_platform.md",
       "estMinutes": 3,
       "href": "/practice/secure-multi-tenant-ai-platform"
     },
@@ -9248,7 +9248,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/03_natural_language_to_sql_analytics_assistant.md",
+      "source": "practice/system-design/03_natural_language_to_sql_analytics_assistant.md",
       "estMinutes": 4,
       "href": "/practice/natural-language-to-sql-analytics-assistant"
     },
@@ -9259,7 +9259,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/04_ai_customer_support_automation.md",
+      "source": "practice/system-design/04_ai_customer_support_automation.md",
       "estMinutes": 3,
       "href": "/practice/ai-customer-support-automation"
     },
@@ -9270,7 +9270,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/07_ai_system_for_an_air_gapped_environment.md",
+      "source": "practice/system-design/07_ai_system_for_an_air_gapped_environment.md",
       "estMinutes": 3,
       "href": "/practice/ai-system-for-an-air-gapped-environment"
     },
@@ -9281,7 +9281,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/09_llm_evaluation_and_release_gating_platform.md",
+      "source": "practice/system-design/09_llm_evaluation_and_release_gating_platform.md",
       "estMinutes": 4,
       "href": "/practice/llm-evaluation-and-release-gating-platform"
     },
@@ -9292,7 +9292,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/10_high_volume_batch_inference_system.md",
+      "source": "practice/system-design/10_high_volume_batch_inference_system.md",
       "estMinutes": 4,
       "href": "/practice/high-volume-batch-inference-system"
     },
@@ -9303,7 +9303,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/11_tool_using_ai_agent_with_safety_controls.md",
+      "source": "practice/system-design/11_tool_using_ai_agent_with_safety_controls.md",
       "estMinutes": 4,
       "href": "/practice/tool-using-ai-agent-with-safety-controls"
     },
@@ -9314,7 +9314,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/13_reliable_workflow_orchestration_system.md",
+      "source": "practice/system-design/13_reliable_workflow_orchestration_system.md",
       "estMinutes": 3,
       "href": "/practice/reliable-workflow-orchestration-system"
     },
@@ -9325,7 +9325,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/15_observability_customer_facing_ai_application.md",
+      "source": "practice/system-design/15_observability_customer_facing_ai_application.md",
       "estMinutes": 3,
       "href": "/practice/observability-customer-facing-ai-application"
     },
@@ -9336,7 +9336,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/17_configurable_platform_customer_specific_workflows.md",
+      "source": "practice/system-design/17_configurable_platform_customer_specific_workflows.md",
       "estMinutes": 3,
       "href": "/practice/configurable-platform-customer-specific-workflows"
     },
@@ -9347,7 +9347,7 @@
       "module": "case-study-worksheets",
       "kind": "live",
       "publish": "own",
-      "source": "03_Practice_Worksheets_and_Keys/System_Design_Worksheets/21_enterprise_chatbot_platform.md",
+      "source": "practice/system-design/21_enterprise_chatbot_platform.md",
       "estMinutes": 3,
       "href": "/practice/enterprise-chatbot-platform"
     },
