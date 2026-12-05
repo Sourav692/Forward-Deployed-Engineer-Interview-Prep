@@ -1,6 +1,6 @@
 # Project rewrite tracker
 
-For this project (the forwarddeployedprep.com site repository), each case lives in `02_System_Design_Case_Studies/Casebook_Rewrites/<slug>/`: the maintained `casebook.md` and `case.json`, the captured `source.json` and `source-assets/`, the reviewer's `visual-review.json`, the generated `reader.html` and `snapshot.json`, and the latest production `live-check.json`. The authoritative tracker record is `rewrite-tracker.json` in that folder, with the generated view `TRACKER.md` beside it.
+For this project (the forwarddeployedprep.com site repository), each case lives in `casebook/<slug>/`: the maintained `casebook.md` and `case.json`, the captured `source.json` and `source-assets/`, the reviewer's `visual-review.json`, the generated `reader.html` and `snapshot.json`, and the latest production `live-check.json`. The authoritative tracker record is `rewrite-tracker.json` in that folder, with the generated view `TRACKER.md` beside it.
 
 Per case, from the repository root: `scripts/finish_case.py SLUG` builds the offline bundle and check reports in `.casebook-build/SLUG/` (git-ignored); `scripts/publish.py --slug SLUG` writes `reader.html` and `snapshot.json`; `npm run sync` in `site/` copies them into the deployed content. The casebook tracker records prose rewriting, not just a new layout or publication.
 
@@ -20,7 +20,7 @@ Checks are `source_coverage`, `editorial_review`, `structural_validation`, `brow
 Use `--artifact name=path` for each actual output. Paths relative to the repository are preferred. `markdown`, `html`, `coverage`, and `validation` artifacts are required for completion. `sample` can link a partial teaching example without implying a complete case draft. `--note` records the work, and `--next` records what remains.
 
 ```sh
-python3 .claude/skills/casebook-content/scripts/tracker.py --set CASE-SLUG "Review draft" --check source_coverage=passed --evidence "Compared the source inventory with the output anchors; see 02_System_Design_Case_Studies/Casebook_Rewrites/CASE-SLUG/case.json." --artifact coverage=02_System_Design_Case_Studies/Casebook_Rewrites/CASE-SLUG/case.json --note "Source comparison passed; editorial review remains." --next "Finish the voice pass and review the diagrams."
+python3 .claude/skills/casebook-content/scripts/tracker.py --set CASE-SLUG "Review draft" --check source_coverage=passed --evidence "Compared the source inventory with the output anchors; see casebook/CASE-SLUG/case.json." --artifact coverage=casebook/CASE-SLUG/case.json --note "Source comparison passed; editorial review remains." --next "Finish the voice pass and review the diagrams."
 ```
 
 The script rejects Complete until content mode is `teach`, all five rewrite sections are complete, all five checks pass with evidence, and the four required artifacts exist. This enforces recorded completion criteria; a human or agent still needs to perform the editorial comparison honestly. Failed completion attempts leave the JSON and Markdown unchanged.

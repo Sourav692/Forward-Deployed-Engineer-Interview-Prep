@@ -33,9 +33,14 @@ export const STUDY_PLANS = '09_Study_Plans'
 export const SD_COURSE = '10_AI_System_Design'
 export const REFERENCE_LIBRARY = '99_Reference_Library'
 export const RAG_COURSE = 'courses/rag-agents-engineering'
+export const CASEBOOK = 'casebook'
 
-export const CASEBOOK_REWRITES = `${CASE_STUDIES}/Casebook_Rewrites`
-export const INTERVIEW_VIEW = `${CASE_STUDIES}/Interview_View`
+/** One folder per case: casebook.md, case.json and the rest, plus `interview-view/` when the case has one. */
+export const CASEBOOK_REWRITES = CASEBOOK
+/** The interview view's shared tooling (README, tracker, build and check scripts); not a case. */
+export const INTERVIEW_VIEW = `${CASEBOOK}/interview-view`
+/** A case's interview view lives in this subfolder of its case folder. */
+export const INTERVIEW_VIEW_DIR = 'interview-view'
 export const BEHAVIOURAL_WORKSHEETS = `${BEHAVIOURAL}/fde_competencies`
 export const BLITZY = `${COMPANY_PREP}/Blitzy`
 export const CONSOLIDATED_LESSONS = `${CONCEPT_TUTORIALS}/Consolidated_Lessons`
@@ -50,6 +55,7 @@ export const ALLOWED_ROOTS = [
   `${START_HERE}/`,
   `${CONCEPT_TUTORIALS}/`,
   `${CASE_STUDIES}/`,
+  `${CASEBOOK}/`,
   `${PRACTICE}/`,
   `${BEHAVIOURAL}/`,
   `${DELIVERY}/`,

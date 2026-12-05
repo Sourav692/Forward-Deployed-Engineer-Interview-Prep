@@ -3,7 +3,7 @@ import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { TITLE_OVERRIDES, TRACKS, readingMinutes } from '../src/lib/editorial.ts'
 import { CASEBOOK_MODULE, scenarioHref } from '../src/lib/scenario.ts'
-import { CASEBOOK_REWRITES } from '../src/lib/repo-paths.ts'
+import { CASEBOOK_REWRITES, INTERVIEW_VIEW_DIR } from '../src/lib/repo-paths.ts'
 
 const hash = value => createHash('sha256').update(value).digest('hex')
 
@@ -19,7 +19,7 @@ const hash = value => createHash('sha256').update(value).digest('hex')
 export async function syncCasebookRewrites({ repoRoot, siteDir, sourceUrls }) {
   const source = join(repoRoot, CASEBOOK_REWRITES)
   const pages = JSON.parse(await readFile(new URL('./casebook-pages.json', import.meta.url), 'utf8'))
-  const onDisk = (await readdir(source, { withFileTypes: true })).filter(item => item.isDirectory()).map(item => item.name).sort()
+  const onDisk = (await readdir(source, { withFileTypes: true })).filter(item => item.isDirectory() && item.name !== INTERVIEW_VIEW_DIR).map(item => item.name).sort()
   const listed = pages.flatMap(track => track.scenarios.map(scenario => scenario.slug)).sort()
   if (onDisk.join() !== listed.join()) {
     throw new Error(`Casebook folders and site/scripts/casebook-pages.json differ: on disk ${onDisk.join(', ')}; listed ${listed.join(', ')}`)

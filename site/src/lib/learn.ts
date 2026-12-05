@@ -20,7 +20,7 @@ import type {
 import { parseReading, type ReadingDocument } from './reading'
 import { parseExercise, type Exercise } from './exercise'
 import { studyTime, type StudyTime } from './study-time'
-import { CASE_STUDIES, CONCEPT_TUTORIALS, DELIVERY, PRACTICE, START_HERE } from './repo-paths'
+import { CASEBOOK, CASE_STUDIES, CONCEPT_TUTORIALS, DELIVERY, PRACTICE, START_HERE } from './repo-paths'
 import type { ModuleInput } from '@/components/learn/progress-model'
 
 /**
@@ -391,6 +391,7 @@ const SOURCE_NOTES: [prefix: string, note: string][] = [
   [`${CONCEPT_TUTORIALS}/`, 'From the Concept Tutorials'],
   [`${CASE_STUDIES}/Classic_Design_Walkthroughs/`, 'From the Classic Design Walkthroughs'],
   [`${CASE_STUDIES}/`, 'From the System Design Case Studies'],
+  [`${CASEBOOK}/`, 'From the System Design Case Studies'],
   [`${PRACTICE}/Mock_Interviews/`, 'From the Mock Interviews'],
   [`${PRACTICE}/Problem_Decomposition_Bank/`, 'From the Problem Decomposition Bank'],
   [`${PRACTICE}/`, 'From the Practice Worksheets'],

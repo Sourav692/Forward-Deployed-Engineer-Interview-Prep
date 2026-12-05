@@ -2,11 +2,11 @@ import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { Marked } from 'marked'
-import { INTERVIEW_VIEW } from '../src/lib/repo-paths.ts'
+import { CASEBOOK_REWRITES, INTERVIEW_VIEW_DIR } from '../src/lib/repo-paths.ts'
 
 /**
  * The casebook's interview view (/design/<slug>) from
- * `INTERVIEW_VIEW/<slug>/` (repo-paths.ts): case-brief.md, walkthrough.md,
+ * `CASEBOOK_REWRITES/<slug>/INTERVIEW_VIEW_DIR/` (repo-paths.ts): case-brief.md, walkthrough.md,
  * deep-dives.md, quick-review.md and widgets.json, authored with the casebook-interview-view skill.
  * Each becomes `content/casebook-interview/<slug>.json`; never edit content/ directly.
  * The full casebook (Casebook_Rewrites) stays the source of truth and moves to
@@ -68,24 +68,24 @@ function render(markdown, section, file) {
 }
 
 export async function syncCasebookInterview({ repoRoot, siteDir, slugs }) {
-  const source = join(repoRoot, INTERVIEW_VIEW)
+  const source = join(repoRoot, CASEBOOK_REWRITES)
   const out = join(siteDir, 'content', 'casebook-interview')
   await mkdir(out, { recursive: true })
   if (!existsSync(source)) return []
   const done = []
-  const folders = (await readdir(source, { withFileTypes: true })).filter(d => d.isDirectory() && /^[a-z0-9-]+$/.test(d.name)).map(d => d.name).sort()
+  const folders = (await readdir(source, { withFileTypes: true })).filter(d => d.isDirectory() && /^[a-z0-9-]+$/.test(d.name) && d.name !== INTERVIEW_VIEW_DIR && existsSync(join(source, d.name, INTERVIEW_VIEW_DIR))).map(d => d.name).sort()
   for (const slug of folders) {
-    if (!slugs.includes(slug)) throw new Error(`Interview_View/${slug} has no casebook case with that slug`)
-    const dir = join(source, slug)
+    if (!slugs.includes(slug)) throw new Error(`${slug}/${INTERVIEW_VIEW_DIR} has no casebook case with that slug`)
+    const dir = join(source, slug, INTERVIEW_VIEW_DIR)
     const widgets = JSON.parse(await readFile(join(dir, 'widgets.json'), 'utf8'))
     const sections = []
     for (const { id, label } of INTERVIEW_SECTIONS) {
       const file = join(dir, `${id}.md`)
-      if (!existsSync(file)) throw new Error(`Interview_View/${slug} is missing ${id}.md`)
+      if (!existsSync(file)) throw new Error(`${slug}/${INTERVIEW_VIEW_DIR} is missing ${id}.md`)
       const { html, toc, widgets: keys } = render(await readFile(file, 'utf8'), id, `${slug}/${id}.md`)
       for (const key of keys) {
         const widget = widgets[key]
-        if (!widget || !WIDGET_TYPES.has(widget.type)) throw new Error(`Interview_View/${slug}: widget "${key}" is missing or has an unknown type`)
+        if (!widget || !WIDGET_TYPES.has(widget.type)) throw new Error(`${slug}/${INTERVIEW_VIEW_DIR}: widget "${key}" is missing or has an unknown type`)
       }
       sections.push({ id, label, html, toc })
     }

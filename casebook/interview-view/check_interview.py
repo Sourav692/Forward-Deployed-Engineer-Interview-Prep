@@ -1,7 +1,7 @@
 """Checks for one interview-view case: heading coverage, numbers, table rows, browser run.
 
 Usage: python3 check_interview.py <slug> [--no-browser]
-Reads ../Casebook_Rewrites/<slug>/casebook.md and ./<slug>/*.md, *.html, widgets.json.
+Reads ../<slug>/casebook.md and ../<slug>/interview-view/*.md, *.html, widgets.json.
 Prints a report; exits 1 if any check fails. Heading and number misses need a human look:
 the condensed text may carry the item under different words.
 """
@@ -69,8 +69,8 @@ def md_rows(text):
 
 def main():
     slug = sys.argv[1]
-    src = (HERE.parent / "Casebook_Rewrites" / slug / "casebook.md").read_text()
-    out_dir = HERE / slug
+    src = (HERE.parent / slug / "casebook.md").read_text()
+    out_dir = HERE.parent / slug / "interview-view"
     ok = True
     for key, title in SECTIONS.items():
         md_path = out_dir / f"{key}.md"

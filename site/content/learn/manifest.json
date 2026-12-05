@@ -5273,7 +5273,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/evaluation-and-release-gating/",
+      "source": "casebook/evaluation-and-release-gating/",
       "estMinutes": 73,
       "href": "/design/evaluation-and-release-gating"
     },
@@ -5284,7 +5284,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/secure-multi-tenant-ai-platform/",
+      "source": "casebook/secure-multi-tenant-ai-platform/",
       "estMinutes": 90,
       "href": "/design/secure-multi-tenant-ai-platform"
     },
@@ -5295,7 +5295,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/observability-and-production-diagnosis/",
+      "source": "casebook/observability-and-production-diagnosis/",
       "estMinutes": 76,
       "href": "/design/observability-and-production-diagnosis"
     },
@@ -5306,7 +5306,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/scale-prototype-to-production/",
+      "source": "casebook/scale-prototype-to-production/",
       "estMinutes": 56,
       "href": "/design/scale-prototype-to-production"
     },
@@ -5317,7 +5317,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/consumer-scale-chat-service/",
+      "source": "casebook/consumer-scale-chat-service/",
       "estMinutes": 51,
       "href": "/design/consumer-scale-chat-service"
     },
@@ -5328,7 +5328,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/high-volume-batch-pipeline/",
+      "source": "casebook/high-volume-batch-pipeline/",
       "estMinutes": 79,
       "href": "/design/high-volume-batch-pipeline"
     },
@@ -5339,7 +5339,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/model-development-and-post-training/",
+      "source": "casebook/model-development-and-post-training/",
       "estMinutes": 58,
       "href": "/design/model-development-and-post-training"
     },
@@ -5350,7 +5350,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/llm-inference-serving/",
+      "source": "casebook/llm-inference-serving/",
       "estMinutes": 53,
       "href": "/design/llm-inference-serving"
     },
@@ -5621,7 +5621,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/enterprise-knowledge-assistant/",
+      "source": "casebook/enterprise-knowledge-assistant/",
       "estMinutes": 44,
       "href": "/design/enterprise-knowledge-assistant"
     },
@@ -5632,7 +5632,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/customer-support-automation/",
+      "source": "casebook/customer-support-automation/",
       "estMinutes": 77,
       "href": "/design/customer-support-automation"
     },
@@ -5643,7 +5643,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/tool-using-agent-with-safety-controls/",
+      "source": "casebook/tool-using-agent-with-safety-controls/",
       "estMinutes": 72,
       "href": "/design/tool-using-agent-with-safety-controls"
     },
@@ -5654,7 +5654,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/sre-incident-response-agent/",
+      "source": "casebook/sre-incident-response-agent/",
       "estMinutes": 72,
       "href": "/design/sre-incident-response-agent"
     },
@@ -5665,7 +5665,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/sales-copilot/",
+      "source": "casebook/sales-copilot/",
       "estMinutes": 69,
       "href": "/design/sales-copilot"
     },
@@ -5676,7 +5676,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/nl-over-governed-data/",
+      "source": "casebook/nl-over-governed-data/",
       "estMinutes": 87,
       "href": "/design/nl-over-governed-data"
     },
@@ -5687,7 +5687,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/document-review-copilot/",
+      "source": "casebook/document-review-copilot/",
       "estMinutes": 44,
       "href": "/design/document-review-copilot"
     },
@@ -5698,7 +5698,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/enterprise-coding-assistant/",
+      "source": "casebook/enterprise-coding-assistant/",
       "estMinutes": 58,
       "href": "/design/enterprise-coding-assistant"
     },
@@ -5709,7 +5709,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/deep-research-agent/",
+      "source": "casebook/deep-research-agent/",
       "estMinutes": 68,
       "href": "/design/deep-research-agent"
     },
@@ -5720,7 +5720,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/scoping-to-deployed-agent/",
+      "source": "casebook/scoping-to-deployed-agent/",
       "estMinutes": 65,
       "href": "/design/scoping-to-deployed-agent"
     },
@@ -5731,7 +5731,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/agent-platform-for-non-technical-users/",
+      "source": "casebook/agent-platform-for-non-technical-users/",
       "estMinutes": 61,
       "href": "/design/agent-platform-for-non-technical-users"
     },
@@ -5742,7 +5742,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/real-time-call-assistant/",
+      "source": "casebook/real-time-call-assistant/",
       "estMinutes": 60,
       "href": "/design/real-time-call-assistant"
     },
@@ -5753,7 +5753,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/logistics-exception-handling/",
+      "source": "casebook/logistics-exception-handling/",
       "estMinutes": 63,
       "href": "/design/logistics-exception-handling"
     },
@@ -5764,7 +5764,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/recruiting-platform/",
+      "source": "casebook/recruiting-platform/",
       "estMinutes": 38,
       "href": "/design/recruiting-platform"
     },
@@ -5775,7 +5775,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/production-llm-gateway/",
+      "source": "casebook/production-llm-gateway/",
       "estMinutes": 39,
       "href": "/design/production-llm-gateway"
     },
@@ -5786,7 +5786,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/travel-agent-worked-example/",
+      "source": "casebook/travel-agent-worked-example/",
       "estMinutes": 43,
       "href": "/design/travel-agent-worked-example"
     },
@@ -5797,7 +5797,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/air-gapped-ai-system/",
+      "source": "casebook/air-gapped-ai-system/",
       "estMinutes": 99,
       "href": "/design/air-gapped-ai-system"
     },
@@ -5808,7 +5808,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/reliable-workflow-orchestration/",
+      "source": "casebook/reliable-workflow-orchestration/",
       "estMinutes": 107,
       "href": "/design/reliable-workflow-orchestration"
     },
@@ -5819,7 +5819,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/configurable-platform-customer-workflows/",
+      "source": "casebook/configurable-platform-customer-workflows/",
       "estMinutes": 110,
       "href": "/design/configurable-platform-customer-workflows"
     },
@@ -5830,7 +5830,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/enterprise-chatbot-platform/",
+      "source": "casebook/enterprise-chatbot-platform/",
       "estMinutes": 93,
       "href": "/design/enterprise-chatbot-platform"
     },
@@ -5841,7 +5841,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/prioritize-ai-use-cases/",
+      "source": "casebook/prioritize-ai-use-cases/",
       "estMinutes": 64,
       "href": "/design/prioritize-ai-use-cases"
     },
@@ -5852,7 +5852,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/build-when-customer-data-is-poor/",
+      "source": "casebook/build-when-customer-data-is-poor/",
       "estMinutes": 51,
       "href": "/design/build-when-customer-data-is-poor"
     },
@@ -5863,7 +5863,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/self-adapting-agent/",
+      "source": "casebook/self-adapting-agent/",
       "estMinutes": 71,
       "href": "/design/self-adapting-agent"
     },
@@ -5874,7 +5874,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/personal-assistant-with-memory/",
+      "source": "casebook/personal-assistant-with-memory/",
       "estMinutes": 56,
       "href": "/design/personal-assistant-with-memory"
     },
@@ -5885,7 +5885,7 @@
       "module": "scenario-library",
       "kind": "live",
       "publish": "own",
-      "source": "02_System_Design_Case_Studies/Casebook_Rewrites/decomposition-classics-67-68-69/",
+      "source": "casebook/decomposition-classics-67-68-69/",
       "estMinutes": 52,
       "href": "/design/decomposition-classics-67-68-69"
     },
