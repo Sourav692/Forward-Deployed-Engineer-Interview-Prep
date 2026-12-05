@@ -7,7 +7,7 @@ This guide explains what each folder contributes to Forward-Deployed Engineer an
 1. Start with [`01_Concept_Tutorials/FDE_Handbook/00_Orientation`](../01_Concept_Tutorials/FDE_Handbook/00_Orientation/) and work through the Handbook chapters. Use the topic guides in `01_Concept_Tutorials/` for depth on retrieval, agents, production and cost.
 2. Study worked designs in `02_System_Design_Case_Studies/`, then practise the same scenarios with the worksheets and answer keys in `03_Practice_Worksheets_and_Keys/`.
 3. Build behavioural stories with `practice/behavioural/`, and learn how FDE delivery works with `05_FDE_Delivery_and_Scoping/`.
-4. Rehearse the coding round with `06_Coding_Round_Prep/` and finish with `07_Last_Day_Revision/`. Add the relevant pack from `08_Company_Specific_Prep/` before a specific loop.
+4. Rehearse the coding round with `06_Coding_Round_Prep/` and finish with `interview/final-week/`. Add the relevant pack from `08_Company_Specific_Prep/` before a specific loop.
 
 ## Folders
 
@@ -20,7 +20,7 @@ This guide explains what each folder contributes to Forward-Deployed Engineer an
 | `practice/behavioural/` | The behavioural round | Story bank (with a map from the 14 leadership principles to the questions), six FDE competency worksheets and an optional leading-people worksheet, all with answer keys |
 | `05_FDE_Delivery_and_Scoping/` | Delivery and scoping questions | Scoping guide, delivery framework with a 60-minute interview script, cross-team delivery, the senior FDE day to day |
 | `06_Coding_Round_Prep/` | AI-assisted coding round | 7-day roadmap, agent-loop mock and ledger drill with tests, rubric, prompt playbook |
-| `07_Last_Day_Revision/` | Rapid recall before the interview | 18 review modules with memory cards, the roadmap, a rapid revision guide, a trigger-to-concept cheat sheet |
+| `interview/final-week/` | Rapid recall before the interview | 18 review modules with memory cards, the roadmap, a rapid revision guide, a trigger-to-concept cheat sheet |
 | `08_Company_Specific_Prep/` | Company loops | Blitzy, OpenAI Applied, and OpenAI / Anthropic packs |
 | `09_Study_Plans/` | Study planning (local only) | Rankings of an external purchased library; gitignored |
 | `99_Reference_Library/` | Background reading | External PDFs, sketchnotes and references |
@@ -33,7 +33,7 @@ The course site syncs these folders: the customer-discovery and system-design wo
 
 | Interview area | Where to study | Where to practise |
 |---|---|---|
-| Problem decomposition and discovery | `07_Last_Day_Revision/` reviews 01–03; `05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/` | `practice/discovery/`, `03_.../Problem_Decomposition_Bank/` |
+| Problem decomposition and discovery | `interview/final-week/` reviews 01–03; `05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/` | `practice/discovery/`, `03_.../Problem_Decomposition_Bank/` |
 | AI system design | `01_.../FDE_Handbook/02_System_Design_Fundamentals/`, `02_.../Classic_Design_Walkthroughs/` | `practice/system-design/`, `casebook/` |
 | RAG and retrieval | `01_.../RAG_and_Agent_Topic_Guides/`, `01_.../FDE_Handbook/04_Enterprise_RAG/` | Scenario packs G01, G06, G08 |
 | Agents and multi-agent systems | `01_.../FDE_Handbook/03_Robust_Agents/`, `07_Multi_Agent_Systems/`, `01_.../Agentic_System_Design_Book/` | Scenario packs G03, G11, G15 |

@@ -2,7 +2,7 @@
 
 Covers: *"Understanding the SDLC in large enterprises from requirements gathering through deployment and ongoing support: cross-functional teams (Product, Eng, QA, DevOps, Security), managing releases and production issues, Agile/Scrum."*
 
-Built from: `01_Concept_Tutorials/FDE_Handbook/10/02` (six delivery stages), `01_Concept_Tutorials/FDE_Handbook/10/03` (14-day plan), `01_Concept_Tutorials/FDE_Handbook/10/04` (gates, deny rules, metrics), `01_Concept_Tutorials/FDE_Handbook/10/05` (RACI, structured comms, conflict resolved through an interface), `07_Last_Day_Revision/module-14` (release mechanics). What's new here is **classic enterprise SDLC vocabulary, Scrum mechanics, per-function friction points, and the "agentic SDLC" angle Blitzy sells.**
+Built from: `01_Concept_Tutorials/FDE_Handbook/10/02` (six delivery stages), `01_Concept_Tutorials/FDE_Handbook/10/03` (14-day plan), `01_Concept_Tutorials/FDE_Handbook/10/04` (gates, deny rules, metrics), `01_Concept_Tutorials/FDE_Handbook/10/05` (RACI, structured comms, conflict resolved through an interface), `interview/final-week/module-14` (release mechanics). What's new here is **classic enterprise SDLC vocabulary, Scrum mechanics, per-function friction points, and the "agentic SDLC" angle Blitzy sells.**
 
 ## 1. The 30-second opening
 

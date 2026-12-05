@@ -17,8 +17,8 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 | Enterprise Knowledge Assistant | Permission-aware RAG over enterprise documents, where retrieval must respect each user's access rights. | Casebook (five sections) | `casebook/enterprise-knowledge-assistant/casebook.md` |
 | Enterprise Knowledge Assistant with RAG | Fill-in system design worksheet for the RAG assistant case. | Worksheet + key | `practice/system-design/01_enterprise_knowledge_assistant_rag.md` |
 | Internal Knowledge Assistant for Enterprise Support | Customer-discovery worksheet: scope a support team's internal knowledge assistant. | Discovery worksheet + key | `practice/discovery/01_internal_knowledge_assistant.md` |
-| Internal Knowledge Assistant (full mock) | Full timed mock interview on the internal knowledge assistant. | Mock interview | `03_PW/Mock_Interviews/Full_Mock_Interviews/01_internal_knowledge_assistant_full_mock.md` |
-| Internal Knowledge Assistant (short mock) | Short practice mock on the same case. | Mock interview | `03_PW/Mock_Interviews/Short_Practice_Mocks/01_internal_knowledge_assistant_mock.md` |
+| Internal Knowledge Assistant (full mock) | Full timed mock interview on the internal knowledge assistant. | Mock interview | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/01_internal_knowledge_assistant_full_mock.md` |
+| Internal Knowledge Assistant (short mock) | Short practice mock on the same case. | Mock interview | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/01_internal_knowledge_assistant_mock.md` |
 | Case 1: Enterprise AI Assistant over 100+ Applications | One assistant that reaches into 100+ enterprise apps through layered integrations. | Casebook | `02_SD/Classic_Design_Walkthroughs/Handbook_Casebook/01_Enterprise_AI_Assistant.md` |
 | Enterprise AI Assistant Design | Course version of the 100+ application enterprise assistant. | Course walkthrough | `02_SD/Classic_Design_Walkthroughs/System_Design_Course/5. Enterprise AI Assistant Design.md` |
 | Enterprise AI Assistant: Integration Layers at Scale | Published lesson version of Case 1, focused on the integration layers. | Lesson | `01_CT/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/01_Enterprise_AI_Assistant_Integration_Layers_at_Scale.md` |
@@ -38,10 +38,10 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 | Customer Support AI Assistant Design | Course version of the customer support assistant. | Course walkthrough | `02_SD/Classic_Design_Walkthroughs/System_Design_Course/6. Customer Support AI Assistant Design.md` |
 | Customer Support Assistant: Knowledge, Actions, and Approval | Lesson version of Case 2. | Lesson | `01_CT/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/02_Customer_Support_Assistant_Knowledge_Actions_and_Approval.md` |
 | Multi-Tenant SaaS Support Assistant | Discovery worksheet: one support assistant serving many SaaS tenants without data leaks. | Discovery worksheet + key | `practice/discovery/07_multi_tenant_saas_support.md` |
-| Multi-Tenant SaaS Assistant (full mock) | Full timed mock on the multi-tenant support assistant. | Mock interview | `03_PW/Mock_Interviews/Full_Mock_Interviews/05_multi_tenant_saas_full_mock.md` |
-| Multi-Tenant SaaS Assistant (short mock) | Short practice mock on the same case. | Mock interview | `03_PW/Mock_Interviews/Short_Practice_Mocks/05_multi_tenant_saas_mock.md` |
-| Agentic Support Workflow (full mock) | Full timed mock on a support workflow where agents take actions. | Mock interview | `03_PW/Mock_Interviews/Full_Mock_Interviews/02_agentic_support_workflow_full_mock.md` |
-| Agentic Support Workflow (short mock) | Short practice mock on the same case. | Mock interview | `03_PW/Mock_Interviews/Short_Practice_Mocks/02_agentic_support_workflow_mock.md` |
+| Multi-Tenant SaaS Assistant (full mock) | Full timed mock on the multi-tenant support assistant. | Mock interview | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/05_multi_tenant_saas_full_mock.md` |
+| Multi-Tenant SaaS Assistant (short mock) | Short practice mock on the same case. | Mock interview | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/05_multi_tenant_saas_mock.md` |
+| Agentic Support Workflow (full mock) | Full timed mock on a support workflow where agents take actions. | Mock interview | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/02_agentic_support_workflow_full_mock.md` |
+| Agentic Support Workflow (short mock) | Short practice mock on the same case. | Mock interview | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/02_agentic_support_workflow_mock.md` |
 | ServiceNow Ticket Automation Agent | Discovery worksheet: an agent that triages and updates ServiceNow tickets. | Discovery worksheet + key | `practice/discovery/09_service_now_ticket_agent.md` |
 | Real-Time Call Assistant | Live assistant for sales and service calls under tight streaming latency. | Casebook (five sections) | `casebook/real-time-call-assistant/casebook.md` |
 
@@ -91,8 +91,8 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 | Sales Copilot for Account Executives | Discovery worksheet for the sales copilot. | Discovery worksheet + key | `practice/discovery/02_sales_copilot.md` |
 | Document Review Copilot | Document review where an LLM drafts findings and a policy check gates them. | Casebook (five sections) | `casebook/document-review-copilot/casebook.md` |
 | Financial Compliance Document Reviewer | Discovery worksheet: review financial documents for compliance issues. | Discovery worksheet + key | `practice/discovery/03_financial_compliance_reviewer.md` |
-| Financial Compliance + Red Team (full mock) | Full timed mock on the compliance reviewer, including adversarial testing. | Mock interview | `03_PW/Mock_Interviews/Full_Mock_Interviews/03_financial_red_team_full_mock.md` |
-| Financial Compliance + Red Team (short mock) | Short practice mock on the same case. | Mock interview | `03_PW/Mock_Interviews/Short_Practice_Mocks/03_financial_red_team_mock.md` |
+| Financial Compliance + Red Team (full mock) | Full timed mock on the compliance reviewer, including adversarial testing. | Mock interview | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/03_financial_red_team_full_mock.md` |
+| Financial Compliance + Red Team (short mock) | Short practice mock on the same case. | Mock interview | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/03_financial_red_team_mock.md` |
 | Healthcare Prior Authorization Assistant | Discovery worksheet: speed up insurance prior-authorization requests in healthcare. | Discovery worksheet + key | `practice/discovery/04_healthcare_prior_auth_assistant.md` |
 | Legal Contract Review Copilot | Discovery worksheet: a copilot that flags risky clauses for lawyers. | Discovery worksheet + key | `practice/discovery/05_legal_contract_copilot.md` |
 | Case 4: AI-Powered Recruiting Platform | Screen, rank and schedule candidates while recruiters keep the final decision. | Casebook (five sections) | `02_SD/Classic_Design_Walkthroughs/Handbook_Casebook/04_Recruiting_Platform.md` (copy: `casebook/recruiting-platform/casebook.md`) |
@@ -122,8 +122,8 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 |---|---|---|---|
 | SRE Incident Response Agent | An agent that helps an SRE team triage and respond to incidents safely. | Casebook (five sections) | `casebook/sre-incident-response-agent/casebook.md` |
 | SRE Incident Triage Agent | Discovery worksheet for the SRE triage agent. | Discovery worksheet + key | `practice/discovery/06_sre_triage_agent.md` |
-| SRE Triage Agent (full mock) | Full timed mock on the SRE triage agent. | Mock interview | `03_PW/Mock_Interviews/Full_Mock_Interviews/04_sre_triage_full_mock.md` |
-| SRE Triage Agent (short mock) | Short practice mock on the same case. | Mock interview | `03_PW/Mock_Interviews/Short_Practice_Mocks/04_sre_triage_mock.md` |
+| SRE Triage Agent (full mock) | Full timed mock on the SRE triage agent. | Mock interview | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/04_sre_triage_full_mock.md` |
+| SRE Triage Agent (short mock) | Short practice mock on the same case. | Mock interview | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/04_sre_triage_mock.md` |
 | Evaluation and Release Gating | Evaluation and release gates for thirty AI applications sharing one platform. | Casebook (five sections) | `casebook/evaluation-and-release-gating/casebook.md` |
 | LLM Evaluation and Release-Gating Platform | Fill-in worksheet for release gating. | Worksheet + key | `practice/system-design/09_llm_evaluation_and_release_gating_platform.md` |
 | Observability and Production Diagnosis | Trace, measure and diagnose a customer-facing AI app when quality drops. | Casebook (five sections) | `casebook/observability-and-production-diagnosis/casebook.md` |
