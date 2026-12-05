@@ -49,7 +49,7 @@ flowchart LR
 
 *Figure 1: A common shape for a take-home follow-up. Any part can be skipped or reordered, so prepare for all five.*
 
-Some teams also play the customer, as the [contract review take-home brief](../../../../01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/06_Contract_Review_Take_Home_Brief.md) describes. Then the challenges arrive as customer requests, and the same preparation applies.
+Some teams also play the customer, as the [contract review take-home brief](../../../../interview/mock-interviews/contract-review-take-home-brief.md) describes. Then the challenges arrive as customer requests, and the same preparation applies.
 
 ## Prepare in the day before
 

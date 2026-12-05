@@ -25,11 +25,11 @@ The **full round** is a realistic simulation. It adds a customer scenario, an am
 
 | Mock | What the customer asked for | What failed in the demo |
 |---|---|---|
-| [Internal Knowledge Assistant](02_Internal_Knowledge_Assistant_Mock_Interview.md) | One chat box for all company knowledge | Stale pages cited; a restricted contract clause shown to the wrong support tier |
-| [Agentic Support Workflow](03_Agentic_Support_Workflow_Mock_Interview.md) | AI that handles support tickets end to end | The wrong order refunded twice; a confident reply from a stale shipping event |
-| [Financial Compliance and Red-Team](04_Financial_Compliance_and_Red_Team_Mock_Interview.md) | AI that reviews all advisor messages for risk | Subtle promissory language missed; instructions inside emails obeyed |
-| [SRE Triage Agent](05_SRE_Triage_Agent_Mock_Interview.md) | A copilot that finds what is broken and fixes it | A hallucinated root cause in a payments outage; the wrong service restarted |
-| [Multi-Tenant SaaS Assistant](06_Multi_Tenant_SaaS_Assistant_Mock_Interview.md) | A per-customer assistant inside the product | Two tenants mixed in one cached response |
+| [Internal Knowledge Assistant](internal-knowledge-assistant-mock-interview.md) | One chat box for all company knowledge | Stale pages cited; a restricted contract clause shown to the wrong support tier |
+| [Agentic Support Workflow](agentic-support-workflow-mock-interview.md) | AI that handles support tickets end to end | The wrong order refunded twice; a confident reply from a stale shipping event |
+| [Financial Compliance and Red-Team](financial-compliance-and-red-team-mock-interview.md) | AI that reviews all advisor messages for risk | Subtle promissory language missed; instructions inside emails obeyed |
+| [SRE Triage Agent](sre-triage-agent-mock-interview.md) | A copilot that finds what is broken and fixes it | A hallucinated root cause in a payments outage; the wrong service restarted |
+| [Multi-Tenant SaaS Assistant](multi-tenant-saas-assistant-mock-interview.md) | A per-customer assistant inside the product | Two tenants mixed in one cached response |
 
 ## Follow the Interviewer's Arc
 
