@@ -58,7 +58,7 @@ The rubric scores judgement, not prose. A plain list that hits every row beats a
 
 ## Which use case first
 
-Method: [choosing the first use case](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.1_Customer_Discovery_and_Problem_Decomposition/04_Choosing_the_First_Use_Case.md) and the full case [prioritise AI use cases](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/prioritize-ai-use-cases/casebook.md).
+Method: [choosing the first use case](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.1_Customer_Discovery_and_Problem_Decomposition/04_Choosing_the_First_Use_Case.md) and the full case [prioritise AI use cases](../../../../casebook/prioritize-ai-use-cases/casebook.md).
 
 <details>
 <summary>Case 1. A housing association has three ideas: a tenant chatbot for repair requests (14,000 a month), an AI that drafts responses to formal complaints (300 a month, each taking an officer 3 hours), and rent-arrears risk scoring. The chief executive wants the chatbot. Which do you recommend first?</summary>
@@ -95,7 +95,7 @@ Method: [choosing the first use case](../../../../01_Concept_Tutorials/Consolida
 
 ## When the data is poor
 
-Full case: [build when the customer's data is poor](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/build-when-customer-data-is-poor/casebook.md).
+Full case: [build when the customer's data is poor](../../../../casebook/build-when-customer-data-is-poor/casebook.md).
 
 <details>
 <summary>Case 4. A manufacturer wants AI to route 2,000 warranty claims a month to the right team. A one-week profile shows 40% of claims have no product code, and the "reason" field is free text in four languages. The sponsor wants a model this quarter.</summary>
@@ -132,7 +132,7 @@ Full case: [build when the customer's data is poor](../../../../02_System_Design
 
 ## When the pilot scales
 
-Full case: [scale a prototype to production](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/scale-prototype-to-production/casebook.md).
+Full case: [scale a prototype to production](../../../../casebook/scale-prototype-to-production/casebook.md).
 
 <details>
 <summary>Case 7. An internal assistant worked for 100 volunteers. The sponsor wants all 9,000 staff on it next month. Nobody owns it after you leave, and there is no evaluation set. What do you recommend?</summary>
@@ -186,10 +186,10 @@ Scored against Table 1: decision first (2), each reason carries a number (2), tr
 ## References
 
 1. The site's [choosing the first use case](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.1_Customer_Discovery_and_Problem_Decomposition/04_Choosing_the_First_Use_Case.md) lesson, for ranking use cases and the autonomy ladder.
-2. The site's [prioritise AI use cases](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/prioritize-ai-use-cases/casebook.md) case, for the four gates and weighted scoring.
-3. The site's [build when the customer's data is poor](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/build-when-customer-data-is-poor/casebook.md) case, for profiling and the build-or-not-yet decision.
-4. The site's [scale a prototype to production](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/scale-prototype-to-production/casebook.md) case, for cohort rollout, ownership and cost sizing.
-5. The site's [decomposition classics](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/decomposition-classics-67-68-69/casebook.md) case, for further judgement practice in high-stakes domains.
+2. The site's [prioritise AI use cases](../../../../casebook/prioritize-ai-use-cases/casebook.md) case, for the four gates and weighted scoring.
+3. The site's [build when the customer's data is poor](../../../../casebook/build-when-customer-data-is-poor/casebook.md) case, for profiling and the build-or-not-yet decision.
+4. The site's [scale a prototype to production](../../../../casebook/scale-prototype-to-production/casebook.md) case, for cohort rollout, ownership and cost sizing.
+5. The site's [decomposition classics](../../../../casebook/decomposition-classics-67-68-69/casebook.md) case, for further judgement practice in high-stakes domains.
 
 ## Key takeaways
 

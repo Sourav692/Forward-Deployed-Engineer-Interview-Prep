@@ -175,7 +175,7 @@ Each answer is an outline to say in about two minutes. The last question is time
 1. OWASP, [LLM06: Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/), accessed 17 November 2026. Limiting an agent's tools, permissions and autonomy.
 2. Stripe, [Idempotent requests](https://docs.stripe.com/api/idempotent_requests), accessed 17 November 2026. Keys that make a retried write safe.
 3. Temporal, [Workflows](https://docs.temporal.io/workflows), accessed 17 November 2026. Durable workflow state that survives process restarts.
-4. The site's [tool-using agent with safety controls](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/tool-using-agent-with-safety-controls/casebook.md) case, and the author's own field experience, the basis for the approval binding and the incident steps.
+4. The site's [tool-using agent with safety controls](../../../../casebook/tool-using-agent-with-safety-controls/casebook.md) case, and the author's own field experience, the basis for the approval binding and the incident steps.
 
 ## Key takeaways
 

@@ -2,7 +2,7 @@
 
 Usage, from the site repository root: python3 .claude/skills/casebook-content/scripts/finish_case.py SLUG
 
-Reads 02_System_Design_Case_Studies/Casebook_Rewrites/SLUG/ and writes the offline bundle and check
+Reads casebook/SLUG/ and writes the offline bundle and check
 reports to .casebook-build/SLUG/ (git-ignored). The visual review is a human record, so it lives beside
 the case as SLUG/visual-review.json and is written by the reviewer after inspecting the screenshots.
 Exits 1 on any failure. Set PUPPETEER_MODULE to an installed puppeteer-core module.
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
-BASE = Path("02_System_Design_Case_Studies/Casebook_Rewrites")
+BASE = Path("casebook")
 PYTHON = ["uv", "run", "-q", "--no-project", "--with", "beautifulsoup4", "--with", "markdown-it-py", "python"]
 
 

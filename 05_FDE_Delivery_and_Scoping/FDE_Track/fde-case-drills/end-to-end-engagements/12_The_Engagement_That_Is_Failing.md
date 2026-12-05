@@ -184,7 +184,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. GOV.UK Service Manual, [How the alpha phase works](https://www.gov.uk/service-manual/agile-delivery/how-the-alpha-phase-works), accessed 17 November 2026. Stopping altogether as a legitimate outcome of a phase.
 2. Hal Arkes and Catherine Blumer, [The psychology of sunk cost](https://doi.org/10.1016/0749-5978(85)90049-4), journal article, 1985, accessed 17 November 2026. Why prior spend pushes people to continue.
 3. Barbara Minto, [The Pyramid Principle](https://www.barbaraminto.com/), accessed 17 November 2026. Leading with the answer in executive communication.
-4. The site's [baselines, value and ROI](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/08_Baselines_Value_and_ROI.md) lesson and the [prioritise AI use cases](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/prioritize-ai-use-cases/casebook.md) casebook.
+4. The site's [baselines, value and ROI](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/08_Baselines_Value_and_ROI.md) lesson and the [prioritise AI use cases](../../../../casebook/prioritize-ai-use-cases/casebook.md) casebook.
 5. The author's own field experience, the basis for the diagnosis order and the five-minute structure.
 
 ## Key takeaways

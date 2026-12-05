@@ -296,9 +296,9 @@ async function main() {
   )
   sourceUrls.set(join(BEHAVIOURAL_ROOT, STORY_BANK.source), STORY_BANK.href)
 
-  // Reading module: the five-section casebooks at /design, from Casebook_Rewrites.
+  // Reading module: the five-section casebooks at /design, from casebook/<slug>/.
   modules.push(await syncCasebookRewrites({ repoRoot: REPO_ROOT, siteDir: SITE_DIR, sourceUrls }))
-  // Its interview view (/design/<slug>, the full casebook moving to /full), from Interview_View.
+  // Its interview view (/design/<slug>, the full casebook moving to /full), from casebook/<slug>/interview-view/.
   await syncCasebookInterview({
     repoRoot: REPO_ROOT,
     siteDir: SITE_DIR,

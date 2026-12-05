@@ -38,7 +38,7 @@ Open the outlines only after you have answered. They are one sound answer, not t
 
 ## Drill 1. Billing codes from clinical notes
 
-Full case for after the drill: the [document review copilot](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/document-review-copilot/casebook.md) casebook and the [document processing in a legacy estate](../end-to-end-engagements/14_Document_Processing_in_a_Legacy_Estate.md) simulation.
+Full case for after the drill: the [document review copilot](../../../../casebook/document-review-copilot/casebook.md) casebook and the [document processing in a legacy estate](../end-to-end-engagements/14_Document_Processing_in_a_Legacy_Estate.md) simulation.
 
 Uffington Clinics runs 14 outpatient clinics paid by private insurers. Six clinical coders read each consultation note and assign diagnosis and procedure codes before a claim goes out. The clinics produce about 9,000 notes a week, the coding backlog stands at 11 days, and insurers reject 7% of claims for coding errors. The finance director asks you for "AI that does the coding".
 
@@ -110,7 +110,7 @@ flowchart LR
 
 ## Drill 2. A health-data hub across clinical systems
 
-Full case for after the drill: the [three systems, one customer](../end-to-end-engagements/02_Three_Systems_One_Customer.md) simulation, and the [natural language over governed data](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/nl-over-governed-data/casebook.md) casebook for the question-answering layer.
+Full case for after the drill: the [three systems, one customer](../end-to-end-engagements/02_Three_Systems_One_Customer.md) simulation, and the [natural language over governed data](../../../../casebook/nl-over-governed-data/casebook.md) casebook for the question-answering layer.
 
 Vale of Wye Health Board runs a patient administration system, a laboratory system and a referrals system from three different suppliers. A clinician who wants a patient's full pathway opens all three and joins them in their head. The board wants a hub that joins the records and an assistant that answers questions such as "What happened to this patient since the referral?" About 4% of laboratory records have no national patient number, only a name and date of birth.
 
@@ -185,7 +185,7 @@ flowchart LR
 
 ## Drill 3. An order-to-cash sync with the ERP
 
-Full case for after the drill: the [reliable workflow orchestration](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/reliable-workflow-orchestration/casebook.md) casebook, the [three systems, one customer](../end-to-end-engagements/02_Three_Systems_One_Customer.md) simulation and the worked [retailer and marketplace integration](../../enterprise-integration/a-worked-partner-integration/01_Designing_a_Retailer_Marketplace_Integration.md), which takes the same sync problem through a full design.
+Full case for after the drill: the [reliable workflow orchestration](../../../../casebook/reliable-workflow-orchestration/casebook.md) casebook, the [three systems, one customer](../end-to-end-engagements/02_Three_Systems_One_Customer.md) simulation and the worked [retailer and marketplace integration](../../enterprise-integration/a-worked-partner-integration/01_Designing_a_Retailer_Marketplace_Integration.md), which takes the same sync problem through a full design.
 
 Brampton Engineering sells industrial pumps. Sales staff close orders in a customer relationship management (CRM) system, and a nightly spreadsheet export copies them into the enterprise resource planning (ERP) system, which schedules the build and raises the invoice. About 600 orders close each month. Some orders arrive twice, amended orders keep their old price, and finance spends two days at every month-end matching invoices to bank payments by hand.
 
@@ -258,7 +258,7 @@ flowchart LR
 
 ## Drill 4. An assistant for shipment exceptions
 
-Full case for after the drill: the [logistics exception handling](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/logistics-exception-handling/casebook.md) casebook.
+Full case for after the drill: the [logistics exception handling](../../../../casebook/logistics-exception-handling/casebook.md) casebook.
 
 Saltash Freight moves about 40,000 parcels a day across 30 carriers. About 3% of shipments stall each day (a missed scan, a customs hold, a damaged label), which makes about 1,200 exceptions. A team of 25 operations agents reads carrier messages, decides what to do and writes to the customer or carrier. Agents reach about 900 exceptions a day, and the rest roll over. Saltash wants an assistant to help clear the queue.
 
@@ -329,7 +329,7 @@ flowchart LR
 
 ## Drill 5. An assistant on a platform with many customers
 
-Full case for after the drill: the [secure multi-tenant AI platform](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/secure-multi-tenant-ai-platform/casebook.md) casebook and the [one platform, many customers](../end-to-end-engagements/11_One_Platform_Many_Customers.md) simulation.
+Full case for after the drill: the [secure multi-tenant AI platform](../../../../casebook/secure-multi-tenant-ai-platform/casebook.md) casebook and the [one platform, many customers](../end-to-end-engagements/11_One_Platform_Many_Customers.md) simulation.
 
 Kirkwall Software sells contract management software to 220 business customers from one shared platform. It wants to add an assistant that answers questions over each customer's own contracts. One customer, a bank with 4,000 users, says it will sign only if its data can never reach another customer's answers. The smallest customers have fewer than ten users each.
 
@@ -402,7 +402,7 @@ flowchart LR
 
 ## Drill 6. Thirty AI ideas, one first build
 
-Full case for after the drill: the [prioritise AI use cases](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/prioritize-ai-use-cases/casebook.md) casebook and the [vague AI for operations request](../end-to-end-engagements/01_The_Vague_AI_for_Operations_Request.md) simulation.
+Full case for after the drill: the [prioritise AI use cases](../../../../casebook/prioritize-ai-use-cases/casebook.md) casebook and the [vague AI for operations request](../end-to-end-engagements/01_The_Vague_AI_for_Operations_Request.md) simulation.
 
 Tenby Insurance's chief operating officer hands you a list of 30 AI ideas gathered from every department and asks which to build first. The list includes claims triage, a chatbot for brokers, fraud scoring, call summaries and an AI that writes policy wording. The chief operating officer's favourite is the broker chatbot. You have six weeks and two engineers for the first build.
 
@@ -482,14 +482,14 @@ flowchart TD
 
 1. HL7 International, [FHIR overview](https://hl7.org/fhir/overview.html), accessed 17 November 2026. The FHIR standard for exchanging health records, used for the joined store's shape.
 2. WHO, [International Classification of Diseases (ICD)](https://www.who.int/standards/classifications/classification-of-diseases), accessed 17 November 2026. The diagnosis code set and its revisions behind drill 1's versioned tables.
-3. The site's [document review copilot](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/document-review-copilot/casebook.md) casebook, the full case for evidence-linked extraction with human review.
+3. The site's [document review copilot](../../../../casebook/document-review-copilot/casebook.md) casebook, the full case for evidence-linked extraction with human review.
 4. Chris Richardson, [Pattern: Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html), accessed 17 November 2026. Writing the event in the same transaction as the order change.
 5. Gregor Hohpe and Bobby Woolf, [Idempotent Receiver](https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html), Enterprise Integration Patterns, accessed 17 November 2026. Ignoring repeated messages safely.
 6. Gregor Hohpe and Bobby Woolf, [Dead Letter Channel](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DeadLetterChannel.html), Enterprise Integration Patterns, accessed 17 November 2026. Where messages go when they cannot be delivered.
-7. The site's [logistics exception handling](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/logistics-exception-handling/casebook.md) casebook, the full case behind drill 4.
+7. The site's [logistics exception handling](../../../../casebook/logistics-exception-handling/casebook.md) casebook, the full case behind drill 4.
 8. AWS, [SaaS tenant isolation strategies](https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/saas-tenant-isolation-strategies.html), accessed 17 November 2026. Silo, pool and bridge models for separating customers on a shared platform.
 9. PostgreSQL Global Development Group, [Row security policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html), accessed 17 November 2026. Enforcing per-customer row access in the database itself.
-10. The site's [prioritise AI use cases](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/prioritize-ai-use-cases/casebook.md) casebook, the full case behind drill 6.
+10. The site's [prioritise AI use cases](../../../../casebook/prioritize-ai-use-cases/casebook.md) casebook, the full case behind drill 6.
 11. The author's own field experience, the basis for the drill timings, the order of first questions and the six-week first-build framing.
 
 ## Key takeaways

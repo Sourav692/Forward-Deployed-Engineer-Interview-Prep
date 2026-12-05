@@ -27,7 +27,7 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-BASE = Path("02_System_Design_Case_Studies/Casebook_Rewrites")
+BASE = Path("casebook")
 RECORD, VIEW = BASE / "rewrite-tracker.json", BASE / "TRACKER.md"
 
 

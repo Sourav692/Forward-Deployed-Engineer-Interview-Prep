@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 from bs4 import BeautifulSoup
 
-BASE = Path("02_System_Design_Case_Studies/Casebook_Rewrites")
+BASE = Path("casebook")
 
 
 def sha(value):

@@ -116,7 +116,7 @@ The walkthrough replays the engagement as you would tell it in an interview, one
 ## Limits of this lesson
 
 - **One proxy, one host.** Many estates have several proxies and many dependencies. The method holds, and the allow list grows.
-- **Fully disconnected sites** have no proxy at all. The [air-gapped AI system](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/air-gapped-ai-system/casebook.md) case covers that design.
+- **Fully disconnected sites** have no proxy at all. The [air-gapped AI system](../../../../casebook/air-gapped-ai-system/casebook.md) case covers that design.
 - **Composite engagement.** Glamis Utilities, its timings and its people are illustrative, not a real customer.
 
 ## Interview angle

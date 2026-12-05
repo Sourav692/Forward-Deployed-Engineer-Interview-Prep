@@ -185,7 +185,7 @@ Each answer is an outline to say in about two minutes. The last question is time
 
 1. UK Government Digital Service, [How the discovery phase works](https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works), accessed 17 November 2026. Understanding the problem and the users before committing to a solution.
 2. NIST, [AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework), accessed 17 November 2026. Mapping context and impact before measuring and managing an AI system.
-3. The site's [build, buy, configure or no AI](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/09_Build_Buy_Configure_or_No_AI.md) lesson and the [prioritise AI use cases](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/prioritize-ai-use-cases/casebook.md) case.
+3. The site's [build, buy, configure or no AI](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/09_Build_Buy_Configure_or_No_AI.md) lesson and the [prioritise AI use cases](../../../../casebook/prioritize-ai-use-cases/casebook.md) case.
 4. The author's own field experience, the basis for the role-play and the shadow-mode labelling plan.
 
 ## Key takeaways
