@@ -117,7 +117,7 @@ These questions often come up when you interview for a senior or staff FDE role.
 <details>
 <summary>Interview question 1. Tell me about work you did that reached beyond your own project.</summary>
 
-- **Answer:** Pick one example from your impact log. Name the pattern you noticed across teams, what you built or wrote, how many deployments or teams adopted it and what changed, with a number. Say who else was involved and what happened after you moved on. Build the story with the [story bank](../../../../04_Behavioral_and_Leadership/story_bank.md).
+- **Answer:** Pick one example from your impact log. Name the pattern you noticed across teams, what you built or wrote, how many deployments or teams adopted it and what changed, with a number. Say who else was involved and what happened after you moved on. Build the story with the [story bank](../../../../practice/behavioural/story_bank.md).
 - **Trade-off:** A wide example shows scope but can sound like you took credit for others' work. Name the people who made it work.
 - **Follow-up to expect:** "How did you get other teams to adopt it?" Describe the evidence you showed and who you asked first.
 

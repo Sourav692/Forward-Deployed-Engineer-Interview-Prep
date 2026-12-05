@@ -5974,7 +5974,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'internal-knowledge-assistant',
     title: 'Internal Knowledge Assistant for Enterprise Support',
-    source: '03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/01_internal_knowledge_assistant.md',
+    source: 'practice/discovery/01_internal_knowledge_assistant.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -5982,7 +5982,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'sales-copilot',
     title: 'Sales Copilot for Account Executives',
-    source: '03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/02_sales_copilot.md',
+    source: 'practice/discovery/02_sales_copilot.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -5990,7 +5990,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'financial-compliance-reviewer',
     title: 'Financial Compliance Review Copilot',
-    source: '03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/03_financial_compliance_reviewer.md',
+    source: 'practice/discovery/03_financial_compliance_reviewer.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -5998,7 +5998,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'healthcare-prior-auth-assistant',
     title: 'Healthcare Prior Authorisation Assistant',
-    source: '03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/04_healthcare_prior_auth_assistant.md',
+    source: 'practice/discovery/04_healthcare_prior_auth_assistant.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -6006,7 +6006,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'legal-contract-copilot',
     title: 'Legal Contract Review Copilot',
-    source: '03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/05_legal_contract_copilot.md',
+    source: 'practice/discovery/05_legal_contract_copilot.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -6014,7 +6014,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'sre-triage-agent',
     title: 'SRE Incident Triage Agent',
-    source: '03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/06_sre_triage_agent.md',
+    source: 'practice/discovery/06_sre_triage_agent.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -6022,7 +6022,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'multi-tenant-saas-support',
     title: 'Multi-Tenant SaaS Support Assistant',
-    source: '03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/07_multi_tenant_saas_support.md',
+    source: 'practice/discovery/07_multi_tenant_saas_support.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -6030,7 +6030,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'retail-demand-explainer',
     title: 'Retail Demand Forecast Explanation Assistant',
-    source: '03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/08_retail_demand_explainer.md',
+    source: 'practice/discovery/08_retail_demand_explainer.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -6038,7 +6038,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'service-now-ticket-agent',
     title: 'ServiceNow Ticket Agent',
-    source: '03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/09_service_now_ticket_agent.md',
+    source: 'practice/discovery/09_service_now_ticket_agent.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -6046,7 +6046,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'executive-dashboard-copilot',
     title: 'Executive Dashboard Assistant',
-    source: '03_Practice_Worksheets_and_Keys/Customer_Discovery_Worksheets/10_executive_dashboard_copilot.md',
+    source: 'practice/discovery/10_executive_dashboard_copilot.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7611,7 +7611,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'story-bank',
     title: 'Story Bank',
-    source: '04_Behavioral_and_Leadership/story_bank.md',
+    source: 'practice/behavioural/story_bank.md',
     home: 'building-the-story-bank',
     kind: 'live',
     publish: 'own',
@@ -7619,7 +7619,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'customer-focus-and-discovery',
     title: 'Customer Focus and Discovery',
-    source: '04_Behavioral_and_Leadership/fde_competencies/01_customer_focus_and_discovery.md',
+    source: 'practice/behavioural/01_customer_focus_and_discovery.md',
     home: 'building-the-story-bank',
     kind: 'live',
     publish: 'own',
@@ -7627,7 +7627,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'communication-and-influence',
     title: 'Communication and Influence',
-    source: '04_Behavioral_and_Leadership/fde_competencies/02_communication_and_influence.md',
+    source: 'practice/behavioural/02_communication_and_influence.md',
     home: 'building-the-story-bank',
     kind: 'live',
     publish: 'own',
@@ -7635,7 +7635,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'pushback-and-saying-no',
     title: 'Pushback and Saying No',
-    source: '04_Behavioral_and_Leadership/fde_competencies/03_pushback_and_saying_no.md',
+    source: 'practice/behavioural/03_pushback_and_saying_no.md',
     home: 'building-the-story-bank',
     kind: 'live',
     publish: 'own',
@@ -7643,7 +7643,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'delivery-under-pressure',
     title: 'Delivery Under Pressure',
-    source: '04_Behavioral_and_Leadership/fde_competencies/04_delivery_under_pressure.md',
+    source: 'practice/behavioural/04_delivery_under_pressure.md',
     home: 'building-the-story-bank',
     kind: 'live',
     publish: 'own',
@@ -7651,7 +7651,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ownership-standards-and-failure',
     title: 'Ownership, Standards, and Failure',
-    source: '04_Behavioral_and_Leadership/fde_competencies/05_ownership_standards_and_failure.md',
+    source: 'practice/behavioural/05_ownership_standards_and_failure.md',
     home: 'building-the-story-bank',
     kind: 'live',
     publish: 'own',
@@ -7659,7 +7659,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scale-beyond-yourself',
     title: 'Scale Beyond Yourself',
-    source: '04_Behavioral_and_Leadership/fde_competencies/06_scale_beyond_yourself.md',
+    source: 'practice/behavioural/06_scale_beyond_yourself.md',
     home: 'building-the-story-bank',
     kind: 'live',
     publish: 'own',
@@ -7667,7 +7667,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'leading-people',
     title: 'Leading People',
-    source: '04_Behavioral_and_Leadership/fde_competencies/07_leading_people.md',
+    source: 'practice/behavioural/07_leading_people.md',
     home: 'building-the-story-bank',
     kind: 'live',
     publish: 'own',
@@ -7675,7 +7675,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'enterprise-knowledge-assistant-rag',
     title: 'Enterprise Knowledge Assistant with RAG',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/01_enterprise_knowledge_assistant_rag.md',
+    source: 'practice/system-design/01_enterprise_knowledge_assistant_rag.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7683,7 +7683,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'secure-multi-tenant-ai-platform',
     title: 'Secure Multi-Tenant AI Platform',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/02_secure_multi_tenant_ai_platform.md',
+    source: 'practice/system-design/02_secure_multi_tenant_ai_platform.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7691,7 +7691,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'natural-language-to-sql-analytics-assistant',
     title: 'Natural-Language-to-SQL Analytics Assistant',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/03_natural_language_to_sql_analytics_assistant.md',
+    source: 'practice/system-design/03_natural_language_to_sql_analytics_assistant.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7699,7 +7699,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ai-customer-support-automation',
     title: 'Customer Support Automation',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/04_ai_customer_support_automation.md',
+    source: 'practice/system-design/04_ai_customer_support_automation.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7707,7 +7707,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ai-system-for-an-air-gapped-environment',
     title: 'AI System for an Air-Gapped Environment',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/07_ai_system_for_an_air_gapped_environment.md',
+    source: 'practice/system-design/07_ai_system_for_an_air_gapped_environment.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7715,7 +7715,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'llm-evaluation-and-release-gating-platform',
     title: 'Evaluation and Release Gating',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/09_llm_evaluation_and_release_gating_platform.md',
+    source: 'practice/system-design/09_llm_evaluation_and_release_gating_platform.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7723,7 +7723,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'high-volume-batch-inference-system',
     title: 'High-Volume Batch Inference Pipeline',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/10_high_volume_batch_inference_system.md',
+    source: 'practice/system-design/10_high_volume_batch_inference_system.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7731,7 +7731,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'tool-using-ai-agent-with-safety-controls',
     title: 'Tool-Using Agent with Safety Controls',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/11_tool_using_ai_agent_with_safety_controls.md',
+    source: 'practice/system-design/11_tool_using_ai_agent_with_safety_controls.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7739,7 +7739,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'reliable-workflow-orchestration-system',
     title: 'Reliable Workflow Orchestration System',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/13_reliable_workflow_orchestration_system.md',
+    source: 'practice/system-design/13_reliable_workflow_orchestration_system.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7747,7 +7747,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'observability-customer-facing-ai-application',
     title: 'Observability for a Customer-Facing AI Application',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/15_observability_customer_facing_ai_application.md',
+    source: 'practice/system-design/15_observability_customer_facing_ai_application.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7755,7 +7755,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'configurable-platform-customer-specific-workflows',
     title: 'Configurable Platform for Customer-Specific Workflows',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/17_configurable_platform_customer_specific_workflows.md',
+    source: 'practice/system-design/17_configurable_platform_customer_specific_workflows.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
@@ -7763,7 +7763,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'system-design-worksheets-enterprise-chatbot-platform',
     title: 'Enterprise Chatbot Platform',
-    source: '03_Practice_Worksheets_and_Keys/System_Design_Worksheets/21_enterprise_chatbot_platform.md',
+    source: 'practice/system-design/21_enterprise_chatbot_platform.md',
     home: 'case-study-worksheets',
     kind: 'live',
     publish: 'own',
