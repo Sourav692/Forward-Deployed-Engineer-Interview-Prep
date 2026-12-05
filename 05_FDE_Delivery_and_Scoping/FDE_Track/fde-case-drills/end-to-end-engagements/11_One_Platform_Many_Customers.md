@@ -195,7 +195,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 2. OpenID Foundation, [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html), accessed 17 November 2026. The identity protocol behind two of the adapters.
 3. Martin Fowler, [Parallel change](https://martinfowler.com/bliki/ParallelChange.html), accessed 17 November 2026. The expand and contract pattern used to move Otley's field.
 4. Semantic Versioning, [Semantic Versioning 2.0.0](https://semver.org/), accessed 17 November 2026. Version numbers for shared templates.
-5. The site's [SSO, OIDC and tokens](../../fde-deploying-in-the-estate/networks-and-identity/02_SSO_OIDC_and_Tokens.md) lesson and the casebooks [configurable platform for customer workflows](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/configurable-platform-customer-workflows/casebook.md) and [secure multi-tenant AI platform](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/secure-multi-tenant-ai-platform/casebook.md).
+5. The site's [SSO, OIDC and tokens](../../fde-deploying-in-the-estate/networks-and-identity/02_SSO_OIDC_and_Tokens.md) lesson and the casebooks [configurable platform for customer workflows](../../../../casebook/configurable-platform-customer-workflows/casebook.md) and [secure multi-tenant AI platform](../../../../casebook/secure-multi-tenant-ai-platform/casebook.md).
 6. The author's own field experience, the basis for the four request classes and the recovery order.
 
 ## Key takeaways

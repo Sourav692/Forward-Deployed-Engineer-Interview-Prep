@@ -169,7 +169,7 @@ Each answer is an outline to say in about two minutes. The last question is time
 
 1. Elastic, [Document level security](https://www.elastic.co/guide/en/elasticsearch/reference/current/document-level-security.html), accessed 17 November 2026. Restricting which indexed documents a user's search can return.
 2. Ragas, [Available metrics](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/), accessed 17 November 2026. Separate metrics for retrieval, such as context precision, and for answers, such as faithfulness.
-3. The site's [enterprise knowledge assistant](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/enterprise-knowledge-assistant/casebook.md) case, for the full design.
+3. The site's [enterprise knowledge assistant](../../../../casebook/enterprise-knowledge-assistant/casebook.md) case, for the full design.
 4. The author's own field experience, the basis for the revocation layers and the effective-date rules.
 
 ## Key takeaways

@@ -164,7 +164,7 @@ Each answer is an outline to say in about two minutes. The last question is time
 
 1. OWASP, [Top 10 for Large Language Model Applications](https://genai.owasp.org/llm-top-10/), accessed 17 November 2026. Sensitive information disclosure, the risk the visibility labels address.
 2. OWASP Cheat Sheet Series, [Authorization cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), accessed 17 November 2026. Least privilege and deny by default, applied to the service account.
-3. The site's [pilots that predict production](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/08_Pilots_That_Predict_Production.md) lesson and the [customer support automation](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/customer-support-automation/casebook.md) casebook.
+3. The site's [pilots that predict production](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/08_Pilots_That_Predict_Production.md) lesson and the [customer support automation](../../../../casebook/customer-support-automation/casebook.md) casebook.
 4. The author's own field experience, the basis for the access-first plan and the week-three recovery.
 
 ## Key takeaways

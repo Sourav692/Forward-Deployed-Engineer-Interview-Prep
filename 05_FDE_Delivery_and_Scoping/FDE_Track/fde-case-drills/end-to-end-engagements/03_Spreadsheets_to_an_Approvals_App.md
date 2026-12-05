@@ -178,7 +178,7 @@ Each answer is an outline to say in about two minutes. The last question is time
 
 1. Martin Fowler, [Strangler fig application](https://martinfowler.com/bliki/StranglerFigApplication.html), accessed 17 November 2026. Replacing a legacy system piece by piece while both run.
 2. Microsoft, [Strangler Fig pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig), accessed 17 November 2026. Routing new work to the new system while the old one stays available.
-3. The site's [build, buy, configure or no AI](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/09_Build_Buy_Configure_or_No_AI.md) lesson and the [configurable platform for customer workflows](../../../../02_System_Design_Case_Studies/Casebook_Rewrites/configurable-platform-customer-workflows/casebook.md) case.
+3. The site's [build, buy, configure or no AI](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/09_Build_Buy_Configure_or_No_AI.md) lesson and the [configurable platform for customer workflows](../../../../casebook/configurable-platform-customer-workflows/casebook.md) case.
 4. The author's own field experience, the basis for the delegation guard rails and the reconciliation report.
 
 ## Key takeaways
