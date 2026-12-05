@@ -112,7 +112,7 @@ The three outcomes in the switcher have names. Use them precisely, because inter
 
 Some brokers offer exactly-once within their own boundary. Kafka's transactions cover reading from and writing to Kafka topics. The guarantee stops when your consumer writes to an outside database or calls a partner's API. Ask "exactly once between which two points?" whenever someone claims it.
 
-The lessons after this one build on the guarantee. [Duplicates in both directions](02_Duplicates_in_Both_Directions.md) makes repeats harmless. Go deeper on the mechanics of idempotent steps in [durability and idempotency](../T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md), on bounded retries in [retries and fallbacks](../T3.5_Robust_Agents/02_Retries_and_Fallbacks.md), and on dead-letter queues in [reliability and failure handling](../../../07_Last_Day_Revision/module-12-reliability-and-failure-handling.md).
+The lessons after this one build on the guarantee. [Duplicates in both directions](02_Duplicates_in_Both_Directions.md) makes repeats harmless. Go deeper on the mechanics of idempotent steps in [durability and idempotency](../T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md), on bounded retries in [retries and fallbacks](../T3.5_Robust_Agents/02_Retries_and_Fallbacks.md), and on dead-letter queues in [reliability and failure handling](../../../interview/final-week/module-12-reliability-and-failure-handling.md).
 
 ## Limits of this lesson
 

@@ -27,7 +27,7 @@ The repository folders are numbered in study order. Read concepts first. Then st
 | `practice/behavioural/` | Behavioural and hiring-manager rounds | A story bank, 14 leadership-principle worksheets and 5 hiring-manager worksheets, with answer keys |
 | `05_FDE_Delivery_and_Scoping/` | Delivery and scoping | A scoping guide, a delivery framework with a 60-minute script, cross-team delivery and the senior FDE day to day |
 | `06_Coding_Round_Prep/` | AI-assisted coding round | A 7-day roadmap, an agent-loop mock and ledger drill with tests, a rubric and a prompt playbook |
-| `07_Last_Day_Revision/` | Rapid recall | 18 review modules with memory cards, a rapid revision guide and a trigger-to-concept cheat sheet |
+| `interview/final-week/` | Rapid recall | 18 review modules with memory cards, a rapid revision guide and a trigger-to-concept cheat sheet |
 | `08_Company_Specific_Prep/` | Company loops | Company packs |
 | `99_Reference_Library/` | Background reading | External PDFs, sketchnotes and references |
 

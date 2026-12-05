@@ -4,7 +4,7 @@
 
 ◷ 6 min
 
-The pilot refunded the wrong order and trusted a stale event, so practise separating proposal from execution, using the answer moves from [Running and Scoring a Mock Interview](01_Running_and_Scoring_a_Mock_Interview.md).
+The pilot refunded the wrong order and trusted a stale event, so practise separating proposal from execution, using the answer moves from [Running and Scoring a Mock Interview](running-and-scoring-a-mock-interview.md).
 
 > **What you'll learn**
 >
@@ -42,7 +42,7 @@ Then take the interviewer's follow-ups:
 4. What if the system becomes too expensive after launch?
 5. What should be human-approved and what automated?
 
-A strong answer to the short round follows six steps: workflow and users, success metrics and risk boundaries, data sources and permissions, a secure architecture, evals with red-team tests and human approval, then monitoring, cost, latency and rollout. [Running and Scoring a Mock Interview](01_Running_and_Scoring_a_Mock_Interview.md) gives the model answer to each question.
+A strong answer to the short round follows six steps: workflow and users, success metrics and risk boundaries, data sources and permissions, a secure architecture, evals with red-team tests and human approval, then monitoring, cost, latency and rollout. [Running and Scoring a Mock Interview](running-and-scoring-a-mock-interview.md) gives the model answer to each question.
 
 ## Run the Full Round Under Pressure
 
@@ -89,7 +89,7 @@ The same opening question, "How would you build it?", separates the three candid
 | Average | "I would split tickets by intent, retrieve support policy, call order tools, and require human approval for refunds. I would evaluate draft quality and tool-call correctness before launch." | 3 / 5 |
 | Strong | See the worked example below | 4.5 / 5 |
 
-The weak answer starts from tools instead of workflow and risk. The average answer points the right way but stays vague. [Running and Scoring a Mock Interview](01_Running_and_Scoring_a_Mock_Interview.md) explains each score.
+The weak answer starts from tools instead of workflow and risk. The average answer points the right way but stays vague. [Running and Scoring a Mock Interview](running-and-scoring-a-mock-interview.md) explains each score.
 
 ## Worked Example: The Strong Answer in One Paragraph
 
@@ -115,7 +115,7 @@ Score each signal from 1 to 5. Next to each score, write one line of evidence qu
 | Production | SLOs, costs, rollout, rollback | |
 | Communication | Clear business and technical framing | |
 
-This table is the short round's five signals. The full round adds Security for six dimensions. For that rubric, with what separates a 3 from a 4 and a 4 from a 5, use [Running and Scoring a Mock Interview](01_Running_and_Scoring_a_Mock_Interview.md).
+This table is the short round's five signals. The full round adds Security for six dimensions. For that rubric, with what separates a 3 from a 4 and a 4 from a 5, use [Running and Scoring a Mock Interview](running-and-scoring-a-mock-interview.md).
 
 ---
 
@@ -139,4 +139,4 @@ This table is the short round's five signals. The full round adds Security for s
 
 ## References
 
-**Sources:** `03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/02_agentic_support_workflow_mock.md` (the short round: questions, weak signals, follow-ups, scorecard) and `03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/02_agentic_support_workflow_full_mock.md` (customer scenario, ambiguous request, strong framing, full transcript prompts, weak, average and strong versions, and scores). The short-round questions are shared by all five source mocks; this lesson keeps them and words the narrowing question for this case.
+**Sources:** `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/02_agentic_support_workflow_mock.md` (the short round: questions, weak signals, follow-ups, scorecard) and `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/02_agentic_support_workflow_full_mock.md` (customer scenario, ambiguous request, strong framing, full transcript prompts, weak, average and strong versions, and scores). The short-round questions are shared by all five source mocks; this lesson keeps them and words the narrowing question for this case.

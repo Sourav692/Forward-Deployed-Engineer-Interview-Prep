@@ -2,7 +2,7 @@
 
 Covers: *"Integrating a new service into an existing stack, covering deployment, data access, and validation."* Also covers the testing-strategy gap (#7).
 
-Built from: `01_Concept_Tutorials/FDE_Handbook/08/06_Infra_And_CICD` (Terraform, GitHub Actions, health-check rollback, Secrets Manager), `01_Concept_Tutorials/FDE_Handbook/06/05` (connector registry, backfill vs. incremental, connector health), `07_Last_Day_Revision/module-14` (shadow, canary, flags, rollback, kill switch). What's new here is the **brownfield framing**: you're joining a system that already exists, has owners and can't go down.
+Built from: `01_Concept_Tutorials/FDE_Handbook/08/06_Infra_And_CICD` (Terraform, GitHub Actions, health-check rollback, Secrets Manager), `01_Concept_Tutorials/FDE_Handbook/06/05` (connector registry, backfill vs. incremental, connector health), `interview/final-week/module-14` (shadow, canary, flags, rollback, kill switch). What's new here is the **brownfield framing**: you're joining a system that already exists, has owners and can't go down.
 
 ## 1. The 30-second opening
 

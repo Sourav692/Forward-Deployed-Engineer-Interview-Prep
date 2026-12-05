@@ -1023,3 +1023,54 @@ The repository was reorganised to mirror the site in December 2026. Each table l
 | `04_Behavioral_and_Leadership/fde_competencies/answer_keys/06_scale_beyond_yourself_answer_key.md` | `practice/behavioural/answer_keys/06_scale_beyond_yourself_answer_key.md` |
 | `04_Behavioral_and_Leadership/fde_competencies/answer_keys/07_leading_people_answer_key.md` | `practice/behavioural/answer_keys/07_leading_people_answer_key.md` |
 | `04_Behavioral_and_Leadership/story_bank.md` | `practice/behavioural/story_bank.md` |
+
+## interview
+
+| Old path | New path |
+|---|---|
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/01_Running_and_Scoring_a_Mock_Interview.md` | `interview/mock-interviews/running-and-scoring-a-mock-interview.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/02_Internal_Knowledge_Assistant_Mock_Interview.md` | `interview/mock-interviews/internal-knowledge-assistant-mock-interview.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/03_Agentic_Support_Workflow_Mock_Interview.md` | `interview/mock-interviews/agentic-support-workflow-mock-interview.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/04_Financial_Compliance_and_Red_Team_Mock_Interview.md` | `interview/mock-interviews/financial-compliance-and-red-team-mock-interview.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/05_SRE_Triage_Agent_Mock_Interview.md` | `interview/mock-interviews/sre-triage-agent-mock-interview.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/06_Multi_Tenant_SaaS_Assistant_Mock_Interview.md` | `interview/mock-interviews/multi-tenant-saas-assistant-mock-interview.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/01_Bank_Policy_Assistant_Client_Simulation.md` | `interview/mock-interviews/bank-policy-assistant-client-simulation.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/02_IT_Service_Desk_Agent_Client_Simulation.md` | `interview/mock-interviews/it-service-desk-agent-client-simulation.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/03_Grocery_Forecast_Explainer_Client_Simulation.md` | `interview/mock-interviews/grocery-forecast-explainer-client-simulation.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/04_SaaS_Support_Deflection_Client_Simulation.md` | `interview/mock-interviews/saas-support-deflection-client-simulation.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/05_Prior_Authorisation_Packets_Client_Simulation.md` | `interview/mock-interviews/prior-authorisation-packets-client-simulation.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/06_Contract_Review_Take_Home_Brief.md` | `interview/mock-interviews/contract-review-take-home-brief.md` |
+| `07_Last_Day_Revision/Roadmap.md` | `interview/final-week/roadmap.md` |
+| `07_Last_Day_Revision/module-01-fde-problem-decomposition.md` | `interview/final-week/module-01-fde-problem-decomposition.md` |
+| `07_Last_Day_Revision/module-02-functional-requirements.md` | `interview/final-week/module-02-functional-requirements.md` |
+| `07_Last_Day_Revision/module-03-non-functional-requirements.md` | `interview/final-week/module-03-non-functional-requirements.md` |
+| `07_Last_Day_Revision/module-04-core-architecture-building-blocks.md` | `interview/final-week/module-04-core-architecture-building-blocks.md` |
+| `07_Last_Day_Revision/module-05-rag-and-enterprise-data.md` | `interview/final-week/module-05-rag-and-enterprise-data.md` |
+| `07_Last_Day_Revision/module-06-agentic-architecture.md` | `interview/final-week/module-06-agentic-architecture.md` |
+| `07_Last_Day_Revision/module-07-tools-actions-and-enterprise-integration.md` | `interview/final-week/module-07-tools-actions-and-enterprise-integration.md` |
+| `07_Last_Day_Revision/module-08-guardrails-policy-and-human-approval.md` | `interview/final-week/module-08-guardrails-policy-and-human-approval.md` |
+| `07_Last_Day_Revision/module-09-scaling-ai-systems.md` | `interview/final-week/module-09-scaling-ai-systems.md` |
+| `07_Last_Day_Revision/module-10-latency-optimization.md` | `interview/final-week/module-10-latency-optimization.md` |
+| `07_Last_Day_Revision/module-11-cost-optimization.md` | `interview/final-week/module-11-cost-optimization.md` |
+| `07_Last_Day_Revision/module-12-reliability-and-failure-handling.md` | `interview/final-week/module-12-reliability-and-failure-handling.md` |
+| `07_Last_Day_Revision/module-13-ai-evaluation.md` | `interview/final-week/module-13-ai-evaluation.md` |
+| `07_Last_Day_Revision/module-14-release-and-change-management.md` | `interview/final-week/module-14-release-and-change-management.md` |
+| `07_Last_Day_Revision/module-15-observability-and-production-operations.md` | `interview/final-week/module-15-observability-and-production-operations.md` |
+| `07_Last_Day_Revision/module-16-security-and-enterprise-multi-tenancy.md` | `interview/final-week/module-16-security-and-enterprise-multi-tenancy.md` |
+| `07_Last_Day_Revision/module-17-trade-off-thinking.md` | `interview/final-week/module-17-trade-off-thinking.md` |
+| `07_Last_Day_Revision/module-18-end-to-end-fde-interview-execution.md` | `interview/final-week/module-18-end-to-end-fde-interview-execution.md` |
+| `07_Last_Day_Revision/Rapid_Revision_Guide.md` | `interview/final-week/rapid-revision-guide.md` |
+| `07_Last_Day_Revision/trigger-to-concept-cheat-sheet.md` | `interview/final-week/trigger-to-concept-cheat-sheet.md` |
+| `03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/01_internal_knowledge_assistant_mock.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/01_internal_knowledge_assistant_mock.md` |
+| `03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/02_agentic_support_workflow_mock.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/02_agentic_support_workflow_mock.md` |
+| `03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/03_financial_red_team_mock.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/03_financial_red_team_mock.md` |
+| `03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/04_sre_triage_mock.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/04_sre_triage_mock.md` |
+| `03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/05_multi_tenant_saas_mock.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/05_multi_tenant_saas_mock.md` |
+| `03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/01_internal_knowledge_assistant_full_mock.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/01_internal_knowledge_assistant_full_mock.md` |
+| `03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/02_agentic_support_workflow_full_mock.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/02_agentic_support_workflow_full_mock.md` |
+| `03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/03_financial_red_team_full_mock.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/03_financial_red_team_full_mock.md` |
+| `03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/04_sre_triage_full_mock.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/04_sre_triage_full_mock.md` |
+| `03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/05_multi_tenant_saas_full_mock.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/05_multi_tenant_saas_full_mock.md` |
+| `03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/README.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/README.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/README.md` |
+| `07_Last_Day_Revision/README.md` | `archive/retired-sources/07_Last_Day_Revision/README.md` |

@@ -27,7 +27,7 @@ export const CASE_STUDIES = '02_System_Design_Case_Studies'
 export const PRACTICE = '03_Practice_Worksheets_and_Keys'
 export const PRACTICE_AREA = 'practice'
 export const DELIVERY = '05_FDE_Delivery_and_Scoping'
-export const LAST_DAY = '07_Last_Day_Revision'
+export const INTERVIEW = 'interview'
 export const COMPANY_PREP = '08_Company_Specific_Prep'
 export const STUDY_PLANS = '09_Study_Plans'
 export const SD_COURSE = '10_AI_System_Design'
@@ -64,7 +64,7 @@ export const ALLOWED_ROOTS = [
   `${PRACTICE}/`,
   `${PRACTICE_AREA}/`,
   `${DELIVERY}/`,
-  `${LAST_DAY}/`,
+  `${INTERVIEW}/`,
   `${BLITZY}/`,
 ]
 
