@@ -1,6 +1,6 @@
 # CTO Trust + Exec Vision → Engineering Roadmap (Round 2, P1)
 
-Built from: `04_Behavioral_and_Leadership/story_bank.md`, `fde_competencies/02_communication_and_influence` (+ answer key), `03_pushback_and_saying_no`, `01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/03` (14-day plan) and `04` (gates and metrics), `casebook/prioritize-ai-use-cases` (scoring model). What's new here is the **CTO framing, the story-to-question map, and a Blitzy-specific roadmap template**.
+Built from: `practice/behavioural/story_bank.md`, `practice/behavioural/02_communication_and_influence` (+ answer key), `03_pushback_and_saying_no`, `01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/03` (14-day plan) and `04` (gates and metrics), `casebook/prioritize-ai-use-cases` (scoring model). What's new here is the **CTO framing, the story-to-question map, and a Blitzy-specific roadmap template**.
 
 ---
 

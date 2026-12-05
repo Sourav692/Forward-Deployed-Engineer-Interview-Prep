@@ -25,7 +25,7 @@ Work through them in order:
 2. Answer aloud with a real story of your own.
 3. Open the outline. Check your answer against the structure, not the example.
 
-The full method for the project deep dive and for building your stories stays in the Career track: [telling the build story](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/01_Three_Formats_for_One_Project.md) for presenting a project, and the [story bank](../../../../04_Behavioral_and_Leadership/story_bank.md) for building a set of stories that covers these questions. Dunholme Systems, Sedbergh Health, Wigton Ports, Brough Insurance and every figure below are composites, not real customers.
+The full method for the project deep dive and for building your stories stays in the Career track: [telling the build story](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/01_Three_Formats_for_One_Project.md) for presenting a project, and the [story bank](../../../../practice/behavioural/story_bank.md) for building a set of stories that covers these questions. Dunholme Systems, Sedbergh Health, Wigton Ports, Brough Insurance and every figure below are composites, not real customers.
 
 > **What you'll practise**
 >
@@ -49,7 +49,7 @@ Taught in [proof versus knowledge](../../../../01_Concept_Tutorials/Consolidated
 
 ## Ownership and failure
 
-Taught in the Career worksheet [ownership, standards and failure](../../../../04_Behavioral_and_Leadership/fde_competencies/05_ownership_standards_and_failure.md) and the [story bank](../../../../04_Behavioral_and_Leadership/story_bank.md).
+Taught in the Career worksheet [ownership, standards and failure](../../../../practice/behavioural/05_ownership_standards_and_failure.md) and the [story bank](../../../../practice/behavioural/story_bank.md).
 
 <details>
 <summary>Practice question 2. Tell me about a project you owned from start to finish.</summary>
@@ -71,7 +71,7 @@ Taught in the Career worksheet [ownership, standards and failure](../../../../04
 
 ## Pressure and influence
 
-Taught in the Career worksheets [delivery under pressure](../../../../04_Behavioral_and_Leadership/fde_competencies/04_delivery_under_pressure.md) and [communication and influence](../../../../04_Behavioral_and_Leadership/fde_competencies/02_communication_and_influence.md), and in [platform investment from field evidence](03_Platform_Investment_from_Field_Evidence.md).
+Taught in the Career worksheets [delivery under pressure](../../../../practice/behavioural/04_delivery_under_pressure.md) and [communication and influence](../../../../practice/behavioural/02_communication_and_influence.md), and in [platform investment from field evidence](03_Platform_Investment_from_Field_Evidence.md).
 
 <details>
 <summary>Practice question 4. Describe a trade-off you made under time pressure.</summary>

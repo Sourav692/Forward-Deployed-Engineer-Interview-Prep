@@ -25,7 +25,7 @@ export const START_HERE = '00_Start_Here'
 export const CONCEPT_TUTORIALS = '01_Concept_Tutorials'
 export const CASE_STUDIES = '02_System_Design_Case_Studies'
 export const PRACTICE = '03_Practice_Worksheets_and_Keys'
-export const BEHAVIOURAL = '04_Behavioral_and_Leadership'
+export const PRACTICE_AREA = 'practice'
 export const DELIVERY = '05_FDE_Delivery_and_Scoping'
 export const LAST_DAY = '07_Last_Day_Revision'
 export const COMPANY_PREP = '08_Company_Specific_Prep'
@@ -35,13 +35,18 @@ export const REFERENCE_LIBRARY = '99_Reference_Library'
 export const RAG_COURSE = 'courses/rag-agents-engineering'
 export const CASEBOOK = 'casebook'
 
+/** Module 01's two worksheet tracks, each with an `answer_keys/` subfolder. */
+export const DISCOVERY_WORKSHEETS = `${PRACTICE_AREA}/discovery`
+export const SD_WORKSHEETS = `${PRACTICE_AREA}/system-design`
+/** The behavioural worksheets (with `answer_keys/`) and `story_bank.md`. */
+export const BEHAVIOURAL = `${PRACTICE_AREA}/behavioural`
+
 /** One folder per case: casebook.md, case.json and the rest, plus `interview-view/` when the case has one. */
 export const CASEBOOK_REWRITES = CASEBOOK
 /** The interview view's shared tooling (README, tracker, build and check scripts); not a case. */
 export const INTERVIEW_VIEW = `${CASEBOOK}/interview-view`
 /** A case's interview view lives in this subfolder of its case folder. */
 export const INTERVIEW_VIEW_DIR = 'interview-view'
-export const BEHAVIOURAL_WORKSHEETS = `${BEHAVIOURAL}/fde_competencies`
 export const BLITZY = `${COMPANY_PREP}/Blitzy`
 export const CONSOLIDATED_LESSONS = `${CONCEPT_TUTORIALS}/Consolidated_Lessons`
 export const RAG_THEORY = `${CONCEPT_TUTORIALS}/RAG_Agents_Engineering`
@@ -57,7 +62,7 @@ export const ALLOWED_ROOTS = [
   `${CASE_STUDIES}/`,
   `${CASEBOOK}/`,
   `${PRACTICE}/`,
-  `${BEHAVIOURAL}/`,
+  `${PRACTICE_AREA}/`,
   `${DELIVERY}/`,
   `${LAST_DAY}/`,
   `${BLITZY}/`,

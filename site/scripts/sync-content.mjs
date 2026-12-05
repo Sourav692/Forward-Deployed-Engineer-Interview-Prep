@@ -32,13 +32,13 @@ import {
 import { gitDates, learnSnapshotDir, snapshotLearn, syncLearn } from './learn.mjs'
 import { STORY_BANK, TITLE_OVERRIDES, TRACKS, readingMinutes } from '../src/lib/editorial.ts'
 import { scenarioHref } from '../src/lib/scenario.ts'
-import { BEHAVIOURAL, BLITZY, PRACTICE } from '../src/lib/repo-paths.ts'
+import { BEHAVIOURAL, BLITZY, DISCOVERY_WORKSHEETS, PRACTICE_AREA, SD_WORKSHEETS } from '../src/lib/repo-paths.ts'
 import { writeRepoIndexes } from './repo-indexes.mjs'
 
 const SITE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO_ROOT = resolve(SITE_DIR, '..')
 // Worksheet sources; also the presence check for building from the committed snapshot.
-const SOURCE_ROOT = join(REPO_ROOT, PRACTICE)
+const SOURCE_ROOT = join(REPO_ROOT, PRACTICE_AREA)
 const OUT_DIR = join(SITE_DIR, 'content')
 const COMPANY_PREP_SNAPSHOT_DIR = join(SITE_DIR, '.company-prep-snapshot')
 // Company-oriented prep (module 16) is unpublished while its packs are reworked for the
@@ -60,13 +60,13 @@ const MODULES = [
     tracks: [
       {
         id: 'core',
-        worksheetDir: join(SOURCE_ROOT, 'Customer_Discovery_Worksheets'),
-        answerKeyDir: join(SOURCE_ROOT, 'Customer_Discovery_Worksheets', 'answer_keys'),
+        worksheetDir: join(REPO_ROOT, DISCOVERY_WORKSHEETS),
+        answerKeyDir: join(REPO_ROOT, DISCOVERY_WORKSHEETS, 'answer_keys'),
       },
       {
         id: 'system-design',
-        worksheetDir: join(SOURCE_ROOT, 'System_Design_Worksheets'),
-        answerKeyDir: join(SOURCE_ROOT, 'System_Design_Worksheets', 'answer_keys'),
+        worksheetDir: join(REPO_ROOT, SD_WORKSHEETS),
+        answerKeyDir: join(REPO_ROOT, SD_WORKSHEETS, 'answer_keys'),
       },
     ],
   },
@@ -75,8 +75,8 @@ const MODULES = [
     tracks: [
       {
         id: 'fde-competencies',
-        worksheetDir: join(BEHAVIOURAL_ROOT, 'fde_competencies'),
-        answerKeyDir: join(BEHAVIOURAL_ROOT, 'fde_competencies', 'answer_keys'),
+        worksheetDir: BEHAVIOURAL_ROOT,
+        answerKeyDir: join(BEHAVIOURAL_ROOT, 'answer_keys'),
       },
     ],
   },
@@ -122,7 +122,8 @@ async function readMarkdownFiles(dir) {
     throw new Error(`Cannot read source directory:\n  ${dir}\n  ${error.message}`)
   }
   return entries
-    .filter((name) => name.endsWith('.md') && name.toLowerCase() !== 'readme.md')
+    // The story bank shares the behavioural folder with its worksheets; it syncs as its own page.
+    .filter((name) => name.endsWith('.md') && name.toLowerCase() !== 'readme.md' && name !== STORY_BANK.source)
     .sort((a, b) => sourceNumber(a) - sourceNumber(b) || a.localeCompare(b))
 }
 

@@ -29,7 +29,7 @@ Everything else is framed around Blitzy, so start here.
 |---|---|---|---|---|
 | 10 | `07_Enterprise_SDLC_Agile_CrossFunctional.md` | 40 min | SDLC gates, Scrum, cross-functional work | Walk the 9 SDLC stages and explain the "agentic SDLC moves the bottleneck to review" point |
 | 11 | `05_CTO_Trust_And_Vision_To_Roadmap.md` | 45 min | CTO trust + vision → roadmap | Present the 5-phase modernization roadmap with exit criteria and signers |
-| 12 | Repo: `04_Behavioral_and_Leadership/story_bank.md` | 30 min | Make your stories interview-ready | Tell 4 stories from the `05` §A5 map in 2 minutes each. **Fill in the PARTLY GROUNDED details first** |
+| 12 | Repo: `practice/behavioural/story_bank.md` | 30 min | Make your stories interview-ready | Tell 4 stories from the `05` §A5 map in 2 minutes each. **Fill in the PARTLY GROUNDED details first** |
 | 13 | Re-read `02` §8 (demo narrative) | 10 min | 5-minute demo | Run the demo script out loud once, timed |
 
 ## Phase 4: Fill in your own material (≈ 30 min, don't skip)
@@ -71,4 +71,4 @@ The final round tests engineering fit, ownership, and executive communication. T
 | Incident drill with real telemetry | `FDE/Complete GEN AI FDE Interview System — Core + GenAI/05_.../04_PRODUCTION_INCIDENT_LOGS/03_latency_spike.md` |
 | AI coding-assistant system design | `casebook/enterprise-coding-assistant/` |
 | Use-case prioritization scoring | `casebook/prioritize-ai-use-cases/` |
-| Communication and influence answer key | `04_Behavioral_and_Leadership/fde_competencies/answer_keys/02_communication_and_influence_answer_key.md` |
+| Communication and influence answer key | `practice/behavioural/answer_keys/02_communication_and_influence_answer_key.md` |

@@ -37,7 +37,6 @@ import { LESSONS, MODULES, RETIRED_MODULES, TRACKS } from '../src/lib/curriculum
 import { LEARN_STAGES, groupOfTrack } from '../src/lib/learn-stages.ts'
 import { AREA_TRACKS } from '../src/lib/curriculum-href.ts'
 import {
-  BEHAVIOURAL,
   BLITZY,
   CASEBOOK_REWRITES,
   COMPANY_PREP,
@@ -50,6 +49,8 @@ import {
 } from '../src/lib/repo-paths.ts'
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+/** Folders this script moved and no other script reads any more. */
+const OLD_BEHAVIOURAL = '04_Behavioral_and_Leadership'
 
 /** The content folders the move empties (plan Facts). */
 const CONTENT_ROOTS = [
@@ -230,8 +231,8 @@ export function buildTable(files = trackedFiles()) {
   // Practice: the worksheet folders sync-content.mjs reads, and the story bank.
   claimTree(`${PRACTICE}/Customer_Discovery_Worksheets`, 'practice/discovery', 'practice', 'worksheet')
   claimTree(`${PRACTICE}/System_Design_Worksheets`, 'practice/system-design', 'practice', 'worksheet')
-  claimTree(`${BEHAVIOURAL}/fde_competencies`, 'practice/behavioural', 'practice', 'worksheet')
-  claimTree(`${BEHAVIOURAL}/story_bank.md`, 'practice/behavioural/story_bank.md', 'practice', 'story bank')
+  claimTree(`${OLD_BEHAVIOURAL}/fde_competencies`, 'practice/behavioural', 'practice', 'worksheet')
+  claimTree(`${OLD_BEHAVIOURAL}/story_bank.md`, 'practice/behavioural/story_bank.md', 'practice', 'story bank')
   // Company prep, then the archive list of decision 5.
   claimTree(BLITZY, 'company-prep/blitzy', 'company-prep', 'company pack')
   for (const dir of [REFERENCE_LIBRARY, '06_Coding_Round_Prep', `${COMPANY_PREP}/OpenAI_Applied`, `${COMPANY_PREP}/OpenAI_Anthropic_Pack`, 'ai-system-design', 'test.md']) {
@@ -307,7 +308,10 @@ export function buildTable(files = trackedFiles()) {
   claimTree(SD_COURSE, `courses/${STAFF_TRACK}`, STAFF_TRACK, 'course source (decision 6)')
 
   // Files that are not sources: stem siblings, linked attachments, then whole-folder leftovers.
-  const leftovers = () => files.filter((f) => CONTENT_ROOTS.some((r) => under(f, r)) && !moves.has(f))
+  // A move PR leaves a stub README.md in each top-level folder it empties (plan step 3); it
+  // stays where it is until Part D deletes it.
+  const isStub = (f) => CONTENT_ROOTS.some((r) => f === `${r}/README.md` && filesUnder(r).length === 1)
+  const leftovers = () => files.filter((f) => CONTENT_ROOTS.some((r) => under(f, r)) && !moves.has(f) && !isStub(f))
   for (const f of leftovers()) {
     const stem = posix.join(posix.dirname(f), stemOf(posix.basename(f)))
     for (const [src, to] of renamed) {
@@ -493,7 +497,10 @@ function selfTest() {
   // Leftover files: beside an area's sources, and beside none.
   assert.deepEqual(leftoverHome('07_Last_Day_Revision/README.md', 'interview'), ['archive/retired-sources/07_Last_Day_Revision/README.md', 'interview', 'old folder file, archived'])
   assert.deepEqual(leftoverHome('00_Start_Here/CASE_STUDY_INDEX.xlsx', null), ['archive/00_Start_Here/CASE_STUDY_INDEX.xlsx', 'company-prep', 'unlisted file, archived'])
-  console.log('repo-layout self-test: 17 checks passed')
+  // A stub README alone in an emptied folder stays put; beside other files it is archived.
+  assert.equal(buildTable(['04_Behavioral_and_Leadership/README.md']).moves.has('04_Behavioral_and_Leadership/README.md'), false)
+  assert.equal(buildTable(['07_Last_Day_Revision/README.md', '07_Last_Day_Revision/x.md']).moves.has('07_Last_Day_Revision/README.md'), true)
+  console.log('repo-layout self-test: 19 checks passed')
 }
 
 // ------------------------------------------------------------------ main

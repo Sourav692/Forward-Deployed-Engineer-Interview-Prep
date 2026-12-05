@@ -154,7 +154,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 
 1. Google, [Eliminating toil](https://sre.google/sre-book/eliminating-toil/), *Site Reliability Engineering*, accessed 17 November 2026. Toil as repetitive, automatable work that expands unless it is capped.
 2. Evan Bottcher, [What I talk about when I talk about platforms](https://martinfowler.com/articles/talk-about-platforms.html), martinfowler.com, accessed 17 November 2026. A platform as self-service APIs, tools and services used without tickets.
-3. The site's [scale beyond yourself](../../../../04_Behavioral_and_Leadership/fde_competencies/06_scale_beyond_yourself.md) worksheet, for telling a field-to-product story in an interview.
+3. The site's [scale beyond yourself](../../../../practice/behavioural/06_scale_beyond_yourself.md) worksheet, for telling a field-to-product story in an interview.
 4. The author's own field experience, the basis for the gap log, the cost model and the proposal format.
 
 ## Key takeaways
