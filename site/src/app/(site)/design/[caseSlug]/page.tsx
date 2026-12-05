@@ -10,7 +10,7 @@ import { getCasebookInterview } from '@/lib/casebook-interview'
  * /design/<case-slug>: one casebook design (ENH-16). The URL drops the theme, so slugs
  * must be unique across themes; `check:curriculum` and the build both fail on a clash.
  * Saved progress keys on `<theme>/<slug>` (CaseStudyView), not on the URL.
- * A case with an interview view (Interview_View) shows it here; its full casebook reader
+ * A case with an interview view (casebook/<slug>/interview-view/) shows it here; its full casebook reader
  * moves to /design/<slug>/full. Old reader anchors on this URL go on to /full.
  */
 
