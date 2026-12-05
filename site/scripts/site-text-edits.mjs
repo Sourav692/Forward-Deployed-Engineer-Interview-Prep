@@ -9,13 +9,13 @@
  * is replaced) or a RegExp; a rule that matches nothing fails, so a source edit cannot leave
  * a dead rule behind. After the rules, any surviving `CUT` term fails too.
  */
-import { BEHAVIOURAL as BEHAVIOURAL_ROOT, BEHAVIOURAL_WORKSHEETS, RAG_THEORY } from '../src/lib/repo-paths.ts'
+import { BEHAVIOURAL as BEHAVIOURAL_ROOT, RAG_THEORY } from '../src/lib/repo-paths.ts'
 
 /** Vendor platform names the site never shows. */
 export const CUT = /databricks|unity catalog|delta sync|genie|lakebase|lakeview|unity gateway|agent bricks|\bDBUs?\b/i
 
 const COURSE = RAG_THEORY
-const BEHAVIOURAL = BEHAVIOURAL_WORKSHEETS
+const BEHAVIOURAL = BEHAVIOURAL_ROOT
 
 export const SITE_TEXT_EDITS = {
   [`${BEHAVIOURAL}/01_customer_focus_and_discovery.md`]: [

@@ -17,8 +17,8 @@ Folders are grouped by the kind of material they hold, numbered in study order.
 | `01_Concept_Tutorials/` | Explanatory tutorials: the FDE Handbook, GenAI engineering modules, RAG and agent topic guides, the agentic system design book, system design fundamentals, production judgment, cost and latency |
 | `casebook/` | The 33 five-section casebooks shown at /design, one folder per case, with its interview view in `interview-view/` |
 | `02_System_Design_Case_Studies/` | The classic design walkthroughs |
-| `03_Practice_Worksheets_and_Keys/` | Fill-in worksheets with answer keys: customer discovery, system design, problem decomposition; mock interviews with scorecards |
-| `04_Behavioral_and_Leadership/` | Hiring-manager and leadership-principle worksheets, answer keys, story bank |
+| `practice/` | Fill-in worksheets with answer keys: customer discovery (`discovery/`), system design (`system-design/`), and the behavioural worksheets and story bank (`behavioural/`) |
+| `03_Practice_Worksheets_and_Keys/` | Problem decomposition bank and mock interviews with scorecards |
 | `05_FDE_Delivery_and_Scoping/` | How the job runs: scoping a project, delivery framework, cross-team delivery, day-to-day |
 | `06_Coding_Round_Prep/` | AI-assisted coding-round kit with tests |
 | `07_Last_Day_Revision/` | Eighteen rapid-review modules, memory cards and the final interview execution framework |
@@ -47,8 +47,8 @@ npm run check:content
 npm run dev
 ```
 
-The site syncs its source material from `02_System_Design_Case_Studies/`,
-`03_Practice_Worksheets_and_Keys/`, `04_Behavioral_and_Leadership/`,
+The site syncs its source material from `casebook/`, `practice/`, `02_System_Design_Case_Studies/`,
+`03_Practice_Worksheets_and_Keys/`,
 `07_Last_Day_Revision/` and, when present locally, `08_Company_Specific_Prep/Blitzy/`. Generated content under `site/content/` is committed because the
 Vercel project is rooted at `site/`.
 
