@@ -15,8 +15,8 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 | Case study | One-line summary | Format | File path |
 |---|---|---|---|
 | Enterprise Knowledge Assistant | Permission-aware RAG over enterprise documents, where retrieval must respect each user's access rights. | Casebook (five sections) | `casebook/enterprise-knowledge-assistant/casebook.md` |
-| Enterprise Knowledge Assistant with RAG | Fill-in system design worksheet for the RAG assistant case. | Worksheet + key | `03_PW/System_Design_Worksheets/01_enterprise_knowledge_assistant_rag.md` |
-| Internal Knowledge Assistant for Enterprise Support | Customer-discovery worksheet: scope a support team's internal knowledge assistant. | Discovery worksheet + key | `03_PW/Customer_Discovery_Worksheets/01_internal_knowledge_assistant.md` |
+| Enterprise Knowledge Assistant with RAG | Fill-in system design worksheet for the RAG assistant case. | Worksheet + key | `practice/system-design/01_enterprise_knowledge_assistant_rag.md` |
+| Internal Knowledge Assistant for Enterprise Support | Customer-discovery worksheet: scope a support team's internal knowledge assistant. | Discovery worksheet + key | `practice/discovery/01_internal_knowledge_assistant.md` |
 | Internal Knowledge Assistant (full mock) | Full timed mock interview on the internal knowledge assistant. | Mock interview | `03_PW/Mock_Interviews/Full_Mock_Interviews/01_internal_knowledge_assistant_full_mock.md` |
 | Internal Knowledge Assistant (short mock) | Short practice mock on the same case. | Mock interview | `03_PW/Mock_Interviews/Short_Practice_Mocks/01_internal_knowledge_assistant_mock.md` |
 | Case 1: Enterprise AI Assistant over 100+ Applications | One assistant that reaches into 100+ enterprise apps through layered integrations. | Casebook | `02_SD/Classic_Design_Walkthroughs/Handbook_Casebook/01_Enterprise_AI_Assistant.md` |
@@ -26,23 +26,23 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 | Whiteboard: Enterprise RAG on Databricks | The same access-controlled RAG design, mapped onto Databricks services. | Whiteboard script | `02_SD/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/02_Enterprise_RAG_On_Databricks.md` |
 | Access-Controlled Enterprise RAG | Lesson version of the access-controlled RAG whiteboard. | Lesson | `01_CT/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/06_Access_Controlled_Enterprise_RAG.md` |
 | Access-Controlled RAG on Databricks | Lesson version of the Databricks RAG whiteboard. | Lesson | `01_CT/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/07_Access_Controlled_RAG_on_Databricks.md` |
-| Enterprise Chatbot Platform | Fill-in worksheet for the internal chatbot platform. | Worksheet + key | `03_PW/System_Design_Worksheets/21_enterprise_chatbot_platform.md` |
+| Enterprise Chatbot Platform | Fill-in worksheet for the internal chatbot platform. | Worksheet + key | `practice/system-design/21_enterprise_chatbot_platform.md` |
 
 ## 2. Customer support and service
 
 | Case study | One-line summary | Format | File path |
 |---|---|---|---|
 | Customer Support Automation | Support automation as a routed decision pipeline: deflect, assist or escalate each ticket. | Casebook (five sections) | `casebook/customer-support-automation/casebook.md` |
-| AI Customer-Support Automation | Fill-in worksheet for the support automation case. | Worksheet + key | `03_PW/System_Design_Worksheets/04_ai_customer_support_automation.md` |
+| AI Customer-Support Automation | Fill-in worksheet for the support automation case. | Worksheet + key | `practice/system-design/04_ai_customer_support_automation.md` |
 | Case 2: Customer Support AI Assistant | Support assistant that answers from knowledge, takes actions and asks for approval. | Casebook | `02_SD/Classic_Design_Walkthroughs/Handbook_Casebook/02_Customer_Support_Assistant.md` |
 | Customer Support AI Assistant Design | Course version of the customer support assistant. | Course walkthrough | `02_SD/Classic_Design_Walkthroughs/System_Design_Course/6. Customer Support AI Assistant Design.md` |
 | Customer Support Assistant: Knowledge, Actions, and Approval | Lesson version of Case 2. | Lesson | `01_CT/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/02_Customer_Support_Assistant_Knowledge_Actions_and_Approval.md` |
-| Multi-Tenant SaaS Support Assistant | Discovery worksheet: one support assistant serving many SaaS tenants without data leaks. | Discovery worksheet + key | `03_PW/Customer_Discovery_Worksheets/07_multi_tenant_saas_support.md` |
+| Multi-Tenant SaaS Support Assistant | Discovery worksheet: one support assistant serving many SaaS tenants without data leaks. | Discovery worksheet + key | `practice/discovery/07_multi_tenant_saas_support.md` |
 | Multi-Tenant SaaS Assistant (full mock) | Full timed mock on the multi-tenant support assistant. | Mock interview | `03_PW/Mock_Interviews/Full_Mock_Interviews/05_multi_tenant_saas_full_mock.md` |
 | Multi-Tenant SaaS Assistant (short mock) | Short practice mock on the same case. | Mock interview | `03_PW/Mock_Interviews/Short_Practice_Mocks/05_multi_tenant_saas_mock.md` |
 | Agentic Support Workflow (full mock) | Full timed mock on a support workflow where agents take actions. | Mock interview | `03_PW/Mock_Interviews/Full_Mock_Interviews/02_agentic_support_workflow_full_mock.md` |
 | Agentic Support Workflow (short mock) | Short practice mock on the same case. | Mock interview | `03_PW/Mock_Interviews/Short_Practice_Mocks/02_agentic_support_workflow_mock.md` |
-| ServiceNow Ticket Automation Agent | Discovery worksheet: an agent that triages and updates ServiceNow tickets. | Discovery worksheet + key | `03_PW/Customer_Discovery_Worksheets/09_service_now_ticket_agent.md` |
+| ServiceNow Ticket Automation Agent | Discovery worksheet: an agent that triages and updates ServiceNow tickets. | Discovery worksheet + key | `practice/discovery/09_service_now_ticket_agent.md` |
 | Real-Time Call Assistant | Live assistant for sales and service calls under tight streaming latency. | Casebook (five sections) | `casebook/real-time-call-assistant/casebook.md` |
 
 ## 3. Agents, tools and workflow automation
@@ -50,12 +50,12 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 | Case study | One-line summary | Format | File path |
 |---|---|---|---|
 | Tool-Using Agent with Safety Controls | An agent that calls real tools, with permissions, approvals and blast-radius limits. | Casebook (five sections) | `casebook/tool-using-agent-with-safety-controls/casebook.md` |
-| Tool-Using AI Agent with Safety Controls | Fill-in worksheet for the safe tool-using agent. | Worksheet + key | `03_PW/System_Design_Worksheets/11_tool_using_ai_agent_with_safety_controls.md` |
+| Tool-Using AI Agent with Safety Controls | Fill-in worksheet for the safe tool-using agent. | Worksheet + key | `practice/system-design/11_tool_using_ai_agent_with_safety_controls.md` |
 | Agent Platform for Non-Technical Users | A platform where business users build agents without breaking production systems. | Casebook (five sections) | `casebook/agent-platform-for-non-technical-users/casebook.md` |
 | Whiteboard: Agent Platform for Non-Technical Users | Spoken whiteboard script for the non-technical agent platform. | Whiteboard script | `02_SD/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/03_Agent_Platform_For_Non_Technical_Users.md` |
 | Safe Workflow Automation for Non-Technical Users | Lesson version of the agent platform whiteboard. | Lesson | `01_CT/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/08_Safe_Workflow_Automation_for_Non_Technical_Users.md` |
-| Reliable Workflow Orchestration System | Fill-in worksheet for workflow orchestration. | Worksheet + key | `03_PW/System_Design_Worksheets/13_reliable_workflow_orchestration_system.md` |
-| Configurable Platform for Customer-Specific Workflows | Fill-in worksheet for the configurable platform. | Worksheet + key | `03_PW/System_Design_Worksheets/17_configurable_platform_customer_specific_workflows.md` |
+| Reliable Workflow Orchestration System | Fill-in worksheet for workflow orchestration. | Worksheet + key | `practice/system-design/13_reliable_workflow_orchestration_system.md` |
+| Configurable Platform for Customer-Specific Workflows | Fill-in worksheet for the configurable platform. | Worksheet + key | `practice/system-design/17_configurable_platform_customer_specific_workflows.md` |
 | Deep Research Agent | A consumer-scale agent that plans, searches and writes long research reports. | Casebook (five sections) | `casebook/deep-research-agent/casebook.md` |
 | Case Study: Research Platform | A deployed multi-agent research-report system on AWS, walked layer by layer. | Handbook case study | `01_CT/FDE_Handbook/07_Multi_Agent_Systems/04_Case_Study_Research_Platform.md` |
 | Case Study: Supervisor to Deep Agent | A governed data assistant for a life insurer, told as its evolution from monolith to supervisor to deep agent. | Handbook case study | `01_CT/FDE_Handbook/07_Multi_Agent_Systems/05_Case_Study_Supervisor_To_Deep_Agent.md` |
@@ -77,24 +77,24 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 | Case study | One-line summary | Format | File path |
 |---|---|---|---|
 | Natural Language over Governed Data | Let business users ask questions of governed data without bypassing its controls. | Casebook (five sections) | `casebook/nl-over-governed-data/casebook.md` |
-| Natural-Language-to-SQL Analytics Assistant | Fill-in worksheet for the text-to-SQL case. | Worksheet + key | `03_PW/System_Design_Worksheets/03_natural_language_to_sql_analytics_assistant.md` |
-| Retail Demand Forecast Explanation Assistant | Discovery worksheet: explain demand forecasts to retail planners in plain language. | Discovery worksheet + key | `03_PW/Customer_Discovery_Worksheets/08_retail_demand_explainer.md` |
-| Executive Dashboard Copilot | Discovery worksheet: a copilot that answers executives' questions about their dashboards. | Discovery worksheet + key | `03_PW/Customer_Discovery_Worksheets/10_executive_dashboard_copilot.md` |
+| Natural-Language-to-SQL Analytics Assistant | Fill-in worksheet for the text-to-SQL case. | Worksheet + key | `practice/system-design/03_natural_language_to_sql_analytics_assistant.md` |
+| Retail Demand Forecast Explanation Assistant | Discovery worksheet: explain demand forecasts to retail planners in plain language. | Discovery worksheet + key | `practice/discovery/08_retail_demand_explainer.md` |
+| Executive Dashboard Copilot | Discovery worksheet: a copilot that answers executives' questions about their dashboards. | Discovery worksheet + key | `practice/discovery/10_executive_dashboard_copilot.md` |
 | High-Volume Batch Pipeline | Batch inference and document pipelines processing millions of items cheaply and reliably. | Casebook (five sections) | `casebook/high-volume-batch-pipeline/casebook.md` |
-| High-Volume Batch Inference System | Fill-in worksheet for batch inference. | Worksheet + key | `03_PW/System_Design_Worksheets/10_high_volume_batch_inference_system.md` |
+| High-Volume Batch Inference System | Fill-in worksheet for batch inference. | Worksheet + key | `practice/system-design/10_high_volume_batch_inference_system.md` |
 
 ## 6. Industry and domain copilots
 
 | Case study | One-line summary | Format | File path |
 |---|---|---|---|
 | Sales Copilot | A copilot that preps account executives with account research and next steps. | Casebook (five sections) | `casebook/sales-copilot/casebook.md` |
-| Sales Copilot for Account Executives | Discovery worksheet for the sales copilot. | Discovery worksheet + key | `03_PW/Customer_Discovery_Worksheets/02_sales_copilot.md` |
+| Sales Copilot for Account Executives | Discovery worksheet for the sales copilot. | Discovery worksheet + key | `practice/discovery/02_sales_copilot.md` |
 | Document Review Copilot | Document review where an LLM drafts findings and a policy check gates them. | Casebook (five sections) | `casebook/document-review-copilot/casebook.md` |
-| Financial Compliance Document Reviewer | Discovery worksheet: review financial documents for compliance issues. | Discovery worksheet + key | `03_PW/Customer_Discovery_Worksheets/03_financial_compliance_reviewer.md` |
+| Financial Compliance Document Reviewer | Discovery worksheet: review financial documents for compliance issues. | Discovery worksheet + key | `practice/discovery/03_financial_compliance_reviewer.md` |
 | Financial Compliance + Red Team (full mock) | Full timed mock on the compliance reviewer, including adversarial testing. | Mock interview | `03_PW/Mock_Interviews/Full_Mock_Interviews/03_financial_red_team_full_mock.md` |
 | Financial Compliance + Red Team (short mock) | Short practice mock on the same case. | Mock interview | `03_PW/Mock_Interviews/Short_Practice_Mocks/03_financial_red_team_mock.md` |
-| Healthcare Prior Authorization Assistant | Discovery worksheet: speed up insurance prior-authorization requests in healthcare. | Discovery worksheet + key | `03_PW/Customer_Discovery_Worksheets/04_healthcare_prior_auth_assistant.md` |
-| Legal Contract Review Copilot | Discovery worksheet: a copilot that flags risky clauses for lawyers. | Discovery worksheet + key | `03_PW/Customer_Discovery_Worksheets/05_legal_contract_copilot.md` |
+| Healthcare Prior Authorization Assistant | Discovery worksheet: speed up insurance prior-authorization requests in healthcare. | Discovery worksheet + key | `practice/discovery/04_healthcare_prior_auth_assistant.md` |
+| Legal Contract Review Copilot | Discovery worksheet: a copilot that flags risky clauses for lawyers. | Discovery worksheet + key | `practice/discovery/05_legal_contract_copilot.md` |
 | Case 4: AI-Powered Recruiting Platform | Screen, rank and schedule candidates while recruiters keep the final decision. | Casebook (five sections) | `02_SD/Classic_Design_Walkthroughs/Handbook_Casebook/04_Recruiting_Platform.md` (copy: `casebook/recruiting-platform/casebook.md`) |
 | AI Powered Recruiting Platform Design | Long reference design of the recruiting platform. | Casebook (five sections) | `02_SD/Classic_Design_Walkthroughs/System_Design_Course/8. AI Powered Recruiting Platform Design.md` (long form: `casebook/recruiting-platform/casebook.md`) |
 | Recruiting Platform: Explainable Ranking, Human Decisions | Lesson version of Case 4. | Lesson | `01_CT/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/04_Recruiting_Platform_Explainable_Ranking_Human_Decisions.md` |
@@ -109,8 +109,8 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 | Case study | One-line summary | Format | File path |
 |---|---|---|---|
 | Secure Multi-Tenant AI Platform | A shared AI platform where tenants' data, prompts and costs stay isolated. | Casebook (five sections) | `casebook/secure-multi-tenant-ai-platform/casebook.md` |
-| Secure Multi-Tenant AI Platform | Fill-in worksheet for the multi-tenant platform. | Worksheet + key | `03_PW/System_Design_Worksheets/02_secure_multi_tenant_ai_platform.md` |
-| AI System for an Air-Gapped Environment | Fill-in worksheet for the air-gapped case. | Worksheet + key | `03_PW/System_Design_Worksheets/07_ai_system_for_an_air_gapped_environment.md` |
+| Secure Multi-Tenant AI Platform | Fill-in worksheet for the multi-tenant platform. | Worksheet + key | `practice/system-design/02_secure_multi_tenant_ai_platform.md` |
+| AI System for an Air-Gapped Environment | Fill-in worksheet for the air-gapped case. | Worksheet + key | `practice/system-design/07_ai_system_for_an_air_gapped_environment.md` |
 | Consumer-Scale Chat Service | ChatGPT-shaped chat for 100M daily users: streaming, history, admission and GPU cost. | Casebook (five sections) | `casebook/consumer-scale-chat-service/casebook.md` |
 | Model Development and Post-Training | Build a maths-solving model from data through SFT, post-training and evaluation. | Casebook (five sections) | `casebook/model-development-and-post-training/casebook.md` |
 | LLM Inference Serving | Serve LLMs with batching, routing and failover across GPU fleets. | Casebook (five sections) | `casebook/llm-inference-serving/casebook.md` |
@@ -121,13 +121,13 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 | Case study | One-line summary | Format | File path |
 |---|---|---|---|
 | SRE Incident Response Agent | An agent that helps an SRE team triage and respond to incidents safely. | Casebook (five sections) | `casebook/sre-incident-response-agent/casebook.md` |
-| SRE Incident Triage Agent | Discovery worksheet for the SRE triage agent. | Discovery worksheet + key | `03_PW/Customer_Discovery_Worksheets/06_sre_triage_agent.md` |
+| SRE Incident Triage Agent | Discovery worksheet for the SRE triage agent. | Discovery worksheet + key | `practice/discovery/06_sre_triage_agent.md` |
 | SRE Triage Agent (full mock) | Full timed mock on the SRE triage agent. | Mock interview | `03_PW/Mock_Interviews/Full_Mock_Interviews/04_sre_triage_full_mock.md` |
 | SRE Triage Agent (short mock) | Short practice mock on the same case. | Mock interview | `03_PW/Mock_Interviews/Short_Practice_Mocks/04_sre_triage_mock.md` |
 | Evaluation and Release Gating | Evaluation and release gates for thirty AI applications sharing one platform. | Casebook (five sections) | `casebook/evaluation-and-release-gating/casebook.md` |
-| LLM Evaluation and Release-Gating Platform | Fill-in worksheet for release gating. | Worksheet + key | `03_PW/System_Design_Worksheets/09_llm_evaluation_and_release_gating_platform.md` |
+| LLM Evaluation and Release-Gating Platform | Fill-in worksheet for release gating. | Worksheet + key | `practice/system-design/09_llm_evaluation_and_release_gating_platform.md` |
 | Observability and Production Diagnosis | Trace, measure and diagnose a customer-facing AI app when quality drops. | Casebook (five sections) | `casebook/observability-and-production-diagnosis/casebook.md` |
-| Observability for a Customer-Facing AI Application | Fill-in worksheet for observability. | Worksheet + key | `03_PW/System_Design_Worksheets/15_observability_customer_facing_ai_application.md` |
+| Observability for a Customer-Facing AI Application | Fill-in worksheet for observability. | Worksheet + key | `practice/system-design/15_observability_customer_facing_ai_application.md` |
 
 ## 9. FDE delivery, scoping and strategy
 
