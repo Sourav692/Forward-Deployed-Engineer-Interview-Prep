@@ -56,6 +56,7 @@ These rules override the generic ones below.
   README or a notebook it links. The `examples/` pages are style references only; their facts
   may be stale (the planner lesson was reworded on 6 December 2026 and dropped its "first
   version" framing).
+- **Automated check**: from `site/`, `node ../.claude/skills/fdp-lesson-page-builder/scripts/check-guide.mjs .. <guide.html>...` must print PASS for every guide before the visual pass.
 - **Width**: the page must not scroll sideways at 390px. Tables sit in `.scroll-x`; below 700px each `figure` scrolls sideways and its `svg.diagram` keeps a 640px minimum width so labels stay readable (template rule; keep it).
 
 
