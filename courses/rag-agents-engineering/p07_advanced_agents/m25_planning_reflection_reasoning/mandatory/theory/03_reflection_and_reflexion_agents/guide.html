@@ -112,6 +112,8 @@ strong{font-weight:600}
 
 /* ---------- diagrams ---------- */
 figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
 figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
 .diagram{width:100%;height:auto;display:block}
 .dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}

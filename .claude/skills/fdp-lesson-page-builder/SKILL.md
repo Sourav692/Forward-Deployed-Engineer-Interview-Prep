@@ -56,7 +56,7 @@ These rules override the generic ones below.
   README or a notebook it links. The `examples/` pages are style references only; their facts
   may be stale (the planner lesson was reworded on 6 December 2026 and dropped its "first
   version" framing).
-- **Width**: the page must not scroll sideways at 390px (tables sit in `.scroll-x`, SVGs scale).
+- **Width**: the page must not scroll sideways at 390px. Tables sit in `.scroll-x`; below 700px each `figure` scrolls sideways and its `svg.diagram` keeps a 640px minimum width so labels stay readable (template rule; keep it).
 
 
 Ask for NOTHING up front. In priority order, use:
