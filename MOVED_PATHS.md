@@ -1297,3 +1297,60 @@ The repository was reorganised to mirror the site in December 2026. Each table l
 | `05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Complete-Guide.pdf` | `archive/05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Complete-Guide.pdf` |
 | `05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Phase-Infographics.pdf` | `archive/05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Phase-Infographics.pdf` |
 | `08_Company_Specific_Prep/02_50_GenAI_FDE_Python_Problems_With_Reference_Solutions.pdf` | `archive/08_Company_Specific_Prep/02_50_GenAI_FDE_Python_Problems_With_Reference_Solutions.pdf` |
+
+## start-here
+
+| Old path | New path |
+|---|---|
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/01_How_the_Material_Is_Built.md` | `learn/start-here/orientation/how-the-platform-works/how-the-material-is-built.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/01_Three_Roles_Three_Questions.md` | `learn/start-here/orientation/the-fde-role/three-roles-three-questions.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/02_The_Three_Lenses_of_FDE_Work.md` | `learn/start-here/orientation/the-fde-role/the-three-lenses-of-fde-work.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/03_A_Senior_FDEs_Day.md` | `learn/start-here/orientation/the-fde-role/a-senior-fdes-day.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/04_Practise_FDE_Role_Interview_Questions.md` | `learn/start-here/orientation/the-fde-role/practise-fde-role.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.3_First_Ten_Minutes/01_Ask_Before_You_Architect.md` | `learn/start-here/orientation/first-ten-minutes/ask-before-you-architect.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.3_First_Ten_Minutes/02_Let_the_Answers_Change_the_Design.md` | `learn/start-here/orientation/first-ten-minutes/let-the-answers-change-the-design.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/01_Keep_the_Request_Path_Free.md` | `learn/start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/02_Structure_the_Service_and_Decide_What_to_Build.md` | `learn/start-here/engineering-foundations/apis-and-backend/structure-the-service-and-decide-what-to-build.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/03_Define_the_API_Contract_With_Typed_Schemas.md` | `learn/start-here/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/08_Pagination_Filtering_and_Versioning.md` | `learn/start-here/engineering-foundations/apis-and-backend/pagination-filtering-and-versioning.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/09_Authorise_Every_Object.md` | `learn/start-here/engineering-foundations/apis-and-backend/authorise-every-object.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/04_Protect_the_Endpoint_From_Abuse_and_Cost.md` | `learn/start-here/engineering-foundations/apis-and-backend/protect-the-endpoint-from-abuse-and-cost.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/05_Build_a_Streaming_Chat_Endpoint.md` | `learn/start-here/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/10_Idempotent_Writes_and_Long_Running_Jobs.md` | `learn/start-here/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/06_Cache_Answers_Without_Serving_Wrong_Ones.md` | `learn/start-here/engineering-foundations/apis-and-backend/cache-answers-without-serving-wrong-ones.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/07_Practise_API_and_Backend_Interview_Questions.md` | `learn/start-here/engineering-foundations/apis-and-backend/practise-api-and-backend.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/01_Package_the_Service_and_Keep_Secrets_Out.md` | `learn/start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/02_Choose_a_Runtime_and_Scale_It.md` | `learn/start-here/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/03_Gate_Releases_on_Quality.md` | `learn/start-here/engineering-foundations/cloud-containers-deployment/gate-releases-on-quality.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/04_Roll_Out_Changes_Gradually.md` | `learn/start-here/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/05_Observe_the_Running_Service.md` | `learn/start-here/engineering-foundations/cloud-containers-deployment/observe-the-running-service.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/06_Degrade_Gracefully_and_Load_Test.md` | `learn/start-here/engineering-foundations/cloud-containers-deployment/degrade-gracefully-and-load-test.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/07_Practise_Deployment_Interview_Questions.md` | `learn/start-here/engineering-foundations/cloud-containers-deployment/practise-deployment.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/01_SQL_for_Business_Questions.md` | `learn/start-here/engineering-foundations/sql-and-data-modelling/sql-for-business-questions.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/02_Modelling_Entities_Keys_and_Constraints.md` | `learn/start-here/engineering-foundations/sql-and-data-modelling/modelling-entities-keys-and-constraints.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/03_Indexes_and_Query_Plans.md` | `learn/start-here/engineering-foundations/sql-and-data-modelling/indexes-and-query-plans.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/04_Transactions_Locking_and_Isolation.md` | `learn/start-here/engineering-foundations/sql-and-data-modelling/transactions-locking-and-isolation.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/06_Modelling_the_Integrations_Own_State.md` | `learn/start-here/engineering-foundations/sql-and-data-modelling/modelling-the-integrations-own-state.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/05_Practise_SQL_and_Data_Modelling.md` | `learn/start-here/engineering-foundations/sql-and-data-modelling/practise-sql-and-data-modelling.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/01_Queues_Topics_and_Acknowledgements.md` | `learn/start-here/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/02_Duplicates_in_Both_Directions.md` | `learn/start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/03_Keeping_a_Message_Pipeline_Healthy.md` | `learn/start-here/engineering-foundations/distributed-systems-essentials/keeping-a-message-pipeline-healthy.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md` | `learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/05_Practise_Distributed_Systems_Interview_Questions.md` | `learn/start-here/engineering-foundations/distributed-systems-essentials/practise-distributed-systems-interview-questions.md` |
+| `01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md` | `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md` |
+| `00_Start_Here/REPOSITORY_COVERAGE_GUIDE.md` | `archive/retired-sources/00_Start_Here/REPOSITORY_COVERAGE_GUIDE.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/02_Choose_a_Reading_Path.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/02_Choose_a_Reading_Path.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/03_Find_Material_by_Interview_Area.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/03_Find_Material_by_Interview_Area.md` |
+| `01_Concept_Tutorials/FDE_Handbook/00_Orientation/02_The_Three_Roles.md` | `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/02_The_Three_Roles.md` |
+| `05_FDE_Delivery_and_Scoping/Senior_FDE_Day_to_Day.md` | `archive/retired-sources/05_FDE_Delivery_and_Scoping/Senior_FDE_Day_to_Day.md` |
+| `01_Concept_Tutorials/FDE_Handbook/00_Orientation/03_The_First_Ten_Minutes.md` | `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/03_The_First_Ten_Minutes.md` |
+| `01_Concept_Tutorials/GenAI_Engineering_Modules/Module_10_Backend_FastAPI_Deployment.md` | `archive/retired-sources/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_10_Backend_FastAPI_Deployment.md` |
+| `01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/03_Caching_Streaming_CICD_BuildVsBuy.md` | `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/03_Caching_Streaming_CICD_BuildVsBuy.md` |
+| `00_Start_Here/Platform_Blueprint.html` | `archive/retired-sources/00_Start_Here/Platform_Blueprint.html` |
+| `01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/README.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/README.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/README.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T0.3_First_Ten_Minutes/README.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T0.3_First_Ten_Minutes/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/README.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/README.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/README.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/README.md` |

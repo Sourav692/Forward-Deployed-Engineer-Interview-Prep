@@ -29,7 +29,7 @@ Zara, a forward deployed engineer, is called in by Felbrigg Lettings, a letting 
 
 ## A public endpoint and its threats
 
-A webhook receiver is an HTTPS endpoint on the internet. Assume anyone can find it and send it anything. [Rate limits, backlogs and two-way sync](../connecting-enterprise-systems/04_Rate_Limits_Backlogs_and_Two_Way_Sync.md) shows how webhook events feed a sync, and [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md) shows why events alone are not enough. This lesson builds the receiver in front of them.
+A webhook receiver is an HTTPS endpoint on the internet. Assume anyone can find it and send it anything. [Rate limits, backlogs and two-way sync](../connecting-enterprise-systems/04_Rate_Limits_Backlogs_and_Two_Way_Sync.md) shows how webhook events feed a sync, and [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md) shows why events alone are not enough. This lesson builds the receiver in front of them.
 
 | Threat | What the attacker or fault does | Defence |
 |---|---|---|
@@ -70,7 +70,7 @@ A signature proves the provider made the request, not that it made it recently o
 
 Retries pass the timestamp check, because each attempt is signed with its own time, but they keep the same event ID. So the event-ID record must outlive the provider's whole retry schedule. If the provider retries for three days, keep records for at least three days. A record kept for an hour turns the fourth retry into a fresh event.
 
-**Claiming** the event ID means inserting it into a table with a unique constraint. The insert either succeeds, so this delivery is new, or fails on the constraint, so it was seen before. Do the claim and the enqueue in one transaction. A common form is an **inbox table**: one row per event, keyed by event ID, holding the raw body and a status. One insert claims the ID and stores the work. If they were separate, a crash between them would leave the ID claimed with nothing queued, and every retry would be discarded as a duplicate. Why a unique constraint beats a lookup, and how outbound calls get the same protection, is taught in [duplicates in both directions](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/02_Duplicates_in_Both_Directions.md).
+**Claiming** the event ID means inserting it into a table with a unique constraint. The insert either succeeds, so this delivery is new, or fails on the constraint, so it was seen before. Do the claim and the enqueue in one transaction. A common form is an **inbox table**: one row per event, keyed by event ID, holding the raw body and a status. One insert claims the ID and stores the work. If they were separate, a crash between them would leave the ID claimed with nothing queued, and every retry would be discarded as a duplicate. Why a unique constraint beats a lookup, and how outbound calls get the same protection, is taught in [duplicates in both directions](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md).
 
 ## Acknowledge after the durable enqueue
 
@@ -134,7 +134,7 @@ flowchart LR
 Three details complete it:
 
 - **Out-of-order events.** Retries mean a `payment.refunded` can arrive before the `payment.succeeded` it refers to. The worker compares a version or sequence in the event with the stored one and holds or skips stale updates. Or treat the event as a signal and fetch current state from the API. Version checks are taught in [recovering half-finished work](../../fde-deploying-in-the-estate/reliability-performance-and-cost/01_Recovering_Half_Finished_Work.md).
-- **Missed events.** A provider gives up eventually. Pair the receiver with a scheduled poll of "changed since" from the provider's API, as taught in [choosing the transport](../framing-an-integration/02_Choosing_the_Transport.md), and a reconciliation, as in [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md).
+- **Missed events.** A provider gives up eventually. Pair the receiver with a scheduled poll of "changed since" from the provider's API, as taught in [choosing the transport](../framing-an-integration/02_Choosing_the_Transport.md), and a reconciliation, as in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md).
 - **Measures.** Track verification failures, duplicates, inbox depth and the age of the oldest unprocessed row. Age shows how late payments are. Depth does not.
 
 Zara rebuilt Felbrigg's receiver this way. On the next first of the month, every reply took under 50 milliseconds, and 31 retries after a network fault were all claimed as duplicates.
@@ -154,7 +154,7 @@ Each answer is an outline to say in about two minutes. Open the question and try
 - **Answer:** Cap the body size. Find the tenant from the endpoint and load its secret. Recompute the HMAC over event ID, timestamp and raw bytes, and compare in constant time against each signature in the header. Reject a timestamp outside about five minutes. Then insert the event into an inbox table keyed by event ID, in one transaction. A new row gets 200. A duplicate gets 200 with no new work. A database failure gets 503. Workers process the inbox afterwards.
 - **Trade-off:** The inbox adds a table and workers to run. Inline work ties reply time to the slowest system.
 - **Follow-up to expect:** "What if the worker fails for good?" Dead-letter the row, alert, and replay it after the fix.
-- **Go deeper:** [Duplicates in both directions](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/02_Duplicates_in_Both_Directions.md).
+- **Go deeper:** [Duplicates in both directions](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md).
 
 </details>
 

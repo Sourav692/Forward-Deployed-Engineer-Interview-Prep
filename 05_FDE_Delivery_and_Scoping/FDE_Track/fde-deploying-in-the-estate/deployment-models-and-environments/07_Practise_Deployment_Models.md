@@ -96,7 +96,7 @@ Taught in [Linux processes, permissions and limits](04_Linux_Processes_Permissio
 - **Answer:** Stage one: base image referenced by digest, copy only the lockfile, install dependencies with hashes required, then copy the code. Stage two: the same pinned slim base, create a user and group with fixed ID 10001, copy the installed packages and code from stage one owned by that user, create the writable directories it needs with that owner, switch to the user, set the start command. No package installs at start, no secrets in any layer.
 - **Trade-off:** Digest pins need deliberate updates for security patches. Moving tags change silently.
 - **Follow-up to expect:** "The volume is owned by root." Agree the user ID with the platform team, or set group ownership at mount.
-- **Go deeper:** [Package the service and keep secrets out](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/01_Package_the_Service_and_Keep_Secrets_Out.md).
+- **Go deeper:** [Package the service and keep secrets out](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md).
 
 </details>
 
@@ -128,7 +128,7 @@ Taught in [config, compute and Kubernetes choices](06_Config_Compute_and_Kuberne
 - **Answer:** CPU: 18 × 0.25 = 4.5 cores busy. At 60% target, 4.5 ÷ 0.6 = 7.5, so 8 cores, four instances of 2 vCPUs. Memory: limit about 1.2 GiB per instance, a third above 900 MiB. Storage: 200,000 × 30 KB = 6 GB a day, about 2.2 TB a year. Connections: 4 × 15 = 60, up to 120 during a rolling deploy, under 150. At 8 instances a deploy would need 240, so add a pooler first.
 - **Trade-off:** 60% target leaves idle capacity. Running hotter fails on bursts.
 - **Follow-up to expect:** "Measured CPU per request rises under load." Re-run the load test at peak and resize.
-- **Go deeper:** [Choose a runtime and scale it](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/02_Choose_a_Runtime_and_Scale_It.md).
+- **Go deeper:** [Choose a runtime and scale it](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it.md).
 
 </details>
 
@@ -138,14 +138,14 @@ Taught in [config, compute and Kubernetes choices](06_Config_Compute_and_Kuberne
 - **Answer:** Deployment: replicas, the image by digest, container port, resource requests and limits from measurements, readiness and liveness probes, settings from a ConfigMap and the secret as environment or file, a non-root security context. Service: selector matching the Deployment's labels, port mapping. Ingress: host, path, the Service as backend, a TLS certificate. ConfigMap: plain settings. Secret: the one credential, ideally synced from the customer's secret store. No PersistentVolumeClaim, because the service keeps no files.
 - **Trade-off:** Five objects to maintain. Each one replaces work you would otherwise script by hand.
 - **Follow-up to expect:** "Add autoscaling." A HorizontalPodAutoscaler on CPU or queue depth, with a maximum that respects database connections.
-- **Go deeper:** [Choose a runtime and scale it](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/02_Choose_a_Runtime_and_Scale_It.md).
+- **Go deeper:** [Choose a runtime and scale it](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it.md).
 
 </details>
 
 ## References
 
 1. The lessons linked under each heading in this module.
-2. The site's [package the service and keep secrets out](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/01_Package_the_Service_and_Keep_Secrets_Out.md) and [choose a runtime and scale it](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/02_Choose_a_Runtime_and_Scale_It.md) lessons, the deep dives on images and scaling.
+2. The site's [package the service and keep secrets out](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md) and [choose a runtime and scale it](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it.md) lessons, the deep dives on images and scaling.
 
 ## Key takeaways
 

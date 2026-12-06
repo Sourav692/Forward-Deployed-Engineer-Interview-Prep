@@ -125,7 +125,7 @@ Test with a keyboard and a screen reader before user acceptance, not after. Fixe
 ## Limits of this lesson
 
 - **Visual design is out of scope.** This lesson covers what goes on a screen and in what order, not typography or visual style.
-- **Access control is taught in outline.** Where each permission check belongs on the server is in the site's [authorise every object](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/09_Authorise_Every_Object.md) lesson.
+- **Access control is taught in outline.** Where each permission check belongs on the server is in the site's [authorise every object](../../../../learn/start-here/engineering-foundations/apis-and-backend/authorise-every-object.md) lesson.
 - **Accessibility law varies by country.** Check the customer's obligations with their legal or accessibility lead.
 - **Composite engagement.** Orwell Housing, its tenant and its figures are illustrative, not a real customer.
 

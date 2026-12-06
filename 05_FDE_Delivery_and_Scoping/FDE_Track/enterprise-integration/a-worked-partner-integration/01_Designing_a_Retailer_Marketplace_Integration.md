@@ -50,7 +50,7 @@ The ownership map gives each field one owner and one direction:
 - **Order status, shipment and tracking:** WMS to OMS to marketplace.
 - **Invoice:** OMS to ERP.
 
-The integration owns none of these. It owns only its **control state**: ID mappings (SKU to listing ID, marketplace order ID to OMS order ID), event-ID records, checkpoints, the last version sent per item, delivery status and an audit trail. How to model that state so a restart resumes cleanly is in [modelling the integration's own state](../../../../01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/06_Modelling_the_Integrations_Own_State.md).
+The integration owns none of these. It owns only its **control state**: ID mappings (SKU to listing ID, marketplace order ID to OMS order ID), event-ID records, checkpoints, the last version sent per item, delivery status and an audit trail. How to model that state so a restart resumes cleanly is in [modelling the integration's own state](../../../../learn/start-here/engineering-foundations/sql-and-data-modelling/modelling-the-integrations-own-state.md).
 
 ## Four flows, one direction each
 
@@ -94,7 +94,7 @@ Events get lost, skipped or misapplied. Retries fix failures you can see. Drift 
 
 For inventory, 12,000 listed SKUs at 500 per page is 24 read calls on each side every hour. An alert fires if more than 60 SKUs, half a percent, differ. A steady trickle of drift points at a bug in the live path. A sudden jump points at an outage or a bad deploy.
 
-Replay and reconciliation are different tools. Replay re-runs events you know about. Reconciliation finds differences no event revealed. The general method is in [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md). Loading a new marketplace's catalogue while live orders flow is in [backfills while live](../../fde-building-in-the-estate/customer-data-pipelines/05_Backfills_While_Live.md).
+Replay and reconciliation are different tools. Replay re-runs events you know about. Reconciliation finds differences no event revealed. The general method is in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md). Loading a new marketplace's catalogue while live orders flow is in [backfills while live](../../fde-building-in-the-estate/customer-data-pipelines/05_Backfills_While_Live.md).
 
 ## Four paths and the control state
 

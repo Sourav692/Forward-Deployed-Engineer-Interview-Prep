@@ -188,7 +188,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 
 1. NIST CSRC, [SP 800-145: The NIST definition of cloud computing](https://csrc.nist.gov/pubs/sp/800/145/final), accessed 17 November 2026. Service and deployment models, and who controls each layer.
 2. Amazon Web Services, [Shared responsibility model](https://aws.amazon.com/compliance/shared-responsibility-model/), accessed 17 November 2026. Security of the cloud against security in the cloud.
-3. The site's [package the service and keep secrets out](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/01_Package_the_Service_and_Keep_Secrets_Out.md) lesson, for building the deployable unit itself.
+3. The site's [package the service and keep secrets out](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md) lesson, for building the deployable unit itself.
 4. The author's own field experience, the basis for the responsibility matrix rows and the access arrangement.
 
 ## Key takeaways

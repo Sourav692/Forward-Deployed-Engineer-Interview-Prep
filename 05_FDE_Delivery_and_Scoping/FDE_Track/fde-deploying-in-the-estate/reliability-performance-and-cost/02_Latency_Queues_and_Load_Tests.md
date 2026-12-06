@@ -107,7 +107,7 @@ A load test at a steady average rate tells you little about a sale morning. Test
 
 *Table 2: A load-test suite. Each test has a pass rule written before it runs.*
 
-Inject the impairment with a fault proxy or a stub of the dependency, not by hoping it happens. Measure percentiles, queue depth, pool waits, error rates and the time to recover after the burst ends. Use production-shaped data, because cache hits and query plans change with it. The T1.3 lesson on [degrading gracefully and load testing](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/06_Degrade_Gracefully_and_Load_Test.md) shows a mock model endpoint for AI services. To turn the results into instance and database sizes, see [sizing compute, storage and databases from measurements](../deployment-models-and-environments/06_Config_Compute_and_Kubernetes_Choices.md#sizing-compute-storage-and-databases-from-measurements).
+Inject the impairment with a fault proxy or a stub of the dependency, not by hoping it happens. Measure percentiles, queue depth, pool waits, error rates and the time to recover after the burst ends. Use production-shaped data, because cache hits and query plans change with it. The T1.3 lesson on [degrading gracefully and load testing](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/degrade-gracefully-and-load-test.md) shows a mock model endpoint for AI services. To turn the results into instance and database sizes, see [sizing compute, storage and databases from measurements](../deployment-models-and-environments/06_Config_Compute_and_Kubernetes_Choices.md#sizing-compute-storage-and-databases-from-measurements).
 
 ## Limits of this lesson
 

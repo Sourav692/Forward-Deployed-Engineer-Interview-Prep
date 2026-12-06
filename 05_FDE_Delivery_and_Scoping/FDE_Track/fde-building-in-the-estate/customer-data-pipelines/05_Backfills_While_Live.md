@@ -84,7 +84,7 @@ The walkthrough follows one backfilled day from file to the billing view.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Reconciliation as a standing check, not only during a backfill, is taught in [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md).
+The walkthrough is a scripted illustration. Reconciliation as a standing check, not only during a backfill, is taught in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md).
 
 ## Lineage so people trust the numbers
 

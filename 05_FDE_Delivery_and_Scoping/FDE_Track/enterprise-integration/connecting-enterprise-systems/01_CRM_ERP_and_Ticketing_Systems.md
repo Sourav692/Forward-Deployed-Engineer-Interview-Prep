@@ -62,7 +62,7 @@ Each system puts limits on you, and they decide the design more than your prefer
 - **Change windows.** Finance may freeze ERP changes during the month-end close. A deployment planned for the last working day of the month may have to wait.
 - **Customisation.** Field names and workflows are configured per customer. The "status" field you saw in the vendor's documentation may be replaced by a custom one.
 
-The lesson on [pagination, filtering and versioning](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/08_Pagination_Filtering_and_Versioning.md) covers how to page through large result sets safely once you know the limits.
+The lesson on [pagination, filtering and versioning](../../../../learn/start-here/engineering-foundations/apis-and-backend/pagination-filtering-and-versioning.md) covers how to page through large result sets safely once you know the limits.
 
 ## A source of truth for each field
 
@@ -153,7 +153,7 @@ Each answer is an outline to say in about two minutes. Open the question and try
 
 1. Martin Fowler, [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html), accessed 17 November 2026. The same word modelled differently by different parts of an organisation.
 2. Gregor Hohpe and Bobby Woolf, [Canonical Data Model](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CanonicalDataModel.html), Enterprise Integration Patterns, accessed 17 November 2026. Translating between applications that each have their own data format.
-3. The site's [pagination, filtering and versioning](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/08_Pagination_Filtering_and_Versioning.md) lesson, for reading large result sets.
+3. The site's [pagination, filtering and versioning](../../../../learn/start-here/engineering-foundations/apis-and-backend/pagination-filtering-and-versioning.md) lesson, for reading large result sets.
 4. The author's own field experience, the basis for the field map and the first-call questions.
 
 ## Key takeaways

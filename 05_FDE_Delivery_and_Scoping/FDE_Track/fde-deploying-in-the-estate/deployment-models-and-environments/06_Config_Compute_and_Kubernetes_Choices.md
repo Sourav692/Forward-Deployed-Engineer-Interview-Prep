@@ -39,7 +39,7 @@ Build the image once and promote the same image through test, staging and produc
 
 *Table 1: What lives in the image and what the environment supplies.*
 
-The Twelve-Factor App names the rule: strict separation of configuration from code. The site's [package the service and keep secrets out](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/01_Package_the_Service_and_Keep_Secrets_Out.md) lesson shows how to load settings into one typed class and give each environment its own secrets. In a customer's estate, add two habits: list every setting with its owner (you or the customer's platform team), and keep the production values in the customer's secret store, never in your repository.
+The Twelve-Factor App names the rule: strict separation of configuration from code. The site's [package the service and keep secrets out](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md) lesson shows how to load settings into one typed class and give each environment its own secrets. In a customer's estate, add two habits: list every setting with its owner (you or the customer's platform team), and keep the production values in the customer's secret store, never in your repository.
 
 ## Validate configuration at startup
 
@@ -78,7 +78,7 @@ Size from three numbers per workload: the peak arrival rate, the resources one u
 - **Database rows.** 15,000 rows a day at about 4 KB each, indexes included, is 60 MB a day, about 5.4 GB over 90 days. At that size, connections set the database's limit, not storage.
 - **Database connections.** Four instances with a pool of 10 hold 40 connections. A rolling deploy briefly runs old and new instances together, up to 80. The database allows 100. Scale to ten instances and the deploy needs 200, so add a connection pooler or shrink each pool before scaling.
 
-The connection check is the one teams forget. The site's [choose a runtime and scale it](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/02_Choose_a_Runtime_and_Scale_It.md) lesson covers scaling signals and runtimes in depth.
+The connection check is the one teams forget. The site's [choose a runtime and scale it](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it.md) lesson covers scaling signals and runtimes in depth.
 
 ## Kubernetes objects and when it is worth it
 
@@ -124,7 +124,7 @@ It is rarely worth it for one small service at a customer with no cluster. A clu
 ## Limits of this lesson
 
 - **Load tests set the numbers.** The CPU and memory per request above are illustrative. Measure your own service at its real peak.
-- **Kubernetes depth lives elsewhere.** Autoscaling is in [choose a runtime and scale it](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/02_Choose_a_Runtime_and_Scale_It.md). Network policies and operators belong to the customer's platform team and are out of scope here.
+- **Kubernetes depth lives elsewhere.** Autoscaling is in [choose a runtime and scale it](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it.md). Network policies and operators belong to the customer's platform team and are out of scope here.
 - **Composite engagement.** Wardle Bank, Marek, the deploy and every figure above are illustrative, not a real customer.
 
 ## Interview angle
@@ -146,7 +146,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Measure three things: peak arrival rate, resources per unit of work from a load test, and retention. CPU: rate times CPU per request, divided by a target utilisation such as 60%. Memory: measured peak per instance plus headroom. Storage: daily volume times retention. Database: rows and size, then connections, instances times pool size, doubled during a rolling deploy, against the database's maximum.
 - **Trade-off:** Headroom costs money every day. Sizing to the exact average fails at the first busy hour.
 - **Follow-up to expect:** "No traffic data yet." Estimate from business volumes, label it, and load-test before go-live.
-- **Go deeper:** [Choose a runtime and scale it](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/02_Choose_a_Runtime_and_Scale_It.md).
+- **Go deeper:** [Choose a runtime and scale it](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it.md).
 
 </details>
 
@@ -173,7 +173,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. The Twelve-Factor App, [III. Config](https://12factor.net/config), accessed 17 November 2026. Strict separation of configuration from code.
 2. Kubernetes, [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/), accessed 17 November 2026. Rolling updates and replica management.
 3. Kubernetes, [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/), accessed 17 November 2026. Secret objects and the default base64 encoding.
-4. The site's [choose a runtime and scale it](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/02_Choose_a_Runtime_and_Scale_It.md) lesson, the deep dive on runtimes and scaling.
+4. The site's [choose a runtime and scale it](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it.md) lesson, the deep dive on runtimes and scaling.
 
 ## Key takeaways
 

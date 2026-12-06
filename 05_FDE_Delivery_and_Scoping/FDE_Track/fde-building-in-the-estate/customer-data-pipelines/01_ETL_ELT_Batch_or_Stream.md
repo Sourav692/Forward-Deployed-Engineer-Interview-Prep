@@ -115,7 +115,7 @@ The switcher applies it to Kilbride's billing assistant.
 
 Kilbride's final design used two shapes: daily batch ELT for billing, and streaming for the power-lost feed that drives outage alerts. One customer, two workflows, two shapes.
 
-Whatever the shape, a pipeline must survive a failed run. Checkpoints, replay and reconciliation are taught in [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md), and the idempotent writes they rely on in [durability and idempotency](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md). The rest of this module assumes them.
+Whatever the shape, a pipeline must survive a failed run. Checkpoints, replay and reconciliation are taught in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md), and the idempotent writes they rely on in [durability and idempotency](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md). The rest of this module assumes them.
 
 ## Limits of this lesson
 

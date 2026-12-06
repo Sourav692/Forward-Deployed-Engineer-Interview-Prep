@@ -96,7 +96,7 @@ A release can work for every customer but one, because each customer exercises d
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Tell the customer what happened, what you changed and when the fixed release reaches them. The site's [roll out changes gradually](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/04_Roll_Out_Changes_Gradually.md) lesson covers canary releases in depth.
+The walkthrough is a scripted illustration. Tell the customer what happened, what you changed and when the fixed release reaches them. The site's [roll out changes gradually](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually.md) lesson covers canary releases in depth.
 
 ## A customer whose validation lags
 
