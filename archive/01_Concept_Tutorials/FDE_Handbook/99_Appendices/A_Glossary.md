@@ -25,15 +25,15 @@ Every term links to the document that explains it. Terms are grouped by the modu
 | **Max-iteration guard** | The loop bound that makes an agent a terminating process | [01·4](../../../../01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/04_Tool_Calling_Loop_From_Scratch.md) |
 | **Session** | Cross-turn state: history, memo, trace | [01·4](../../../../01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/04_Tool_Calling_Loop_From_Scratch.md) |
 | **`add_messages` reducer** | LangGraph's append-not-replace for the message list | [01·5](../../../../01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/05_Same_Loop_In_LangGraph.md) |
-| **12-part framework** | Problem → requirements → capacity → architecture → data → components → flow → scale → reliability → security → trade-offs | [02·1](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) |
-| **Circuit breaker** | Closed → open → half-open; fails fast to prevent a cascade | [02·1](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) |
-| **Reliability vs availability** | Correct and lossless vs responding at all; containment vs redundancy | [02·1](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) |
-| **Short-circuiting** | Stopping a pipeline the moment a step already satisfies the task | [02·1](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) |
-| **Active-active vs active-passive** | All regions live vs a standby; the cost is on the data layer | [02·1](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) |
-| **SCALED** | Simplicity, Cohesion/coupling, Availability, Latency, Extensibility, Durability — plus five cross-cutting lenses | [02·2](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/02_The_15_Principles.md) |
-| **Modular monolith** | Clean module boundaries without network boundaries — the right starting shape | [02·3](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/03_Monolith_vs_Microservices.md) |
-| **Synthesiser agent** | The named component where parallel agent outputs converge and conflicts are resolved | [02·4](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/04_Worked_Example_Travel_Agent.md) |
-| **The 60-minute method** | Clarify → entities → architecture → deep dive → cross-cutting → close; with the forward-deployed close | [02·5](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/05_The_60_Minute_Whiteboard_Method.md) |
+| **12-part framework** | Problem → requirements → capacity → architecture → data → components → flow → scale → reliability → security → trade-offs | [02·1](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) |
+| **Circuit breaker** | Closed → open → half-open; fails fast to prevent a cascade | [02·1](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) |
+| **Reliability vs availability** | Correct and lossless vs responding at all; containment vs redundancy | [02·1](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) |
+| **Short-circuiting** | Stopping a pipeline the moment a step already satisfies the task | [02·1](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) |
+| **Active-active vs active-passive** | All regions live vs a standby; the cost is on the data layer | [02·1](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) |
+| **SCALED** | Simplicity, Cohesion/coupling, Availability, Latency, Extensibility, Durability — plus five cross-cutting lenses | [02·2](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/02_The_15_Principles.md) |
+| **Modular monolith** | Clean module boundaries without network boundaries — the right starting shape | [02·3](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/03_Monolith_vs_Microservices.md) |
+| **Synthesiser agent** | The named component where parallel agent outputs converge and conflicts are resolved | [02·4](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/04_Worked_Example_Travel_Agent.md) |
+| **The 60-minute method** | Clarify → entities → architecture → deep dive → cross-cutting → close; with the forward-deployed close | [02·5](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/05_The_60_Minute_Whiteboard_Method.md) |
 
 ## Building production systems (Modules 03–05)
 
@@ -128,12 +128,12 @@ Every term links to the document that explains it. Terms are grouped by the modu
 
 | Term | Meaning | Where |
 |---|---|---|
-| **REST → function calling → MCP → agent framework** | Layers: what executes; the model deciding to invoke; discovery without hardcoded schemas; coordination | [09·1](../../../../02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/01_Enterprise_AI_Assistant.md) |
-| **Tool registry (at scale)** | Loads only the MCP servers relevant to the task | [09·1](../../../../02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/01_Enterprise_AI_Assistant.md) |
-| **Context engineering funnel** | Repository → signals → ranked context → prompt | [09·3](../../../../02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/03_Coding_Assistant.md) |
-| **Explainable weighted ranking** | Multiple named signals with explicit weights, not one opaque score | [09·4](../../../../02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/04_Recruiting_Platform.md) |
-| **Policy Gate** | The always-human rule checked first; independently testable | [09·5](../../../../02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/05_Logistics_Exception_Handling.md) |
-| **Shared control plane, regional data plane** | Identical logic everywhere; data never crosses a residency boundary | [09·5](../../../../02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/05_Logistics_Exception_Handling.md) |
+| **REST → function calling → MCP → agent framework** | Layers: what executes; the model deciding to invoke; discovery without hardcoded schemas; coordination | [09·1](../../../retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/01_Enterprise_AI_Assistant.md) |
+| **Tool registry (at scale)** | Loads only the MCP servers relevant to the task | [09·1](../../../retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/01_Enterprise_AI_Assistant.md) |
+| **Context engineering funnel** | Repository → signals → ranked context → prompt | [09·3](../../../retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/03_Coding_Assistant.md) |
+| **Explainable weighted ranking** | Multiple named signals with explicit weights, not one opaque score | [09·4](../../../retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/04_Recruiting_Platform.md) |
+| **Policy Gate** | The always-human rule checked first; independently testable | [09·5](../../../retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/05_Logistics_Exception_Handling.md) |
+| **Shared control plane, regional data plane** | Identical logic everywhere; data never crosses a residency boundary | [09·5](../../../retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/05_Logistics_Exception_Handling.md) |
 | **Six-stage delivery story** | Problem → data → approach → architecture → deployment → impact | [10·2](../../../../01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/02_End_To_End_AI_Delivery_Six_Stages.md) |
 | **Accelerator library / reuse rate** | Pull, don't invent; the numeric answer to "productised or bespoke?" | [10·3](../../../../01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/03_Scoping_To_Production_In_Two_Weeks.md) |
 | **Intake refusal** | No measurable metric, no SME, no sources → no engagement, no clock | [10·3](../../../../01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/03_Scoping_To_Production_In_Two_Weeks.md) |

@@ -26,7 +26,7 @@ every transition. The goal is to defend the operating model, not demonstrate cod
 
 ## The whiteboard script
 
-The full 60-minute script for this prompt is [Module 09 · whiteboard_scripts/04](../../../../02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/04_Scoping_Doc_To_Deployed_Agent_In_Two_Weeks.md).
+The full 60-minute script for this prompt is [Module 09 · whiteboard_scripts/04](../../../retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/04_Scoping_Doc_To_Deployed_Agent_In_Two_Weeks.md).
 
 ## Checkpoint
 

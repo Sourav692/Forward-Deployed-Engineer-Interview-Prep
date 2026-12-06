@@ -154,7 +154,7 @@ Practise both openings until each is automatic.
 - **Decomposition:** "Before choosing a solution, I want to understand whose workflow is failing, what outcome matters and what data we can reach."
 - **System design:** "I'll confirm the requirements and scale, draw the end-to-end architecture, then work through the highest-risk quality and operational trade-offs."
 
-Decomposition still includes technical reasoning. Once the first version is named, an interviewer may push into the data model, an API contract or the retrieval method. Be ready to go one level down on any workstream you named. The design round's method is in [the twelve-part design framework](../T5.1_The_Design_Framework/01_The_Twelve_Part_Design_Framework.md).
+Decomposition still includes technical reasoning. Once the first version is named, an interviewer may push into the data model, an API contract or the retrieval method. Be ready to go one level down on any workstream you named. The design round's method is in [the twelve-part design framework](../../../learn/ai-system-design/ai-systems-design/design-framework/the-twelve-part-design-framework.md).
 
 ## Limits of this lesson
 

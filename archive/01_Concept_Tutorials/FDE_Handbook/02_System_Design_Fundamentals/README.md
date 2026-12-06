@@ -9,17 +9,17 @@ Before you can design an AI system you need the vocabulary and discipline of sys
 
 | # | Doc | What you get | Time |
 |---|---|---|---|
-| 1 | [The 12-Part Framework](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) | The silent questions behind a design round, the AI-specific components, and the deep callouts: SQL vs NoSQL, statelessness, circuit breakers, reliability vs availability, active-active, short-circuiting | 60 min |
-| 2 | [The 15 Principles](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/02_The_15_Principles.md) | Each principle with its AI-system application; the SCALED mnemonic; how principles sound when narrated rather than recited | 25 min |
-| 3 | [Monolith vs Microservices](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/03_Monolith_vs_Microservices.md) | The trade-off as a sequencing question; the same trade-off in an AI platform; the evolution model | 25 min |
-| 4 | [Worked Example — The Travel Agent](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/04_Worked_Example_Travel_Agent.md) | Five structural mistakes in a published multi-agent diagram and how to fix them; five questions to ask of any agent architecture | 30 min |
-| 5 | [The 60-Minute Whiteboard Method](../../../../01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/05_The_60_Minute_Whiteboard_Method.md) | The six-step timed method behind every script in this handbook; what each step must produce; the three artefacts to prepare | 30 min |
+| 1 | [The 12-Part Framework](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md) | The silent questions behind a design round, the AI-specific components, and the deep callouts: SQL vs NoSQL, statelessness, circuit breakers, reliability vs availability, active-active, short-circuiting | 60 min |
+| 2 | [The 15 Principles](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/02_The_15_Principles.md) | Each principle with its AI-system application; the SCALED mnemonic; how principles sound when narrated rather than recited | 25 min |
+| 3 | [Monolith vs Microservices](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/03_Monolith_vs_Microservices.md) | The trade-off as a sequencing question; the same trade-off in an AI platform; the evolution model | 25 min |
+| 4 | [Worked Example — The Travel Agent](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/04_Worked_Example_Travel_Agent.md) | Five structural mistakes in a published multi-agent diagram and how to fix them; five questions to ask of any agent architecture | 30 min |
+| 5 | [The 60-Minute Whiteboard Method](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/05_The_60_Minute_Whiteboard_Method.md) | The six-step timed method behind every script in this handbook; what each step must produce; the three artefacts to prepare | 30 min |
 
 ## How this module connects
 
 - Doc 1's AI additions (model gateway, semantic cache, orchestrator, tool layer, guardrails) each get a full treatment in Levels 2 and 3.
 - Doc 4's five fixes are the first pass at the multi-agent judgement Module 07 develops.
-- Doc 5 is the skeleton of the four full scripts in [Module 09 · whiteboard_scripts/](../../../../02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/). Read it now; return to it before reading them.
+- Doc 5 is the skeleton of the four full scripts in [Module 09 · whiteboard_scripts/](../../../retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/). Read it now; return to it before reading them.
 
 ## Checkpoint
 
