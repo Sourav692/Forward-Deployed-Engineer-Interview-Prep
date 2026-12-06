@@ -13,6 +13,11 @@
 > - **Diagnose** two traversal faults: an inverted seed priority and neighbours that are discovered but never expanded.
 > - **Choose** the budgets and logs that make a traversal auditable.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/graphrag-techniques/concept-graph-traversal.html
+title: Concept-graph traversal
+```
+
 [T13.2](/learn/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/knowledge-graphs-with-neo4j-overview) stored facts as typed nodes and relationships and queried them with Cypher. This module asks a different question: how can graph structure decide which passages reach the answer model?
 
 A Larkspur Cloud customer asks which export mechanism remains available after cancellation. The answer needs three passages: the cancellation policy, the export options and the snapshot retention rule. Flat top-k retrieval scores each chunk against the question on its own, and the retention passage barely mentions cancellation. It can rank below a billing chunk that shares more words with the question. A graph of chunks offers a way round: start from the passages that do match, then follow links to the ones that do not.

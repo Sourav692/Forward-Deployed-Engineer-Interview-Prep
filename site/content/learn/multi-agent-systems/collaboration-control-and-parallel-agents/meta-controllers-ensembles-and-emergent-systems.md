@@ -13,6 +13,11 @@
 > - **Compare** an ensemble's independent votes with its aggregator's verdict.
 > - **Explain** how a grid of cells with one local rule finds shortest paths with no controller at all.
 
+```guide
+src: /guides/rag/multi-agent-systems/collaboration-control-and-parallel-agents/meta-controllers-ensembles-and-emergent-systems.html
+title: Meta-controllers, ensembles and emergent systems
+```
+
 Larkspur's support assistant now receives every kind of request in one queue: "What is a vCPU?", "Is there an incident right now?", a four-part refund question, "Should we move to an annual plan?".
 
 Any single architecture is wrong for part of that queue. One model call guesses at the live incident. A search loop spends calls on the vCPU definition, which the model already knows. A debate over the refund window wastes three calls on a question with one answer.

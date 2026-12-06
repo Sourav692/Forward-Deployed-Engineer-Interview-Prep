@@ -13,6 +13,11 @@
 > - **Diagnose** a hub that floods the candidates, and an entity split across spellings.
 > - **Choose** separate budgets for seeds, degree, reranking and final passages.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/graphrag-techniques/graph-expansion-inside-a-vector-database-milvus.html
+title: Graph expansion inside a vector database (Milvus)
+```
+
 Lesson 3 of T13.3 answered corpus-wide questions from community reports. This lesson goes back to multi-hop questions, with no graph database at all: the graph lives in a few arrays beside a vector store.
 
 The notebook's question is "What contribution did the son of Euler's teacher make?" Answering it takes three hops: Euler's teacher was Johann Bernoulli, Johann's son was Daniel, and Daniel's contributions are in a passage that never mentions Euler. A flat search on the question scores passages against Euler and contributions, and the Daniel passage has little reason to rank. Larkspur has the same shape: cancellation leads to export, export to snapshot, and the snapshot passage holds the retention rule.

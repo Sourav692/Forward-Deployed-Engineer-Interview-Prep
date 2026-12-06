@@ -3178,7 +3178,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/monolithic-vs-multi-agent-a-crew-from-scratch.md",
       "estMinutes": 12,
       "href": "/learn/multi-agent-systems/multi-agent-architectures/monolithic-vs-multi-agent-a-crew-from-scratch",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "the-five-multi-agent-architectures-and-agent-communication",
@@ -3190,7 +3190,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/the-five-multi-agent-architectures-and-agent-communication.md",
       "estMinutes": 12,
       "href": "/learn/multi-agent-systems/multi-agent-architectures/the-five-multi-agent-architectures-and-agent-communication",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "supervisor-workflow-with-human-review",
@@ -3202,7 +3202,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/supervisor-workflow-with-human-review.md",
       "estMinutes": 10,
       "href": "/learn/multi-agent-systems/multi-agent-architectures/supervisor-workflow-with-human-review",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "supervisors-and-hierarchical-teams",
@@ -3214,7 +3214,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/supervisors-and-hierarchical-teams.md",
       "estMinutes": 12,
       "href": "/learn/multi-agent-systems/multi-agent-architectures/supervisors-and-hierarchical-teams",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "handoffs-and-swarms",
@@ -3226,7 +3226,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/handoffs-and-swarms.md",
       "estMinutes": 11,
       "href": "/learn/multi-agent-systems/multi-agent-architectures/handoffs-and-swarms",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "multi-agent-architectures-interview-questions",
@@ -3262,7 +3262,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/blackboard-architectures.md",
       "estMinutes": 13,
       "href": "/learn/multi-agent-systems/collaboration-control-and-parallel-agents/blackboard-architectures",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "debate",
@@ -3274,7 +3274,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/debate.md",
       "estMinutes": 11,
       "href": "/learn/multi-agent-systems/collaboration-control-and-parallel-agents/debate",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "storm-multi-perspective-research-and-writing",
@@ -3286,7 +3286,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/storm-multi-perspective-research-and-writing.md",
       "estMinutes": 11,
       "href": "/learn/multi-agent-systems/collaboration-control-and-parallel-agents/storm-multi-perspective-research-and-writing",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "meta-controllers-ensembles-and-emergent-systems",
@@ -3298,7 +3298,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/meta-controllers-ensembles-and-emergent-systems.md",
       "estMinutes": 14,
       "href": "/learn/multi-agent-systems/collaboration-control-and-parallel-agents/meta-controllers-ensembles-and-emergent-systems",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "parallel-agents-async-nodes-and-streaming",
@@ -3310,7 +3310,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/parallel-agents-async-nodes-and-streaming.md",
       "estMinutes": 14,
       "href": "/learn/multi-agent-systems/collaboration-control-and-parallel-agents/parallel-agents-async-nodes-and-streaming",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "collaboration-control-and-parallel-agents-interview-questions",
@@ -3346,7 +3346,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/hotel-system-environment-coordinator-reservation-agent-compliance.md",
       "estMinutes": 14,
       "href": "/learn/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/hotel-system-environment-coordinator-reservation-agent-compliance",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "hardening-edge-cases-testing-and-system-wide-error-handling",
@@ -3358,7 +3358,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/hardening-edge-cases-testing-and-system-wide-error-handling.md",
       "estMinutes": 14,
       "href": "/learn/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/hardening-edge-cases-testing-and-system-wide-error-handling",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "scaling-parallel-agents-memory-merging-language-and-sentiment-web-search",
@@ -3370,7 +3370,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/scaling-parallel-agents-memory-merging-language-and-sentiment-web-search.md",
       "estMinutes": 14,
       "href": "/learn/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/scaling-parallel-agents-memory-merging-language-and-sentiment-web-search",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "research-systems-supervisor-financial-research-summarisation-full-research-syste",
@@ -3382,7 +3382,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/research-systems-supervisor-financial-research-summarisation-full-research-syste.md",
       "estMinutes": 13,
       "href": "/learn/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/research-systems-supervisor-financial-research-summarisation-full-research-syste",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "five-practical-agent-patterns-side-by-side",
@@ -3394,7 +3394,7 @@
       "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/five-practical-agent-patterns-side-by-side.md",
       "estMinutes": 14,
       "href": "/learn/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/five-practical-agent-patterns-side-by-side",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "multi-agent-applied-builds-and-deep-agents-interview-questions",
@@ -3778,7 +3778,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/raptor-clustering-and-recursive-summarisation.md",
       "estMinutes": 13,
       "href": "/learn/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/raptor-clustering-and-recursive-summarisation",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "memorag-global-memory-and-clue-guided-retrieval",
@@ -3790,7 +3790,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/memorag-global-memory-and-clue-guided-retrieval.md",
       "estMinutes": 10,
       "href": "/learn/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/memorag-global-memory-and-clue-guided-retrieval",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "lightrag-low-level-and-high-level-graph-retrieval",
@@ -3802,7 +3802,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/lightrag-low-level-and-high-level-graph-retrieval.md",
       "estMinutes": 10,
       "href": "/learn/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/lightrag-low-level-and-high-level-graph-retrieval",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "hierarchical-and-memory-augmented-retrieval-interview-questions",
@@ -3838,7 +3838,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/graph-fundamentals-and-cypher.md",
       "estMinutes": 13,
       "href": "/learn/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/graph-fundamentals-and-cypher",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "from-csv-to-knowledge-graph",
@@ -3850,7 +3850,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/from-csv-to-knowledge-graph.md",
       "estMinutes": 11,
       "href": "/learn/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/from-csv-to-knowledge-graph",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "natural-language-graph-qa-text-to-cypher",
@@ -3862,7 +3862,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/natural-language-graph-qa-text-to-cypher.md",
       "estMinutes": 12,
       "href": "/learn/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/natural-language-graph-qa-text-to-cypher",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "vector-indexes-on-graph-nodes",
@@ -3874,7 +3874,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/vector-indexes-on-graph-nodes.md",
       "estMinutes": 12,
       "href": "/learn/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/vector-indexes-on-graph-nodes",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "llm-entity-and-relationship-extraction",
@@ -3886,7 +3886,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/llm-entity-and-relationship-extraction.md",
       "estMinutes": 11,
       "href": "/learn/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/llm-entity-and-relationship-extraction",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "end-to-end-knowledge-graph-rag",
@@ -3898,7 +3898,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/end-to-end-knowledge-graph-rag.md",
       "estMinutes": 11,
       "href": "/learn/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/end-to-end-knowledge-graph-rag",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "knowledge-graphs-with-neo4j-interview-questions",
@@ -3934,7 +3934,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/graphrag-techniques/concept-graph-traversal.md",
       "estMinutes": 12,
       "href": "/learn/hierarchical-memory-and-graph-rag/graphrag-techniques/concept-graph-traversal",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "local-graphrag-with-source-attribution",
@@ -3946,7 +3946,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/graphrag-techniques/local-graphrag-with-source-attribution.md",
       "estMinutes": 10,
       "href": "/learn/hierarchical-memory-and-graph-rag/graphrag-techniques/local-graphrag-with-source-attribution",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "microsoft-graphrag-communities-global-vs-local-search",
@@ -3958,7 +3958,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/graphrag-techniques/microsoft-graphrag-communities-global-vs-local-search.md",
       "estMinutes": 11,
       "href": "/learn/hierarchical-memory-and-graph-rag/graphrag-techniques/microsoft-graphrag-communities-global-vs-local-search",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "graph-expansion-inside-a-vector-database-milvus",
@@ -3970,7 +3970,7 @@
       "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/graphrag-techniques/graph-expansion-inside-a-vector-database-milvus.md",
       "estMinutes": 9,
       "href": "/learn/hierarchical-memory-and-graph-rag/graphrag-techniques/graph-expansion-inside-a-vector-database-milvus",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "graphrag-techniques-interview-questions",

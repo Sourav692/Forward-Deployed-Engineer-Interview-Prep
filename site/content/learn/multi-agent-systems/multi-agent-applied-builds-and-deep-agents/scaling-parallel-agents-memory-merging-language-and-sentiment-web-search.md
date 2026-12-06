@@ -13,6 +13,11 @@
 > - **Compare** trimming old turns with summarising them into state.
 > - **Diagnose** a sentiment score that reads raw foreign-language text as neutral.
 
+```guide
+src: /guides/rag/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/scaling-parallel-agents-memory-merging-language-and-sentiment-web-search.html
+title: Scaling: parallel agents, memory merging, language and sentiment, web search
+```
+
 Lesson 2 of T11.3 hardened the single-hotel desk. Now the chain has two hotels. Hotel 1 has rooms 101 to 104 and Hotel 2 rooms 105 to 108, each in its own database with its own read-only SQL tools. A guest asking for a Deluxe room should hear about both.
 
 Wire the two hotel agents naively and the guest gets two replies, the first one missing a hotel. Or one hotel's agent answers from the other hotel's database, and nothing in the reply says so. Both failures come from how the branches' outputs come back together.

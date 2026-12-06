@@ -13,6 +13,11 @@
 > - **Diagnose** an overview answer that omits a region of the corpus or repeats an extraction mistake.
 > - **Count** the indexing and query calls a graph pipeline adds before you compare it with flat retrieval.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/graphrag-techniques/microsoft-graphrag-communities-global-vs-local-search.html
+title: Microsoft GraphRAG: communities, global vs local search
+```
+
 Lessons 1 and 2 of T13.3 started from a few seeds and walked outwards. That works when a question names something. A Larkspur support lead asks a different kind of question: which operational dependencies recur across cancellation, exports and outages? No single seed holds the answer. A walk from the cancellation node returns cancellation's neighbours and nothing about outage recovery.
 
 ## Community detection

@@ -17,6 +17,11 @@ Lesson 3 of T11.3 merged parallel hotel agents into one reply. The research buil
 
 Outside a notebook, a research team fails in ways a single agent does not. A Larkspur support engineer asks about the refund window for annual plans. The handbook gives the current window, and a community forum post quotes an older one. Three things can go wrong on the way to the answer: a search returns nothing useful, a source contradicts the handbook, or a provider call fails. The module's lab brief asks for exactly this team, built on the Larkspur handbook and tested on those three cases. This page covers the designs it draws on.
 
+```guide
+src: /guides/rag/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/research-systems-supervisor-financial-research-summarisation-full-research-syste.html
+title: Research systems: supervisor financial research, summarisation, full research system
+```
+
 ## Planner, supervisor or router
 
 The three builds answer "who decides next" differently, and that choice sets how many model calls a request costs and what can go wrong.

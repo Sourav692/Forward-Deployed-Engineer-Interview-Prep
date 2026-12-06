@@ -13,6 +13,11 @@
 > - **Diagnose** the ways an LLM controller goes wrong: an invalid name, an impossible step, a loop that never finishes.
 > - **Choose** between a blackboard, a pipeline and a fan-out by asking when the order of work is known.
 
+```guide
+src: /guides/rag/multi-agent-systems/collaboration-control-and-parallel-agents/blackboard-architectures.html
+title: Blackboard architectures
+```
+
 Larkspur's support team gets an escalation: *a customer says their server went down twice this week. If the outages pushed availability below the 99.95% SLA, draft a service-credit reply, otherwise draft a reply that points to the status page and the root-cause report.*
 
 A fixed pipeline of analysts runs the credits analyst and the status analyst on every escalation, because its edges cannot skip a node. Half that work is wasted on each request, and the writer has to ignore one of the two reports. The next step depends on what the first analyst finds, and the pipeline fixed its order before the run started.

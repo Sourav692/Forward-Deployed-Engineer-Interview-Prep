@@ -13,6 +13,11 @@
 > - **Diagnose** a debate that adds nothing: parallel monologues, a lopsided persona, a biased judge.
 > - **Choose** between debate, a single call and retrieval by asking whether the question has one correct answer.
 
+```guide
+src: /guides/rag/multi-agent-systems/collaboration-control-and-parallel-agents/debate.html
+title: Debate
+```
+
 Larkspur's product team asks the support assistant: *should we stop retrieving and put the whole handbook in a long-context prompt?* One model call returns a tidy recommendation. It may be right, but it shows one framing of a question with real costs on both sides: cost per call, accuracy on facts buried mid-context, and access control (the fifth interview question on the [T5.1 module page](/learn/llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-interview-questions)). The team wants the counter-case argued properly before it commits.
 
 Lesson 1 of T11.2's specialists cooperated on one board. Here two agents disagree on purpose, and the reader of the result sees the strongest case for each side before a decision.
