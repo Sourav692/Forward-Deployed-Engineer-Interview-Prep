@@ -13,6 +13,11 @@
 > - **Trace** the document agent's multi-candidate retrieval from chunking to the chosen answer.
 > - **Diagnose** the two connectors that fail without raising, and catch them with one smoke test.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/a2a-agent-to-agent-protocol/capstone-agentic-rag-with-mcp-and-a2a.html
+title: Capstone: agentic RAG with MCP and A2A
+```
+
 Larkspur's support desk now wants one assistant that can answer from the handbook and also check live facts the handbook cannot know, such as whether a region is down. The handbook answers come from an agent another team owns. The live facts come from tools: a web search and a few read-only shell commands. The two need different protocols, and the assistant must not confuse an error from either with an answer.
 
 The capstone project builds that assistant. This lesson separates its two boundaries and then tests what happens when one of them fails.

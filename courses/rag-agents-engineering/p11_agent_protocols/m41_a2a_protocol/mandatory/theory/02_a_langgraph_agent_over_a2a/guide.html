@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A LangGraph agent over A2A — Forward Deployed Prep</title>
+<meta name="description" content="How an A2A executor wraps a LangGraph graph and decides between a one-shot Message and a Task the caller can poll, stream and see fail: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.4</span><span class="c-mid">A2A: Agent-to-Agent Protocol</span><span class="c-sm">/</span><span class="c-sm">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.4 · Lesson 2</div>
+    <h1>A LangGraph agent over A2A</h1>
+    <p class="standfirst">An A2A server only calls one executor method. What that method puts on the queue decides whether the caller gets a one-shot Message or a Task it can poll, stream and see fail. This guide covers the two reply shapes, the task states, the executor seam around a LangGraph graph, and how to explain them in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.4 A2A: Agent-to-Agent Protocol</b></span>
+      <span>SDK <b>a2a-sdk 0.3.26</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The server never sees LangGraph. It calls <em>execute()</em> and serialises whatever lands on the queue, so the executor decides the contract: <em>a Message for a one-shot answer, a Task</em> for work that takes time, can fail or needs another turn.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two reply shapes</a>
+      <a href="#s3"><span class="n">03</span> The Task and its states</a>
+      <a href="#s4"><span class="n">04</span> The executor seam</a>
+      <a href="#s5"><span class="n">05</span> Four calls + failure cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> Explaining it in an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways &amp; self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: an answer that may not come at once</h2></div>
+        <p>The echo agent in lesson 1 of T12.4 answered at once, in one Message. Larkspur's handbook agent is different: it is a <strong>LangGraph graph</strong> that retrieves, reasons and sometimes calls a tool.</p>
+        <ul>
+          <li>It may take seconds.</li>
+          <li>It may stream progress.</li>
+          <li>It may fail after it has started, for example when its vector index is not loaded.</li>
+        </ul>
+        <p>The caller needs to know which of those happened, and a one-shot Message cannot say.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You have a framework agent that is slow and can fail halfway. How do you put it behind A2A so a caller in another framework can tell <strong>running</strong>, <strong>done</strong> and <strong>failed</strong> apart, without the server ever knowing which framework runs inside?</p>
+        </div>
+        <p>The answer has two parts: pick the right <strong>reply shape</strong>, and put all framework code behind one <strong>executor method</strong>.</p>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two reply shapes, and who chooses</h2></div>
+        <p>A2A has two reply shapes, and <strong>the executor decides</strong> which one a caller gets.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Shape A</span>
+            <h3>Message reply</h3>
+            <ul>
+              <li>The executor enqueues <strong>one agent message</strong> and nothing else, as the echo agent does.</li>
+              <li>The answer is in <code>result.parts</code>.</li>
+              <li>Nothing is stored; <code>tasks/get</code> answers -32001, Task not found.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>a one-shot answer</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Shape B</span>
+            <h3>Task reply</h3>
+            <ul>
+              <li>The executor enqueues a <strong>Task</strong>, then status updates through a <code>TaskUpdater</code>.</li>
+              <li>The request handler writes each update to the task store.</li>
+              <li>The answer is in <code>result.status.message</code>, plus <code>artifacts</code> if the agent publishes any.</li>
+              <li>The client can fetch it by <code>id</code> for as long as the store keeps it.</li>
+            </ul>
+            <p class="fitline">Best fit: work that <b>takes time, can fail halfway, or needs another turn</b>.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Reply</th><th>When the executor produces it</th><th>Where the answer is</th><th>Can the client poll it?</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Message</strong> (<code>"kind": "message"</code>)</td><td>It enqueues one agent message and nothing else</td><td><code>result.parts</code></td><td>No: <code>tasks/get</code> answers -32001</td></tr>
+            <tr><td><strong>Task</strong> (<code>"kind": "task"</code>)</td><td>It enqueues a Task, then status updates through a <code>TaskUpdater</code></td><td><code>result.status.message</code>, plus <code>artifacts</code> if any</td><td>Yes, by its <code>id</code>, while the task store keeps it</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout blue">
+          <span class="lbl">Decision rule</span>
+          <p>Reply with a Message when the answer is complete the moment it is produced. Reply with a Task when the caller may need to see progress, a failure, or a request for more input.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The Task and its states</h2></div>
+        <p>A Task has an id, a state and a history, and the client can fetch it again. <code>TaskState</code> in 0.3.26 has <strong>nine values</strong>.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 252" role="img" aria-label="Task states: submitted moves to working or rejected; working moves to input-required and back, or to completed, failed or canceled. The four terminal states are final: TaskUpdater refuses later updates, a message to the same taskId gets -32602, and tasks/cancel gets -32002.">
+            <defs>
+              <marker id="b1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b1c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="20" y="88" width="150" height="44" rx="8" class="dg-nodeB"/>
+            <text x="95" y="114" text-anchor="middle" class="dg-label">submitted</text>
+            <line x1="170" y1="110" x2="246" y2="110" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1c)"/>
+            <rect x="250" y="88" width="150" height="44" rx="8" class="dg-nodeB"/>
+            <text x="325" y="114" text-anchor="middle" class="dg-label">working</text>
+            <rect x="240" y="176" width="170" height="44" rx="8" class="dg-nodeA"/>
+            <text x="325" y="202" text-anchor="middle" class="dg-label">input-required</text>
+            <line x1="305" y1="132" x2="305" y2="172" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <line x1="345" y1="176" x2="345" y2="136" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <line x1="400" y1="110" x2="516" y2="30" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1c)"/>
+            <line x1="400" y1="110" x2="516" y2="82" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1c)"/>
+            <line x1="400" y1="110" x2="516" y2="134" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1c)"/>
+            <rect x="520" y="10" width="170" height="40" rx="8" class="dg-node"/>
+            <text x="605" y="34" text-anchor="middle" class="dg-label">completed</text>
+            <rect x="520" y="62" width="170" height="40" rx="8" class="dg-node"/>
+            <text x="605" y="86" text-anchor="middle" class="dg-label">failed</text>
+            <rect x="520" y="114" width="170" height="40" rx="8" class="dg-node"/>
+            <text x="605" y="138" text-anchor="middle" class="dg-label">canceled</text>
+            <rect x="520" y="166" width="170" height="40" rx="8" class="dg-node"/>
+            <text x="605" y="190" text-anchor="middle" class="dg-label">rejected</text>
+            <path d="M 95 132 L 95 238 L 605 238 L 605 210" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <rect x="716" y="10" width="198" height="196" rx="8" class="dg-node"/>
+            <text x="815" y="38" text-anchor="middle" class="dg-label">4 terminal states</text>
+            <text x="815" y="64" text-anchor="middle" class="dg-label">update marked final</text>
+            <text x="815" y="84" text-anchor="middle" class="dg-label">later updates refused</text>
+            <text x="815" y="120" text-anchor="middle" class="dg-label">same taskId: -32602</text>
+            <text x="815" y="146" text-anchor="middle" class="dg-label">tasks/cancel: -32002</text>
+            <text x="815" y="182" text-anchor="middle" class="dg-label">new task: contextId</text>
+          </svg>
+          <figcaption>The states these pages use. auth-required behaves like input-required, and unknown is the ninth value.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Four states are terminal</h4>
+            <p>The SDK treats <code>completed</code>, <code>failed</code>, <code>canceled</code> and <code>rejected</code> as terminal. <code>TaskUpdater</code> marks their update <code>final</code> and refuses any update after one.</p>
+          </div>
+          <div class="step">
+            <h4>Two states are pauses</h4>
+            <p><code>input-required</code> and <code>auth-required</code> are interrupted states, where the task waits for the caller. The caller continues such a task by sending a message with the <strong>same <code>taskId</code></strong>.</p>
+          </div>
+          <div class="step">
+            <h4>A terminal task accepts nothing more</h4>
+            <p>In the lesson's replay, a follow-up message carrying the completed task's <code>taskId</code> got <strong>error -32602</strong> (the task is in terminal state), and <code>tasks/cancel</code> got <strong>-32002</strong>. The same follow-up with only the <code>contextId</code> started a new task in the same context, which is how a conversation continues after an answer.</p>
+          </div>
+          <div class="step">
+            <h4>The handbook agent walks a short path</h4>
+            <p>Its executor only ever walks <code>submitted</code>, <code>working</code>, then <code>completed</code> or <code>failed</code>.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Group</th><th>States</th><th>What the caller can do next</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Active</strong></td><td><code>submitted</code>, <code>working</code></td><td>Poll or stream; cancel only if the executor supports it</td></tr>
+            <tr><td><strong>Interrupted</strong></td><td><code>input-required</code>, <code>auth-required</code></td><td>Send a message with the same <code>taskId</code></td></tr>
+            <tr><td><strong>Terminal</strong></td><td><code>completed</code>, <code>failed</code>, <code>canceled</code>, <code>rejected</code></td><td>Read the result; start a new task with the same <code>contextId</code></td></tr>
+            <tr><td><strong>Other</strong></td><td><code>unknown</code></td><td>The ninth value; not used by these pages</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>The executor seam</h2></div>
+        <p>The A2A server never sees LangGraph. It calls one method, <code>AgentExecutor.execute(context, event_queue)</code>, and serialises whatever the method puts on the queue. Everything framework-specific sits behind that method.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 204" role="img" aria-label="The executor seam in notebook 02a: message/send reaches the DefaultRequestHandler, which calls LangGraphAgentExecutor.execute; the executor runs a create_react_agent graph with calculator and lookup tools inside asyncio.to_thread, and publishes working and completed through TaskUpdater into an InMemoryTaskStore.">
+            <defs>
+              <marker id="b2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b2c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="80" width="130" height="44" rx="8" class="dg-node"/>
+            <text x="71" y="106" text-anchor="middle" class="dg-label">message/send</text>
+            <line x1="136" y1="102" x2="156" y2="102" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="160" y="80" width="200" height="44" rx="8" class="dg-node"/>
+            <text x="260" y="106" text-anchor="middle" class="dg-label">DefaultRequestHandler</text>
+            <line x1="360" y1="102" x2="380" y2="102" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="384" y="66" width="200" height="72" rx="8" class="dg-nodeB"/>
+            <text x="484" y="90" text-anchor="middle" class="dg-label">LangGraphAgent</text>
+            <text x="484" y="108" text-anchor="middle" class="dg-label">Executor</text>
+            <text x="484" y="126" text-anchor="middle" class="dg-label">execute()</text>
+            <text x="484" y="40" text-anchor="middle" class="dg-label">graph.invoke in asyncio.to_thread</text>
+            <line x1="584" y1="86" x2="636" y2="46" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2c)"/>
+            <rect x="640" y="14" width="274" height="56" rx="8" class="dg-nodeA"/>
+            <text x="777" y="37" text-anchor="middle" class="dg-label">create_react_agent</text>
+            <text x="777" y="55" text-anchor="middle" class="dg-label">tools: calculator, lookup</text>
+            <line x1="584" y1="118" x2="636" y2="122" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2c)"/>
+            <rect x="640" y="102" width="274" height="40" rx="8" class="dg-nodeB"/>
+            <text x="777" y="126" text-anchor="middle" class="dg-label">TaskUpdater: working, completed</text>
+            <line x1="777" y1="142" x2="777" y2="156" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="640" y="160" width="274" height="38" rx="8" class="dg-node"/>
+            <text x="777" y="183" text-anchor="middle" class="dg-label">InMemoryTaskStore</text>
+          </svg>
+          <figcaption>Only the executor knows the graph exists. The handler and store would not change for another framework.</figcaption>
+        </figure>
+
+        <p>Notebook 02a's <code>LangGraphAgentExecutor</code> does five things in order:</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Read the question</h4>
+            <p><code>context.get_user_input()</code> joins the text parts.</p>
+          </div>
+          <div class="step">
+            <h4>Create the task</h4>
+            <p>When the request did not continue an existing task, call <code>new_task(context.message)</code> and enqueue it. That is the stream's first event.</p>
+          </div>
+          <div class="step">
+            <h4>Publish <code>working</code></h4>
+            <p><code>TaskUpdater.update_status</code> with state <code>working</code> and a short agent message.</p>
+          </div>
+          <div class="step">
+            <h4>Run the graph off the event loop</h4>
+            <p><code>graph.invoke</code> with the question as a user message, inside <code>asyncio.to_thread</code>. <code>invoke</code> blocks, and the server's event loop must stay free for other requests.</p>
+            <p class="small muted">The two-hop example in lesson 3 of T12.4 uses <code>await agent.ainvoke(...)</code> instead of a thread; either keeps the loop free.</p>
+          </div>
+          <div class="step">
+            <h4>Publish the outcome</h4>
+            <p>On success, state <code>completed</code> with the last message's content. On an exception, state <code>failed</code> with the error text, then re-raise. That re-raise is the subject of the failure cases in section 05.</p>
+          </div>
+        </div>
+        <p><code>cancel()</code> raises <code>ServerError(error=UnsupportedOperationError())</code>, which reaches the caller as <strong>error -32004</strong> while a task is still running.</p>
+
+        <h3>What streaming means here</h3>
+        <p>The notebook's card advertises two skills, <code>calculator</code> and <code>lookup</code>, one per tool of the ReAct agent, and <code>streaming=True</code>. Streaming here means <strong>task events</strong>: the graph's <code>invoke</code> returns once, so a stream carries three status events and no partial tokens. To stream tokens, the executor would iterate the graph's own stream and publish each chunk as an artifact update or a <code>working</code> message.</p>
+        <div class="callout green">
+          <span class="lbl">Version note</span>
+          <p>The notebook builds the graph with <code>langgraph.prebuilt.create_react_agent</code>. The installed langgraph 1.2.18 marks it deprecated in favour of <code>langchain.agents.create_agent</code> (T7.2, ReAct Agents &amp; LangChain create_agent). It still runs, and the executor would wrap either one the same way.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Four calls against the handbook agent, and its failure cases</h2></div>
+        <p>The lesson's interactive lab replays exchanges recorded from agents served by <code>a2a-sdk</code> 0.3.26, each asked <em>Can I export my data after I cancel my plan?</em> The handbook agent has the notebook's executor, with a stub that returns a fixed <strong>185-character</strong> handbook answer where the notebook calls the LangGraph graph. An in-process replay of the same executor gave the same four results.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Call</th><th>What comes back</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. <code>message/send</code></strong></td><td>A Task in state <code>completed</code>. <code>history</code> holds the user turn and the working update; the 185-character answer is in <code>status.message</code>.</td></tr>
+            <tr><td><strong>2. <code>message/stream</code></strong></td><td>Three server-sent events: a <code>task</code> in <code>submitted</code>, a <code>status-update</code> to <code>working</code> with final false, a <code>status-update</code> to <code>completed</code> with final true.</td></tr>
+            <tr><td><strong>3. <code>tasks/get</code></strong></td><td>The same Task that <code>message/send</code> returned, read back from the store.</td></tr>
+            <tr><td><strong>4. <code>tasks/cancel</code></strong></td><td class="num">error -32002: cannot stop a completed task</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>A task that fails after it starts</h3>
+        <p>The handbook agent's executor catches an exception, sets the task to <code>failed</code> with the error text, and then re-raises it. The lab's third agent does the same with an index that is not loaded. What the caller sees depends on that last re-raise:</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">The notebook's executor</span>
+            <h3>Set failed, then re-raise</h3>
+            <ul>
+              <li>A <code>message/send</code> caller gets <strong>JSON-RPC error -32603</strong> whose message is the raw exception text, <code>vector index not loaded</code>, and no task id.</li>
+              <li>A <code>message/stream</code> caller sees <code>submitted</code>, <code>working</code>, then <code>failed</code> with final true, and can fetch the failed task by its streamed id.</li>
+            </ul>
+          </div>
+          <div class="dcard b">
+            <span class="tag">The lesson's fix</span>
+            <h3>Set failed, then return</h3>
+            <ul>
+              <li>A <code>message/send</code> caller gets a Task in state <code>failed</code>, which it can handle like any other result.</li>
+              <li>The raw exception text stays out of a reply that may go to another team's agent.</li>
+            </ul>
+          </div>
+        </div>
+        <p>The lesson checked both against the same SDK. Returning keeps one reply shape for success and failure, which is the easier contract for a caller in another framework.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The failure leaks as a JSON-RPC error</div>
+            <span class="k">Risk</span>
+            <p class="small">Re-raising turns a failed task into error -32603 with raw exception text and no task id.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Set <code>failed</code> and return without re-raising.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Send with the index unloaded; expect a Task in state <code>failed</code>, not an error.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A follow-up hits a terminal task</div>
+            <span class="k">Risk</span>
+            <p class="small">The caller reuses the completed task's <code>taskId</code> for a follow-up and gets -32602.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Continue only from <code>input-required</code> or <code>auth-required</code>; otherwise send with the <code>contextId</code> alone.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">The contextId-only follow-up starts a new task in the same context.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A blocking graph stalls the server</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>graph.invoke</code> blocks; called directly, it holds the event loop and other requests wait.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Run it in <code>asyncio.to_thread</code>, or use <code>await agent.ainvoke(...)</code>.</p></div>
+            <div class="row"><span class="k ctl">Interview improvement</span>
+            <p class="small">Send two requests at once and check the second is served while the first runs.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Store lifetime</span>
+          <p><code>InMemoryTaskStore</code> loses every task on restart, and <code>tasks/get</code> works only while the same process keeps it. A Task is pollable only as long as the store that holds it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pick the reply shape on purpose.</b> A Message for a one-shot answer; a Task for anything that takes time, can fail halfway, or needs another turn from the caller.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the framework behind <code>execute()</code>.</b> The handler, the store and the card do not change when the graph does, so the same seam can wrap <code>create_react_agent</code> or <code>create_agent</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Publish <code>working</code> before the slow part.</b> A streaming caller sees progress as soon as the graph starts, not only when it ends.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the event loop free.</b> <code>asyncio.to_thread</code> around <code>invoke</code>, or <code>ainvoke</code>, so one slow graph does not block every other request.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Fail as a Task, not as an exception.</b> Set <code>failed</code> and return: one reply shape for success and failure, and no raw exception text sent to another team's agent.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Say what streaming means.</b> If <code>invoke</code> returns once, the stream carries task events, not tokens. Advertise <code>streaming=True</code> knowing which one callers will get.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the job</h4><p>A slow, fallible LangGraph agent that callers in other frameworks need to use.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Choose a Task reply</h4><p>The work takes time and can fail halfway, so the caller needs an id, a state and a history.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Walk the states</h4><p>submitted, working, then completed or failed; terminal states accept nothing more; pauses continue on the same taskId.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Draw the seam</h4><p>The server calls <code>execute()</code>; the executor creates the task, publishes working, runs the graph off the loop, publishes the outcome.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Handle failure as data</h4><p>Set failed and return; do not re-raise raw text into a -32603 error.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Name the limits</h4><p>In-memory store loses tasks on restart; streaming carries events, not tokens; cancel is unsupported (-32004).</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Reply contract</strong></td><td>Message against Task, where the answer sits in each, and which one can be polled.</td></tr>
+            <tr><td><strong>State machine</strong></td><td>Nine states, four terminal, two interrupted; final flag; follow-ups by <code>taskId</code> or <code>contextId</code>.</td></tr>
+            <tr><td><strong>Framework isolation</strong></td><td><code>AgentExecutor.execute()</code> as the only seam; handler, store and card stay framework-free.</td></tr>
+            <tr><td><strong>Concurrency</strong></td><td>Blocking <code>invoke</code> in <code>asyncio.to_thread</code>, or <code>ainvoke</code>.</td></tr>
+            <tr><td><strong>Error semantics</strong></td><td>-32001, -32002, -32004, -32602, -32603 and what each tells the caller.</td></tr>
+            <tr><td><strong>Durability and streaming</strong></td><td>In-memory store lifetime; task events against token streaming; publishing chunks as artifact updates.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>No model ran in the lesson's evidence: the lab and the replay use the notebook's executor with a stub graph that returns a fixed answer or raises. A real graph takes longer and can fail in other ways. Error codes, state names and the final flag are those of <code>a2a-sdk</code> 0.3.26. A durable task store, token streaming and cancel support are extensions you would propose, not things the lesson builds.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>The lesson is backed by one hands-on notebook from the course repository:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>A LangGraph agent over A2A</h4>
+            <p class="small muted">A ReAct agent with calculator and lookup tools behind <code>LangGraphAgentExecutor</code>, served as a Task-replying A2A agent.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/02a_langgraph_agent_over_a2a.ipynb" target="_blank" rel="noopener">Open in GitHub</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m41_a2a_protocol/mandatory/notebook/02a_langgraph_agent_over_a2a.ipynb" target="_blank" rel="noopener">Open in Colab</a>
+            </div>
+          </div>
+        </div>
+        <p>To run it as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages the notebook imports and set the API keys it requires.</p>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Reply with a Message for a one-shot answer and a Task for work that takes time, can fail or needs another turn. Only a Task can be polled.</li>
+            <li>Terminal states accept no further updates or messages. Continue a task only from <code>input-required</code> or <code>auth-required</code>; otherwise start a new task in the same <code>contextId</code>.</li>
+            <li>The server only calls <code>AgentExecutor.execute()</code>. Keep blocking graph calls off the event loop, and on failure set <code>failed</code> and return instead of re-raising raw exception text.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>When should an A2A executor reply with a Task rather than a Message?</summary>
+          <div class="a"><p>When the work takes time, can fail halfway, or needs another turn from the caller. A Task can be polled by its <code>id</code> for as long as the task store keeps it, and it moves through states; a Message suits a one-shot answer, and <code>tasks/get</code> on it answers -32001.</p></div>
+        </details>
+        <details>
+          <summary>After the handbook agent's task reaches completed, the caller wants to ask a follow-up. Can it send the message with the same taskId?</summary>
+          <div class="a"><p>No. <code>completed</code> is terminal, and a message aimed at a terminal task gets error -32602. The follow-up starts a new task in the same <code>contextId</code>. Only a task in an interrupted state, <code>input-required</code> or <code>auth-required</code>, continues with the same <code>taskId</code>.</p></div>
+        </details>
+        <details>
+          <summary>With the index not loaded, a message/send caller gets error -32603 carrying the raw exception text and no task id. What causes this, and what is better?</summary>
+          <div class="a"><p>The handbook agent's executor sets the task to <code>failed</code> and then re-raises, which turns the failure into a JSON-RPC error. Set <code>failed</code> and return without re-raising: the caller gets a Task in state <code>failed</code>, handles it like any other result, and the raw exception text stays out of a reply that may go to another team's agent.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>A LangGraph agent over A2A · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+</body>
+
+</html>

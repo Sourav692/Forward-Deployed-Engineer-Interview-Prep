@@ -13,6 +13,11 @@
 > - **Diagnose** a tool whose return value breaks its own output schema.
 > - **Choose** between raising an error and widening a return type.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/your-first-mcp-server-and-a-local-agent.html
+title: Your first MCP server and a local agent
+```
+
 Larkspur's on-call engineer wants an assistant on a laptop that can check the weather at a data-centre region and do a quick sum, with no API key and no cloud model. The first attempt hangs at start-up. The second answers the weather and stops before the sum. The third turns a division by zero into a crash in the client library. Each failure comes from a different layer, and this lesson takes them one at a time.
 
 The two projects supply the parts. The first serves two FastMCP servers over streamable HTTP: `demo-server`, with one `add` tool, and `weather`, with `get_weather` and `get_forecast`, which call the public wttr.in API. Each comes with a plain client. `client_fastmcp.py` uses FastMCP's `Client`; `client_mcp.py` uses the SDK's `streamablehttp_client` and `ClientSession`, and prints the session id before and after `initialize`: `None`, then a 32-character hex id the server assigned during the handshake ([T12.2](../building-mcp-servers-and-clients/building-mcp-servers-and-clients-overview.md) covers that header). The second project hands a weather server and a math server (`add`, `multiply`, `subtract`, `divide`) to an agent running on local Ollama models: `qwen3:8b` in `agentic_client.py` and `gpt-oss:20b` in `advanced_agentic_client.py`.

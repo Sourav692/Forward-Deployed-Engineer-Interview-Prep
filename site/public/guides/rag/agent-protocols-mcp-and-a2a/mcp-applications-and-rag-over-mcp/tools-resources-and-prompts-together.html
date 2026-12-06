@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tools, resources and prompts together — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Who controls each MCP primitive, what a tools-only host misses, and how two tools sharing a temp file break with two users: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.3</span><span class="c-mid">MCP Applications &amp; RAG over MCP</span><span class="c-sm">/</span><span class="c-sm">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.3 · Lesson 4</div>
+    <h1>Tools, resources and prompts together</h1>
+    <p class="standfirst">Tools for the model, resources for the application and prompts for the user meet in one server, and two of the tools quietly share a temp file. This guide traces one session through all three primitives, shows what a tools-only host misses, and replays the two-user bug.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.3 MCP Applications &amp; RAG over MCP</b></span>
+      <span>Lesson <b>4 of T12.3</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Each primitive has a different controller: <em>tools for the model, resources for the application, prompts for the user</em>. A host that loads only tools drops the other two, and tools that share a file hold <em>state MCP knows nothing about</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Three controllers</a>
+      <a href="#s3"><span class="n">03</span> A session through all three</a>
+      <a href="#s4"><span class="n">04</span> A tools-only host</a>
+      <a href="#s5"><span class="n">05</span> Two users, one temp file</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the project</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: one server that three people drive</h2></div>
+        <p>Larkspur's support server could offer three different things:</p>
+        <ul>
+          <li>a <strong>handbook search</strong> the model runs when it needs a fact;</li>
+          <li>a <strong>customer's plan record</strong> the agent's screen attaches;</li>
+          <li>a <strong>"refund reply" template</strong> a support agent picks from a menu.</li>
+        </ul>
+        <p>Each has a different owner, and MCP gives each its own primitive. The Job Market Explorer server in this project is the worked case: one server with all three, and a design flaw that only shows with two users.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You are designing an MCP server that offers searches, reference data and canned workflows. Which primitive does each become, what does each host actually load, and how do you keep one user's state from leaking into another's?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>One server, three controllers</h2></div>
+        <p>T12.1 introduced the three things a server can offer. This server uses all three at once, which shows how they divide the work. The project's presentation names who controls each: tools are "Model-controlled", resources "Application-controlled" and prompts "User-controlled".</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Primitive</th><th>In this server</th><th>Who triggers it</th><th>Side effects</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tool</strong></td><td><code>search_jobs(role, location, max_results=5)</code>, <code>save_job(job_id, salary=None)</code></td><td>The model, when it decides to</td><td>Calls the JSearch API on RapidAPI; writes JSON files</td></tr>
+            <tr><td><strong>Resource</strong></td><td><code>resume://default</code> (text from <code>resume/resume.pdf</code>), <code>jobs://saved</code> (every saved job as Markdown)</td><td>The application, usually because the user attached it</td><td>None: they only read</td></tr>
+            <tr><td><strong>Prompt</strong></td><td><code>analyze_job_market(role, location, num_jobs=5)</code>, <code>personalized_job_recommender()</code>, <code>create_match_report()</code></td><td>The user, by picking it</td><td>None: they return instructions</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The server's seven features. A scratch <code>list_tools</code>, <code>list_resources</code> and <code>list_prompts</code> call returned exactly these.</p>
+
+        <h3>Prompts are scripts for the model</h3>
+        <p><code>personalized_job_recommender</code> says to read the resume, "Call job search mcp tool", then "Optionally call save job mcp tool on top matches". <code>create_match_report</code> starts "Given the attached jobs data and resume", and it only works once the user has attached both resources. The server writes the workflow; the host has to support every step of it.</p>
+        <div class="callout blue">
+          <span class="lbl">Decision rule</span>
+          <p>If the model should decide when to run it and it may change something, make it a tool. If the application should attach it and it only reads, make it a resource. If the user should pick it from a menu and it returns instructions, make it a prompt.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>A session through all three</h2></div>
+        <p>A full session uses all three in order, and the pieces meet in files on the server's disk.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 305" role="img" aria-label="The user picks the personalized_job_recommender prompt. The model calls search_jobs, which writes fetched_jobs_temp.json, and save_job, which reads that temp file and writes a file under jobs/saved_by_candidate/general. The jobs://saved resource reads the saved files; the user attaches it with the resume, and the create_match_report prompt reads them.">
+            <defs>
+              <marker id="d1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="d1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="d1n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="20" width="244" height="56" rx="8" class="dg-nodeB"/>
+            <text x="132" y="44" text-anchor="middle" class="dg-label" fill="#0B7A5C">user picks prompt</text>
+            <text x="132" y="62" text-anchor="middle" class="dg-label" fill="#0B7A5C">personalized_job_recommender</text>
+            <line x1="254" y1="48" x2="316" y2="48" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d1n)"/>
+            <rect x="320" y="20" width="130" height="56" rx="8" class="dg-nodeA"/>
+            <text x="385" y="53" text-anchor="middle" class="dg-label" fill="#2F4BD8">model</text>
+            <rect x="150" y="130" width="244" height="56" rx="8" class="dg-node"/>
+            <text x="272" y="154" text-anchor="middle" class="dg-label">jobs/temp/</text>
+            <text x="272" y="172" text-anchor="middle" class="dg-label">fetched_jobs_temp.json</text>
+            <rect x="560" y="130" width="250" height="56" rx="8" class="dg-node"/>
+            <text x="685" y="154" text-anchor="middle" class="dg-label">jobs/saved_by_candidate/</text>
+            <text x="685" y="172" text-anchor="middle" class="dg-label">general/job_id.json</text>
+            <line x1="360" y1="76" x2="292" y2="126" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1b)"/>
+            <text x="304" y="100" text-anchor="end" class="dg-label" fill="#2F4BD8">tool: search_jobs</text>
+            <line x1="420" y1="76" x2="620" y2="126" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1b)"/>
+            <text x="540" y="90" class="dg-label" fill="#2F4BD8">tool: save_job</text>
+            <line x1="394" y1="158" x2="556" y2="158" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d1g)"/>
+            <text x="475" y="150" text-anchor="middle" class="dg-label">read by save_job</text>
+            <rect x="560" y="236" width="250" height="56" rx="8" class="dg-nodeB"/>
+            <text x="685" y="260" text-anchor="middle" class="dg-label" fill="#0B7A5C">user attaches resume</text>
+            <text x="685" y="278" text-anchor="middle" class="dg-label" fill="#0B7A5C">and saved jobs</text>
+            <line x1="685" y1="186" x2="685" y2="232" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d1n)"/>
+            <text x="695" y="214" class="dg-label" fill="#0B7A5C">resource: jobs://saved</text>
+            <rect x="150" y="236" width="244" height="56" rx="8" class="dg-nodeB"/>
+            <text x="272" y="260" text-anchor="middle" class="dg-label" fill="#0B7A5C">prompt</text>
+            <text x="272" y="278" text-anchor="middle" class="dg-label" fill="#0B7A5C">create_match_report</text>
+            <line x1="560" y1="264" x2="398" y2="264" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d1n)"/>
+          </svg>
+          <figcaption>One session. Tools write files; a resource reads them back; the second prompt reads the resources.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The user picks a prompt</h4>
+            <p>From the host's prompt menu, the user picks <code>personalized_job_recommender</code>: instructions, no side effects. Nothing is on disk yet.</p>
+          </div>
+          <div class="step">
+            <h4>The model searches</h4>
+            <p>Following the prompt, the model calls <code>search_jobs</code>: one JSearch request, results returned to the model. The full results overwrite <code>jobs/temp/fetched_jobs_temp.json</code>.</p>
+          </div>
+          <div class="step">
+            <h4>The model saves a match</h4>
+            <p>If the model decides a job is a top match, it calls <code>save_job(job_id)</code>. The tool looks the id up in the temp file, not in the conversation, and writes a new file in <code>jobs/saved_by_candidate/general/</code>.</p>
+          </div>
+          <div class="step">
+            <h4>The user attaches resources and asks for a report</h4>
+            <p>The user attaches <code>resume://default</code> and <code>jobs://saved</code>, then picks <code>create_match_report</code>. Two resource reads and one prompt; nothing is written. The model sees the resume text, every saved job as Markdown, and the report instructions.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>What a tools-only host sees</h2></div>
+        <p>Hosts differ in how much of that they support. A desktop host such as Claude Desktop (lesson 2) shows prompts in a menu and lets the user attach resources. A LangGraph app built with langchain-mcp-adapters 0.3.2 gets less: <code>load_mcp_tools</code> and <code>MultiServerMCPClient.get_tools()</code> load tools only. A scratch run of <code>load_mcp_tools</code> on this server returned <code>search_jobs</code> and <code>save_job</code> and nothing else, <strong>2 of its 7 features</strong>.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="In a tools-only host, get_tools gives the agent two tools. Resources and prompts reach the agent only if application code fetches them with get_resources and get_prompt and inserts them into the conversation.">
+            <defs>
+              <marker id="d2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="d2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="88" width="220" height="60" rx="8" class="dg-node"/>
+            <text x="120" y="114" text-anchor="middle" class="dg-label">Job Market Explorer</text>
+            <text x="120" y="132" text-anchor="middle" class="dg-label">7 features</text>
+            <rect x="660" y="20" width="200" height="56" rx="8" class="dg-nodeA"/>
+            <text x="760" y="44" text-anchor="middle" class="dg-label" fill="#2F4BD8">agent</text>
+            <text x="760" y="62" text-anchor="middle" class="dg-label" fill="#2F4BD8">2 tools</text>
+            <rect x="660" y="160" width="200" height="60" rx="8" class="dg-nodeB"/>
+            <text x="760" y="186" text-anchor="middle" class="dg-label" fill="#0B7A5C">app code</text>
+            <text x="760" y="204" text-anchor="middle" class="dg-label" fill="#0B7A5C">fetches and inserts</text>
+            <line x1="230" y1="100" x2="656" y2="50" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d2b)"/>
+            <text x="440" y="64" text-anchor="middle" class="dg-label" fill="#2F4BD8">get_tools()</text>
+            <line x1="230" y1="126" x2="656" y2="176" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d2n)"/>
+            <text x="480" y="120" text-anchor="middle" class="dg-label" fill="#0B7A5C">get_resources(uris=...)</text>
+            <line x1="230" y1="138" x2="656" y2="204" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d2n)"/>
+            <text x="420" y="198" text-anchor="middle" class="dg-label" fill="#0B7A5C">get_prompt(name)</text>
+            <line x1="760" y1="160" x2="760" y2="80" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2n)"/>
+            <text x="770" y="124" class="dg-label" fill="#0B7A5C">only if called</text>
+          </svg>
+          <figcaption>In a tools-only host, resources and prompts reach the model only if the application fetches them and puts them in the conversation.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Adapter call</th><th>Returns</th><th>Called for you?</th></tr></thead>
+          <tbody>
+            <tr><td><code>get_tools()</code> / <code>load_mcp_tools</code></td><td>The server's tools, here <code>search_jobs</code> and <code>save_job</code></td><td>Yes, this is how the agent gets tools</td></tr>
+            <tr><td><code>get_resources(server_name, uris=...)</code></td><td>The resources as blobs</td><td>No</td></tr>
+            <tr><td><code>get_prompt(server_name, prompt_name, arguments=...)</code></td><td>The prompt as messages</td><td>No</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>An app that skips the last two still runs, but <code>create_match_report</code> arrives with nothing attached and the model writes a match report about a resume it never saw.</p>
+        <div class="callout">
+          <span class="lbl">Interview signal</span>
+          <p>Ask which host will run the server before designing around prompts and resources. In a tools-only host, the application owns fetching them.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Two users, one temp file</h2></div>
+        <p>The server is built for one person at a time, in two ways:</p>
+        <ul>
+          <li><strong>Hidden coupling between tools.</strong> <code>save_job</code> only works after <code>search_jobs</code>, because it reads the single file <code>fetched_jobs_temp.json</code>, not the results in the conversation.</li>
+          <li><strong>Shared folders.</strong> Every saved job goes into <code>jobs/saved_by_candidate/general/</code>, and <code>jobs://saved</code> lists every file there. On a shared server each user's match report reads everyone's saved jobs.</li>
+        </ul>
+        <p>A scratch replay ran the server's own code over stdio, with the JSearch request stubbed to return three jobs per search. User A searched for data analyst roles and user B for nurse roles, in that order, before either saved:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>Call</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>A: <code>search_jobs("data analyst", "Leeds")</code></td><td>Temp file holds <code>data-0</code> to <code>data-2</code></td></tr>
+            <tr><td class="num">2</td><td>B: <code>search_jobs("nurse", "Leeds")</code></td><td>Temp file now holds <code>nurse-0</code> to <code>nurse-2</code></td></tr>
+            <tr><td class="num">3</td><td>A: <code>save_job("data-0")</code></td><td>"Job ID data-0 not found in fetched data."</td></tr>
+            <tr><td class="num">4</td><td>B: <code>save_job("nurse-1")</code></td><td>Saved to <code>general/nurse-1.json</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A's job vanished because B's search replaced the file. The fix is to keep state per user or per request: return everything <code>save_job</code> needs inside the search result, or key the temp file and the saved folder by a session id.</p>
+        <p>One more design point compounds the problem: <code>BASE_DIR = Path(".")</code> puts <code>jobs/</code> and <code>resume/</code> wherever the server process starts. The Claude Desktop entry passes <code>uv --directory</code>, which sets it (lesson 2); anchor paths on <code>Path(__file__).parent</code> instead, as the servers for lessons 5 and 6 do.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">One user's search erases another's</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>search_jobs</code> overwrites the single temp file, so <code>save_job</code> fails for whoever searched first.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Return what <code>save_job</code> needs in the search result, or key the temp file by session id.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Replay two interleaved searches with a stubbed API and save from the first.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Everyone's saved jobs in one report</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>jobs://saved</code> lists every file in <code>general/</code>, so each report reads every user's saves.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Key the saved folder by user or session.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Read the resource as user A after user B saves, and expect only A's jobs.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A prompt with nothing attached</div>
+            <span class="k">Risk</span>
+            <p class="small">A tools-only host never fetches the resources, and the report describes a resume the model never saw.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Call <code>get_resources</code> and <code>get_prompt</code> in the app and insert the results.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check the conversation holds the resume text before the report prompt runs.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Pitfall</span>
+          <p>State that lives between tool calls. If one tool reads what another wrote to a shared place, the server holds conversation state that MCP knows nothing about.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Match the primitive to its controller.</b> Side effects belong in tools; read-only context in resources; user-picked workflows in prompts.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write prompts as scripts.</b> <code>personalized_job_recommender</code> names the tools to call and in what order, so the user gets a repeatable workflow from one menu item.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Know what the host loads.</b> In langchain-mcp-adapters 0.3.2, <code>get_tools()</code> loads tools only; fetch resources and prompts yourself.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pass state through results, not files.</b> Return everything a follow-up tool needs inside the first tool's result, or key shared files by session id.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Anchor paths on the file.</b> <code>Path(__file__).parent</code> instead of <code>Path(".")</code>, so the working directory the host picks cannot move the data.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Test with two users and a stubbed API.</b> The replay needed no API key and showed the lost save in four calls.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the controllers</h4><p>Tools are model-controlled, resources application-controlled, prompts user-controlled.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Place side effects</h4><p>Only tools change anything. Resources read; prompts return instructions.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Trace one session</h4><p>Prompt, search, save, attach, report; show which files each step touches.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Check the host</h4><p>A desktop host offers prompts and attachments; a tools-only app sees 2 of 7 features unless it fetches the rest.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Find hidden state</h4><p>A shared temp file couples two tools and breaks with two users.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Fix with per-session state</h4><p>Return data in results or key files by session id; anchor paths on <code>Path(__file__).parent</code>.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Primitive choice</strong></td><td>Who triggers it, whether it has side effects, whether the user should see it in a menu.</td></tr>
+            <tr><td><strong>Host support</strong></td><td>Prompt menus and resource attachment in a desktop host; tools-only loading in langchain-mcp-adapters 0.3.2 and the calls that fill the gap.</td></tr>
+            <tr><td><strong>State</strong></td><td>Hidden coupling through files; per-user or per-request state; session ids.</td></tr>
+            <tr><td><strong>Multi-tenancy</strong></td><td>Shared folders read by a resource; one user's saves in another's report.</td></tr>
+            <tr><td><strong>Testing</strong></td><td>Stub the external API; replay interleaved users; list every primitive with <code>list_tools</code>, <code>list_resources</code> and <code>list_prompts</code>.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The feature lists, the tools-only load and the two-user replay come from scratch runs of the project's <code>server.py</code> over stdio with mcp 1.30.0 and langchain-mcp-adapters 0.3.2, with the JSearch API stubbed; no RapidAPI key was used. The session walkthrough follows the prompts' own instructions; no model ran, and a model may skip the optional save. The per-session fixes are proposals: the shipped server keeps one temp file and one shared folder. Whether a given desktop host supports prompts and resource attachment depends on the host and its version.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the project</h2></div>
+        <p>This lesson has no notebook. Its project folder holds the Job Market Explorer <code>server.py</code>, the sample <code>resume/resume.pdf</code> the resume resource reads, and an HTML presentation on the three primitives. Clone the repository and run the server from its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>MCP tools, resources and prompts</h4>
+            <p class="small muted">Two tools, two resources and three prompts in one FastMCP server.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/05_mcp_tools_resources_and_prompts" target="_blank" rel="noopener">Open on GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p><code>search_jobs</code> calls the JSearch API on RapidAPI and needs a key. To explore the primitives without one, stub the request as the lesson's replay did.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Tools are model-controlled and may have side effects; resources are application-controlled and only read; prompts are user-controlled and return instructions.</li>
+            <li>Many hosts load tools only. The application must fetch resources and prompts itself, or a prompt that expects attached data has nothing to read.</li>
+            <li>Avoid hidden coupling through shared temp files and paths relative to the working directory. Anchor paths on <code>Path(__file__).parent</code> and keep per-user state apart.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Who triggers each of the Job Market Explorer server's three primitives, and which of them have side effects?</summary>
+          <div class="a"><p>Tools are model-controlled and have side effects: <code>search_jobs</code> calls the JSearch API and writes a temp file, and <code>save_job</code> writes JSON files. Resources are application-controlled and only read. Prompts are user-controlled and return instructions, so they change nothing.</p></div>
+        </details>
+        <details>
+          <summary>A LangGraph app loads this server with get_tools only. How much of the server does it see, and what happens to the match report?</summary>
+          <div class="a"><p>2 of its 7 features: in langchain-mcp-adapters 0.3.2, <code>get_tools()</code> loads tools only. <code>create_match_report</code> starts "Given the attached jobs data and resume", and it has nothing to read unless the app fetches the resources with <code>get_resources</code> and the prompt with <code>get_prompt</code> and puts them in the conversation itself.</p></div>
+        </details>
+        <details>
+          <summary>Two users share one Job Market Explorer server, and one of them gets "not found" when saving a job from their own search. Why?</summary>
+          <div class="a"><p><code>save_job</code> reads the single file <code>fetched_jobs_temp.json</code>, and each <code>search_jobs</code> call overwrites it. When the second user searches before the first one saves, the first user's job ids are gone. Keep that state per user or per request instead of in one shared file.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Tools, resources and prompts together · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/agent-protocols-mcp-and-a2a">More T12 Agent Protocols lessons</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

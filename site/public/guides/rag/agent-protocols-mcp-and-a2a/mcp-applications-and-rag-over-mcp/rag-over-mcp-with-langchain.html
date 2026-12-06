@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG over MCP with LangChain — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How a RAG index served as MCP tools splits decisions between server and host, which index settings to check, and why Chroma's default distance is not a cosine score: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.3</span><span class="c-mid">MCP Applications &amp; RAG over MCP</span><span class="c-sm">/</span><span class="c-sm">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.3 · Lesson 5</div>
+    <h1>RAG over MCP with LangChain</h1>
+    <p class="standfirst">Serving a retrieval index as MCP tools moves chunking, embeddings and the distance metric to one server that every host shares. This guide traces one question through the course's 06 project, checks the three settings that decide what a retrieval returns, and shows why a score that looks like cosine may not be.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.3 MCP Applications &amp; RAG over MCP</b></span>
+      <span>Lesson <b>5 of T12.3</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Once the index is a server, its choices reach <em>every host at once</em>. Chroma's default distance is squared L2, so <code>1 - distance</code> reports <em>2 × cosine - 1</em>, and a 0.5 cutoff quietly demands a cosine above 0.75.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Server or host?</a>
+      <a href="#s3"><span class="n">03</span> One question, traced</a>
+      <a href="#s4"><span class="n">04</span> Distance is not similarity</a>
+      <a href="#s5"><span class="n">05</span> Index checks and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the project</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a cutoff that drops good evidence</h2></div>
+        <p>Larkspur moves its handbook index behind an MCP server. The Streamlit app and any other host now share one copy of it. A developer then adds a filter on the client: keep chunks whose <code>similarity_score</code> is above 0.5, the usual reading of "fairly similar" for cosine.</p>
+        <div class="callout blue">
+          <span class="lbl">What actually happens</span>
+          <p>The filter quietly drops chunks with a cosine of 0.7. Nothing errors, the ranking is still right, and the answers get thinner.</p>
+        </div>
+        <p>The cause is a metric nobody chose: the collection was created without one. The server's score line is correct for cosine distance, and the collection uses something else. Every host that reads the score inherits the same mistake.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You expose a RAG index to several agents as MCP tools. Which retrieval decisions does the server now own for everyone, what can each host's model still decide, and how do you prove the numbers the server returns mean what their names say?</p>
+        </div>
+        <p>The lesson answers in three moves: split the decisions between server and host, check the index settings before trusting a result, and convert Chroma's distance into what it really measures.</p>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Who decides what once retrieval is a tool</h2></div>
+        <p>The 06 server puts a whole LangChain RAG index behind four MCP tools:</p>
+        <ul>
+          <li><code>ingest_pdf(source)</code> takes a PDF file, a folder of PDFs or a URL.</li>
+          <li><code>retrieve(query, n=5)</code> returns the top <code>n</code> chunks.</li>
+          <li><code>db_info()</code> reports the collection, its size and its settings.</li>
+          <li><code>clear_db()</code> deletes the collection and recreates it empty, with no confirmation.</li>
+        </ul>
+        <p>Inside sits the retrieval pipeline from T5.1 to T5.5. PyPDF2 extracts the text, <code>RecursiveCharacterTextSplitter</code> cuts it, Ollama's <code>nomic-embed-text</code> embeds it, and Chroma persists it in <code>chroma_db/</code> beside <code>server.py</code>. The client is the Streamlit <code>app.py</code>: a LangGraph ReAct agent on Ollama's <code>qwen3</code> that loads the server's tools for each question.</p>
+
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Decided by the host's model</span>
+            <h3>When and what to ask</h3>
+            <ul>
+              <li>When to ingest a document.</li>
+              <li>What query to write.</li>
+              <li>How many chunks to ask for (<code>n</code>, default 5).</li>
+              <li>Whether to call <code>clear_db</code>.</li>
+            </ul>
+            <p class="fitline">Shared? <b>No.</b> Each host decides alone.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Decided by the server</span>
+            <h3>How the index works</h3>
+            <ul>
+              <li>Chunk size and overlap.</li>
+              <li>The embedding model.</li>
+              <li>The distance metric.</li>
+              <li>The shape of each result.</li>
+            </ul>
+            <p class="fitline">Shared? <b>Yes.</b> Every host gets the same choices.</p>
+          </div>
+        </div>
+
+        <p>The split is the point of the design and its risk. One server fixes chunking for everyone, but a metric mistake on the server reaches every host, and a destructive tool is one model decision away from running.</p>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Server side</th><th>Host side</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Who owns the choice?</strong></td><td>Whoever runs <code>server.py</code>.</td><td>The model inside each host.</td></tr>
+            <tr><td><strong>When is it fixed?</strong></td><td>At ingest time and when the collection is created.</td><td>On every question.</td></tr>
+            <tr><td><strong>Blast radius of a mistake</strong></td><td>Every host that connects.</td><td>That host's answers, or the whole index if it calls <code>clear_db</code>.</td></tr>
+            <tr><td><strong>What to check</strong></td><td>Units, ids, metric, result size.</td><td>Which tools a model may call without a human.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>One question through the 06 project</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 236" role="img" aria-label="The host's model sends a tools/call to the retrieve tool on the 06 server over stdio; the server searches Chroma, which ingest_pdf filled with 4,096-character chunks and 409 characters of overlap, and returns a JSON result to the model">
+            <defs>
+              <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- host frame -->
+            <rect x="6" y="6" width="290" height="224" rx="10" fill="none" stroke="#DCE0E8" stroke-width="1.5"/>
+            <text x="151" y="26" text-anchor="middle" class="dg-label" fill="#8A90A0">host: Streamlit app.py</text>
+            <rect x="46" y="40" width="210" height="36" rx="8" class="dg-node"/>
+            <text x="151" y="63" text-anchor="middle" class="dg-label">question</text>
+            <line x1="151" y1="76" x2="151" y2="92" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arA)"/>
+            <rect x="46" y="96" width="210" height="56" rx="8" class="dg-nodeA"/>
+            <text x="151" y="119" text-anchor="middle" class="dg-label" fill="#2F4BD8">ReAct agent</text>
+            <text x="151" y="137" text-anchor="middle" class="dg-label" fill="#2F4BD8">qwen3 on Ollama</text>
+            <line x1="151" y1="152" x2="151" y2="172" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arA)"/>
+            <rect x="46" y="176" width="210" height="36" rx="8" class="dg-node"/>
+            <text x="151" y="199" text-anchor="middle" class="dg-label">answer</text>
+            <!-- call / result -->
+            <line x1="256" y1="112" x2="452" y2="74" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arB)"/>
+            <text x="352" y="80" text-anchor="middle" class="dg-label" fill="#2F4BD8">tools/call</text>
+            <line x1="452" y1="88" x2="260" y2="134" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arA)"/>
+            <text x="356" y="134" text-anchor="middle" class="dg-label">JSON result</text>
+            <!-- server frame -->
+            <rect x="420" y="6" width="494" height="224" rx="10" fill="none" stroke="#DCE0E8" stroke-width="1.5"/>
+            <text x="667" y="26" text-anchor="middle" class="dg-label" fill="#8A90A0">06 server, over stdio</text>
+            <rect x="456" y="54" width="220" height="46" rx="8" class="dg-nodeB"/>
+            <text x="566" y="82" text-anchor="middle" class="dg-label" fill="#0B7A5C">retrieve(query, n=5)</text>
+            <rect x="456" y="130" width="220" height="56" rx="8" class="dg-nodeB"/>
+            <text x="566" y="153" text-anchor="middle" class="dg-label" fill="#0B7A5C">ingest_pdf(source)</text>
+            <text x="566" y="171" text-anchor="middle" class="dg-label" fill="#0B7A5C">chunks 4,096 / 409</text>
+            <line x1="676" y1="77" x2="722" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arC)"/>
+            <line x1="676" y1="158" x2="722" y2="130" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arC)"/>
+            <rect x="726" y="76" width="176" height="80" rx="8" class="dg-node"/>
+            <text x="814" y="100" text-anchor="middle" class="dg-label">Chroma</text>
+            <text x="814" y="118" text-anchor="middle" class="dg-label">chroma_db/</text>
+            <text x="814" y="136" text-anchor="middle" class="dg-label">nomic-embed-text</text>
+            <text x="667" y="216" text-anchor="middle" class="dg-label" fill="#8A90A0">also served: db_info(), clear_db()</text>
+          </svg>
+          <figcaption>Retrieval as a tool: the host's model asks; the server chunks, embeds, stores and searches.</figcaption>
+        </figure>
+
+        <p>The lesson steps through one illustrative question, "Can I get a refund on an annual plan after 20 days?", reading <code>app.py</code> and <code>server.py</code>. No model ran; the trace follows the code.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The question starts a server</h4>
+            <p>The form handler opens a new stdio client, which launches <code>server.py</code> as a new process. Its imports build the embeddings client and open <code>chroma_db/</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Handshake and discovery</h4>
+            <p>The client sends <code>initialize</code>, the initialised notification, then <code>tools/list</code>. The adapter wraps the four tools as LangChain tools and hands them to a fresh agent.</p>
+          </div>
+          <div class="step">
+            <h4>The model writes the call</h4>
+            <p>The host's model picks <code>retrieve</code>, writes the query and chooses <code>n</code>, or leaves the default of 5.</p>
+            <p class="small muted"><strong>Not decided here:</strong> chunking, embeddings and the metric. Those were fixed on the server at ingest time.</p>
+          </div>
+          <div class="step">
+            <h4>The server searches</h4>
+            <p>The server runs <code>similarity_search_with_score(query, k=n)</code> on the Chroma collection. For each chunk it returns <code>text</code>, <code>metadata</code>, <code>similarity_score</code> and <code>distance</code>: whole chunks, up to 5 × 4,096 characters by default.</p>
+          </div>
+          <div class="step">
+            <h4>Answer, then exit</h4>
+            <p>The model answers from the returned chunks. The handler's session closes and the server process exits. The next question starts it again.</p>
+          </div>
+        </div>
+
+        <div class="callout blue">
+          <span class="lbl">Session lifetime</span>
+          <p>Opening the session inside the handler costs nothing extra for one question. Over a conversation every question pays for a new process and a new handshake, which lesson 6 of T12.3 counts with recorded traffic.</p>
+        </div>
+        <div class="callout">
+          <span class="lbl">Stdout hazard</span>
+          <p>The 06 server prints a banner to stdout before it starts serving stdio. On a stdio transport, stdout belongs to the protocol; lesson 2 of T12.3 covers why that breaks clients.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Distance is not similarity</h2></div>
+        <p><code>retrieve</code> calls <code>similarity_search_with_score</code>, which returns Chroma's <strong>distance</strong>, and reports <code>similarity_score = 1 - distance</code>. That conversion is right for only one metric, and the collection does not use it.</p>
+        <p>A collection created without a metric uses <strong>squared L2 distance</strong>: chromadb 1.5.9 records <code>'space': 'l2'</code> in its configuration. On unit vectors squared L2 equals <code>2 - 2 × cosine</code>, so the reported score is <code>2 × cosine - 1</code>, a number from -3 to 1. Created with <code>collection_metadata={"hnsw:space": "cosine"}</code>, the collection stores <code>1 - cosine</code> as the distance, and the same server line returns the cosine itself.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 214" role="img" aria-label="Two pipelines. Default collection: Chroma space l2 gives distance 2 minus 2 times cosine, the 06 server reports 1 minus distance, so the score is 2 times cosine minus 1. Cosine collection: distance is 1 minus cosine, and the same server line reports the cosine">
+            <defs>
+              <marker id="arD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <text x="6" y="18" class="dg-label" fill="#2F4BD8">Default collection: no metric set</text>
+            <rect x="6" y="30" width="190" height="56" rx="8" class="dg-node"/>
+            <text x="101" y="53" text-anchor="middle" class="dg-label">query and chunk</text>
+            <text x="101" y="71" text-anchor="middle" class="dg-label">unit vectors</text>
+            <line x1="196" y1="58" x2="220" y2="58" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arD)"/>
+            <rect x="224" y="30" width="236" height="56" rx="8" class="dg-nodeA"/>
+            <text x="342" y="53" text-anchor="middle" class="dg-label" fill="#2F4BD8">Chroma, space l2</text>
+            <text x="342" y="71" text-anchor="middle" class="dg-label" fill="#2F4BD8">distance = 2 - 2 × cosine</text>
+            <line x1="460" y1="58" x2="484" y2="58" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arD)"/>
+            <rect x="488" y="30" width="190" height="56" rx="8" class="dg-node"/>
+            <text x="583" y="53" text-anchor="middle" class="dg-label">06 server</text>
+            <text x="583" y="71" text-anchor="middle" class="dg-label">1 - distance</text>
+            <line x1="678" y1="58" x2="702" y2="58" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arD)"/>
+            <rect x="706" y="30" width="208" height="56" rx="8" class="dg-nodeA"/>
+            <text x="810" y="53" text-anchor="middle" class="dg-label" fill="#2F4BD8">similarity_score</text>
+            <text x="810" y="71" text-anchor="middle" class="dg-label" fill="#2F4BD8">= 2 × cosine - 1</text>
+
+            <text x="6" y="130" class="dg-label" fill="#0B7A5C">Created with hnsw:space cosine</text>
+            <rect x="6" y="142" width="190" height="56" rx="8" class="dg-node"/>
+            <text x="101" y="165" text-anchor="middle" class="dg-label">query and chunk</text>
+            <text x="101" y="183" text-anchor="middle" class="dg-label">vectors</text>
+            <line x1="196" y1="170" x2="220" y2="170" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arD)"/>
+            <rect x="224" y="142" width="236" height="56" rx="8" class="dg-nodeB"/>
+            <text x="342" y="165" text-anchor="middle" class="dg-label" fill="#0B7A5C">Chroma, space cosine</text>
+            <text x="342" y="183" text-anchor="middle" class="dg-label" fill="#0B7A5C">distance = 1 - cosine</text>
+            <line x1="460" y1="170" x2="484" y2="170" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arD)"/>
+            <rect x="488" y="142" width="190" height="56" rx="8" class="dg-node"/>
+            <text x="583" y="165" text-anchor="middle" class="dg-label">06 server</text>
+            <text x="583" y="183" text-anchor="middle" class="dg-label">1 - distance</text>
+            <line x1="678" y1="170" x2="702" y2="170" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arD)"/>
+            <rect x="706" y="142" width="208" height="56" rx="8" class="dg-nodeB"/>
+            <text x="810" y="165" text-anchor="middle" class="dg-label" fill="#0B7A5C">similarity_score</text>
+            <text x="810" y="183" text-anchor="middle" class="dg-label" fill="#0B7A5C">= cosine</text>
+          </svg>
+          <figcaption>The same server line under two metrics. One line of collection configuration makes the existing conversion true.</figcaption>
+        </figure>
+
+        <h3>The probe: four chunks, two metrics</h3>
+        <p>A probe with langchain-chroma 1.1.0 stored four unit vectors and queried with the vector pointing east. These are exact synthetic vectors, not embedding-model measurements.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Chunk vector</th><th>Cosine to the query</th><th>Default distance</th><th>06's similarity_score</th><th>Cosine-space 1 - distance</th></tr></thead>
+          <tbody>
+            <tr><td>east</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">1.000</td><td class="num">1.000</td></tr>
+            <tr><td>north-east</td><td class="num">0.707</td><td class="num">0.586</td><td class="num">0.414</td><td class="num">0.707</td></tr>
+            <tr><td>north</td><td class="num">0.000</td><td class="num">2.000</td><td class="num">-1.000</td><td class="num">0.000</td></tr>
+            <tr><td>west</td><td class="num">-1.000</td><td class="num">4.000</td><td class="num">-3.000</td><td class="num">-1.000</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Versions in the probe: langchain-chroma 1.1.0, chromadb 1.5.9.</p>
+
+        <p>Apply the client's 0.5 cutoff. Under the default metric the filter keeps east only: north-east, with a cosine of 0.707, is dropped, because a 0.5 cutoff on <code>2 × cosine - 1</code> demands a cosine above 0.75. Under <code>hnsw:space</code> cosine the filter keeps east and north-east, which is what a 0.5 cosine cutoff means.</p>
+
+        <!-- ===== calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>What does a score cutoff really keep?</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-ne" class="on">North-east chunk (0.707)</button>
+              <button type="button" id="p-n">North chunk (0.000)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-cos">Cosine of chunk to query <output id="o-cos">0.707</output></label>
+                <input type="range" id="c-cos" min="-1" max="1" value="0.707" step="0.001">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-cut">Client cutoff on similarity_score <output id="o-cut">0.50</output></label>
+                <input type="range" id="c-cut" min="-1" max="1" value="0.5" step="0.05">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-n">Chunks asked for, n <output id="o-n">5</output></label>
+                <input type="range" id="c-n" min="1" max="10" value="5" step="1">
+              </div>
+              <div class="fine">Assumes unit-length vectors, as in the probe. Whether nomic-embed-text returns unit vectors was not measured in the lesson. Chunks are up to 4,096 characters each.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-req">0.750</span> <small>COSINE NEEDED TO PASS THE CUTOFF (DEFAULT METRIC)</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Default distance</div><div class="v" id="o-dist">0.586</div></div>
+                <div class="out-cell"><div class="k">06 score, default</div><div class="v" id="o-l2">0.414</div></div>
+                <div class="out-cell"><div class="k">Score, cosine space</div><div class="v" id="o-cs">0.707</div></div>
+                <div class="out-cell"><div class="k">Max chars returned</div><div class="v" id="o-ch">20,480</div></div>
+              </div>
+              <div class="bench" id="o-bench">Default metric: dropped. Cosine collection: kept.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout blue">
+          <span class="lbl">Why the bug survives tests</span>
+          <p>The ranking is right under both metrics, because the score falls as the distance grows. Only the scale is wrong, so every test that checks order passes and none checks a threshold. The 07 server in lesson 6 of T12.3 prints the same <code>1 - score</code> into its result text as "Similarity", where the model reads the stretched number too.</p>
+        </div>
+
+        <h3>Two fixes, both checked with langchain-chroma 1.1.0</h3>
+        <div class="steps">
+          <div class="step">
+            <h4>Create the collection with the metric you mean</h4>
+            <p><code>hnsw:space</code> cosine makes <code>1 - distance</code> the cosine. It only takes effect on a new collection: a probe reopened the default <code>documents</code> collection with the setting, raised no error, and still reported <code>l2</code>. Delete the collection and re-ingest.</p>
+          </div>
+          <div class="step">
+            <h4>Return what you computed, and say what it is</h4>
+            <p>Send <code>distance</code> and the metric's name, and keep any threshold on the server, where one person owns it.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Check the index before trusting it, and the failure cases</h2></div>
+        <p>Three settings in <code>server.py</code> decide what a retrieval returns, and each is easy to misread.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>What the code does</th><th>What it means for a retrieval</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Chunk size counts characters</strong></td><td><code>CHUNK_SIZE = 4096</code> with <code>length_function=len</code>; overlap <code>4096 // 10</code>, which is 409 characters.</td><td>The project's presentation calls them "4096 tokens". Each of the 13 Larkspur handbook files is 555 to 1,038 characters long, so a PDF of any one becomes a single chunk and every hit returns a whole file.</td></tr>
+            <tr><td><strong>Chunk ids are positions</strong></td><td>Each chunk is stored as <code>&lt;file stem&gt;_chunk_&lt;i&gt;</code>; langchain-chroma 1.1.0's <code>add_documents</code> upserts.</td><td>A shorter new version of a file leaves its old tail behind, and same-named PDFs in different folders overwrite each other.</td></tr>
+            <tr><td><strong>Results are whole chunks</strong></td><td><code>retrieve(query, n=5)</code> returns each chunk's full text.</td><td>A default call can put up to 5 × 4,096 = 20,480 characters into the model's context.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Choosing a chunk size for the corpus is the subject of T5.3 Chunking Strategies.</p>
+
+        <div class="callout">
+          <span class="lbl">Fix before it runs</span>
+          <p><code>server.py</code> imports <code>RecursiveCharacterTextSplitter</code> from <code>langchain.text_splitter</code>, which raises <code>ModuleNotFoundError</code> under langchain 1.4.7. The class now lives in <code>langchain_text_splitters</code>.</p>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">A cutoff that means something else</div>
+            <span class="k">Risk</span>
+            <p class="small">A client keeps scores above 0.5 and drops a chunk with a cosine of 0.707, with no error.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Create the collection with <code>hnsw:space</code> cosine, or return <code>distance</code> with the metric's name.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Query known vectors, as the probe did, and compare each score with the cosine you computed.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Stale chunks after re-ingest</div>
+            <span class="k">Risk</span>
+            <p class="small">A probe ingested three chunks, then a two-chunk new version: the collection still held three, the two new and the old third.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The lesson names the cause, position-based ids with an upsert. Deleting a file's chunks before re-ingest is a fix a candidate could propose.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Re-ingest a shorter version and count the file's chunks with <code>db_info()</code> or a direct query.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">One model decision empties the index</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>clear_db()</code> deletes and recreates the collection with no confirmation, and every host shares that collection.</p>
+            <div class="row"><span class="k ctl">Source behaviour</span>
+            <p class="small">The 06 server exposes it to any connected model.</p></div>
+            <div class="row"><span class="k ctl">Interview improvement</span>
+            <p class="small">Keep destructive tools off a shared server or put a human approval step in front, as lesson 7 of T12.3 argues.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put the index on one server.</b> Chunk size, embedding model, metric and result shape are fixed once and shared by every host, so two clients cannot disagree on how the corpus was cut.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Name the metric when you create the collection.</b> <code>collection_metadata={"hnsw:space": "cosine"}</code> on a new collection makes <code>1 - distance</code> the cosine. Reopening an old collection with the setting changes nothing.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Return the raw distance and the metric's name.</b> A field called <code>similarity_score</code> invites a cosine reading; a distance labelled <code>l2</code> does not.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep thresholds on the server.</b> One person owns the cutoff and the metric together, instead of each host guessing.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check units.</b> <code>CHUNK_SIZE = 4096</code> counts characters here, not tokens, whatever the slides say.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Budget the result size.</b> With whole chunks, <code>n</code> times the chunk size is the context a single call can add: 20,480 characters at the defaults.</p></div>
+        <p class="muted small" style="margin-top:14px">Test thresholds, not only order. A ranking test passes under both metrics; only a test that checks a score against a known cosine catches the stretched scale.</p>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Draw the split</h4><p>Server owns chunking, embeddings, metric and result shape; each host's model owns the query, <code>n</code> and when to ingest or clear.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the four tools</h4><p><code>ingest_pdf</code>, <code>retrieve</code>, <code>db_info</code>, <code>clear_db</code>, and flag that the last one runs with no confirmation.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Trace one call</h4><p>Start, handshake, <code>tools/list</code>, the model's <code>retrieve</code> call, the Chroma search, the answer and the process exit.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Audit the index</h4><p>Characters, not tokens; position ids that upsert; whole chunks that add up to 20,480 characters per default call.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Catch the metric</h4><p>Default squared L2 makes <code>1 - distance</code> equal <code>2 × cosine - 1</code> on unit vectors, so a 0.5 cutoff needs a cosine above 0.75.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Fix and prove it</h4><p>Create a cosine collection and re-ingest, or return the distance and metric; test a threshold against known vectors.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ownership</strong></td><td>Which retrieval decisions are shared by every host and which each model makes per question.</td></tr>
+            <tr><td><strong>Index settings</strong></td><td>Chunk unit and size against document length, overlap, id scheme, the embedding model.</td></tr>
+            <tr><td><strong>Scoring</strong></td><td>Which metric the collection uses, what the returned number is, where any threshold lives.</td></tr>
+            <tr><td><strong>Context budget</strong></td><td><code>n</code> × chunk size per call, and what the host does with that text.</td></tr>
+            <tr><td><strong>Safety</strong></td><td>Destructive tools such as <code>clear_db</code> on a shared index, and who may call them.</td></tr>
+            <tr><td><strong>Lifecycle</strong></td><td>A session per question restarts the server each time; lesson 6 of T12.3 measures the alternatives.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson reads <code>app.py</code> and <code>server.py</code> and runs small probes with langchain-chroma 1.1.0 and chromadb 1.5.9 on synthetic vectors. No Ollama model or server ran, and whether <code>nomic-embed-text</code> returns unit-length vectors was not measured. Delete-before-reingest, approval gates on <code>clear_db</code> and threshold tests are extensions to <em>propose</em>, not features of the 06 project.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the project</h2></div>
+        <p>This lesson has no notebook. It is built on the 06 project in the module's projects folder: the MCP server and the Streamlit client.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Project</span>
+            <h4>06 server: RAG behind four tools</h4>
+            <p class="small muted">Ingest, retrieve, inspect and clear a Chroma index over stdio. Fix the text-splitter import first.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/06_mcp_rag_with_langchain/server.py" target="_blank" rel="noopener">server.py on GitHub ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Project</span>
+            <h4>06 client: the Streamlit app</h4>
+            <p class="small muted">A LangGraph ReAct agent on <code>qwen3</code> that opens a session per question.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/06_mcp_rag_with_langchain/app.py" target="_blank" rel="noopener">app.py on GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>The whole project, with its presentation, is in <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/06_mcp_rag_with_langchain" target="_blank" rel="noopener">the 06 project folder on GitHub</a>. Clone the repository and use its <code>uv</code> environment; the server and client need a local Ollama with <code>nomic-embed-text</code> and <code>qwen3</code>.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p><code>clear_db()</code> deletes the collection with no confirmation. Point the server at a scratch <code>chroma_db/</code> while you experiment.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Serving retrieval over MCP puts chunking, embeddings, the metric and the result shape on the server, shared by every host. The host's model still chooses queries, chunk counts and destructive calls such as <code>clear_db</code>.</li>
+            <li>Check units and ids. <code>CHUNK_SIZE = 4096</code> counts characters, and position-based chunk ids leave stale chunks behind when a shorter version is re-ingested.</li>
+            <li>Chroma's default distance is squared L2, so <code>1 - distance</code> is <code>2 × cosine - 1</code> on unit vectors. Create the collection with <code>hnsw:space</code> cosine, or return the distance and its metric.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>When retrieval is served over MCP, which decisions move to the server and which stay with the host?</summary>
+          <div class="a"><p>The server decides chunking, embeddings, the distance metric and the shape of the result, and every host shares those choices. The host's model decides when to ingest, what query to write, how many chunks to ask for, and whether to call <code>clear_db</code>, which empties the collection with no confirmation.</p></div>
+        </details>
+        <details>
+          <summary>A client keeps chunks whose reported similarity_score is above 0.5. What cosine does that threshold really require, and why?</summary>
+          <div class="a"><p>Above 0.75. The collection uses squared L2 by default, which on unit vectors is <code>2 - 2 × cosine</code>, so <code>1 - distance</code> reports <code>2 × cosine - 1</code>. Creating the collection with <code>collection_metadata={"hnsw:space": "cosine"}</code> makes <code>1 - distance</code> the cosine.</p></div>
+        </details>
+        <details>
+          <summary>You re-ingest a PDF whose new version splits into two chunks instead of three, and retrieve still returns text the new version dropped. Why?</summary>
+          <div class="a"><p>Chunk ids are positions, <code>&lt;file stem&gt;_chunk_&lt;i&gt;</code>, and langchain-chroma 1.1.0's <code>add_documents</code> upserts. The two new chunks replace ids 0 and 1, and the old third chunk stays. For the same reason, two PDFs with the same name in different folders overwrite each other.</p></div>
+        </details>
+        <details>
+          <summary>You set hnsw:space to cosine on the existing documents collection and restart. Is the score fixed?</summary>
+          <div class="a"><p>No. The setting only takes effect on a new collection. The lesson's probe reopened the default <code>documents</code> collection with it, got no error, and the collection still reported <code>l2</code>. Delete the collection and re-ingest.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T12.3: lesson 6, a research assistant with MCP and LangGraph, puts two MCP servers behind one graph and counts what each session lifetime costs.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>RAG over MCP with LangChain · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var cos=document.getElementById('c-cos'),cut=document.getElementById('c-cut'),n=document.getElementById('c-n');
+  var oCos=document.getElementById('o-cos'),oCut=document.getElementById('o-cut'),oN=document.getElementById('o-n'),
+      oReq=document.getElementById('o-req'),oDist=document.getElementById('o-dist'),oL2=document.getElementById('o-l2'),
+      oCs=document.getElementById('o-cs'),oCh=document.getElementById('o-ch'),oBench=document.getElementById('o-bench');
+  var pNe=document.getElementById('p-ne'),pN=document.getElementById('p-n');
+  var f3=function(x){return (Math.round(x*1000)/1000).toFixed(3);};
+  function render(){
+    var C=+cos.value,T=+cut.value,N=+n.value;
+    oCos.textContent=f3(C);oCut.textContent=T.toFixed(2);oN.textContent=N;
+    var dist=2-2*C, l2=1-dist, req=(T+1)/2;
+    oDist.textContent=f3(dist);oL2.textContent=f3(l2);oCs.textContent=f3(C);
+    oReq.textContent=req>1?'none':f3(req);
+    oCh.textContent=(N*4096).toLocaleString('en-US');
+    var keepL2=l2>T, keepCos=C>T;
+    oBench.innerHTML='Default metric: score '+f3(l2)+' &rarr; <b>'+(keepL2?'kept':'dropped')+'</b>. '
+      +'Cosine collection: score '+f3(C)+' &rarr; <b>'+(keepCos?'kept':'dropped')+'</b>. '
+      +'A cutoff of '+T.toFixed(2)+' on 2 &times; cosine - 1 needs a cosine above '+(req>1?'1 (nothing passes)':f3(req))+'.';
+    pNe.classList.toggle('on',Math.abs(C-0.707)<1e-9&&T===0.5&&N===5);
+    pN.classList.toggle('on',C===0&&T===0.5&&N===5);
+  }
+  [cos,cut,n].forEach(function(el){el.addEventListener('input',render);});
+  pNe.addEventListener('click',function(){cos.value=0.707;cut.value=0.5;n.value=5;render();});
+  pN.addEventListener('click',function(){cos.value=0;cut.value=0.5;n.value=5;render();});
+  render();
+})();
+</script>
+</body>
+</html>

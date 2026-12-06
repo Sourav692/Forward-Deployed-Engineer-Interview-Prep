@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP servers with Claude Desktop — Forward Deployed Prep</title>
+<meta name="description" content="What a desktop host's server config decides, how a stdio host reaches a remote server, and why stdout belongs to the protocol: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.3</span><span class="c-mid">MCP Applications &amp; RAG over MCP</span><span class="c-sm">/</span><span class="c-sm">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.3 · Lesson 2</div>
+    <h1>MCP servers with Claude Desktop</h1>
+    <p class="standfirst">A desktop host starts every server from one config file, and a stdio server that prints anything but JSON-RPC to stdout corrupts its own channel. This guide covers what each config entry decides, how a stdio host reaches a remote server, and why a clean short test proves nothing about stdout.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.3 MCP Applications &amp; RAG over MCP</b></span>
+      <span>Lesson <b>2 of T12.3</b> (optional)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The host, not the server, decides <em>where a server starts, what secrets it sees and which code runs</em>. And over stdio, <em>stdout belongs to the protocol</em>: every log line goes to stderr.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Host, config, clients</a>
+      <a href="#s3"><span class="n">03</span> What each entry decides</a>
+      <a href="#s4"><span class="n">04</span> Stdout and the protocol</a>
+      <a href="#s5"><span class="n">05</span> Failures traced</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the project</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: works in the terminal, fails in the host</h2></div>
+        <p>Larkspur's support team wants the handbook server inside Claude Desktop, where staff can ask about refund windows while they work. The server passes every test in a terminal. In the host, two things go wrong:</p>
+        <ol>
+          <li><strong>It writes its files somewhere unexpected.</strong> Nothing in the server's code changed.</li>
+          <li><strong>A second build that prints a start-up banner fails only some of the time.</strong> Short test sessions look clean.</li>
+        </ol>
+        <p>Both problems come from how a host launches and talks to a server, not from the server's tools. The first is the working directory the host chooses. The second is what the server writes to stdout, which over stdio is the protocol channel itself.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You are adding MCP servers to a desktop host. What does the host's config decide that the server's code cannot, and what rule must a stdio server follow so the host can read it?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>A host, a config file and one client per server</h2></div>
+        <p>Claude Desktop is an MCP host: it owns the model, the chat window and one MCP client per server. It learns about servers from <code>claude_desktop_config.json</code>, a map under <code>mcpServers</code> from a name to the command that starts the server. At launch the host runs every command as a subprocess and speaks to it over stdio.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="The config file feeds the host. The host creates one client per server, and each client talks over stdio to a subprocess started by uv, npx or uvx.">
+            <defs>
+              <marker id="b1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="8" y="100" width="222" height="50" rx="8" class="dg-node"/>
+            <text x="119" y="130" text-anchor="middle" class="dg-label">claude_desktop_config.json</text>
+            <line x1="230" y1="125" x2="268" y2="125" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <rect x="272" y="88" width="150" height="74" rx="8" class="dg-nodeA"/>
+            <text x="347" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">host</text>
+            <text x="347" y="138" text-anchor="middle" class="dg-label" fill="#2F4BD8">model and chat</text>
+            <rect x="476" y="20" width="110" height="46" rx="8" class="dg-nodeA"/>
+            <text x="531" y="48" text-anchor="middle" class="dg-label" fill="#2F4BD8">client 1</text>
+            <rect x="476" y="102" width="110" height="46" rx="8" class="dg-nodeA"/>
+            <text x="531" y="130" text-anchor="middle" class="dg-label" fill="#2F4BD8">client 2</text>
+            <rect x="476" y="184" width="110" height="46" rx="8" class="dg-nodeA"/>
+            <text x="531" y="212" text-anchor="middle" class="dg-label" fill="#2F4BD8">client 3</text>
+            <line x1="422" y1="110" x2="472" y2="46" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <line x1="422" y1="125" x2="472" y2="125" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <line x1="422" y1="140" x2="472" y2="204" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <rect x="660" y="20" width="250" height="46" rx="8" class="dg-node"/>
+            <text x="785" y="48" text-anchor="middle" class="dg-label">uv: course server</text>
+            <rect x="660" y="102" width="250" height="46" rx="8" class="dg-node"/>
+            <text x="785" y="130" text-anchor="middle" class="dg-label">npx: Node package</text>
+            <rect x="660" y="184" width="250" height="46" rx="8" class="dg-node"/>
+            <text x="785" y="212" text-anchor="middle" class="dg-label">uvx: Python package</text>
+            <line x1="586" y1="43" x2="656" y2="43" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <text x="621" y="36" text-anchor="middle" class="dg-label">stdio</text>
+            <line x1="586" y1="125" x2="656" y2="125" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <text x="621" y="118" text-anchor="middle" class="dg-label">stdio</text>
+            <line x1="586" y1="207" x2="656" y2="207" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <text x="621" y="200" text-anchor="middle" class="dg-label">stdio</text>
+          </svg>
+          <figcaption>One client per server. Each config entry becomes a subprocess the host starts and talks to over stdio.</figcaption>
+        </figure>
+
+        <p>The project's config is the course's whole MCP toolbox in one file, thirteen entries:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Launcher</th><th>Entries</th><th>What it starts</th></tr></thead>
+          <tbody>
+            <tr><td><code>uv</code></td><td class="num">5</td><td>The course's own servers: <code>weather</code>, <code>math_server</code>, <code>job_search</code> (lesson 4), <code>chroma_db_rag</code> (lesson 5), <code>research_server</code> (lesson 6)</td></tr>
+            <tr><td><code>npx</code></td><td class="num">5</td><td>Published Node packages: <code>playwright</code>, <code>airbnb</code>, <code>notionApi</code>, <code>filesystem</code>, and <code>remote-research-server</code> through <code>mcp-remote</code></td></tr>
+            <tr><td><code>uvx</code></td><td class="num">2</td><td>Published Python packages: <code>ppt</code>, and <code>sqlite</code> straight from a Git URL</td></tr>
+            <tr><td><code>cmd</code></td><td class="num">1</td><td><code>excel</code>, as <code>cmd /c npx --yes @negokaz/excel-mcp-server</code>, which only runs on Windows</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>A handbook entry, field by field</h3>
+        <p>A Larkspur entry for the handbook server takes the same shape as the course's own:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Field</th><th>Value</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Name</strong></td><td><code>larkspur-handbook</code></td><td>The label the host shows for the server</td></tr>
+            <tr><td><strong><code>command</code></strong></td><td><code>uv</code></td><td>The launcher on the host's <code>PATH</code></td></tr>
+            <tr><td><strong><code>args</code></strong></td><td><code>--directory</code>, <code>/ABSOLUTE/PATH/TO/larkspur-handbook</code>, <code>run</code>, <code>server.py</code></td><td>Sets the working directory, then runs the server</td></tr>
+            <tr><td><strong><code>env</code></strong></td><td>only the keys this server needs</td><td>Each server sees its own secrets and no others</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Every course entry ships with an <code>/ABSOLUTE/PATH/TO/…</code> placeholder to replace.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>What each entry decides</h2></div>
+        <p>The config is short, and each line decides something the server's code cannot.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>The working directory</h4>
+            <p>The host, not the server, chooses the folder a process starts in, and relative paths resolve there. The lesson 4 server writes to <code>Path(".") / "jobs"</code>; <code>uv --directory</code> makes that land inside the project. That was the handbook server's stray files.</p>
+          </div>
+          <div class="step">
+            <h4>Secrets, per server</h4>
+            <p><code>notionApi</code> gets <code>NOTION_TOKEN</code> in its own <code>env</code> block and nothing else does. <code>excel</code> sets a paging limit, <code>EXCEL_MCP_PAGING_CELLS_LIMIT</code>, to 4000 cells (lesson 3).</p>
+          </div>
+          <div class="step">
+            <h4>Which code runs</h4>
+            <p><code>@playwright/mcp@latest</code> takes whatever version is current at each launch, and the <code>sqlite</code> entry installs from a Git repository whenever <code>uvx</code> needs it. Pin versions for anything you depend on.</p>
+          </div>
+          <div class="step">
+            <h4>What the model is offered</h4>
+            <p>Thirteen servers means thirteen sets of tool definitions in every request. T12.1 measures what connected servers cost in tokens, and lesson 1's server manager is one way to hide them.</p>
+          </div>
+        </div>
+
+        <h3>Reaching a remote server through a bridge</h3>
+        <p>Claude Desktop launches local commands. The config reaches the EC2 server from lesson 7 through a bridge: a local stdio process that forwards every message to the remote URL.</p>
+        <div class="formula">npx mcp-remote http://&lt;EC2_PUBLIC_IP&gt;:8000/mcp --allow-http</div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Hop</th><th>Transport</th><th>What crosses it</th></tr></thead>
+          <tbody>
+            <tr><td>Host to <code>mcp-remote</code></td><td>stdio, on the same machine</td><td>Every request and result</td></tr>
+            <tr><td><code>mcp-remote</code> to the EC2 server at <code>:8000/mcp</code></td><td>Plain HTTP, unencrypted</td><td>The same requests and results, across the internet</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">Risk</span>
+          <p>The mcp-remote README allows <code>--allow-http</code> only on trusted private networks. Here it points at a public address, and every request and result crosses the internet unencrypted. Put the server behind HTTPS, or keep it on a private network.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Stdout belongs to the protocol</h2></div>
+        <p>Over stdio, the host writes requests to the server's stdin and reads responses from its stdout, one JSON-RPC message per line. The specification says a server must not write anything to stdout that is not a valid MCP message. Anything else the server writes there arrives in the same stream.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="The host writes requests to the server's stdin and reads JSON-RPC responses from its stdout. Logs go to stderr and land in the host log. A print to stdout lands in the protocol stream.">
+            <defs>
+              <marker id="b2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="b2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="20" y="60" width="200" height="96" rx="8" class="dg-nodeA"/>
+            <text x="120" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">host</text>
+            <text x="120" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">MCP client</text>
+            <rect x="500" y="60" width="200" height="96" rx="8" class="dg-node"/>
+            <text x="600" y="102" text-anchor="middle" class="dg-label">server process</text>
+            <text x="600" y="120" text-anchor="middle" class="dg-label">stdio transport</text>
+            <line x1="220" y1="84" x2="496" y2="84" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b2b)"/>
+            <text x="358" y="76" text-anchor="middle" class="dg-label" fill="#2F4BD8">stdin: requests</text>
+            <line x1="500" y1="132" x2="224" y2="132" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b2b)"/>
+            <text x="358" y="124" text-anchor="middle" class="dg-label" fill="#2F4BD8">stdout: JSON-RPC only</text>
+            <text x="358" y="152" text-anchor="middle" class="dg-label">a print() lands here too</text>
+            <rect x="740" y="170" width="160" height="56" rx="8" class="dg-nodeB"/>
+            <text x="820" y="203" text-anchor="middle" class="dg-label" fill="#0B7A5C">host log</text>
+            <line x1="700" y1="146" x2="760" y2="166" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2n)"/>
+            <text x="760" y="140" class="dg-label" fill="#0B7A5C">stderr: logs</text>
+            <text x="360" y="214" text-anchor="middle" class="dg-label">one JSON-RPC message per line</text>
+          </svg>
+          <figcaption>Two output streams. Only stdout is the protocol; stderr goes to the host's log.</figcaption>
+        </figure>
+
+        <h3>The printing server, measured</h3>
+        <p>The project 06 RAG server (lesson 5) breaks this rule. Its <code>main()</code> prints a banner before <code>mcp.run(transport="stdio")</code>, and <code>ingest_pdf</code> prints progress lines while it works. A scratch probe used mcp 1.30.0's stdio client and a server that prints the same way: two banner lines at start-up and one line per file inside a tool call. It was called once with a two-file ingest:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Buffering mode</th><th>Stray lines that reached the client</th><th>Parse failures logged</th><th>Tool result</th></tr></thead>
+          <tbody>
+            <tr><td>Unbuffered (<code>PYTHONUNBUFFERED=1</code>)</td><td class="num">4</td><td class="num">4</td><td><code>Added 2 files</code>, still arrived</td></tr>
+            <tr><td>Default buffering</td><td class="num">0</td><td class="num">0</td><td>Arrived; the prints sat in the buffer</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Unbuffered, the client logged <code>Failed to parse JSONRPC message from server</code> four times, dropped each line and carried on. With default buffering, Python block-buffers stdout when it is a pipe, so none of the prints reached the client during the short session. The bug was there and did not show.</p>
+        <p>The Python client is forgiving. Another host may treat a bad line as a broken connection. In a longer session, such as a big ingest, the buffer fills and flushes mid-session, and the stray lines arrive then: a failure that comes and goes with the workload. That was the banner build's intermittent failure.</p>
+        <div class="callout green">
+          <span class="lbl">Fix</span>
+          <p>Keep <code>print()</code> out of a stdio server. Log through the <code>logging</code> module, whose default handler writes to stderr, or with <code>print(..., file=sys.stderr)</code>.</p>
+        </div>
+        <div class="callout">
+          <span class="lbl">Pitfall</span>
+          <p>Testing a stdio server only in a short session. Buffering hides stray prints until a flush, so a clean test run proves nothing about stdout.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The failures, traced to the config and the stream</h2></div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Symptom</th><th>Where it is decided</th><th>Cause</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Files land somewhere unexpected</td><td>Config: working directory</td><td>A relative path such as <code>Path(".") / "jobs"</code> resolves where the host starts the process</td><td><code>uv --directory</code> with an absolute path</td></tr>
+            <tr><td>Intermittent parse errors</td><td>Server: stdout</td><td>Banner and progress prints share the JSON-RPC stream; buffering decides when they arrive</td><td>Log to stderr</td></tr>
+            <tr><td>Different behaviour after a restart</td><td>Config: which code runs</td><td><code>@latest</code> and Git installs fetch whatever is current at launch</td><td>Pin versions</td></tr>
+            <tr><td>Traffic readable on the wire</td><td>Config: the bridge</td><td><code>--allow-http</code> to a public address</td><td>HTTPS, or a private network</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Stray files</div>
+            <span class="k">Risk</span>
+            <p class="small">The host picks the working directory, so relative paths write wherever it starts the process.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass <code>uv --directory</code> an absolute path in every entry.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Run one tool from the host and check that its output folder sits inside the project.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Corrupted channel</div>
+            <span class="k">Risk</span>
+            <p class="small">A stricter host may treat one stray stdout line as a broken connection.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">No <code>print()</code> to stdout; logs through <code>logging</code> or to stderr.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Test with <code>PYTHONUNBUFFERED=1</code> and count parse failures in the client log.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Leaky config</div>
+            <span class="k">Risk</span>
+            <p class="small">Shared secrets, unpinned code and an unencrypted bridge all ride in the same file.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Per-server <code>env</code>, pinned versions, HTTPS for public servers.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Review each entry for <code>@latest</code>, Git URLs and <code>--allow-http</code>.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Absolute paths with <code>uv --directory</code>.</b> The host chooses the working directory, so relative paths only behave when the entry sets it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Secrets per server.</b> Put each key in that server's own <code>env</code> block, as <code>notionApi</code> does with <code>NOTION_TOKEN</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pin versions.</b> <code>@latest</code> and installs from a Git URL change what runs without a config change.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Bridge remote servers deliberately.</b> <code>mcp-remote</code> turns a URL into a command the host can start; keep <code>--allow-http</code> to trusted private networks.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Stdout for the protocol, stderr for everything else.</b> One JSON-RPC message per line, and no banners.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Test unbuffered.</b> <code>PYTHONUNBUFFERED=1</code> makes stray prints show up in a short session instead of hiding until a flush.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Describe the host</h4><p>One host, one client per server, each server a subprocess started from a config entry and spoken to over stdio.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>List what the entry controls</h4><p>Working directory, secrets, which code runs and how many tool definitions reach the model.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Harden the entries</h4><p>Absolute paths, per-server <code>env</code>, pinned versions.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Handle remote servers</h4><p>A local bridge such as <code>mcp-remote</code>; HTTPS or a private network for the hop after it.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>State the stdout rule</h4><p>Only valid MCP messages on stdout; logs to stderr.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Explain the flaky test</h4><p>Block buffering hides stray prints in short sessions; a longer run flushes them mid-session.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Host architecture</strong></td><td>The host owns the model and the chat; one MCP client per server; servers launched from <code>mcpServers</code>.</td></tr>
+            <tr><td><strong>Configuration</strong></td><td>Launchers (<code>uv</code>, <code>npx</code>, <code>uvx</code>, <code>cmd</code>), working directory, per-server <code>env</code>, version pinning.</td></tr>
+            <tr><td><strong>Security</strong></td><td>Secrets scoped to one server; unpinned code fetched at launch; <code>--allow-http</code> sending traffic unencrypted.</td></tr>
+            <tr><td><strong>Transport</strong></td><td>Newline-delimited JSON-RPC over stdio; stderr for logs; buffering and its effect on testing.</td></tr>
+            <tr><td><strong>Context cost</strong></td><td>Thirteen servers put thirteen sets of tool definitions in every request; a server manager can hide them.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The config facts come from reading the project's <code>claude_desktop_config.json</code>; no Claude Desktop instance ran, and the host's own handling of a bad stdout line was not tested. The buffering results come from one scratch probe with the mcp 1.30.0 Python client and a stand-in server that prints like the project 06 server, not from that server itself, which needs Ollama and Chroma. Versions taken by <code>@latest</code> and Git installs change over time.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the project</h2></div>
+        <p>This lesson has no notebook. Its project folder holds the full Claude Desktop config and the two course servers it starts first.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>MCP servers with Claude Desktop</h4>
+            <p class="small muted"><code>claude_desktop_config.json</code> with its thirteen entries, plus <code>weather_server.py</code> and <code>math_server.py</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/03_mcp_servers_with_claude_desktop" target="_blank" rel="noopener">Open on GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Replace every <code>/ABSOLUTE/PATH/TO/…</code> placeholder before loading the config. The <code>excel</code> entry runs only on Windows, and the remote entry sends traffic over plain HTTP.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>In <code>claude_desktop_config.json</code>, use absolute paths with <code>uv --directory</code>, give each server only its own secrets in <code>env</code>, and pin versions instead of <code>@latest</code>.</li>
+            <li>A remote server reaches a stdio host through a bridge such as <code>mcp-remote</code>. Keep <code>--allow-http</code> to trusted private networks, and use HTTPS for anything public.</li>
+            <li>Over stdio, stdout carries only JSON-RPC. Send logs to stderr, because buffering can hide stray prints in testing that break a stricter host.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>How does the Claude Desktop config reach the remote EC2 server, and what does its --allow-http flag risk?</summary>
+          <div class="a"><p>Through <code>npx mcp-remote http://&lt;EC2_PUBLIC_IP&gt;:8000/mcp --allow-http</code>, a local stdio process that forwards to the remote URL. The mcp-remote README allows <code>--allow-http</code> only on trusted private networks. Here it points at a public address, and every request and result crosses the internet unencrypted.</p></div>
+        </details>
+        <details>
+          <summary>The lesson 4 server writes to a jobs folder relative to its working directory. Why does its Claude Desktop entry pass uv an absolute directory?</summary>
+          <div class="a"><p><code>uv --directory</code> sets the working directory, so <code>Path(".") / "jobs"</code> resolves inside the project. Without it, the folder lands wherever the host starts the process. Every course entry ships with an <code>/ABSOLUTE/PATH/TO/…</code> placeholder you must replace.</p></div>
+        </details>
+        <details>
+          <summary>The project 06 server prints a banner to stdout, yet a short test session shows no parse errors. Is the server safe to ship?</summary>
+          <div class="a"><p>No. Python block-buffers stdout when it is a pipe, so the prints sat in the buffer and never reached the client. Unbuffered, every stray line reached the client, which logged a parse failure for each. Send logs to stderr and keep stdout for the protocol, because another host may be less forgiving.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>MCP servers with Claude Desktop · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/agent-protocols-mcp-and-a2a">More T12 Agent Protocols lessons</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

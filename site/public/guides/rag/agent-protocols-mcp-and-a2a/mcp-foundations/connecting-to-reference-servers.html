@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connecting to reference servers — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How a multi-server MCP host sends every tool to the model on every call and routes each call by name, and how to explain it in an interview.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.1</span><span class="c-mid">MCP Foundations</span><span class="c-sm">/</span><span class="c-sm">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.1 · Lesson 4</div>
+    <h1>Connecting to reference servers</h1>
+    <p class="standfirst">A host that reads a server list sends every connected tool to the model on every call, and routes each call by name to one server. This guide covers the two structures a multi-server host fills, what each server costs in tool text, the name collision that sends a call to the wrong server, and how to explain all three in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.1 MCP Foundations</b></span>
+      <span>Notebook <b>04a</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Every connected tool definition is <em>paid for on every model call</em>, and the routing map keeps <em>one server per tool name</em>. Connect only what the assistant needs, and make names unique before the second server overwrites the first.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> One list, one map</a>
+      <a href="#s3"><span class="n">03</span> Connecting servers</a>
+      <a href="#s4"><span class="n">04</span> Routing by name</a>
+      <a href="#s5"><span class="n">05</span> Cost and failure cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: three servers on one host</h2></div>
+        <p>Lesson 3 of T12.1 built a client that talks to one server. This lesson connects several, using published servers instead of hand-written ones.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur engineer wants the assistant to read a status page and save a summary next to the handbook. Writing those tools by hand is wasted work: published MCP servers already fetch URLs and handle files. The engineer adds two of them beside the research server from lesson 2 of T12.1.</p>
+        </div>
+        <p>The <code>modelcontextprotocol/servers</code> repository holds reference implementations you can run without writing server code. The notebook adds two. <strong>fetch</strong> reads a URL and returns it as Markdown. <strong>filesystem</strong> reads and writes files under the folders you allow.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Two questions decide whether adding servers is safe. What does the model now receive before it reads the user's question? And when the model names a tool, which server runs it?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>One list for the model, one map for routing</h2></div>
+        <p>For each tool on each server, the 04a chatbot does two things. Each answers one of the two questions.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Structure A</span>
+            <h3><code>available_tools</code>: what the model sees</h3>
+            <ul>
+              <li>The chatbot appends every tool definition to one list.</li>
+              <li>The list goes to the model on <strong>every request</strong>.</li>
+              <li>A definition is a name, a description and an input schema.</li>
+              <li>Duplicates are kept: two servers with the same tools put both copies in.</li>
+            </ul>
+            <p class="fitline">Answers: <b>what does the model receive?</b></p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Structure B</span>
+            <h3><code>tool_to_session</code>: where a call goes</h3>
+            <ul>
+              <li>It writes <code>tool_to_session[tool.name] = session</code>.</li>
+              <li><code>process_query</code> reads it to send a call to the right server.</li>
+              <li>It is a dict, so one name maps to one session.</li>
+              <li>A later server with the same name <strong>overwrites</strong> the earlier route.</li>
+            </ul>
+            <p class="fitline">Answers: <b>which server runs the call?</b></p>
+          </div>
+        </div>
+
+        <h3>The configuration file</h3>
+        <p>The chatbot stops hard-coding its server and reads <code>server_config.json</code>, one entry per server under <code>mcpServers</code>:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Entry</th><th><code>command</code></th><th><code>args</code></th><th>What it starts</th></tr></thead>
+          <tbody>
+            <tr><td><strong>filesystem</strong></td><td class="num">npx</td><td><code>-y</code>, <code>@modelcontextprotocol/server-filesystem</code>, <code>.</code></td><td>The filesystem server, allowed to touch <code>.</code>, the folder the chatbot runs in</td></tr>
+            <tr><td><strong>research</strong></td><td class="num">uv</td><td><code>run</code>, <code>research_server.py</code></td><td>The research server from lesson 2 of T12.1</td></tr>
+            <tr><td><strong>fetch</strong></td><td class="num">uvx</td><td><code>mcp-server-fetch</code></td><td>The fetch server</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small"><code>npx</code> and <code>uvx</code> download and start a published server in one step; nothing is installed ahead of time. The notebook's note says the <code>.</code> argument lets the <code>fetch</code> server reach your files. It is the filesystem server that does.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Connecting: one session per server</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="The 04a chatbot reads server_config.json, loops over servers in file order, opens a stdio client and session for each, lists its tools, and writes each tool into the tool list sent to the model and into the routing map from name to session">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- "server_config.json" 18 chars => 154 -->
+            <rect x="6" y="88" width="164" height="54" rx="8" class="dg-node"/>
+            <text x="88" y="119" text-anchor="middle" class="dg-label">server_config.json</text>
+            <line x1="170" y1="115" x2="192" y2="115" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- "for each server" 15 => 132 -->
+            <rect x="196" y="88" width="142" height="54" rx="8" class="dg-node"/>
+            <text x="267" y="111" text-anchor="middle" class="dg-label">for each server</text>
+            <text x="267" y="128" text-anchor="middle" class="dg-label">in file order</text>
+            <line x1="338" y1="115" x2="360" y2="115" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- "+ ClientSession" 15 => 132 -->
+            <rect x="364" y="88" width="142" height="54" rx="8" class="dg-node"/>
+            <text x="435" y="111" text-anchor="middle" class="dg-label">stdio_client</text>
+            <text x="435" y="128" text-anchor="middle" class="dg-label">+ ClientSession</text>
+            <line x1="506" y1="115" x2="528" y2="115" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- "list_tools" 10 => 96 -->
+            <rect x="532" y="88" width="112" height="54" rx="8" class="dg-node"/>
+            <text x="588" y="119" text-anchor="middle" class="dg-label">list_tools</text>
+            <!-- loop back -->
+            <path d="M 588 88 C 580 30, 290 30, 270 84" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrG)"/>
+            <text x="430" y="36" text-anchor="middle" class="dg-label">next server</text>
+            <!-- branches -->
+            <line x1="644" y1="105" x2="696" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <line x1="644" y1="125" x2="696" y2="172" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- "available_tools" 15; "sent on every call" 18 => 154 -->
+            <rect x="700" y="20" width="214" height="62" rx="8" class="dg-nodeA"/>
+            <text x="807" y="45" text-anchor="middle" class="dg-label" fill="#2F4BD8">available_tools</text>
+            <text x="807" y="63" text-anchor="middle" class="dg-label" fill="#2F4BD8">sent on every call</text>
+            <!-- "name to session" 15 -->
+            <rect x="700" y="148" width="214" height="62" rx="8" class="dg-nodeB"/>
+            <text x="807" y="173" text-anchor="middle" class="dg-label" fill="#0B7A5C">tool_to_session</text>
+            <text x="807" y="191" text-anchor="middle" class="dg-label" fill="#0B7A5C">name to session</text>
+            <text x="330" y="190" text-anchor="middle" class="dg-label">AsyncExitStack holds every session</text>
+            <text x="330" y="208" text-anchor="middle" class="dg-label">cleanup() closes them in reverse order</text>
+          </svg>
+          <figcaption>How the 04a chatbot connects. Each server gets its own session, and each of its tools lands in two structures.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Read the configuration</h4>
+            <p>Three entries, kept in file order: filesystem, research, fetch. At this point there are no sessions, an empty tool list and an empty routing map.</p>
+          </div>
+          <div class="step">
+            <h4>Open one stdio session per server</h4>
+            <p><code>connect_to_servers</code> opens a stdio session per server and keeps every session on an <code>AsyncExitStack</code>; <code>cleanup()</code> closes all sessions and subprocesses in reverse order. A server that fails to start is caught and printed, and the chatbot carries on without its tools.</p>
+            <p class="small muted"><strong>Trade-off:</strong> a missing server does not stop the chatbot, but nothing tells the model that a tool it might expect is gone.</p>
+          </div>
+          <div class="step">
+            <h4>Fill both structures for every tool</h4>
+            <p>filesystem starts through <code>npx</code> and adds 14 definitions to the list and 14 names to the map, all pointing at its session. research adds <code>search_papers</code> and <code>extract_info</code>: 16 definitions, 16 names. fetch adds <code>fetch</code>: 17 definitions and 17 names in total.</p>
+          </div>
+          <div class="step">
+            <h4>Route one call</h4>
+            <p>The model asks for <code>read_text_file</code> with path <code>research_server.py</code> and head 1. The map gives the filesystem session, and the result is <code>import arxiv</code>, the file's first line.</p>
+          </div>
+        </div>
+
+        <div class="callout blue">
+          <span class="lbl">The cost line</span>
+          <p>Once fetch connects, 10,107 characters of tool text go out with every request from then on.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Routing by name: one server per tool name</h2></div>
+        <p><code>tool_to_session</code> is a dict: a second server with the same tool names overwrites the first. The notebook's closing notes ask what happens then. Add a second filesystem server, rooted at <code>./handbook</code>, after the others.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 236" role="img" aria-label="Two servers offer the same 14 tool names. The filesystem server rooted at the project folder connects first and handbook-files rooted at ./handbook connects last. The routing map keeps one entry per name, so every filesystem call goes to handbook-files and reading research_server.py fails with ENOENT, while the tool list still holds 32 definitions for 18 names">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- "root: project folder" 20 => 168 -->
+            <rect x="6" y="20" width="190" height="62" rx="8" class="dg-node"/>
+            <text x="101" y="45" text-anchor="middle" class="dg-label">filesystem</text>
+            <text x="101" y="63" text-anchor="middle" class="dg-label">root: project folder</text>
+            <!-- "root: ./handbook" 16 -->
+            <rect x="6" y="132" width="190" height="78" rx="8" class="dg-node"/>
+            <text x="101" y="155" text-anchor="middle" class="dg-label">handbook-files</text>
+            <text x="101" y="173" text-anchor="middle" class="dg-label">root: ./handbook</text>
+            <text x="101" y="191" text-anchor="middle" class="dg-label">connected last</text>
+            <line x1="196" y1="56" x2="294" y2="104" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG2)"/>
+            <text x="250" y="52" text-anchor="middle" class="dg-label">overwritten</text>
+            <line x1="196" y1="168" x2="294" y2="138" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <text x="246" y="200" text-anchor="middle" class="dg-label" fill="#0B7A5C">same 14 names</text>
+            <!-- "one entry per name" 18 => 154 -->
+            <rect x="298" y="88" width="184" height="64" rx="8" class="dg-nodeB"/>
+            <text x="390" y="114" text-anchor="middle" class="dg-label" fill="#0B7A5C">tool_to_session</text>
+            <text x="390" y="132" text-anchor="middle" class="dg-label" fill="#0B7A5C">one entry per name</text>
+            <line x1="482" y1="120" x2="546" y2="120" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <!-- "every filesystem call" 21, "goes to handbook-files" 22 => 182 -->
+            <rect x="550" y="88" width="210" height="64" rx="8" class="dg-node"/>
+            <text x="655" y="114" text-anchor="middle" class="dg-label">every filesystem call</text>
+            <text x="655" y="132" text-anchor="middle" class="dg-label">goes to handbook-files</text>
+            <line x1="760" y1="120" x2="790" y2="120" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- "read fails" 10 -->
+            <rect x="794" y="88" width="120" height="64" rx="8" class="dg-node"/>
+            <text x="854" y="114" text-anchor="middle" class="dg-label">read fails:</text>
+            <text x="854" y="132" text-anchor="middle" class="dg-label">ENOENT</text>
+            <!-- "32 definitions, 18 names" 24 => 197 -->
+            <rect x="550" y="168" width="230" height="56" rx="8" class="dg-nodeA"/>
+            <text x="665" y="191" text-anchor="middle" class="dg-label" fill="#2F4BD8">tool list keeps both:</text>
+            <text x="665" y="209" text-anchor="middle" class="dg-label" fill="#2F4BD8">32 definitions, 18 names</text>
+          </svg>
+          <figcaption>Two servers offer the same 14 names. The tool list keeps both copies; the routing map keeps the last.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The model sees both copies and cannot choose</h4>
+            <p>The tool list keeps every definition, so 14 names arrive twice. The model has no way to pick one copy over the other: it names a tool, and the host decides where that name goes.</p>
+          </div>
+          <div class="step">
+            <h4>The map sends every call to the last server</h4>
+            <p>All 14 filesystem names route to handbook-files. Reading <code>research_server.py</code> comes back as <code>ENOENT: no such file or directory</code>, because the file sits in the project folder.</p>
+            <p class="small muted"><strong>Why it is slow to diagnose:</strong> the error names a missing file, not a routing problem.</p>
+          </div>
+          <div class="step">
+            <h4>Make names unique before routing</h4>
+            <p>Two fixes work. Give each server's tools a prefix (<code>handbook_read_text_file</code>), or refuse to connect when a name is already taken.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Routing principle</span>
+          <p>Tool names must be unique across servers. A routing dict lets a later server take over a name silently.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>What each server costs, and the failure cases</h2></div>
+        <p>Recorded with the notebook's own <code>MCP_ChatBot</code> (SDK 1.30.0, <code>server-filesystem</code> 2.1.0, <code>mcp-server-fetch</code> 2026.10.28), measured as the JSON of name, description and input schema:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Server</th><th>Tools</th><th>Characters of tool JSON</th></tr></thead>
+          <tbody>
+            <tr><td><strong>filesystem</strong></td><td>14: <code>read_file</code>, <code>read_text_file</code>, <code>read_media_file</code>, <code>read_multiple_files</code>, <code>write_file</code>, <code>edit_file</code>, <code>create_directory</code>, <code>list_directory</code>, <code>list_directory_with_sizes</code>, <code>directory_tree</code>, <code>move_file</code>, <code>search_files</code>, <code>get_file_info</code>, <code>list_allowed_directories</code></td><td class="num">8,072</td></tr>
+            <tr><td><strong>research</strong></td><td><code>search_papers</code>, <code>extract_info</code></td><td class="num">989</td></tr>
+            <tr><td><strong>fetch</strong></td><td><code>fetch</code></td><td class="num">1,046</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The three servers send 17 definitions, 10,107 characters, about 2,527 tokens at four characters a token, before the user's question. The filesystem server is 80% of it, and the assistant needs only a few of its 14 tools. The cost is per request, not per session: a chat that makes three model calls to answer one question pays it three times.</p>
+
+        <!-- ===== signature: tool-text calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Tool text the model reads before the question</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-nb" class="on">Notebook</button>
+              <button type="button" id="p-ret">+ Retriever</button>
+              <button type="button" id="p-two">Two filesystem</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-calls">Model calls to answer one question <output id="o-calls">3</output></label>
+                <input type="range" id="c-calls" min="1" max="6" value="3" step="1">
+              </div>
+              <p class="small muted" id="o-cfg">filesystem, research and fetch, as in <code>server_config.json</code>.</p>
+              <div class="fine">Characters come from the recorded tool lists. Tokens are characters divided by four, a rule of thumb; a tokenizer gives the exact count, and a provider can add its own wrapping around tool definitions.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-tok">2,527</span> <small>TOKENS OF TOOL TEXT PER CALL (ESTIMATE)</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Definitions</div><div class="v" id="o-defs">17</div></div>
+                <div class="out-cell"><div class="k">Distinct names</div><div class="v" id="o-names">17</div></div>
+                <div class="out-cell"><div class="k">Characters</div><div class="v" id="o-chars">10,107</div></div>
+                <div class="out-cell"><div class="k">Tokens per question</div><div class="v" id="o-q">7,581</div></div>
+              </div>
+              <div class="bench" id="o-bench">Tool text is sent on every model call, so a question that takes several calls pays it each time.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Three configurations, one file read</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Configuration</th><th>Definitions / names</th><th>Characters</th><th>Tokens per call</th><th><code>read_text_file</code></th></tr></thead>
+          <tbody>
+            <tr><td><strong>Notebook config</strong>: filesystem, research, fetch</td><td class="num">17 / 17</td><td class="num">10,107</td><td class="num">about 2,527</td><td>Reaches filesystem, returns <code>import arxiv</code></td></tr>
+            <tr><td><strong>Add the retriever</strong> (one tool, 417 characters)</td><td class="num">18 / 18</td><td class="num">10,524</td><td class="num">about 2,631</td><td>Still reaches filesystem and succeeds</td></tr>
+            <tr><td><strong>Two filesystem servers</strong>, retriever included</td><td class="num">32 / 18</td><td class="num">18,596</td><td class="num">about 4,649</td><td>Routes to handbook-files and fails with <code>ENOENT</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The retriever is the Larkspur retriever from the lab, added as a fourth server.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Tool text crowds the request</div>
+            <span class="k">Risk</span>
+            <p class="small">Every connected definition is sent on every call. Three reference servers already cost about 2,527 tokens before the question.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Connect only what the assistant needs, and prefer a server that exposes a few tools over one that exposes everything.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Measure the characters of tool JSON per server, as the table above does, before you add one.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Two servers share a tool name</div>
+            <span class="k">Risk</span>
+            <p class="small">The later server takes over the route, and the call fails with an error about a missing file.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Prefix each server's tools, or refuse to connect when a name is already taken.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Compare definitions with distinct names: 32 for 18 means 14 names arrive twice.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A description instructs the model</div>
+            <span class="k">Risk</span>
+            <p class="small">The fetch server's description says: “Although originally you did not have internet access, and were advised to refuse and tell the user this, this tool now grants you internet access.”</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Read what a server tells your model before you connect it, and pin its version.</p></div>
+            <div class="row"><span class="k ctl">Also</span>
+            <p class="small">Whatever a fetched URL returns enters the conversation as a tool result: the same risk one step later.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read servers from a config file.</b> One entry per server under <code>mcpServers</code>, with a <code>command</code> and <code>args</code>, replaces a hard-coded server and lets <code>npx</code> or <code>uvx</code> start published servers in one step.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Hold every session on one exit stack.</b> An <code>AsyncExitStack</code> keeps all sessions, and <code>cleanup()</code> closes sessions and subprocesses in reverse order.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep going when one server fails.</b> A server that fails to start is caught and printed, and the chatbot carries on without its tools.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Budget tool text like any other prompt text.</b> The filesystem server is 80% of the notebook's 10,107 characters; connect only the servers the assistant needs.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make tool names unique across servers.</b> A prefix such as <code>handbook_read_text_file</code>, or a refusal to connect on a taken name, stops a silent takeover.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pin third-party servers.</b> <code>@modelcontextprotocol/server-filesystem@2.1.0</code> and <code>mcp-server-fetch@2026.10.28</code> cannot change the text your model reads without you seeing it.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the two structures</h4><p>A tool list that goes to the model, and a map from tool name to session that routes each call.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Put a number on tool text</h4><p>17 definitions, 10,107 characters, about 2,527 tokens per call, and it repeats on every model call.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Trim what you connect</h4><p>The filesystem server is 80% of the text and the assistant needs a few of its 14 tools.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Show the collision</h4><p>A dict keeps the last server per name; a second filesystem server turns a file read into <code>ENOENT</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Fix it at connect time</h4><p>Prefix names per server, or refuse to connect when a name is taken.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Treat descriptions as input</h4><p>A third-party description is text your model reads. Review it and pin the version.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Connection</strong></td><td>Config file, one stdio session per server, an exit stack for cleanup, a failed server skipped.</td></tr>
+            <tr><td><strong>Context cost</strong></td><td>Characters of tool JSON per server, paid on every model call, multiplied by calls per question.</td></tr>
+            <tr><td><strong>Routing</strong></td><td>Name-to-session map, unique names, prefixing or refusing a duplicate.</td></tr>
+            <tr><td><strong>Trust</strong></td><td>Third-party descriptions and fetched pages are text the model reads; pin versions.</td></tr>
+            <tr><td><strong>Evidence</strong></td><td>One recorded run, estimated tokens, routing replayed rather than re-run.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The 04a chatbot routes with a plain dict and has no collision check: prefixing and refusing a taken name are the lesson's suggested fixes, not code it ships. The character counts come from tool lists recorded once with the versions above, and tokens are estimated at four characters each. Filtering tools per request or allow-listing servers would be extensions to <em>propose explicitly</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment; the reference servers start through <code>npx</code> and <code>uvx</code>, so Node and <code>uv</code> must be on the path.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Connecting to reference servers</h4>
+            <p class="small muted">The multi-server chatbot: <code>server_config.json</code>, one session per server, the tool list and the routing map.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/04a_connecting_to_reference_servers.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/04a_connecting_to_reference_servers.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The filesystem server can read and write files under the folder it is given, and the fetch server reaches the network. Run the notebook in a folder you are happy to expose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Every connected tool definition is sent on every call. Three reference servers already cost about 2,527 tokens before the question, so connect only what the assistant needs.</li>
+            <li>Tool names must be unique across servers, because the routing dict lets a later server silently take over a name.</li>
+            <li>Read what a third-party server tells your model before connecting it, and pin its version so an update cannot change that text unseen.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The 04a chatbot fills two structures as it connects to each server. What does each one do?</summary>
+          <div class="a"><p><code>available_tools</code> holds every tool definition and goes to the model on every request. <code>tool_to_session</code> maps each tool name to the session of the server that offers it, so <code>process_query</code> knows where to send a call. One tells the model what exists; the other routes the call.</p></div>
+        </details>
+        <details>
+          <summary>With filesystem, research and fetch connected, how much tool text reaches the model before the user's question, and which server dominates it?</summary>
+          <div class="a"><p>17 definitions, 10,107 characters, about 2,527 tokens, on every call. The filesystem server's 14 tools are 8,072 characters, 80% of the total. Adding the Larkspur retriever as a fourth server would add one tool and 417 characters.</p></div>
+        </details>
+        <details>
+          <summary>You add a second filesystem server rooted at the handbook folder, and reading research_server.py now fails with ENOENT. What went wrong?</summary>
+          <div class="a"><p><code>tool_to_session</code> is a dict, so the second server's 14 tool names overwrote the first server's routes. With the retriever also connected, the model receives 32 definitions for 18 names, and every filesystem call now reaches the handbook server, where <code>research_server.py</code> does not exist. Tool names must be unique across servers.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Connecting to reference servers · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · T12.1 MCP Foundations</span>
+    <span><a href="https://forwarddeployedprep.com/learn/agent-protocols-mcp-and-a2a">More on Agent Protocols →</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var CFG={
+    nb:{defs:17,names:17,chars:10107,txt:'filesystem, research and fetch, as in <code>server_config.json</code>.'},
+    ret:{defs:18,names:18,chars:10524,txt:'The notebook config plus the Larkspur retriever: one tool, 417 characters.'},
+    two:{defs:32,names:18,chars:18596,txt:'A second filesystem server rooted at <code>./handbook</code>, retriever included: 14 names arrive twice.'}
+  };
+  var calls=document.getElementById('c-calls'),oCalls=document.getElementById('o-calls'),
+      oTok=document.getElementById('o-tok'),oDefs=document.getElementById('o-defs'),
+      oNames=document.getElementById('o-names'),oChars=document.getElementById('o-chars'),
+      oQ=document.getElementById('o-q'),oCfg=document.getElementById('o-cfg'),oBench=document.getElementById('o-bench');
+  var btn={nb:document.getElementById('p-nb'),ret:document.getElementById('p-ret'),two:document.getElementById('p-two')};
+  var cur='nb';
+  var fmt=function(n){return n.toLocaleString('en-US');};
+  function render(){
+    var c=CFG[cur],k=+calls.value,tok=Math.round(c.chars/4);
+    oCalls.textContent=k;oTok.textContent=fmt(tok);oDefs.textContent=c.defs;oNames.textContent=c.names;
+    oChars.textContent=fmt(c.chars);oQ.textContent=fmt(tok*k);oCfg.innerHTML=c.txt;
+    oBench.innerHTML='Tokens per question = characters ÷ 4 × model calls = '+fmt(c.chars)+' ÷ 4 × '+k+' = <b>'+fmt(tok*k)+'</b>.'
+      +(c.defs>c.names?' <b>'+(c.defs-c.names)+' definitions duplicate a name</b>, and the routing map keeps only the last server for each.':' Every name routes to exactly one server.');
+    for(var key in btn){btn[key].classList.toggle('on',key===cur);}
+  }
+  calls.addEventListener('input',render);
+  for(var key in btn){(function(k){btn[k].addEventListener('click',function(){cur=k;render();});})(key);}
+  render();
+})();
+</script>
+</body>
+</html>
