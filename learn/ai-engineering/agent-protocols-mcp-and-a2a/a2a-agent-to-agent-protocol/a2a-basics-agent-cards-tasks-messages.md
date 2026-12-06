@@ -13,6 +13,11 @@
 > - **Trace** one request from discovery to the agent's reply.
 > - **Tell** a Message reply from a Task by its `kind`, and say why only one can be polled.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/a2a-agent-to-agent-protocol/a2a-basics-agent-cards-tasks-messages.html
+title: A2A basics: Agent Cards, tasks, messages
+```
+
 Larkspur's support desk has been given the address of a handbook agent another team runs: `http://localhost:10002/`. Nothing else. The desk does not know the agent's skills, whether it streams, which content types it accepts, or even which path to post a question to. With a plain HTTP service the answer would be a wiki page and a meeting. With A2A the agent describes itself.
 
 This lesson reads that description, the Agent Card, and then follows one question through the protocol to the agent's reply.

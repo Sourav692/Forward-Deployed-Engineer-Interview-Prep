@@ -13,6 +13,11 @@
 > - **Predict** the content blocks and schema a FastMCP server produces from a function's return type.
 > - **Trace** how a client turns a prompt or a resource into a message for the model.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/building-mcp-servers-and-clients/single-server-mcp-with-resources.html
+title: Single-server MCP, with resources
+```
+
 Larkspur's support assistant calls `search_handbook`. One day the server's index has not loaded. The assistant answers anyway, confidently, from a message that says the index is missing, because the protocol told the client the call worked.
 
 The course projects show the same failure with weather instead of handbook chunks. Run the weather server with no API key and ask for the weather in Dublin: the tool returns an error message, and the result arrives marked as a success. This page separates what a server sends from what the protocol says about it, then follows prompts and resources into the model's context.

@@ -13,6 +13,11 @@
 > - **Diagnose** a session from its version, capability and id fields.
 > - **Spot** where a client loses part of a tool result while translating it for the model.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-client.html
+title: Building an MCP client
+```
+
 Lesson 2 of T12.1 put handbook search behind a server. The Larkspur chatbot now knows nothing about the tool: not its name, not its arguments. Before the model can ask for it, the chatbot has to start the server, agree on what the session can do, and fetch the definitions. Notebook 03a writes that missing piece, the client.
 
 ## MCP server / client

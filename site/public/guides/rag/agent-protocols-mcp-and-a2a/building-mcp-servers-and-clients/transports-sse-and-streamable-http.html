@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transports: SSE and streamable HTTP — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How SSE and Streamable HTTP carry MCP replies and sessions, what each costs in requests, and how to choose a transport for a shared server: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.2</span><span class="c-mid">Building MCP Servers &amp; Clients</span><span class="c-sm">/</span><span class="c-sm">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.2 · Lesson 5</div>
+    <h1>Transports: SSE and streamable HTTP</h1>
+    <p class="standfirst">SSE answers on a second, long-lived channel and Streamable HTTP answers on the request itself. Sessions, replicas and the server's own needs decide which one to run. This guide traces both on the wire and turns the choice into four questions.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.2 Building MCP Servers &amp; Clients</b></span>
+      <span>Recorded with <b>MCP SDK 1.30.0</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Ask <em>where a reply travels</em> and <em>where a session lives</em>. SSE replies on one long GET stream; Streamable HTTP replies on each POST, and only its stateful mode ties requests to one replica.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two HTTP transports</a>
+      <a href="#s3"><span class="n">03</span> SSE</a>
+      <a href="#s4"><span class="n">04</span> Streamable HTTP</a>
+      <a href="#s5"><span class="n">05</span> Requests, choice, failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the projects</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: an accepted POST and no answer</h2></div>
+        <div class="callout blue">
+          <span class="lbl">Two Larkspur clients</span>
+          <p>A Larkspur client sends <code>tools/call</code> to the status server over HTTP and gets <code>202 Accepted</code> back. The POST succeeded, yet its body holds no incident report. The answer arrives somewhere else, on a stream the client opened earlier.</p>
+          <p style="margin-top:8px">A second Larkspur client talks to the handbook server through a load balancer. Its first calls work. Then every request gets <code>404 Session not found</code>, although the server is healthy.</p>
+        </div>
+        <p>Both are transport behaviour, and both follow from where a reply travels and where a session lives. Lesson 6 of T12.1 compares the two HTTP transports side by side; this lesson builds them and measures them.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A Larkspur MCP server must be reachable by URL. Which transport do you run, what does each cost per session, and what breaks behind a proxy or across replicas?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two HTTP transports</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Transport A</span>
+            <h3>SSE: two routes, one long stream</h3>
+            <ul>
+              <li><code>GET /sse</code> opens one long-lived event stream per session.</li>
+              <li>Every client message is a POST to <code>/messages/</code>, tagged with its <code>session_id</code>.</li>
+              <li>Every POST gets <code>202 Accepted</code>; the result arrives on the stream, matched by JSON-RPC id.</li>
+            </ul>
+            <p class="fitline">Use: <b>only</b> to reach a server that speaks nothing else.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Transport B</span>
+            <h3>Streamable HTTP: one endpoint</h3>
+            <ul>
+              <li>Everything goes to <code>/mcp</code>.</li>
+              <li>Each POST is answered in its own response, as <code>text/event-stream</code> by default or JSON with <code>json_response=True</code>.</li>
+              <li>Stateful by default, with an <code>mcp-session-id</code> header; stateless with <code>stateless_http=True</code>.</li>
+            </ul>
+            <p class="fitline">Use: <b>shared servers</b>, stateful for per-client state, stateless to scale out.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>SSE (A)</th><th>Streamable HTTP, stateful</th><th>Streamable HTTP, stateless</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Where a reply travels</strong></td><td>On the GET stream</td><td>On the POST's response</td><td>On the POST's response</td></tr>
+            <tr><td><strong>Setup requests per server</strong></td><td class="num">4</td><td class="num">4</td><td class="num">3</td></tr>
+            <tr><td><strong>Close</strong></td><td>The GET ends</td><td><code>DELETE /mcp</code></td><td>Nothing</td></tr>
+            <tr><td><strong>8 calls, 2 servers, held sessions</strong></td><td class="num">16 requests</td><td class="num">18 requests</td><td class="num">14 requests</td></tr>
+            <tr><td><strong>Across replicas</strong></td><td>One long connection per session</td><td>Every request must reach the replica that holds its session</td><td>Any replica can answer any request</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Transport A: SSE, built by hand</h2></div>
+        <p>Project 03 builds the SSE transport by hand, which shows how it works. The server is a Starlette app with two routes around the SDK's <code>SseServerTransport("/messages/")</code>:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Route</th><th>Method</th><th>Handler</th><th>What it carries</th></tr></thead>
+          <tbody>
+            <tr><td><code>/sse</code></td><td>GET</td><td><code>handle_sse</code></td><td>One long-lived event stream per session, with every reply</td></tr>
+            <tr><td><code>/messages/</code></td><td>POST</td><td><code>sse.handle_post_message</code></td><td>Every message the client sends, tagged with its <code>session_id</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p><code>handle_sse</code> hands the stream to the low-level server, <code>mcp._mcp_server.run(...)</code>, which serves one session for as long as the GET stays open. FastMCP builds the same app for you with <code>mcp.run(transport="sse")</code> or <code>mcp.sse_app()</code>.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 296" role="img" aria-label="An SSE session. The client sends GET /sse and the server sends an endpoint event with the messages URL and session id. The client POSTs initialize and gets 202 Accepted; the initialize result arrives on the stream. The client POSTs tools/call and gets 202 Accepted; the tools/call result arrives on the stream.">
+            <defs>
+              <marker id="d1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="d1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="6" width="140" height="34" rx="8" class="dg-node"/>
+            <text x="76" y="28" text-anchor="middle" class="dg-label">Client</text>
+            <rect x="774" y="6" width="140" height="34" rx="8" class="dg-node"/>
+            <text x="844" y="28" text-anchor="middle" class="dg-label">Server</text>
+            <line x1="76" y1="40" x2="76" y2="290" stroke="#DCE0E8" stroke-width="1.5"/>
+            <line x1="844" y1="40" x2="844" y2="290" stroke="#DCE0E8" stroke-width="1.5"/>
+            <text x="460" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">GET /sse (stays open)</text>
+            <line x1="76" y1="68" x2="840" y2="68" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d1g)"/>
+            <text x="460" y="90" text-anchor="middle" class="dg-label" fill="#0B7A5C">event: endpoint, /messages/?session_id=…</text>
+            <line x1="844" y1="98" x2="80" y2="98" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d1g)"/>
+            <text x="460" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">POST initialize</text>
+            <line x1="76" y1="128" x2="840" y2="128" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1b)"/>
+            <text x="460" y="150" text-anchor="middle" class="dg-label" fill="#2F4BD8">202 Accepted, no result</text>
+            <line x1="844" y1="158" x2="80" y2="158" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d1b)"/>
+            <text x="460" y="180" text-anchor="middle" class="dg-label" fill="#0B7A5C">initialize result, on the stream</text>
+            <line x1="844" y1="188" x2="80" y2="188" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d1g)"/>
+            <text x="460" y="210" text-anchor="middle" class="dg-label" fill="#2F4BD8">POST tools/call</text>
+            <line x1="76" y1="218" x2="840" y2="218" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1b)"/>
+            <text x="460" y="240" text-anchor="middle" class="dg-label" fill="#2F4BD8">202 Accepted, no result</text>
+            <line x1="844" y1="248" x2="80" y2="248" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d1b)"/>
+            <text x="460" y="270" text-anchor="middle" class="dg-label" fill="#0B7A5C">tools/call result, on the stream</text>
+            <line x1="844" y1="278" x2="80" y2="278" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d1g)"/>
+          </svg>
+          <figcaption>An SSE session. Requests go up as POSTs (indigo); every answer comes down the GET stream (green).</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The POST never carries an answer</h4>
+            <p>Every request gets <code>202 Accepted</code>, and its result arrives later as an event on the GET stream, matched by JSON-RPC id. That is the first Larkspur client's puzzle: the incident report was on the stream all along.</p>
+          </div>
+          <div class="step">
+            <h4>Setup is 4 requests per server</h4>
+            <p>Recorded with SDK 1.30.0 on the two Larkspur servers with held sessions, setup took 4 requests per server (the GET and three POSTs) and each tool call 1 more. Eight calls made 16 HTTP requests.</p>
+          </div>
+          <div class="step">
+            <h4>The session lives on one connection</h4>
+            <p>Nothing closes the session but the stream: when the GET ends, the server drops the session id. A proxy that closes idle connections will cut the whole session.</p>
+          </div>
+        </div>
+
+        <h3>What project 03 fixed, and what it did not</h3>
+        <p>The server now listens on <code>127.0.0.1</code> unless told otherwise, builds <code>SseServerTransport</code> with DNS-rebinding protection and an allow-list of local hosts, and stops each command after 30 seconds. Two problems remain before you copy it:</p>
+        <ul>
+          <li><strong><code>handle_sse</code> returns <code>None</code>.</strong> The SDK's own example in <code>mcp/server/sse.py</code> returns <code>Response()</code> after the stream ends and says why: without it, a client disconnect raises <code>TypeError: 'NoneType' object is not callable</code>.</li>
+          <li><strong>A promise the code does not keep.</strong> The project README's security list still claims command validation and restrictions. <code>run_command</code> passes any command to the shell with <code>shell=True</code>; only the working directory and the timeout bound it.</li>
+        </ul>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Transport B: Streamable HTTP, stateful and stateless</h2></div>
+        <p>Project 04's temperature server is a FastMCP server built this way:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>Where</th><th>Value in project 04</th><th>What it decides</th></tr></thead>
+          <tbody>
+            <tr><td><code>transport</code></td><td><code>mcp.run(...)</code></td><td><code>"streamable-http"</code></td><td>Which transport the server speaks</td></tr>
+            <tr><td><code>stateless_http</code></td><td><code>FastMCP(...)</code></td><td><code>True</code></td><td>Whether the server keeps a session per client</td></tr>
+            <tr><td><code>host</code>, <code>port</code></td><td><code>FastMCP(...)</code></td><td>From the command line</td><td>Where it listens</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The comment beside <code>stateless_http=True</code> in the project says it enables the streamable HTTP protocol. It does not. <code>transport="streamable-http"</code> in <code>run()</code> picks the transport, and <code>stateless_http</code>, in the words of FastMCP's settings, decides "if the server should create a new transport per request". <strong>Stateful is the default.</strong></p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 296" role="img" aria-label="A stateful Streamable HTTP session on /mcp. The client POSTs initialize and the result returns with an Mcp-Session-Id header. The client POSTs the initialized notification and gets 202 Accepted. The client opens a GET for the server's own stream. The client POSTs tools/call with the session id and the result comes back in the response. The client sends DELETE /mcp to close.">
+            <defs>
+              <marker id="d2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="d2k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="6" y="6" width="140" height="34" rx="8" class="dg-node"/>
+            <text x="76" y="28" text-anchor="middle" class="dg-label">Client</text>
+            <rect x="774" y="6" width="140" height="34" rx="8" class="dg-node"/>
+            <text x="844" y="28" text-anchor="middle" class="dg-label">Server, /mcp</text>
+            <line x1="76" y1="40" x2="76" y2="290" stroke="#DCE0E8" stroke-width="1.5"/>
+            <line x1="844" y1="40" x2="844" y2="290" stroke="#DCE0E8" stroke-width="1.5"/>
+            <text x="460" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">POST initialize</text>
+            <line x1="76" y1="68" x2="840" y2="68" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2g)"/>
+            <text x="460" y="90" text-anchor="middle" class="dg-label" fill="#0B7A5C">result, plus an Mcp-Session-Id header</text>
+            <line x1="844" y1="98" x2="80" y2="98" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d2g)"/>
+            <text x="460" y="120" text-anchor="middle" class="dg-label" fill="#0B7A5C">POST notifications/initialized</text>
+            <line x1="76" y1="128" x2="840" y2="128" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2g)"/>
+            <text x="460" y="150" text-anchor="middle" class="dg-label" fill="#0B7A5C">202 Accepted</text>
+            <line x1="844" y1="158" x2="80" y2="158" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d2g)"/>
+            <text x="460" y="180" text-anchor="middle" class="dg-label">GET, opens the server's own stream (stateful only)</text>
+            <line x1="76" y1="188" x2="840" y2="188" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#d2k)"/>
+            <text x="460" y="210" text-anchor="middle" class="dg-label" fill="#0B7A5C">POST tools/call, with the session id</text>
+            <line x1="76" y1="218" x2="840" y2="218" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2g)"/>
+            <text x="460" y="240" text-anchor="middle" class="dg-label" fill="#0B7A5C">result, in the response</text>
+            <line x1="844" y1="248" x2="80" y2="248" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d2g)"/>
+            <text x="460" y="270" text-anchor="middle" class="dg-label">DELETE /mcp (stateful only)</text>
+            <line x1="76" y1="278" x2="840" y2="278" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#d2k)"/>
+          </svg>
+          <figcaption>A stateful Streamable HTTP session. Each answer travels back on its own request; grey steps disappear in stateless mode.</figcaption>
+        </figure>
+
+        <h3>When a stateful server cannot place a request</h3>
+        <p>The <code>mcp-session-id</code> header ties a stateful client's requests together, and the server checks it on every request. Probed against a stateful Larkspur server in SDK 1.30.0:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Request</th><th>Status</th><th>Message</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /mcp</code> without <code>text/event-stream</code> in <code>Accept</code></td><td class="num">406</td><td>"Not Acceptable: Client must accept text/event-stream"</td></tr>
+            <tr><td>A <code>tools/list</code> POST with no session id</td><td class="num">400</td><td>"Bad Request: Missing session ID"</td></tr>
+            <tr><td>A session id the server does not know</td><td class="num">404</td><td>"Session not found"</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The 404 is the second Larkspur client's failure. Its session id came from another replica, or it expired, and the client has to initialise again. Project 04's <code>server_launcher.py</code> uses the first row as its health check: it treats a 406 as "the server is up". That only proves something answered on the port.</p>
+
+        <div class="callout">
+          <span class="lbl">Limits set in FastMCP</span>
+          <p>Stateful sessions expire after <strong>1,800 seconds</strong> with no request being served and no open GET stream, and one server holds at most <strong>10,000</strong> at once; a request that would open another gets <code>503</code>. Both are FastMCP settings (<code>session_idle_timeout</code>, <code>max_sessions</code>). Stateless mode has neither, and no server-to-client stream either, so the server can only speak in answer to a request.</p>
+        </div>
+
+        <h3>Mixed transports behind one agent</h3>
+        <p>Project 04's client mixes transports. <code>config/servers.json</code> lists the temperature server as <code>"type": "http"</code> with a URL and the terminal server as <code>"type": "stdio"</code> with a command. Google ADK's <code>MCPToolset</code> opens each with the matching connection parameters (<code>StreamableHTTPServerParams</code>, <code>StdioConnectionParams</code>). The agent sees one tool list, and each tool goes back over its own server's transport.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Count the requests, choose the transport, know the failures</h2></div>
+        <p>Held sessions, as recorded with SDK 1.30.0. SSE setup is the GET and three POSTs per server; stateful setup is <code>initialize</code>, the notification, a GET for the server's own stream and <code>tools/list</code>, plus a <code>DELETE</code> to close; stateless setup is three requests with nothing to close. Each tool call is one request in every mode.</p>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>HTTP requests per conversation, by transport</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-run" class="on">Larkspur run (2 servers, 8 calls)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-srv">Servers <output id="o-srv">2</output></label>
+                <input type="range" id="c-srv" min="1" max="6" value="2" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-call">Tool calls <output id="o-call">8</output></label>
+                <input type="range" id="c-call" min="1" max="40" value="8" step="1">
+              </div>
+              <div class="fine">SSE = 4 × servers + calls. Stateful = 4 × servers + calls + 1 DELETE per server. Stateless = 3 × servers + calls. Held sessions only; a session per call costs far more (lesson 4 of T12.2).</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-sf">18</span> <small>REQUESTS, STATEFUL STREAMABLE HTTP</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">SSE</div><div class="v" id="o-sse">16</div></div>
+                <div class="out-cell"><div class="k">Stateless</div><div class="v" id="o-sl">14</div></div>
+                <div class="out-cell"><div class="k">Long-lived GETs</div><div class="v" id="o-get">2</div></div>
+                <div class="out-cell"><div class="k">Stateful over stateless</div><div class="v" id="o-gap">+4</div></div>
+              </div>
+              <div class="bench" id="o-bench">Stateful pays one GET and one DELETE per server that stateless skips.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Choosing a transport, one question at a time</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>If yes</th><th>Larkspur example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Does the client start and own the server?</strong></td><td><strong>stdio</strong>: no network, no auth, a process per session</td><td>A desktop assistant's file tools, a local retriever over the handbook</td></tr>
+            <tr><td><strong>Does the server speak only SSE?</strong></td><td><strong>SSE</strong>: two endpoints, one long-lived GET per session</td><td>The deployed research server from T12.1</td></tr>
+            <tr><td><strong>Per-client state, or messages between requests?</strong></td><td><strong>Streamable HTTP, stateful</strong>; with several replicas, route by <code>mcp-session-id</code></td><td>A shared server that keeps something per client</td></tr>
+            <tr><td><strong>Otherwise</strong></td><td><strong>Streamable HTTP, stateless</strong>: scales out</td><td>The <code>status</code> search, on as many replicas as it needs</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">A proxy cuts the SSE stream</div>
+            <span class="k">Risk</span>
+            <p class="small">The whole session rides on one long-lived GET; when it ends, the server drops the session id.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Use SSE only for a server that speaks nothing else; prefer Streamable HTTP.</p></div>
+            <div class="row"><span class="k ctl">Source limitation</span>
+            <p class="small">No proxy was run; the failure follows from how the transport works.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">404 Session not found</div>
+            <span class="k">Risk</span>
+            <p class="small">A stateful session id came from another replica, or expired after 1,800 idle seconds.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Route by <code>mcp-session-id</code>, or run stateless if the tools keep no per-client state; re-initialise on 404.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Send a request with an unknown session id and assert the client initialises again.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The server never listens</div>
+            <span class="k">Risk</span>
+            <p class="small">The course's server for a managed data platform ends with <code>mcp.run()</code>, which in SDK 1.30.0 defaults to <code>transport="stdio"</code> and reads standard input instead of listening for HTTP.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>transport="streamable-http"</code>, on the host and port the platform expects.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">A real MCP request, not a 406 from the port, proves the server is up.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Set the transport and the mode separately.</b> <code>transport="streamable-http"</code> picks the transport; <code>stateless_http</code> picks the mode. Comment them accurately.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Go stateless when the tools keep no per-client state.</b> 14 requests instead of 18 for the Larkspur run, and any replica can answer.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Route stateful traffic by <code>mcp-session-id</code>.</b> Every request must reach the replica that holds its session.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Bind locally and guard the host header.</b> Project 03 listens on <code>127.0.0.1</code> by default with DNS-rebinding protection and an allow-list of local hosts.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Return <code>Response()</code> from the SSE handler.</b> Without it, a client disconnect raises a <code>TypeError</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Health-check with a real request.</b> A 406 on <code>GET /mcp</code> proves only that something answered on the port.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Ask who owns the process</h4><p>A local server the client starts is stdio; anything reached by URL is HTTP.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Say where replies travel</h4><p>SSE: on the GET stream after a 202. Streamable HTTP: in the POST's own response.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Say where sessions live</h4><p>Stateful sessions sit on one replica and expire after 1,800 idle seconds; stateless has none.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Count the requests</h4><p>16 SSE, 18 stateful, 14 stateless for 8 calls across 2 servers, held sessions.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Plan for the edge</h4><p>Idle-closing proxies cut SSE; load balancers need session routing or a stateless server.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Harden the server</h4><p>Local binding, DNS-rebinding protection, timeouts, and a shell tool treated as code execution.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Wire format</strong></td><td>202 plus stream for SSE; <code>text/event-stream</code> or JSON responses for Streamable HTTP.</td></tr>
+            <tr><td><strong>Sessions</strong></td><td><code>mcp-session-id</code>, 400 and 404 responses, re-initialising, <code>DELETE</code> to close.</td></tr>
+            <tr><td><strong>Capacity</strong></td><td><code>max_sessions</code> of 10,000 and the <code>503</code> beyond it; <code>session_idle_timeout</code> of 1,800 seconds.</td></tr>
+            <tr><td><strong>Scaling</strong></td><td>Sticky routing for stateful, free replicas for stateless.</td></tr>
+            <tr><td><strong>Security</strong></td><td>Local binding, host allow-lists, timeouts, and <code>shell=True</code> tools.</td></tr>
+            <tr><td><strong>Mixed clients</strong></td><td>One agent over HTTP and stdio servers, as Google ADK's <code>MCPToolset</code> does in project 04.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Request counts, status messages and session limits come from MCP SDK 1.30.0, recorded and probed on the two Larkspur servers; the specification leaves some of these choices to the implementation. The 16, 18 and 14 counts assume held sessions. No proxy or load balancer was run: the idle-connection and replica failures follow from how the transports work and from the 404 probe. Session-aware routing and health checks with real requests are extensions to propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the projects</h2></div>
+        <p>This lesson is backed by two project folders from the course repository. They are Python servers and clients, not notebooks:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Project 03</span>
+            <h4>SSE transport server and client</h4>
+            <p class="small muted">The Starlette app with <code>/sse</code> and <code>/messages/</code> around <code>SseServerTransport</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/03_sse_transport_server_client" target="_blank" rel="noopener">Open in GitHub ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Project 04</span>
+            <h4>Streamable HTTP client</h4>
+            <p class="small muted">The stateless temperature server, the launcher, and a mixed HTTP and stdio client.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/04_streamable_http_client" target="_blank" rel="noopener">Open in GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>Clone the repository and start each server before its client, from the project folder.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Project 03's <code>run_command</code> passes any command to the shell with <code>shell=True</code>, and project 04's agent also drives a terminal server. Read their bounds before you run them.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>SSE answers every POST with <code>202</code> and sends the result on one long-lived GET stream, and an idle-closing proxy can cut the whole session.</li>
+            <li>In Streamable HTTP, <code>transport="streamable-http"</code> picks the transport and <code>stateless_http</code> picks the mode. Stateful sessions expire after 1,800 idle seconds and need routing by <code>mcp-session-id</code> across replicas.</li>
+            <li>Use stdio for a local server the client owns, stateful HTTP for per-client state, and stateless HTTP for tools that must scale out.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Over SSE, every POST the client sends gets 202 Accepted. Where does the answer arrive, and what does that mean for the session?</summary>
+          <div class="a"><p>On the long-lived <code>GET /sse</code> stream, as an event matched by JSON-RPC id. The whole session lives on that one connection: when the GET ends, the server drops the session id, and a proxy that closes idle connections will cut it.</p></div>
+        </details>
+        <details>
+          <summary>Two Larkspur servers with held sessions make 8 tool calls over Streamable HTTP. How many HTTP requests do stateful and stateless mode use, and where does the gap come from?</summary>
+          <div class="a"><p>18 stateful and 14 stateless. Stateful setup takes 4 requests per server (<code>initialize</code>, the notification, a GET for the server's own stream, <code>tools/list</code>) and a <code>DELETE /mcp</code> to close; stateless takes 3 and has nothing to close. Each tool call is 1 POST in both modes.</p></div>
+        </details>
+        <details>
+          <summary>A stateful Streamable HTTP client behind a load balancer starts getting 404 Session not found. What happened, and what do you change?</summary>
+          <div class="a"><p>The server does not know the session id: it came from another replica, or it expired after 1,800 seconds with no request being served. The client has to initialise again. With several replicas, route by <code>mcp-session-id</code>, or run stateless if the tools keep no per-client state.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Transports: SSE and streamable HTTP · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics →</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var srv=document.getElementById('c-srv'),call=document.getElementById('c-call');
+  var oSrv=document.getElementById('o-srv'),oCall=document.getElementById('o-call'),
+      oSf=document.getElementById('o-sf'),oSse=document.getElementById('o-sse'),
+      oSl=document.getElementById('o-sl'),oGet=document.getElementById('o-get'),
+      oGap=document.getElementById('o-gap'),oBench=document.getElementById('o-bench');
+  var pRun=document.getElementById('p-run');
+  var fmt=function(n){return n.toLocaleString('en-US');};
+  function render(){
+    var S=+srv.value,C=+call.value;
+    oSrv.textContent=S;oCall.textContent=C;
+    var sse=4*S+C, sf=4*S+C+S, sl=3*S+C;
+    oSf.textContent=fmt(sf);
+    oSse.textContent=fmt(sse);
+    oSl.textContent=fmt(sl);
+    oGet.textContent=S;
+    oGap.textContent='+'+(sf-sl);
+    oBench.innerHTML='SSE = 4 × '+S+' + '+C+' = <b>'+fmt(sse)+'</b>. Stateful = 4 × '+S+' + '+C+' + '+S+' DELETE = <b>'+fmt(sf)+'</b>. Stateless = 3 × '+S+' + '+C+' = <b>'+fmt(sl)+'</b>. '
+      +'Stateful pays one GET and one DELETE per server that stateless skips.';
+    pRun.classList.toggle('on',S===2&&C===8);
+  }
+  [srv,call].forEach(function(el){el.addEventListener('input',render);});
+  pRun.addEventListener('click',function(){srv.value=2;call.value=8;render();});
+  render();
+})();
+</script>
+</body>
+</html>

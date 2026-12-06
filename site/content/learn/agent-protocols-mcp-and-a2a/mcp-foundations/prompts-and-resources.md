@@ -13,6 +13,11 @@
 > - **Trace** what the lesson 7 chatbot forwards to the model for `@topic`, `/prompt` and a plain question.
 > - **Choose** the right kind for a server feature, using Larkspur's handbook as the example.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-foundations/prompts-and-resources.html
+title: Prompts and resources
+```
+
 A Larkspur support engineer answering "How long does a refund take?" can get handbook text into the answer three ways. They can let the model search the handbook mid-answer. They can attach the refund-timing section themselves. Or they can start a reply template the team wrote, which tells the model to search and cite.
 
 All three reach the same handbook through the same server. What differs is who decides, and what the model ends up reading.

@@ -13,6 +13,11 @@
 > - **Diagnose** a verdict that contradicts the data's own target.
 > - **Choose** a set-up where every figure keeps a derivation you can inspect.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/mcp-servers-for-data-analysis.html
+title: MCP servers for data analysis
+```
+
 Larkspur's support lead asks for a review of last month's tickets and gets back a polished nine-slide deck within minutes. One slide says only 42.9% of critical tickets were resolved, and a meeting is booked to discuss it. Nobody has checked where that number came from. This project is the same situation with real files, and it rewards one question: which part of the system did the arithmetic?
 
 ## Checking the agent's numbers

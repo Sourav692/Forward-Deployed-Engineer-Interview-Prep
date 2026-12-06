@@ -13,6 +13,11 @@
 > - **Trace** what the server does with a model-written topic name, and why a path join alone is no boundary.
 > - **Choose** the checks a shared deployment needs before anyone else connects.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/deploying-an-mcp-server-on-ec2.html
+title: Deploying an MCP server on EC2
+```
+
 Larkspur's support team wants one research server for everyone: the 40.6 assistant's findings, reachable from each person's Claude Desktop. A teammate starts it on an EC2 instance, opens port 8000, and connects through a bridge.
 
 Two questions decide whether that is safe. Who, besides the team, can reach port 8000? And what can a tool argument written by a model, after reading a scraped web page, make the server do to its disk?

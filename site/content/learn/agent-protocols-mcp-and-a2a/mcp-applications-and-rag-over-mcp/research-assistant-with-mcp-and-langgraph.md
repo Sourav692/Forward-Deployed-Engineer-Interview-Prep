@@ -13,6 +13,11 @@
 > - **Compare** three session lifetimes by process starts, messages and bytes, using recorded traffic.
 > - **Choose** a session lifetime for a conversation, and measure start-ups on your own server.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/research-assistant-with-mcp-and-langgraph.html
+title: Research assistant with MCP and LangGraph
+```
+
 Larkspur's support team builds a research assistant. It keeps findings about the product, such as refund rules and status-page history, in a searchable store, and crawls the web for anything new. An analyst asks three follow-up questions, and the assistant answers each with three tool calls.
 
 With the client's default tools, each of those nine calls opens a new session. Recorded on the course's handbook server, that conversation shape starts the server ten times and exchanges 68 messages. A client that holds one session starts it once and sends 23. The code that decides this is one line long.

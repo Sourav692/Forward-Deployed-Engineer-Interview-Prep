@@ -13,6 +13,11 @@
 > - **Diagnose** a host that loads only tools and leaves a prompt with nothing to read.
 > - **Find** hidden coupling between tools before a second user finds it.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/tools-resources-and-prompts-together.html
+title: Tools, resources and prompts together
+```
+
 Larkspur's support server could offer three different things: a handbook search the model runs when it needs a fact, a customer's plan record the agent's screen attaches, and a "refund reply" template a support agent picks from a menu. Each has a different owner, and MCP gives each its own primitive. The Job Market Explorer server in this project is the worked case: one server with all three, and a design flaw that only shows with two users.
 
 ## One server, three controllers

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP servers for data analysis — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Which part of an MCP analysis session does the arithmetic, how to trace a wrong headline figure, and how to make every figure auditable: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.3</span><span class="c-mid">MCP Applications &amp; RAG over MCP</span><span class="c-sm">/</span><span class="c-sm">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.3 · Lesson 3</div>
+    <h1>MCP servers for data analysis</h1>
+    <p class="standfirst">Spreadsheet and slide servers move cells, the model does the sums, and its two wrong figures look exactly like its right ones. This guide recomputes a shipped analysis deck, traces a wrong headline back to the cell it was copied from, and shows the set-up where every figure keeps a derivation.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.3 MCP Applications &amp; RAG over MCP</b></span>
+      <span>Lesson <b>3 of T12.3</b> (optional)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Ask <em>which part of the system did the arithmetic</em>. When the model does it, a copied percentage looks as precise as a computed one; <em>make the tool compute</em> and recompute the headline numbers before anything ships.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Who does the sums</a>
+      <a href="#s3"><span class="n">03</span> The run as shipped</a>
+      <a href="#s4"><span class="n">04</span> Make the tool compute</a>
+      <a href="#s5"><span class="n">05</span> Tracing 42.9%</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the project</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a deck that looks finished</h2></div>
+        <p>Larkspur's support lead asks for a review of last month's tickets and gets back a polished nine-slide deck within minutes. One slide says only <strong>42.9% of critical tickets were resolved</strong>, and a meeting is booked to discuss it. Nobody has checked where that number came from.</p>
+        <p>This project is the same situation with real files. It has no code: it ships the input and the output of one analysis run in Claude through MCP, the job the <code>excel</code> and <code>ppt</code> entries in lesson 2's config are there for.</p>
+        <div class="callout blue">
+          <span class="lbl">The shipped files</span>
+          <p><code>support_tickets_data.xlsx</code>, with 50 support tickets in a <code>support_tickets_data</code> sheet (12 columns, from <code>ticket_id</code> to <code>resolved</code>) and the model's findings written back as a <code>data_analysis</code> sheet. <code>Support_Tickets_Analysis_Report.pptx</code>, nine slides that end "Analysis completed using Claude MCP Analysis".</p>
+        </div>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>An agent with spreadsheet and slide tools produces a report. How do you know its figures are right, and how would you set it up so every figure can be audited?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two set-ups: who does the sums</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">As shipped</span>
+            <h3>The model computes</h3>
+            <ul>
+              <li>The excel server reads cells into the model with <code>excel_read_sheet</code>.</li>
+              <li>The model does every sum in its own output and writes typed strings such as <code>2.84/5</code> back.</li>
+              <li>The ppt server turns those strings into slides.</li>
+            </ul>
+            <p class="fitline">Result: <b>no figure has a derivation you can inspect</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Added for comparison</span>
+            <h3>The tool computes</h3>
+            <ul>
+              <li>The model chooses a formula and writes it with <code>excel_write_to_sheet</code>.</li>
+              <li>A value that starts with <code>=</code> is a formula, so the workbook does the arithmetic.</li>
+              <li>Each figure keeps its source range visible in the cell.</li>
+            </ul>
+            <p class="fitline">Result: <b>every figure can be audited in its cell</b>.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Model computes</th><th>Tool computes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What the servers do</strong></td><td>Move cells and slides</td><td>Move cells and slides; the workbook evaluates formulas</td></tr>
+            <tr><td><strong>Where a figure comes from</strong></td><td>The model's output, typed into a cell</td><td>A formula over a named range</td></tr>
+            <tr><td><strong>How a wrong figure looks</strong></td><td>Exactly like a right one</td><td>Its formula shows the range it used</td></tr>
+            <tr><td><strong>How to check it</strong></td><td>Recompute from the source rows</td><td>Read the formula, then spot-check</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted">The lesson's own alternatives for making the tool compute: ask for formulas, or give the host a code or SQL tool.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The run as shipped, checked against the data</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="The run as shipped: the excel server reads the workbook's 50 tickets into the model, the model does the sums, writes a data_analysis sheet through excel_write_to_sheet and builds a nine-slide deck through the ppt server.">
+            <defs>
+              <marker id="c1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="10" y="70" width="140" height="60" rx="8" class="dg-node"/>
+            <text x="80" y="96" text-anchor="middle" class="dg-label">workbook</text>
+            <text x="80" y="114" text-anchor="middle" class="dg-label">50 tickets</text>
+            <line x1="150" y1="100" x2="296" y2="100" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <text x="223" y="92" text-anchor="middle" class="dg-label">excel_read_sheet</text>
+            <rect x="300" y="60" width="226" height="80" rx="8" class="dg-nodeA"/>
+            <text x="413" y="94" text-anchor="middle" class="dg-label" fill="#2F4BD8">model</text>
+            <text x="413" y="112" text-anchor="middle" class="dg-label" fill="#2F4BD8">reads cells, does the sums</text>
+            <rect x="680" y="16" width="230" height="52" rx="8" class="dg-node"/>
+            <text x="795" y="46" text-anchor="middle" class="dg-label">data_analysis sheet</text>
+            <rect x="680" y="132" width="230" height="52" rx="8" class="dg-node"/>
+            <text x="795" y="162" text-anchor="middle" class="dg-label">nine-slide deck</text>
+            <line x1="526" y1="84" x2="676" y2="44" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <text x="596" y="40" text-anchor="middle" class="dg-label" fill="#2F4BD8">excel_write_to_sheet</text>
+            <line x1="526" y1="116" x2="676" y2="156" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <text x="596" y="170" text-anchor="middle" class="dg-label" fill="#2F4BD8">ppt server</text>
+          </svg>
+          <figcaption>The run as shipped. The servers move cells and slides; every figure is computed inside the model.</figcaption>
+        </figure>
+
+        <p>Recomputing the deck's figures from the ticket sheet with pandas takes one cell. Bold marks the two figures that disagree:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Figure</th><th>Deck and analysis sheet</th><th>From the 50 tickets</th></tr></thead>
+          <tbody>
+            <tr><td>Resolved tickets</td><td class="num">23 of 50, 46%</td><td class="num">23 of 50, 46%</td></tr>
+            <tr><td>Average satisfaction</td><td class="num">2.84 / 5</td><td class="num"><strong>2.82 / 5</strong> (141 / 50)</td></tr>
+            <tr><td>Average response time</td><td>2.2 hours, "MEETING TARGET"</td><td>2.17 hours, against the sheet's own target of "Under 2 hours"</td></tr>
+            <tr><td>Agent A001 satisfaction</td><td class="num">2.14 / 5</td><td class="num">2.14 / 5</td></tr>
+            <tr><td>Agent A004 share of tickets</td><td class="num">36%</td><td class="num">18 of 50, 36%</td></tr>
+            <tr><td>Data Import and Billing share</td><td class="num">44%</td><td class="num">22 of 50, 44%</td></tr>
+            <tr><td>Critical tickets resolved</td><td class="num">"Only 42.9%"</td><td class="num"><strong>71.4%</strong> (5 of 7)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Most figures are right, and the two wrong ones look the same as the rest. The verdict on response time is wrong too: 2.17 hours misses the "Under 2 hours" target that the analysis sheet sets in its own success-metrics block, and the deck calls it on target.</p>
+        <div class="callout">
+          <span class="lbl">Pitfall</span>
+          <p>Checking a deck by reading it. A copied percentage looks as precise as a computed one. Only a recomputation from the source rows separates them.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Make the tool compute</h2></div>
+        <p>The excel server can do the sums itself. Its README says a value written through <code>excel_write_to_sheet</code> that starts with <code>=</code> is a formula. Writing this would let the workbook compute the average satisfaction and keep the source of the number visible in the cell:</p>
+        <div class="formula">=AVERAGE(support_tickets_data!I2:I51)</div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 190" role="img" aria-label="Added for comparison: the excel server reads the workbook into the model, the model chooses a formula and writes it with excel_write_to_sheet, the data_analysis sheet computes the value, and the deck uses the computed value.">
+            <defs>
+              <marker id="c2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="64" width="130" height="60" rx="8" class="dg-node"/>
+            <text x="75" y="90" text-anchor="middle" class="dg-label">workbook</text>
+            <text x="75" y="108" text-anchor="middle" class="dg-label">50 tickets</text>
+            <line x1="140" y1="94" x2="266" y2="94" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <text x="203" y="86" text-anchor="middle" class="dg-label">excel_read_sheet</text>
+            <rect x="270" y="64" width="176" height="60" rx="8" class="dg-nodeB"/>
+            <text x="358" y="90" text-anchor="middle" class="dg-label" fill="#0B7A5C">model</text>
+            <text x="358" y="108" text-anchor="middle" class="dg-label" fill="#0B7A5C">chooses the formula</text>
+            <line x1="446" y1="94" x2="586" y2="94" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c2n)"/>
+            <text x="516" y="40" text-anchor="middle" class="dg-label" fill="#0B7A5C">excel_write_to_sheet</text>
+            <text x="516" y="56" text-anchor="middle" class="dg-label" fill="#0B7A5C">=AVERAGE(...)</text>
+            <rect x="590" y="64" width="176" height="60" rx="8" class="dg-nodeB"/>
+            <text x="678" y="90" text-anchor="middle" class="dg-label" fill="#0B7A5C">data_analysis sheet</text>
+            <text x="678" y="108" text-anchor="middle" class="dg-label" fill="#0B7A5C">workbook computes</text>
+            <line x1="766" y1="94" x2="782" y2="94" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <rect x="786" y="64" width="130" height="60" rx="8" class="dg-node"/>
+            <text x="851" y="90" text-anchor="middle" class="dg-label">deck</text>
+            <text x="851" y="108" text-anchor="middle" class="dg-label">computed value</text>
+            <text x="460" y="168" text-anchor="middle" class="dg-label">each figure can be audited in its cell</text>
+          </svg>
+          <figcaption>Added for comparison. The model writes formulas and the workbook does the arithmetic.</figcaption>
+        </figure>
+
+        <h3>The one time the run used formulas, by accident</h3>
+        <p>The analysis sheet holds typed strings such as <code>2.84/5</code> instead. Its seven section headings begin with <code>=</code> (<code>==== EXECUTIVE SUMMARY ===</code>), and the workbook stored them as formulas with no cached value. Read with pandas, those seven cells come back empty. The one place the run used the formula path, it did so by accident.</p>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Cell content</th><th>What the workbook stores</th><th>What pandas reads</th></tr></thead>
+          <tbody>
+            <tr><td>A figure typed as <code>2.84/5</code></td><td>A string</td><td>The string; no derivation</td></tr>
+            <tr><td>A heading <code>==== EXECUTIVE SUMMARY ===</code></td><td>A formula with no cached value</td><td>Empty (seven such cells)</td></tr>
+            <tr><td><code>=AVERAGE(support_tickets_data!I2:I51)</code> (proposed)</td><td>A formula over the satisfaction range</td><td>The value once the workbook has computed it</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Design rule</span>
+          <p>Make the tool compute. Ask for formulas, or give the host a code or SQL tool. Each figure then has a derivation you can inspect.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Tracing 42.9%, and the failure cases</h2></div>
+        <p>Follow the critical-ticket figure from the slide back to its source. Each stage uses only the shipped files.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>The slide's claim</h4>
+            <p>The deck says "Critical Ticket Problems: Only 42.9% of critical tickets resolved". The analysis sheet has the same sentence under its key-problems heading.</p>
+          </div>
+          <div class="step">
+            <h4>Recompute from the tickets</h4>
+            <p>Filter <code>priority</code> to Critical: 7 tickets. Resolved among them: 5, which is 71.4%. The slide's figure does not come from these rows.</p>
+          </div>
+          <div class="step">
+            <h4>Search the analysis sheet for 42.9</h4>
+            <p>One block up: Agent A001, "7 tickets, 42.9% resolved, 2.14/5 satisfaction". A001 resolved 3 of its 7 tickets: 42.9%. An agent's rate was copied into the critical-ticket line; both groups happen to hold 7 tickets.</p>
+          </div>
+          <div class="step">
+            <h4>What the error drives</h4>
+            <p>A "Critical Ticket Problems" section built on the wrong rate. In the real picture, critical tickets resolve better than the 46% overall rate. Back at Larkspur, the meeting about critical tickets should be about the response-time target instead.</p>
+          </div>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">A figure copied from the wrong row</div>
+            <span class="k">Risk</span>
+            <p class="small">42.9% is A001's rate, reported as the critical-ticket rate, and it looks as precise as any computed figure.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Make the tool compute: formulas, or a code or SQL tool.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Recompute the headline numbers from the source rows before the deck ships.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A verdict against the data's own target</div>
+            <span class="k">Risk</span>
+            <p class="small">2.17 hours is labelled "MEETING TARGET" while the sheet's own target is "Under 2 hours".</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Compare each verdict with the target the data states, not with the model's rounding.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check every "on target" claim against the success-metrics block.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Part of the data read</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>EXCEL_MCP_PAGING_CELLS_LIMIT</code> is 4000 cells per read. A larger sheet arrives in pages, and a model that stops after the first page analyses part of the data.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Check the paging limit against the data size before the run.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">This sheet is 612 cells with its header row, so one read covered it.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make the tool compute.</b> Ask for formulas, or give the host a code or SQL tool. Each figure then has a derivation you can inspect.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Recompute the headline numbers</b> before a deck leaves the room. Here that took one pandas cell and found two wrong figures and one wrong verdict.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check the paging limit against the data.</b> 4000 cells per read in lesson 2's config; a sheet larger than that needs every page read.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Trace a suspect figure by searching for it.</b> Searching the analysis sheet for 42.9 found the agent row it was copied from in one step.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Watch for text that starts with <code>=</code>.</b> The workbook treats it as a formula, which is how seven headings came back empty.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Ask who did the arithmetic</h4><p>MCP servers move cells and slides; in the shipped run the model computed every figure.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the failure shape</h4><p>Wrong figures look the same as right ones. Reading the deck cannot separate them.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Move computation into a tool</h4><p>Spreadsheet formulas, or a code or SQL tool, so each figure keeps a derivation.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Recompute before shipping</h4><p>One pandas cell found 2.82 against 2.84, and 71.4% against 42.9%.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Check verdicts against targets</h4><p>2.17 hours misses "Under 2 hours", whatever the slide says.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Check coverage</h4><p>Compare the server's paging limit with the data size so the model reads every page.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Architecture</strong></td><td>The excel and ppt servers as data movers; the model as the place figures are produced; where a formula or code tool changes that.</td></tr>
+            <tr><td><strong>Correctness</strong></td><td>Recomputation from source rows; tracing a figure back by searching for it; verdicts checked against stated targets.</td></tr>
+            <tr><td><strong>Auditability</strong></td><td>A derivation per figure: a formula in the cell or a code cell you can rerun.</td></tr>
+            <tr><td><strong>Coverage</strong></td><td>Paging limits per read (4000 cells here) against the sheet size (612 cells here).</td></tr>
+            <tr><td><strong>Process</strong></td><td>A check step before a report leaves the room, owned by someone other than the model.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The recomputation uses pandas and openpyxl on the shipped workbook and reads the deck's slide text; the run that produced them is not reproducible, and its prompts are not shipped. How the model arrived at 42.9% is inferred from the matching agent row and the equal ticket counts, since the transcript is not available. The formula behaviour comes from the excel-mcp-server README, not from running the server, so the formula set-up is a proposal to make, not something the project demonstrates.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the project</h2></div>
+        <p>This lesson has no notebook and no code. Its project folder holds the two shipped files: the ticket workbook with the model's analysis sheet, and the nine-slide deck. Open the workbook with pandas or openpyxl to repeat the recomputation.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>MCP servers for data analysis</h4>
+            <p class="small muted"><code>support_tickets_data.xlsx</code> and <code>Support_Tickets_Analysis_Report.pptx</code> in the <code>data</code> folder.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/04_mcp_servers_for_data_analysis" target="_blank" rel="noopener">Open on GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>To rerun an analysis yourself, the <code>excel</code> entry in lesson 2's config runs only on Windows, and it reads 4000 cells per page.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>MCP servers move cells and slides; the model does the arithmetic. Its wrong figures look the same as its right ones.</li>
+            <li>Make the tool compute, with spreadsheet formulas or a code or SQL tool, and every figure keeps a derivation you can inspect.</li>
+            <li>Recompute the headline numbers before a report ships, and check the server's paging limit against the data size so the model reads every page.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>In this Claude analysis run, which part does the arithmetic, and why does that make the deck hard to trust?</summary>
+          <div class="a"><p>The model. The excel and ppt servers only move cells and slides. No figure has a derivation you can inspect, and the two wrong figures look the same as the right ones. Make the tool compute instead: ask for formulas, or give the host a code or SQL tool.</p></div>
+        </details>
+        <details>
+          <summary>The deck reports that only 42.9% of critical tickets were resolved. What does the ticket sheet give, and where did 42.9% come from?</summary>
+          <div class="a"><p>71.4%, 5 of 7. 42.9% is agent A001's resolution rate (3 of 7), one block up in the same sheet, reported as the critical-ticket rate, and it drives the slide's "Critical Ticket Problems" finding. One pandas cell recomputing the headline numbers caught it.</p></div>
+        </details>
+        <details>
+          <summary>The next ticket sheet has 6,000 cells. What can go wrong when the model reads it through the excel server, and what do you check?</summary>
+          <div class="a"><p><code>EXCEL_MCP_PAGING_CELLS_LIMIT</code> is 4000 cells per read, so the sheet arrives in pages, and a model that stops after the first page analyses part of the data. Check the paging limit against the data size; this project's 612-cell sheet fit in one read.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>MCP servers for data analysis · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/agent-protocols-mcp-and-a2a">More T12 Agent Protocols lessons</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

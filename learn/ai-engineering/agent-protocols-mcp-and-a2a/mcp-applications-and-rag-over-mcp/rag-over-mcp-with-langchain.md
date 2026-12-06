@@ -13,6 +13,11 @@
 > - **Check** chunk units, chunk ids and result size before trusting the index.
 > - **Convert** Chroma's default distance into what it really measures, and choose a metric that makes a cutoff mean what it says.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/rag-over-mcp-with-langchain.html
+title: RAG over MCP with LangChain
+```
+
 Larkspur moves its handbook index behind an MCP server, and the Streamlit app and any other host now share one copy. A developer adds a filter on the client: keep chunks whose `similarity_score` is above 0.5, the usual reading of "fairly similar" for cosine.
 
 The filter quietly drops chunks with a cosine of 0.7. Nothing errors, the ranking is still right, and the answers get thinner. The cause is a metric nobody chose: the collection was created without one.
