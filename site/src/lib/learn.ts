@@ -384,7 +384,6 @@ const SOURCE_NOTES: [prefix: string, note: string][] = [
   [`${CONCEPT_TUTORIALS}/Agentic_System_Design_Book/`, 'From the Agentic System Design Book'],
   [`${CONCEPT_TUTORIALS}/GenAI_Engineering_Modules/`, 'From the GenAI Engineering Modules'],
   [`${CONCEPT_TUTORIALS}/Consolidated_Lessons/`, ''],
-  [`${CONCEPT_TUTORIALS}/RAG_Agents_Engineering/`, 'From the RAG & Agents Engineering course'],
   [`${CONCEPT_TUTORIALS}/AI_System_Design_Course/`, 'From the Staff AI System Design course'],
   [`${CONCEPT_TUTORIALS}/`, 'From the Concept Tutorials'],
   [`${CASEBOOK}/`, 'From the System Design Case Studies'],
@@ -393,6 +392,7 @@ const SOURCE_NOTES: [prefix: string, note: string][] = [
   // Moved Learn groups: a consolidated lesson has no note, and a lesson keeps the note its old
   // folder gave it. The longest prefix wins.
   [`${LEARN}/`, ''],
+  [`${LEARN}/ai-engineering/`, 'From the RAG & Agents Engineering course'],
   // The FDE track lessons came from 05_FDE_Delivery_and_Scoping/FDE_Track/; the four
   // consolidated modules of the forward-deployed track did not.
   [`${LEARN}/forward-deployed-engineering/`, 'From the FDE Delivery and Scoping Guides'],

@@ -44,32 +44,32 @@ export const SITE_TEXT_EDITS = {
   [`${BEHAVIOURAL}/answer_keys/07_leading_people_answer_key.md`]: [
     ['the evaluation dataset, the Genie Space curation', 'the evaluation dataset, curating the text-to-SQL space'],
   ],
-  [`${COURSE}/p04_rag_foundations/m13_embeddings/03_open_source_embeddings_with_hugging_face.md`]: [
+  [`${COURSE}/llm-and-retrieval/embeddings-and-model-selection/open-source-embeddings-with-hugging-face.md`]: [
     ['through two automatic judges on Databricks,', 'through two automatic judges on a managed platform,'],
   ],
-  [`${COURSE}/p04_rag_foundations/m13_embeddings/04_production_concerns_batching_caching_and_similarity_behaviour.md`]: [
+  [`${COURSE}/llm-and-retrieval/embeddings-and-model-selection/production-concerns-batching-caching-and-similarity-behaviour.md`]: [
     ['compares embedding models on Databricks with automatic judges', 'compares embedding models on a managed platform with automatic judges'],
   ],
-  [`${COURSE}/p04_rag_foundations/m13_embeddings/05_benchmarking_embedding_models_with_mlflow_databricks.md`]: [
+  [`${COURSE}/llm-and-retrieval/embeddings-and-model-selection/benchmarking-embedding-models-with-mlflow-on-a-managed-platform.md`]: [
     [/^(# .*) \(Databricks\)$/m, '$1 on a managed platform'],
     ['## The project: an embedding model bake-off on Databricks', '## The project: an embedding model bake-off on a managed platform'],
     ["Databricks Vector Search serves each model's vectors", "a managed vector search service serves each model's vectors"],
     ["a Databricks workspace with Vector Search and MLflow's GenAI evaluation", "a workspace on the platform with vector search and MLflow's GenAI evaluation"],
   ],
-  [`${COURSE}/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/06_retriever_patterns_compared_hybrid_rerank_on_databricks_vector_search.md`]: [
+  [`${COURSE}/retrieval-quality-engineering/retrieval-hybrid-rerank/retriever-patterns-compared-hybrid-rerank-in-a-managed-vector-store.md`]: [
     [/^(# .*) on Databricks Vector Search$/m, '$1 in a managed vector store'],
     ['`06b` moves hybrid search and reranking into the vector store. On a Databricks Vector Search index it embeds', '`06b`, an optional notebook, moves hybrid search and reranking into a managed vector store. It embeds'],
     ['Notebook 06b says the Databricks reranker', "Notebook 06b says the store's reranker"],
   ],
-  [`${COURSE}/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/03_deep_agents_orchestrator_sub_agents_skills_and_long_term_memory.md`]: [
+  [`${COURSE}/advanced-agents/coding-computer-use-and-deep-agents/deep-agents-orchestrator-sub-agents-skills-and-long-term-memory.md`]: [
     ['four Databricks Genie tools for', 'four tools over a managed text-to-SQL service for'],
     ['`databricks-claude-opus-4-6`, temperature 0.1', 'Claude Opus 4.6 on a model-serving endpoint, temperature 0.1'],
     ['| A Unity Catalog volume |', '| A governed storage volume |'],
   ],
-  [`${COURSE}/p08_agentic_rag/m28_retrieval_grading_rewriting/00_overview.md`]: [
+  [`${COURSE}/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/agentic-rag-foundations-grading-and-query-rewriting-overview.md`]: [
     ['which moves the same graph onto a managed Databricks index', 'which moves the same graph onto a managed vector index'],
   ],
-  [`${COURSE}/p08_agentic_rag/m28_retrieval_grading_rewriting/02_the_same_agent_on_databricks_vector_search.md`]: [
+  [`${COURSE}/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/the-same-agent-on-a-managed-vector-search-index.md`]: [
     [/^(# .*) on Databricks Vector Search$/m, '$1 on a managed vector search index'],
     ['## The project: the same agent on Databricks Vector Search', '## The project: the same agent on a managed vector search index'],
     ['with models served on Databricks.', 'with models served on the same platform.'],
@@ -80,7 +80,7 @@ export const SITE_TEXT_EDITS = {
     ['runs only inside a Databricks workspace, with permission to create a catalog, a schema and a Vector Search endpoint.', "runs only inside the platform's workspace, with permission to create a catalog, a schema and a vector search endpoint."],
     ['swaps an in-memory vector store for Databricks Vector Search.', 'swaps an in-memory vector store for a managed vector search index.'],
   ],
-  [`${COURSE}/p11_agent_protocols/m39_building_mcp_servers_and_clients/05_transports_sse_and_streamable_http.md`]: [
+  [`${COURSE}/agent-protocols-mcp-and-a2a/building-mcp-servers-and-clients/transports-sse-and-streamable-http.md`]: [
     [/Lesson \d+ of T[\d.]+'s Databricks server ends with `mcp\.run\(\)`\./, 'A server written for local use often ends with `mcp.run()`.'],
   ],
 }

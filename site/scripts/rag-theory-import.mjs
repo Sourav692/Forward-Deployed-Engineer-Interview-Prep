@@ -8,12 +8,15 @@
  *   npm run import:rag-theory -- --from <another checkout of the course folder>
  *
  * The pages to write are the `source` of every lesson in rag-tracks.ts (the course's export),
- * so export the curriculum first. A module `<part>/<module>/` in the course keeps its theory
- * in `mandatory/theory/` and `optional/theory/`, and becomes `<part>/<module>/` here:
- *  - its module page `mandatory/theory/README.md` splits into `00_overview.md` (everything but
- *    the Lessons table and the interview questions) and `99_interview_questions.md`; its meta
- *    line and footer go;
- *  - each lesson page `<tier>/theory/NN_<lesson>/README.md` becomes `NN_<lesson>.md`, its header
+ * so export the curriculum first. Each copy is `learn/ai-engineering/<track>/<module>/<lesson
+ * slug>.md`, and RAG_COURSE_PAGES names the course page it comes from. A module
+ * `<part>/<module>/` in the course keeps its theory in `mandatory/theory/` and
+ * `optional/theory/`:
+ *  - its module page `mandatory/theory/README.md` splits into the overview lesson (everything
+ *    but the Lessons table and the interview questions) and the interview questions lesson
+ *    (`00_overview.md` and `99_interview_questions.md` in RAG_COURSE_PAGES); its meta line and
+ *    footer go;
+ *  - each lesson page `<tier>/theory/NN_<lesson>/README.md` becomes its lesson's copy, its header
  *    line reduced to the notebooks and its previous/next footer dropped (the site has its own).
  * Transforms, outside code:
  *  - links between theory pages become relative links between the vendored files, which
@@ -49,7 +52,8 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { britishSpelling, SPELLING_ALLOWED } from '../src/lib/spelling.ts'
 import { githubSlug, readingSlug } from './learn.mjs'
-import { RAG_LESSONS, RAG_MODULES, RAG_TRACKS } from '../src/lib/rag-tracks.ts'
+import { RAG_COURSE_PAGES, RAG_LESSONS, RAG_MODULES, RAG_TRACKS } from '../src/lib/rag-tracks.ts'
+import { writeRepoIndexes } from './repo-indexes.mjs'
 import { namesVendor, siteText } from './site-text-edits.mjs'
 import { RAG_COURSE, RAG_THEORY } from '../src/lib/repo-paths.ts'
 
@@ -309,8 +313,8 @@ export function makeRenumber(moduleCode, partCode) {
 function siteCodes() {
   const modules = new Map()
   const parts = new Map()
-  for (const lesson of RAG_LESSONS.filter((l) => l.source.endsWith('/00_overview.md'))) {
-    const [part, mod] = lesson.source.split('/').slice(-3, -1)
+  for (const lesson of RAG_LESSONS.filter((l) => coursePageOf(l.source).endsWith('/00_overview.md'))) {
+    const [part, mod] = coursePageOf(lesson.source).split('/').slice(-3, -1)
     const home = RAG_MODULES.find((m) => m.slug === lesson.home)
     modules.set(mod.slice(1, 3), home.code)
     parts.set(Number(part.slice(1, 3)), RAG_TRACKS.find((t) => t.slug === home.track).code)
@@ -352,6 +356,13 @@ function git(from, ...args) {
  * `99_interview_questions.md` from the module page, `NN_<lesson>.md` from that lesson's page
  * in whichever tier folder holds it.
  */
+/** The course page a vendored copy comes from, `<part>/<module>/<NN_page>.md`, as the export names it. */
+function coursePageOf(source) {
+  const page = RAG_COURSE_PAGES[source]
+  if (!page) throw new Error(`${source}: not in RAG_COURSE_PAGES; re-export the curriculum`)
+  return page
+}
+
 export function coursePage(from, vendored) {
   const [part, mod, file] = vendored.split('/').slice(-3)
   const stem = file.replace(/\.md$/, '')
@@ -394,25 +405,29 @@ export function importTheory(from) {
   // Every page the export names, its vendored path and its anchors.
   const pages = [] // { src, out, md, mod }
   const modules = new Map() // module folder -> { dir, readme, overview }
+  const copyOf = new Map(Object.entries(RAG_COURSE_PAGES).map(([copy, page]) => [page, copy]))
   for (const lesson of RAG_LESSONS) {
     const out = join(SITE, '..', lesson.source)
-    if (dirname(dirname(dirname(out))) !== OUT) throw new Error(`${lesson.source}: not a <part>/<module>/<page>.md under ${posix(relative(SITE, OUT))}`)
-    const [part, mod] = lesson.source.split('/').slice(-3, -1)
-    const src = coursePage(from, lesson.source)
-    if (basename(out) === '00_overview.md') {
+    if (dirname(dirname(dirname(out))) !== OUT) throw new Error(`${lesson.source}: not a <track>/<module>/<lesson>.md under ${posix(relative(SITE, OUT))}`)
+    const page = coursePageOf(lesson.source)
+    const [part, mod] = page.split('/').slice(-3, -1)
+    const src = coursePage(from, page)
+    if (basename(page) === '00_overview.md') {
       const { overview, interview, spotlight } = splitModulePage(readFileSync(src, 'utf8'))
+      const interviewCopy = copyOf.get(`${part}/${mod}/99_interview_questions.md`)
+      if (!interviewCopy) throw new Error(`${part}/${mod}: no interview questions page in RAG_COURSE_PAGES`)
       modules.set(mod, { dir: join(from, part, mod), readme: src, overview: out })
       pages.push({ src, out, md: overview, mod })
-      pages.push({ src, out: join(dirname(out), '99_interview_questions.md'), md: interview, mod, spotlight })
-    } else if (basename(out) !== '99_interview_questions.md') {
+      pages.push({ src, out: join(SITE, '..', interviewCopy), md: interview, mod, spotlight })
+    } else if (basename(page) !== '99_interview_questions.md') {
       pages.push({ src, out, md: trimLessonPage(readFileSync(src, 'utf8')), mod })
     }
   }
-  // A part's exercise page, `<part>/exercise/README.md`, vendored as `<part>/exercise.md`.
+  // A part's exercise page, `<part>/exercise/README.md`, vendored as `<track>/exercise.md`.
   for (const ex of RAG_TRACKS.flatMap((t) => t.sections.map((s) => s.exercisePage).filter(Boolean))) {
     const out = join(SITE, '..', ex.source)
-    if (dirname(dirname(out)) !== OUT || basename(out) !== 'exercise.md') throw new Error(`${ex.source}: not a <part>/exercise.md under ${posix(relative(SITE, OUT))}`)
-    const src = join(from, basename(dirname(out)), 'exercise', 'README.md')
+    if (dirname(dirname(out)) !== OUT || basename(out) !== 'exercise.md') throw new Error(`${ex.source}: not a <track>/exercise.md under ${posix(relative(SITE, OUT))}`)
+    const src = join(from, dirname(coursePageOf(ex.source)), 'exercise', 'README.md')
     if (!existsSync(src)) throw new Error(`${ex.source}: the course has no ${posix(relative(from, src))}`)
     pages.push({ src, out, md: siteExercisePage(readFileSync(src, 'utf8'), posix(relative(from, src))), mod: null })
   }
@@ -529,13 +544,9 @@ export function importTheory(from) {
     else cpSync(src, dest)
   }
   writeFileSync(join(OUT, 'source.json'), `${JSON.stringify({ repo: REPO, path: COURSE_DIR, commit }, null, 2)}\n`)
-  writeFileSync(
-    join(OUT, 'README.md'),
-    '# RAG & Agents Engineering theory (vendored)\n\n' +
-      `Generated from \`${COURSE_DIR}/\` at the commit in \`source.json\` by ` +
-      '`site/scripts/rag-theory-import.mjs`. Do not edit these files: change the theory pages in ' +
-      '`courses/rag-agents-engineering/`, commit, then run `npm run import:rag-theory` from `site/`.\n',
-  )
+  // The folder is the AI Engineering group of learn/: put back the README indexes that sync
+  // writes there, which the clean start above removed.
+  writeRepoIndexes(join(SITE, '..'))
   return { pages: pages.length, modules: modules.size, copies: copies.size, commit }
 }
 

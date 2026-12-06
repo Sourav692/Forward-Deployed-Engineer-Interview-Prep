@@ -39,7 +39,6 @@ import { AREA_TRACKS } from '../src/lib/curriculum-href.ts'
 import {
   CASEBOOK_REWRITES,
   INTERVIEW_VIEW,
-  RAG_THEORY,
   REFERENCE_LIBRARY,
   SD_COURSE,
   SD_COURSE_LESSONS,
@@ -49,6 +48,8 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 /** Folders this script moved and no other script reads any more. */
 const OLD_BEHAVIOURAL = '04_Behavioral_and_Leadership'
 const OLD_PRACTICE = '03_Practice_Worksheets_and_Keys'
+// The AI Engineering import's old output folder (RAG_THEORY in repo-paths.ts before step 16).
+const RAG_THEORY = '01_Concept_Tutorials/RAG_Agents_Engineering'
 const OLD_COMPANY_PREP = '08_Company_Specific_Prep'
 
 /** The content folders the move empties (plan Facts). */

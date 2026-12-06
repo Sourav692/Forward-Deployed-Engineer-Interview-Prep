@@ -13,7 +13,7 @@ Folders are grouped by the kind of material they hold, numbered in study order.
 
 | Folder | What it holds |
 |---|---|
-| `learn/` | Learn lessons by topic group, track and module, in site order (`start-here/`, `production-ai-engineering/`, `ai-system-design/`, `forward-deployed-engineering/` and `career/` so far); each folder has a generated README index |
+| `learn/` | Learn lessons by topic group, track and module, in site order (`ai-engineering/` holds the RAG & Agents Engineering course pages, vendored by `npm run import:rag-theory`); each folder has a generated README index |
 | `01_Concept_Tutorials/` | Explanatory tutorials: the FDE Handbook, GenAI engineering modules, RAG and agent topic guides, the agentic system design book, system design fundamentals, production judgment, cost and latency |
 | `casebook/` | The 33 five-section casebooks shown at /design, one folder per case, with its interview view in `interview-view/` |
 | `practice/` | Fill-in worksheets with answer keys: customer discovery (`discovery/`), system design (`system-design/`), and the behavioural worksheets and story bank (`behavioural/`) |
