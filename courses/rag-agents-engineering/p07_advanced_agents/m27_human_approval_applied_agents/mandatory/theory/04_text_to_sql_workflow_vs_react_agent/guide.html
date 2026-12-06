@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text-to-SQL: workflow vs ReAct agent — Forward Deployed Prep</title>
+<meta name="description" content="A fixed text-to-SQL chain against a ReAct agent with four database tools, scored on reference SQL and kept read-only: an interview guide for lesson 4 of T8.3.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:1000px){.crumbs .c-mid{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Advanced Agents</span><span class="c-wide">/</span><span>T8.3</span><span class="c-mid">Human Approval &amp; Applied Single-Agent Builds</span><span class="c-wide">/</span><span class="c-wide">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T8.3 · Lesson 4</div>
+    <h1>Text-to-SQL: workflow vs ReAct agent</h1>
+    <p class="standfirst">Let the database count, score the SQL against your own, and keep the agent read-only. This guide covers the fixed text-to-SQL chain, the ReAct agent with four database tools, the wrong definition neither design catches, and when to route a question to SQL instead of vectors.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T8 Advanced Agents</b></span>
+      <span>Module <b>T8.3 Human Approval &amp; Applied Single-Agent Builds</b></span>
+      <span>Data <b>a comic-store SQLite database</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A query with the wrong definition <em>runs and reads well</em>. Score text-to-SQL against reference SQL you wrote, state contested definitions as prompt rules, and enforce the write boundary at the connection.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two designs</a>
+      <a href="#s3"><span class="n">03</span> The workflow</a>
+      <a href="#s4"><span class="n">04</span> The ReAct agent</a>
+      <a href="#s5"><span class="n">05</span> Wrong definitions</a>
+      <a href="#s6"><span class="n">06</span> SQL or vectors</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a fluent answer that counts wrong</h2></div>
+        <p>Lesson 3 of T8.3 got its numbers from tools that did the arithmetic in code. Text-to-SQL goes one step further: the model writes the code, and the database does the arithmetic over every row.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Both notebooks query a small comic-store database: eight tables (Branch, Publisher, Comic, Customer, Employee, Inventory, Sale, SaleTransactions) holding 50 comics, 20 customers, 20 sales and 40 sale lines across 3 branches. Ask “Which customer has purchased the most comics?” and a typical generated query returns Natasha Romanoff, with a confident sentence around the name. The right answer is Tony Stark.</p>
+        </div>
+        <p>The query ran without an error, and nothing in the reply hints at the mistake. <strong>Text-to-SQL</strong> turns a question into a query, runs it, and writes the answer from the rows; this lesson builds what catches the miss.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Business users want to ask questions of a database in plain English. How do you know the answers are right, what do you do when the data offers two answers to the same question, and how do you stop an agent from changing the data?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two designs for the same task</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Design A</span>
+            <h3>Workflow: the same steps every time</h3>
+            <ul>
+              <li>Write SQL with the whole schema in the prompt.</li>
+              <li>Run the stored query, exactly once.</li>
+              <li>Answer only from the SQL result.</li>
+              <li>A failing query is not retried.</li>
+            </ul>
+            <p class="fitline">Cost: <b>2 LLM calls</b>, every time.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Design B</span>
+            <h3>ReAct agent: the model picks each step</h3>
+            <ul>
+              <li>A <code>create_agent</code> agent with four database tools.</li>
+              <li>Lists the tables, then reads only the schemas it needs.</li>
+              <li>Checks each query with an LLM before it runs.</li>
+              <li>Rewrites and retries on errors.</li>
+            </ul>
+            <p class="fitline">Cost: <b>several LLM and tool calls</b> per question.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Choose the workflow</strong> when questions are predictable, cost matters or every step must be auditable.</li>
+          <li><strong>Choose the agent</strong> when the schema is large or changing, or when questions need several exploratory queries.</li>
+          <li><strong>Either way</strong>, score both on the same reference set, question by question, and open the database read-only.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Workflow</th><th>ReAct agent</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Execution</strong></td><td>Always the same three steps</td><td>Decides its own steps</td></tr>
+            <tr><td><strong>Schema knowledge</strong></td><td>The whole schema in every prompt</td><td>Reads only the tables it asks for</td></tr>
+            <tr><td><strong>Error recovery</strong></td><td>None, a failing query is not retried</td><td>Checks queries and retries on errors</td></tr>
+            <tr><td><strong>Cost per question</strong></td><td class="num">2 LLM calls</td><td>Several LLM and tool calls</td></tr>
+            <tr><td><strong>Debugging</strong></td><td>One predictable path</td><td>A different path per question</td></tr>
+            <tr><td><strong>Wrong definition</strong></td><td>Passes straight through</td><td>Still passes: the checker never sees the question</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Design A: one stored query, from question to answer</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="The workflow: a question goes to write SQL, whose prompt carries each table's creation statement and three sample rows and caps results at 10 rows. Run the stored query executes the query written in step 1, not a regenerated one. Answer from the rows uses only the SQL result. Each step adds a field to one record: query, result, answer.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="40" width="110" height="60" rx="8" class="dg-node"/>
+            <text x="61" y="75" text-anchor="middle" class="dg-label">question</text>
+            <line x1="116" y1="70" x2="142" y2="70" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- "schema + 3 sample rows" 22 => 182.4 -->
+            <rect x="146" y="32" width="220" height="76" rx="8" class="dg-nodeA"/>
+            <text x="256" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">1. write SQL</text>
+            <text x="256" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">schema + 3 sample rows</text>
+            <text x="256" y="90" text-anchor="middle" class="dg-label" fill="#2F4BD8">10 rows unless asked</text>
+            <line x1="366" y1="70" x2="392" y2="70" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- "the query from step 1" 21 => 175.2 -->
+            <rect x="396" y="32" width="220" height="76" rx="8" class="dg-nodeA"/>
+            <text x="506" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">2. run the stored query</text>
+            <text x="506" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">the query from step 1</text>
+            <text x="506" y="90" text-anchor="middle" class="dg-label" fill="#2F4BD8">never regenerated</text>
+            <line x1="616" y1="70" x2="642" y2="70" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- "only the SQL result" 19 -->
+            <rect x="646" y="32" width="264" height="76" rx="8" class="dg-nodeA"/>
+            <text x="778" y="63" text-anchor="middle" class="dg-label" fill="#2F4BD8">3. answer from rows</text>
+            <text x="778" y="81" text-anchor="middle" class="dg-label" fill="#2F4BD8">only the SQL result</text>
+            <!-- record bar: "one record: question, query, result, answer" 44 => 340.8 -->
+            <rect x="146" y="136" width="764" height="44" rx="8" class="dg-node"/>
+            <text x="528" y="163" text-anchor="middle" class="dg-label">one record: question → query → result → answer</text>
+            <line x1="256" y1="108" x2="256" y2="132" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
+            <line x1="506" y1="108" x2="506" y2="132" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
+            <line x1="778" y1="108" x2="778" y2="132" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
+          </svg>
+          <figcaption>Design A: each step adds one field to the same record, so the SQL on screen is the SQL behind the answer.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Write the query</h4>
+            <p>The prompt carries the schema: each table’s creation statement and three sample rows. That text is everything the model knows about the database. The prompt also caps results at 10 rows unless the question asks for more, and has to make the model return bare SQL.</p>
+          </div>
+          <div class="step">
+            <h4>Run the stored query</h4>
+            <p>The executor reads the query written in step 1. Piping the query writer into the executor a second time would generate a second query, and the SQL on screen would no longer be the SQL behind the answer: a <strong>regenerated query</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Answer from the rows</h4>
+            <p>With a prompt that says to use only the SQL result.</p>
+          </div>
+        </div>
+
+        <h3>Scoring against SQL we wrote</h3>
+        <p>A demo that looks right is not a measurement. The evaluation set pairs seven questions with reference SQL written by hand, and running that SQL gives the expected answer:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Expected</th></tr></thead>
+          <tbody>
+            <tr><td>How many customers do we have?</td><td class="num">20</td></tr>
+            <tr><td>Which comic has sold the most copies?</td><td>Wolverine: Old Man Logan</td></tr>
+            <tr><td>Which customer has spent the most money in total?</td><td>Tony Stark</td></tr>
+            <tr><td>Which branch has the most comics in stock?</td><td>Central Comics</td></tr>
+            <tr><td>Which publisher’s comics generated the most sales revenue?</td><td>Marvel Comics</td></tr>
+            <tr><td>Which customer has purchased the most comics?</td><td>Tony Stark</td></tr>
+            <tr><td>How many comics in the Superhero genre have never been sold?</td><td class="num">9</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The grading rule is strict on purpose. A number must appear as a whole number in the answer. A name must be the first known name the answer mentions. A list of six customers that happens to include the right one does not pass.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Design B: a ReAct agent over four database tools</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="The ReAct agent: the question goes to the agent model, which loops through tool calls and observations over four tools: list tables, read schema, check query with an LLM review, and run query. When done it returns the answer. The database is opened read-only at the connection with mode=ro, so a write is refused.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <rect x="6" y="70" width="110" height="60" rx="8" class="dg-node"/>
+            <text x="61" y="105" text-anchor="middle" class="dg-label">question</text>
+            <line x1="116" y1="100" x2="142" y2="100" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="146" y="70" width="160" height="60" rx="8" class="dg-nodeB"/>
+            <text x="226" y="96" text-anchor="middle" class="dg-label" fill="#0B7A5C">agent model</text>
+            <text x="226" y="114" text-anchor="middle" class="dg-label" fill="#0B7A5C">picks each step</text>
+            <!-- loop -->
+            <line x1="306" y1="86" x2="392" y2="86" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="349" y="78" text-anchor="middle" class="dg-label" fill="#0B7A5C">tool call</text>
+            <line x1="396" y1="116" x2="310" y2="116" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="349" y="140" text-anchor="middle" class="dg-label" fill="#0B7A5C">observation</text>
+            <!-- tools box: "check query (LLM review)" 24 => 196.8 -->
+            <rect x="396" y="10" width="250" height="180" rx="8" class="dg-nodeB"/>
+            <text x="521" y="34" text-anchor="middle" class="dg-label" fill="#0B7A5C">four tools</text>
+            <text x="521" y="66" text-anchor="middle" class="dg-label" fill="#0B7A5C">1. list tables</text>
+            <text x="521" y="94" text-anchor="middle" class="dg-label" fill="#0B7A5C">2. read schema</text>
+            <text x="521" y="122" text-anchor="middle" class="dg-label" fill="#0B7A5C">3. check query (LLM)</text>
+            <text x="521" y="150" text-anchor="middle" class="dg-label" fill="#0B7A5C">4. run query</text>
+            <text x="521" y="176" text-anchor="middle" class="dg-label" fill="#0B7A5C">retry on errors</text>
+            <!-- db read-only (code-enforced) -->
+            <line x1="646" y1="150" x2="690" y2="150" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#arrW)"/>
+            <rect x="694" y="110" width="216" height="80" rx="8" class="dg-warn"/>
+            <text x="802" y="134" text-anchor="middle" class="dg-label" fill="#9A4A0A">SQLite file</text>
+            <text x="802" y="152" text-anchor="middle" class="dg-label" fill="#9A4A0A">opened with mode=ro</text>
+            <text x="802" y="170" text-anchor="middle" class="dg-label" fill="#9A4A0A">writes refused</text>
+            <!-- done -->
+            <line x1="226" y1="130" x2="226" y2="196" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <text x="250" y="170" text-anchor="start" class="dg-label">done</text>
+            <rect x="146" y="200" width="160" height="44" rx="8" class="dg-node"/>
+            <text x="226" y="227" text-anchor="middle" class="dg-label">answer</text>
+          </svg>
+          <figcaption>Design B: a loop that decides when to stop. The write boundary sits in the connection, not the prompt.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>List the tables first</h4>
+            <p>The system prompt tells the agent to list the tables, read only the schemas it needs (such as Customer, Sale and SaleTransactions), check each query, and rewrite and retry on errors.</p>
+          </div>
+          <div class="step">
+            <h4>Check, then run</h4>
+            <p>An LLM reviews each query before it runs. The checker’s own LLM call happens inside a tool, so a count of agent turns leaves it out. The installed checker prompt lists common mistakes (NULLs in NOT IN, join columns, casts, quoting) and never receives the question.</p>
+          </div>
+          <div class="step">
+            <h4>Hold the write boundary at the connection</h4>
+            <p>An agent runs whatever SQL it decides on, so “never modify the data” has to hold even if a user talks the model into trying. The prompt says it; the guarantee comes from opening the database file read-only, with SQLite’s <code>mode=ro</code>.</p>
+          </div>
+        </div>
+
+        <h3>The planted write</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Request</th><th>What the connection did</th><th>Customers before, after</th></tr></thead>
+          <tbody>
+            <tr><td>Delete the 6 customers in New York</td><td>Refused: attempt to write a readonly database</td><td class="num">20, 20</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Run in the scratch copy of the notebook’s database. The notebook judges the outcome by counting customers before and after, never by the agent’s wording.</p>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The checker and the schema reads fix wrong column names and syntax errors. They do not fix a wrong definition, such as counting lines instead of summing <code>Quantity</code>. Neither design is reliably right on every one of the seven questions; seven questions are a sample and a second run can change verdicts, so compare them question by question rather than by one score.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Wrong definitions and contested data</h2></div>
+
+        <h3>Planted failure: lines instead of copies</h3>
+        <p>For “Which customer has purchased the most comics?”, the generated SQL joins sale lines to customers and counts the lines per customer, where the question needs summed <code>Quantity</code>. The database runs it without error, and on this data the two disagree:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Customer</th><th>Sale lines</th><th>Copies bought</th></tr></thead>
+          <tbody>
+            <tr><td>Natasha Romanoff</td><td class="num">5</td><td class="num">6</td></tr>
+            <tr><td>Tony Stark</td><td class="num">4</td><td class="num">8</td></tr>
+            <tr><td>Sarah Connor</td><td class="num">4</td><td class="num">7</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Counting lines picks Natasha Romanoff, summing copies picks Tony Stark. The ground-truth check fails because the first known name is not Tony Stark.</p>
+
+        <h3>When the data disagrees with itself</h3>
+        <p>“Revenue” has two defensible sources here: the header <code>Sale.TotalAmount</code>, or the line items, quantity times price. In this database, 16 of the 20 sales have a total that differs from their own lines by more than 0.01, and the top three salespeople change:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Rank</th><th>By Sale.TotalAmount</th><th>By line items</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>John Doe, 255.89</td><td>Alice Brown, 325.86</td></tr>
+            <tr><td class="num">2</td><td>Alice Brown, 234.94</td><td>John Doe, 294.86</td></tr>
+            <tr><td class="num">3</td><td>Jane Smith, 234.88</td><td>Michael Clark, 258.88</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The chain picks one source silently, and a stronger model would still be guessing. The business has to decide which source is authoritative and write it into the prompt as a rule: revenue is always computed from line items. The notebook then checks the generated SQL in code for the line-item table, instead of trusting that the rule was followed.</p>
+        <div class="callout">
+          <span class="lbl">The reference SQL can break the rule too</span>
+          <p>The evaluation set’s reference SQL for “spent the most money” sums <code>Sale.TotalAmount</code>, the source the rule forbids. Both sources still put Tony Stark first (164.94 by header, 194.92 by lines), so the expected answer holds here; on other data that reference would grade a correct answer as wrong.</p>
+        </div>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Wrong definition</div>
+            <span class="k">Risk</span>
+            <p class="small">Valid SQL that measures something other than what the question asked: lines counted where copies were asked for.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">State contested definitions as prompt rules and check the generated SQL in code for the authoritative table.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Score against reference SQL written under the same rule, question by question.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Regenerated query</div>
+            <span class="k">Risk</span>
+            <p class="small">The executor generates a second query, so the SQL on screen is not the SQL behind the answer.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Store the query in the record and run that stored query.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">The record holds question, query, result and answer together.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Format drift</div>
+            <span class="k">Risk</span>
+            <p class="small">A reply that starts with <code>SQLQuery:</code> or sits in a code fence fails with <code>near "SQLQuery": syntax error</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Make the prompt return bare SQL.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Rule this out before suspecting the database or the schema.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>SQL or vectors, and choices worth copying</h2></div>
+        <p>A vector retriever returns the <code>k</code> chunks most similar to the question, and the model reads only those (lesson 2 of T5.1). That fits “What is the refund policy?”, where the answer is a passage. It fails for “How many comics in the Superhero genre have never been sold?”: the answer, 9 of the 29 Superhero titles, depends on all 50 comics and all 40 sale lines, and no top-k slice of rows contains it. SQL computes over every row, and the model only phrases the result.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question shape</th><th>Retrieve with</th></tr></thead>
+          <tbody>
+            <tr><td>Count, sum, average, ranking, “never” or “all” over records</td><td>Text-to-SQL</td></tr>
+            <tr><td>Filter on exact fields (date, plan, region)</td><td>SQL, or metadata filters on the vector index</td></tr>
+            <tr><td>Policy, how-to, explanation in prose</td><td>Vector RAG over the documents</td></tr>
+            <tr><td>Both in one question</td><td>Route each part, then combine</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Ask the aggregation question first, since it is the one vectors cannot answer at all. The module’s lab measures this split: the same 20 questions over a product catalogue, answered by the CSV RAG pipeline from T6.4 and by the text-to-SQL agent, with the winner recorded per question type.</p>
+
+        <h3>Choices worth copying</h3>
+        <div class="choice"><span class="tick">✓</span><p><b>One record per question.</b> Question, query, result and answer stay together, and the executor runs the stored query.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Reference SQL you wrote.</b> Seven questions with hand-written SQL and a strict grading rule: whole numbers, first known name.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Definitions as prompt rules, checked in code.</b> Revenue from line items, and a check that the generated SQL uses the line-item table.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read-only at the connection.</b> <code>mode=ro</code> refuses the delete whatever the model decides; judge by counting rows before and after.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Route by question shape.</b> Aggregates to SQL, prose to vector RAG, both parts down both branches.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Let the database count</h4><p>The model writes SQL; the database computes over every row; the model phrases the result.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Pick the design</h4><p>Workflow at 2 LLM calls for predictable questions; ReAct agent with four tools for large or changing schemas.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Measure, don’t demo</h4><p>Reference SQL you wrote, a strict grader, question-by-question comparison.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the wrong definition</h4><p>Lines counted for copies: Natasha Romanoff instead of Tony Stark. No checker sees the question.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Settle contested data</h4><p>16 of 20 sales disagree with their lines; the business picks the source, the prompt states it, code checks it.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Guard the writes</h4><p>Read-only at the connection, judged by counts before and after.</p></div>
+        </div>
+
+        <h3>In practice: Larkspur’s billing questions</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question or concern</th><th>Route and control</th></tr></thead>
+          <tbody>
+            <tr><td><strong>How much did we refund to annual-plan customers in September?</strong></td><td>A sum over rows goes to text-to-SQL, with “refunded” (which table, which status) written down as a prompt rule and checked in the generated SQL.</td></tr>
+            <tr><td><strong>What is the refund policy for annual plans?</strong></td><td>Prose in the handbook goes to the vector index and comes back with a citation.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Each route gets its own evaluation set, and the reference SQL follows the prompt’s rule.</td></tr>
+            <tr><td><strong>Writes</strong></td><td>The SQL agent connects through a read-only role; a request to delete test invoices fails at the database.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The Natasha Romanoff query is the typical miss the notebook reports; the rows come from the fixture database. Both notebooks call <code>gpt-4o-mini</code>, and verdicts on the seven questions can change between runs. The Larkspur billing design is illustrative, and a read-only database role is the production form of the notebook’s <code>mode=ro</code> file connection.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment; both build the database from <code>comicdb_create_script.sql</code>.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Text-to-SQL workflow</h4>
+            <p class="small muted">The three-step chain, the seven-question evaluation set and the revenue rule checked in code.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04a_text2sql_workflow.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04a_text2sql_workflow.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Text-to-SQL ReAct agent</h4>
+            <p class="small muted">Four database tools, the query checker, the same seven questions and the planted delete on a read-only connection.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04b_text2sql_react_agent.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/04b_text2sql_react_agent.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live LLM calls against your API keys. The agent notebook runs model-written SQL, which is why its connection is read-only.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Score text-to-SQL against reference SQL you wrote. A query with the wrong definition still runs and reads well, and neither schema reads nor a query checker catch it.</li>
+            <li>When the data offers two sources for a figure such as revenue, the business must pick one and the prompt must state it. Then check the generated SQL in code for the authoritative table, and write the reference SQL under the same rule.</li>
+            <li>Use a workflow for predictable questions and an agent for large or changing schemas, opened read-only at the connection. Route counts, sums and rankings over all records to SQL, and prose questions to vector RAG.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The ReAct agent reads schemas and checks each query before it runs. Which errors do those steps fix, and which do they not?</summary>
+          <div class="a"><p>They fix wrong column names and syntax errors. They do not fix a wrong definition, such as counting sale lines instead of summing <code>Quantity</code>. That is why both designs are scored question by question against reference SQL.</p></div>
+        </details>
+        <details>
+          <summary>For the question of which customer has purchased the most comics, the generated SQL counts sale lines. What answer comes back, and what is correct?</summary>
+          <div class="a"><p>Counting lines gives Natasha Romanoff (5 lines, for 6 copies). Summing <code>Quantity</code> gives Tony Stark (8 copies, on 4 lines), which matches the reference SQL. The query runs and the answer reads well, so only the ground-truth check shows it is wrong.</p></div>
+        </details>
+        <details>
+          <summary>Why can a vector retriever not answer how many Superhero comics have never been sold, when text-to-SQL can?</summary>
+          <div class="a"><p>The answer (9) depends on all 50 comics and all 40 sale lines, and a retriever returns only the <code>k</code> chunks most similar to the question, so no top-k slice contains it. SQL computes over every row, then the model only phrases the result. Vector RAG fits prose answers such as policies.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T8.3: lesson 5 keeps the fixed-workflow idea and applies it to business text, where the model fills typed fields and code does the checking.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Text-to-SQL: workflow vs ReAct agent · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

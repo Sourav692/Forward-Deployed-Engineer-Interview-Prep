@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dry-run harness and human approval — Forward Deployed Prep</title>
+<meta name="description" content="How a dry run previews an action, how an approval gate pauses on interrupt() and binds the decision to a fingerprint: an interview guide for lesson 1 of T8.3.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:1000px){.crumbs .c-mid{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Advanced Agents</span><span class="c-wide">/</span><span>T8.3</span><span class="c-mid">Human Approval &amp; Applied Single-Agent Builds</span><span class="c-wide">/</span><span class="c-wide">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T8.3 · Lesson 1</div>
+    <h1>Dry-run harness and human approval</h1>
+    <p class="standfirst">Preview the effect, pause for a person, and publish only the exact text they approved. This guide covers the dry run, the approval gate built on <code>interrupt()</code>, the fingerprint that binds a decision to a preview, and how to explain the design in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T8 Advanced Agents</b></span>
+      <span>Module <b>T8.3 Human Approval &amp; Applied Single-Agent Builds</b></span>
+      <span>Built with <b>LangGraph</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A plain tool call joins two moments that must stay apart: the model <em>proposing</em> an action and the system <em>executing</em> it. Show the exact effect, pause for a decision, and publish only the text whose fingerprint was approved.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two pieces</a>
+      <a href="#s3"><span class="n">03</span> The dry run</a>
+      <a href="#s4"><span class="n">04</span> The approval gate</a>
+      <a href="#s5"><span class="n">05</span> Worked run and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: the post nobody previewed</h2></div>
+        <p>The agents in T8.2 gained real reach: they write files, run commands and drive a browser. Every one of them ends a turn by doing something, and so far nothing stood between the model’s decision and its effect.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur’s operations agent drafts posts for the status feed. After the eu-west outage it writes: “The eu-west outage is resolved and all servers are back online. Engineers will publish a root-cause report within 72 hours of recovery.” With a plain tool call, the model proposes the post and the same call publishes it. A wrong number, a promise the engineers never made or a jab at a competitor reaches every customer before anyone reads it.</p>
+        </div>
+        <p>The lesson separates proposing from executing with two pieces. A <strong>dry run</strong> shows the reviewer the exact effect. An <strong>approval gate</strong> pauses the run until a person decides, and ties that decision to the preview they saw.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your agent can publish to a customer-facing feed. How do you make sure a person sees exactly what will go out, that an unclear answer never publishes, and that nothing changes between the moment they approve and the moment the post is sent?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two pieces: a preview and a gate</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Piece A</span>
+            <h3>Dry run: show the effect</h3>
+            <ul>
+              <li>Executes the action’s plan without its effect and reports what the effect would be.</li>
+              <li>Old idea: <code>rsync --dry-run</code>, <code>apt-get --simulate</code>, <code>terraform plan</code>.</li>
+              <li>One rendering step shared by the preview and the live call.</li>
+              <li>Returns the preview plus a fingerprint of the exact text.</li>
+            </ul>
+            <p class="fitline">Answers: <b>what would this change?</b></p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Piece B</span>
+            <h3>Approval gate: wait for a person</h3>
+            <ul>
+              <li>A node that pauses the run with <code>interrupt()</code> and hands over the preview.</li>
+              <li>State waits in the checkpointer under the run’s <code>thread_id</code>.</li>
+              <li>Resumes only with <code>Command(resume=decision)</code> on the same thread.</li>
+              <li>Fails closed: only the exact word <code>approve</code> approves.</li>
+            </ul>
+            <p class="fitline">Answers: <b>may this change happen?</b></p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">Each piece needs the other:</p>
+        <ol>
+          <li><strong>A gate without a trustworthy preview</strong> asks a person to approve something they cannot see. Build the preview from the live code path first.</li>
+          <li><strong>A preview without a gate</strong> is a log line nobody has to read. Pause the run until someone decides.</li>
+          <li><strong>A gate that does not bind the decision to the preview</strong> lets the text change after approval. Store the fingerprint with the approval and recompute it at publish.</li>
+        </ol>
+
+        <h3>The two modes of the tool</h3>
+        <p class="muted small">The lesson’s tool is a mock social-media API that stands in for the Larkspur status feed. Only one call touches the feed.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Call</th><th>Returns</th><th>Changes the feed</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Publish with dry run on</strong></td><td>Status <code>DRY_RUN</code>, the rendered preview, fingerprint <code>c4e9e330698e</code></td><td>No</td></tr>
+            <tr><td><strong>Publish with dry run off</strong></td><td>Status <code>PUBLISHED</code>, post id <code>post_1</code></td><td>Appends one post</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The fingerprint is the lab’s value for the eu-west post: the first 12 hex digits of a SHA-256 hash over the rendered text, post body plus hashtags.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Piece A: a dry run you can trust</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="One code path, two outcomes: the proposed post goes to a render step shared by both modes. With dry run on, the tool returns a preview and the fingerprint c4e9e330698e and the feed is unchanged. With dry run off, it appends the post to the feed as post_1.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- "proposed post" 13 => 117.6 -->
+            <rect x="6" y="80" width="140" height="60" rx="8" class="dg-node"/>
+            <text x="76" y="106" text-anchor="middle" class="dg-label">proposed post</text>
+            <text x="76" y="124" text-anchor="middle" class="dg-label">body + tags</text>
+            <line x1="146" y1="110" x2="176" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- "shared by both modes" 20 => 168 -->
+            <rect x="180" y="80" width="200" height="60" rx="8" class="dg-nodeA"/>
+            <text x="280" y="106" text-anchor="middle" class="dg-label" fill="#2F4BD8">render the text</text>
+            <text x="280" y="124" text-anchor="middle" class="dg-label" fill="#2F4BD8">shared by both modes</text>
+            <line x1="380" y1="110" x2="410" y2="110" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- "dry run?" 8 => 81.6 -->
+            <rect x="414" y="85" width="120" height="50" rx="8" class="dg-node"/>
+            <text x="474" y="115" text-anchor="middle" class="dg-label">dry run?</text>
+            <!-- yes branch: "c4e9e330698e, feed unchanged" 28 => 225.6 -->
+            <path d="M 534 100 L 570 100 L 570 55 L 596 55" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="552" y="70" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes</text>
+            <rect x="600" y="14" width="300" height="82" rx="8" class="dg-nodeA"/>
+            <text x="750" y="36" text-anchor="middle" class="dg-label" fill="#2F4BD8">status DRY_RUN</text>
+            <text x="750" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">preview + fingerprint</text>
+            <text x="750" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">c4e9e330698e</text>
+            <text x="750" y="88" text-anchor="middle" class="dg-label" fill="#2F4BD8">feed unchanged</text>
+            <!-- no branch -->
+            <path d="M 534 120 L 570 120 L 570 165 L 596 165" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <text x="552" y="158" text-anchor="middle" class="dg-label">no</text>
+            <rect x="600" y="130" width="300" height="72" rx="8" class="dg-node"/>
+            <text x="750" y="152" text-anchor="middle" class="dg-label">status PUBLISHED</text>
+            <text x="750" y="170" text-anchor="middle" class="dg-label">append to the feed</text>
+            <text x="750" y="188" text-anchor="middle" class="dg-label">post id post_1</text>
+          </svg>
+          <figcaption>One code path, two outcomes. The preview and the published text come from the same rendering step.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The preview comes from the live code path</h4>
+            <p>Both modes render the post the same way, so the reviewer reads the text the platform will receive. A separate “describe the action” function can drift away from what the live call does: a <strong>drifting preview</strong>, where the reviewer approves one thing and another thing runs.</p>
+          </div>
+          <div class="step">
+            <h4>“Nothing happened” is checked, not assumed</h4>
+            <p>The mock feed is a list the notebook can read back, and every claim that a dry run published nothing is an assertion that the feed is still empty. A real tool needs the same: a sandbox, a staging target or a way to read state back.</p>
+          </div>
+          <div class="step">
+            <h4>The dry run is its own node, before the pause</h4>
+            <p>On resume, LangGraph re-runs the paused node from the top. Anything placed before <code>interrupt()</code> inside the review node runs a second time, and a preview generated there could differ from the one the reviewer approved. Only code that is safe to repeat may sit above the pause.</p>
+          </div>
+        </div>
+
+        <h3>The cost: every consequential tool needs a preview</h3>
+        <p class="muted small">Each tool that changes the world needs its own preview, showing what the reviewer must judge. These rows are the lesson’s illustrative examples beyond the notebook’s post.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Action</th><th>What the dry run must show</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Publish a status post</strong></td><td>The rendered text, hashtags included</td></tr>
+            <tr><td><strong>Send an email</strong></td><td>The rendered message and every recipient</td></tr>
+            <tr><td><strong>Issue a refund</strong></td><td>The amount, the account and the invoice it reverses</td></tr>
+            <tr><td><strong>Delete a server</strong></td><td>The server name and what is stored on it</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Piece B: the approval gate</h2></div>
+        <p>In the harness the gate is the review node. It calls <code>interrupt()</code> with three things: the question, the preview and the fingerprint. Only one branch of the graph can reach the feed, and it checks the fingerprint again first.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 260" role="img" aria-label="The harness graph: propose, where the model drafts the post, then dry_run, which writes the preview and fingerprint, then review, which calls interrupt and saves state in the checkpointer by thread_id. The caller resumes with Command(resume=decision). On approve the publish node rechecks the fingerprint and refuses on a mismatch; anything else goes to cancel, and nothing is published.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- propose: "model drafts" 12 => 110 -->
+            <rect x="6" y="60" width="140" height="60" rx="8" class="dg-node"/>
+            <text x="76" y="86" text-anchor="middle" class="dg-label">propose</text>
+            <text x="76" y="104" text-anchor="middle" class="dg-label">model drafts</text>
+            <line x1="146" y1="90" x2="172" y2="90" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- dry_run: "preview + fingerprint" 21 => 175.2 -->
+            <rect x="176" y="60" width="196" height="60" rx="8" class="dg-node"/>
+            <text x="274" y="86" text-anchor="middle" class="dg-label">dry_run</text>
+            <text x="274" y="104" text-anchor="middle" class="dg-label">preview + fingerprint</text>
+            <line x1="372" y1="90" x2="398" y2="90" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- review: "interrupt()" 11 => 103 -->
+            <rect x="402" y="60" width="150" height="60" rx="8" class="dg-nodeB"/>
+            <text x="477" y="86" text-anchor="middle" class="dg-label" fill="#0B7A5C">review</text>
+            <text x="477" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">interrupt()</text>
+            <!-- approve branch -> publish (code-enforced check): "fingerprint rechecked" 21 => 175.2 -->
+            <path d="M 552 76 L 600 76 L 600 46 L 656 46" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="612" y="34" text-anchor="middle" class="dg-label" fill="#0B7A5C">approve</text>
+            <rect x="660" y="8" width="250" height="76" rx="8" class="dg-warn"/>
+            <text x="785" y="30" text-anchor="middle" class="dg-label" fill="#9A4A0A">publish</text>
+            <text x="785" y="48" text-anchor="middle" class="dg-label" fill="#9A4A0A">fingerprint rechecked</text>
+            <text x="785" y="66" text-anchor="middle" class="dg-label" fill="#9A4A0A">refuses on a mismatch</text>
+            <!-- else branch -> cancel: "nothing published" 17 => 146.4 -->
+            <path d="M 552 104 L 600 104 L 600 134 L 656 134" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <text x="604" y="156" text-anchor="end" class="dg-label">anything else</text>
+            <rect x="660" y="106" width="250" height="56" rx="8" class="dg-node"/>
+            <text x="785" y="128" text-anchor="middle" class="dg-label">cancel</text>
+            <text x="785" y="146" text-anchor="middle" class="dg-label">nothing published</text>
+            <!-- checkpointer: "state saved by thread_id" 24 => 196.8 -->
+            <line x1="477" y1="120" x2="477" y2="186" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrN)"/>
+            <rect x="362" y="190" width="230" height="60" rx="8" class="dg-node"/>
+            <text x="477" y="216" text-anchor="middle" class="dg-label">checkpointer</text>
+            <text x="477" y="234" text-anchor="middle" class="dg-label">state saved by thread_id</text>
+            <!-- caller: "Command(resume=decision)" 24 => 196.8 -->
+            <rect x="60" y="190" width="240" height="60" rx="8" class="dg-node"/>
+            <text x="180" y="216" text-anchor="middle" class="dg-label">caller resumes with</text>
+            <text x="180" y="234" text-anchor="middle" class="dg-label">Command(resume=decision)</text>
+            <path d="M 300 206 L 430 136 L 430 124" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG2)"/>
+          </svg>
+          <figcaption>Piece B: the review node pauses, the state waits by thread_id, and only the approve branch can reach the feed.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Park the run</h4>
+            <p>LangGraph stops at <code>interrupt()</code>, saves its state in the checkpointer under the run’s <code>thread_id</code>, and returns the payload to the caller under <code>__interrupt__</code>. Nothing more happens until someone invokes the graph again.</p>
+          </div>
+          <div class="step">
+            <h4>Resume on the same thread</h4>
+            <p>The caller invokes the graph with <code>Command(resume=decision)</code> on the same thread. The review node re-runs from the top, and this time <code>interrupt()</code> returns the decision. The state waits in the checkpointer for as long as the reviewer takes.</p>
+          </div>
+          <div class="step">
+            <h4>Only the reviewer function changes</h4>
+            <p>The notebook wraps the exchange in a pause-and-resume loop: invoke, and while the result holds an interrupt, pass the payload to a reviewer function and resume with its answer. The reviewer can be a script, a policy check, a console prompt or a review UI that answers hours later from another process. That last one needs a persistent checkpointer, such as SQLite or Postgres, in place of the notebook’s in-memory one.</p>
+          </div>
+        </div>
+
+        <h3>Three rules that make the gate safe</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Fail closed.</b> The decision is normalised by stripping spaces and lowercasing, and only the exact word <code>approve</code> approves. Everything else counts as a rejection.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Approve what was previewed.</b> The approval stores the preview’s fingerprint. The publish node recomputes the fingerprint of the post it is about to send and refuses if the two differ.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Log every decision</b> with the reviewer, the reason, the fingerprint and the time. The audit entry keeps the original answer beside the decision.</p></div>
+
+        <h3>The fail-closed rule against real answers</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Answer typed</th><th>Decision</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><code>approve</code></td><td>approve</td><td>The exact word</td></tr>
+            <tr><td><code>␣Approve␣</code></td><td>approve</td><td>Spaces stripped, case ignored</td></tr>
+            <tr><td><code>approved</code></td><td>reject</td><td>Not the exact word, logged as an unclear answer</td></tr>
+            <tr><td><code>yes</code></td><td>reject</td><td>Logged as an unclear answer</td></tr>
+            <tr><td><code>sure, why not</code></td><td>reject</td><td>Logged as an unclear answer</td></tr>
+            <tr><td><code>reject</code></td><td>reject</td><td>The reviewer’s own reason is kept</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p><code>HumanInTheLoopMiddleware</code> from lesson 4 of T7.2 gives a <code>create_agent</code> agent a pause before a tool call, built on the same <code>interrupt()</code> and checkpointer. Building the gate by hand adds the two parts this lesson needs: a preview of the effect, and a fingerprint that ties the approval to it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Worked run and failure cases</h2></div>
+
+        <h3>One run of the harness on the eu-west post</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>What happens</th><th>State and feed</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Propose</strong></td><td>The model turns the request into the post body and its hashtags as structured output</td><td>Nothing rendered yet</td></tr>
+            <tr><td><strong>2. Dry run</strong></td><td>Its own node, which runs once, renders the preview</td><td>Fingerprint <code>c4e9e330698e</code> in state; feed still empty, checked by reading it back</td></tr>
+            <tr><td><strong>3. Review</strong></td><td><code>interrupt()</code> with the question, the preview and the fingerprint; the on-call lead reads the preview</td><td>Saved in the checkpointer under the run’s <code>thread_id</code></td></tr>
+            <tr><td><strong>4. Decide</strong></td><td><code>Command(resume=...)</code> on the same thread; the lead types <code>approve</code></td><td>Audit log records reviewer, reason, fingerprint and time</td></tr>
+            <tr><td><strong>5. Publish</strong></td><td>The fingerprint is recomputed from the post in state and compared with the approved one</td><td>They match, and the post goes out as <code>post_1</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Planted failure: an edit after approval</h3>
+        <p>The notebook plants <strong>post-approval drift</strong> by editing the paused post directly in the checkpointed state, appending “ Buy now!!!”, and then approving. The lesson’s approval-gate lab runs the same harness in the page; checked against the reference graph on 315 runs (3 drafts, 3 kinds of edit, 35 typed answers), it agrees on every final status, fingerprint and audit entry. With the eu-west post approved at <code>c4e9e330698e</code>, three versions reach the publish node:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Change after the preview</th><th>Fingerprint at publish</th><th>Final status</th><th>Feed</th></tr></thead>
+          <tbody>
+            <tr><td><strong>No change</strong></td><td class="num">c4e9e330698e</td><td><code>PUBLISHED as post_1</code></td><td>One post</td></tr>
+            <tr><td><strong>“72 hours” edited to “48 hours”</strong></td><td class="num">11673ae3c1d4</td><td><code>REFUSED: the post differs from the approved preview</code></td><td>Empty; the audit log still shows the <code>approve</code></td></tr>
+            <tr><td><strong>“ Buy now!!!” appended</strong></td><td class="num">78879f196e7d</td><td><code>REFUSED: the post differs from the approved preview</code></td><td>Empty; the audit log still shows the <code>approve</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The lesson recomputed all three fingerprints from the lab’s post text with Python’s <code>hashlib</code>. A one-phrase edit changes the fingerprint as completely as a new sentence. The <code>approve</code> in the refused runs is correct: the reviewer approved <code>c4e9e330698e</code>, and the text that tried to publish was something else.</p>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Drifting preview</div>
+            <span class="k">Risk</span>
+            <p class="small">A separate “describe the action” function builds the preview. The reviewer approves one thing and another thing runs.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Render the preview through the same code path as the live call, in its own node before the pause.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Read the feed back after every dry run and assert it is still empty.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Lenient gate</div>
+            <span class="k">Risk</span>
+            <p class="small">“Yes” counts as approval, so the gate approves whatever a person half-meant.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Strip and lowercase the answer; only <code>approve</code> approves. Log <code>yes</code>, <code>approved</code> and <code>sure, why not</code> as unclear answers.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Feed planted answers through the rule; none of them may publish.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Post-approval drift</div>
+            <span class="k">Risk</span>
+            <p class="small">Any change between what the reviewer read and what is about to run, such as “ Buy now!!!” appended in the checkpointed state.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Store the fingerprint with the approval; recompute it at publish and refuse on a mismatch.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Edit a paused run with <code>update_state</code>, approve it, and check the feed stays empty.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: the gate is only as good as its reviewer</span>
+          <p>Approve the uptime post in the lab (“Larkspur Cloud now beats every other host on uptime”) and it reaches the feed. The gate enforces the decision, and it cannot judge the content.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One rendering step for both modes.</b> The preview and the published text come from the same code, so the reviewer reads what the platform will receive.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read state back after a dry run.</b> “Nothing happened” is an assertion that the feed is still empty, not an assumption.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put the dry run in its own node.</b> The review node re-runs from the top on resume, so only code that is safe to repeat sits above <code>interrupt()</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Fail closed on the exact word.</b> Strip spaces, lowercase, accept only <code>approve</code>, and keep the original answer in the audit entry.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Bind approval to a fingerprint.</b> The first 12 hex digits of a SHA-256 hash over the rendered text, recomputed by the publish node.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Swap reviewers, keep the loop.</b> A script, a policy check, a console prompt and a review UI all plug into the same pause-and-resume loop and the same decision rule.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Split propose from execute</h4><p>A plain tool call joins the model’s proposal and the system’s effect. Put a preview and a decision between them.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Make the preview trustworthy</h4><p>Same code path as the live call, state read back to prove nothing changed, its own node before the pause.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Pause with interrupt()</h4><p>State saved under the <code>thread_id</code>, resumed with <code>Command(resume=...)</code> on the same thread.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Fail closed</h4><p>Only the exact word <code>approve</code> approves; <code>yes</code> is an unclear answer and a rejection.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Bind approval to the text</h4><p>Store the fingerprint, recompute it at publish, refuse on any edit. A one-phrase change needs a new preview and a new decision.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Name the limits</h4><p>Staleness, persistence and reviewer quality, each with the fix you would add.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Control flow</strong></td><td>propose, dry_run, review, then publish or cancel; only one branch reaches the feed.</td></tr>
+            <tr><td><strong>Persistence</strong></td><td>The in-memory checkpointer loses a paused run on restart; SQLite or Postgres before reviewers answer from another process.</td></tr>
+            <tr><td><strong>Integrity</strong></td><td>SHA-256 fingerprint over body plus hashtags, stored with the approval, recomputed at publish.</td></tr>
+            <tr><td><strong>Audit</strong></td><td>Reviewer, reason, fingerprint and time for every decision, with the original answer beside it.</td></tr>
+            <tr><td><strong>Staleness</strong></td><td>The fingerprint covers the text, not the world: a post approved four hours later still matches if the incident reopened. Add an approval expiry or a precondition checked at publish.</td></tr>
+            <tr><td><strong>Reviewer quality</strong></td><td>Nothing measures whether approvals are read; add approval-rate and time-to-decision monitoring.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The harness tested an unclear answer and an edit after the preview, on a mock feed. The fingerprints and statuses on this page come from the lab and its fixed post text; the notebook’s own posts are drafted by <code>gpt-4o-mini</code>, so their text and fingerprints differ on every run. Approval expiry, a persistent checkpointer and reviewer monitoring are extensions you would propose, not parts of the notebook.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs the notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Dry-run harness</h4>
+            <p class="small muted">A tool with a dry-run mode, a review node that pauses with <code>interrupt()</code>, scripted and console reviewers, and the two fail-closed tests.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/01a_dry_run_harness.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/01a_dry_run_harness.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live LLM calls against your API keys. The default path uses a scripted reviewer so it runs unattended; set <code>INTERACTIVE_REVIEW = True</code> to type the decision yourself.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A dry run renders the effect through the same code path as the live call and changes nothing. Check that by reading state back, and put the dry run in its own node before the pause.</li>
+            <li>The gate pauses with <code>interrupt()</code>, saves state under the <code>thread_id</code> and waits for <code>Command(resume=...)</code>. Accept only the exact word <code>approve</code> and log every decision with reviewer, reason, fingerprint and time.</li>
+            <li>Tie the approval to a fingerprint of the previewed text and recompute it before publishing. Any edit after review, even one phrase, needs a new preview and a new decision.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why must the dry run be its own graph node before the review node, rather than code inside the review node?</summary>
+          <div class="a"><p>On resume LangGraph re-runs the paused node from the top, so anything placed before <code>interrupt()</code> in the review node runs twice. A preview generated there could differ from the one the reviewer approved.</p></div>
+        </details>
+        <details>
+          <summary>The eu-west post is approved, then 72 hours is edited to 48 hours before it publishes. What happens, and what does the audit log show?</summary>
+          <div class="a"><p>The fingerprint at publish is <code>11673ae3c1d4</code>, not the approved <code>c4e9e330698e</code>, so the publish node returns <code>REFUSED: the post differs from the approved preview</code>. The audit log still shows an <code>approve</code>, and that is correct: the reviewer approved <code>c4e9e330698e</code>. Any edit after review needs a new preview and a new decision.</p></div>
+        </details>
+        <details>
+          <summary>A reviewer answers the approval prompt with yes. Does the post go out, and why is that the right behaviour?</summary>
+          <div class="a"><p>No. The gate fails closed: the answer is stripped and lowercased, and only the exact word <code>approve</code> approves. <code>yes</code> and <code>approved</code> are rejections, logged as unclear answers. An ambiguous answer should never publish.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T8.3: lesson 2, research and competitive-intelligence agents, builds agents that only read. Their risk is a wrong claim, and the guard moves from a person’s approval to checks in code.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Dry-run harness and human approval · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>
