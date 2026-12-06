@@ -13,6 +13,11 @@
 > - **Connect** a stdio host to a remote server through a bridge, and name what the bridge exposes.
 > - **Keep** stdout for the protocol and send every log line to stderr.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/mcp-servers-with-claude-desktop.html
+title: MCP servers with Claude Desktop
+```
+
 Larkspur's support team wants the handbook server inside Claude Desktop, where staff can ask about refund windows while they work. The server passes every test in a terminal. In the host it writes its files somewhere unexpected, and a second build that prints a start-up banner only fails some of the time. Both problems come from how a host launches and talks to a server, not from the server's tools.
 
 ## Claude Desktop

@@ -12,6 +12,11 @@
 > - **Compare** Streamable HTTP in its stateful and stateless modes, in requests, session headers and what fails across replicas.
 > - **Choose** a transport for a Larkspur server from who owns the process, what the server keeps per client and how it scales.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/building-mcp-servers-and-clients/transports-sse-and-streamable-http.html
+title: Transports: SSE and streamable HTTP
+```
+
 A Larkspur client sends `tools/call` to the status server over HTTP and gets `202 Accepted` back. The POST succeeded, yet its body holds no incident report. The answer arrives somewhere else, on a stream the client opened earlier.
 
 A second Larkspur client talks to the handbook server through a load balancer. Its first calls work. Then every request gets `404 Session not found`, although the server is healthy.

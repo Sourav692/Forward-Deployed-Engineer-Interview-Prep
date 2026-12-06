@@ -13,6 +13,11 @@
 > - **Choose** between all-or-nothing loading and a degraded start when one server is down.
 > - **Separate** a failure during discovery from a failure during a call.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/building-mcp-servers-and-clients/multi-server-mcp.html
+title: Multi-server MCP
+```
+
 Larkspur runs two MCP servers for its support assistant. The handbook server answers policy questions; the status server reads live status pages. One morning the status server's command is missing from the host. The assistant starts with no tools at all, and refund questions it could have answered from the handbook go unanswered too.
 
 The lesson's project combines two small servers behind one client. Replaying it, with a Larkspur handbook and status server alongside, shows where the tool list comes from, where it breaks, and what to decide before it does.
