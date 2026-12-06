@@ -17,9 +17,12 @@ tags: [interview, integration, system design, inventory, trade-offs, worked case
 
 ## Start with the diagram with no owner
 
-Aled, a candidate for a forward deployed role, was given a one-line prompt: "A retailer wants its stock levels on an online marketplace. Design it." Within three minutes he had drawn a message queue, a stream processor, a cache and a sync service, with arrows in both directions. Then the interviewer asked which system owned the number being sent, and Aled did not know. Everything he drew was reasonable, and none of it could be judged without an owner, the only question that decides whether the marketplace oversells. Call this **the diagram with no owner**.
+- Aled, a candidate for a forward deployed role, was given a one-line prompt: "A retailer wants its stock levels on an online marketplace.
+- Design it." Within three minutes he had drawn a message queue, a stream processor, a cache and a sync service, with arrows in both directions.
+- Then the interviewer asked which system owned the number being sent, and Aled did not know.
+- Everything he drew was reasonable, and none of it could be judged without an owner, the only question that decides whether the marketplace oversells. Call this **the diagram with no owner**.
 
-This lesson replays the round properly, using Stanway Outdoor from [designing a retailer marketplace integration](designing-a-retailer-marketplace-integration.md). The order of the answer matters as much as its content. The general shape of a design round is in [the twelve-part design framework](../../../ai-system-design/ai-systems-design/design-framework/the-twelve-part-design-framework.md); an integration round compresses it around ownership and one flow.
+- This lesson replays the round properly, using Stanway Outdoor from [designing a retailer marketplace integration](designing-a-retailer-marketplace-integration.md). The order of the answer matters as much as its content. The general shape of a design round is in [the twelve-part design framework](../../../ai-system-design/ai-systems-design/design-framework/the-twelve-part-design-framework.md); an integration round compresses it around ownership and one flow.
 
 > **What you'll learn**
 >
@@ -42,7 +45,7 @@ Say the result aloud: "OMS owns available-to-sell, flowing one way to the market
 
 ## Minutes 5 to 15: one core flow
 
-Trace one update end to end before adding scale. A shop sells a tent. Figure 1 follows it.
+- Trace one update end to end before adding scale. A shop sells a tent. Figure 1 follows it.
 
 ```mermaid
 sequenceDiagram
@@ -60,13 +63,13 @@ sequenceDiagram
 
 *Figure 1: The core inventory flow. The checkpoint moves only after the marketplace confirms.*
 
-Two choices carry the design. First, send **absolute values**, "available is 5", never "subtract 1". A repeated absolute value is harmless. A repeated delta corrupts stock. Second, **coalesce per SKU**. If a tent changes eight times in five seconds, only the last value matters. Coalescing and lanes against a rate limit are taught in [rate limits, backlogs and two-way sync](../connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync.md).
+- Two choices carry the design. First, send **absolute values**, "available is 5", never "subtract 1". A repeated absolute value is harmless. A repeated delta corrupts stock. Second, **coalesce per SKU**. If a tent changes eight times in five seconds, only the last value matters. Coalescing and lanes against a rate limit are taught in [rate limits, backlogs and two-way sync](../connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync.md).
 
-The numbers work. At the 40-a-second peak, Stanway sees about 150 distinct SKUs change in a five-second window. That is one bulk call every five seconds, well under one call a second, far inside the 14 a second the live outbound lane is given.
+- The numbers work. At the 40-a-second peak, Stanway sees about 150 distinct SKUs change in a five-second window. That is one bulk call every five seconds, well under one call a second, far inside the 14 a second the live outbound lane is given.
 
 ## Minutes 15 to 25: correctness at each boundary
 
-Now walk the boundaries the update crosses and say what can go wrong at each.
+- Now walk the boundaries the update crosses and say what can go wrong at each.
 
 | Boundary | What can go wrong | What makes it correct |
 |---|---|---|
@@ -79,7 +82,7 @@ Now walk the boundaries the update crosses and say what can go wrong at each.
 
 *Table 1: Correctness at each boundary. Every row survives a repeat.*
 
-This is where an interviewer probes, so keep each answer to one sentence and offer depth only when asked. The partner-facing contract that the bulk call relies on is taught in [an API partners build against](../partner-apis-and-bulk-transfer/an-api-partners-build-against.md). Retry policy has its own home in [retries, circuit breakers and bulkheads](../../../production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md).
+- This is where an interviewer probes, so keep each answer to one sentence and offer depth only when asked. The partner-facing contract that the bulk call relies on is taught in [an API partners build against](../partner-apis-and-bulk-transfer/an-api-partners-build-against.md). Retry policy has its own home in [retries, circuit breakers and bulkheads](../../../production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md).
 
 ## Minutes 25 to 35: scale, security, observability
 
@@ -91,9 +94,10 @@ Add these only once the core flow is sound.
 
 ## Minutes 35 to 40: the main trade-off
 
-Close with one trade-off, stated plainly. For inventory it is freshness against oversell risk and lost sales.
+- Close with one trade-off, stated plainly. For inventory it is freshness against oversell risk and lost sales.
 
-Even at 60 seconds, a fast seller can sell its last unit in the shop and again on the marketplace in the same minute. Stanway holds back a **buffer**: for SKUs selling more than 10 units an hour, it lists 2 fewer than are available. Those last units sell only in shops and on the website.
+- Even at 60 seconds, a fast seller can sell its last unit in the shop and again on the marketplace in the same minute.
+- Stanway holds back a **buffer**: for SKUs selling more than 10 units an hour, it lists 2 fewer than are available. Those last units sell only in shops and on the website.
 
 "I accept a few lost marketplace sales on fast sellers to keep cancellations near zero, because the marketplace penalises cancellations and not missed sales. I would tune the buffer from the drift and cancellation data after launch."
 

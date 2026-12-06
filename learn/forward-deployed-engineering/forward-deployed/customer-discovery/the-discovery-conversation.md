@@ -17,9 +17,12 @@ tags: [discovery, clarifying questions, decomposition round, framing, interview]
 
 ## Start with the diagram drawn at the kickoff
 
-A regional insurer's head of customer service opens the kickoff with one line: "We want AI to improve support." The FDE, keen to show momentum, has a retrieval index, an agent and three tools on the whiteboard before the coffee is cold. Three weeks later the sponsor asks how they will know in three months whether it worked. Nobody can answer, because nobody asked who handles the tickets, which ones take longest, or whether the goal was deflection, speed or quality. Call this **the premature diagram**: a design drawn before anyone agreed what it was for.
+- A regional insurer's head of customer service opens the kickoff with one line: "We want AI to improve support." The FDE, keen to show momentum, has a retrieval index, an agent and three tools on the whiteboard before the coffee is cold.
+- Three weeks later the sponsor asks how they will know in three months whether it worked.
+- Nobody can answer, because nobody asked who handles the tickets, which ones take longest, or whether the goal was deflection, speed or quality.
+- Call this **the premature diagram**: a design drawn before anyone agreed what it was for.
 
-A decomposition round replays this meeting in 45 minutes, and interviewers score the same mistake.
+- A decomposition round replays this meeting in 45 minutes, and interviewers score the same mistake.
 
 > **What you'll learn**
 >
@@ -30,9 +33,12 @@ A decomposition round replays this meeting in 45 minutes, and interviewers score
 
 ## Start from the prompt as given
 
-The interview version of that kickoff is a one-line prompt: "A large enterprise wants to use AI to improve customer support. How would you approach it?" It is not an invitation to draw a retrieval-augmented generation (RAG) diagram. It tests whether you can turn an ambiguous ask into a user, an outcome and a set of constraints before proposing anything. Like the sponsor's line, it says nothing about who the user is, what is slow today, or how anyone would know the project worked.
+- The interview version of that kickoff is a one-line prompt: "A large enterprise wants to use AI to improve customer support.
+- How would you approach it?" It is not an invitation to draw a retrieval-augmented generation (RAG) diagram. It tests whether you can turn an ambiguous ask into a user, an outcome and a set of constraints before proposing anything.
+- Like the sponsor's line, it says nothing about who the user is, what is slow today, or how anyone would know the project worked.
 
-A design cannot be judged against an outcome nobody stated. So the round is scored on the order of work as much as on the answer. The question bank this module draws on recommends seven steps, shown in Figure 1.
+- A design cannot be judged against an outcome nobody stated. So the round is scored on the order of work as much as on the answer.
+- The question bank this module draws on recommends seven steps, shown in Figure 1.
 
 ```mermaid
 flowchart TD
@@ -50,7 +56,7 @@ flowchart TD
 
 *Figure 1: The seven steps of a decomposition round. The solution first appears at step five, after four framing steps that make it checkable.*
 
-The solution does not appear until step five. The four framing steps come first, and they are what make the later steps checkable.
+- The solution does not appear until step five. The four framing steps come first, and they are what make the later steps checkable.
 
 ## Open with one framing sentence
 
@@ -64,7 +70,7 @@ That sentence buys time without looking evasive. It also tells the interviewer t
 
 ## Ask the questions that change the design
 
-A clarifying question is only worth asking if its answer changes something. The questions fall into five families, and each family settles a different part of the design.
+- A clarifying question is only worth asking if its answer changes something. The questions fall into five families, and each family settles a different part of the design.
 
 | What is still unknown | Questions to ask |
 |---|---|
@@ -76,7 +82,7 @@ A clarifying question is only worth asking if its answer changes something. The 
 
 *Table 1: The five families of clarifying questions and the part of the design each one settles.*
 
-Five questions are usually enough to start. Pick the ones whose answers would move the design most, and state an assumption for the rest.
+- Five questions are usually enough to start. Pick the ones whose answers would move the design most, and state an assumption for the rest.
 
 > **Warning:** "I would use RAG and agents" is the most common losing opening. It names a technology before naming a user or an outcome. Every later choice then has nothing to be measured against, and the interviewer marks the answer as solution-first.
 
@@ -108,7 +114,7 @@ The tenth mistake sums up the rest: an impressive technical answer that never co
 
 ## Worked example: opening the customer-support prompt
 
-Take the support prompt from the opening story. The switcher compares the two ways the first two minutes can go.
+- Take the support prompt from the opening story. The switcher compares the two ways the first two minutes can go.
 
 <div class="learning-widget evidence-switcher" id="opening-switcher">
 <p class="widget-intro">The same customer-support prompt, opened two ways. Compare what each opening fixes before any component is drawn.</p>
@@ -121,11 +127,12 @@ Take the support prompt from the opening story. The switcher compares the two wa
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-In a real engagement the framed questions are only the start. The next lesson, [observing the work](observing-the-work.md), covers what no meeting shows you.
+- In a real engagement the framed questions are only the start. The next lesson, [observing the work](observing-the-work.md), covers what no meeting shows you.
 
 ## Tell the decomposition round from the design round
 
-Many FDE loops also include an AI system design round, and the two overlap. Decomposition asks what to solve and how to break it down. System design asks how to build and run the solution once the problem is fixed. Company names for the rounds vary, so read Table 2 as a preparation guide, not a rubric.
+- Many FDE loops also include an AI system design round, and the two overlap. Decomposition asks what to solve and how to break it down.
+- System design asks how to build and run the solution once the problem is fixed. Company names for the rounds vary, so read Table 2 as a preparation guide, not a rubric.
 
 | | Decomposition round | AI system design round |
 |---|---|---|
@@ -138,7 +145,9 @@ Many FDE loops also include an AI system design round, and the two overlap. Deco
 
 *Table 2: The two rounds compared. A design round still opens with requirements, and a decomposition round still needs technical depth.*
 
-The customer-support prompt shows the difference. As a decomposition prompt it reads "Our support team is overwhelmed. How could AI help?" The framed opening above finds the user and outcome. A good close then names the first version and its parts: "I'd start with policy lookup and reply drafting for delivery tickets, as a copilot that agents approve. It breaks into ticket classification, permission-aware retrieval, draft generation and agent review. Success is lower handling time with no drop in resolution rate."
+- The customer-support prompt shows the difference. As a decomposition prompt it reads "Our support team is overwhelmed. How could AI help?" The framed opening above finds the user and outcome.
+- A good close then names the first version and its parts: "I'd start with policy lookup and reply drafting for delivery tickets, as a copilot that agents approve. It breaks into ticket classification, permission-aware retrieval, draft generation and agent review.
+- Success is lower handling time with no drop in resolution rate."
 
 As a design prompt the same case reads "Design that support copilot for 5,000 agents." The problem is now given, and the time goes on how the parts behave together:
 

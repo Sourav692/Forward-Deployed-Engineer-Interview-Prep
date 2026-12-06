@@ -17,7 +17,10 @@ tags: [cost, tokens, model routing, retrieval-augmented generation, batching]
 
 ## Start with the cheaper answer that costs more
 
-Hartfell Energy, a utility, gave its field engineers a retrieval-augmented generation (RAG) assistant over equipment manuals and past work orders, answering about 200,000 questions a month. When finance asked for the model bill to come down, the team cut the retrieved context from 12 passages to 4, and the bill fell from $6,000 to $3,600 a month. Within two weeks failed answers rose from 15 to 30 per cent, engineers phoned the support desk instead, and Hartfell reckons each failed answer costs about $4 in desk time and delay. Nkem, the forward deployed engineer, was asked why the cheaper assistant was costing more. Call this **the cheaper answer that costs more**: a saving measured per model call that raised the cost of each job done.
+- Hartfell Energy, a utility, gave its field engineers a retrieval-augmented generation (RAG) assistant over equipment manuals and past work orders, answering about 200,000 questions a month.
+- When finance asked for the model bill to come down, the team cut the retrieved context from 12 passages to 4, and the bill fell from $6,000 to $3,600 a month.
+- Within two weeks failed answers rose from 15 to 30 per cent, engineers phoned the support desk instead, and Hartfell reckons each failed answer costs about $4 in desk time and delay.
+- Nkem, the forward deployed engineer, was asked why the cheaper assistant was costing more. Call this **the cheaper answer that costs more**: a saving measured per model call that raised the cost of each job done.
 
 > **What you'll learn**
 >
@@ -31,9 +34,9 @@ Hartfell Energy, a utility, gave its field engineers a retrieval-augmented gener
 
 **Cost per successful task** divides everything a task costs by the tasks that succeeded. For Hartfell that includes model tokens, reranking and the $4 each failure costs downstream. A cost per call ignores failures, so it rewards changes that make answers cheaper and worse.
 
-Success needs a definition the customer agrees with. Building the graded set behind it is covered in [evaluating on the customer's work](../../fde-building-in-the-estate/ai-delivery-in-customer-estates/evaluating-on-the-customers-work.md). Hartfell counts an answer as successful when the engineer did not escalate and a weekly graded sample confirms it was correct and cited the right manual.
+- Success needs a definition the customer agrees with. Building the graded set behind it is covered in [evaluating on the customer's work](../../fde-building-in-the-estate/ai-delivery-in-customer-estates/evaluating-on-the-customers-work.md). Hartfell counts an answer as successful when the engineer did not escalate and a weekly graded sample confirms it was correct and cited the right manual.
 
-The switcher compares three context settings on the same questions. Prices are illustrative: $3 per million input tokens and $15 per million output tokens, with 400 output tokens per answer.
+- The switcher compares three context settings on the same questions. Prices are illustrative: $3 per million input tokens and $15 per million output tokens, with 400 output tokens per answer.
 
 <div class="learning-widget evidence-switcher" id="context-switcher">
 <p class="widget-intro">Hartfell's assistant, 200,000 questions a month. A failed answer costs $4 downstream. Choose a context setting.</p>
@@ -48,7 +51,7 @@ The switcher compares three context settings on the same questions. Prices are i
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Count model cost per request alone and the 4-passage setting looks best, at $0.018. That is why the metric must include failures.
+- Count model cost per request alone and the 4-passage setting looks best, at $0.018. That is why the metric must include failures.
 
 ## Context budgets
 
@@ -65,11 +68,11 @@ More context is not always better either. Models can miss facts placed in the mi
 
 **Routing** sends each request to the cheapest model that handles it well. About 60 per cent of Hartfell's questions are lookups, such as a torque value or a part number. Sending those to a model at a tenth of the price brings model spend to 0.6 × 0.1 + 0.4 = 0.46 of before, if success holds on that share. Measure success per route, because a router that misjudges hard questions as easy saves money and fails tasks.
 
-A **fallback** model takes over when the primary is down or slow. It is often a different model, with different quality. Hartfell's fallback scored 72 per cent on the graded set against 86 for the primary. Decide in advance which tasks may use it. Hartfell lets lookups fall back, but questions about isolation procedures return the manual's section and a notice instead of a weaker answer. Label fallback answers in logs, and alert when the fallback share rises. The T16.10 lesson on [model routing and prompt discipline](../../../production-ai-engineering/production-ai/cost-and-latency/model-routing-and-prompt-discipline.md) covers routers and cascades. Choosing which models to compare before launch is covered in [picking a model for a customer](../../fde-building-in-the-estate/choosing-the-ai-approach/picking-a-model-for-a-customer.md).
+- A **fallback** model takes over when the primary is down or slow. It is often a different model, with different quality. Hartfell's fallback scored 72 per cent on the graded set against 86 for the primary. Decide in advance which tasks may use it. Hartfell lets lookups fall back, but questions about isolation procedures return the manual's section and a notice instead of a weaker answer. Label fallback answers in logs, and alert when the fallback share rises. The T16.10 lesson on [model routing and prompt discipline](../../../production-ai-engineering/production-ai/cost-and-latency/model-routing-and-prompt-discipline.md) covers routers and cascades. Choosing which models to compare before launch is covered in [picking a model for a customer](../../fde-building-in-the-estate/choosing-the-ai-approach/picking-a-model-for-a-customer.md).
 
 ## Streaming and batch size
 
-Streaming and batching are often confused. One improves how fast an answer feels. The other lowers cost for work that can wait.
+- Streaming and batching are often confused. One improves how fast an answer feels. The other lowers cost for work that can wait.
 
 | Technique | Changes | Does not change |
 | --- | --- | --- |
@@ -79,11 +82,11 @@ Streaming and batching are often confused. One improves how fast an answer feels
 
 *Table 1: What streaming and batching change. Hartfell's answers are about 400 tokens, generated at about 50 a second.*
 
-Choose batch size from the provider's rate limits and the cost of retrying a failed batch, and make each item idempotent so a retry does not duplicate it. The T16.10 lesson on [latency, prefill, decode and streaming](../../../production-ai-engineering/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail.md) explains where generation time goes.
+- Choose batch size from the provider's rate limits and the cost of retrying a failed batch, and make each item idempotent so a retry does not duplicate it. The T16.10 lesson on [latency, prefill, decode and streaming](../../../production-ai-engineering/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail.md) explains where generation time goes.
 
 ## Where a RAG system's money goes
 
-A cost breakdown starts from the request path and adds the jobs that run behind it.
+- A cost breakdown starts from the request path and adds the jobs that run behind it.
 
 ```mermaid
 flowchart LR
@@ -109,7 +112,7 @@ flowchart LR
 
 *Table 2: Hartfell's monthly breakdown after the reranking change. Illustrative prices: embedding at $0.10 per million tokens, 400 tokens per passage.*
 
-The re-embedding line was a surprise. Each night the job re-embedded 800 million tokens, although only about 2 per cent of passages had changed. Storing a hash of each passage's text and embedding only new or changed ones cut that line from $2,400 to about $48. The [RAG and agent cost controls](../../../production-ai-engineering/production-ai/cost-and-latency/rag-and-agent-cost-controls.md) lesson in T16.10 covers further levers.
+- The re-embedding line was a surprise. Each night the job re-embedded 800 million tokens, although only about 2 per cent of passages had changed. Storing a hash of each passage's text and embedding only new or changed ones cut that line from $2,400 to about $48. The [RAG and agent cost controls](../../../production-ai-engineering/production-ai/cost-and-latency/rag-and-agent-cost-controls.md) lesson in T16.10 covers further levers.
 
 ## Limits of this lesson
 

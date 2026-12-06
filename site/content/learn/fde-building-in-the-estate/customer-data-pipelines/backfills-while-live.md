@@ -3,7 +3,11 @@
 
 ## Start with the day that counted twice
 
-Kilbride Energy, the supplier from the first lesson, moved its meter files to a new storage location, and for 90 days the provider kept writing to the old one. The daily batch read the new location, loaded nothing for those days and raised no alarm. The files were safe, so Joel, the forward deployed engineer, wrote a backfill that read every file from the start of the gap to the latest and inserted the readings, and started it on a Tuesday afternoon. It ran into Wednesday's 06:00 daily load and both read Tuesday's file, so Tuesday counted twice. It took most of the warehouse's capacity, so the daily load finished five hours late and the billing assistant showed stale data all morning. And for three of the 90 days the provider had later sent corrected files, which the backfill ignored in favour of the originals. Call this **the backfill that fought the daily load**: two jobs writing the same tables with no agreed boundary.
+- Kilbride Energy, the supplier from the first lesson, moved its meter files to a new storage location, and for 90 days the provider kept writing to the old one.
+- The daily batch read the new location, loaded nothing for those days and raised no alarm.
+- The files were safe, so Joel, the forward deployed engineer, wrote a backfill that read every file from the start of the gap to the latest and inserted the readings, and started it on a Tuesday afternoon. It ran into Wednesday's 06:00 daily load and both read Tuesday's file, so Tuesday counted twice. It took most of the warehouse's capacity, so the daily load finished five hours late and the billing assistant showed stale data all morning.
+- And for three of the 90 days the provider had later sent corrected files, which the backfill ignored in favour of the originals.
+- Call this **the backfill that fought the daily load**: two jobs writing the same tables with no agreed boundary.
 
 > **What you'll learn**
 >
@@ -14,9 +18,10 @@ Kilbride Energy, the supplier from the first lesson, moved its meter files to a 
 
 ## Draw the boundary first
 
-A **backfill** loads historical data that the normal pipeline missed or never had. Running one while the daily load continues is safe only if each day has exactly one owner.
+- A **backfill** loads historical data that the normal pipeline missed or never had. Running one while the daily load continues is safe only if each day has exactly one owner.
 
-Pick a **cutover date** and write it down. Kilbride chose 12 March. The daily load owns 12 March and every day after it. The backfill owns the 90 days before it, 12 December to 11 March. Neither touches the other's days. They can never write the same partition.
+- Pick a **cutover date** and write it down. Kilbride chose 12 March. The daily load owns 12 March and every day after it. The backfill owns the 90 days before it, 12 December to 11 March.
+- Neither touches the other's days. They can never write the same partition.
 
 Figure 1 shows the split.
 
@@ -35,9 +40,10 @@ flowchart LR
 
 *Figure 1: One owner per day. A run table records which job owns each day and whether it is done.*
 
-Count the days. 12 December to 11 March is 20 days in December, 31 in January, 28 in February and 11 in March: 90 in a non-leap year. Ending on 10 March would have left a one-day gap. An off-by-one error at the boundary doubles or skips a day. Write both ends down and check the count.
+- Count the days. 12 December to 11 March is 20 days in December, 31 in January, 28 in February and 11 in March: 90 in a non-leap year.
+- Ending on 10 March would have left a one-day gap. An off-by-one error at the boundary doubles or skips a day. Write both ends down and check the count.
 
-A **run table** with one row per day, its owner, its last run ID and its status makes the boundary visible. Either job refuses to write a day it does not own.
+- A **run table** with one row per day, its owner, its last run ID and its status makes the boundary visible. Either job refuses to write a day it does not own.
 
 ## Write so any day can be rerun
 
@@ -61,7 +67,7 @@ The arithmetic sets expectations. 90 days at 19.2 million readings a day is abou
 
 ## Validate, then publish
 
-The walkthrough follows one backfilled day from file to the billing view.
+- The walkthrough follows one backfilled day from file to the billing view.
 
 <div class="walkthrough learning-widget" id="backfill-walkthrough">
 <p class="widget-intro">One day in Kilbride's backfill, 4 January, from the old storage location to the billing assistant.</p>
@@ -70,11 +76,11 @@ The walkthrough follows one backfilled day from file to the billing view.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Reconciliation as a standing check, not only during a backfill, is taught in [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs).
+- The walkthrough is a scripted illustration. Reconciliation as a standing check, not only during a backfill, is taught in [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs).
 
 ## Lineage so people trust the numbers
 
-After a gap, people doubt the data. Billing agents at Kilbride had told customers "we have no readings for you" for three months. They needed to know which figures were new, where they came from and whether they matched the source.
+- After a gap, people doubt the data. Billing agents at Kilbride had told customers "we have no readings for you" for three months. They needed to know which figures were new, where they came from and whether they matched the source.
 
 **Lineage** records where each piece of data came from and what produced it. For a pipeline, record per partition:
 

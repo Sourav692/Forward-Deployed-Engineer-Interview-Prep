@@ -34,7 +34,7 @@ Taught in [one design, three audiences](/learn/fde-in-the-field/stakeholder-comm
 
 ## Workshops and demos
 
-Taught in [workshops and reviews that decide](/learn/fde-in-the-field/stakeholder-communication/workshops-and-reviews-that-decide) and [demos that tell the truth](/learn/fde-in-the-field/stakeholder-communication/demos-that-tell-the-truth).
+- Taught in [workshops and reviews that decide](/learn/fde-in-the-field/stakeholder-communication/workshops-and-reviews-that-decide) and [demos that tell the truth](/learn/fde-in-the-field/stakeholder-communication/demos-that-tell-the-truth).
 
 <details>
 <summary>Practice question 2. Design a 90-minute workshop that must decide how the customer's teams handle cases the AI cannot classify.</summary>

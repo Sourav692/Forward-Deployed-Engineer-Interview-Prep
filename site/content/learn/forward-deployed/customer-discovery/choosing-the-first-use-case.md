@@ -3,7 +3,10 @@
 
 ## Start with the demo that never shipped
 
-Penhallow Bank, a retail bank, ran an internal competition for AI ideas and brought in an FDE to build the winner: an agent that read a customer complaint, decided the compensation and paid it into the account. The board loved the demo. Five months later it was still in review. Risk wanted evidence on decisions that moved money, legal wanted an audit trail that did not exist, and a third of past complaints had no recorded outcome to evaluate against. Call this **the demo-first pick**: choosing the first use case by how impressive it looks rather than by whether it can ship.
+- Penhallow Bank, a retail bank, ran an internal competition for AI ideas and brought in an FDE to build the winner: an agent that read a customer complaint, decided the compensation and paid it into the account.
+- The board loved the demo. Five months later it was still in review.
+- Risk wanted evidence on decisions that moved money, legal wanted an audit trail that did not exist, and a third of past complaints had no recorded outcome to evaluate against.
+- Call this **the demo-first pick**: choosing the first use case by how impressive it looks rather than by whether it can ship.
 
 > **What you'll learn**
 >
@@ -14,7 +17,7 @@ Penhallow Bank, a retail bank, ran an internal competition for AI ideas and brou
 
 ## Rank use cases on more than value
 
-The first use case is not the most impressive demo on the list. It is the one with a measurable outcome, available data and a risk the customer can live with. Ranking only asks whether an outcome can be measured. The next lesson, [success metrics and evaluation data](/learn/forward-deployed/customer-discovery/success-metrics-and-evaluation-data), defines how to measure the one you choose.
+- The first use case is not the most impressive demo on the list. It is the one with a measurable outcome, available data and a risk the customer can live with. Ranking only asks whether an outcome can be measured. The next lesson, [success metrics and evaluation data](/learn/forward-deployed/customer-discovery/success-metrics-and-evaluation-data), defines how to measure the one you choose.
 
 An executive hands over 30 possible AI use cases and asks which to build first. Use a prioritisation matrix with ten columns:
 
@@ -26,7 +29,8 @@ Value is one column of ten. A use case with high value but no data, no integrati
 
 ## Narrow the risky use case instead of dropping it
 
-The common follow-up is "the highest-value use case is also the riskiest. What do you recommend?" Dropping it gives up the value. Building it whole risks the customer. The middle path shrinks the exposure while keeping the use case.
+- The common follow-up is "the highest-value use case is also the riskiest. What do you recommend?" Dropping it gives up the value. Building it whole risks the customer.
+- The middle path shrinks the exposure while keeping the use case.
 
 The levers:
 
@@ -40,13 +44,13 @@ The levers:
 
 Each lever reduces the cost of a mistake without changing what the system is for.
 
-The same levers answer the regulated-industry version: "the business wants to skip the governance review for the MVP." Keep both speed and safety by narrowing the scope, using synthetic or masked data where possible, starting read-only or assistive, defining explicit approval gates, and getting security and legal review before any production exposure.
+- The same levers answer the regulated-industry version: "the business wants to skip the governance review for the MVP." Keep both speed and safety by narrowing the scope, using synthetic or masked data where possible, starting read-only or assistive, defining explicit approval gates, and getting security and legal review before any production exposure.
 
 > **Warning:** "We'll add governance after the MVP" is how sensitive data reaches production unreviewed. Narrow the MVP until the review is cheap enough to do now. Never skip the review to protect the date.
 
 ## Climb the autonomy ladder one rung at a time
 
-Autonomy is earned, not configured. An incident-response case asks whether an agent should restart production services automatically. The safe progression has four rungs, shown in Figure 1.
+- Autonomy is earned, not configured. An incident-response case asks whether an agent should restart production services automatically. The safe progression has four rungs, shown in Figure 1.
 
 ```mermaid
 flowchart TD
@@ -57,11 +61,13 @@ flowchart TD
 
 *Figure 1: The autonomy ladder. Each rung is reached only with evidence from the rung below, and the top rung covers only low-risk, reversible operations.*
 
-The same shape appears in a claims case, which starts with extraction, triage, summarisation and missing-information detection before any automated adjudication. It also appears in a support case, where the trade-offs include assistive copilot versus autonomous agent, read-only versus write-capable tools, and automation rate versus customer-impact risk. When a customer asks for 80% autonomous resolution in six months, these rungs are the basis for challenging the target.
+- The same shape appears in a claims case, which starts with extraction, triage, summarisation and missing-information detection before any automated adjudication. It also appears in a support case, where the trade-offs include assistive copilot versus autonomous agent, read-only versus write-capable tools, and automation rate versus customer-impact risk.
+- When a customer asks for 80% autonomous resolution in six months, these rungs are the basis for challenging the target.
 
 ## Check whether the data can support the outcome
 
-Sometimes the right first step is not a use case at all. When the customer's data is incomplete, inconsistent and poorly documented, do not begin with model selection. First find out whether the available data can support a measurable workflow improvement.
+- Sometimes the right first step is not a use case at all. When the customer's data is incomplete, inconsistent and poorly documented, do not begin with model selection.
+- First find out whether the available data can support a measurable workflow improvement.
 
 That investigation has its own checklist:
 
@@ -74,7 +80,7 @@ Keep open the possibility that AI is not the right solution.
 
 ## Worked example: re-ranking Penhallow's shortlist
 
-Go back to Penhallow. Three ideas from the competition survive a first pass on data and risk. Score them on the matrix. The switcher shows how each one scores and what happens to it.
+- Go back to Penhallow. Three ideas from the competition survive a first pass on data and risk. Score them on the matrix. The switcher shows how each one scores and what happens to it.
 
 <div class="learning-widget evidence-switcher" id="candidate-switcher">
 <p class="widget-intro">Three candidates survive the first pass. Compare how each scores on the matrix and what the decision is.</p>
@@ -89,7 +95,7 @@ Go back to Penhallow. Three ideas from the competition survive a first pass on d
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The matrix chose the order, and the narrowing levers kept the high-value idea alive.
+- The matrix chose the order, and the narrowing levers kept the high-value idea alive.
 
 ## Limits of this lesson
 

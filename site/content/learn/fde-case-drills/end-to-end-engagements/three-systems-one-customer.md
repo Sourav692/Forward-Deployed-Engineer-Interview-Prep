@@ -3,11 +3,14 @@
 
 ## Start with three versions of every customer
 
-Bewick Telecom, a fictional business broadband provider, has 48,000 business customers. Sales work in a customer relationship management (CRM) system, finance bills from an enterprise resource planning (ERP) system, and support agents use a separate support desk. The head of customer operations asks: "Our people see three versions of each customer. Make them match."
+- Bewick Telecom, a fictional business broadband provider, has 48,000 business customers.
+- Sales work in a customer relationship management (CRM) system, finance bills from an enterprise resource planning (ERP) system, and support agents use a separate support desk.
+- The head of customer operations asks: "Our people see three versions of each customer. Make them match."
 
-A contractor had tried this the year before with a script that copied every changed field to the other two systems, in every direction. A support agent corrected a contact's postal address in the support desk. The script copied it to the ERP as the billing address, and the next month's invoices for that customer went to a site they had left. Finance switched the script off after two weeks.
+- A contractor had tried this the year before with a script that copied every changed field to the other two systems, in every direction. A support agent corrected a contact's postal address in the support desk.
+- The script copied it to the ERP as the billing address, and the next month's invoices for that customer went to a site they had left. Finance switched the script off after two weeks.
 
-Every system wrote to every other system, and nobody decided which one was right. Call this **the three-way echo**: a sync with no owners, which spreads each mistake to every copy.
+- Every system wrote to every other system, and nobody decided which one was right. Call this **the three-way echo**: a sync with no owners, which spreads each mistake to every copy.
 
 > **What you'll learn**
 >
@@ -19,7 +22,8 @@ Every system wrote to every other system, and nobody decided which one was right
 
 ## Discover: who owns each field
 
-Start with fields, not systems. For each field the three systems share, ask which team creates it, which team is accountable when it is wrong, and which system records the real event. Table 1 is the result after a day of interviews with sales, finance and support leads.
+- Start with fields, not systems. For each field the three systems share, ask which team creates it, which team is accountable when it is wrong, and which system records the real event.
+- Table 1 is the result after a day of interviews with sales, finance and support leads.
 
 | Field | Owning system | Why | Flows to |
 | --- | --- | --- | --- |
@@ -30,11 +34,13 @@ Start with fields, not systems. For each field the three systems share, ask whic
 
 *Table 1: One owner per field. Every other system reads a copy, and a copy is never edited.*
 
-Two findings change the scope. First, contacts edited in the support desk must go back to sales as a request, not as a write, because the CRM owns them. Second, about 1,200 customer records change each day across the three systems, so the sync must handle a steady flow as well as a one-off backfill.
+- Two findings change the scope. First, contacts edited in the support desk must go back to sales as a request, not as a write, because the CRM owns them.
+- Second, about 1,200 customer records change each day across the three systems, so the sync must handle a steady flow as well as a one-off backfill.
 
 ## Design: a crosswalk and one-way flows
 
-The three systems use different identifiers: a CRM account ID, an ERP customer number and a support organisation ID. None holds the others. The design adds a **crosswalk**, a table with one row per real customer, holding each system's identifier, how the match was made, its confidence, and who confirmed it.
+- The three systems use different identifiers: a CRM account ID, an ERP customer number and a support organisation ID. None holds the others.
+- The design adds a **crosswalk**, a table with one row per real customer, holding each system's identifier, how the match was made, its confidence, and who confirmed it.
 
 Matching runs in two tiers:
 
@@ -56,13 +62,18 @@ flowchart LR
 
 *Figure 1: The sync design. Every write goes through the crosswalk and the write log, which is what makes the later recovery possible.*
 
-Each change is read from its owning system since a stored watermark, looked up in the crosswalk, and written to the other systems as an idempotent update keyed by the crosswalk ID. Repeating a write gives the same result. The write log keeps the before and after value of every field the sync touches.
+- Each change is read from its owning system since a stored watermark, looked up in the crosswalk, and written to the other systems as an idempotent update keyed by the crosswalk ID.
+- Repeating a write gives the same result. The write log keeps the before and after value of every field the sync touches.
 
 ## The constraint changes: a quota cut and a wrong merge
 
-The backfill has loaded 30,000 customers when the support desk vendor cuts Bewick's API quota from 100,000 to 20,000 calls a day, effective immediately. The sync starts receiving HTTP 429 "Too Many Requests" responses with a `Retry-After` header.
+- The backfill has loaded 30,000 customers when the support desk vendor cuts Bewick's API quota from 100,000 to 20,000 calls a day, effective immediately.
+- The sync starts receiving HTTP 429 "Too Many Requests" responses with a `Retry-After` header.
 
-Two days later, a support lead reports that a customer can see another company's tickets. Two dental practices with the same trading name share a business park and a postcode. An early version of the fuzzy rule, applied before the review queue existed, linked them. The sync then did its job: it copied one practice's legal name and billing address over the other's in the CRM and gave both organisations' contacts access to 37 tickets in the support desk. One bad link had changed 14 fields across three systems within an hour.
+- Two days later, a support lead reports that a customer can see another company's tickets. Two dental practices with the same trading name share a business park and a postcode.
+- An early version of the fuzzy rule, applied before the review queue existed, linked them.
+- The sync then did its job: it copied one practice's legal name and billing address over the other's in the CRM and gave both organisations' contacts access to 37 tickets in the support desk.
+- One bad link had changed 14 fields across three systems within an hour.
 
 ## Recover: budget the quota, then unwind the merge
 
@@ -88,7 +99,7 @@ The customers affected are told by Bewick's own process for data incidents, with
 
 ## Defend: the design under questioning
 
-The walkthrough replays the engagement as you would tell it to Bewick's leadership or an interviewer.
+- The walkthrough replays the engagement as you would tell it to Bewick's leadership or an interviewer.
 
 <div class="walkthrough learning-widget" id="bewick-walkthrough">
 <p class="widget-intro">Step through the Bewick engagement. Each phase shows what happened, your move and the evidence you kept.</p>
@@ -97,7 +108,7 @@ The walkthrough replays the engagement as you would tell it to Bewick's leadersh
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. The strongest defence is the write log: it is why a wrong merge took hours to reverse instead of weeks.
+- The walkthrough is a scripted illustration. The strongest defence is the write log: it is why a wrong merge took hours to reverse instead of weeks.
 
 ## Limits of this lesson
 

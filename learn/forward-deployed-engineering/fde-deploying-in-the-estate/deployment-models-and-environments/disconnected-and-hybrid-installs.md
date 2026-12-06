@@ -17,7 +17,11 @@ tags: [air gap, disconnected install, offline bundle, artefact verification, hyb
 
 ## Start with the phone-home install
 
-Zennor Energy, a fictional electricity distributor, wanted a fault-report assistant inside its operations network, which has no route to the internet by design. Callum, the vendor's forward deployed engineer, got a two-hour escorted window on a Saturday morning at a workstation inside that network. The installer tried to pull container images from a public registry and failed. Callum's USB drive of images had not been scanned, so the security officer took it away. The images he could load started, then tried to install Python packages and to check the licence with the vendor's server, and both calls hung until they timed out. When the two hours ended nothing was running, and the next window was three weeks away. Every step assumed a network the customer had said, in writing, did not exist. Call this **the phone-home install**.
+- Zennor Energy, a fictional electricity distributor, wanted a fault-report assistant inside its operations network, which has no route to the internet by design.
+- Callum, the vendor's forward deployed engineer, got a two-hour escorted window on a Saturday morning at a workstation inside that network. The installer tried to pull container images from a public registry and failed.
+- Callum's USB drive of images had not been scanned, so the security officer took it away.
+- The images he could load started, then tried to install Python packages and to check the licence with the vendor's server, and both calls hung until they timed out.
+- When the two hours ended nothing was running, and the next window was three weeks away. Every step assumed a network the customer had said, in writing, did not exist. Call this **the phone-home install**.
 
 > **What you'll learn**
 >
@@ -39,7 +43,8 @@ Zennor Energy, a fictional electricity distributor, wanted a fault-report assist
 
 *Table 1: Three kinds of limited network. Ask which one before writing the install plan.*
 
-Zennor's operations network is the first kind. Its corporate network is the second kind, and its plan to send summaries to a cloud dashboard would make the whole system the third kind. One customer can present all three.
+- Zennor's operations network is the first kind. Its corporate network is the second kind, and its plan to send summaries to a cloud dashboard would make the whole system the third kind.
+- One customer can present all three.
 
 ## Package everything the install needs
 
@@ -82,7 +87,8 @@ The first install is the easy part. Each later release has to make the same jour
 
 ## Using a short access window
 
-Many disconnected sites grant short, escorted access windows. A two-hour window is enough for an upgrade only if every minute is planned and nothing is discovered inside it. The walkthrough lays out a two-hour window for Zennor's next attempt.
+- Many disconnected sites grant short, escorted access windows. A two-hour window is enough for an upgrade only if every minute is planned and nothing is discovered inside it.
+- The walkthrough lays out a two-hour window for Zennor's next attempt.
 
 <div class="walkthrough learning-widget" id="window-walkthrough">
 <p class="widget-intro">Callum has a two-hour window, 09:00 to 11:00, with a verified bundle already scanned and approved. Each step shows the time, the work and the stop rule.</p>
@@ -91,11 +97,12 @@ Many disconnected sites grant short, escorted access windows. A two-hour window 
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The plan is a scripted illustration. Its shape carries over: 10 + 30 + 35 + 20 + 25 minutes fill the 120, and the last 25 are reserved for going back. The bundle was scanned and approved before the window opened, so no minute is spent on paperwork.
+- The plan is a scripted illustration. Its shape carries over: 10 + 30 + 35 + 20 + 25 minutes fill the 120, and the last 25 are reserved for going back.
+- The bundle was scanned and approved before the window opened, so no minute is spent on paperwork.
 
 ## Hybrid links between the data centre and the cloud
 
-A hybrid system splits across a link: a site-to-site VPN over the internet, or a dedicated private connection. Treat the link as a component with its own capacity and failures.
+- A hybrid system splits across a link: a site-to-site VPN over the internet, or a dedicated private connection. Treat the link as a component with its own capacity and failures.
 
 **Size it with arithmetic.** Zennor wants 20 GB of sensor summaries copied to the cloud each night over a 50 Mbps VPN. That is 160,000 megabits, which takes 3,200 seconds, about 53 minutes, at full speed. Daytime traffic shares the same link. Run the copy overnight and limit its rate.
 

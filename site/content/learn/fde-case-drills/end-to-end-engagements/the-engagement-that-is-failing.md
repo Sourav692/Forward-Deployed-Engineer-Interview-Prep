@@ -3,11 +3,14 @@
 
 ## Start with the sunk-cost sprint
 
-Pateley Energy, a fictional energy retailer, hired your team to build an assistant that drafts replies to billing complaints. The budget was £600,000 over 16 weeks. The goal was to cut handling time by 30% and have 60% of drafts sent with light edits or none.
+- Pateley Energy, a fictional energy retailer, hired your team to build an assistant that drafts replies to billing complaints. The budget was £600,000 over 16 weeks.
+- The goal was to cut handling time by 30% and have 60% of drafts sent with light edits or none.
 
-You join in week 10, after the previous lead has moved on. £480,000 is spent. Handling time is down 4%. Agents send 18% of drafts with light edits and rewrite the rest. The delivery plan for the last six weeks adds two more complaint types and a dashboard, to "show the full picture" before the budget runs out.
+- You join in week 10, after the previous lead has moved on. £480,000 is spent. Handling time is down 4%. Agents send 18% of drafts with light edits and rewrite the rest.
+- The delivery plan for the last six weeks adds two more complaint types and a dashboard, to "show the full picture" before the budget runs out.
 
-That plan spends the remaining £120,000 faster in the hope that more features will justify the first £480,000. Call it **the sunk-cost sprint**: speeding up a failing engagement because stopping would admit the spend did not work.
+- That plan spends the remaining £120,000 faster in the hope that more features will justify the first £480,000.
+- Call it **the sunk-cost sprint**: speeding up a failing engagement because stopping would admit the spend did not work.
 
 > **What you'll learn**
 >
@@ -19,7 +22,7 @@ That plan spends the remaining £120,000 faster in the hope that more features w
 
 ## Discover: find out why value is missing
 
-Before proposing anything, find which link in the chain broke. An engagement produces value only when four things hold: the right problem, usable data, a design that fits the work, and people using it.
+- Before proposing anything, find which link in the chain broke. An engagement produces value only when four things hold: the right problem, usable data, a design that fits the work, and people using it.
 
 Spend the first week on evidence, not opinions:
 
@@ -32,7 +35,7 @@ The diagnosis: the problem is real and the agents would use a good tool. The des
 
 ## Design: three options with the same evidence
 
-Put the options side by side so the decision rests on the same facts. Figure 1 shows the decision flow.
+- Put the options side by side so the decision rests on the same facts. Figure 1 shows the decision flow.
 
 ```mermaid
 flowchart TD
@@ -55,11 +58,12 @@ flowchart TD
 
 *Table 1: Options for Pateley. Each has a cost, a time and the evidence it rests on.*
 
-Recovering keeps the original scope but needs money nobody has approved and an integration nobody has tested. Redesigning narrows scope to where the evidence points.
+- Recovering keeps the original scope but needs money nobody has approved and an integration nobody has tested. Redesigning narrows scope to where the evidence points.
 
 ## A constraint changes: a new sponsor arrives
 
-In week 11, Pateley's chief operating officer, who sponsored the engagement, leaves. The new sponsor is the director of customer operations. She did not choose this engagement and her first question is, "Why are we paying for this?"
+- In week 11, Pateley's chief operating officer, who sponsored the engagement, leaves. The new sponsor is the director of customer operations.
+- She did not choose this engagement and her first question is, "Why are we paying for this?"
 
 Treat a new sponsor as a new discovery. Meet her within the week and ask three things before presenting anything:
 
@@ -71,7 +75,7 @@ Then restate the engagement in her measures. "Cut handling time by 30%" becomes 
 
 ## Recover: make the numbers add up per complaint
 
-Her finance partner runs the numbers and finds the assistant costs more to run than it saves. Check that claim per month, with the same complaint volume.
+- Her finance partner runs the numbers and finds the assistant costs more to run than it saves. Check that claim per month, with the same complaint volume.
 
 | Per month | Today | After redesign (projected) |
 | --- | --- | --- |
@@ -83,9 +87,12 @@ Her finance partner runs the numbers and finds the assistant costs more to run t
 
 *Table 2: Running cost against benefit. Today's review time is high because most drafts are rewritten.*
 
-The redesign changes both sides. Rules handle 40% of the volume at almost no model cost. Drafts with account data need less rewriting, so review time falls and time saved rises. At £8,000 a month net, the £90,000 redesign pays back in about 11 months. Say that number plainly. It is a real cost, not a footnote.
+- The redesign changes both sides. Rules handle 40% of the volume at almost no model cost. Drafts with account data need less rewriting, so review time falls and time saved rises.
+- At £8,000 a month net, the £90,000 redesign pays back in about 11 months. Say that number plainly. It is a real cost, not a footnote.
 
-Agree a stop gate before starting. After four of the six weeks, continue only if meter-read drafts are sent with light edits at least 70% of the time and net running cost is positive on actual figures. If not, stop and take the £20,000 hand-over route with what remains.
+- Agree a stop gate before starting.
+- After four of the six weeks, continue only if meter-read drafts are sent with light edits at least 70% of the time and net running cost is positive on actual figures.
+- If not, stop and take the £20,000 hand-over route with what remains.
 
 <div class="walkthrough learning-widget" id="failing-walkthrough">
 <p class="widget-intro">Follow the Pateley engagement through its five phases. Each step shows the goal, what you do and the evidence you leave behind.</p>

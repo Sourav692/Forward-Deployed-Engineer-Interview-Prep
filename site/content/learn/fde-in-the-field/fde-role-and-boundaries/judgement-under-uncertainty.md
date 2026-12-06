@@ -3,7 +3,11 @@
 
 ## Start with a shortcut that outlived its week
 
-Ana, a forward deployed engineer at Ashby Logistics, a warehouse operator, had nine days to put a stock-reconciliation tool live before a quarterly audit. Single sign-on with Ashby's identity provider would take two weeks to approve, so the team created one shared admin account and gave its password to six supervisors, agreeing it was temporary. Eight months later the account still existed, two of the six supervisors had left, and the audit log showed every change as "admin", so Ashby's auditors could not tell who had adjusted a stock count by 400 units. The shortcut itself was reasonable for nine days. The failure was treating a decision that is hard to undo as if it were easy to undo, and never writing down when it would be reversed. Call it **the permanent temporary fix**.
+- Ana, a forward deployed engineer at Ashby Logistics, a warehouse operator, had nine days to put a stock-reconciliation tool live before a quarterly audit.
+- Single sign-on with Ashby's identity provider would take two weeks to approve, so the team created one shared admin account and gave its password to six supervisors, agreeing it was temporary.
+- Eight months later the account still existed, two of the six supervisors had left, and the audit log showed every change as "admin", so Ashby's auditors could not tell who had adjusted a stock count by 400 units.
+- The shortcut itself was reasonable for nine days. The failure was treating a decision that is hard to undo as if it were easy to undo, and never writing down when it would be reversed.
+- Call it **the permanent temporary fix**.
 
 > **What you'll learn**
 >
@@ -15,9 +19,10 @@ Ana, a forward deployed engineer at Ashby Logistics, a warehouse operator, had n
 
 ## One-way and two-way decisions
 
-Amazon's 2015 shareholder letter described two types of decision. Some are consequential and nearly irreversible, one-way doors, and deserve slow, careful thought. Most are two-way doors: if you are wrong, you walk back through. The letter warned that large organisations tend to treat every decision like a one-way door and become slow.
+- Amazon's 2015 shareholder letter described two types of decision. Some are consequential and nearly irreversible, one-way doors, and deserve slow, careful thought. Most are two-way doors: if you are wrong, you walk back through.
+- The letter warned that large organisations tend to treat every decision like a one-way door and become slow.
 
-In the field the split works as a sorting rule. Figure 1 shows it.
+- In the field the split works as a sorting rule.
 
 ```mermaid
 flowchart TD
@@ -30,15 +35,16 @@ flowchart TD
 
 *Figure 1: Sorting a decision by reversibility. Many apparent one-way doors can be turned into two-way doors with a flag, an adapter or a backup.*
 
-Typical two-way doors in an engagement: a library choice behind your own interface, a dashboard layout, a batch schedule. Typical one-way doors: a data model other systems will read, an identity design, deleting source data, a contract term.
+- Typical two-way doors in an engagement: a library choice behind your own interface, a dashboard layout, a batch schedule.
+- Typical one-way doors: a data model other systems will read, an identity design, deleting source data, a contract term.
 
-The third branch matters most. Before you make a hard decision, ask whether you can make it cheaper to undo: write to a new table instead of altering the old one, put the vendor behind an adapter, keep the old path running for a month.
+- Before you make a hard decision, ask whether you can make it cheaper to undo: write to a new table instead of altering the old one, put the vendor behind an adapter, keep the old path running for a month.
 
 ## Speed, quality and scope
 
-Every deadline forces a trade among three things: how fast you ship, how good it is and how much it does. Fixing all three is a wish, not a plan.
+- Every deadline forces a trade among three things: how fast you ship, how good it is and how much it does. Fixing all three is a wish, not a plan.
 
-The FDE's job is to make the trade visible and let the customer choose, because they own the consequences. Table 1 shows how the Ashby deadline could have been traded.
+- The FDE's job is to make the trade visible and let the customer choose, because they own the consequences. Table 1 shows how the Ashby deadline could have been traded.
 
 | Option | Speed | Quality | Scope | Risk the customer accepts |
 | --- | --- | --- | --- | --- |
@@ -48,7 +54,7 @@ The FDE's job is to make the trade visible and let the customer choose, because 
 
 *Table 1: Three ways to meet one deadline. Each option makes a different promise, and the customer should pick knowing which.*
 
-The third row was available and nobody offered it. Cutting scope is usually the safest lever, because missing features are visible and quality problems hide until they hurt.
+- The third row was available and nobody offered it. Cutting scope is usually the safest lever, because missing features are visible and quality problems hide until they hurt.
 
 > **Pitfall:** Cutting tests to hit a date trades quality silently. The customer never agreed to it, and the cost arrives later as a production incident.
 
@@ -65,11 +71,14 @@ Before agreeing, ask three questions. Can it be configuration instead of code? W
 
 ## When a shortcut becomes debt
 
-Ward Cunningham's debt metaphor treats a shortcut as a loan: you ship sooner and pay interest until you repay it. Martin Fowler's technical debt quadrant splits debt by whether it was **deliberate** or **inadvertent**, and whether it was **prudent** or **reckless**. "We must ship now and will deal with the consequences" is deliberate and prudent, if you repay it.
+- Ward Cunningham's debt metaphor treats a shortcut as a loan: you ship sooner and pay interest until you repay it.
+- Martin Fowler's technical debt quadrant splits debt by whether it was **deliberate** or **inadvertent**, and whether it was **prudent** or **reckless**.
+- "We must ship now and will deal with the consequences" is deliberate and prudent, if you repay it.
 
-For an FDE, one more question decides whether a shortcut is acceptable: **does it endanger operations or the customer's controls?** A slow report is debt you can carry. A shared admin account, unencrypted data or a skipped backup puts the customer at risk while you carry it.
+- For an FDE, one more question decides whether a shortcut is acceptable: **does it endanger operations or the customer's controls?** A slow report is debt you can carry.
+- A shared admin account, unencrypted data or a skipped backup puts the customer at risk while you carry it.
 
-The switcher replays the Ashby decision with the shortcut handled two ways.
+- The switcher replays the Ashby decision with the shortcut handled two ways.
 
 <div class="learning-widget evidence-switcher" id="shortcut-switcher">
 <p class="widget-intro">The shared admin account goes live nine days before the audit. Compare what happens when the shortcut is recorded and when it is not.</p>
@@ -82,7 +91,7 @@ The switcher replays the Ashby decision with the shortcut handled two ways.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Every shortcut that stays needs four things written down: what was skipped, the risk it creates, who owns removing it, and the date or event that triggers removal.
+- Every shortcut that stays needs four things written down: what was skipped, the risk it creates, who owns removing it, and the date or event that triggers removal.
 
 ## Breaking down an unfamiliar problem
 

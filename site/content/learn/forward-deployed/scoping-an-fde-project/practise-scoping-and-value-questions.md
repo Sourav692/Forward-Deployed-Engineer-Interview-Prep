@@ -3,7 +3,8 @@
 
 ## How to use this practice
 
-Customer-scenario rounds often end with "so what would you build first, and when?" These questions drill that part. For each one, answer aloud in two minutes, then compare with the outline. For the arithmetic questions, write the numbers down as you go, as you would on a whiteboard.
+- Customer-scenario rounds often end with "so what would you build first, and when?" These questions drill that part. For each one, answer aloud in two minutes, then compare with the outline.
+- For the arithmetic questions, write the numbers down as you go, as you would on a whiteboard.
 
 Every customer and figure below is fictional.
 
@@ -15,7 +16,7 @@ Every customer and figure below is fictional.
 
 ## First releases and first questions
 
-Taught in [problem, goal and definition of done](/learn/forward-deployed/scoping-an-fde-project/problem-goal-and-definition-of-done), [shrinking to a first release](/learn/forward-deployed/scoping-an-fde-project/shrinking-to-a-first-release) and [build, buy, configure or no AI](/learn/forward-deployed/scoping-an-fde-project/build-buy-configure-or-no-ai).
+- Taught in [problem, goal and definition of done](/learn/forward-deployed/scoping-an-fde-project/problem-goal-and-definition-of-done), [shrinking to a first release](/learn/forward-deployed/scoping-an-fde-project/shrinking-to-a-first-release) and [build, buy, configure or no AI](/learn/forward-deployed/scoping-an-fde-project/build-buy-configure-or-no-ai).
 
 <details>
 <summary>Practice question 1. The sponsor wants an impressive demo for the board. You think a smaller useful tool is the right first release. How do you decide?</summary>
@@ -46,7 +47,7 @@ Taught in [problem, goal and definition of done](/learn/forward-deployed/scoping
 
 ## Estimates and plans
 
-Taught in [estimates people can trust](/learn/forward-deployed/scoping-an-fde-project/estimates-people-can-trust) and [from estimate to build plan](/learn/forward-deployed/scoping-an-fde-project/from-estimate-to-build-plan).
+- Taught in [estimates people can trust](/learn/forward-deployed/scoping-an-fde-project/estimates-people-can-trust) and [from estimate to build plan](/learn/forward-deployed/scoping-an-fde-project/from-estimate-to-build-plan).
 
 <details>
 <summary>Practice question 4. How do you set milestones and give estimates when much is unknown?</summary>

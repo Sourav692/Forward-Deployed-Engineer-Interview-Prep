@@ -17,7 +17,12 @@ tags: [integration, framing, source of truth, ownership, boundaries, design inte
 
 ## Start with the copy that became the owner
 
-Bronwen, a forward deployed engineer, was sent to Tiverton Home Care, a care agency whose carers visit about 900 clients a day, after its family portal went wrong. Coordinators plan visits in a rostering system, carers check in on a phone app and payroll pays for the visits made. The project team had drawn four boxes and copied every scheduled visit into the integration's own database to keep the portal fast, and within a month payroll was reading that copy too. In a week of snow, coordinators cancelled 140 visits, but the copy only heard about new ones: families saw visits that were not coming, and payroll paid £2,380 for visits that never happened. When finance asked who should fix it, the rostering team said its system was right and the integration team said it only copied data. The copy had become the place other systems trusted, and nobody owned it. Call this **the copy that became the owner**.
+- Bronwen, a forward deployed engineer, was sent to Tiverton Home Care, a care agency whose carers visit about 900 clients a day, after its family portal went wrong.
+- Coordinators plan visits in a rostering system, carers check in on a phone app and payroll pays for the visits made.
+- The project team had drawn four boxes and copied every scheduled visit into the integration's own database to keep the portal fast, and within a month payroll was reading that copy too.
+- In a week of snow, coordinators cancelled 140 visits, but the copy only heard about new ones: families saw visits that were not coming, and payroll paid £2,380 for visits that never happened.
+- When finance asked who should fix it, the rostering team said its system was right and the integration team said it only copied data.
+- The copy had become the place other systems trusted, and nobody owned it. Call this **the copy that became the owner**.
 
 > **What you'll learn**
 >
@@ -29,11 +34,13 @@ Bronwen, a forward deployed engineer, was sent to Tiverton Home Care, a care age
 
 ## Tell the story first
 
-Start with one sentence a person in the business would recognise. At Tiverton it would read: "When a coordinator cancels a visit, the family stops expecting it, the carer stops being sent, and payroll stops paying for it."
+- Start with one sentence a person in the business would recognise.
+- At Tiverton it would read: "When a coordinator cancels a visit, the family stops expecting it, the carer stops being sent, and payroll stops paying for it."
 
-That sentence does work a diagram cannot. It names the event that starts everything (a cancellation). It names who cares about the result (families, carers, payroll). It also exposes the gap at once. The first design handled only new visits, and the story is about a cancellation.
+- That sentence does work a diagram cannot. It names the event that starts everything (a cancellation). It names who cares about the result (families, carers, payroll). It also exposes the gap at once.
+- The first design handled only new visits, and the story is about a cancellation.
 
-Write the story for each event the integration must handle: a visit is booked, moved, cancelled, completed. If you cannot tell the story for an event, you do not yet know enough to design for it. Ask the people who do the work, as taught in [stakeholder and workflow maps](../../forward-deployed/customer-discovery/stakeholder-and-workflow-maps.md).
+- Write the story for each event the integration must handle: a visit is booked, moved, cancelled, completed. If you cannot tell the story for an event, you do not yet know enough to design for it. Ask the people who do the work, as taught in [stakeholder and workflow maps](../../forward-deployed/customer-discovery/stakeholder-and-workflow-maps.md).
 
 Then name each system by the job it does, not by its product name or a letter:
 
@@ -46,7 +53,8 @@ A box labelled by its job tells you whom to ask about it. "System B" tells you n
 
 ## One owner per fact
 
-For each fact the story mentions, name the one system that creates and changes it. That system is the **source of truth** for the fact. Everyone else reads it from there or holds a copy of it.
+- For each fact the story mentions, name the one system that creates and changes it. That system is the **source of truth** for the fact.
+- Everyone else reads it from there or holds a copy of it.
 
 | Fact | Owner | Who reads it |
 | --- | --- | --- |
@@ -57,9 +65,10 @@ For each fact the story mentions, name the one system that creates and changes i
 
 *Table 1: Tiverton's facts and their owners. Payroll pays from the check-in record, not from the plan.*
 
-Own facts, not systems. Rostering owns the plan, but it does not own whether a visit happened. The check-in app does. Choosing one owner per whole system is the mistake [CRM, ERP and ticketing systems](../connecting-enterprise-systems/crm-erp-and-ticketing-systems.md) warns against, and that lesson shows how to build the field-level map. This lesson stays one level up, at the facts the business story depends on.
+- Own facts, not systems. Rostering owns the plan, but it does not own whether a visit happened. The check-in app does. Choosing one owner per whole system is the mistake [CRM, ERP and ticketing systems](../connecting-enterprise-systems/crm-erp-and-ticketing-systems.md) warns against, and that lesson shows how to build the field-level map. This lesson stays one level up, at the facts the business story depends on.
 
-Notice what the table does to the snow week. Payroll should never have paid from a list of planned visits. Its fact is "a visit happened", and the check-in app owns that. Had the owners been agreed first, the copy would never have been read for pay.
+- Notice what the table does to the snow week. Payroll should never have paid from a list of planned visits. Its fact is "a visit happened", and the check-in app owns that.
+- Had the owners been agreed first, the copy would never have been read for pay.
 
 ## A stored copy is not ownership
 
@@ -74,7 +83,7 @@ There is a short test for whether a copy has become an owner. Ask: "If the copy 
 
 ## What the integration owns
 
-The integration sits between systems, so it is tempting to let it hold everything. Keep it to four kinds of state. Each one exists only because the integration exists.
+- The integration sits between systems, so it is tempting to let it hold everything. Keep it to four kinds of state. Each one exists only because the integration exists.
 
 | State | What it records | Tiverton example |
 | --- | --- | --- |
@@ -85,9 +94,9 @@ The integration sits between systems, so it is tempting to let it hold everythin
 
 *Table 2: The four kinds of state an integration owns. Business facts stay with their owners.*
 
-Everything else belongs to someone else. If the integration keeps a cached copy of visits for speed, that cache follows the rules of the previous section. It is not a fifth kind of integration state.
+- Everything else belongs to someone else. If the integration keeps a cached copy of visits for speed, that cache follows the rules of the previous section. It is not a fifth kind of integration state.
 
-How to store these four in a database, and what must survive a restart, is taught in [modelling the integration's own state](../../../start-here/engineering-foundations/sql-and-data-modelling/modelling-the-integrations-own-state.md).
+- How to store these four in a database, and what must survive a restart, is taught in [modelling the integration's own state](../../../start-here/engineering-foundations/sql-and-data-modelling/modelling-the-integrations-own-state.md).
 
 ```mermaid
 flowchart LR
@@ -106,11 +115,13 @@ flowchart LR
 
 *Figure 1: Tiverton after the fix. Each system is named by its job. Payroll reads from the check-in app, and the integration owns only its own state.*
 
-The small scope pays off when something breaks. With delivery state you can answer "did the portal get the cancellation?". With checkpoints you can resume after an outage. With ID mappings you can update the right portal entry instead of creating a second one. With audit you can show finance exactly what happened. None of these needs the integration to own a single business fact.
+- The small scope pays off when something breaks. With delivery state you can answer "did the portal get the cancellation?". With checkpoints you can resume after an outage.
+- With ID mappings you can update the right portal entry instead of creating a second one. With audit you can show finance exactly what happened.
+- None of these needs the integration to own a single business fact.
 
 ## The boundary checklist
 
-Before you draw an architecture, settle five questions with the system owners. The walkthrough runs the checklist for Tiverton's cancellation flow.
+- Before you draw an architecture, settle five questions with the system owners. The walkthrough runs the checklist for Tiverton's cancellation flow.
 
 <div class="walkthrough learning-widget" data-stepper id="boundary-walkthrough">
 <p class="widget-intro">Run the boundary checklist for one event: a coordinator cancels a visit. Each step shows the question, Tiverton's answer and what it changes in the design.</p>
@@ -119,9 +130,9 @@ Before you draw an architecture, settle five questions with the system owners. T
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Step 1 alone would have caught the snow-week failure, because payroll would have been named as a participant.
+- The walkthrough is a scripted illustration. Step 1 alone would have caught the snow-week failure, because payroll would have been named as a participant.
 
-The fifth question is where retries, timeouts and queues come in. This lesson does not re-teach them. Go deeper: [queues, topics and acknowledgements](../../../start-here/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements.md) and [retries, circuit breakers and bulkheads](../../../production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md). How the integration hears about the change is the subject of the next lesson, [choosing the transport](choosing-the-transport.md).
+- The fifth question is where retries, timeouts and queues come in. This lesson does not re-teach them. Go deeper: [queues, topics and acknowledgements](../../../start-here/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements.md) and [retries, circuit breakers and bulkheads](../../../production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md). How the integration hears about the change is the subject of the next lesson, [choosing the transport](choosing-the-transport.md).
 
 ## Limits of this lesson
 

@@ -17,9 +17,11 @@ tags: [scoping, estimation, uncertainty, ranges, spikes, communication]
 
 ## Start with the twenty-one days
 
-Tempo Studios, the studio chain from [Sizing the Work a Demo Hides](the-system-behind-the-screens.md), asked its FDE how long the booking MVP would take. The FDE answered "21 working days". The sponsor booked a launch event for day 25.
+- Tempo Studios, the studio chain from [Sizing the Work a Demo Hides](the-system-behind-the-screens.md), asked its FDE how long the booking MVP would take. The FDE answered "21 working days". The sponsor booked a launch event for day 25.
 
-On day 12 the team learned that the payment provider did not support Tempo's refund rules. Nobody had written that assumption down, so nobody had tested it. The work grew by two weeks, and the FDE spent a week defending a number whose basis had gone. Call this **the bare number**: an estimate stripped of the assumptions and risks that would let anyone check it.
+- On day 12 the team learned that the payment provider did not support Tempo's refund rules. Nobody had written that assumption down, so nobody had tested it.
+- The work grew by two weeks, and the FDE spent a week defending a number whose basis had gone.
+- Call this **the bare number**: an estimate stripped of the assumptions and risks that would let anyone check it.
 
 > **What you'll learn**
 >
@@ -27,7 +29,7 @@ On day 12 the team learned that the payment provider did not support Tempo's ref
 > - Give a range with best, expected and risk cases, and say what moves it.
 > - Re-estimate openly when an assumption fails, and speak clearly under uncertainty.
 
-Precision early in a project is usually invented. A trustworthy estimate is one another engineer can read, question and challenge, built from the scoped first release in [Shrinking to a First Release](shrinking-to-a-first-release.md).
+- Precision early in a project is usually invented. A trustworthy estimate is one another engineer can read, question and challenge, built from the scoped first release in [Shrinking to a First Release](shrinking-to-a-first-release.md).
 
 ## Break the work into deliverables
 
@@ -45,7 +47,7 @@ Each can be estimated and challenged on its own.
 
 ## Separate what is known from what is guessed
 
-Each deliverable falls into one of three kinds, and each kind is handled differently.
+- Each deliverable falls into one of three kinds, and each kind is handled differently.
 
 | Kind | Example | How to handle it |
 |---|---|---|
@@ -76,7 +78,8 @@ flowchart LR
 
 The range should narrow as the team learns and integrates.
 
-Write the assumptions next to the range. A usable estimate reads: for one experienced engineer, the MVP is about three to five weeks. That assumes hosted login, hosted payment checkout and an existing design system. A production pilot is about six to eight weeks. The largest unknowns are the refund rules and the door-access integration.
+- Write the assumptions next to the range. A usable estimate reads: for one experienced engineer, the MVP is about three to five weeks. That assumes hosted login, hosted payment checkout and an existing design system.
+- A production pilot is about six to eight weeks. The largest unknowns are the refund rules and the door-access integration.
 
 ## Re-estimate when a fact changes
 
@@ -93,7 +96,7 @@ Explain the change in terms of work. The estimate moved from four weeks to six b
 
 ## Speak plainly when uncertain
 
-Avoid both "it depends" and fake certainty. Give the current range, the assumption behind it, and the next piece of evidence that will narrow it.
+- Avoid both "it depends" and fake certainty. Give the current range, the assumption behind it, and the next piece of evidence that will narrow it.
 
 | Situation | A clear way to say it |
 |---|---|
@@ -105,13 +108,14 @@ Avoid both "it depends" and fake certainty. Give the current range, the assumpti
 
 *Table 2: Plain wording under uncertainty. Each line gives a range or a cause, never a shrug.*
 
-When a sponsor asks you to guarantee a date for their board, [updates, decision notes and bad news](../../fde-in-the-field/stakeholder-communication/updates-decision-notes-and-bad-news.md) shows how to commit to what you control and give a range for the rest.
+- When a sponsor asks you to guarantee a date for their board, [updates, decision notes and bad news](../../fde-in-the-field/stakeholder-communication/updates-decision-notes-and-bad-news.md) shows how to commit to what you control and give a range for the rest.
 
 ## Worked example: estimating the class-booking MVP
 
-A stakeholder asks how long the class-booking MVP will take. Break it down. Login and checkout are hosted and therefore known. The booking workflow with waitlists is known but has many states. The refund rules are a known unknown: the payment provider may not support them. Door access is a known unknown too.
+- A stakeholder asks how long the class-booking MVP will take. Break it down. Login and checkout are hosted and therefore known. The booking workflow with waitlists is known but has many states.
+- The refund rules are a known unknown: the payment provider may not support them. Door access is a known unknown too.
 
-The answer is three to five weeks for one experienced engineer, assuming hosted login, hosted checkout and an existing design system. A spike on refunds comes first, and the range is reissued after it.
+- The answer is three to five weeks for one experienced engineer, assuming hosted login, hosted checkout and an existing design system. A spike on refunds comes first, and the range is reissued after it.
 
 <div class="learning-widget evidence-switcher" id="booking-case-switcher">
 <p class="widget-intro">Choose a case to see what has to be true for the booking MVP to land there.</p>
@@ -126,7 +130,7 @@ The answer is three to five weeks for one experienced engineer, assuming hosted 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The booking case study in [Scoping in Practice](scoping-in-practice.md) sizes a single-location booking MVP at six to ten weeks. That version adds memberships, an admin portal and operations work. The two figures rest on different scope. The gap is itself the lesson: a number means little without its assumptions.
+- The booking case study in [Scoping in Practice](scoping-in-practice.md) sizes a single-location booking MVP at six to ten weeks. That version adds memberships, an admin portal and operations work. The two figures rest on different scope. The gap is itself the lesson: a number means little without its assumptions.
 
 ## Limits of this lesson
 

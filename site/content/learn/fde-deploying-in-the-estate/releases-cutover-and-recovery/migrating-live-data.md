@@ -3,7 +3,11 @@
 
 ## Start with the parallel run that did the work twice
 
-Thornbury Freight is replacing its 15-year-old booking system with a new one built by Bisi's team; Bisi is the forward deployed engineer. To gain confidence, the plan was a one-week parallel run: every booking went into both systems, and a nightly script compared their records. Both systems were fully live, and each sent collection requests to Thornbury's subcontracted hauliers and a confirmation email to the customer. By noon on the first day, 340 collections had been requested twice. Two hauliers sent lorries to the same warehouse for the same pallets, and customers received two confirmations with different reference numbers. The run was stopped and the hauliers were paid for the wasted trips. The data comparison had been designed with care, and the side effects had not been designed at all. Call this **the parallel run that did the work twice**: a test that runs the new system for real, in a world where only one system is allowed to act.
+- Thornbury Freight is replacing its 15-year-old booking system with a new one built by Bisi's team; Bisi is the forward deployed engineer.
+- To gain confidence, the plan was a one-week parallel run: every booking went into both systems, and a nightly script compared their records. Both systems were fully live, and each sent collection requests to Thornbury's subcontracted hauliers and a confirmation email to the customer.
+- By noon on the first day, 340 collections had been requested twice. Two hauliers sent lorries to the same warehouse for the same pallets, and customers received two confirmations with different reference numbers.
+- The run was stopped and the hauliers were paid for the wasted trips. The data comparison had been designed with care, and the side effects had not been designed at all.
+- Call this **the parallel run that did the work twice**: a test that runs the new system for real, in a world where only one system is allowed to act.
 
 > **What you'll learn**
 >
@@ -61,7 +65,9 @@ Change capture is one of four ways to catch changes in a source. [Recoverable da
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Run all three, at increasing cost. Counts run every few minutes during the copy. Checksums run per partition, such as per day. A mismatch then narrows quickly to a few rows. Business totals need someone from the business to name the figures they would notice first, and they catch errors where the migration did exactly what it was told. Agree in advance what difference is acceptable, such as zero for open bookings and a listed set of known legacy errors, so reconciliation ends in a decision.
+- Run all three, at increasing cost. Counts run every few minutes during the copy. Checksums run per partition, such as per day. A mismatch then narrows quickly to a few rows.
+- Business totals need someone from the business to name the figures they would notice first, and they catch errors where the migration did exactly what it was told.
+- Agree in advance what difference is acceptable, such as zero for open bookings and a listed set of known legacy errors, so reconciliation ends in a decision.
 
 ## Shadow traffic
 
@@ -76,7 +82,8 @@ Shadowing is safe for reads by default. Writes need care:
 
 ## Parallel runs with one system allowed to act
 
-A **parallel run** puts both systems through the same real workload over days, often including month-end or other periodic jobs, and compares outcomes. It is the strongest test before cutover and the one that caused Thornbury's double collections. The rule that would have prevented them: exactly one system is the **system of record** and the only one allowed to act on the outside world. The other runs in compare mode.
+- A **parallel run** puts both systems through the same real workload over days, often including month-end or other periodic jobs, and compares outcomes. It is the strongest test before cutover and the one that caused Thornbury's double collections.
+- The rule that would have prevented them: exactly one system is the **system of record** and the only one allowed to act on the outside world. The other runs in compare mode.
 
 | Side effect | In the system of record | In the system under test |
 | --- | --- | --- |
@@ -88,9 +95,10 @@ A **parallel run** puts both systems through the same real workload over days, o
 
 *Table 1: Who may act during a parallel run. The system under test proves what it would have done, without doing it.*
 
-Compare the intended-actions log with what the old system did each day: same collections, same amounts, same recipients. Also give every action an **idempotency key** derived from the booking, such as the booking ID plus the action type, and have the haulier integration reject a repeat, as [idempotent writes](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) describes. That second layer turns any slip in the first rule into a rejected duplicate instead of a lorry.
+- Compare the intended-actions log with what the old system did each day: same collections, same amounts, same recipients. Also give every action an **idempotency key** derived from the booking, such as the booking ID plus the action type, and have the haulier integration reject a repeat, as [idempotent writes](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) describes. That second layer turns any slip in the first rule into a rejected duplicate instead of a lorry.
 
-Thornbury restarted its parallel run a fortnight later with the new system in compare mode. Over seven days the intended-actions log matched the old system's actions for all but 14 collections, each traced to a known rounding rule.
+- Thornbury restarted its parallel run a fortnight later with the new system in compare mode.
+- Over seven days the intended-actions log matched the old system's actions for all but 14 collections, each traced to a known rounding rule.
 
 ## Limits of this lesson
 

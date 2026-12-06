@@ -3,7 +3,12 @@
 
 ## Start with the green dashboard over an empty warehouse
 
-Pennick Logistics, a fulfilment company, takes about 2,500 orders an hour during the day. An order API puts each order on a queue, and an allocation worker sends a pick list through an adapter to the warehouse system. At 10:40 one Tuesday the adapter's credential expired. The worker caught the error, wrote it to a debug log nobody read and marked each message done, so the API kept returning 200, the queues stayed empty and CPU sat at 35%. The operations dashboard said "updated 1 minute ago" over a reporting table whose load had stopped at 09:00. At 12:00 a warehouse supervisor phoned Gwen, the forward deployed engineer, to ask why the pick lists had stopped: about 3,300 orders had been accepted and none had reached a warehouse. Call this **the green dashboard over an empty warehouse**: every part reports healthy while the outcome the customer pays for has stopped.
+- Pennick Logistics, a fulfilment company, takes about 2,500 orders an hour during the day.
+- An order API puts each order on a queue, and an allocation worker sends a pick list through an adapter to the warehouse system. At 10:40 one Tuesday the adapter's credential expired.
+- The worker caught the error, wrote it to a debug log nobody read and marked each message done, so the API kept returning 200, the queues stayed empty and CPU sat at 35%.
+- The operations dashboard said "updated 1 minute ago" over a reporting table whose load had stopped at 09:00.
+- At 12:00 a warehouse supervisor phoned Gwen, the forward deployed engineer, to ask why the pick lists had stopped: about 3,300 orders had been accepted and none had reached a warehouse.
+- Call this **the green dashboard over an empty warehouse**: every part reports healthy while the outcome the customer pays for has stopped.
 
 > **What you'll learn**
 >
@@ -15,7 +20,7 @@ Pennick Logistics, a fulfilment company, takes about 2,500 orders an hour during
 
 ## Three signals, three questions
 
-Telemetry is the data a running system emits about itself. It comes in three kinds, and each answers a different question.
+- Telemetry is the data a running system emits about itself. It comes in three kinds, and each answers a different question.
 
 | Signal | Question it answers | Pennick example |
 | --- | --- | --- |
@@ -25,13 +30,15 @@ Telemetry is the data a running system emits about itself. It comes in three kin
 
 *Table 1: Metrics count, logs describe, traces connect.*
 
-Metrics are cheap to keep and good for alerts and trends, but they lose the individual case. Logs keep the detail and cost more to store and search. A **trace** is a tree of timed steps, called spans, that share one trace ID. It shows the path of one request through several services.
+- Metrics are cheap to keep and good for alerts and trends, but they lose the individual case. Logs keep the detail and cost more to store and search.
+- A **trace** is a tree of timed steps, called spans, that share one trace ID. It shows the path of one request through several services.
 
-In the field, the customer's engineers will use what you leave behind. Write logs as structured records with named fields, not free text. Use the customer's existing platform where you can, through an open standard such as OpenTelemetry, so their team can read your telemetry in tools they already know. The site's [logs, metrics and traces](/learn/production-ai/observability-and-diagnosis/logs-metrics-and-traces) lesson covers the signals in depth, and [standard tracing and customer-facing dashboards](/learn/production-ai/observability-and-diagnosis/standard-tracing-and-customer-facing-dashboards) covers exporting spans into the customer's tools.
+- In the field, the customer's engineers will use what you leave behind. Write logs as structured records with named fields, not free text. Use the customer's existing platform where you can, through an open standard such as OpenTelemetry, so their team can read your telemetry in tools they already know. The site's [logs, metrics and traces](/learn/production-ai/observability-and-diagnosis/logs-metrics-and-traces) lesson covers the signals in depth, and [standard tracing and customer-facing dashboards](/learn/production-ai/observability-and-diagnosis/standard-tracing-and-customer-facing-dashboards) covers exporting spans into the customer's tools.
 
 ## Following one order across queues and workers
 
-A request through one web service is easy to trace. Pennick's order crosses two queues and three processes, and each hop can lose the thread. A **correlation ID** is a value created once, at the edge, and carried on every log line, span and message that belongs to the same piece of work.
+- A request through one web service is easy to trace. Pennick's order crosses two queues and three processes, and each hop can lose the thread.
+- A **correlation ID** is a value created once, at the edge, and carried on every log line, span and message that belongs to the same piece of work.
 
 ```mermaid
 flowchart LR
@@ -56,9 +63,10 @@ For HTTP, the W3C Trace Context standard defines a `traceparent` header that car
 
 ## Business health beside infrastructure health
 
-Infrastructure health asks whether the machines and services are up: CPU, memory, error rates, queue depth. **Business health** asks whether the work the customer pays for is happening: orders that reached a warehouse, claims that were triaged, invoices that were sent.
+- Infrastructure health asks whether the machines and services are up: CPU, memory, error rates, queue depth. **Business health** asks whether the work the customer pays for is happening: orders that reached a warehouse, claims that were triaged, invoices that were sent.
 
-The two can disagree. Pennick's failure returned no errors, because the worker swallowed them. The only signal that would have caught it was a business one: orders accepted against orders dispatched. Compare the two views of the same moment.
+- The two can disagree. Pennick's failure returned no errors, because the worker swallowed them. The only signal that would have caught it was a business one: orders accepted against orders dispatched.
+- Compare the two views of the same moment.
 
 <div class="learning-widget evidence-switcher" id="health-switcher">
 <p class="widget-intro">It is 11:30 at Pennick, 50 minutes after the warehouse credential expired. The same system, seen two ways.</p>
@@ -90,7 +98,7 @@ Pennick's dashboard showed when the page last refreshed. It did not show when th
 
 ## Keeping sensitive data out of logs
 
-Logs leak because they are copied widely: to a central platform, to forwarders, to exports and to support tickets. Anything in them reaches everyone who can search them.
+- Logs leak because they are copied widely: to a central platform, to forwarders, to exports and to support tickets. Anything in them reaches everyone who can search them.
 
 Stop it at the source:
 

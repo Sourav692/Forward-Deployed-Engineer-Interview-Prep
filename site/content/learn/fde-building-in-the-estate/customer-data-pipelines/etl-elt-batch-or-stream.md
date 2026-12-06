@@ -3,7 +3,12 @@
 
 ## Start with the missing half-hours
 
-Kilbride Energy, an energy supplier, asked for an assistant that helps billing agents answer "why is my bill so high?" from each customer's meter readings. Aisha, the forward deployed engineer, built what her last project had used: a streaming pipeline that read every reading as it arrived, turned the 48 half-hourly readings per meter into one daily total and discarded the raw half-hours to save space. Within three months two problems surfaced. The meter data provider delivered readings once a day, in a file at 06:00, so the pipeline sat idle for 23 hours and paged an engineer whenever the file came late. Then Kilbride launched a time-of-use tariff, agents needed each customer's use between 16:00 and 19:00, and the daily totals could not answer. The provider took six weeks to resend 13 months of files. Call this **the shape chosen by habit**: a pipeline shaped by the last project, not by the customer's workflow and source.
+- Kilbride Energy, an energy supplier, asked for an assistant that helps billing agents answer "why is my bill so high?" from each customer's meter readings.
+- Aisha, the forward deployed engineer, built what her last project had used: a streaming pipeline that read every reading as it arrived, turned the 48 half-hourly readings per meter into one daily total and discarded the raw half-hours to save space.
+- Within three months two problems surfaced.
+- The meter data provider delivered readings once a day, in a file at 06:00, so the pipeline sat idle for 23 hours and paged an engineer whenever the file came late.
+- Then Kilbride launched a time-of-use tariff, agents needed each customer's use between 16:00 and 19:00, and the daily totals could not answer. The provider took six weeks to resend 13 months of files.
+- Call this **the shape chosen by habit**: a pipeline shaped by the last project, not by the customer's workflow and source.
 
 > **What you'll learn**
 >
@@ -28,9 +33,11 @@ Every pipeline extracts data from a source, transforms it and loads it into a ta
 
 *Table 1: ETL against ELT. The deciding questions are about the customer's target and rules.*
 
-Kilbride's mistake was an ETL pattern with no raw copy. ELT would have kept the half-hourly readings, and the tariff question would have been a new SQL view. In a customer's estate the choice is often set for you. A hospital may forbid identifiable fields from landing in the analytics account, which forces at least the masking step before load. Ask the security team before you design.
+- Kilbride's mistake was an ETL pattern with no raw copy. ELT would have kept the half-hourly readings, and the tariff question would have been a new SQL view.
+- In a customer's estate the choice is often set for you. A hospital may forbid identifiable fields from landing in the analytics account, which forces at least the masking step before load.
+- Ask the security team before you design.
 
-A common middle path keeps three layers: raw (as received, append-only, restricted access), cleaned (typed, deduplicated, validated) and served (shaped for one use, such as the assistant's lookup table).
+- A common middle path keeps three layers: raw (as received, append-only, restricted access), cleaned (typed, deduplicated, validated) and served (shaped for one use, such as the assistant's lookup table).
 
 ## How fresh the data must be
 
@@ -42,7 +49,8 @@ The second choice is when data moves.
 
 Set freshness from the **decision latency**: how soon after an event someone acts on it, and what a delay costs. A billing agent answering a question about last month's bill is fine with yesterday's data. An outage alert that waits until tomorrow is useless.
 
-Then check the source. A pipeline cannot be fresher than its input. Kilbride's provider sent one file a day. Streaming bought no freshness for billing, only cost and pages. Kilbride's meters also sent "power lost" signals through a separate event feed within seconds. That feed did suit streaming.
+- Then check the source. A pipeline cannot be fresher than its input. Kilbride's provider sent one file a day. Streaming bought no freshness for billing, only cost and pages.
+- Kilbride's meters also sent "power lost" signals through a separate event feed within seconds. That feed did suit streaming.
 
 | Shape | Typical freshness | Running cost and effort | Fits |
 | --- | --- | --- | --- |
@@ -65,7 +73,7 @@ These answers often settle the shape. An API capped at 10 requests a second rule
 
 ## Choosing for one workflow
 
-Figure 1 is the decision Kilbride's team should have made, one workflow at a time.
+- Figure 1 is the decision Kilbride's team should have made, one workflow at a time.
 
 ```mermaid
 flowchart TD
@@ -99,9 +107,9 @@ The switcher applies it to Kilbride's billing assistant.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Kilbride's final design used two shapes: daily batch ELT for billing, and streaming for the power-lost feed that drives outage alerts. One customer, two workflows, two shapes.
+- Kilbride's final design used two shapes: daily batch ELT for billing, and streaming for the power-lost feed that drives outage alerts. One customer, two workflows, two shapes.
 
-Whatever the shape, a pipeline must survive a failed run. Checkpoints, replay and reconciliation are taught in [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs), and the idempotent writes they rely on in [durability and idempotency](/learn/production-ai/agentic-workflow-platforms/durability-and-idempotency). The rest of this module assumes them.
+- Whatever the shape, a pipeline must survive a failed run. Checkpoints, replay and reconciliation are taught in [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs), and the idempotent writes they rely on in [durability and idempotency](/learn/production-ai/agentic-workflow-platforms/durability-and-idempotency). The rest of this module assumes them.
 
 ## Limits of this lesson
 

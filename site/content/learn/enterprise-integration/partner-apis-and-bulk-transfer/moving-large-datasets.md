@@ -3,7 +3,12 @@
 
 ## Start with the export that never added up
 
-Fowey Foods, a food wholesaler, was moving 2,000,000 customer accounts from its old ordering platform into a partner's new customer relationship management (CRM) system while the old platform stayed live and customers kept ordering. Rhys, the forward deployed engineer, wrote the first script: it read accounts 1,000 at a time, sorted by last-modified time, using "skip N, take 1,000", and sent each page to the CRM as two batches of 500 that created a record for every account. Accounts changed during the run moved within the sort order, so some pages repeated accounts and others skipped them. One account with a malformed postcode made the CRM reject its whole batch of 500, and the script retried that batch 40 times before giving up. At hour six the script crashed, and the only way to resume was to start again from zero. When Rhys compared totals, the CRM held 3,870 accounts twice and was missing 4,120, and nobody could say which. Call this **the export that never added up**.
+- Fowey Foods, a food wholesaler, was moving 2,000,000 customer accounts from its old ordering platform into a partner's new customer relationship management (CRM) system while the old platform stayed live and customers kept ordering.
+- Rhys, the forward deployed engineer, wrote the first script: it read accounts 1,000 at a time, sorted by last-modified time, using "skip N, take 1,000", and sent each page to the CRM as two batches of 500 that created a record for every account.
+- Accounts changed during the run moved within the sort order, so some pages repeated accounts and others skipped them.
+- One account with a malformed postcode made the CRM reject its whole batch of 500, and the script retried that batch 40 times before giving up.
+- At hour six the script crashed, and the only way to resume was to start again from zero.
+- When Rhys compared totals, the CRM held 3,870 accounts twice and was missing 4,120, and nobody could say which. Call this **the export that never added up**.
 
 > **What you'll learn**
 >
@@ -39,19 +44,23 @@ With per-item results, sort each failure into one of three classes.
 
 *Table 1: Per-item results. Retrying a permanent failure wastes calls and never succeeds.*
 
-With an all-or-nothing endpoint, split a failed batch in half and resend each half. Repeat until the bad record is alone, then move it to the review list. A batch of 500 with one bad record takes about 9 halvings to isolate it.
+- With an all-or-nothing endpoint, split a failed batch in half and resend each half. Repeat until the bad record is alone, then move it to the review list.
+- A batch of 500 with one bad record takes about 9 halvings to isolate it.
 
-Every write should be an **upsert keyed on the source ID**: "create account F-102938, or update it if it exists". Fowey's script created records, and every repeated page made a duplicate. With upserts, a page sent twice changes nothing the second time. That property is what makes retries and resumes safe. Go deeper: [idempotent writes and long-running jobs](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs).
+- Every write should be an **upsert keyed on the source ID**: "create account F-102938, or update it if it exists". Fowey's script created records, and every repeated page made a duplicate. With upserts, a page sent twice changes nothing the second time. That property is what makes retries and resumes safe. Go deeper: [idempotent writes and long-running jobs](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs).
 
 ## Concurrency inside the rate limit
 
-One worker sending one batch at a time is slow, because each call waits for the partner. Several workers in parallel are faster, until they exceed the partner's rate limit and the calls start failing. Size the number of calls in flight from the limit.
+- One worker sending one batch at a time is slow, because each call waits for the partner. Several workers in parallel are faster, until they exceed the partner's rate limit and the calls start failing.
+- Size the number of calls in flight from the limit.
 
-Start with the budget. Reading a partner's limits, sharing them with live traffic and backing off on a 429 are taught in [rate limits, backlogs and two-way sync](/learn/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync). Subtract live traffic and keep headroom. What is left is the transfer's rate.
+- Start with the budget. Reading a partner's limits, sharing them with live traffic and backing off on a 429 are taught in [rate limits, backlogs and two-way sync](/learn/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync). Subtract live traffic and keep headroom. What is left is the transfer's rate.
 
-Then use a simple rule: **calls in flight = rate × time per call**. If the transfer may make 80 calls a minute (1.33 a second) and each call takes 3 seconds, about 4 calls are in flight at once. A cap of 4 workers keeps the transfer at the budget. More workers would only queue at the limiter or collect 429 responses.
+- Then use a simple rule: **calls in flight = rate × time per call**.
+- If the transfer may make 80 calls a minute (1.33 a second) and each call takes 3 seconds, about 4 calls are in flight at once.
+- A cap of 4 workers keeps the transfer at the budget. More workers would only queue at the limiter or collect 429 responses.
 
-Put a limiter in front of the workers as well as the cap. It stops a run of fast calls bursting above the rate. The cap also adapts: if the partner slows down, the same 4 workers send fewer calls a minute. Go deeper on retries: [retries, circuit breakers and bulkheads](/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads).
+- Put a limiter in front of the workers as well as the cap. It stops a run of fast calls bursting above the rate. The cap also adapts: if the partner slows down, the same 4 workers send fewer calls a minute. Go deeper on retries: [retries, circuit breakers and bulkheads](/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads).
 
 ## Checkpoints you can resume from
 
@@ -80,7 +89,7 @@ flowchart LR
 
 ## A two-million-record transfer, step by step
 
-The walkthrough re-runs Fowey's transfer with everything above. The partner allows 120 calls a minute. Fowey's live integration uses up to 30.
+- The walkthrough re-runs Fowey's transfer with everything above. The partner allows 120 calls a minute. Fowey's live integration uses up to 30.
 
 <div class="walkthrough learning-widget" data-stepper id="transfer-walkthrough">
 <p class="widget-intro">Move 2,000,000 accounts into the partner CRM while the old platform stays live. Each step shows the decision and its numbers.</p>
@@ -89,9 +98,10 @@ The walkthrough re-runs Fowey's transfer with everything above. The partner allo
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration, and the failure rate and call time are assumptions. Measure both in a trial run of a few thousand records first. The trial also shows whether the old platform can serve reads at the pace you need.
+- The walkthrough is a scripted illustration, and the failure rate and call time are assumptions. Measure both in a trial run of a few thousand records first.
+- The trial also shows whether the old platform can serve reads at the pace you need.
 
-The reconciliation in step 5 is what lets you tell the business "complete". Counting per range of IDs shows where a gap is, not only that one exists. Hashing buckets and comparing row by row only where they differ is taught in [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs). The review list is part of the answer: 4,000 accounts that a person must correct at the source, each with the reason the partner gave.
+- The reconciliation in step 5 is what lets you tell the business "complete". Counting per range of IDs shows where a gap is, not only that one exists. Hashing buckets and comparing row by row only where they differ is taught in [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs). The review list is part of the answer: 4,000 accounts that a person must correct at the source, each with the reason the partner gave.
 
 ## Limits of this lesson
 

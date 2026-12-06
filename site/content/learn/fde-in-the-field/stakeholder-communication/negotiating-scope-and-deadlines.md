@@ -3,9 +3,9 @@
 
 ## Start with the best-efforts yes
 
-Brackley Media, from [demos that tell the truth](/learn/fde-in-the-field/stakeholder-communication/demos-that-tell-the-truth), signed for a newsroom-wide release of its archive search assistant. To close the deal, your company's account executive had promised Brackley's head of news ten features by 1 September, the start of the autumn schedule, and nobody on the FDE team had sized them. Megan, the FDE lead, learned this at kickoff, three weeks of build time before the date, and said "We'll do our best." The team worked two weekends and shipped seven features on 1 September, most of them half-tested. The feature that holds back clips with unknown rights had a fault, the rights team asked for the release to be pulled, and within a fortnight producers had stopped using it.
+- Brackley Media, from [demos that tell the truth](/learn/fde-in-the-field/stakeholder-communication/demos-that-tell-the-truth), signed for a newsroom-wide release of its archive search assistant. To close the deal, your company's account executive had promised Brackley's head of news ten features by 1 September, the start of the autumn schedule, and nobody on the FDE team had sized them. Megan, the FDE lead, learned this at kickoff, three weeks of build time before the date, and said "We'll do our best." The team worked two weekends and shipped seven features on 1 September, most of them half-tested. The feature that holds back clips with unknown rights had a fault, the rights team asked for the release to be pulled, and within a fortnight producers had stopped using it.
 
-Call this **the best-efforts yes**: accepting a date and a scope you have not sized, and paying for it in quality.
+- Call this **the best-efforts yes**: accepting a date and a scope you have not sized, and paying for it in quality.
 
 > **What you'll learn**
 >
@@ -17,19 +17,21 @@ Call this **the best-efforts yes**: accepting a date and a scope you have not si
 
 ## Date, scope and quality are one decision
 
-Any plan fixes three things: when it ships, what it includes and how well it works. Fix two and the third is set. A fixed date with fixed scope sets the quality, and quality falls without anyone choosing it, as at Brackley.
+- Any plan fixes three things: when it ships, what it includes and how well it works. Fix two and the third is set.
+- A fixed date with fixed scope sets the quality, and quality falls without anyone choosing it, as at Brackley.
 
-So negotiate on scope. Quality is the one you should not trade, because users meet its failures in production, where they cost most to fix and do most damage to trust. The date often matters for a real reason, such as a season, a regulation or a board meeting. Scope is usually the most flexible, because a feature that misses one date can follow on the next.
+- So negotiate on scope. Quality is the one you should not trade, because users meet its failures in production, where they cost most to fix and do most damage to trust.
+- The date often matters for a real reason, such as a season, a regulation or a board meeting. Scope is usually the most flexible, because a feature that misses one date can follow on the next.
 
-Basecamp's Shape Up calls this **fixed time, variable scope**: set how much time the work deserves, then shape the scope to fit it. It suits FDE work, where the date usually comes from the customer's business.
+- Basecamp's Shape Up calls this **fixed time, variable scope**: set how much time the work deserves, then shape the scope to fit it. It suits FDE work, where the date usually comes from the customer's business.
 
 > **Key distinction:** Negotiating the estimate ("could you do it in fewer days?") changes nothing about the work. Negotiating the scope ("which of these must exist on the first day?") changes the work to fit the date.
 
 ## A date someone else promised
 
-Sales teams sometimes commit to dates before the delivery team has seen the work. Do not blame sales in front of the customer. To Brackley, the promise came from your company, so your company owns it. Do not accept it in the first meeting either. Say "Let me size this and come back to you by Thursday with options," and then do so. When the promise is a feature the product lacks, [where the role ends](/learn/fde-in-the-field/fde-role-and-boundaries/where-the-role-ends) covers the internal re-plan.
+- Sales teams sometimes commit to dates before the delivery team has seen the work. Do not blame sales in front of the customer. To Brackley, the promise came from your company, so your company owns it. Do not accept it in the first meeting either. Say "Let me size this and come back to you by Thursday with options," and then do so. When the promise is a feature the product lacks, [where the role ends](/learn/fde-in-the-field/fde-role-and-boundaries/where-the-role-ends) covers the internal re-plan.
 
-The walkthrough shows what Brackley's FDE lead could have done from kickoff.
+- The walkthrough shows what Brackley's FDE lead could have done from kickoff.
 
 <div class="walkthrough learning-widget" id="date-walkthrough">
 <p class="widget-intro">Replay Brackley's kickoff, three weeks of build time before 1 September. Each step shows the action, who is involved and what it protects.</p>
@@ -38,11 +40,11 @@ The walkthrough shows what Brackley's FDE lead could have done from kickoff.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-Briefing the account executive first matters. They know the customer's history and what was said in the sale, and the customer should hear one view from your company.
+- Briefing the account executive first matters. They know the customer's history and what was said in the sale, and the customer should hear one view from your company.
 
 ## Ten requests, capacity for four
 
-Capacity first. Two engineers for fifteen working days give 30 person-days. Keeping about 30 per cent for testing, integration and fixes leaves 21 days for features. Table 1 sizes the ten.
+- Capacity first. Two engineers for fifteen working days give 30 person-days. Keeping about 30 per cent for testing, integration and fixes leaves 21 days for features. Table 1 sizes the ten.
 
 | # | Feature | Days | Needed on 1 September? |
 | --- | --- | --- | --- |
@@ -59,9 +61,10 @@ Capacity first. Two engineers for fifteen working days give 30 person-days. Keep
 
 *Table 1: Brackley's ten features. The four needed on 1 September total 18 days, inside the 21 available. All ten total 55.*
 
-The four features producers need on the first day fit with three days to spare. The next most valuable, transcript search, needs six and does not fit. Show the table to the customer. A table of days makes the conversation about arithmetic, which is easier to agree on than goodwill.
+- The four features producers need on the first day fit with three days to spare. The next most valuable, transcript search, needs six and does not fit. Show the table to the customer.
+- A table of days makes the conversation about arithmetic, which is easier to agree on than goodwill.
 
-The sorting method, must-have for the date, valuable later and not needed, is taught in [shrinking to a first release](/learn/forward-deployed/scoping-an-fde-project/shrinking-to-a-first-release). How to give ranges people trust is in [estimates people can trust](/learn/forward-deployed/scoping-an-fde-project/estimates-people-can-trust). New requests after the agreement go through the change-impact note in [managing change and scope creep](/learn/forward-deployed/requirements-and-solution-design/managing-change-and-scope-creep). When the competing demands come from different engagements rather than one customer, rank them as in [capacity and cross-team delivery](/learn/fde-in-the-field/field-to-product/capacity-and-cross-team-delivery).
+- The sorting method, must-have for the date, valuable later and not needed, is taught in [shrinking to a first release](/learn/forward-deployed/scoping-an-fde-project/shrinking-to-a-first-release). How to give ranges people trust is in [estimates people can trust](/learn/forward-deployed/scoping-an-fde-project/estimates-people-can-trust). New requests after the agreement go through the change-impact note in [managing change and scope creep](/learn/forward-deployed/requirements-and-solution-design/managing-change-and-scope-creep). When the competing demands come from different engagements rather than one customer, rank them as in [capacity and cross-team delivery](/learn/fde-in-the-field/field-to-product/capacity-and-cross-team-delivery).
 
 > **Pitfall:** Cutting the 30 per cent reserve to fit a fifth feature. The reserve is where integration problems and test fixes go. Spending it in advance is how quality gets traded without anyone choosing to.
 
@@ -86,13 +89,14 @@ flowchart LR
 
 *Figure 1: Reconciling two criteria by their reasons. The fast path serves search. The live check moves to the point where a clip is used.*
 
-One risk remained: a licence withdrawn within the hour would still show as available in search results, then be blocked at request. The rights team accepted that, and the sponsor recorded the decision. When no design meets both reasons, take the two criteria with their costs to the person who owns the decision.
+- One risk remained: a licence withdrawn within the hour would still show as available in search results, then be blocked at request. The rights team accepted that, and the sponsor recorded the decision.
+- When no design meets both reasons, take the two criteria with their costs to the person who owns the decision.
 
 ## Conflicting priorities between senior people
 
-Later, the head of news wanted transcript search next, and the rights director wanted an audit report of every clip requested. Both were senior and both were reasonable, and the team could build one before October.
+- Later, the head of news wanted transcript search next, and the rights director wanted an audit report of every clip requested. Both were senior and both were reasonable, and the team could build one before October.
 
-Do not choose between two senior stakeholders yourself, and do not try to build both and do neither well. Put both requests, with their costs and benefits, in front of the person who owns the priority, usually the sponsor. Tell both stakeholders beforehand that you are doing so. Use the four-part escalation from [escalate, pause or stop](/learn/fde-in-the-field/fde-role-and-boundaries/escalate-pause-or-stop): the problem, the impact, the options with costs, and the decision you need by when.
+- Do not choose between two senior stakeholders yourself, and do not try to build both and do neither well. Put both requests, with their costs and benefits, in front of the person who owns the priority, usually the sponsor. Tell both stakeholders beforehand that you are doing so. Use the four-part escalation from [escalate, pause or stop](/learn/fde-in-the-field/fde-role-and-boundaries/escalate-pause-or-stop): the problem, the impact, the options with costs, and the decision you need by when.
 
 ## Limits of this lesson
 

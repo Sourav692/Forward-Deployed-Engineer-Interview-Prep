@@ -17,7 +17,10 @@ tags: [data pipelines, deduplication, entity resolution, record linkage, data qu
 
 ## Start with the merged father and son
 
-Maddox Health, a group of private clinics, wanted one view of each patient for its reception assistant. Patients lived in two systems with no shared identifier: 410,000 records in booking and 380,000 in billing. Ruth, the forward deployed engineer, matched them with a rule: if two of name, postcode and home phone agree, the records are the same person. It merged about 290,000 pairs in one night. Six weeks later a receptionist read out a penicillin allergy to a patient who had none. The record belonged to his son, who shared his name, address and landline. Their dates of birth differed by 30 years, and the rule never looked. Call this **the confident merge**: counting agreements and ignoring a disagreement that should have stopped the match.
+- Maddox Health, a group of private clinics, wanted one view of each patient for its reception assistant. Patients lived in two systems with no shared identifier: 410,000 records in booking and 380,000 in billing.
+- Ruth, the forward deployed engineer, matched them with a rule: if two of name, postcode and home phone agree, the records are the same person. It merged about 290,000 pairs in one night.
+- Six weeks later a receptionist read out a penicillin allergy to a patient who had none. The record belonged to his son, who shared his name, address and landline.
+- Their dates of birth differed by 30 years, and the rule never looked. Call this **the confident merge**: counting agreements and ignoring a disagreement that should have stopped the match.
 
 > **What you'll learn**
 >
@@ -28,7 +31,8 @@ Maddox Health, a group of private clinics, wanted one view of each patient for i
 
 ## Exact duplicates are a key problem
 
-An **exact duplicate** is the same record delivered more than once. Pipelines create them constantly: a retried request, an export that overlaps the previous one, a replay after a crash. Removing them is **deduplication**, and it needs a key that identifies the record.
+- An **exact duplicate** is the same record delivered more than once. Pipelines create them constantly: a retried request, an export that overlaps the previous one, a replay after a crash.
+- Removing them is **deduplication**, and it needs a key that identifies the record.
 
 | Cause | Key to deduplicate on | Keep |
 | --- | --- | --- |
@@ -38,9 +42,9 @@ An **exact duplicate** is the same record delivered more than once. Pipelines cr
 
 *Table 1: Exact duplicates. Each cause has a key, and each key has a rule for which copy survives.*
 
-Duplicate messages from webhooks and retried API calls, deduplicated by event ID on the way in and by an idempotency key on the way out, are taught in [duplicates in both directions](../../../start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md). Deduplicate as early as the key allows, in the cleaned layer, and keep the raw copies. The [incremental loads](incremental-loads-and-watermarks.md) lesson shows how upserts absorb re-reads, which removes one cause at the write. When one import file holds many versions of each record, [data handling for real exports](../working-in-customer-code/data-handling-for-real-exports.md) keeps the latest per key while streaming.
+- Duplicate messages from webhooks and retried API calls, deduplicated by event ID on the way in and by an idempotency key on the way out, are taught in [duplicates in both directions](../../../start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md). Deduplicate as early as the key allows, in the cleaned layer, and keep the raw copies. The [incremental loads](incremental-loads-and-watermarks.md) lesson shows how upserts absorb re-reads, which removes one cause at the write. When one import file holds many versions of each record, [data handling for real exports](../working-in-customer-code/data-handling-for-real-exports.md) keeps the latest per key while streaming.
 
-Exact deduplication cannot help Maddox. The father and son are two real people with two records each, and the booking and billing records for one patient share no key. That is a different problem.
+- Exact deduplication cannot help Maddox. The father and son are two real people with two records each, and the booking and billing records for one patient share no key. That is a different problem.
 
 ## Same person, different records
 
@@ -69,9 +73,11 @@ flowchart LR
 
 ## Weighing conflicting evidence
 
-Fields differ in how much they tell you. An exact date of birth rarely agrees by chance. A shared surname or address often does, because families share them. And some disagreements should outweigh several agreements: two records with different dates of birth are almost never the same patient.
+- Fields differ in how much they tell you. An exact date of birth rarely agrees by chance. A shared surname or address often does, because families share them.
+- And some disagreements should outweigh several agreements: two records with different dates of birth are almost never the same patient.
 
-So give each field a weight for agreeing and another for disagreeing, and add them up. This is the idea behind the Fellegi–Sunter model of record linkage. Tools such as Splink estimate the weights from the data. Table 2 shows hand-set weights for Maddox, with missing fields scoring zero.
+- So give each field a weight for agreeing and another for disagreeing, and add them up. This is the idea behind the Fellegi–Sunter model of record linkage.
+- Tools such as Splink estimate the weights from the data. Table 2 shows hand-set weights for Maddox, with missing fields scoring zero.
 
 | Field | Agrees | Disagrees |
 | --- | --- | --- |
@@ -83,7 +89,7 @@ So give each field a weight for agreeing and another for disagreeing, and add th
 
 *Table 2: Illustrative match weights. Disagreeing on date of birth costs more than any single agreement earns.*
 
-Maddox set the bands at 12 and above for an automatic match, 4 to 11 for review, and below 4 for no match. The switcher scores three candidate pairs.
+- Maddox set the bands at 12 and above for an automatic match, 4 to 11 for review, and below 4 for no match. The switcher scores three candidate pairs.
 
 <div class="learning-widget evidence-switcher" id="match-switcher">
 <p class="widget-intro">Three booking-billing pairs scored with the weights in Table 2. Auto-match at 12 or more, review from 4 to 11.</p>
@@ -98,7 +104,10 @@ Maddox set the bands at 12 and above for an automatic match, 4 to 11 for review,
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Set the bands from measurement, not instinct. Label a sample of candidate pairs by hand, say 500, and measure **precision** (of the pairs you merge, how many are right) and **recall** (of the true matches, how many you find). In health data a wrong merge does more harm than a missed one, so Maddox set the automatic band for high precision and accepted a larger review queue. Size that queue before launch: someone has to work it.
+- Set the bands from measurement, not instinct.
+- Label a sample of candidate pairs by hand, say 500, and measure **precision** (of the pairs you merge, how many are right) and **recall** (of the true matches, how many you find).
+- In health data a wrong merge does more harm than a missed one, so Maddox set the automatic band for high precision and accepted a larger review queue.
+- Size that queue before launch: someone has to work it.
 
 ## Merge so you can unmerge
 

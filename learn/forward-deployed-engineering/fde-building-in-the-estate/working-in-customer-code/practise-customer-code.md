@@ -17,7 +17,8 @@ tags: [practice, interview, debugging, validation, concurrency, code review]
 
 ## How to use this practice
 
-These questions are practical: an interviewer may ask you to write the code, sketch it on a whiteboard or talk it through. Answer aloud first, naming the steps, data structures and checks you would use. Then compare with the outline. The outlines describe the code in words, so you can write it in whichever language the interview uses.
+- These questions are practical: an interviewer may ask you to write the code, sketch it on a whiteboard or talk it through. Answer aloud first, naming the steps, data structures and checks you would use.
+- Then compare with the outline. The outlines describe the code in words, so you can write it in whichever language the interview uses.
 
 Every customer and figure below is fictional.
 

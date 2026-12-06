@@ -3,7 +3,9 @@
 
 ## Start with the request that was three projects
 
-Rowan Home, a homeware retailer, asked its FDE for an agent that "answers customers and completes common tasks". The FDE scoped it as one project with one estimate. Drafting replies went well. Then the agent was allowed to issue refunds, and a run of wrong refunds reached customers before anyone reviewed them. Call this **the one-project illusion**: one request that hides several levels of risk, scoped as if it were one.
+- Rowan Home, a homeware retailer, asked its FDE for an agent that "answers customers and completes common tasks". The FDE scoped it as one project with one estimate. Drafting replies went well.
+- Then the agent was allowed to issue refunds, and a run of wrong refunds reached customers before anyone reviewed them.
+- Call this **the one-project illusion**: one request that hides several levels of risk, scoped as if it were one.
 
 > **What you'll learn**
 >
@@ -11,11 +13,11 @@ Rowan Home, a homeware retailer, asked its FDE for an agent that "answers custom
 > - Scope an AI support request by narrowing risk, separating data sources and earning autonomy.
 > - Run the 30-minute practice exercise and the pre-estimate checklist.
 
-Two worked cases and one timed exercise run the whole method from [Problem, Goal, and Definition of Done](/learn/forward-deployed/scoping-an-fde-project/problem-goal-and-definition-of-done) onwards in one pass. A checklist closes the module: run it before giving anyone a date.
+- Two worked cases and one timed exercise run the whole method from [Problem, Goal, and Definition of Done](/learn/forward-deployed/scoping-an-fde-project/problem-goal-and-definition-of-done) onwards in one pass. A checklist closes the module: run it before giving anyone a date.
 
 ## Scope a product request: class booking
 
-The request: a class-booking product with web and mobile apps, payments, memberships, community features, movement feedback and automatic physical access. It sounds like a few screens and becomes scheduling, payments, operations and physical-world limits.
+- The request: a class-booking product with web and mobile apps, payments, memberships, community features, movement feedback and automatic physical access. It sounds like a few screens and becomes scheduling, payments, operations and physical-world limits.
 
 **Ask what the business really is.** Is the aim discovering classes, filling studios, selling subscriptions or AI instruction? One studio or many? Do instructors, schedules and payment rules already exist? Is AI coaching needed at launch?
 
@@ -36,11 +38,13 @@ The request: a class-booking product with web and mobile apps, payments, members
 
 *Table 1: The class-booking product estimated by stage.*
 
-Say it so the team can act: the website is not the main effort. Booking, payment, membership, operations, mobile and physical access are. Aim for six to ten weeks for a single-location web MVP, then re-estimate mobile, coaching and access after short spikes. Estimate the system behind the product, and keep the MVP apart from the long-term vision.
+- Say it so the team can act: the website is not the main effort. Booking, payment, membership, operations, mobile and physical access are.
+- Aim for six to ten weeks for a single-location web MVP, then re-estimate mobile, coaching and access after short spikes. Estimate the system behind the product, and keep the MVP apart from the long-term vision.
 
 ## Scope an AI request: a support copilot
 
-The request is Rowan's: too many tickets, so build an agent that answers customers and completes common tasks. Several projects hide here. Drafting a reply for an employee is lowest risk. Sending straight to a customer is higher. Changing an order or refunding money is higher still. Treat each as a separate scope decision.
+- The request is Rowan's: too many tickets, so build an agent that answers customers and completes common tasks. Several projects hide here. Drafting a reply for an employee is lowest risk.
+- Sending straight to a customer is higher. Changing an order or refunding money is higher still. Treat each as a separate scope decision.
 
 **Sit with the current workflow.** Watch agents resolve real tickets before designing anything. [Observing the work](/learn/forward-deployed/customer-discovery/observing-the-work) covers how. For this case, find which ticket categories are high-volume and low-risk, and which mistakes cause financial, legal or customer harm.
 
@@ -87,11 +91,11 @@ flowchart LR
 
 *Table 3: The support-copilot pilot by workstream.*
 
-In total, about five to eight weeks for a small team. The biggest risks are customer data access, the support-platform integration and policy quality. Fully automatic actions are excluded and would need their own safety phase.
+- In total, about five to eight weeks for a small team. The biggest risks are customer data access, the support-platform integration and policy quality. Fully automatic actions are excluded and would need their own safety phase.
 
 **Earn autonomy in stages.** Test offline on past tickets, then draft in shadow while agents work normally, then let a small group review drafts, then expand as quality holds. Act on its own only for narrow, reversible actions with strong controls. [Choosing the first use case](/learn/forward-deployed/customer-discovery/choosing-the-first-use-case) teaches this ladder in full.
 
-Make the workflow clear, measurable, narrow and safe before making the agent powerful.
+- Make the workflow clear, measurable, narrow and safe before making the agent powerful.
 
 > **Pitfall:** "Answer customers and complete tasks" is three projects with three risk levels. Scoping it as one hides the jump from drafting for an employee to moving a customer's money.
 
@@ -108,7 +112,7 @@ A property-management company wants an assistant that answers tenant questions, 
 
 A short model answer: a staff-assisted pilot at one property, not a fully automatic agent, for about six to nine weeks, assuming usable APIs and central policies. Week one tests the property API and builds an emergency test set. Success means routine handling time falls while emergency detection stays above the agreed level.
 
-Keep practising by taking apart two products a week. Save the first scope and estimate, then revisit it after learning more.
+- Keep practising by taking apart two products a week. Save the first scope and estimate, then revisit it after learning more.
 
 ## Check before giving any date
 

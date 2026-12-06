@@ -3,7 +3,8 @@
 
 ## Start with the emails that were really meter readings
 
-Linden Water, a water company, receives 9,000 customer emails a month. Staff read each one and route it to billing, metering, leaks or complaints. Linden asked its FDE for an AI model to classify and route the emails.
+- Linden Water, a water company, receives 9,000 customer emails a month. Staff read each one and route it to billing, metering, leaks or complaints.
+- Linden asked its FDE for an AI model to classify and route the emails.
 
 The FDE's first week of discovery turned up three things:
 
@@ -33,7 +34,8 @@ Most requests can be met in more than one way. List the options in order of cost
 
 AI can appear at steps 4 to 6. It earns its place when the input is unstructured language or images, the judgement is hard to write as rules, and mistakes can be caught or tolerated.
 
-Google's Rules of Machine Learning open with the same advice: do not be afraid to launch a product without machine learning. A simple heuristic gives you a baseline and a working system, and a model can come later if the data supports it.
+- Google's Rules of Machine Learning open with the same advice: do not be afraid to launch a product without machine learning.
+- A simple heuristic gives you a baseline and a working system, and a model can come later if the data supports it.
 
 ## When the simpler option wins
 
@@ -67,7 +69,7 @@ Linden's first release added a meter-reading form to the website and a link in e
 
 ## Build, buy or configure
 
-When the options above do not cover the need, compare buying, configuring and building on the same criteria. Score them against the customer's situation, not in general.
+- When the options above do not cover the need, compare buying, configuring and building on the same criteria. Score them against the customer's situation, not in general.
 
 | Criterion | Configure what exists | Buy a product | Build custom |
 | --- | --- | --- | --- |
@@ -81,7 +83,8 @@ When the options above do not cover the need, compare buying, configuring and bu
 
 *Table 1: The same criteria for each option. The deciding row is usually maintenance or differentiation.*
 
-Martin Fowler's utility and strategic split helps with the last row. **Utility** functions, like payroll or ticket routing, need to work but do not set the business apart, so buying or configuring is usually right. **Strategic** functions set the business apart, and building can pay for itself. Most FDE requests are utility.
+- Martin Fowler's utility and strategic split helps with the last row. **Utility** functions, like payroll or ticket routing, need to work but do not set the business apart, so buying or configuring is usually right. **Strategic** functions set the business apart, and building can pay for itself.
+- Most FDE requests are utility.
 
 The switcher applies the table to Linden's remaining 3,600 varied emails.
 
@@ -98,13 +101,14 @@ The switcher applies the table to Linden's remaining 3,600 varied emails.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Linden chose to buy, with the keyword rule for "leak" kept as a safety net so urgent emails never wait for the model.
+- Linden chose to buy, with the keyword rule for "leak" kept as a safety net so urgent emails never wait for the model.
 
 ## Impressive or adopted
 
-Some proposals win the demo and lose the floor. A solution that asks users to change several habits at once, learn a new screen and trust a new kind of output is impressive and disruptive. Adoption, not capability, decides whether it returns anything.
+- Some proposals win the demo and lose the floor. A solution that asks users to change several habits at once, learn a new screen and trust a new kind of output is impressive and disruptive.
+- Adoption, not capability, decides whether it returns anything.
 
-Prefer the option that fits the way people already work: inside the tool they use all day, at the step where they need it, with a way to correct it. If the impressive option is worth it, phase it: start with the part that fits the current workflow and add the rest once people trust it. The lesson on [diagnosing low adoption](/learn/forward-deployed/adoption-and-impact/diagnosing-low-adoption) covers what to do when a release goes unused.
+- Prefer the option that fits the way people already work: inside the tool they use all day, at the step where they need it, with a way to correct it. If the impressive option is worth it, phase it: start with the part that fits the current workflow and add the rest once people trust it. The lesson on [diagnosing low adoption](/learn/forward-deployed/adoption-and-impact/diagnosing-low-adoption) covers what to do when a release goes unused.
 
 ## Recommending no AI
 

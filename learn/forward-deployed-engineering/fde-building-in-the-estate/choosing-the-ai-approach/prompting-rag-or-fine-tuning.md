@@ -17,7 +17,10 @@ tags: [prompting, RAG, fine-tuning, context assembly, evaluation]
 
 ## Start with facts baked into weights
 
-Oakham Legal, a law firm, wanted a tool that answers associates' questions from its employment practice notes, current and in the firm's own voice. Noor, the forward deployed engineer, fine-tuned a model on 3,000 past advice notes, and the partners liked the tone at once. In January the firm revised its notice-period guidance, and the tool kept giving the old answer, confidently, in house style, citing nothing that associates could check. Updating it meant new examples and a new training run. Call this **facts baked into weights**: knowledge put into the model's parameters, where nobody can update or check it between training runs.
+- Oakham Legal, a law firm, wanted a tool that answers associates' questions from its employment practice notes, current and in the firm's own voice.
+- Noor, the forward deployed engineer, fine-tuned a model on 3,000 past advice notes, and the partners liked the tone at once.
+- In January the firm revised its notice-period guidance, and the tool kept giving the old answer, confidently, in house style, citing nothing that associates could check. Updating it meant new examples and a new training run.
+- Call this **facts baked into weights**: knowledge put into the model's parameters, where nobody can update or check it between training runs.
 
 > **What you'll learn**
 >
@@ -28,7 +31,8 @@ Oakham Legal, a law firm, wanted a tool that answers associates' questions from 
 
 ## Read the failures before choosing
 
-Each technique fixes a different cause of failure. So the first step is a small evaluation set, about 100 to 200 real questions with accepted answers, and an honest look at why the current attempt fails on each one.
+- Each technique fixes a different cause of failure.
+- So the first step is a small evaluation set, about 100 to 200 real questions with accepted answers, and an honest look at why the current attempt fails on each one.
 
 | What you see | Likely cause | Technique that addresses it |
 | --- | --- | --- |
@@ -39,11 +43,12 @@ Each technique fixes a different cause of failure. So the first step is a small 
 
 *Table 1: Failure causes and the technique that addresses each. Most failure sets mix several causes. Count them.*
 
-At Oakham, the team relabelled 200 failed answers. Most were out-of-date facts. A handful were style. Count by cause, and fix the largest group first.
+- At Oakham, the team relabelled 200 failed answers. Most were out-of-date facts. A handful were style. Count by cause, and fix the largest group first.
 
 ## Prompting first, as a template
 
-Prompting is the cheapest technique to change and test. It comes first. In a customer system, treat the prompt as a **template** under version control, filled by code in a fixed order. Figure 1 shows the parts.
+- Prompting is the cheapest technique to change and test. It comes first. In a customer system, treat the prompt as a **template** under version control, filled by code in a fixed order.
+- Figure 1 shows the parts.
 
 ```mermaid
 flowchart TD
@@ -95,7 +100,7 @@ The costs are a training pipeline, an evaluation run for every retrain, and know
 
 ## Combining them
 
-The techniques stack. Figure 2 shows the order in which evidence moves you up.
+- The techniques stack. Figure 2 shows the order in which evidence moves you up.
 
 ```mermaid
 flowchart LR
@@ -106,7 +111,7 @@ flowchart LR
 
 *Figure 2: Start with the prompt. Retrieval fixes facts. Fine-tuning is for style or skill that the prompt and its examples cannot hold.*
 
-Oakham's team tested three designs on 200 questions written by associates. The bar was 90% correct on current guidance and 85% on the partners' style rubric.
+- Oakham's team tested three designs on 200 questions written by associates. The bar was 90% correct on current guidance and 85% on the partners' style rubric.
 
 <div class="learning-widget evidence-switcher" id="technique-switcher">
 <p class="widget-intro">Compare three designs on Oakham's 200 test questions. The bar is 90% correct on current guidance and 85% on style.</p>
@@ -121,7 +126,8 @@ Oakham's team tested three designs on 200 questions written by associates. The b
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Examples in the prompt were enough for Oakham. If style had stayed below the bar, the next step would have been a light fine-tune for style only, with retrieval still supplying the facts. Facts stay in documents you can update. Style can live in weights, because it changes slowly.
+- Examples in the prompt were enough for Oakham. If style had stayed below the bar, the next step would have been a light fine-tune for style only, with retrieval still supplying the facts.
+- Facts stay in documents you can update. Style can live in weights, because it changes slowly.
 
 > **Key distinction:** Retrieval changes what the model knows for this call. Fine-tuning changes how it behaves on every call. Use each for the job it does.
 

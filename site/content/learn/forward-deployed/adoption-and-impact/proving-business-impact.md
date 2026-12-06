@@ -3,7 +3,10 @@
 
 ## Start with the slide-deck saving
 
-Caverly Logistics, a parcel carrier, runs an assistant its FDE built to draft fixes for failed deliveries at two of its three depots. The business case promised £480,000 a year. Six months after launch the sponsor's board slide said "£240,000 saved so far", and the finance director asked the FDE where the money was. Headcount had not changed and the budget line was almost the same. Two other things had moved in those six months: a large retail customer had added address checks at its checkout, which cut the slowest kind of exception, and the team had hired four new starters. The £240,000 was half the yearly estimate, written as if it had happened. Call this **the slide-deck saving**: a projected saving reported as a realised one.
+- Caverly Logistics, a parcel carrier, runs an assistant its FDE built to draft fixes for failed deliveries at two of its three depots. The business case promised £480,000 a year.
+- Six months after launch the sponsor's board slide said "£240,000 saved so far", and the finance director asked the FDE where the money was. Headcount had not changed and the budget line was almost the same.
+- Two other things had moved in those six months: a large retail customer had added address checks at its checkout, which cut the slowest kind of exception, and the team had hired four new starters.
+- The £240,000 was half the yearly estimate, written as if it had happened. Call this **the slide-deck saving**: a projected saving reported as a realised one.
 
 > **What you'll learn**
 >
@@ -15,7 +18,7 @@ Caverly Logistics, a parcel carrier, runs an assistant its FDE built to draft fi
 
 ## Watch the workflow, not just the servers
 
-Healthy servers do not mean a healthy product, and a busy product does not mean the business moved. Three kinds of signal answer three different questions.
+- Healthy servers do not mean a healthy product, and a busy product does not mean the business moved. Three kinds of signal answer three different questions.
 
 | What is being asked | Kind of signal | Examples |
 |---|---|---|
@@ -25,7 +28,7 @@ Healthy servers do not mean a healthy product, and a busy product does not mean 
 
 *Table 1: Three kinds of signal. Only the business row answers the question the project was funded to answer.*
 
-Each layer can look healthy while the one above it fails, as Figure 1 shows.
+- Each layer can look healthy while the one above it fails, as Figure 1 shows.
 
 ```mermaid
 flowchart LR
@@ -47,7 +50,8 @@ A good wrap-up compares the outcome with the original target and names the next 
 
 Every part of that report does work. The pilot size bounds the claim. The before-and-after figure ties to the scoped goal. The escalation figure shows the gain did not come at a hidden cost. The failure type sets the next piece of work.
 
-Now read the 12-to-7 result against the scoped goal of "under 5 minutes". The pilot improved handling time substantially but did not reach that target. An honest wrap-up says so and names what stands between 7 and 5.
+- Now read the 12-to-7 result against the scoped goal of "under 5 minutes". The pilot improved handling time substantially but did not reach that target.
+- An honest wrap-up says so and names what stands between 7 and 5.
 
 > **Warning: "we deployed it and people are using it" is not evidence of impact.** It reports activity. Delivery is done when the original problem measurably improved and the team can operate the system.
 
@@ -60,11 +64,11 @@ Northwind's success metrics were set in writing at intake:
 
 A wrap-up built on this lesson reports each metric against its target, not against zero. It adds the product signal, such as how many eligible tickets used the drafts at all. It reports the override rate's trend and week-4 retention once measured. It closes with the largest failure type and the next bottleneck.
 
-If zero-edit sends reached 45% rather than 60%, the report says so and explains which ticket categories held it back. The figure of 45% is hypothetical. The shape of the report is the point.
+- If zero-edit sends reached 45% rather than 60%, the report says so and explains which ticket categories held it back. The figure of 45% is hypothetical. The shape of the report is the point.
 
 ## Comparing against a baseline when other things changed
 
-A **baseline** is the process measured before the change, by the method you use afterwards. The site's [baselines, value and ROI](/learn/forward-deployed/scoping-an-fde-project/baselines-value-and-roi) lesson covers building one. After launch, the harder problem is that the world keeps moving. Volume, case mix, staffing and policy all change, and each moves the numbers.
+- A **baseline** is the process measured before the change, by the method you use afterwards. The site's [baselines, value and ROI](/learn/forward-deployed/scoping-an-fde-project/baselines-value-and-roi) lesson covers building one. After launch, the harder problem is that the world keeps moving. Volume, case mix, staffing and policy all change, and each moves the numbers.
 
 Caverly's handling time at the two tool depots fell from 9.0 to 6.0 minutes per exception. The third depot, still without the tool, also fell, from 9.0 to 8.0 minutes, because the checkout change cut slow address exceptions everywhere. The fall that the tool explains is the difference between the two changes:
 
@@ -76,7 +80,7 @@ Caverly's handling time at the two tool depots fell from 9.0 to 6.0 minutes per 
 
 *Table 2: A difference-in-differences estimate. The comparison depot absorbs the checkout change that affected every depot.*
 
-This method, **difference-in-differences**, assumes both groups would have moved in parallel without the change. Check that by comparing their trends for several months before launch.
+- This method, **difference-in-differences**, assumes both groups would have moved in parallel without the change. Check that by comparing their trends for several months before launch.
 
 Three more habits protect the comparison:
 
@@ -119,7 +123,7 @@ flowchart TD
 
 *Figure 2: From the slide to the ledger at Caverly, over six months. Each step is a different claim with a different owner.*
 
-The gap between estimated and released is not failure. It is a decision nobody made. Freed time becomes cash only when someone cuts spend or avoids a hire.
+- The gap between estimated and released is not failure. It is a decision nobody made. Freed time becomes cash only when someone cuts spend or avoids a hire.
 
 ## When projected savings are presented as real
 
@@ -132,7 +136,9 @@ Correct it quickly, privately first, and with a better version in hand. A wrong 
 
 ## When requirements are met and the outcome did not move
 
-Sometimes every requirement passes and the business metric stays flat. The usual causes are that the tool improved a step that was not the bottleneck, that its output is not used downstream, or that the requirement measured activity rather than the outcome. Trace one case end to end, find where the time or error lives now, and check whether the original target was tied to that step. Report it plainly: delivered to specification, outcome unchanged, and why.
+- Sometimes every requirement passes and the business metric stays flat.
+- The usual causes are that the tool improved a step that was not the bottleneck, that its output is not used downstream, or that the requirement measured activity rather than the outcome.
+- Trace one case end to end, find where the time or error lives now, and check whether the original target was tied to that step. Report it plainly: delivered to specification, outcome unchanged, and why.
 
 ## Track trust and staying power after handover
 
@@ -147,7 +153,7 @@ A falling override rate needs one check before you relax supervision: spot check
 
 ## Continue, expand, redesign or stop
 
-The review ends with a recommendation. Base it on the evidence, not on the effort spent.
+- The review ends with a recommendation. Base it on the evidence, not on the effort spent.
 
 | Recommendation | When the evidence shows |
 | --- | --- |
@@ -158,7 +164,8 @@ The review ends with a recommendation. Base it on the evidence, not on the effor
 
 *Table 3: Four recommendations and the evidence each needs.*
 
-Caverly's team recommended continuing at both depots and expanding to the third, on one condition: an agreed plan with finance to release capacity as agency contracts renewed. Stopping a tool that works because cash lags is a mistake, and so is expanding a tool whose savings nobody will collect.
+- Caverly's team recommended continuing at both depots and expanding to the third, on one condition: an agreed plan with finance to release capacity as agency contracts renewed.
+- Stopping a tool that works because cash lags is a mistake, and so is expanding a tool whose savings nobody will collect.
 
 ## Limits of this lesson
 

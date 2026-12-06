@@ -17,7 +17,12 @@ tags: [integration, CRM, ERP, ticketing, systems of record, field ownership]
 
 ## Start with the balance that was a day old
 
-Bransdale Water, a regional water company, asked for an assistant that drafts replies to billing questions for its contact-centre agents. Ffion, the forward deployed engineer, pulled customer data from the customer relationship management (CRM) system, because it held contacts, accounts and every past conversation in one place, and it also showed each account's balance. Nobody asked where that number came from: it was a copy, loaded from the finance system every night at 01:00. On a Thursday a customer's direct debit of £186.40 bounced at 10:00. At 15:00 she asked whether she owed anything, the assistant read £0.00 and drafted "Your account is fully paid", and the agent sent it. Two weeks later she received a reminder letter with a late-payment fee, and complained. The balance belonged to the enterprise resource planning (ERP) system, where finance posts invoices and payments, and the assistant had treated a convenient copy as the truth. Call this **the copy that looked like the source**.
+- Bransdale Water, a regional water company, asked for an assistant that drafts replies to billing questions for its contact-centre agents.
+- Ffion, the forward deployed engineer, pulled customer data from the customer relationship management (CRM) system, because it held contacts, accounts and every past conversation in one place, and it also showed each account's balance.
+- Nobody asked where that number came from: it was a copy, loaded from the finance system every night at 01:00. On a Thursday a customer's direct debit of £186.40 bounced at 10:00.
+- At 15:00 she asked whether she owed anything, the assistant read £0.00 and drafted "Your account is fully paid", and the agent sent it.
+- Two weeks later she received a reminder letter with a late-payment fee, and complained.
+- The balance belonged to the enterprise resource planning (ERP) system, where finance posts invoices and payments, and the assistant had treated a convenient copy as the truth. Call this **the copy that looked like the source**.
 
 > **What you'll learn**
 >
@@ -28,7 +33,7 @@ Bransdale Water, a regional water company, asked for an assistant that drafts re
 
 ## Three systems, three jobs
 
-Each of these systems is a **system of record**: the place the organisation agrees is right for some kind of data. They overlap at the edges, and those edges are where connectors go wrong.
+- Each of these systems is a **system of record**: the place the organisation agrees is right for some kind of data. They overlap at the edges, and those edges are where connectors go wrong.
 
 | System | Exists to | Typical objects | Usual owner |
 |---|---|---|---|
@@ -38,9 +43,11 @@ Each of these systems is a **system of record**: the place the organisation agre
 
 *Table 1: What each system is for and who usually owns it. Products differ, so confirm each row with the customer.*
 
-The same real-world customer appears in all three. In the CRM she is a contact on an account. In the ERP she is a billing party with a customer number. In the ticketing system she is the requester on a case. The identifiers differ, and so do the meanings. "Customer" in sales may include prospects who have never paid. "Customer" in finance means someone who can be invoiced.
+- The same real-world customer appears in all three. In the CRM she is a contact on an account. In the ERP she is a billing party with a customer number.
+- In the ticketing system she is the requester on a case. The identifiers differ, and so do the meanings. "Customer" in sales may include prospects who have never paid.
+- "Customer" in finance means someone who can be invoiced.
 
-Domain-driven design calls each of these a **bounded context**: each system models the same word for its own purpose. Your connector translates between contexts. It should not pretend they are one model.
+- Domain-driven design calls each of these a **bounded context**: each system models the same word for its own purpose. Your connector translates between contexts. It should not pretend they are one model.
 
 ## What each system cares about
 
@@ -66,7 +73,7 @@ The lesson on [pagination, filtering and versioning](../../../start-here/enginee
 
 ## A source of truth for each field
 
-Bransdale's mistake was choosing a source of truth per system. The fix is to choose one per field. Figure 1 shows the map Ffion drew with the billing team after the complaint.
+- Bransdale's mistake was choosing a source of truth per system. The fix is to choose one per field. Figure 1 shows the map Ffion drew with the billing team after the complaint.
 
 ```mermaid
 flowchart LR
@@ -113,7 +120,8 @@ Where the freshness need is tighter than the copy's refresh, read from the owner
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Reading from the owner costs a call each time. If the ERP's request limit cannot take one call per question, cache the balance for a few minutes and show the time it was read. A labelled five-minute-old value is honest. An unlabelled day-old value is not.
+- Reading from the owner costs a call each time. If the ERP's request limit cannot take one call per question, cache the balance for a few minutes and show the time it was read.
+- A labelled five-minute-old value is honest. An unlabelled day-old value is not.
 
 ## Before the first call
 

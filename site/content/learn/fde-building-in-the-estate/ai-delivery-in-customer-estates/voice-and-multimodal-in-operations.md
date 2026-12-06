@@ -3,7 +3,11 @@
 
 ## Start with the fifty that was fifteen
 
-Tarrow Retail runs a trade counter for builders and fitters, and Martha, the forward deployed engineer, added a voice agent to the trade phone line so customers could place repeat orders without waiting for staff. A fitter called from a van on a busy road and ordered "fifteen boxes of the grey oak floor tiles". The speech recogniser heard "fifty", the agent placed the order, and the warehouse delivered 50 boxes the next morning. Returning the extra 35 boxes at £42 each sent £1,470 of stock back through the warehouse and left an annoyed customer. Call this **the fifty that was fifteen**: the agent did exactly what it heard, and nobody checked what it heard.
+- Tarrow Retail runs a trade counter for builders and fitters, and Martha, the forward deployed engineer, added a voice agent to the trade phone line so customers could place repeat orders without waiting for staff.
+- A fitter called from a van on a busy road and ordered "fifteen boxes of the grey oak floor tiles".
+- The speech recogniser heard "fifty", the agent placed the order, and the warehouse delivered 50 boxes the next morning.
+- Returning the extra 35 boxes at £42 each sent £1,470 of stock back through the warehouse and left an annoyed customer.
+- Call this **the fifty that was fifteen**: the agent did exactly what it heard, and nobody checked what it heard.
 
 > **What you'll learn**
 >
@@ -25,9 +29,10 @@ Recognisers let you help them. Google's Speech-to-Text, for example, supports cl
 
 ## Confirm before acting
 
-A **confirmation** reads the key facts back to the caller and waits for a clear yes before any action. Voice platforms such as Amazon Lex build confirmation prompts into their intent design. The question is what to read back.
+- A **confirmation** reads the key facts back to the caller and waits for a clear yes before any action. Voice platforms such as Amazon Lex build confirmation prompts into their intent design.
+- The question is what to read back.
 
-Tarrow's trade line takes about 1,200 voice orders a week, and about 1 in 100 had a misheard quantity. The switcher compares three confirmation designs on those 12 orders a week.
+- Tarrow's trade line takes about 1,200 voice orders a week, and about 1 in 100 had a misheard quantity. The switcher compares three confirmation designs on those 12 orders a week.
 
 <div class="learning-widget evidence-switcher" id="confirm-switcher">
 <p class="widget-intro">About 12 orders a week arrive with a misheard quantity. Each design is applied to the same calls.</p>
@@ -68,11 +73,13 @@ sequenceDiagram
 
 *Figure 1: A voice turn at Tarrow. The sense check against history catches the mishearing before any order is placed.*
 
-The same rule applies in any channel where the model's input is uncertain: confirm the facts that drive an irreversible action, in a form that exposes likely errors.
+- The same rule applies in any channel where the model's input is uncertain: confirm the facts that drive an irreversible action, in a form that exposes likely errors.
 
 ## Speed on a live call
 
-People notice gaps in conversation quickly. A voice agent needs short turns, which pushes towards smaller or faster models, streaming speech output and shorter prompts. Keep slow work, such as stock checks, running while the agent speaks, and say what is happening during a wait. Do not trade away the confirmation for speed. A few seconds is cheaper than a returned delivery.
+- People notice gaps in conversation quickly. A voice agent needs short turns, which pushes towards smaller or faster models, streaming speech output and shorter prompts.
+- Keep slow work, such as stock checks, running while the agent speaks, and say what is happening during a wait. Do not trade away the confirmation for speed.
+- A few seconds is cheaper than a returned delivery.
 
 ## Screenshots and photos as input
 
@@ -97,7 +104,7 @@ Support and operations work ranges from tasks where an error is cheap to tasks w
 
 *Table 1: Stages of support automation at Tarrow. Each stage starts only when the one before has measured results.*
 
-Each stage produces the evidence for the next: transcripts with labels, error rates on real calls and a record of what customers accept.
+- Each stage produces the evidence for the next: transcripts with labels, error rates on real calls and a record of what customers accept.
 
 ## Limits of this lesson
 

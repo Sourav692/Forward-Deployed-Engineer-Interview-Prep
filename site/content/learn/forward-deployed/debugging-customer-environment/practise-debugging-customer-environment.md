@@ -3,11 +3,12 @@
 
 ## How to use this practice
 
-These questions put you in a customer's estate with a fault you did not cause and cannot see directly. Answer aloud as if the customer's engineering lead is on the call, then compare with the outline. Each answer should show the order you work in: stabilise, bracket, isolate, then fix and prevent.
+- These questions put you in a customer's estate with a fault you did not cause and cannot see directly. Answer aloud as if the customer's engineering lead is on the call, then compare with the outline.
+- Each answer should show the order you work in: stabilise, bracket, isolate, then fix and prevent.
 
 Every customer and figure below is fictional.
 
-A related question, a service that keeps hanging and a team that keeps restarting it, is answered in [practise operating after go-live](/learn/fde-deploying-in-the-estate/operating-after-go-live/practise-operating-after-go-live), practice question 9.
+- A related question, a service that keeps hanging and a team that keeps restarting it, is answered in [practise operating after go-live](/learn/fde-deploying-in-the-estate/operating-after-go-live/practise-operating-after-go-live), practice question 9.
 
 > **What you'll practise**
 >

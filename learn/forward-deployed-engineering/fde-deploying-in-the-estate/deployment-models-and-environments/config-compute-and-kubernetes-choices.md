@@ -17,7 +17,11 @@ tags: [configuration, secrets, startup validation, capacity sizing, Kubernetes, 
 
 ## Start with the quiet default
 
-Wardle Bank, a fictional retail bank, ran a vendor's payments-status service that read its settings from environment variables. One of them, the address of the bank's payments API, defaulted in the code to the vendor's sandbox, so developers could run the service without setting anything. Monday evening's production deploy used a new template that missed that one variable. The service started, passed its health check and for three hours reported statuses from the sandbox, which answers "settled" to everything. Branch staff told 140 customers their payments had cleared, and eleven had not. Marek, the vendor's forward deployed engineer, traced it to one missing value that had been allowed to look like a valid one. Call this **the quiet default**.
+- Wardle Bank, a fictional retail bank, ran a vendor's payments-status service that read its settings from environment variables.
+- One of them, the address of the bank's payments API, defaulted in the code to the vendor's sandbox, so developers could run the service without setting anything.
+- Monday evening's production deploy used a new template that missed that one variable. The service started, passed its health check and for three hours reported statuses from the sandbox, which answers "settled" to everything.
+- Branch staff told 140 customers their payments had cleared, and eleven had not. Marek, the vendor's forward deployed engineer, traced it to one missing value that had been allowed to look like a valid one.
+- Call this **the quiet default**.
 
 > **What you'll learn**
 >
@@ -28,7 +32,8 @@ Wardle Bank, a fictional retail bank, ran a vendor's payments-status service tha
 
 ## One image, configuration per environment
 
-Build the image once and promote the same image through test, staging and production. What changes between environments is **configuration**: addresses, feature switches, sizes, log levels. **Secrets** are configuration that grants access, such as database passwords and API keys, and they need stricter handling.
+- Build the image once and promote the same image through test, staging and production.
+- What changes between environments is **configuration**: addresses, feature switches, sizes, log levels. **Secrets** are configuration that grants access, such as database passwords and API keys, and they need stricter handling.
 
 | Item | Where it lives | Differs per environment? | Example |
 | --- | --- | --- | --- |
@@ -39,11 +44,11 @@ Build the image once and promote the same image through test, staging and produc
 
 *Table 1: What lives in the image and what the environment supplies.*
 
-The Twelve-Factor App names the rule: strict separation of configuration from code. The site's [package the service and keep secrets out](../../../start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md) lesson shows how to load settings into one typed class and give each environment its own secrets. In a customer's estate, add two habits: list every setting with its owner (you or the customer's platform team), and keep the production values in the customer's secret store, never in your repository.
+- The Twelve-Factor App names the rule: strict separation of configuration from code. The site's [package the service and keep secrets out](../../../start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md) lesson shows how to load settings into one typed class and give each environment its own secrets. In a customer's estate, add two habits: list every setting with its owner (you or the customer's platform team), and keep the production values in the customer's secret store, never in your repository.
 
 ## Validate configuration at startup
 
-Defaults are useful for values that are safe everywhere, such as a timeout. They are dangerous for anything that points somewhere: an address, a bucket, a key. Those must be required, and their absence must stop the service.
+- Defaults are useful for values that are safe everywhere, such as a timeout. They are dangerous for anything that points somewhere: an address, a bucket, a key. Those must be required, and their absence must stop the service.
 
 Startup validation runs before the service accepts any request:
 
@@ -66,7 +71,7 @@ The readiness check, which tells the platform the instance may receive traffic, 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The figures are illustrative. A rolling deploy with readiness checks only protects you if the checks test something real. [Safe rollouts](../releases-cutover-and-recovery/safe-rollouts.md) covers the rollout itself.
+- The figures are illustrative. A rolling deploy with readiness checks only protects you if the checks test something real. [Safe rollouts](../releases-cutover-and-recovery/safe-rollouts.md) covers the rollout itself.
 
 ## Sizing compute, storage and databases from measurements
 

@@ -3,7 +3,13 @@
 
 ## Start with the three-change fix
 
-Brancaster Freight, a freight forwarder, runs a service its FDE built to extract fields from customs documents. Six workers sit behind a load balancer in Brancaster's private cloud, and each calls a hosted extraction API through Brancaster's outbound proxy. One week about one document in six began failing with "connection reset", apparently at random. Under pressure the FDE shipped three changes in one release, a longer timeout, a newer SDK and three attempts instead of one, and failures fell to about one in 200. Nobody knew which change had helped. Two weeks later, at the month-end peak, the retries tripled traffic to the proxy and failures climbed again. The cause was one worker built by hand without the proxy's certificate, and retries had hidden it by landing on other workers. Call this **the three-change fix**: several changes at once, a symptom that fades and a cause that stays.
+- Brancaster Freight, a freight forwarder, runs a service its FDE built to extract fields from customs documents.
+- Six workers sit behind a load balancer in Brancaster's private cloud, and each calls a hosted extraction API through Brancaster's outbound proxy.
+- One week about one document in six began failing with "connection reset", apparently at random.
+- Under pressure the FDE shipped three changes in one release, a longer timeout, a newer SDK and three attempts instead of one, and failures fell to about one in 200. Nobody knew which change had helped.
+- Two weeks later, at the month-end peak, the retries tripled traffic to the proxy and failures climbed again.
+- The cause was one worker built by hand without the proxy's certificate, and retries had hidden it by landing on other workers.
+- Call this **the three-change fix**: several changes at once, a symptom that fades and a cause that stays.
 
 > **What you'll learn**
 >
@@ -15,7 +21,7 @@ Brancaster Freight, a freight forwarder, runs a service its FDE built to extract
 
 ## The path a request takes
 
-A request in a customer's estate crosses many boundaries, and each can fail on its own. Name them before you guess. A fault lives at one boundary, and the test is to find which.
+- A request in a customer's estate crosses many boundaries, and each can fail on its own. Name them before you guess. A fault lives at one boundary, and the test is to find which.
 
 ```mermaid
 flowchart LR
@@ -41,7 +47,8 @@ At Brancaster, "connection reset" pointed at the network, proxy or TLS boundary.
 
 ## One variable per experiment
 
-An **experiment** here is a change you make to learn something, with a prediction written before you run it. If you change two things and the result changes, you cannot say which one did it. You also cannot undo the one that did nothing, so it stays in the system as an unexplained change.
+- An **experiment** here is a change you make to learn something, with a prediction written before you run it. If you change two things and the result changes, you cannot say which one did it.
+- You also cannot undo the one that did nothing, so it stays in the system as an unexplained change.
 
 Write each experiment as a line in the incident log:
 
@@ -55,11 +62,13 @@ Write each experiment as a line in the incident log:
 
 *Table 1: One experiment, written before it runs. The prediction makes the result mean something.*
 
-One variable at a time feels slow when the customer is waiting. It is faster than a fix nobody can explain, which returns at the worst moment. When you must mitigate fast, do it as a separate, reversible step, such as taking worker 4 out of the pool, and record it as mitigation, not as a fix.
+- One variable at a time feels slow when the customer is waiting. It is faster than a fix nobody can explain, which returns at the worst moment.
+- When you must mitigate fast, do it as a separate, reversible step, such as taking worker 4 out of the pool, and record it as mitigation, not as a fix.
 
 ## Compare healthy and failing requests
 
-An intermittent fault is one that some requests hit and others do not. The cause is a property the failing requests share. To find it, put healthy and failing requests side by side and compare their attributes.
+- An intermittent fault is one that some requests hit and others do not. The cause is a property the failing requests share.
+- To find it, put healthy and failing requests side by side and compare their attributes.
 
 | Attribute | 200 healthy requests | 60 failing requests | Reading |
 | --- | --- | --- | --- |
@@ -71,13 +80,14 @@ An intermittent fault is one that some requests hit and others do not. The cause
 
 *Table 2: A comparison matrix. The attribute where the two columns differ is the lead. The others are ruled out.*
 
-The matrix needs each request to carry its attributes. Log a request ID, the instance, version, payload size, region and timing on every call, so you can group by any of them later. The [telemetry the customer can use](/learn/fde-deploying-in-the-estate/operating-after-go-live/telemetry-the-customer-can-use) lesson covers correlation IDs and structured logs.
+- The matrix needs each request to carry its attributes. Log a request ID, the instance, version, payload size, region and timing on every call, so you can group by any of them later. The [telemetry the customer can use](/learn/fde-deploying-in-the-estate/operating-after-go-live/telemetry-the-customer-can-use) lesson covers correlation IDs and structured logs.
 
-Once the matrix points at worker 4, compare it with a healthy worker the same way: image digest, packages, configuration, certificates. At Brancaster, worker 4 lacked the root certificate Brancaster's proxy uses to re-sign outbound TLS. Its handshakes failed, and the proxy reset the connection.
+- Once the matrix points at worker 4, compare it with a healthy worker the same way: image digest, packages, configuration, certificates. At Brancaster, worker 4 lacked the root certificate Brancaster's proxy uses to re-sign outbound TLS.
+- Its handshakes failed, and the proxy reset the connection.
 
 ## Read the pattern before the logs
 
-The shape of a failure often says where to look before any single log line does. The switcher shows three common shapes.
+- The shape of a failure often says where to look before any single log line does. The switcher shows three common shapes.
 
 <div class="learning-widget evidence-switcher" id="pattern-switcher">
 <p class="widget-intro">Each pattern is a different shape of the same complaint: "it fails sometimes". Pick one to see what it suggests and the first test.</p>
@@ -92,7 +102,8 @@ The shape of a failure often says where to look before any single log line does.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Retries and load balancers turn one bad instance into a one-in-N pattern. At Brancaster, one bad worker out of six gave one in six at first. Three attempts per request made it about one in 216, which looked like random noise. When a ratio changes after a change to retries or pool size, suspect a single instance.
+- Retries and load balancers turn one bad instance into a one-in-N pattern. At Brancaster, one bad worker out of six gave one in six at first.
+- Three attempts per request made it about one in 216, which looked like random noise. When a ratio changes after a change to retries or pool size, suspect a single instance.
 
 ## "Cannot reproduce" narrows the environment
 

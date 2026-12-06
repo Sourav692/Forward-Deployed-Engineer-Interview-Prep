@@ -3,7 +3,9 @@
 
 ## Start with the score nobody felt
 
-Marlow Freight, a logistics firm, called in an FDE to rescue a stalled pilot: an assistant that drafted replies to shipment queries. Every status update quoted the vendor's figure, a high score on a public question-answering benchmark. Six weeks in, the dispatchers had stopped opening the assistant. Replies arrived too slowly to use during a call, and answers about delayed shipments quoted an old tracking status. Call this **the borrowed score**: a quality number that measures the model on data the customer never sees.
+- **Pilot:** Marlow Freight used an assistant to draft answers to shipment queries.
+- **What went wrong:** Dispatchers stopped using it after six weeks. Replies were too slow for live calls, and the tracking index refreshed only overnight.
+- **What the benchmark missed:** Dispatchers needed a timely reply with the carrier’s current tracking status.
 
 > **What you'll learn**
 >
@@ -14,11 +16,9 @@ Marlow Freight, a logistics firm, called in an FDE to rescue a stalled pilot: an
 
 ## Measure the application, not the model
 
-Accuracy is not a success metric until someone has said accurate at what, on which data, compared with whom. Define the metrics and the evaluation set during discovery, as soon as [the first use case](/learn/forward-deployed/customer-discovery/choosing-the-first-use-case) is chosen, because they decide what the decomposition must produce.
-
-Model quality is not the same as application quality. A model can answer well while the application fails because retrieval missed the document, a tool call broke, a business rule was ignored, or the answer arrived too slowly to be useful.
-
-So evaluate the complete workflow, as Figure 1 shows. Cover retrieval, tools, business rules, user interaction, operational performance and business outcomes.
+- **Define success during discovery.** Once you choose [the first use case](/learn/forward-deployed/customer-discovery/choosing-the-first-use-case), agree on the measures, baseline, targets, and measurement window.
+- **Test the complete workflow.** Include retrieval freshness, tool calls, business rules, and the user interaction. Track latency, cost, errors, and task completion.
+- **Use measures the customer recognises.** At Marlow, measure time to a usable reply and the share of quoted statuses that match the carrier’s live status.
 
 ```mermaid
 flowchart LR
@@ -33,62 +33,37 @@ flowchart LR
   Y["Application evaluation"] -. "covers every stage" .-> O
 ```
 
-*Figure 1: A model-only metric looks at one stage. Application evaluation covers retrieval, tools, business rules, user interaction, operational performance and the business outcome.*
-
-A metric that stops at the model's output cannot see five of those six. At Marlow, the benchmark saw none of the failures. The FDE replaced it with two application measures the dispatchers recognised: time to a usable reply during a live call, and how often the quoted tracking status matched the carrier's current one. Both were failing. The second traced back to a retrieval index that refreshed only overnight.
+*Figure 1. The model-only metric checks model output. Application evaluation follows the request through to the business outcome.*
 
 ## Pick metrics the customer would recognise
 
-A useful success metric is one the customer already cares about. For a sales account-research assistant, six candidates fit: preparation-time reduction, brief accuracy, citation coverage, seller adoption, conversion improvement and meeting-quality improvement. Only two of them, accuracy and citation coverage, are about the AI's output. The other four are about whether people used it and whether the business moved.
+For a sales account-research assistant, agree on one metric per dimension:
 
-A good practice drill asks for three measurable metrics per case. A balanced three covers quality, adoption and outcome. Brief accuracy, seller adoption and preparation time saved is one such set.
-
-Pair any speed or cost target with a guardrail metric: one that must not get worse while the main one improves. "Handling time down 20%" is only a win if the resolution rate holds. Name the guardrail and its threshold up front, so a faster but worse system cannot count as success.
+- **Quality.** Share of sampled briefs that meet the accuracy rubric. Track citation coverage as a supporting signal.
+- **Adoption.** Share of eligible sellers who use the assistant each week.
+- **Business outcome.** Preparation time saved per brief against the existing workflow. Track meeting quality and conversion as slower outcomes with several causes.
+- **Guardrail.** Count a 20% reduction in handling time as a win only if the resolution rate stays above the agreed floor.
 
 ## Build the evaluation set before the pilot
 
-A customer that "has no reliable way to measure quality" needs an evaluation strategy before it needs a model. The full list falls into four groups:
-
-| What is needed | What it consists of |
-|---|---|
-| Data that looks like production | A representative production dataset, golden examples, ground-truth labels |
-| A way to grade it | Task-specific rubrics, automated graders, human evaluation, a calibrated LLM-as-judge |
-| Coverage of the risky cases | Safety and refusal tests, regression tests, slice-based analysis |
-| Signal after launch | Online metrics, user feedback, statistical confidence, continuous evaluation in CI/CD |
-
-*Table 1: The four parts of an evaluation strategy.*
-
-When there is no labelled data, build it rather than skip it. Sample production traffic, have experts label it, use weak supervision, add synthetic examples carefully, measure how often graders agree, and send the difficult cases to human review.
-
-Some outputs have no single right answer. For call summaries, use a rubric-based human assessment, action-item precision and recall, factual consistency, coverage of required fields, CRM update accuracy, user-edit distance and downstream task completion. Each turns "is this a good summary?" into something countable.
-
-> **Warning:** An uncalibrated LLM-as-judge is a second untested model. Measure its agreement with human graders before trusting its scores, or a regression can hide behind a judge that agrees with itself.
+- **Sample real work.** Build a representative set of production examples. Deliberately include rare failures, safety and refusal cases, and important customer segments.
+- **Make trusted reference examples.** Have domain experts label a subset. Use rules for provisional labels and synthetic examples for targeted gaps. Send disputed cases to human review.
+- **Use a task rubric.** Automate objective checks. Use humans for judgement calls, report human agreement, and calibrate any LLM judge against expert labels before relying on its scores.
+- **Grade open-ended outputs by dimension.** For call summaries, check factual consistency, required fields, and action-item precision and recall. Track CRM update accuracy, user edits, and downstream completion separately.
+- **Measure after launch.** Run regression checks in CI/CD, collect online feedback and metrics, and report sample sizes and uncertainty by segment.
 
 ## Read a regression by segment
 
-Evaluation also settles disputes after launch. Suppose the customer says quality fell after switching to a newer model. The diagnostic plan:
+An offline benchmark can improve while a key customer segment gets worse.
 
-1. Collect before-and-after production examples and replay a fixed evaluation set.
-2. Segment by task, language, customer and input size.
-3. Compare structured-output compliance, prompt compatibility, retrieval changes, latency and token usage.
-4. Run human evaluation and calibrate any LLM judge.
-5. Roll back or pin the model version, and A/B test future upgrades.
-
-The harder follow-up: "the offline benchmark improved, but the customer still says quality declined." Several explanations fit:
-
-- The benchmark may not represent production traffic.
-- One customer segment may have regressed while the average rose.
-- Retrieval may have changed.
-- The experience may have become slower.
-- Structured output may be less reliable.
-- Important edge cases may have worsened.
-- Users may be judging task completion rather than answer quality.
-
-An average hides every one of these, which is why slice-based analysis belongs in the strategy from the start.
+1. **Replay both versions.** Collect before-and-after production examples and compare them on a fixed evaluation set. Check whether the set represents current traffic.
+2. **Find the affected segment.** Split by task, language, customer, and input size. Check edge cases separately from the overall average.
+3. **Inspect the workflow.** Check retrieval, prompt compatibility, structured outputs, latency, token usage, and task completion. Have humans review examples where a score and the customer’s experience disagree.
+4. **Contain the regression.** Pin or roll back the version when users are affected. A/B test future upgrades and review high-risk segments before rollout.
 
 ## Worked example: proving a claims assistant is safe enough
 
-An insurer wants to automate claims processing from documents, emails and historical claims. The follow-up is "How would you prove that the system is safe enough for production?" The walkthrough builds the proof in four steps.
+An insurer wants to automate claims processing from documents, emails and historical claims. Use the steps to decide what the pilot can safely handle.
 
 <div class="walkthrough learning-widget" data-stepper id="claims-walkthrough">
 <p class="widget-intro">Turn "safe enough" into evidence for the claims assistant. Each step shows what you decide and why.</p>
@@ -96,8 +71,6 @@ An insurer wants to automate claims processing from documents, emails and histor
 <div class="step-panels"><section id="claims-step-0" class="step-panel" aria-labelledby="claims-heading-0"><h4 id="claims-heading-0">1. Narrow what is being proved</h4><dl><dt>Decide</dt><dd>Do not promise full automation. Begin with extraction, triage, summarisation and missing-information detection.</dd><dt>Why</dt><dd>A narrower claim needs less evidence and puts less at risk.</dd></dl></section><section id="claims-step-1" class="step-panel" aria-labelledby="claims-heading-1"><h4 id="claims-heading-1">2. Compare with past human decisions</h4><dl><dt>Decide</dt><dd>Evaluate against past human decisions on real claims, and report results by claim type.</dd><dt>Why</dt><dd>A model that is safe for simple claims may not be safe for complex ones.</dd></dl></section><section id="claims-step-2" class="step-panel" aria-labelledby="claims-heading-2"><h4 id="claims-heading-2">3. Set thresholds and keep the trail</h4><dl><dt>Decide</dt><dd>Set human review thresholds on confidence. Keep explainability and an audit trail.</dd><dt>Why</dt><dd>Regulators will ask why a claim was routed, and low-confidence cases need a person.</dd></dl></section><section id="claims-step-3" class="step-panel" aria-labelledby="claims-heading-3"><h4 id="claims-heading-3">4. Roll out by claim type</h4><dl><dt>Decide</dt><dd>Roll out gradually, one claim type at a time.</dd><dt>Why</dt><dd>Automated adjudication comes later, only after the evidence and governance exist.</dd></dl></section></div>
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
-
-"Safe enough" became a set of measured comparisons against the human baseline, per segment, with a threshold below which a person decides.
 
 ## Limits of this lesson
 

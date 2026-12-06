@@ -3,7 +3,11 @@
 
 ## Start with the status report that stayed green
 
-Ines, a forward deployed engineer, leads a team building a meter-fault predictor for Fenwick Energy, a utility. It depends on Fenwick's data platform team delivering a feed of hourly meter readings by week four. In week four the feed is not ready. Ines marks the project amber in her notes but green in the steering report, because the platform team promises it "next week", and the same promise comes in weeks five, six and seven. In week nine the sponsor learns the predictor will miss the winter peak it was bought for, and asks why she was not told in week four, when she could still have moved the platform team's priorities. Call this **the watermelon report**: green on the outside, red inside. Each week's optimism was small. Together they removed the sponsor's chance to act.
+- Ines, a forward deployed engineer, leads a team building a meter-fault predictor for Fenwick Energy, a utility. It depends on Fenwick's data platform team delivering a feed of hourly meter readings by week four.
+- In week four the feed is not ready.
+- Ines marks the project amber in her notes but green in the steering report, because the platform team promises it "next week", and the same promise comes in weeks five, six and seven.
+- In week nine the sponsor learns the predictor will miss the winter peak it was bought for, and asks why she was not told in week four, when she could still have moved the platform team's priorities.
+- Call this **the watermelon report**: green on the outside, red inside. Each week's optimism was small. Together they removed the sponsor's chance to act.
 
 > **What you'll learn**
 >
@@ -14,7 +18,8 @@ Ines, a forward deployed engineer, leads a team building a meter-fault predictor
 
 ## Escalation is a request for a decision
 
-To **escalate** is to take a problem to someone with the authority to decide what you cannot. It is not complaining and it is not blame. The sponsor at Fenwick had authority the FDE lacked: she could reprioritise the platform team. An escalation in week four would have given her that choice.
+- To **escalate** is to take a problem to someone with the authority to decide what you cannot. It is not complaining and it is not blame.
+- The sponsor at Fenwick had authority the FDE lacked: she could reprioritise the platform team. An escalation in week four would have given her that choice.
 
 Escalate when any of these is true:
 
@@ -28,7 +33,7 @@ Escalate when any of these is true:
 
 ## Three responses: escalate, pause, stop
 
-Not every problem means the same response. Figure 1 shows how to choose.
+- Not every problem means the same response.
 
 ```mermaid
 flowchart TD
@@ -57,13 +62,15 @@ An escalation gets a decision when the reader can act on it in two minutes. Use 
 
 Send it to the person who owns the decision, usually the sponsor, and copy your own manager. Say it in a meeting as well as in writing. Never send it as a surprise to a large group.
 
-Google's SRE book makes a related point about incidents: assign clear roles and keep a single, current written record so that everyone works from the same facts. An escalation note does the same job for a project problem.
+- Google's SRE book makes a related point about incidents: assign clear roles and keep a single, current written record so that everyone works from the same facts.
+- An escalation note does the same job for a project problem.
 
 > **Key distinction:** A status report says what happened. An escalation asks someone to choose. If your message does not end with a decision and a date, it is a status report.
 
 ## When a dependency cannot deliver
 
-The Fenwick case is the most common shape of escalation: something you depend on, owned by another team, cannot deliver what or when you need. The walkthrough shows what the FDE lead could have done from week four.
+- The Fenwick case is the most common shape of escalation: something you depend on, owned by another team, cannot deliver what or when you need.
+- The walkthrough shows what the FDE lead could have done from week four.
 
 <div class="walkthrough learning-widget" id="dependency-walkthrough">
 <p class="widget-intro">Replay Fenwick from the first missed date. Each step shows the action, who is involved and what it protects.</p>
@@ -72,11 +79,11 @@ The Fenwick case is the most common shape of escalation: something you depend on
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. In week four, every option was still open. By week nine, only the spring delay was left.
+- The walkthrough is a scripted illustration. In week four, every option was still open. By week nine, only the spring delay was left.
 
 ## Recommending a stop
 
-Stopping is the hardest call because it feels like failure. It is a decision for the people who own the budget, and the FDE's job is to bring them evidence early enough to make it well.
+- Stopping is the hardest call because it feels like failure. It is a decision for the people who own the budget, and the FDE's job is to bring them evidence early enough to make it well.
 
 Recommend a stop, or a fundamental redesign, when:
 

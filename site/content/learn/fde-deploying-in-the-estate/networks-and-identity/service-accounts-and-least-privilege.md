@@ -3,7 +3,11 @@
 
 ## Start with the key that outlived its owner
 
-Cromer Insurance ran a nightly job that sent suspicious claims to its fraud team. Hannah, an analyst, had set it up with an API key created under her own user, with administrator rights, because that was the quickest way to make it work. She left in March, and IT disabled her single sign-on account the same day. The key lived in the claims system's own user store, not in the directory, so it kept working. In August a security review found an administrator key belonging to someone who had left five months earlier and revoked it at once. That night the fraud export stopped, and Kwesi, the forward deployed engineer supporting Cromer's claims assistant, took the call: nobody had known the export depended on Hannah. Call this **the ghost credential**: access that belongs to nobody and so is removed by nobody, until removing it breaks something.
+- Cromer Insurance ran a nightly job that sent suspicious claims to its fraud team.
+- Hannah, an analyst, had set it up with an API key created under her own user, with administrator rights, because that was the quickest way to make it work.
+- She left in March, and IT disabled her single sign-on account the same day. The key lived in the claims system's own user store, not in the directory, so it kept working.
+- In August a security review found an administrator key belonging to someone who had left five months earlier and revoked it at once. That night the fraud export stopped, and Kwesi, the forward deployed engineer supporting Cromer's claims assistant, took the call: nobody had known the export depended on Hannah.
+- Call this **the ghost credential**: access that belongs to nobody and so is removed by nobody, until removing it breaks something.
 
 > **What you'll learn**
 >
@@ -26,7 +30,7 @@ Every call your system makes runs as some identity. There are two kinds:
 
 *Table 1: Delegated and service access. Most systems need both, for different calls.*
 
-The second risk has a name, the **confused deputy**: a powerful service tricked or careless enough to act for a user beyond that user's rights. AI assistants are prone to it, because they take requests in plain language and call tools on the user's behalf. Default to delegated access for anything a user asks for. Keep service access for work no user starts, and give each job its own account, owned by a team. The site's [delegated authority](/learn/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority) lesson covers the agent case in depth, and [agents that touch business systems](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems) applies it to an MCP server. For a connector to a software-as-a-service system, [authenticating as whom](/learn/enterprise-integration/connecting-enterprise-systems/authenticating-as-whom) shows both kinds over OAuth.
+- The second risk has a name, the **confused deputy**: a powerful service tricked or careless enough to act for a user beyond that user's rights. AI assistants are prone to it, because they take requests in plain language and call tools on the user's behalf. Default to delegated access for anything a user asks for. Keep service access for work no user starts, and give each job its own account, owned by a team. The site's [delegated authority](/learn/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority) lesson covers the agent case in depth, and [agents that touch business systems](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems) applies it to an MCP server. For a connector to a software-as-a-service system, [authenticating as whom](/learn/enterprise-integration/connecting-enterprise-systems/authenticating-as-whom) shows both kinds over OAuth.
 
 ## Roles first, then attributes
 
@@ -44,7 +48,9 @@ The second risk has a name, the **confused deputy**: a powerful service tricked 
 
 *Table 2: Cromer's roles. Each role names a task, not a person or a team.*
 
-Roles alone get coarse. If handlers may approve only claims in their own region and under their own limit, you would need a role for every region and limit. **Attribute-based access control** (ABAC) adds rules over attributes of the user, the resource and the request. Cromer's rule: a handler may approve a claim when the claim's region is one of the handler's regions, the amount is within the handler's limit and the handler is not the claimant.
+- Roles alone get coarse.
+- If handlers may approve only claims in their own region and under their own limit, you would need a role for every region and limit. **Attribute-based access control** (ABAC) adds rules over attributes of the user, the resource and the request.
+- Cromer's rule: a handler may approve a claim when the claim's region is one of the handler's regions, the amount is within the handler's limit and the handler is not the claimant.
 
 The switcher shows one request under three access models.
 
@@ -61,11 +67,12 @@ The switcher shows one request under three access models.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Start with roles, because people can review them. Add attribute rules only where a role would need many variants. Keep the rules in one policy layer, not scattered through the code, so they can be tested and audited.
+- Start with roles, because people can review them. Add attribute rules only where a role would need many variants.
+- Keep the rules in one policy layer, not scattered through the code, so they can be tested and audited.
 
 ## Provisioning and deprovisioning
 
-Access follows a person through three events: **joiner**, **mover** and **leaver**. Joiners and movers are visible, because someone asks for access. Leavers are where ghost credentials come from, because nobody asks for access to be removed.
+- Access follows a person through three events: **joiner**, **mover** and **leaver**. Joiners and movers are visible, because someone asks for access. Leavers are where ghost credentials come from, because nobody asks for access to be removed.
 
 Drive all three from the customer's directory. The SCIM protocol (System for Cross-domain Identity Management) lets the IdP create, update and deactivate users in your application automatically. A disabled account in the directory must reach everything the person holds:
 
@@ -86,11 +93,11 @@ flowchart TD
 
 *Figure 1: What a leaver event must reach. Disabling the sign-in account only starts the process. Every credential below it needs its own step.*
 
-Movers need the same care. When a handler moves from claims to fraud, remove the old role as well as adding the new one. Otherwise access only ever grows.
+- Movers need the same care. When a handler moves from claims to fraud, remove the old role as well as adding the new one. Otherwise access only ever grows.
 
 ## API keys and queued jobs
 
-Two places hide credentials from the leaver process. **API keys** created in an application's own user store never pass through the directory. **Queued and scheduled jobs** may run under the identity of the person who created them, days after they left.
+- Two places hide credentials from the leaver process. **API keys** created in an application's own user store never pass through the directory. **Queued and scheduled jobs** may run under the identity of the person who created them, days after they left.
 
 Rules that close both gaps:
 

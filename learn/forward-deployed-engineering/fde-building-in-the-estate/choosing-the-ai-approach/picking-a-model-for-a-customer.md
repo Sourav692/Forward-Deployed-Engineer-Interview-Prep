@@ -17,7 +17,11 @@ tags: [model selection, evaluation, latency, token cost, privacy]
 
 ## Start with the leaderboard pick
 
-Arden Bank, a retail bank, receives about 120,000 written complaints a month, and regulators expect each one logged with three facts: what went wrong, what the customer asks for, and the date the bank must reply by. Tom, the forward deployed engineer, picked a model from the top of a public leaderboard and built a summariser in four weeks. In week five the bank's security team found the provider's endpoint ran outside the region Arden allows for customer data, and the work stopped. While it waited, a case handler checked 50 summaries against the letters: the model often missed the customer's request when a letter raised two problems. Call this **the leaderboard pick**: a model chosen on someone else's test, before the customer's limits were written down.
+- Arden Bank, a retail bank, receives about 120,000 written complaints a month, and regulators expect each one logged with three facts: what went wrong, what the customer asks for, and the date the bank must reply by.
+- Tom, the forward deployed engineer, picked a model from the top of a public leaderboard and built a summariser in four weeks.
+- In week five the bank's security team found the provider's endpoint ran outside the region Arden allows for customer data, and the work stopped.
+- While it waited, a case handler checked 50 summaries against the letters: the model often missed the customer's request when a letter raised two problems.
+- Call this **the leaderboard pick**: a model chosen on someone else's test, before the customer's limits were written down.
 
 > **What you'll learn**
 >
@@ -28,7 +32,7 @@ Arden Bank, a retail bank, receives about 120,000 written complaints a month, an
 
 ## The four limits
 
-Every model choice for a customer answers four questions. Write the answer to each before you look at any model.
+- Every model choice for a customer answers four questions. Write the answer to each before you look at any model.
 
 | Limit | Question to ask | Arden's answer |
 | --- | --- | --- |
@@ -39,11 +43,13 @@ Every model choice for a customer answers four questions. Write the answer to ea
 
 *Table 1: The four limits, with the answers Arden's complaints lead gave in the first week.*
 
-Two of these are **hard limits**. A model that breaks the privacy rule is out, however well it scores. A model whose cost at full volume breaks the budget is out too. The other two are **scores**: among the models that pass the hard limits, you rank by quality first and latency second.
+- Two of these are **hard limits**. A model that breaks the privacy rule is out, however well it scores. A model whose cost at full volume breaks the budget is out too.
+- The other two are **scores**: among the models that pass the hard limits, you rank by quality first and latency second.
 
-Latency deserves a second question. Arden's summaries run in the background. A six-second response harms nobody. A feature that drafts a reply while the handler watches is different. There, the 95th percentile (p95) response time matters, because the slowest one in twenty calls is the one a handler remembers.
+- Latency deserves a second question. Arden's summaries run in the background. A six-second response harms nobody. A feature that drafts a reply while the handler watches is different.
+- There, the 95th percentile (p95) response time matters, because the slowest one in twenty calls is the one a handler remembers.
 
-Figure 1 shows the order: filter on hard limits, then test, then rank.
+- Figure 1 shows the order: filter on hard limits, then test, then rank.
 
 ```mermaid
 flowchart LR
@@ -61,9 +67,10 @@ flowchart LR
 
 ## Test on the customer's sample, not a leaderboard
 
-A public benchmark measures a model on someone else's task. It tells you which models are worth trying, not which one fits. The test that decides is an **evaluation set**: a few hundred of the customer's real inputs, each with the output a domain expert accepts.
+- A public benchmark measures a model on someone else's task. It tells you which models are worth trying, not which one fits.
+- The test that decides is an **evaluation set**: a few hundred of the customer's real inputs, each with the output a domain expert accepts.
 
-At Arden, two senior case handlers labelled 400 complaints from the last quarter. For each one they wrote the three regulatory facts. A complaint passes only if the summary gets all three right. They chose the sample to include the hard cases on purpose: letters that raise two problems, letters from customers flagged as vulnerable, and letters with no clear request.
+- At Arden, two senior case handlers labelled 400 complaints from the last quarter. For each one they wrote the three regulatory facts. A complaint passes only if the summary gets all three right. They chose the sample to include the hard cases on purpose: letters that raise two problems, letters from customers flagged as vulnerable, and letters with no clear request.
 
 Four habits keep the test fair:
 
@@ -76,9 +83,10 @@ Anthropic's guidance on building evaluations and OpenAI's evals guide describe t
 
 ## A cheaper model against a stronger one
 
-Two models passed Arden's hard limits. Call them Large and Small. Large is stronger and slower, and it costs 12 times as much per token. Small is fast and cheap.
+- Two models passed Arden's hard limits. Call them Large and Small. Large is stronger and slower, and it costs 12 times as much per token. Small is fast and cheap.
 
-A third design came out of reading Small's failures. Most of them were letters that named more than one product or came from customers flagged as vulnerable. A rule can spot both before any model runs. So the team tested a routed design: the rule sends those letters to Large and everything else to Small. About a quarter of Arden's complaints match the rule. Figure 2 shows the path.
+- A third design came out of reading Small's failures. Most of them were letters that named more than one product or came from customers flagged as vulnerable. A rule can spot both before any model runs.
+- So the team tested a routed design: the rule sends those letters to Large and everything else to Small. About a quarter of Arden's complaints match the rule. Figure 2 shows the path.
 
 ```mermaid
 flowchart LR
@@ -91,7 +99,8 @@ flowchart LR
 
 *Figure 2: The routed design. A rule picks the model before any call is made. The expensive model sees only the letters that need it.*
 
-The rule routes on the input, not on the output. Asking Small first and escalating when its answer looks wrong sounds cheaper, but it relies on spotting a bad answer, which is the hard part. The switcher compares the three designs on the same 400 complaints.
+- The rule routes on the input, not on the output. Asking Small first and escalating when its answer looks wrong sounds cheaper, but it relies on spotting a bad answer, which is the hard part.
+- The switcher compares the three designs on the same 400 complaints.
 
 <div class="learning-widget evidence-switcher" id="model-switcher">
 <p class="widget-intro">Compare three designs on Arden's 400 labelled complaints. The bar is 92% with all three facts correct, within $1,500 a month.</p>
@@ -106,17 +115,19 @@ The rule routes on the input, not on the output. Asking Small first and escalati
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The routed design wins on Arden's numbers, though not by much on quality. If the bar were 94%, Large only would be the answer, and the extra $681 a month would be the price of that last point. Put the choice to the customer in those terms.
+- The routed design wins on Arden's numbers, though not by much on quality.
+- If the bar were 94%, Large only would be the answer, and the extra $681 a month would be the price of that last point. Put the choice to the customer in those terms.
 
 > **Key distinction:** The cheaper model is not the cheaper design if it fails the bar. Compare designs that pass, then pick on cost.
 
-Routing between models in production, with fallbacks and prompt discipline, is covered in [model routing and prompt discipline](../../../production-ai-engineering/production-ai/cost-and-latency/model-routing-and-prompt-discipline.md).
+- Routing between models in production, with fallbacks and prompt discipline, is covered in [model routing and prompt discipline](../../../production-ai-engineering/production-ai/cost-and-latency/model-routing-and-prompt-discipline.md).
 
 ## Cost a workload from token counts
 
-Model prices are quoted per million tokens, with input and output priced separately. Output usually costs several times more than input. To cost a workload, you need four numbers: requests a month, input tokens per request, output tokens per request and the two prices.
+- Model prices are quoted per million tokens, with input and output priced separately. Output usually costs several times more than input.
+- To cost a workload, you need four numbers: requests a month, input tokens per request, output tokens per request and the two prices.
 
-Arden's letters average 1,500 input tokens once the instructions are added, and the summaries average 250 output tokens. The prices below are illustrative. Check the provider's current price list before quoting a figure.
+- Arden's letters average 1,500 input tokens once the instructions are added, and the summaries average 250 output tokens. The prices below are illustrative. Check the provider's current price list before quoting a figure.
 
 | Line | Large | Small |
 | --- | --- | --- |

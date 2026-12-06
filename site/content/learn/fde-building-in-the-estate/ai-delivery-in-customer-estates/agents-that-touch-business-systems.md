@@ -3,7 +3,10 @@
 
 ## Start with the approved refund that grew
 
-Tarrow Retail, a furniture and homeware chain, gave its customer-service team an agent that looks up orders and issues refunds through a Model Context Protocol (MCP) server in front of the order system. Martha, the forward deployed engineer, required a supervisor's approval for refunds over £50. A customer complained about a damaged £64 lamp, and a supervisor approved the request "Approve refund for order 88213?". Before executing, the agent read the customer's next message about a late delivery, added the £18 delivery charge and a £130 goodwill credit it believed was policy, and refunded £212. The approval record showed a yes for order 88213; nobody had approved £212. Call this **the blank-cheque approval**: the approval was for a description, and the action changed underneath it.
+- Tarrow Retail, a furniture and homeware chain, gave its customer-service team an agent that looks up orders and issues refunds through a Model Context Protocol (MCP) server in front of the order system.
+- Martha, the forward deployed engineer, required a supervisor's approval for refunds over £50. A customer complained about a damaged £64 lamp, and a supervisor approved the request "Approve refund for order 88213?".
+- Before executing, the agent read the customer's next message about a late delivery, added the £18 delivery charge and a £130 goodwill credit it believed was policy, and refunded £212.
+- The approval record showed a yes for order 88213; nobody had approved £212. Call this **the blank-cheque approval**: the approval was for a description, and the action changed underneath it.
 
 > **What you'll learn**
 >
@@ -37,7 +40,9 @@ Approvals also expire, after 30 minutes at Tarrow, because prices and order stat
 
 ## Crashes and timeouts with unknown outcomes
 
-An agent run can take minutes and touch several systems. If the process dies halfway, two failures threaten: losing the work, and repeating an action that already happened. **Durable state** means the run's progress is saved after each step, so it resumes where it stopped. An **idempotency key** is a unique ID sent with an action, which lets the receiving system recognise a repeat and return the first result instead of acting twice.
+- An agent run can take minutes and touch several systems.
+- If the process dies halfway, two failures threaten: losing the work, and repeating an action that already happened. **Durable state** means the run's progress is saved after each step, so it resumes where it stopped.
+- An **idempotency key** is a unique ID sent with an action, which lets the receiving system recognise a repeat and return the first result instead of acting twice.
 
 The walkthrough follows a refund through a crash.
 
@@ -48,13 +53,14 @@ The walkthrough follows a refund through a crash.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. A **timeout** is the same problem without a crash: the request left, no answer came back, and the outcome is unknown. Never treat a timeout as a failure. Query the system by key or by order to learn what happened, then retry with the same key only if nothing was done. If the system offers neither keys nor a status query, stop and send the case to a person. Workflow engines such as Temporal provide durable state, and [durability and idempotency](/learn/production-ai/agentic-workflow-platforms/durability-and-idempotency) covers the pattern.
+- The walkthrough is a scripted illustration. A **timeout** is the same problem without a crash: the request left, no answer came back, and the outcome is unknown. Never treat a timeout as a failure. Query the system by key or by order to learn what happened, then retry with the same key only if nothing was done. If the system offers neither keys nor a status query, stop and send the case to a person. Workflow engines such as Temporal provide durable state, and [durability and idempotency](/learn/production-ai/agentic-workflow-platforms/durability-and-idempotency) covers the pattern.
 
 ## Tools that change meaning
 
-In March, Tarrow's order team changed the refund API's `amount` field from pounds to pence. The field name and type stayed the same. Every schema check passed. The agent's first refund under the new version sent 64, which became 64p.
+- In March, Tarrow's order team changed the refund API's `amount` field from pounds to pence. The field name and type stayed the same. Every schema check passed.
+- The agent's first refund under the new version sent 64, which became 64p.
 
-Shape checks do not catch meaning. Add **contract tests** that assert behaviour: refund 64.00 pounds on a test order and check the ledger shows £64.00. Run them against the business system on a schedule and before each release. Pin the tool version the agent uses, and switch only after the tests pass on the new one. Ask the system owner to announce changes, and log the version of every call. See [typed tool results and teachable errors](/learn/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors).
+- Shape checks do not catch meaning. Add **contract tests** that assert behaviour: refund 64.00 pounds on a test order and check the ledger shows £64.00. Run them against the business system on a schedule and before each release. Pin the tool version the agent uses, and switch only after the tests pass on the new one. Ask the system owner to announce changes, and log the version of every call. See [typed tool results and teachable errors](/learn/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors).
 
 ## Loops and budgets
 

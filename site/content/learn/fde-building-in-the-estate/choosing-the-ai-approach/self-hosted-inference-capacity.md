@@ -3,7 +3,11 @@
 
 ## Start with the four-user load test
 
-Kestrel Telecom, a mobile operator, runs an open-weight model on its own graphics processing units (GPUs) to summarise about 90,000 support chats a month into the customer record. Ravi, the forward deployed engineer, load-tested it with four people clicking at once on short chats, and every summary came back in about 4 seconds. At go-live, 60 agents summarised long chats in the same few minutes at the end of the evening shift. The server held about half of them, the slowest summaries took 48 seconds, and agents went back to writing notes by hand. The test had checked that the model worked, not how many requests one GPU could hold at once. Call this **the four-user load test**.
+- Kestrel Telecom, a mobile operator, runs an open-weight model on its own graphics processing units (GPUs) to summarise about 90,000 support chats a month into the customer record.
+- Ravi, the forward deployed engineer, load-tested it with four people clicking at once on short chats, and every summary came back in about 4 seconds.
+- At go-live, 60 agents summarised long chats in the same few minutes at the end of the evening shift.
+- The server held about half of them, the slowest summaries took 48 seconds, and agents went back to writing notes by hand.
+- The test had checked that the model worked, not how many requests one GPU could hold at once. Call this **the four-user load test**.
 
 > **What you'll learn**
 >
@@ -34,7 +38,8 @@ The KV cache is what runs out. Its size per token depends on the model's shape: 
 
 *Table 1: An illustrative memory budget for one GPU serving an 8-billion-parameter model. Real figures depend on the model and the server.*
 
-Divide the cache space by the size of one request. At Kestrel's longest chats, 12,000 tokens including instructions and output, about 33 requests fit at once. At the typical 4,000 tokens, about 99 fit. Figure 1 shows the split.
+- Divide the cache space by the size of one request. At Kestrel's longest chats, 12,000 tokens including instructions and output, about 33 requests fit at once. At the typical 4,000 tokens, about 99 fit.
+- Figure 1 shows the split.
 
 ```mermaid
 flowchart LR
@@ -47,7 +52,8 @@ flowchart LR
 
 *Figure 1: Fixed weights and working memory come off the top. What is left holds the cache for requests in progress, and longer requests mean fewer at once.*
 
-Modern inference servers, such as vLLM, allocate the cache in small blocks as each request grows. The PagedAttention paper that introduced this design shows it wastes far less memory than reserving the maximum length up front. When the cache is full, the server queues new requests or pauses running ones. Either way, users wait. That is what Kestrel's agents saw at 18:00.
+- Modern inference servers, such as vLLM, allocate the cache in small blocks as each request grows. The PagedAttention paper that introduced this design shows it wastes far less memory than reserving the maximum length up front.
+- When the cache is full, the server queues new requests or pauses running ones. Either way, users wait. That is what Kestrel's agents saw at 18:00.
 
 ## What to change when memory runs out
 
@@ -63,11 +69,12 @@ There are five levers, and each one has a cost:
 
 *Table 2: Five ways to fit more concurrent requests, with illustrative effects on Kestrel's longest chats.*
 
-Kestrel chose a second GPU and a queue with a visible status. Peak demand was 60 long requests, and two GPUs hold about 66. The queue handles the rare minute above that.
+- Kestrel chose a second GPU and a queue with a visible status. Peak demand was 60 long requests, and two GPUs hold about 66. The queue handles the rare minute above that.
 
 ## The capacity and acceptance test
 
-A **capacity test** measures how much load the service handles before it breaks its targets. An **acceptance test** is the same run against a bar the customer has signed. Google's Site Reliability Engineering book makes the point that capacity depends on the cost of each request, not only on requests per second. For a language model, that cost is mostly the request's length.
+- A **capacity test** measures how much load the service handles before it breaks its targets. An **acceptance test** is the same run against a bar the customer has signed.
+- Google's Site Reliability Engineering book makes the point that capacity depends on the cost of each request, not only on requests per second. For a language model, that cost is mostly the request's length.
 
 The walkthrough follows Kestrel's second attempt.
 
@@ -84,9 +91,10 @@ The stepper is a scripted illustration with illustrative figures.
 
 ## Route uncertain outputs to review
 
-Capacity keeps the service up. A second question is what happens when an answer is doubtful. Kestrel's summary also records one fact with consequences: whether the agent promised the customer a discount. A wrong "no" means a broken promise and a complaint.
+- Capacity keeps the service up. A second question is what happens when an answer is doubtful. Kestrel's summary also records one fact with consequences: whether the agent promised the customer a discount.
+- A wrong "no" means a broken promise and a complaint.
 
-The design sends doubtful cases to a short human queue instead of the record. Figure 2 shows the path.
+- The design sends doubtful cases to a short human queue instead of the record. Figure 2 shows the path.
 
 ```mermaid
 flowchart LR

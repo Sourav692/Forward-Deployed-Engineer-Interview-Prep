@@ -3,11 +3,12 @@
 
 ## Start with the silent submission
 
-A candidate finishes the Whitby Outdoor slice on time. The drafts are good, the hand-off rules work and a 30-email evaluation sits in a notebook. They zip the folder and send it 20 minutes before the deadline.
+- A candidate finishes the Whitby Outdoor slice on time. The drafts are good, the hand-off rules work and a 30-email evaluation sits in a notebook. They zip the folder and send it 20 minutes before the deadline.
 
-The reviewer unzips it. There is no README at the top level. The setup fails because the code reads a key under a different name from the one in the example settings file. After ten minutes the reviewer finds the notebook, but its results were cleared before saving. They write: "Could not run. No evidence of quality."
+- The reviewer unzips it. There is no README at the top level. The setup fails because the code reads a key under a different name from the one in the example settings file.
+- After ten minutes the reviewer finds the notebook, but its results were cleared before saving. They write: "Could not run. No evidence of quality."
 
-The work was sound. The package said nothing about it. Call this **the silent submission**: good work handed over without the run instructions, results and limits that let a reviewer see it.
+- The work was sound. The package said nothing about it. Call this **the silent submission**: good work handed over without the run instructions, results and limits that let a reviewer see it.
 
 > **What you'll learn**
 >
@@ -19,7 +20,7 @@ The work was sound. The package said nothing about it. Call this **the silent su
 
 ## What the package contains
 
-A submission is more than code. Figure 1 shows the parts and what each one proves.
+- A submission is more than code. Figure 1 shows the parts and what each one proves.
 
 ```mermaid
 flowchart TD
@@ -36,11 +37,11 @@ flowchart TD
 
 *Figure 1: A take-home package. The README, the evaluation results and the walkthrough carry most of the evidence a reviewer scores.*
 
-If the brief lists required parts, those come first and use its names. If it asks for a hosted demo, still include the code and a way to run it locally.
+- If the brief lists required parts, those come first and use its names. If it asks for a hosted demo, still include the code and a way to run it locally.
 
 ## Write the README in the order it is read
 
-The README is the first thing a reviewer opens. Order it so that each section answers the next question they have.
+- The README is the first thing a reviewer opens. Order it so that each section answers the next question they have.
 
 | Section | What it says | Length |
 | --- | --- | --- |
@@ -54,7 +55,8 @@ The README is the first thing a reviewer opens. Order it so that each section an
 
 *Table 1: A README in reading order. One to two pages in total. Decisions and results get the most space.*
 
-Write each decision with its cost. "Policies go into the prompt in full, not through an index, because six pages fit. Cost: more tokens per call. Switch when documents no longer fit." A decision without its cost reads as a default you did not question.
+- Write each decision with its cost. "Policies go into the prompt in full, not through an index, because six pages fit. Cost: more tokens per call.
+- Switch when documents no longer fit." A decision without its cost reads as a default you did not question.
 
 The comparison shows two READMEs for the same Whitby code.
 
@@ -69,11 +71,11 @@ The comparison shows two READMEs for the same Whitby code.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The second README takes about 30 minutes to write. That is why the budget in [scoping the brief](/learn/fde-take-home/take-home-assignments/scoping-the-brief) protects 40 minutes for the write-up.
+- The second README takes about 30 minutes to write. That is why the budget in [scoping the brief](/learn/fde-take-home/take-home-assignments/scoping-the-brief) protects 40 minutes for the write-up.
 
 ## Report results with their failures
 
-Show the evaluation as a small table, then explain the failures. The Whitby results might look like Table 2. The numbers are illustrative.
+- Show the evaluation as a small table, then explain the failures. The Whitby results might look like Table 2. The numbers are illustrative.
 
 | Check | Result | How it was judged |
 | --- | --- | --- |
@@ -84,9 +86,10 @@ Show the evaluation as a small table, then explain the failures. The Whitby resu
 
 *Table 2: Whitby evaluation results on 30 labelled emails, 25 to draft and 5 to hand off. A small set shows the method, not a rate to quote to a customer.*
 
-Then name the failure patterns. Four of the six weak drafts mixed a return question with a warranty question and answered only one. Two had the wrong tone for an angry customer. Each pattern points to a fix, and listing them shows you read your own results.
+- Then name the failure patterns. Four of the six weak drafts mixed a return question with a warranty question and answered only one. Two had the wrong tone for an angry customer.
+- Each pattern points to a fix, and listing them shows you read your own results.
 
-Say what the numbers cannot tell you. With 25 drafts, one email changes the rate by four points. Write "19 of 25 on a small labelled set", not "76% accuracy".
+- Say what the numbers cannot tell you. With 25 drafts, one email changes the rate by four points. Write "19 of 25 on a small labelled set", not "76% accuracy".
 
 ## State known limits and next steps
 

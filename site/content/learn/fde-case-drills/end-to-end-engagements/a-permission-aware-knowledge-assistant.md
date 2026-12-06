@@ -3,11 +3,13 @@
 
 ## Start with the index that forgot who was asking
 
-Denby Insurance, a fictional general insurer, wants an assistant for its 400 claims handlers and underwriters. The head of claims asks: "Our people spend hours searching three places for the right policy. Give them one box that answers with sources."
+- Denby Insurance, a fictional general insurer, wants an assistant for its 400 claims handlers and underwriters. The head of claims asks: "Our people spend hours searching three places for the right policy.
+- Give them one box that answers with sources."
 
-An internal team had built a pilot in a fortnight. It indexed everything with one service account and answered well in the demo. In its second week, a claims handler asked how fraud referrals work and received a paragraph from a restricted investigation memo about a named customer. The pilot was switched off the same afternoon.
+- An internal team had built a pilot in a fortnight. It indexed everything with one service account and answered well in the demo.
+- In its second week, a claims handler asked how fraud referrals work and received a paragraph from a restricted investigation memo about a named customer. The pilot was switched off the same afternoon.
 
-The index held every document, but it had no idea which person was allowed to read which one. Call this **the index that forgot who was asking**.
+- The index held every document, but it had no idea which person was allowed to read which one. Call this **the index that forgot who was asking**.
 
 > **What you'll learn**
 >
@@ -19,7 +21,7 @@ The index held every document, but it had no idea which person was allowed to re
 
 ## Discover: three sources, three rule sets
 
-Discovery maps each source: who can read it, how often it changes, and how you can learn about changes.
+- Discovery maps each source: who can read it, how often it changes, and how you can learn about changes.
 
 | Source | Content | Who can read | Changes | Change signal |
 | --- | --- | --- | --- | --- |
@@ -29,7 +31,7 @@ Discovery maps each source: who can read it, how often it changes, and how you c
 
 *Table 1: The three sources. Permissions and freshness differ per source. One index-wide rule fits none of them.*
 
-You also collect 120 real questions from handlers' search logs and team leads, with the passage that answers each one, marked by a senior handler. That set is your evaluation baseline before any design.
+- You also collect 120 real questions from handlers' search logs and team leads, with the passage that answers each one, marked by a senior handler. That set is your evaluation baseline before any design.
 
 ## Design: permissions on every passage
 
@@ -59,9 +61,12 @@ flowchart LR
 
 In week four, two problems arrive.
 
-A handler moves from the fraud team to motor claims. Identity administrators remove her fraud group the same morning. The claims library's nightly listing will not show the change until the next night, and a cached answer from yesterday still quotes a fraud procedure. For up to a day, the assistant would show her material she can no longer open.
+- A handler moves from the fraud team to motor claims. Identity administrators remove her fraud group the same morning.
+- The claims library's nightly listing will not show the change until the next night, and a cached answer from yesterday still quotes a fraud procedure.
+- For up to a day, the assistant would show her material she can no longer open.
 
-Then the underwriting lead reports a wrong answer. A handler asked for the excess on an escape-of-water claim. The wiki says £500 from 1 March 2026. A compliance ruling says £750 for policies renewed from 1 April 2026. An older claims procedure still says £400. The assistant answered £500 for a policy renewed in May.
+- Then the underwriting lead reports a wrong answer. A handler asked for the excess on an escape-of-water claim. The wiki says £500 from 1 March 2026.
+- A compliance ruling says £750 for policies renewed from 1 April 2026. An older claims procedure still says £400. The assistant answered £500 for a policy renewed in May.
 
 ## Recover: close the gaps, then show the conflict
 
@@ -92,7 +97,7 @@ The walkthrough replays the engagement as you would present it.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. The question you will be pressed on is the revocation window. State it as a number and say who accepted it.
+- The walkthrough is a scripted illustration. The question you will be pressed on is the revocation window. State it as a number and say who accepted it.
 
 ## Limits of this lesson
 

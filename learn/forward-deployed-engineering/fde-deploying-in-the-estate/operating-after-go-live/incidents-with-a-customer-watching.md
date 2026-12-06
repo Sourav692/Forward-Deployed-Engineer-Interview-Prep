@@ -17,7 +17,12 @@ tags: [incident response, communication, vendors, postmortems, on-call]
 
 ## Start with the incident nobody held
 
-Ravensworth Insurance triages new claims with an AI system your team built: a claims portal, a document vendor that extracts text from attachments, and a triage service that asks a hosted model, run by a second vendor, for a category and urgency before the claim reaches a handler's queue. At 09:20 one Monday about 40% of model calls started timing out after 30 seconds, and retries slowed triage to a crawl. Yusuf, the forward deployed engineer, a Ravensworth IT engineer and a platform engineer at your company each restarted something, and each assumed another was telling the business. Nobody was. At 10:30 the claims director heard from a broker that urgent claims were not being picked up, with 1,400 claims waiting. The model vendor's status page was green and its support desk said the fault was not on its side; it confirmed a regional degradation at 13:10. Call this **the incident nobody held**: capable people working hard, with no one declaring it, owning it or telling the customer.
+- Ravensworth Insurance triages new claims with an AI system your team built: a claims portal, a document vendor that extracts text from attachments, and a triage service that asks a hosted model, run by a second vendor, for a category and urgency before the claim reaches a handler's queue.
+- At 09:20 one Monday about 40% of model calls started timing out after 30 seconds, and retries slowed triage to a crawl.
+- Yusuf, the forward deployed engineer, a Ravensworth IT engineer and a platform engineer at your company each restarted something, and each assumed another was telling the business. Nobody was.
+- At 10:30 the claims director heard from a broker that urgent claims were not being picked up, with 1,400 claims waiting.
+- The model vendor's status page was green and its support desk said the fault was not on its side; it confirmed a regional degradation at 13:10.
+- Call this **the incident nobody held**: capable people working hard, with no one declaring it, owning it or telling the customer.
 
 > **What you'll learn**
 >
@@ -39,7 +44,7 @@ Ravensworth Insurance triages new claims with an AI system your team built: a cl
 
 *Table 1: Ravensworth's severity levels. Impact sets the level, not the cause or how hard the fix looks.*
 
-When in doubt, choose the higher severity. Downgrading later costs little. Starting low delays the right people.
+- When in doubt, choose the higher severity. Downgrading later costs little. Starting low delays the right people.
 
 Severity is half the answer. The other half is named roles, following the incident command practice that Google and PagerDuty describe:
 
@@ -51,7 +56,7 @@ Agree in writing which organisation fills each role for which systems, and when 
 
 ## The first 15 minutes
 
-The first quarter of an hour sets the tone for the rest. The walkthrough replays Ravensworth's morning as it should have gone.
+- The first quarter of an hour sets the tone for the rest. The walkthrough replays Ravensworth's morning as it should have gone.
 
 <div class="walkthrough learning-widget" id="first-fifteen-walkthrough">
 <p class="widget-intro">It is 09:24. An alert shows triage throughput has dropped by half. Each step shows the time box, what to do and the check before moving on.</p>
@@ -60,13 +65,15 @@ The first quarter of an hour sets the tone for the rest. The walkthrough replays
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-Two habits carry the rest. First, the lead approves each change, and the log records it, so three people never restart three things at once. Second, a restart that clears the symptom buys time but is not a fix. It wipes the state that explains the fault, and the fault returns. Capture evidence first, then keep looking for the cause after service recovers.
+- Two habits carry the rest. First, the lead approves each change, and the log records it, so three people never restart three things at once.
+- Second, a restart that clears the symptom buys time but is not a fix. It wipes the state that explains the fault, and the fault returns.
+- Capture evidence first, then keep looking for the cause after service recovers.
 
-The first reply to an upset customer is taught in [stabilise the customer first](../../forward-deployed/debugging-customer-environment/stabilise-the-customer-first.md). The site's [diagnosing production incidents](../../../production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md) lesson covers the debugging steps in depth.
+- The first reply to an upset customer is taught in [stabilise the customer first](../../forward-deployed/debugging-customer-environment/stabilise-the-customer-first.md). The site's [diagnosing production incidents](../../../production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md) lesson covers the debugging steps in depth.
 
 ## Updates before you know the cause
 
-Customers forgive slow fixes more readily than silence. An update does not need the root cause. It needs facts, a plan and a time for the next one.
+- Customers forgive slow fixes more readily than silence. An update does not need the root cause. It needs facts, a plan and a time for the next one.
 
 | Part | Ravensworth's 09:35 update |
 | --- | --- |
@@ -88,7 +95,7 @@ Rules that keep updates trusted:
 
 ## When the vendor says it is not them
 
-Vendors see their own aggregate metrics. Your failure may be a small slice of their traffic, below anything that turns their status page red. Arguing does not move them. Evidence does.
+- Vendors see their own aggregate metrics. Your failure may be a small slice of their traffic, below anything that turns their status page red. Arguing does not move them. Evidence does.
 
 ```mermaid
 flowchart LR
@@ -114,7 +121,8 @@ Build the evidence pack in this order:
 
 ## Rehearse it, then learn from it
 
-A **tabletop exercise** is a rehearsal around a table, with no systems touched. A facilitator describes a scenario and adds new facts every few minutes. The team says what it would do. Run one before go-live and then each quarter, for an hour, with the customer's operations staff in the room. It tests what documents cannot: whether the contact list works, whether people know their roles and whether the fallback exists.
+- A **tabletop exercise** is a rehearsal around a table, with no systems touched. A facilitator describes a scenario and adds new facts every few minutes. The team says what it would do.
+- Run one before go-live and then each quarter, for an hour, with the customer's operations staff in the room. It tests what documents cannot: whether the contact list works, whether people know their roles and whether the fallback exists.
 
 A **postmortem** is the written review after an incident. Keep it blameless: describe what the system and process allowed, not who erred, and people report openly. A useful one holds:
 

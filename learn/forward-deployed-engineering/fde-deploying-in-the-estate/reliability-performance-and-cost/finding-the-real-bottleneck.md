@@ -17,7 +17,10 @@ tags: [performance, databases, connection pools, caching, permissions]
 
 ## Start with the bigger pool that sank the database
 
-Mossgiel Retail's customer service portal shows an order history page for each caller. At the Monday peak, about 60 pages a second, the page took 3 seconds, and logs showed requests waiting for a database connection. Before Ceri, the forward deployed engineer, had read a trace, the team raised the connection pool on each of the 8 application instances from 20 to 50. The database allowed 300 connections, and the instances now asked for 400. New connections were refused, the admitted ones fought over 8 CPU cores, and the page went from slow to failing. Call this **the bigger pool that sank the database**: a fix aimed at the symptom you can see, the wait for a connection, that adds load to the resource that was already full.
+- Mossgiel Retail's customer service portal shows an order history page for each caller. At the Monday peak, about 60 pages a second, the page took 3 seconds, and logs showed requests waiting for a database connection.
+- Before Ceri, the forward deployed engineer, had read a trace, the team raised the connection pool on each of the 8 application instances from 20 to 50.
+- The database allowed 300 connections, and the instances now asked for 400. New connections were refused, the admitted ones fought over 8 CPU cores, and the page went from slow to failing.
+- Call this **the bigger pool that sank the database**: a fix aimed at the symptom you can see, the wait for a connection, that adds load to the resource that was already full.
 
 > **What you'll learn**
 >
@@ -28,7 +31,7 @@ Mossgiel Retail's customer service portal shows an order history page for each c
 
 ## Measure where the time goes
 
-Every slow request spends its time somewhere: in your code, waiting for a pool, in the database, or in another service. A trace shows each part. Read it before you change anything. Start from the symptom the customer feels, then open the dashboards and traces that explain it, as [SLOs and alerts that match impact](../operating-after-go-live/slos-and-alerts-that-match-impact.md#where-causes-belong) describes. [Telemetry the customer can use](../operating-after-go-live/telemetry-the-customer-can-use.md) covers adding the spans a trace needs.
+- Every slow request spends its time somewhere: in your code, waiting for a pool, in the database, or in another service. A trace shows each part. Read it before you change anything. Start from the symptom the customer feels, then open the dashboards and traces that explain it, as [SLOs and alerts that match impact](../operating-after-go-live/slos-and-alerts-that-match-impact.md#where-causes-belong) describes. [Telemetry the customer can use](../operating-after-go-live/telemetry-the-customer-can-use.md) covers adding the spans a trace needs.
 
 | What the trace shows | Likely fix |
 | --- | --- |
@@ -40,7 +43,7 @@ Every slow request spends its time somewhere: in your code, waiting for a pool, 
 
 *Table 1: Symptoms and the fix they point to. Capacity comes last, once the work itself is efficient.*
 
-Mossgiel's trace showed each order history page making 51 queries: one for the caller's 50 recent orders, then one per order for its items.
+- Mossgiel's trace showed each order history page making 51 queries: one for the caller's 50 recent orders, then one per order for its items.
 
 ## Repeated per-row queries
 
@@ -67,7 +70,8 @@ The T1.4 lesson on [indexes and query plans](../../../start-here/engineering-fou
 
 ## When a bigger pool makes it worse
 
-A connection pool limits how many queries one instance sends at once. The database can only run as many as its cores and disks allow. Extra connections beyond that do not add throughput. They add contention for locks, memory and CPU. PostgreSQL runs a separate process per connection, which raises the cost further.
+- A connection pool limits how many queries one instance sends at once. The database can only run as many as its cores and disks allow. Extra connections beyond that do not add throughput. They add contention for locks, memory and CPU.
+- PostgreSQL runs a separate process per connection, which raises the cost further.
 
 Size pools from the database outwards:
 
@@ -80,7 +84,7 @@ A queue for the pool is a symptom. It says demand beats the database, and the fi
 
 ## Caching without serving the wrong answer
 
-A cache stores a result to avoid rebuilding it. Every cache needs three decisions: the key, how long an entry lives, and what removes it when the source changes.
+- A cache stores a result to avoid rebuilding it. Every cache needs three decisions: the key, how long an entry lives, and what removes it when the source changes.
 
 ```mermaid
 flowchart LR

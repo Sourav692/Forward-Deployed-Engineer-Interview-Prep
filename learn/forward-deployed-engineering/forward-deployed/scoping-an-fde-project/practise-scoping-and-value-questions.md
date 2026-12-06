@@ -17,7 +17,8 @@ tags: [practice, interview, scoping, estimates, ROI, customer scenario]
 
 ## How to use this practice
 
-Customer-scenario rounds often end with "so what would you build first, and when?" These questions drill that part. For each one, answer aloud in two minutes, then compare with the outline. For the arithmetic questions, write the numbers down as you go, as you would on a whiteboard.
+- Customer-scenario rounds often end with "so what would you build first, and when?" These questions drill that part. For each one, answer aloud in two minutes, then compare with the outline.
+- For the arithmetic questions, write the numbers down as you go, as you would on a whiteboard.
 
 Every customer and figure below is fictional.
 
@@ -29,7 +30,7 @@ Every customer and figure below is fictional.
 
 ## First releases and first questions
 
-Taught in [problem, goal and definition of done](problem-goal-and-definition-of-done.md), [shrinking to a first release](shrinking-to-a-first-release.md) and [build, buy, configure or no AI](build-buy-configure-or-no-ai.md).
+- Taught in [problem, goal and definition of done](problem-goal-and-definition-of-done.md), [shrinking to a first release](shrinking-to-a-first-release.md) and [build, buy, configure or no AI](build-buy-configure-or-no-ai.md).
 
 <details>
 <summary>Practice question 1. The sponsor wants an impressive demo for the board. You think a smaller useful tool is the right first release. How do you decide?</summary>
@@ -60,7 +61,7 @@ Taught in [problem, goal and definition of done](problem-goal-and-definition-of-
 
 ## Estimates and plans
 
-Taught in [estimates people can trust](estimates-people-can-trust.md) and [from estimate to build plan](from-estimate-to-build-plan.md).
+- Taught in [estimates people can trust](estimates-people-can-trust.md) and [from estimate to build plan](from-estimate-to-build-plan.md).
 
 <details>
 <summary>Practice question 4. How do you set milestones and give estimates when much is unknown?</summary>

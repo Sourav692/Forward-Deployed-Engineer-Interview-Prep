@@ -3,13 +3,14 @@
 
 ## Start with the borrowed-code stumble
 
-A candidate's Whitby Outdoor submission scored well on paper. In the follow-up session the interviewer shares the screen, scrolls to the function that calls the model and points at the retry loop.
+- A candidate's Whitby Outdoor submission scored well on paper. In the follow-up session the interviewer shares the screen, scrolls to the function that calls the model and points at the retry loop.
 
 "Why does the wait double each time, and why the random part?"
 
-The candidate pauses. An AI assistant wrote that function, and it worked, so they never read it closely. They say, "I think that is standard." The interviewer asks what happens if the model provider is down for a minute. The candidate does not know. The rest of the session is spent on code they cannot explain instead of decisions they made well.
+- The candidate pauses. An AI assistant wrote that function, and it worked, so they never read it closely. They say, "I think that is standard." The interviewer asks what happens if the model provider is down for a minute.
+- The candidate does not know. The rest of the session is spent on code they cannot explain instead of decisions they made well.
 
-Call this **the borrowed-code stumble**: submitting code you have not made your own, then losing the follow-up to it. The fix is preparation, not avoiding assistants.
+- Call this **the borrowed-code stumble**: submitting code you have not made your own, then losing the follow-up to it. The fix is preparation, not avoiding assistants.
 
 > **What you'll learn**
 >
@@ -21,9 +22,10 @@ Call this **the borrowed-code stumble**: submitting code you have not made your 
 
 ## What the follow-up session tests
 
-The written submission shows what you built. The follow-up checks three more things: that you built it and understand it, that your choices rest on reasons, and how you work when the scope changes in front of you.
+- The written submission shows what you built.
+- The follow-up checks three more things: that you built it and understand it, that your choices rest on reasons, and how you work when the scope changes in front of you.
 
-Sessions differ by team. Figure 1 shows a common shape. It is the setting of the Demo or Take-Home round.
+- Sessions differ by team. Figure 1 shows a common shape. It is the setting of the Demo or Take-Home round.
 
 ```mermaid
 flowchart LR
@@ -35,7 +37,7 @@ flowchart LR
 
 *Figure 1: A common shape for a take-home follow-up. Any part can be skipped or reordered, so prepare for all five.*
 
-Some teams also play the customer, as the [contract review take-home brief](/interview/mock-interviews/contract-review-take-home-brief) describes. Then the challenges arrive as customer requests, and the same preparation applies.
+- Some teams also play the customer, as the [contract review take-home brief](/interview/mock-interviews/contract-review-take-home-brief) describes. Then the challenges arrive as customer requests, and the same preparation applies.
 
 ## Prepare in the day before
 
@@ -49,11 +51,14 @@ The session can come days after you submitted. Your memory of the code fades fas
 
 ## Present in five minutes, then tour the code
 
-Use the same order as the README: the user and the need, the slice, one example from input to output, the results, the limits and the next step. Five minutes is enough. The interviewer has read the submission and wants your judgement, not a repeat.
+- Use the same order as the README: the user and the need, the slice, one example from input to output, the results, the limits and the next step. Five minutes is enough.
+- The interviewer has read the submission and wants your judgement, not a repeat.
 
-For the code tour, start at the entry point and follow one request down through the modules. Name each part as you reach it: "This reads the email, this picks the policy section, this is the only function that calls the model." A reviewer who sees the structure from the top trusts the details more.
+- For the code tour, start at the entry point and follow one request down through the modules.
+- Name each part as you reach it: "This reads the email, this picks the policy section, this is the only function that calls the model." A reviewer who sees the structure from the top trusts the details more.
 
-Name one thing you would change in the code before anyone asks. "The hand-off rules are a keyword list. I would move them to a small classifier once there are labelled examples." It shows you have looked at your own work critically.
+- Name one thing you would change in the code before anyone asks. "The hand-off rules are a keyword list.
+- I would move them to a small classifier once there are labelled examples." It shows you have looked at your own work critically.
 
 ## Make a live change
 
@@ -69,7 +74,7 @@ If you get stuck, say what you are trying and what you would look up. Silence fo
 
 ## Answer challenges about your choices
 
-Challenges in a take-home follow-up target choices you made alone, with nobody to agree them with. Sort each one before you answer, using the four kinds in [defending your engagement in the interview](/learn/fde-case-drills/end-to-end-engagements/defending-your-engagement-in-the-interview): a new fact, a different priority, a depth probe or pressure with no new information. Then hold, concede or adapt, and say which.
+- Challenges in a take-home follow-up target choices you made alone, with nobody to agree them with. Sort each one before you answer, using the four kinds in [defending your engagement in the interview](/learn/fde-case-drills/end-to-end-engagements/defending-your-engagement-in-the-interview): a new fact, a different priority, a depth probe or pressure with no new information. Then hold, concede or adapt, and say which.
 
 Three challenges are specific to take-homes.
 
@@ -86,7 +91,7 @@ The walkthrough runs the full session for the Whitby submission.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. The lines are examples, not a script to learn by heart.
+- The walkthrough is a scripted illustration. The lines are examples, not a script to learn by heart.
 
 ## Limits of this lesson
 

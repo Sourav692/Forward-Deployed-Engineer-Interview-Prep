@@ -21,7 +21,9 @@ Glamis Utilities, a fictional water company, runs its maintenance systems on a p
 
 > "Our field engineers lose an hour a day searching manuals and old work orders. We want your assistant running inside our network by the end of the quarter. Security says nothing leaves except through the proxy, and your engineers can touch our systems only in change windows."
 
-Glamis had tried a pilot with another supplier the year before. On install night the container started, then hung. At startup it tried to download a tokenizer file and two Python packages from the internet. The firewall dropped the calls without an error, and the two-hour change window ran out while the team read logs. Call this **the install that phones home**: software that assumes the internet at runtime, shipped into a network that has none.
+- Glamis had tried a pilot with another supplier the year before. On install night the container started, then hung. At startup it tried to download a tokenizer file and two Python packages from the internet.
+- The firewall dropped the calls without an error, and the two-hour change window ran out while the team read logs.
+- Call this **the install that phones home**: software that assumes the internet at runtime, shipped into a network that has none.
 
 > **What you'll learn**
 >
@@ -32,7 +34,8 @@ Glamis had tried a pilot with another supplier the year before. On install night
 
 ## Discover: map the network before the design
 
-The first meeting is about the network, not the model. You want facts that change the design, each with a named owner at Glamis. Table 1 shows the questions and what each answer did to the plan.
+- The first meeting is about the network, not the model. You want facts that change the design, each with a named owner at Glamis.
+- Table 1 shows the questions and what each answer did to the plan.
 
 | Question | Answer at Glamis | Design consequence |
 | --- | --- | --- |
@@ -45,11 +48,12 @@ The first meeting is about the network, not the model. You want facts that chang
 
 *Table 1: The network questionnaire for Glamis. Each answer changes the build, the plan or the handover.*
 
-Two more facts mattered. The work-order database was reachable only as a read-only replica. The hosted model API was the only external dependency, so the allow list needed one hostname. Fewer outbound hosts means fewer approvals, and less to break when the policy changes.
+- Two more facts mattered. The work-order database was reachable only as a read-only replica. The hosted model API was the only external dependency, so the allow list needed one hostname.
+- Fewer outbound hosts means fewer approvals, and less to break when the policy changes.
 
 ## Design: an artefact that never phones home
 
-The design rule was simple to state: everything the service needs at startup is inside the bundle or inside Glamis's network. Figure 1 shows the result.
+- The design rule was simple to state: everything the service needs at startup is inside the bundle or inside Glamis's network. Figure 1 shows the result.
 
 ```mermaid
 flowchart LR
@@ -74,17 +78,21 @@ Four choices made it work:
 
 ## A constraint changes: inspection and a shorter window
 
-In week 3 two things changed. Glamis's security team turned on TLS inspection for all outbound traffic. The proxy now decrypted each call and re-signed it with a certificate from Glamis's own authority. Every model call failed with a certificate verification error, because the container trusted only public authorities.
+- In week 3 two things changed. Glamis's security team turned on TLS inspection for all outbound traffic. The proxy now decrypted each call and re-signed it with a certificate from Glamis's own authority.
+- Every model call failed with a certificate verification error, because the container trusted only public authorities.
 
-Inspection also broke streaming. The proxy buffered responses. The assistant's word-by-word answers arrived in one block after up to 40 seconds, and some hit the proxy's 30-second idle timeout.
+- Inspection also broke streaming. The proxy buffered responses. The assistant's word-by-word answers arrived in one block after up to 40 seconds, and some hit the proxy's 30-second idle timeout.
 
-The same week, after an unrelated outage, the change board cut the windows to one 90-minute slot on Thursdays. A fix that needed two attempts would now take two weeks.
+- The same week, after an unrelated outage, the change board cut the windows to one 90-minute slot on Thursdays. A fix that needed two attempts would now take two weeks.
 
 ## Recover: trust the customer's authority, and plan the window
 
-The tempting fix for the certificate error is to turn off verification. That removes the check that stops an attacker posing as the model API. The right fix is to add Glamis's root certificate to the trust bundle the service reads. Each runtime reads its own setting: Python's `requests` library honours `REQUESTS_CA_BUNDLE`, Node.js reads `NODE_EXTRA_CA_CERTS`. The preflight now reports which authority signed the chain it saw.
+- The tempting fix for the certificate error is to turn off verification. That removes the check that stops an attacker posing as the model API.
+- The right fix is to add Glamis's root certificate to the trust bundle the service reads. Each runtime reads its own setting: Python's `requests` library honours `REQUESTS_CA_BUNDLE`, Node.js reads `NODE_EXTRA_CA_CERTS`.
+- The preflight now reports which authority signed the chain it saw.
 
-Inspection raised a data question too. The proxy now saw prompts that held work-order text. You asked security what the proxy logged and for how long. They agreed to exclude the model hostname from content logging. Streaming was the second request: either an inspection exemption for that one host, or a longer idle timeout. Security chose the timeout, and you switched the assistant to show a progress message instead of streaming.
+- Inspection raised a data question too. The proxy now saw prompts that held work-order text. You asked security what the proxy logged and for how long. They agreed to exclude the model hostname from content logging.
+- Streaming was the second request: either an inspection exemption for that one host, or a longer idle timeout. Security chose the timeout, and you switched the assistant to show a progress message instead of streaming.
 
 For the 90-minute window, you rehearsed every change on a staging copy Glamis owned, with timings:
 
@@ -98,13 +106,14 @@ Database changes were additive only, so a rollback never needed a schema change.
 
 ## Defend: show the evidence, not the effort
 
-At the end of the quarter the sponsor and the security lead asked two questions: is it safe, and will it keep working when you leave?
+- At the end of the quarter the sponsor and the security lead asked two questions: is it safe, and will it keep working when you leave?
 
-Your answer was a short evidence pack. It held the bill of materials, the signatures, the scan results and the single egress host. It held a preflight log from a container run with egress blocked, and the timings from the last three changes: 52, 47 and 49 minutes of 90. The Glamis operator had run the last change alone, with you watching.
+- Your answer was a short evidence pack. It held the bill of materials, the signatures, the scan results and the single egress host. It held a preflight log from a container run with egress blocked, and the timings from the last three changes: 52, 47 and 49 minutes of 90.
+- The Glamis operator had run the last change alone, with you watching.
 
-You also named what you chose not to do. You did not ask for a proxy bypass, because one exception invites the next. You did not turn off verification, even for one night.
+- You also named what you chose not to do. You did not ask for a proxy bypass, because one exception invites the next. You did not turn off verification, even for one night.
 
-The walkthrough replays the engagement as you would tell it in an interview, one phase per step.
+- The walkthrough replays the engagement as you would tell it in an interview, one phase per step.
 
 <div class="walkthrough learning-widget" id="glamis-walkthrough">
 <p class="widget-intro">Step through the Glamis engagement. Each step shows what you knew, what you decided and what you can show for it.</p>

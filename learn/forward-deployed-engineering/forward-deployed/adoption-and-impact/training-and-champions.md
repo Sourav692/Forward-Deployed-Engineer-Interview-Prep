@@ -17,7 +17,12 @@ tags: [adoption, training, champions, change management, onboarding]
 
 ## Start with the well-rated course
 
-Elstree Council, a local authority, had its FDE add an assistant to its housing repairs contact centre that suggests the repair category, priority and trade while an adviser takes a call. The goal was fewer jobs sent to the wrong trade, which cost a wasted visit each time. All 45 advisers attended one two-hour classroom session the FDE ran, and rated it 4.6 out of 5. Four weeks later, advisers accepted or edited the suggestion on only 30% of calls and typed into the old free-text box on the rest. The late shift and the Saturday team had watched a recording instead of attending. In week six Priya, the one team leader who had championed the tool, left for another council, and use on her team fell from 70% of calls to 35% within a fortnight. Call this **the well-rated course**: training judged by the room's reaction while the work stays the same.
+- Elstree Council, a local authority, had its FDE add an assistant to its housing repairs contact centre that suggests the repair category, priority and trade while an adviser takes a call.
+- The goal was fewer jobs sent to the wrong trade, which cost a wasted visit each time. All 45 advisers attended one two-hour classroom session the FDE ran, and rated it 4.6 out of 5.
+- Four weeks later, advisers accepted or edited the suggestion on only 30% of calls and typed into the old free-text box on the rest.
+- The late shift and the Saturday team had watched a recording instead of attending.
+- In week six Priya, the one team leader who had championed the tool, left for another council, and use on her team fell from 70% of calls to 35% within a fortnight.
+- Call this **the well-rated course**: training judged by the room's reaction while the work stays the same.
 
 > **What you'll learn**
 >
@@ -29,7 +34,7 @@ Elstree Council, a local authority, had its FDE add an assistant to its housing 
 
 ## Train by role, not by headcount
 
-Different roles need different things from the same tool. One session for everyone teaches each person a little of what they need and a lot of what they do not.
+- Different roles need different things from the same tool. One session for everyone teaches each person a little of what they need and a lot of what they do not.
 
 | Role | What they need to learn | Format | When |
 | --- | --- | --- | --- |
@@ -41,11 +46,12 @@ Different roles need different things from the same tool. One session for everyo
 
 *Table 1: Onboarding by role at Elstree. The format follows what each role does with the tool.*
 
-Shifts need the same care. People on late, night and weekend shifts often get a recording while day staff get a trainer. Run live sessions inside every shift, even if that means more sessions. Put a floor walker, someone who knows the tool well, on each shift for the first live week.
+- Shifts need the same care. People on late, night and weekend shifts often get a recording while day staff get a trainer. Run live sessions inside every shift, even if that means more sessions.
+- Put a floor walker, someone who knows the tool well, on each shift for the first live week.
 
 ## Training that changes behaviour
 
-The Kirkpatrick model separates four levels of training evaluation: reaction, learning, behaviour and results. Elstree measured the first and assumed the rest.
+- The Kirkpatrick model separates four levels of training evaluation: reaction, learning, behaviour and results. Elstree measured the first and assumed the rest.
 
 ```mermaid
 flowchart LR
@@ -66,7 +72,8 @@ Measure behaviour directly. Track the share of calls where the suggestion was us
 
 ## Champions
 
-A **champion** is a respected peer who uses the tool well, helps colleagues in the moment and passes their problems back to the team. A good champion does more for adoption than a better slide deck, because colleagues ask a peer before they ask a trainer.
+- A **champion** is a respected peer who uses the tool well, helps colleagues in the moment and passes their problems back to the team.
+- A good champion does more for adoption than a better slide deck, because colleagues ask a peer before they ask a trainer.
 
 Choose and support champions deliberately:
 
@@ -89,7 +96,7 @@ Elstree named two new champions on Priya's team and ran a floor walker for ten d
 
 ## A 30-day adoption plan
 
-Launch is the start of adoption, not the end. The walkthrough shows a 30-day plan for a contact centre like Elstree's.
+- Launch is the start of adoption, not the end. The walkthrough shows a 30-day plan for a contact centre like Elstree's.
 
 <div class="walkthrough learning-widget" id="adoption-plan-walkthrough">
 <p class="widget-intro">Four stages from go-live to the day-30 review. Each shows the actions, the measure watched and the decision point.</p>
@@ -98,9 +105,10 @@ Launch is the start of adoption, not the end. The walkthrough shows a 30-day pla
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration, and the 75% target is Elstree's, not a standard. Set targets with the customer before launch.
+- The walkthrough is a scripted illustration, and the 75% target is Elstree's, not a standard. Set targets with the customer before launch.
 
-Change-management frameworks give this plan a wider frame. Prosci's ADKAR model, for example, names awareness, desire, knowledge, ability and reinforcement. Training covers knowledge and ability. The 30-day plan and the leaders' reviews cover reinforcement, the part most often skipped.
+- Change-management frameworks give this plan a wider frame. Prosci's ADKAR model, for example, names awareness, desire, knowledge, ability and reinforcement. Training covers knowledge and ability.
+- The 30-day plan and the leaders' reviews cover reinforcement, the part most often skipped.
 
 ## Limits of this lesson
 

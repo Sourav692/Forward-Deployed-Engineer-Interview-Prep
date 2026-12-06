@@ -3,7 +3,11 @@
 
 ## Start with the borrowed number
 
-Nia, a forward deployed engineer, joined Stanway Outdoor, a retailer of tents, boots and camping kit with 22 shops and its own website, after its first marketplace connector oversold. The connector pushed stock every 30 minutes from the ERP (enterprise resource planning) system, because the ERP had a tidy API and the warehouse system did not, but the ERP's stock figure is a finance copy that the warehouse posts to once a night. On a Saturday in May the marketplace featured Stanway's two-person tent: the website and shops sold the last units by 11:00, the ERP still showed 39, and by 18:00 the marketplace had sold 37 tents that did not exist. Stanway cancelled and refunded 37 orders, and the marketplace suspended the listing for a week over the cancellation rate. Every call had succeeded. The connector read a copy and treated it as the owner. Call this **the borrowed number**.
+- Nia, a forward deployed engineer, joined Stanway Outdoor, a retailer of tents, boots and camping kit with 22 shops and its own website, after its first marketplace connector oversold.
+- The connector pushed stock every 30 minutes from the ERP (enterprise resource planning) system, because the ERP had a tidy API and the warehouse system did not, but the ERP's stock figure is a finance copy that the warehouse posts to once a night.
+- On a Saturday in May the marketplace featured Stanway's two-person tent: the website and shops sold the last units by 11:00, the ERP still showed 39, and by 18:00 the marketplace had sold 37 tents that did not exist.
+- Stanway cancelled and refunded 37 orders, and the marketplace suspended the listing for a week over the cancellation rate. Every call had succeeded. The connector read a copy and treated it as the owner.
+- Call this **the borrowed number**.
 
 > **What you'll learn**
 >
@@ -15,7 +19,7 @@ Nia, a forward deployed engineer, joined Stanway Outdoor, a retailer of tents, b
 
 ## Name each system by its job
 
-Product names hide what a system is for. Name each by its responsibility, as [owners before boxes](/learn/enterprise-integration/framing-an-integration/owners-before-boxes) teaches, then decide which facts it owns.
+- Product names hide what a system is for. Name each by its responsibility, as [owners before boxes](/learn/enterprise-integration/framing-an-integration/owners-before-boxes) teaches, then decide which facts it owns.
 
 | Label | Its job | What it owns |
 |---|---|---|
@@ -40,7 +44,7 @@ The integration owns none of these. It owns only its **control state**: ID mappi
 
 ## Four flows, one direction each
 
-A two-way "sync" between Stanway and the marketplace is four one-way flows. Each has its own owner, target and repair, so a fault in one does not stall the others.
+- A two-way "sync" between Stanway and the marketplace is four one-way flows. Each has its own owner, target and repair, so a fault in one does not stall the others.
 
 | Flow | Direction | Freshness target | Idempotency key | Repair path |
 |---|---|---|---|---|
@@ -51,13 +55,16 @@ A two-way "sync" between Stanway and the marketplace is four one-way flows. Each
 
 *Table 2: The four flows. Each row can be paused, replayed and measured on its own.*
 
-The order flow arrives as webhooks, received as in [the webhook receiver](/learn/enterprise-integration/receiving-webhooks-safely/the-webhook-receiver), with a poll as the backstop. Product content moves as a nightly bulk file plus API calls for urgent changes, as in [moving large datasets](/learn/enterprise-integration/partner-apis-and-bulk-transfer/moving-large-datasets).
+- The order flow arrives as webhooks, received as in [the webhook receiver](/learn/enterprise-integration/receiving-webhooks-safely/the-webhook-receiver), with a poll as the backstop. Product content moves as a nightly bulk file plus API calls for urgent changes, as in [moving large datasets](/learn/enterprise-integration/partner-apis-and-bulk-transfer/moving-large-datasets).
 
-Updates arrive out of order, so each flow checks transitions, not arrival time. An order moves placed, accepted, allocated, shipped, delivered. Cancellation is valid only before shipping. A stale update, such as "allocated" after "shipped", is skipped and logged. A cancellation after shipping becomes a return request. Inventory uses the stock sequence number: a figure with a lower number than the last one sent is dropped.
+- Updates arrive out of order, so each flow checks transitions, not arrival time. An order moves placed, accepted, allocated, shipped, delivered. Cancellation is valid only before shipping.
+- A stale update, such as "allocated" after "shipped", is skipped and logged. A cancellation after shipping becomes a return request.
+- Inventory uses the stock sequence number: a figure with a lower number than the last one sent is dropped.
 
 ## One order across the systems
 
-There is no transaction spanning five systems. Each boundary is crossed at least once, with a key that makes repeats harmless, and each step records its result in the control state. Step through marketplace order MP-40218: one two-person tent and two packs of pegs.
+- There is no transaction spanning five systems. Each boundary is crossed at least once, with a key that makes repeats harmless, and each step records its result in the control state.
+- Step through marketplace order MP-40218: one two-person tent and two packs of pegs.
 
 <div class="walkthrough learning-widget" id="stanway-order-walkthrough">
 <p class="widget-intro">Follow one order across each boundary. Each step names what crosses, what is guaranteed and which key makes a repeat harmless.</p>
@@ -66,7 +73,7 @@ There is no transaction spanning five systems. Each boundary is crossed at least
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-If step 3 fails for good, because the buyer cancelled on the marketplace first, the integration runs a **compensating step**: it cancels SO-118734 in OMS, which releases the allocation and pushes the stock back up. The [saga pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) names this approach. Writing the mapping and the outbound message in one local transaction is the outbox, taught in [reliability and consistency](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-learn-and-design).
+- If step 3 fails for good, because the buyer cancelled on the marketplace first, the integration runs a **compensating step**: it cancels SO-118734 in OMS, which releases the allocation and pushes the stock back up. The [saga pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) names this approach. Writing the mapping and the outbound message in one local transaction is the outbox, taught in [reliability and consistency](/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-learn-and-design).
 
 ## One repair loop for every flow
 
@@ -80,11 +87,11 @@ Events get lost, skipped or misapplied. Retries fix failures you can see. Drift 
 
 For inventory, 12,000 listed SKUs at 500 per page is 24 read calls on each side every hour. An alert fires if more than 60 SKUs, half a percent, differ. A steady trickle of drift points at a bug in the live path. A sudden jump points at an outage or a bad deploy.
 
-Replay and reconciliation are different tools. Replay re-runs events you know about. Reconciliation finds differences no event revealed. The general method is in [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs). Loading a new marketplace's catalogue while live orders flow is in [backfills while live](/learn/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live).
+- Replay and reconciliation are different tools. Replay re-runs events you know about. Reconciliation finds differences no event revealed. The general method is in [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs). Loading a new marketplace's catalogue while live orders flow is in [backfills while live](/learn/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live).
 
 ## Four paths and the control state
 
-Figure 1 groups the work into four paths. They share one control database and nothing else.
+- Figure 1 groups the work into four paths. They share one control database and nothing else.
 
 ```mermaid
 flowchart LR
@@ -115,7 +122,7 @@ flowchart LR
 
 *Figure 1: Stanway's integration in four paths. Repair sends differences through the same workers as live events.*
 
-The marketplace allows 20 calls a second. The sender gives the outbound path 14, bulk and repair 4, and keeps 2 as headroom. A backfill never delays a live order acceptance. Budgeting against limits is taught in [rate limits, backlogs and two-way sync](/learn/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync).
+- The marketplace allows 20 calls a second. The sender gives the outbound path 14, bulk and repair 4, and keeps 2 as headroom. A backfill never delays a live order acceptance. Budgeting against limits is taught in [rate limits, backlogs and two-way sync](/learn/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync).
 
 | Failure | Detected by | Contained by | Recovery |
 |---|---|---|---|
