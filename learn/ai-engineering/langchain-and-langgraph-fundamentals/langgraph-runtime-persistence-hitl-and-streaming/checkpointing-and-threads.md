@@ -14,6 +14,11 @@
 > - **Compare** replay, fork and copy-to-a-new-thread, and predict how many checkpoints each one adds.
 > - **Diagnose** a fork that sends a finished refund down a different branch.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/checkpointing-and-threads.html
+title: Checkpointing and threads
+```
+
 [T4.3](../langchain-and-langgraph/langchain-and-langgraph-overview.md) built graphs from state, reducers, nodes and conditional edges. Each one ran from `START` to `END` inside a single `invoke` and returned the final state. Nothing survived the call.
 
 That is fine for a demo and wrong for Larkspur Cloud's refund desk. The desk runs a graph modelled on the refund agent in the state-management notebook: `triage` reads the request, `assess` sets the risk, low-risk refunds go straight to `execute` and then `done`, and high-risk refunds wait for the billing team. Two requests follow us through this module. `refund-17` is an annual plan cancelled within 30 days, which the handbook refunds in full. `refund-99` is a prorated annual refund that needs approval.

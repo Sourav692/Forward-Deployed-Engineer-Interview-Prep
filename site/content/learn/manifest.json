@@ -766,7 +766,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-introduction-and-the-1-x-package-split.md",
       "estMinutes": 8,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-introduction-and-the-1-x-package-split",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "commercial-llms-natively-and-with-langchain",
@@ -778,7 +778,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/commercial-llms-natively-and-with-langchain.md",
       "estMinutes": 8,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/commercial-llms-natively-and-with-langchain",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "open-source-llms-transformers-inference-client-groq-langchain",
@@ -790,7 +790,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/open-source-llms-transformers-inference-client-groq-langchain.md",
       "estMinutes": 8,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/open-source-llms-transformers-inference-client-groq-langchain",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "inputs-and-outputs-messages-llm-vs-chat-model",
@@ -802,7 +802,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/inputs-and-outputs-messages-llm-vs-chat-model.md",
       "estMinutes": 10,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/inputs-and-outputs-messages-llm-vs-chat-model",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "prompt-templates-and-few-shot-composition",
@@ -814,7 +814,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/prompt-templates-and-few-shot-composition.md",
       "estMinutes": 10,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/prompt-templates-and-few-shot-composition",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "output-parsers",
@@ -826,7 +826,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/output-parsers.md",
       "estMinutes": 10,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/output-parsers",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "langchain-1-x-recap-course-ending-in-a-structured-output-q-and-a-bot",
@@ -838,7 +838,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-1-x-recap-course-ending-in-a-structured-output-q-and-a-bot.md",
       "estMinutes": 8,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-1-x-recap-course-ending-in-a-structured-output-q-and-a-bot",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "langchain-core-models-prompts-and-parsers-interview-questions",
@@ -874,7 +874,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-and-the-runnable-interface.md",
       "estMinutes": 11,
       "href": "/learn/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-and-the-runnable-interface",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "lcel-deep-dive",
@@ -886,7 +886,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-deep-dive.md",
       "estMinutes": 9,
       "href": "/learn/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-deep-dive",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "branching-routing-and-merging-chains",
@@ -898,7 +898,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/branching-routing-and-merging-chains.md",
       "estMinutes": 10,
       "href": "/learn/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/branching-routing-and-merging-chains",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "legacy-chains-and-migration-to-lcel",
@@ -910,7 +910,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/legacy-chains-and-migration-to-lcel.md",
       "estMinutes": 10,
       "href": "/learn/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/legacy-chains-and-migration-to-lcel",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "summarization-stuff-map-reduce-refine",
@@ -922,7 +922,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/summarization-stuff-map-reduce-refine.md",
       "estMinutes": 10,
       "href": "/learn/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/summarization-stuff-map-reduce-refine",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "lcel-runnables-and-chains-interview-questions",
@@ -958,7 +958,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/state-graphs-and-reducers.md",
       "estMinutes": 12,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-and-langgraph/state-graphs-and-reducers",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "conditional-edges-and-llm-nodes",
@@ -970,7 +970,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/conditional-edges-and-llm-nodes.md",
       "estMinutes": 13,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-and-langgraph/conditional-edges-and-llm-nodes",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "state-schemas-and-validation",
@@ -982,7 +982,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/state-schemas-and-validation.md",
       "estMinutes": 11,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-and-langgraph/state-schemas-and-validation",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "nodes-runtime-context-and-command",
@@ -994,7 +994,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/nodes-runtime-context-and-command.md",
       "estMinutes": 11,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-and-langgraph/nodes-runtime-context-and-command",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "input-output-schemas-and-configuration",
@@ -1006,7 +1006,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/input-output-schemas-and-configuration.md",
       "estMinutes": 9,
       "href": "/learn/langchain-and-langgraph-fundamentals/langchain-and-langgraph/input-output-schemas-and-configuration",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "langchain-and-langgraph-interview-questions",
@@ -1042,7 +1042,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/checkpointing-and-threads.md",
       "estMinutes": 13,
       "href": "/learn/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/checkpointing-and-threads",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "interrupts-and-human-in-the-loop",
@@ -1054,7 +1054,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/interrupts-and-human-in-the-loop.md",
       "estMinutes": 12,
       "href": "/learn/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/interrupts-and-human-in-the-loop",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "subgraphs",
@@ -1066,7 +1066,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/subgraphs.md",
       "estMinutes": 12,
       "href": "/learn/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/subgraphs",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "async-and-streaming",
@@ -1078,7 +1078,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/async-and-streaming.md",
       "estMinutes": 12,
       "href": "/learn/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/async-and-streaming",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "retry-policies-and-bounded-cycles",
@@ -1090,7 +1090,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/retry-policies-and-bounded-cycles.md",
       "estMinutes": 12,
       "href": "/learn/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/retry-policies-and-bounded-cycles",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "state-management-in-practice",
@@ -1102,7 +1102,7 @@
       "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/state-management-in-practice.md",
       "estMinutes": 11,
       "href": "/learn/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/state-management-in-practice",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "langgraph-runtime-persistence-hitl-and-streaming-interview-questions",

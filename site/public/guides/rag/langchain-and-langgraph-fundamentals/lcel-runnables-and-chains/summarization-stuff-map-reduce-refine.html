@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Summarisation: stuff, map-reduce, refine — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Three ways to get a document longer than one prompt through a model, what each costs in calls and rounds, where each breaks, and a router that picks one per input: an interview guide for lesson 5 of T4.2.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:1200px){.crumbs .c-mid{display:none}}
+@media(max-width:800px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-mid">LLM Application Frameworks: LangChain &amp; LangGraph</span><span class="c-wide c-mid">/</span><span class="c-wide">T4.2 LCEL, Runnables &amp; Chains</span><span class="c-wide">/</span><span>Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.2 · Lesson 5</div>
+    <h1>Summarisation: stuff, map-reduce, refine</h1>
+    <p class="standfirst">A model reads a finite context window, and a long document does not fit. This guide covers the three LCEL patterns that get it through, what each costs in model calls and rounds, the failure each leaves behind, and a router that stuffs what fits and map-reduces the rest.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.2 LCEL, Runnables &amp; Chains</b></span>
+      <span>Measured on <b>the Larkspur handbook, 2,746 characters</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Stuff whatever fits; it is the cheapest and least lossy. For the rest, <em>cost grows with calls and wall time with rounds</em>: map-reduce makes N + 1 calls and only it can run them in parallel, while refine makes N calls one after another.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Three strategies</a>
+      <a href="#s3"><span class="n">03</span> Map-reduce</a>
+      <a href="#s4"><span class="n">04</span> Refine and routing</a>
+      <a href="#s5"><span class="n">05</span> Calls, rounds, failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: text that does not fit</h2></div>
+        <p>Lesson 4 of T4.2 left one legacy call to replace: <code style="white-space:normal">load_summarize_chain(llm, chain_type=...)</code>, which hid three strategies behind one string.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur’s weekly digest summarises handbook changes. In a quiet week that is one section of <strong>1,111 characters</strong>; in a release week it is the whole handbook, <strong>2,746 characters</strong> across refunds, outages, exports and server sizing, and a real handbook runs far longer than one prompt can hold.</p>
+        </div>
+        <p>The digest needs a way to summarise text that does not fit in a model’s context window, and a way to avoid paying for that when the text does fit. Notebook 05b writes each strategy out in a few lines of LCEL.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Design a summariser for documents from a few hundred characters to far beyond one context window. Which strategy do you use when, how many model calls and rounds does each need, and what breaks in each?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Three strategies, two for long text</h2></div>
+        <p><strong>Stuff</strong> joins the documents, fills one prompt and calls once. It is the cheapest strategy and the least lossy, because nothing is summarised twice, and it works only while the text fits. The other two split the text into chunks:</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Strategy A</span>
+            <h3>Map-reduce</h3>
+            <ul>
+              <li>Summarise each chunk on its own (the map), then summarise the summaries (the reduce).</li>
+              <li>The map calls are independent, so <code>batch</code> runs them on a thread pool.</li>
+              <li>A <code>max_concurrency</code> cap sets how many run at once.</li>
+            </ul>
+            <p class="fitline">Cost: <b>N + 1 calls</b>, in far fewer rounds.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Strategy B</span>
+            <h3>Refine</h3>
+            <ul>
+              <li>Summarise the first chunk, then revise that summary once per remaining chunk.</li>
+              <li>Each call needs the previous answer, which forces the calls to run one after another.</li>
+              <li>Later chunks get more say in the result.</li>
+            </ul>
+            <p class="fitline">Cost: <b>N calls in N rounds</b>, no parallelism by design.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Does the text fit the budget?</strong> Stuff it: 1 call.</li>
+          <li><strong>Are the chunks independent and latency matters?</strong> Map-reduce, at the concurrency your rate limit allows.</li>
+          <li><strong>Should later text override earlier text?</strong> Refine, such as a changelog where the newest entry wins.</li>
+        </ol>
+
+        <h3>The three strategies on the whole handbook</h3>
+        <p class="muted small">Split at <code>chunk_size=400</code> with an overlap of 20: 10 chunks. Calls and rounds as the lab computes them.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Strategy</th><th>Model calls</th><th>Rounds (<code>max_concurrency=4</code>)</th><th>Most source text in one call</th><th>Parallel</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Stuff</strong></td><td class="num">1</td><td class="num">1</td><td class="num">2,746 characters</td><td>nothing to parallelise</td></tr>
+            <tr><td><strong>Map-reduce</strong></td><td class="num">11</td><td class="num">4</td><td class="num">399 characters</td><td>the map step</td></tr>
+            <tr><td><strong>Refine</strong></td><td class="num">10</td><td class="num">10</td><td>399 characters, plus the running summary</td><td>no, by design</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">A <strong>round</strong> is one wait on the model: calls in the same round run at the same time. Notebook 05b gives the general form: stuff is 1 call, map-reduce N + 1 calls, refine N calls.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Strategy A: map-reduce</h2></div>
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 176" role="img" aria-label="The handbook of 2,746 characters is split into 10 chunks of 399 characters or fewer. The map step makes 10 calls, 4 at a time under max_concurrency=4, in 3 rounds. The reduce step makes 1 call on the joined summaries and returns the summary.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- "2,746 characters" 16 => 139.2 -->
+            <rect x="6" y="90" width="160" height="70" rx="8" class="dg-node"/>
+            <text x="86" y="120" text-anchor="middle" class="dg-label">Handbook</text>
+            <text x="86" y="138" text-anchor="middle" class="dg-label">2,746 characters</text>
+            <line x1="166" y1="125" x2="182" y2="125" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- "10 chunks, 399 or" 17 ; "chunk_size=400" 14 -->
+            <rect x="186" y="90" width="200" height="70" rx="8" class="dg-nodeA"/>
+            <text x="286" y="111" text-anchor="middle" class="dg-label" fill="#2F4BD8">Split, chunk_size=400</text>
+            <text x="286" y="129" text-anchor="middle" class="dg-label" fill="#2F4BD8">10 chunks,</text>
+            <text x="286" y="147" text-anchor="middle" class="dg-label" fill="#2F4BD8">399 or fewer</text>
+            <line x1="386" y1="125" x2="402" y2="125" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- "4 at a time, 3 rounds" 21 => 175.2 -->
+            <rect x="406" y="90" width="196" height="70" rx="8" class="dg-nodeA"/>
+            <text x="504" y="111" text-anchor="middle" class="dg-label" fill="#2F4BD8">Map: 10 calls</text>
+            <text x="504" y="129" text-anchor="middle" class="dg-label" fill="#2F4BD8">4 at a time,</text>
+            <text x="504" y="147" text-anchor="middle" class="dg-label" fill="#2F4BD8">3 rounds</text>
+            <!-- cap: "max_concurrency=4" 17 => 146.4 -->
+            <rect x="414" y="14" width="180" height="44" rx="8" class="dg-warn"/>
+            <text x="504" y="41" text-anchor="middle" class="dg-label" fill="#9A4A0A">max_concurrency=4</text>
+            <line x1="504" y1="58" x2="504" y2="86" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrW)"/>
+            <line x1="602" y1="125" x2="618" y2="125" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- "joined summaries" 16 => 139.2 -->
+            <rect x="622" y="90" width="170" height="70" rx="8" class="dg-nodeA"/>
+            <text x="707" y="111" text-anchor="middle" class="dg-label" fill="#2F4BD8">Reduce: 1 call</text>
+            <text x="707" y="129" text-anchor="middle" class="dg-label" fill="#2F4BD8">on the joined</text>
+            <text x="707" y="147" text-anchor="middle" class="dg-label" fill="#2F4BD8">summaries</text>
+            <line x1="792" y1="125" x2="808" y2="125" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="812" y="90" width="102" height="70" rx="8" class="dg-node"/>
+            <text x="863" y="129" text-anchor="middle" class="dg-label">Summary</text>
+          </svg>
+          <figcaption>Map-reduce on the whole handbook at chunk size 400 and <code>max_concurrency=4</code>: 11 calls in 4 rounds.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The map is one chain, batched</h4>
+            <p>One summarising chain runs over every chunk with <code>batch</code>. Notebook 05b leaves the batch uncapped; the lab adds a <code>max_concurrency</code> cap, as a rate-limited service would.</p>
+          </div>
+          <div class="step">
+            <h4>The reduce is a second chain, invoked once</h4>
+            <p>It reads the map outputs joined with blank lines and writes the final summary.</p>
+          </div>
+          <div class="step">
+            <h4>Writing it out opens choices the loader could not express</h4>
+            <p>A smaller model for the many map calls and a larger one for the single reduce, or a retry wrapped around the map chain so one failed chunk does not sink the batch.</p>
+          </div>
+        </div>
+
+        <h3>What the numbers show</h3>
+        <p>The lesson’s interactive lab computes all three strategies on three handbook documents, splitting them with a port of LangChain’s <code>RecursiveCharacterTextSplitter</code> that matches the library on every chunk size from 200 to 1200.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Whole handbook at</th><th>Chunks</th><th>Refine rounds</th><th>Map-reduce rounds, cap 4</th><th>Map-reduce rounds, cap 16</th></tr></thead>
+          <tbody>
+            <tr><td><code>chunk_size=1200</code></td><td class="num">3</td><td class="num">3</td><td class="num">2</td><td></td></tr>
+            <tr><td><code>chunk_size=400</code></td><td class="num">10</td><td class="num">10</td><td class="num">4</td><td></td></tr>
+            <tr><td><code>chunk_size=200</code></td><td class="num">21</td><td class="num">21</td><td class="num">7</td><td class="num">3, for all 22 calls</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>Chunk size sets the call count; concurrency is what makes map-reduce fast. At <code>max_concurrency=1</code> the map step is a loop, and map-reduce takes N + 1 rounds, one more than refine. Rate limits often force a low cap, so measure at the cap you can run in production.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Strategy B: refine, and routing by length</h2></div>
+        <p>Refine summarises the first chunk and revises the summary once per remaining chunk, so its N calls take N rounds. That makes it the slowest on long text and gives it its own failure: <strong>order bias</strong>, where later chunks get more say and the summary changes when the chunks are reordered. Notebook 05b says so directly: refine’s quality depends on document order, and it wins only when later context should override earlier context.</p>
+
+        <h3>Stuff whatever fits</h3>
+        <p>Stuff is the best strategy whenever it fits, which means the summariser should decide per input. This is the module’s lab brief in miniature: rebuild <code>load_summarize_chain</code> as LCEL, then add a branch that routes short and long inputs differently. The branch is a <code>RunnableBranch</code> with one condition; the default is the map-reduce chain.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="The text goes to a check in code, 1,500 characters or fewer. If yes, stuff_chain makes 1 call. If no, map_reduce_chain makes N + 1 calls. Both return a summary string, and the strategy that ran is logged.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrI2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="72" width="110" height="56" rx="8" class="dg-node"/>
+            <text x="61" y="105" text-anchor="middle" class="dg-label">{text}</text>
+            <line x1="116" y1="100" x2="152" y2="100" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- "1,500 characters" 16 => 139.2 -->
+            <rect x="156" y="66" width="190" height="68" rx="8" class="dg-warn"/>
+            <text x="251" y="95" text-anchor="middle" class="dg-label" fill="#9A4A0A">1,500 characters</text>
+            <text x="251" y="113" text-anchor="middle" class="dg-label" fill="#9A4A0A">or fewer?</text>
+            <!-- yes -> stuff -->
+            <path d="M 346 86 L 380 86 L 380 42 L 418 42" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="364" y="34" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <rect x="422" y="14" width="210" height="56" rx="8" class="dg-nodeB"/>
+            <text x="527" y="37" text-anchor="middle" class="dg-label" fill="#0B7A5C">stuff_chain</text>
+            <text x="527" y="55" text-anchor="middle" class="dg-label" fill="#0B7A5C">1 call</text>
+            <!-- no -> map-reduce: "map_reduce_chain" 16 => 139.2 -->
+            <path d="M 346 114 L 380 114 L 380 158 L 418 158" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <text x="364" y="178" text-anchor="middle" class="dg-label" fill="#2F4BD8">no</text>
+            <rect x="422" y="130" width="210" height="56" rx="8" class="dg-nodeA"/>
+            <text x="527" y="153" text-anchor="middle" class="dg-label" fill="#2F4BD8">map_reduce_chain</text>
+            <text x="527" y="171" text-anchor="middle" class="dg-label" fill="#2F4BD8">N + 1 calls</text>
+            <!-- out: "log which strategy" 18 => 153.6 -->
+            <path d="M 632 42 L 668 42 L 668 92 L 696 92" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <path d="M 632 158 L 668 158 L 668 110 L 696 110" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="700" y="68" width="210" height="66" rx="8" class="dg-node"/>
+            <text x="805" y="95" text-anchor="middle" class="dg-label">summary string</text>
+            <text x="805" y="113" text-anchor="middle" class="dg-label">log which strategy</text>
+          </svg>
+          <figcaption>The length router: stuff for what fits, map-reduce for the rest. Both branches return the same type.</figcaption>
+        </figure>
+
+        <h3>The router on the lab’s documents</h3>
+        <p class="muted small">A real <code>RunnableBranch</code> with that condition, on the three documents and on the edges of the limit. The lab’s routing matches on all three.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Input length (characters)</th><th>Strategy chosen</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1,111 (refunds section)</td><td>stuff</td></tr>
+            <tr><td class="num">1,500</td><td>stuff</td></tr>
+            <tr><td class="num">1,501</td><td>map-reduce</td></tr>
+            <tr><td class="num">1,833 (refunds and outages)</td><td>map-reduce</td></tr>
+            <tr><td class="num">2,746 (whole handbook)</td><td>map-reduce</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">The limit is a stand-in for a token budget</span>
+          <p>The 1,500-character limit stands in for a context budget. In production, count tokens with the model’s tokenizer and set the limit to the context window minus the prompt template and the room the answer needs. Callers never see which strategy ran; log it anyway, because a rising share of map-reduce runs means documents have grown, and cost and latency will follow.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Calls, rounds and failure cases</h2></div>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Calls and rounds, before you run it</h3>
+            </div>
+            <div class="calc-presets" style="flex-wrap:wrap">
+              <button type="button" id="p-a" class="on">Chunk 400, cap 4</button>
+              <button type="button" id="p-b">Chunk 200, cap 16</button>
+              <button type="button" id="p-c">Chunk 1200, cap 4</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-n">Chunks after splitting (N) <output id="o-n">10</output></label>
+                <input type="range" id="c-n" min="1" max="25" value="10" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-c">max_concurrency (code-capped) <output id="o-c">4</output></label>
+                <input type="range" id="c-c" min="1" max="16" value="4" step="1">
+              </div>
+              <div class="fine">Presets are the whole handbook split at chunk sizes 400, 200 and 1200 (10, 21 and 3 chunks). Rounds assume equal calls, so treat them as a lower bound on wall time.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-mrr">4</span> <small>MAP-REDUCE ROUNDS</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Map-reduce calls</div><div class="v" id="o-mrc">11</div></div>
+                <div class="out-cell"><div class="k">Refine calls and rounds</div><div class="v" id="o-ref">10</div></div>
+                <div class="out-cell"><div class="k">Stuff calls and rounds</div><div class="v">1</div></div>
+                <div class="out-cell"><div class="k">Rounds saved vs refine</div><div class="v" id="o-sav">6</div></div>
+              </div>
+              <div class="bench" id="o-bench">Map-reduce = N map calls in ceil(N / cap) rounds, then 1 reduce.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Where each strategy breaks</h3>
+        <p class="muted small">Each strategy has one failure that the call counts do not show, plus one that comes from the splitter.</p>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Reduce overflow</div>
+            <span class="k">Risk</span>
+            <p class="small">The joined map summaries no longer fit, and the reduce call hits the same limit stuff did. Stuff itself fails or cuts the input when the text outgrows the window, with no partial result.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Reduce in groups and reduce the results again: the recursive summarisation that RAPTOR in T13.1 builds into a tree.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Measure the joined summaries against the budget before the reduce call.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Order bias</div>
+            <span class="k">Risk</span>
+            <p class="small">In refine, later chunks get more say, and the summary changes when the chunks are reordered.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Use refine only when later text should override earlier text, such as a changelog.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Summarise the chunks in a different order and compare.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Confetti chunking</div>
+            <span class="k">Risk</span>
+            <p class="small">Notebook 05a splits its 630-character sample at <code>chunk_size=100</code>: 11 chunks, five of them 31 characters or fewer, the smallest 13 and 18. Map-reduce then makes 12 calls on a text one stuff call reads whole.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Route short text to stuff and size chunks so overlap fragments do not become calls.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Print chunk lengths after splitting, before any model call.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: the weekly digest</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Join the week’s changed sections</b> into one text, the step <code>load_summarize_chain</code> used to do for you.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Route by length.</b> A quiet week (the 1,111-character refunds section) goes to stuff: 1 call.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Map-reduce the release week.</b> The whole handbook at chunk size 400: 10 map calls, 4 at a time, then 1 reduce call, 11 calls in 4 rounds.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Guard the reduce.</b> If the joined map summaries exceed the budget, reduce them in groups and reduce again.</p></div>
+        <div class="choice"><span class="tick">5</span><p><b>Log every run:</b> the strategy and the call count.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write the strategies out.</b> Three short LCEL pipes replace one loader string and expose every choice it hid.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count before you run.</b> 1, N + 1 and N calls; rounds from the concurrency cap. Cost follows calls, wall time follows rounds.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cap the map in code.</b> <code>max_concurrency</code> on the batch, set to what the provider’s rate limit allows.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Split the model choice.</b> A smaller model for the many map calls, a larger one for the single reduce.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Retry per chunk.</b> A retry wrapped around the map chain keeps one failed chunk from sinking the batch.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Route by a token budget and log the route.</b> The same return type on both branches, and a visible share of map-reduce runs.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Start with stuff</h4><p>One call, nothing summarised twice. The other strategies exist only because a long text does not fit.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Define the other two</h4><p>Map-reduce summarises chunks then summaries; refine revises a running summary chunk by chunk.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Count calls and rounds</h4><p>1, N + 1, N calls. On 10 chunks at cap 4: map-reduce 11 calls in 4 rounds, refine 10 in 10.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the levers</h4><p>Chunk size sets the call count; concurrency makes map-reduce fast. At cap 1 it is slower than refine.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Name the failures</h4><p>Context overflow for stuff, reduce overflow for map-reduce, order bias for refine, confetti chunking from the splitter.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Route and log</h4><p>A <code>RunnableBranch</code> on a token budget, stuff below it, map-reduce above, and the strategy logged.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Strategies</strong></td><td>Stuff, map-reduce and refine as LCEL pipes; map as one batched chain, reduce as one invoke.</td></tr>
+            <tr><td><strong>Cost and latency</strong></td><td>Calls against rounds, <code>max_concurrency</code>, chunk size and the handbook’s numbers.</td></tr>
+            <tr><td><strong>Quality</strong></td><td>Loss from summarising twice, order bias, when refine’s bias is a feature.</td></tr>
+            <tr><td><strong>Scale</strong></td><td>Reduce overflow and grouped, recursive reduction as RAPTOR in T13.1 does.</td></tr>
+            <tr><td><strong>Routing</strong></td><td>The length branch, a token budget instead of characters, logging the strategy.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Calls, rounds and chunk sizes come from the lab, whose splitter port matched <code>langchain_text_splitters</code> on all three documents at every chunk size from 200 to 1200, and from notebook 05a’s splitter, rerun offline. No summary quality was measured: order bias and the loss from summarising twice are stated, not scored. Rounds assume equal calls, and the lengths are characters, not tokens. At 2,746 characters the whole handbook fits in one call for any current model; it shows the arithmetic, not a case that forces map-reduce.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Summarisation essentials</h4>
+            <p class="small muted">Splitting a 630-character sample, and the confetti chunks at <code>chunk_size=100</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05a_Summarization_Essentials.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05a_Summarization_Essentials.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Document chains to LCEL</h4>
+            <p class="small muted">Stuff, map-reduce and refine written out as LCEL, replacing <code>load_summarize_chain</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05b_Doc_Chains_to_LCEL_LangChain_v1.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/mandatory/notebook/05b_Doc_Chains_to_LCEL_LangChain_v1.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live model calls against your API keys and quotas, and map-reduce multiplies them by the chunk count.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Stuff makes 1 call, map-reduce N + 1 and refine N. Cost grows with calls and wall time with rounds, and only map-reduce can run its calls in parallel.</li>
+            <li>Chunk size sets the call count, and concurrency is what makes map-reduce fast. Measure at the concurrency cap your rate limit allows, and avoid confetti chunking.</li>
+            <li>Route by length: stuff whatever fits and map-reduce the rest. Set the limit from a token budget, and log which strategy ran.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why is stuff the best summarisation strategy whenever the text fits in one call?</summary>
+          <div class="a"><p>It is the cheapest and the least lossy. It joins the documents into one prompt and calls the model once, so nothing is summarised twice. Map-reduce and refine exist only because a long text does not fit, which is why the router sends short inputs to stuff.</p></div>
+        </details>
+        <details>
+          <summary>The Larkspur handbook splits into 10 chunks at chunk size 400. How many model calls and rounds does map-reduce need at a max concurrency of 4, and how does refine compare?</summary>
+          <div class="a"><p>Map-reduce makes 11 calls in 4 rounds: 10 map calls, 4 at a time over 3 rounds, then 1 reduce. Refine makes 10 calls in 10 rounds, because each call needs the previous summary. At <code>max_concurrency=1</code> map-reduce would take N + 1 rounds, one more than refine.</p></div>
+        </details>
+        <details>
+          <summary>Your length router sends anything over 1,500 characters to map-reduce. In production, what should replace that limit, and what should you log?</summary>
+          <div class="a"><p>A token budget: count tokens with the model’s tokenizer and set the limit to the context window minus the prompt template and the room the answer needs. Log which strategy ran, because a rising share of map-reduce runs means documents have grown, and cost and latency will follow.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">This is the last lesson of T4.2. T4.3 moves from chains to LangGraph graphs, state and control flow.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Summarisation: stuff, map-reduce, refine · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+<script>
+(function(){
+  var n=document.getElementById('c-n'),c=document.getElementById('c-c');
+  var oN=document.getElementById('o-n'),oC=document.getElementById('o-c'),
+      oMrr=document.getElementById('o-mrr'),oMrc=document.getElementById('o-mrc'),
+      oRef=document.getElementById('o-ref'),oSav=document.getElementById('o-sav'),
+      oBench=document.getElementById('o-bench');
+  var pA=document.getElementById('p-a'),pB=document.getElementById('p-b'),pC=document.getElementById('p-c');
+  function render(){
+    var N=+n.value,C=+c.value;
+    oN.textContent=N;oC.textContent=C;
+    var mapRounds=Math.ceil(N/C), mrRounds=mapRounds+1, mrCalls=N+1;
+    oMrr.textContent=mrRounds;
+    oMrc.textContent=mrCalls;
+    oRef.textContent=N;
+    oSav.textContent=N-mrRounds;
+    oBench.innerHTML='Map-reduce = '+N+' map calls in ceil('+N+' / '+C+') = '+mapRounds+' round'+(mapRounds===1?'':'s')
+      +', then 1 reduce = <b>'+mrCalls+' calls in '+mrRounds+' rounds</b>. Refine = '+N+' calls in '+N+' rounds. Stuff = 1 call, while the text fits.'
+      +(mrRounds>N?' <b>At this cap map-reduce is slower than refine.</b>':'');
+    pA.classList.toggle('on',N===10&&C===4);
+    pB.classList.toggle('on',N===21&&C===16);
+    pC.classList.toggle('on',N===3&&C===4);
+  }
+  [n,c].forEach(function(el){el.addEventListener('input',render);});
+  pA.addEventListener('click',function(){n.value=10;c.value=4;render();});
+  pB.addEventListener('click',function(){n.value=21;c.value=16;render();});
+  pC.addEventListener('click',function(){n.value=3;c.value=4;render();});
+  render();
+})();
+</script>
+</body>
+</html>

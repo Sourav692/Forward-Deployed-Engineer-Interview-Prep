@@ -17,6 +17,11 @@ Lesson 2 of T4.1 ran one `prompt | model` chain on commercial APIs. This project
 
 For Larkspur this is the question behind a cost or data-residency review: whether the refund assistant can run on an open model without rewriting the chain. The call shape survives each move. What changes is where the tokens are computed, what the reply reports about itself, and which messages the backend accepts.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/open-source-llms-transformers-inference-client-groq-langchain.html
+title: Open-source LLMs: Transformers, Inference Client, Groq, LangChain
+```
+
 ## Architecture
 
 The two Hugging Face backends share one wrapper, and Groq needs none:

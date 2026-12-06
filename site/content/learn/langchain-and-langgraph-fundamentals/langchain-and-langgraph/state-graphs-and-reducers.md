@@ -13,6 +13,11 @@
 > - **Diagnose** a lost question and a doubled message history from the message count alone.
 > - **Choose** a reducer for every key that a node writes.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-and-langgraph/state-graphs-and-reducers.html
+title: State, graphs and reducers
+```
+
 [T4.2](/learn/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-runnables-and-chains-overview) composed chat models into LCEL chains: one fixed path, with each step's output feeding the next. Larkspur Cloud's support assistant needs more than one path. A `classify` step reads the customer's question and picks a handler (`billing`, `technical` or `human`), and every handler needs that same question to answer from the handbook.
 
 Here is the first version failing. The customer asks *When will my refund appear on my statement?* The `classify` step routes it to billing correctly. The billing step then finds no question to answer, and the run ends with one message in its history: the billing step's own reply, with no handbook page behind it. Nothing raised an error.
