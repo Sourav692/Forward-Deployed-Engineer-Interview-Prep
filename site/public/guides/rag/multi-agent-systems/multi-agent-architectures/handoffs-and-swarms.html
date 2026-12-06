@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handoffs and swarms — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="An agent passes the conversation on with a tool call, the graph remembers who holds it, and follow-ups skip routing altogether. Handoff tools, swarms, the ping-pong failure and the call counts against a supervisor. An interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Multi-Agent Systems</span><span class="c-mid">/</span><span>T11.1</span><span class="c-mid">Multi-Agent Architectures</span><span class="c-sm">/</span><span class="c-sm">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T11.1 · Lesson 5</div>
+    <h1>Handoffs and swarms</h1>
+    <p class="standfirst">An agent passes the conversation on with a tool call, the graph remembers who holds it, and follow-ups skip routing altogether. This guide covers the handoff tool, the swarm library, the ping-pong failure, and what a swarm saves against a supervisor.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T11 Multi-Agent Systems</b></span>
+      <span>Module <b>T11.1 Multi-Agent Architectures</b></span>
+      <span>Lesson <b>5 of T11.1</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A swarm spends routing <em>once per thread</em>, not once per turn. The saving holds only while follow-ups stay on one specialist's topic, and <em>nothing but recursion_limit</em> stops agents that keep handing off.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Router or handoff</a>
+      <a href="#s3"><span class="n">03</span> The handoff tool</a>
+      <a href="#s4"><span class="n">04</span> The swarm</a>
+      <a href="#s5"><span class="n">05</span> Call counts and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a follow-up the supervisor routes again</h2></div>
+        <p>Lesson 4 of T11.1's supervisor decides every step and takes control back each time. On a thread where the customer keeps talking to billing, it still pays a routing call before and after every answer.</p>
+        <p>A Larkspur customer asks about an outage and credits, then follows up:</p>
+        <div class="callout blue">
+          <span class="lbl">The follow-up</span>
+          <p>“Which invoice will the credit be on?”</p>
+        </div>
+        <p>That second message belongs to billing, and billing already has the context. A supervisor routes it again from scratch: <strong>3 calls for one answer</strong>.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Let the agent holding the conversation pass it on itself, and let the next message go straight to whoever holds it now, without losing the ability to stop a run that never settles.</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Router or handoff: who holds control afterwards</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Router or supervisor</span>
+            <h3>Control comes back</h3>
+            <ul>
+              <li>The router picks the next agent after every step.</li>
+              <li>Control returns to the router on a static edge.</li>
+              <li>The next user message starts at the router.</li>
+              <li>The router's own cap stops a loop.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>one decision log and one cap</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Handoff</span>
+            <h3>Control moves on</h3>
+            <ul>
+              <li>The agent holding the conversation picks the next agent, by calling a tool.</li>
+              <li>After an agent, control goes nowhere: the agent finishes the turn or hands off.</li>
+              <li>The next user message starts at the active agent, read from <code>active_agent</code> in state.</li>
+              <li>Nothing built in stops a loop; only <code>recursion_limit</code>.</li>
+            </ul>
+            <p class="fitline">Best fit: threads that <b>stay on one specialist's topic</b>.</p>
+          </div>
+        </div>
+        <p>The difference shows on the follow-up turn. The supervisor spends two routing calls around billing's answer: follow-up, supervisor, billing, supervisor, end. The handoff graph's <code>START</code> router is code and calls no model: follow-up, <code>START</code> reads <code>active_agent</code>, billing, end.</p>
+        <div class="callout green">
+          <span class="lbl">Still a router</span>
+          <p>A structured-output classifier that sends each request to one specialist is still a router. A handoff needs three things: the agent itself chooses (a tool call), the parent graph moves control, and the choice is remembered.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The handoff tool</h2></div>
+        <p>A <strong>handoff tool</strong> is an ordinary tool that returns a <code>Command</code> instead of a string. It runs inside the calling agent's own graph, but the decision belongs to the parent graph that holds all the agents, and the <code>Command</code> is addressed there.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 272" role="img" aria-label="Operations calls transfer_to_billing with a context note; the tool returns Command with goto billing, graph Command.PARENT and active_agent billing; the parent graph runs billing. The checkpointer saves active_agent per thread, so on the next user message START reads active_agent and billing answers with no routing call.">
+            <defs>
+              <marker id="arJ" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arL" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <text x="10" y="18" class="dg-label" fill="#8A90A0">turn 1</text>
+            <rect x="10" y="30" width="180" height="70" rx="8" class="dg-nodeB"/>
+            <text x="100" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">operations</text>
+            <text x="100" y="78" text-anchor="middle" class="dg-label" fill="#0B7A5C">ReAct loop</text>
+            <line x1="190" y1="65" x2="228" y2="65" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arJ)"/>
+            <rect x="230" y="30" width="200" height="70" rx="8" class="dg-nodeB"/>
+            <text x="330" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">transfer_to_billing</text>
+            <text x="330" y="78" text-anchor="middle" class="dg-label" fill="#0B7A5C">context: a note</text>
+            <line x1="430" y1="65" x2="468" y2="65" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arJ)"/>
+            <rect x="470" y="22" width="240" height="86" rx="8" class="dg-node"/>
+            <text x="590" y="48" text-anchor="middle" class="dg-label">Command(goto=billing,</text>
+            <text x="590" y="66" text-anchor="middle" class="dg-label">graph=Command.PARENT,</text>
+            <text x="590" y="84" text-anchor="middle" class="dg-label">active_agent=billing)</text>
+            <line x1="710" y1="65" x2="748" y2="65" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arJ)"/>
+            <rect x="750" y="30" width="160" height="70" rx="8" class="dg-nodeB"/>
+            <text x="830" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">parent graph</text>
+            <text x="830" y="78" text-anchor="middle" class="dg-label" fill="#0B7A5C">runs billing</text>
+            <line x1="680" y1="108" x2="792" y2="148" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arL)"/>
+            <text x="10" y="140" class="dg-label" fill="#8A90A0">turn 2</text>
+            <rect x="10" y="150" width="180" height="52" rx="8" class="dg-node"/>
+            <text x="100" y="172" text-anchor="middle" class="dg-label">next user message</text>
+            <text x="100" y="190" text-anchor="middle" class="dg-label">same thread_id</text>
+            <line x1="190" y1="176" x2="228" y2="176" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arL)"/>
+            <rect x="230" y="150" width="200" height="52" rx="8" class="dg-node"/>
+            <text x="330" y="172" text-anchor="middle" class="dg-label">START reads</text>
+            <text x="330" y="190" text-anchor="middle" class="dg-label">active_agent</text>
+            <line x1="430" y1="176" x2="468" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arJ)"/>
+            <rect x="470" y="150" width="240" height="52" rx="8" class="dg-nodeB"/>
+            <text x="590" y="172" text-anchor="middle" class="dg-label" fill="#0B7A5C">billing answers</text>
+            <text x="590" y="190" text-anchor="middle" class="dg-label" fill="#0B7A5C">no routing call</text>
+            <rect x="740" y="150" width="170" height="52" rx="8" class="dg-node"/>
+            <text x="825" y="172" text-anchor="middle" class="dg-label">checkpointer</text>
+            <text x="825" y="190" text-anchor="middle" class="dg-label">per thread_id</text>
+            <path d="M 825 202 C 825 248, 330 248, 330 205" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arL)"/>
+            <text x="590" y="266" text-anchor="middle" class="dg-label" fill="#8A90A0">saved active_agent = billing</text>
+          </svg>
+          <figcaption>A handoff is one tool call that rewrites active_agent; the checkpointer carries it into the next turn.</figcaption>
+        </figure>
+
+        <h3>The Command a hand-built handoff tool returns</h3>
+        <p>The handoff notebook calls one directly, with no model, for a customer charged twice. The lesson ran that cell, unchanged, in langgraph 1.2.18:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Field</th><th>Value returned</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>goto</code></td><td><code>billing</code></td><td>Names the parent node to run next</td></tr>
+            <tr><td><code>graph</code></td><td><code>__parent__</code> (<code>Command.PARENT</code>)</td><td>Applies the command in the closest parent graph, which ends the calling agent's run</td></tr>
+            <tr><td><code>update.messages</code></td><td>The conversation plus a <code>ToolMessage</code></td><td>The <code>ToolMessage</code> answers call <code>call_demo</code> and carries the note “Customer was charged twice for this month's subscription.”</td></tr>
+            <tr><td><code>update.active_agent</code></td><td><code>billing</code></td><td>Who answers the next message on this thread</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Inject what the model should not fill in</h4>
+            <p><code>InjectedState</code> gives the tool the agent's messages and <code>InjectedToolCallId</code> gives it the id of the call it answers. The model fills in one argument only: <code>context</code>, a note for the next agent, which spares the customer from being asked again.</p>
+          </div>
+          <div class="step">
+            <h4>Keep the parent's routing to START</h4>
+            <p>The parent's state is <code>MessagesState</code> plus <code>active_agent</code>. Its only routing of its own is at <code>START</code>: read <code>active_agent</code> and send the new message there, or to triage on a new thread.</p>
+          </div>
+          <div class="step">
+            <h4>Persist the active agent</h4>
+            <p>With a checkpointer, <code>active_agent</code> outlives the turn. On a Larkspur thread, turn 1 goes triage to operations to billing; turn 2 (“which invoice?”) skips triage because <code>START</code> read <code>active_agent = billing</code>; turn 3 (a root-cause report) moves sideways, billing to operations, with no coordinator involved. Billing has no incident section and has to recognise that and hand off.</p>
+          </div>
+        </div>
+
+        <h3>Two turns with a scripted model</h3>
+        <p>The notebook proves the mechanism with LangChain's <code>GenericFakeChatModel</code> replaying fixed replies, tool calls included, and no API call:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Turn</th><th>Customer</th><th>Agents that acted</th><th><code>active_agent</code> after</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>“I was charged twice.”</td><td>triage, then billing (via <code>transfer_to_billing</code>)</td><td>billing</td></tr>
+            <tr><td class="num">2</td><td>“Will I get a confirmation?”</td><td>billing only</td><td>billing</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>The swarm: the same mechanism, packaged</h2></div>
+        <p>A <strong>swarm</strong> is the same mechanism packaged by the <code>langgraph-swarm</code> library. <code>create_handoff_tool</code> builds the tool, and <code>create_swarm</code> builds the parent graph with one node per agent and the <code>START</code> router. <code>SwarmState</code> is <code>MessagesState</code> plus <code>active_agent</code>, and <code>default_active_agent</code> names the agent a new thread starts at.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="The swarm's only routing of its own: START checks whether active_agent is saved; if not, the default agent runs; if so, the agent holding the conversation runs. Either can hand off to a peer agent with a handoff tool. Only recursion_limit stops agents that keep handing off.">
+            <defs>
+              <marker id="arM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="10" y="83" width="90" height="44" rx="8" class="dg-node"/>
+            <text x="55" y="110" text-anchor="middle" class="dg-label">START</text>
+            <line x1="100" y1="105" x2="138" y2="105" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arO)"/>
+            <rect x="140" y="79" width="200" height="52" rx="8" class="dg-node"/>
+            <text x="240" y="101" text-anchor="middle" class="dg-label">active_agent</text>
+            <text x="240" y="119" text-anchor="middle" class="dg-label">saved?</text>
+            <line x1="340" y1="95" x2="418" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arO)"/>
+            <text x="368" y="60" text-anchor="middle" class="dg-label">no</text>
+            <line x1="340" y1="115" x2="418" y2="162" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arO)"/>
+            <text x="368" y="156" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="420" y="20" width="240" height="52" rx="8" class="dg-nodeB"/>
+            <text x="540" y="42" text-anchor="middle" class="dg-label" fill="#0B7A5C">default agent</text>
+            <text x="540" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">default_active_agent</text>
+            <rect x="420" y="138" width="240" height="52" rx="8" class="dg-nodeB"/>
+            <text x="540" y="160" text-anchor="middle" class="dg-label" fill="#0B7A5C">agent holding</text>
+            <text x="540" y="178" text-anchor="middle" class="dg-label" fill="#0B7A5C">the conversation</text>
+            <line x1="660" y1="50" x2="738" y2="96" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arM)"/>
+            <line x1="660" y1="160" x2="738" y2="114" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arM)"/>
+            <text x="700" y="40" text-anchor="middle" class="dg-label" fill="#0B7A5C">handoff tool</text>
+            <rect x="740" y="79" width="170" height="52" rx="8" class="dg-nodeB"/>
+            <text x="825" y="101" text-anchor="middle" class="dg-label" fill="#0B7A5C">peer agent</text>
+            <text x="825" y="119" text-anchor="middle" class="dg-label" fill="#0B7A5C">sets active_agent</text>
+            <rect x="700" y="170" width="210" height="52" rx="8" class="dg-warn"/>
+            <text x="805" y="192" text-anchor="middle" class="dg-label" fill="#9A4A0A">only stop on loops:</text>
+            <text x="805" y="210" text-anchor="middle" class="dg-label" fill="#9A4A0A">recursion_limit</text>
+            <line x1="805" y1="170" x2="815" y2="134" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arO)"/>
+          </svg>
+          <figcaption>The swarm's only routing of its own. Every other move is a handoff tool call.</figcaption>
+        </figure>
+
+        <p>The swarm notebook builds three agents for a music store: a general QA agent that does RAG over company documents, an NL2SQL agent over the Chinook catalogue, and an invoice agent. Each gets its own tools plus handoff tools to the other two. Two details carry over to any swarm.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>The library tool carries no note</h4>
+            <p>It takes no arguments. Called directly in langgraph-swarm 0.1.0, it returns the same <code>goto</code>, <code>graph</code> and update keys as the hand-built tool, and its <code>ToolMessage</code> says only “Successfully transferred to billing”. Whatever the next agent needs must already be in the conversation. The hand-built tool's <code>context</code> argument exists to fix that.</p>
+          </div>
+          <div class="step">
+            <h4>Tools that run model-written queries must be safe whatever the model writes</h4>
+            <p>The NL2SQL connection reads only, three times over, and the file itself is opened read-only too. The invoice tools go further: they run fixed queries with the customer ID bound as a parameter, never pasted into the SQL.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Planted query</th><th>Result</th><th>Guard that refuses it</th></tr></thead>
+          <tbody>
+            <tr><td><code>DELETE FROM Invoice</code></td><td>not authorized</td><td><code>PRAGMA query_only = ON</code> and the authorizer</td></tr>
+            <tr><td><code>ATTACH DATABASE ...</code></td><td>not authorized</td><td>The authorizer (read-only flags alone allow <code>ATTACH</code>)</td></tr>
+            <tr><td><code>PRAGMA query_only = OFF</code></td><td>not authorized</td><td>The authorizer</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The notebook checks all three on Chinook; the lesson reproduced the same authorizer on an in-memory database.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Call counts, the ping-pong and other failures</h2></div>
+
+        <h3>The outage thread through a swarm</h3>
+        <p>The routing cost lab counts each stage as one model call:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Call</th><th>What happens</th><th>State</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>Triage hands off: the thread's only routing call</td><td><code>active_agent</code> becomes operations</td></tr>
+            <tr><td class="num">2</td><td>Operations answers, then calls <code>transfer_to_billing</code></td><td><code>active_agent</code> becomes billing; nobody takes control back</td></tr>
+            <tr><td class="num">3</td><td>Billing answers the credit claim</td><td>Turn 1 total: 3 calls, 1 of them routing, against 5 for the supervisor</td></tr>
+            <tr><td class="num">4</td><td>The follow-up goes straight to billing</td><td><code>START</code> read <code>active_agent = billing</code>; thread total 4 calls, against 8 for the supervisor</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <!-- ===== signature: call calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Model calls on the outage thread</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old" class="on">Request only</button>
+              <button type="button" id="p-new">Plus 3 follow-ups</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-f">Follow-up turns that stay with billing <output id="o-f">0</output></label>
+                <input type="range" id="c-f" min="0" max="5" value="0" step="1">
+              </div>
+              <div class="fine">Per-request and per-follow-up counts from the routing cost lab: router 2 + 2 per follow-up, supervisor 5 + 3, hierarchy 7 + 5, swarm 3 + 1. The lab's slider runs from 0 to 5 follow-ups. Every handoff and routing decision is taken correctly, and retrieval tool calls are left out.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-tok">3</span> <small>SWARM CALLS ON THE THREAD</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Supervisor</div><div class="v" id="o-m">5</div></div>
+                <div class="out-cell"><div class="k">Hierarchy</div><div class="v" id="o-tt">7</div></div>
+                <div class="out-cell"><div class="k">Router (T9.3)</div><div class="v" id="o-s">2</div></div>
+                <div class="out-cell"><div class="k">Swarm saves vs supervisor</div><div class="v" id="o-x">2</div></div>
+              </div>
+              <div class="bench" id="o-bench">The router never reaches billing.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Architecture</th><th>Request only</th><th>Plus 1 follow-up</th><th>Plus 3 follow-ups</th><th>Reaches billing</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Router (T9.3)</strong></td><td class="num">2</td><td class="num">4</td><td class="num">8</td><td>No</td></tr>
+            <tr><td><strong>Supervisor</strong></td><td class="num">5</td><td class="num">8</td><td class="num">14</td><td>Yes</td></tr>
+            <tr><td><strong>Hierarchy</strong></td><td class="num">7</td><td class="num">12</td><td class="num">22</td><td>Yes</td></tr>
+            <tr><td><strong>Swarm</strong></td><td class="num">3</td><td class="num">4</td><td class="num">6</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Planted failure: the handoff ping-pong</h3>
+        <p>Nothing in this graph forces a stop. If agents keep deciding someone else should answer, they pass the request around until <code>recursion_limit</code> raises <code>GraphRecursionError</code>. Each agent run is one super-step of the parent graph. The notebook scripts the ping-pong (triage to support to billing to triage, forever) and caps it:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Limit</th><th>How the scripted loop ends</th></tr></thead>
+          <tbody>
+            <tr><td><code>recursion_limit = 10</code> (the demo cap)</td><td>10 handoffs: support, billing, triage, support, and so on; then <code>GraphRecursionError</code>, caught in code. The lesson reran the cell: the count is exact</td></tr>
+            <tr><td><code>recursion_limit = 25</code> (the notebook's runs)</td><td>Every real run in the notebook passes this limit; the same loop would end the same way, after 25 super-steps</td></tr>
+            <tr><td>No limit passed</td><td>LangGraph's default of 10,007 super-steps applies. In a live run each super-step is a model call, all spent before the error</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The handoff ping-pong</div>
+            <span class="k">Risk</span>
+            <p class="small">Agents keep deciding someone else should answer.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Ownership: one agent's prompt and tool descriptions must claim the topic. The limit only makes the failure fast and visible.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Script the loop with <code>recursion_limit = 10</code>; expect exactly 10 handoffs and a caught error.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The next agent asks again</div>
+            <span class="k">Risk</span>
+            <p class="small">The library's handoff tool carries no note, so billing asks for details the customer gave triage.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A hand-built tool with a <code>context</code> argument the model fills in.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Call the tool directly and check the <code>ToolMessage</code> carries the note.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A model-written write</div>
+            <span class="k">Risk</span>
+            <p class="small">The NL2SQL agent emits <code>DELETE</code>, <code>ATTACH</code> or <code>PRAGMA query_only = OFF</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Read-only file, <code>query_only</code> and an authorizer; fixed, parameterised invoice queries.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Send all three planted queries; each must come back “not authorized”.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Hand off with a Command addressed to the parent.</b> <code>graph=Command.PARENT</code> ends the calling agent's run and lets the parent run the named agent.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Remember the holder.</b> <code>active_agent</code> in state plus a checkpointer, so the next message goes straight to the agent holding the conversation.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pass a note with each handoff.</b> A <code>context</code> argument spares the customer from being asked again; the library tool has none.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Inject what the model should not supply.</b> <code>InjectedState</code> and <code>InjectedToolCallId</code> fill the messages and the call id.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make query tools safe whatever the model writes.</b> Read-only file, <code>query_only</code>, an authorizer, and bound parameters for customer IDs.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Test the mechanism without a model.</b> Direct tool calls, a scripted <code>GenericFakeChatModel</code> and a scripted ping-pong prove the wiring for free.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Separate router from handoff</h4><p>Who holds control after an agent finishes: the router takes it back; a handoff passes it on.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Explain the tool</h4><p>A tool that returns <code>Command(goto=..., graph=Command.PARENT)</code> and sets <code>active_agent</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Persist the holder</h4><p>A checkpointer per <code>thread_id</code>; <code>START</code> reads <code>active_agent</code> and skips routing.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Count the calls</h4><p>Outage request plus 3 follow-ups: 6 for the swarm, 14 for the supervisor, 22 for the hierarchy.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Name the failure</h4><p>Ping-pong: nothing forces a stop. Fix ownership in prompts and tool descriptions; keep <code>recursion_limit</code> as the alarm.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Choose honestly</h4><p>Swarm when threads stay on one topic; supervisor when you need one decision log and one cap.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Control flow</strong></td><td>Handoff tool, <code>Command.PARENT</code>, <code>START</code> router over <code>active_agent</code>.</td></tr>
+            <tr><td><strong>State and memory</strong></td><td><code>SwarmState</code>, <code>default_active_agent</code>, a checkpointer keyed by <code>thread_id</code>.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Routing once per thread; 1 call per follow-up against 3 for a supervisor and 5 for a hierarchy.</td></tr>
+            <tr><td><strong>Termination</strong></td><td>No built-in stop; <code>recursion_limit</code> on every run; default 10,007.</td></tr>
+            <tr><td><strong>Context transfer</strong></td><td>A note with each handoff; the library tool carries none.</td></tr>
+            <tr><td><strong>Tool safety</strong></td><td>Read-only connection, authorizer, bound parameters.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The routing cost lab counts a script, not a model: every handoff in its traces goes to the right agent the first time, while a real agent can miss a topic change or hand off wrongly, which adds calls the lab does not show. The notebooks' four-customer and four-turn runs use <code>gpt-4o-mini</code>; only the direct tool calls, the scripted two turns and the ping-pong run without a model. The SQL guard was rechecked on an in-memory table, not the downloaded catalogue. Measuring wrong-handoff rates on real threads is an extension to <em>propose explicitly</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Two notebooks and the routing cost lab back this lesson:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Agent handoffs</h4>
+            <p class="small muted">The hand-built handoff tool called directly, the scripted two-turn thread, and the ping-pong capped at 10.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/05a_agent_handoffs.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/05a_agent_handoffs.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Multi-agent swarm</h4>
+            <p class="small muted">General QA, NL2SQL over Chinook and invoice agents with <code>create_swarm</code>, and the read-only SQL guards.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/05b_multi_agent_swarm.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/notebook/05b_multi_agent_swarm.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Interactive</span>
+            <h4>Routing cost lab</h4>
+            <p class="small muted">Three Larkspur requests through a router, a supervisor, a hierarchy and a swarm, with follow-up turns on a slider.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/mandatory/theory/05_handoffs_and_swarms/interactive/routing-cost-lab.html" target="_blank" rel="noopener">Open in GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>To run the notebooks as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages each notebook imports and set the API keys it requires.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The swarm notebook downloads the Chinook catalogue and its live runs call a model at every agent step. Keep <code>recursion_limit</code> on every invoke.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A handoff tool returns <code>Command(goto=..., graph=Command.PARENT)</code> and sets <code>active_agent</code>. With a checkpointer, the next user message goes straight to the agent holding the conversation, with no router in between.</li>
+            <li>Nothing in a swarm forces a stop, so agents can bounce a request until <code>recursion_limit</code> raises. Pass a note with each handoff, because the library tool carries none.</li>
+            <li>A swarm spends routing once per thread: 6 calls for the outage request and 3 follow-ups, against 14 for a supervisor. The saving holds only while follow-ups stay on one specialist's topic.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>A structured-output classifier sends each Larkspur request to one specialist. Is that a handoff, and what would make it one?</summary>
+          <div class="a"><p>No, it is still a router. A handoff needs the agent holding the conversation to choose the next agent by calling a tool, and the graph to remember the choice in <code>active_agent</code>. The handoff tool returns a <code>Command</code> with <code>graph=Command.PARENT</code>, so the parent graph runs the named agent next.</p></div>
+        </details>
+        <details>
+          <summary>In the routing cost lab, how many model calls do the swarm, the supervisor and the hierarchy spend on the outage request plus 3 follow-ups?</summary>
+          <div class="a"><p>6 for the swarm, 14 for the supervisor and 22 for the hierarchy. The swarm spends 3 calls on the first request and 1 per follow-up, because each follow-up goes straight to the active agent. The supervisor pays 3 per follow-up and the hierarchy 5.</p></div>
+        </details>
+        <details>
+          <summary>In a langgraph-swarm build, the billing agent asks the customer again for details they already gave triage. Why?</summary>
+          <div class="a"><p>The library's handoff tool takes no arguments and its <code>ToolMessage</code> says only “Successfully transferred”, so it carries no note. Whatever the next agent needs must already be in the conversation. The hand-built tool's <code>context</code> argument exists to fix that.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Handoffs and swarms · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var f=document.getElementById('c-f');
+  var oF=document.getElementById('o-f'),oTok=document.getElementById('o-tok'),
+      oS=document.getElementById('o-s'),oM=document.getElementById('o-m'),
+      oTT=document.getElementById('o-tt'),oX=document.getElementById('o-x'),
+      oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  function render(){
+    var N=+f.value;
+    oF.textContent=N;
+    var router=2+2*N, sup=5+3*N, tree=7+5*N, swarm=3+N;
+    oTok.textContent=swarm;
+    oS.textContent=router;
+    oM.textContent=sup;
+    oTT.textContent=tree;
+    oX.textContent=sup-swarm;
+    oBench.innerHTML='Calls = per-request + per-follow-up × '+N+'. Swarm 3 + 1 × '+N+' = <b>'+swarm+'</b>; supervisor 5 + 3 × '+N+' = '+sup+'; hierarchy 7 + 5 × '+N+' = '+tree+'. '
+      +'The router spends '+router+' and <b>never reaches billing</b>. The swarm saving assumes every follow-up stays on billing’s topic.';
+    pOld.classList.toggle('on',N===0);
+    pNew.classList.toggle('on',N===3);
+  }
+  f.addEventListener('input',render);
+  pOld.addEventListener('click',function(){f.value=0;render();});
+  pNew.addEventListener('click',function(){f.value=3;render();});
+  render();
+})();
+</script>
+</body>
+</html>

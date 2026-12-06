@@ -13,6 +13,11 @@
 > - **Explain** what page-level retrieval sends to the answer model, and what it skips.
 > - **Weigh** the storage, generation and citation costs of retrieving pages.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/multimodal-rag/page-image-retrieval-with-colpali.html
+title: Page-image retrieval with ColPali
+```
+
 Lesson 1 of T6.5 ranked figures on a different scale from text; lesson 2 of T6.5 turned figures into text and trusted a vision model's reading forever. Both start by taking the page apart. ColPali keeps the page whole.
 
 Retrieval so far has used two kinds of model. A single-vector retriever squeezes a chunk into one vector and a question into another, and compares them once. A cross-encoder ([T6.3](/learn/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/post-retrieval-optimisation-and-reranking-overview)) reads question and chunk together, which is accurate and too slow to run over a whole index.

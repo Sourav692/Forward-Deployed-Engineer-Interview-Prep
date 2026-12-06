@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAPTOR: clustering and recursive summarisation — Forward Deployed Prep</title>
+<meta name="description" content="How a RAPTOR summary tree answers theme and policy questions, collapsed-tree search against traversal, and where summaries drop conditions: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Knowledge Graphs &amp; GraphRAG</span><span class="c-mid">/</span><span>T13.1</span><span class="c-mid">Hierarchical &amp; Memory-Augmented Retrieval</span><span class="c-sm">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T13.1 · Lesson 1</div>
+    <h1>RAPTOR: clustering and recursive summarisation</h1>
+    <p class="standfirst">How a tree of summaries lets one index answer both a theme question and a precise policy question, how collapsed-tree search differs from top-down traversal, and where a summary misleads by dropping the condition a customer asked about.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T13 Knowledge Graphs &amp; GraphRAG</b></span>
+      <span>Module <b>T13.1 Hierarchical &amp; Memory-Augmented Retrieval</b></span>
+      <span>Based on <b>RAPTOR</b> (Sarthi et al., 2024)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Summaries give a theme question <em>something to match</em>, and they can still drop the exact condition. Rank every level in one pool, then <em>follow a summary back to its passages</em> before quoting a number.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two ways to search a tree</a>
+      <a href="#s3"><span class="n">03</span> Building the tree</a>
+      <a href="#s4"><span class="n">04</span> Searching the tree</a>
+      <a href="#s5"><span class="n">05</span> Lab results and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a question no single passage answers</h2></div>
+        <p>The flat baseline from <strong>T5.1 Why RAG &amp; the RAG Lifecycle</strong> splits the handbook into passages, scores each passage against the question and keeps the top few. That works when one passage holds the answer.</p>
+        <div class="callout blue">
+          <span class="lbl">The example question</span>
+          <p>A Larkspur Cloud operations lead asks: “How does service continuity work?”</p>
+        </div>
+        <p>The handbook never answers that in one place. Availability guarantees and outage credits sit in the SLA section, status updates in the outages section, and data protection in export and retention. A flat index scores each passage against the word “continuity”, and most of them never use it.</p>
+        <p>The failure is a <strong>scoring problem</strong>. A theme is spread across passages, and no passage is about the theme as a whole. RAPTOR (Recursive Abstractive Processing for Tree-Organized Retrieval) adds new text to the index: summaries that <em>are</em> about the theme.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you let one index answer a broad theme question and a precise procedure question, without the broad answer losing the conditions that live in the original passages?</p>
+        </div>
+        <h3>Abstraction levels</h3>
+        <p>An <strong>abstraction level</strong> is one layer of text in the index, from the original passages at level 0 up through summaries of summaries. A passage keeps the exact wording; a summary connects claims across passages; a summary of summaries names a broad theme.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Level</th><th>Larkspur example</th><th>Answers</th></tr></thead>
+          <tbody>
+            <tr><td><strong>0, passage</strong></td><td>The export procedure: Settings, then Data</td><td>Where to click</td></tr>
+            <tr><td><strong>1, summary</strong></td><td>Cancellation joins export, retention and billing</td><td>What happens when a plan ends</td></tr>
+            <tr><td><strong>2, summary of summaries</strong></td><td>Continuity across cancellation and outages</td><td>How the handbook protects the customer</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to search a tree</h2></div>
+        <p>Once the tree exists, the question is how to search it. The lesson contrasts two strategies.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Strategy A</span>
+            <h3>Collapsed-tree retrieval</h3>
+            <ul>
+              <li>Every node, passages and summaries alike, goes into <strong>one pool</strong>.</li>
+              <li>All nodes are scored against the question; the best are kept <strong>within a budget</strong>.</li>
+              <li>The mix of levels follows the question: a theme question pulls summaries, a procedure question pulls passages.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>the default</b>, because no early choice can hide a leaf.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Strategy B</span>
+            <h3>Top-down tree traversal</h3>
+            <ul>
+              <li>Pick the best nodes at the <strong>top level</strong>.</li>
+              <li>Search only <strong>their children</strong>, and so on down.</li>
+              <li>One early wrong branch excludes every leaf beneath the other branches.</li>
+            </ul>
+            <p class="fitline">Best fit: trees whose summaries are <b>known to name their children’s vocabulary</b>.</p>
+          </div>
+        </div>
+        <h3>Decision rule</h3>
+        <ol>
+          <li>Build the tree once, and store every level in one index.</li>
+          <li>Default to collapsed search at a fixed budget, and log each hit’s level.</li>
+          <li>Use traversal only when parent summaries reliably carry the words their children use.</li>
+          <li>In either case, follow a summary back to its source passages before quoting a condition or number.</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Collapsed (A)</th><th>Traversal (B)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What is ranked?</strong></td><td>All levels at once, in one pool.</td><td>One level at a time, children of the chosen parents only.</td></tr>
+            <tr><td><strong>What sets the level mix?</strong></td><td>The question’s scores.</td><td>The path chosen from the top.</td></tr>
+            <tr><td><strong>Main advantage</strong></td><td>A leaf can still rank when its parent summary misses the question’s words.</td><td>Returns a passage from the branch it commits to.</td></tr>
+            <tr><td><strong>Main risk</strong></td><td>Summaries can displace passages at a tight budget.</td><td>A parent that misses the question’s words hides its leaves.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Building the tree: cluster, summarise, repeat</h2></div>
+        <p>RAPTOR builds the levels bottom up. It embeds the current texts, groups them by meaning, writes one summary per group, then treats those summaries as the texts for the next round.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 244" role="img" aria-label="The RAPTOR build loop: level-0 texts are embedded, clustered with a Gaussian mixture, each cluster is summarised by gpt-4o-mini, and the loop repeats on the summaries until the code cap of three rounds; all levels are stored in one index">
+            <defs>
+              <marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="80" width="140" height="52" rx="8" class="dg-node"/>
+            <text x="76" y="102" text-anchor="middle" class="dg-label">level-0 texts</text>
+            <text x="76" y="120" text-anchor="middle" class="dg-label">33 pages</text>
+            <line x1="146" y1="106" x2="176" y2="106" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <rect x="180" y="80" width="126" height="52" rx="8" class="dg-nodeA"/>
+            <text x="243" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">embed</text>
+            <text x="243" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">current texts</text>
+            <line x1="306" y1="106" x2="334" y2="106" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <rect x="338" y="80" width="170" height="52" rx="8" class="dg-nodeA"/>
+            <text x="423" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">cluster by meaning</text>
+            <text x="423" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">Gaussian mixture</text>
+            <line x1="508" y1="106" x2="536" y2="106" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <rect x="540" y="80" width="184" height="52" rx="8" class="dg-nodeA"/>
+            <text x="632" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">summarise each</text>
+            <text x="632" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">cluster: gpt-4o-mini</text>
+            <line x1="724" y1="106" x2="748" y2="106" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <polygon points="834,52 914,106 834,160 754,106" class="dg-node"/>
+            <text x="834" y="102" text-anchor="middle" class="dg-label">another</text>
+            <text x="834" y="118" text-anchor="middle" class="dg-label">round?</text>
+            <path d="M 834 52 C 760 28, 320 28, 248 76" fill="none" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1b)"/>
+            <text x="540" y="16" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes: summaries become the next texts</text>
+            <line x1="834" y1="160" x2="834" y2="190" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <rect x="694" y="194" width="220" height="44" rx="8" class="dg-node"/>
+            <text x="804" y="212" text-anchor="middle" class="dg-label">no: store all levels</text>
+            <text x="804" y="229" text-anchor="middle" class="dg-label">in one FAISS index</text>
+            <rect x="338" y="182" width="244" height="50" rx="8" class="dg-warn"/>
+            <text x="460" y="202" text-anchor="middle" class="dg-label" fill="#9A4A0A">cap in code: 3 rounds max</text>
+            <text x="460" y="220" text-anchor="middle" class="dg-label" fill="#9A4A0A">clusters = min(10, n // 2)</text>
+            <line x1="423" y1="180" x2="423" y2="136" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a1g)"/>
+          </svg>
+          <figcaption>The build loop. Each round clusters the current level and summarises every cluster into the next one.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Start from level-0 texts</h4>
+            <p>The notebook runs the loop over a <strong>33-page climate report</strong>, one page per level-0 text. In a handbook build, level 0 is the passages, each with a stable identifier and version.</p>
+          </div>
+          <div class="step">
+            <h4>Cluster by meaning</h4>
+            <p>The notebook clusters the embeddings with a <strong>Gaussian mixture model</strong>. Each round allows half as many clusters as it has texts, capped at 10. It puts each text in exactly one cluster.</p>
+            <p class="small muted"><strong>Teaching simplification:</strong> the RAPTOR paper uses soft clustering, where one passage can feed several summaries.</p>
+          </div>
+          <div class="step">
+            <h4>Summarise each cluster, then repeat</h4>
+            <p>It asks <code>gpt-4o-mini</code> to summarise each cluster, then treats the summaries as the next round’s texts. It stops after <strong>at most three rounds</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Store provenance with every node</h4>
+            <p>Each node needs more than its text: its level, the identifiers and versions of the passages it summarises, and its children. With those fields a retrieved summary leads back to its evidence, and a changed passage marks every ancestor for rebuilding.</p>
+            <p class="small muted"><strong>What the notebook does instead:</strong> its level-0 records hold <code>level</code>, <code>origin</code> and <code>parent_id</code> but no <code>id</code>, so every first-level summary points at children with no identifier. Treat its tree as a sketch of the structure, not as verified provenance.</p>
+          </div>
+        </div>
+
+        <h3>The tree’s shape from the cluster rule</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Round</th><th>Texts in</th><th>Clusters allowed</th><th>Summaries out, at most</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">33 pages</td><td class="num">min(10, 16) = 10</td><td class="num">10</td></tr>
+            <tr><td>2</td><td class="num">up to 10</td><td class="num">min(10, 5) = 5</td><td class="num">5</td></tr>
+            <tr><td>3</td><td class="num">up to 5</td><td class="num">min(10, 2) = 2</td><td class="num">2</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Actual counts can be lower when a mixture component receives no text.</p>
+        <div class="callout">
+          <span class="lbl">Lossy compression</span>
+          <p>A summary can be accurate overall and still drop the one exception a customer asks about: its sources cover the policy, but its text no longer carries the condition. Follow the summary back to its passages before quoting a condition or a number.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Searching the tree: collapsed against traversal</h2></div>
+        <p>The lab’s fixture is the smallest tree that shows the idea: four authored passages, two level-1 summaries and one level-2 summary, each summary listing the passages it descends from. The summaries are written by hand and labelled representative; no clustering runs in the browser. Run both strategies on it with the continuity question and the lab’s TF-IDF scores.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 296" role="img" aria-label="The lab's fixture tree scored for the continuity question: handbook 0.448 at level 2, continuity 0.378 and portability 0 at level 1, availability 0.168 and incidents 0 among the leaves. Collapsed search at budget two keeps handbook and continuity; traversal goes handbook, continuity, availability">
+            <defs>
+              <marker id="a2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <line x1="430" y1="60" x2="250" y2="100" stroke="#8A90A0" stroke-width="1.5"/>
+            <line x1="490" y1="60" x2="670" y2="98" stroke="#2F4BD8" stroke-width="2.5" marker-end="url(#a2b)"/>
+            <line x1="200" y1="150" x2="120" y2="196" stroke="#8A90A0" stroke-width="1.5"/>
+            <line x1="260" y1="150" x2="320" y2="196" stroke="#8A90A0" stroke-width="1.5"/>
+            <line x1="660" y1="150" x2="606" y2="194" stroke="#2F4BD8" stroke-width="2.5" marker-end="url(#a2b)"/>
+            <line x1="720" y1="150" x2="800" y2="196" stroke="#8A90A0" stroke-width="1.5"/>
+            <rect x="350" y="10" width="220" height="50" rx="8" class="dg-nodeB"/>
+            <text x="460" y="31" text-anchor="middle" class="dg-label" fill="#0B7A5C">handbook, level 2</text>
+            <text x="460" y="49" text-anchor="middle" class="dg-label" fill="#0B7A5C">0.448</text>
+            <rect x="120" y="100" width="220" height="50" rx="8" class="dg-node"/>
+            <text x="230" y="121" text-anchor="middle" class="dg-label">portability, level 1</text>
+            <text x="230" y="139" text-anchor="middle" class="dg-label">0</text>
+            <rect x="580" y="100" width="220" height="50" rx="8" class="dg-nodeB"/>
+            <text x="690" y="121" text-anchor="middle" class="dg-label" fill="#0B7A5C">continuity, level 1</text>
+            <text x="690" y="139" text-anchor="middle" class="dg-label" fill="#0B7A5C">0.378</text>
+            <rect x="45" y="198" width="150" height="46" rx="8" class="dg-node"/>
+            <text x="120" y="226" text-anchor="middle" class="dg-label">export</text>
+            <rect x="245" y="198" width="150" height="46" rx="8" class="dg-node"/>
+            <text x="320" y="226" text-anchor="middle" class="dg-label">retention</text>
+            <rect x="525" y="198" width="150" height="46" rx="8" class="dg-nodeA"/>
+            <text x="600" y="217" text-anchor="middle" class="dg-label" fill="#2F4BD8">availability</text>
+            <text x="600" y="235" text-anchor="middle" class="dg-label" fill="#2F4BD8">0.168</text>
+            <rect x="725" y="198" width="150" height="46" rx="8" class="dg-node"/>
+            <text x="800" y="217" text-anchor="middle" class="dg-label">incidents</text>
+            <text x="800" y="235" text-anchor="middle" class="dg-label">0</text>
+            <text x="460" y="272" text-anchor="middle" class="dg-label" fill="#0B7A5C">green: collapsed search keeps these two at a budget of two</text>
+            <text x="460" y="290" text-anchor="middle" class="dg-label" fill="#2F4BD8">blue arrows: traversal, one branch per level, ends at availability</text>
+          </svg>
+          <figcaption>The fixture tree scored for “How does service continuity work?”. Traversal is hand-computed from the lab’s scores; the lab has no traversal mode.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Collapsed search ranks all seven nodes</h4>
+            <p>At a budget of two, collapsed search ranks every node and keeps the two summaries: <strong>handbook 0.448</strong> and <strong>continuity 0.378</strong>. Availability, at 0.168, falls outside the budget. The two summaries reach all four source identifiers.</p>
+          </div>
+          <div class="step">
+            <h4>Traversal takes one branch per level</h4>
+            <p>It takes the root, then the better child (<strong>continuity 0.378</strong> beats portability 0), then that child’s better leaf (<strong>availability 0.168</strong> beats incidents 0). On this tree both strategies reach the continuity branch, and traversal also returns a passage.</p>
+          </div>
+          <div class="step">
+            <h4>Where they part</h4>
+            <p>The difference shows when a parent summary misses the question’s words: traversal never sees the leaves beneath it, while collapsed search can still rank them.</p>
+            <p class="small muted"><strong>Trade-off:</strong> collapsed search keeps every leaf reachable, but summaries compete with passages for the same budget.</p>
+          </div>
+        </div>
+
+        <h3>What the notebook’s query helper really does</h3>
+        <p>The notebook stores every level in one FAISS index, which makes collapsed search possible. Its <code>hierarchical_retrieval</code> helper does something in between. The lesson read it from the code and checked it with a pass-through compressor and fake embeddings (langchain-community 0.4.2); no model ran.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>Runs</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Top level</strong></td><td>The compression retriever with a filter on <code>level == 3</code>, which does reach FAISS.</td><td>Up to four nodes, each rewritten by one extraction call. If the third round ended with two summaries, level 3 was never stored and nothing comes back.</td></tr>
+            <tr><td><strong>2. Child filter</strong></td><td>The hits’ <code>child_ids</code> become the text <code>AND id:(summary_2_0 OR …)</code>, appended to the question.</td><td>The longer question is embedded as it stands. Nothing filters by identifier or joins parents to children.</td></tr>
+            <tr><td><strong>3. Level 2, then level 1</strong></td><td>The same retriever, the next level’s filter and the extended question.</td><td>At level 1 every child identifier is missing, so the question stops growing.</td></tr>
+            <tr><td><strong>4. Passages and answer</strong></td><td>Level 0 with the extended question, then one answer call over every node from every level.</td><td class="num">Up to 16 nodes and 17 model calls per question</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Check before you claim it</span>
+          <p>Check the identifiers of the nodes you get back before calling this a constrained traversal. The notebook also defines a real traversal that filters children by parent identifier. It is never called, and it would fail as written: it calls <code>similarity_search_by_vector_with_relevance_scores</code> and <code>docstore.values()</code>, neither of which exists in langchain-community 0.4.2.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Lab results and failure cases</h2></div>
+        <p>The interactive lab isolates the change that matters: adding summary nodes to the pool. It scores the fixture with real TF-IDF cosine similarity, one vocabulary fitted over all seven nodes. Leaf-only mode keeps level 0; collapsed mode keeps everything. At a budget of two nodes:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Pool</th><th>Positive hits</th><th>Summary hits</th><th>Source ids reached</th><th>Context words</th></tr></thead>
+          <tbody>
+            <tr><td>Service continuity</td><td>Leaves only</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">16</td></tr>
+            <tr><td>Service continuity</td><td>All levels</td><td class="num">2</td><td class="num">2</td><td class="num">4</td><td class="num">24</td></tr>
+            <tr><td>Export steps</td><td>Leaves only</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">37</td></tr>
+            <tr><td>Export steps</td><td>All levels</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">37</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Scores checked against scikit-learn’s TfidfVectorizer. For export steps, the export passage scores 0.387 and no summary makes the top two.</p>
+        <p>Reaching four source identifiers describes <strong>ancestry</strong>. It does not mean the context holds the source passages. The lab’s third question shows the gap:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question at two nodes</th><th>Leaves only</th><th>All levels</th><th>What changed</th></tr></thead>
+          <tbody>
+            <tr><td>When is cancelled data permanently deleted?</td><td>retention, export (37 words)</td><td>retention, portability (40 words)</td><td>The portability summary replaces the export passage</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The summary that enters has no “30 days” in its text. The retention passage still ranks first, at 0.594, and the answer survives here. The pattern is what to watch: a summary that matches the question’s vocabulary takes a slot a passage held. Call it <strong>summary displacement</strong>. At a tighter budget, lossy compression would decide the answer.</p>
+
+        <h3>Planted failures in the notebook’s build</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Input</th><th>What the notebook does</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>A summary’s children</td><td>Records them with no identifier</td><td>Level-0 records have no <code>id</code> field</td></tr>
+            <tr><td>A single input text</td><td>Stops with a parameter error</td><td>Half of 1 is 0 clusters, and the mixture model needs at least 1</td></tr>
+            <tr><td>A third round with two summaries</td><td>Keeps levels 0 to 2 and discards the top two summaries</td><td>Only a round that ends with one summary is stored</td></tr>
+            <tr><td>A child filter</td><td>Adds words to the query</td><td>The <code>AND id:</code> text is embedded, not applied</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Lossy compression</div>
+            <span class="k">Risk</span>
+            <p class="small">A summary covers the right sources but drops the condition asked about, such as “30 days”.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Store each summary’s sources and add its source passages before quoting a condition or number.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Ask a condition question and assert the quoted value comes from a level-0 passage.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Summary displacement</div>
+            <span class="k">Risk</span>
+            <p class="small">A summary that matches the question’s vocabulary takes a slot a passage held.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Search all levels at a fixed budget and log each hit’s level.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Compare leaf-only and collapsed runs at the same budget, as the lab does.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Broken provenance</div>
+            <span class="k">Risk</span>
+            <p class="small">Child links with no identifier: a retrieved summary cannot lead back to its evidence.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep passages as level 0 with stable identifiers and versions; store each summary’s children.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check the identifiers of returned nodes; change a passage and confirm every ancestor is marked for rebuild.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep passages as level 0 with stable identifiers and versions.</b> The summaries are derived data; the passages are the evidence.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Store each summary’s sources, versions and children.</b> A retrieved summary then leads back to its passages, and a changed passage marks every ancestor for rebuilding.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Search all levels at a fixed budget, and log each hit’s level.</b> Collapsed search lets the mix follow the question; the log shows when summaries crowd out passages.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Add a summary’s source passages before quoting a condition.</b> Lossy compression is invisible from the summary alone.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Evaluate at the same final budget.</b> Compare flat retrieval, the tree and graph retrieval at one budget, and count indexing calls apart from query calls.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read the retriever before trusting it.</b> The notebook’s child filter only adds words to the query; check returned identifiers before calling a search a constrained traversal.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain the design in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failure</h4><p>A theme question fails on a flat index because no passage is about the theme as a whole. It is a scoring problem.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Add derived text</h4><p>Cluster passages, summarise each cluster and repeat, so the index holds exact wording and broad themes.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Choose the search</h4><p>Collapsed search over all levels as the default; traversal only when summaries name their children’s vocabulary.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Keep provenance</h4><p>Every node stores its level, sources, versions and children, so answers trace back and edits trigger rebuilds.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Guard the conditions</h4><p>Follow a summary to its passages before quoting a number; watch for summary displacement at tight budgets.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Measure fairly</h4><p>Compare flat, tree and graph retrieval at the same budget, with indexing cost counted apart from query cost.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Indexing</strong></td><td>Embed, cluster, summarise, repeat; cluster rule and round cap; hard against soft clustering.</td></tr>
+            <tr><td><strong>Data model</strong></td><td>Level, source identifiers and versions, children per node; one index across all levels.</td></tr>
+            <tr><td><strong>Retrieval</strong></td><td>Collapsed search at a fixed budget against top-down traversal; how a wrong early branch hides leaves.</td></tr>
+            <tr><td><strong>Quality</strong></td><td>Lossy compression, summary displacement, ancestry against evidence in the context.</td></tr>
+            <tr><td><strong>Freshness</strong></td><td>A changed passage marks every ancestor summary for rebuilding.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Summarisation calls at index time; extraction and answer calls per question, counted separately.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson implements a hard-clustering RAPTOR build in a notebook and a TF-IDF lab over seven hand-written nodes. The lab results come from that fixture, the traversal figure is hand-computed, and the notebook’s tree was not regenerated. Stable identifiers, versioned provenance, ancestor rebuilds and a same-budget comparison are what a candidate should <em>propose</em>, not claim the lesson ships.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment. The interactive lab is a single HTML page in the lesson folder.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>RAPTOR</h4>
+            <p class="small muted">The build loop over the 33-page climate report, the single FAISS index and the <code>hierarchical_retrieval</code> helper.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m42_hierarchical_memory_rag/mandatory/notebook/01a_raptor.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m42_hierarchical_memory_rag/mandatory/notebook/01a_raptor.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Interactive lab</span>
+            <h4>Collapsed-tree lab</h4>
+            <p class="small muted">Leaf-only against collapsed retrieval on the seven-node fixture, scored with TF-IDF in the browser.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m42_hierarchical_memory_rag/mandatory/theory/01_raptor_clustering_and_recursive_summarisation/interactive/collapsed-tree-lab.html" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live model calls against your API key: summarisation at build time, and up to 17 model calls per question in its query helper.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with five lines</h2>
+          <ol>
+            <li>RAPTOR clusters passages, summarises each cluster and repeats, so one index holds exact wording and broad themes.</li>
+            <li>Store each node’s level, sources, versions and children with its text.</li>
+            <li>Collapsed-tree retrieval ranks all levels in one pool; top-down traversal can lose a relevant leaf to an early wrong branch.</li>
+            <li>A summary can reach the right sources and still drop the condition asked about. Follow it back to its passages before quoting.</li>
+            <li>At a tight budget, watch for summaries displacing passages.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does collapsed-tree retrieval rank every level together instead of selecting parents first and then searching their children?</summary>
+          <div class="a"><p>Ranking every level in one pool lets the mix of passages and summaries follow the question. Traversal commits to parents before it sees their children, and one early wrong branch excludes every leaf beneath the others. The notebook stores all levels in one FAISS index, which is what makes the collapsed search possible.</p></div>
+        </details>
+        <details>
+          <summary>In the lab at a budget of two nodes, what changes when summaries join the pool for the continuity question and for the export question?</summary>
+          <div class="a"><p>For continuity, the two summaries replace the availability passage: summary hits go from 0 to 2, source identifiers reached from 1 to 4, and context from 16 to 24 words. For export steps nothing changes: the same two passages and 37 words. Reaching more source identifiers describes ancestry, not a better answer.</p></div>
+        </details>
+        <details>
+          <summary>A customer asks for the exact data-deletion condition, and the top hit is a summary linked to the retention passage. Can you quote the condition from the summary?</summary>
+          <div class="a"><p>No. A summary can cover the right sources and still drop the condition, which is lossy compression; in the lab the portability summary has no “30 days” in its text. Follow the summary back to the retention passage and quote that. In the notebook build, the first-level child links have no identifiers, and its tree cannot yet support that walk.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>RAPTOR: clustering and recursive summarisation · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

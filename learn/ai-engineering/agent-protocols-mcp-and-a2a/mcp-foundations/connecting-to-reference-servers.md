@@ -13,6 +13,11 @@
 > - **Diagnose** a tool call that reaches the wrong server because two servers share a tool name.
 > - **Decide** what to check in a third-party server before your model reads its descriptions.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-foundations/connecting-to-reference-servers.html
+title: Connecting to reference servers
+```
+
 A Larkspur engineer wants the assistant to read a status page and save a summary next to the handbook. Writing those tools by hand is wasted work: published MCP servers already fetch URLs and handle files. The engineer adds two of them beside the research server from lesson 2 of T12.1.
 
 Two questions decide whether that is safe. What does the model now receive before it reads the user's question? And when the model names a tool, which server runs it?

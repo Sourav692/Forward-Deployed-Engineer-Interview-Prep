@@ -13,6 +13,11 @@
 > - **Diagnose** a test suite that turns green by hiding a bug.
 > - **Choose** a bounded recovery for each kind of failure: retry, fallback model, degraded retrieval or a person.
 
+```guide
+src: /guides/rag/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/hardening-edge-cases-testing-and-system-wide-error-handling.html
+title: Hardening: edge cases, testing and system-wide error handling
+```
+
 Lesson 1 of T11.3 built a hotel desk with a coordinator, a compliance checker and a reservation agent, and left two gaps open: the checker runs only when the coordinator names it, and the router forwards on any mention of an agent's name.
 
 Neither gap shows in a demo. The coordinator skips the compliance check, or forwards a booking before it has dates, and the guest still gets a polite reply. A vector store that goes down mid-turn ends the run with a stack trace.

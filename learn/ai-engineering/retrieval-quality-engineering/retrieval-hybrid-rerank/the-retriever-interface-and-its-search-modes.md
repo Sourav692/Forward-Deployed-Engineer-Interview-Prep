@@ -13,6 +13,11 @@
 > - **Diagnose** a score threshold that reads a distance as a relevance score.
 > - **Choose** a first defence for questions the index cannot answer.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/retrieval-hybrid-rerank/the-retriever-interface-and-its-search-modes.html
+title: The retriever interface and its search modes
+```
+
 T5 ended with a working pipeline: load, chunk, embed, store, retrieve the top `k`. This module changes only the retrieve step. It starts with what a retriever is.
 
 A Larkspur customer asks *Can I rent a GPU server for model training?* Larkspur does not sell GPU servers, and the handbook says nothing about them. Plain similarity search returns three chunks anyway, the three plan sheets, and the model is asked to answer from them.

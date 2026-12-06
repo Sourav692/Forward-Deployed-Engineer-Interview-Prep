@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph fundamentals and Cypher — Forward Deployed Prep</title>
+<meta name="description" content="How a property graph stores entities and relationships, how one Cypher pattern joins two facts on one plan, and how to explain the cross-product match and silent absence in an interview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Knowledge Graphs &amp; GraphRAG</span><span class="c-mid">/</span><span>T13.2</span><span class="c-mid">Knowledge Graphs with Neo4j</span><span class="c-sm">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T13.2 · Lesson 1</div>
+    <h1>Graph fundamentals and Cypher</h1>
+    <p class="standfirst">How a property graph stores Larkspur’s plans, features and regions, how one Cypher pattern finds a plan that meets two conditions at once, and how to explain the cross-product match and silent absence in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T13 Knowledge Graphs &amp; GraphRAG</b></span>
+      <span>Module <b>T13.2 Knowledge Graphs with Neo4j</b></span>
+      <span>Lesson <b>1 of T13.2</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A graph question is a <em>shape</em>. Reuse one variable when one entity must satisfy several facts, and read an empty match as <em>“no matching facts in this graph”</em>, never as “no”.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> One variable or two</a>
+      <a href="#s3"><span class="n">03</span> The property graph</a>
+      <a href="#s4"><span class="n">04</span> Cypher patterns</a>
+      <a href="#s5"><span class="n">05</span> Notebook run and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a question that is a join</h2></div>
+        <p>T13.1 ended with lightweight graph retrieval as one option among summaries and memory. This module builds the graph itself, in Neo4j, and asks it questions that similarity search cannot settle.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur support engineer asks: <strong>“Which plans support data export in the EU?”</strong> A vector index returns two passages that both look relevant. One says a plan supports export. The other says a plan is available in the EU region. Nothing in either passage says they describe the same plan.</p>
+        </div>
+        <p>The question is a <strong>join</strong>: one entity has to satisfy two facts, and text similarity has no notion of “the same entity”. A graph stores the plan once and hangs both facts off that one node, so a query can ask for a plan that has both.</p>
+        <p>The lesson uses a small teaching catalogue of Larkspur plans (EU Team, EU Enterprise, US Export, Legacy plan), the fixture of the lab in lesson 4 of T13.2. It is separate from the handbook’s own plan list. The notebook teaches the same ideas on a five-node graph about Albert Einstein.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you model entities so that a two-condition question lands on one entity, and how do you stop a valid query from returning a wrong answer, or an empty one from being read as “no”?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>One variable or two: the design choice inside every pattern</h2></div>
+        <p>Cypher lets you draw the shape you want. Variables name parts of that shape, and when the same variable appears twice, both appearances must be the same node. That single rule decides whether the EU export query is right.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Design A</span>
+            <h3>One shared plan variable <code>p</code></h3>
+            <ul>
+              <li>Arm 1: <code>p</code> has a <code>SUPPORTS</code> edge to the export feature.</li>
+              <li>Arm 2: the same <code>p</code> has an <code>AVAILABLE_IN</code> edge to the EU region.</li>
+              <li>A row needs one plan with both facts.</li>
+              <li>Over the fixture: EU Team and EU Enterprise.</li>
+            </ul>
+            <p class="fitline">Fits when <b>one entity must satisfy several patterns</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Design B</span>
+            <h3>Two separate variables</h3>
+            <ul>
+              <li>Arm 1 binds every export plan; arm 2 binds every node with an EU edge.</li>
+              <li>The arms share nothing, so Cypher pairs every binding of one with every binding of the other.</li>
+              <li>Over the fixture: 4 × 6 = 24 rows before <code>DISTINCT</code>, and all 4 plans back.</li>
+              <li>Runs without error and is wrong for this question.</li>
+            </ul>
+            <p class="fitline">Fits only when <b>you really want every pairing</b>.</p>
+          </div>
+        </div>
+        <h3>Decision rule</h3>
+        <ol>
+          <li>Write the question as a path before writing Cypher.</li>
+          <li>If one entity carries all the facts, give it one variable and reuse it in every arm.</li>
+          <li>Use separate variables only when the answer really is the set of all pairs.</li>
+          <li>Pass the values (<code>feature</code>, <code>region</code>) as parameters, never spliced into the query text.</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Plan</th><th><code>SUPPORTS</code> export</th><th><code>AVAILABLE_IN</code> eu</th><th>Shared <code>p</code></th><th>Separate variables</th></tr></thead>
+          <tbody>
+            <tr><td><strong>EU Team</strong></td><td>✓</td><td>✓</td><td>returned</td><td>returned</td></tr>
+            <tr><td><strong>EU Enterprise</strong></td><td>✓</td><td>✓</td><td>returned</td><td>returned</td></tr>
+            <tr><td><strong>US Export</strong></td><td>✓</td><td>✗</td><td>not returned</td><td>returned</td></tr>
+            <tr><td><strong>Legacy plan</strong></td><td>✓</td><td>✗</td><td>not returned</td><td>returned</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The query over the fixture edges of the lab in lesson 4 of T13.2, replayed in Python with no server. The fixture also has four guide nodes (Refund, Backup, Billing and Audit guides) with <code>AVAILABLE_IN</code> edges to the EU, which is why arm 2 binds 6 nodes.</p>
+        <p>The last column is the <strong>cross-product match</strong>. The query is valid, runs without error and is wrong.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The property graph: nodes, edges, properties</h2></div>
+        <p><strong>A property graph stores entities as nodes, typed and directed relationships between them, and properties (key and value pairs) on either.</strong> A node carries one or more labels, such as <code>Plan</code> or <code>Feature</code>, which say what kind of thing it is. A relationship has exactly one type, such as <code>SUPPORTS</code>, and always points from one node to another.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 232" role="img" aria-label="Left: the Larkspur fixture, where the EU Team plan node has a SUPPORTS edge to Export and an AVAILABLE_IN edge to the EU region. Right: the notebook graph, where the Albert Einstein node has STUDIED, WON, BORN_IN and DIED_IN edges to Physics, Nobel Prize, Germany and USA">
+            <defs>
+              <marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <text x="20" y="18" class="dg-label" fill="#8A90A0">LARKSPUR FIXTURE</text>
+            <text x="490" y="18" class="dg-label" fill="#8A90A0">NOTEBOOK GRAPH</text>
+            <line x1="460" y1="8" x2="460" y2="224" stroke="#DCE0E8" stroke-width="1"/>
+            <!-- left -->
+            <rect x="20" y="101" width="150" height="46" rx="8" class="dg-nodeA"/>
+            <text x="95" y="121" text-anchor="middle" class="dg-label" fill="#2F4BD8">EU Team plan</text>
+            <text x="95" y="137" text-anchor="middle" class="dg-label" fill="#2F4BD8">id: "team"</text>
+            <path d="M170 124 H200 V70 H296" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <path d="M200 124 V178 H296" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <text x="250" y="63" text-anchor="middle" class="dg-label" fill="#2F4BD8">SUPPORTS</text>
+            <text x="250" y="171" text-anchor="middle" class="dg-label" fill="#2F4BD8">AVAILABLE_IN</text>
+            <rect x="300" y="47" width="140" height="46" rx="8" class="dg-node"/>
+            <text x="370" y="67" text-anchor="middle" class="dg-label">Export</text>
+            <text x="370" y="83" text-anchor="middle" class="dg-label">:Feature</text>
+            <rect x="300" y="155" width="140" height="46" rx="8" class="dg-node"/>
+            <text x="370" y="175" text-anchor="middle" class="dg-label">EU region</text>
+            <text x="370" y="191" text-anchor="middle" class="dg-label">:Region</text>
+            <!-- right -->
+            <rect x="480" y="101" width="160" height="46" rx="8" class="dg-nodeB"/>
+            <text x="560" y="121" text-anchor="middle" class="dg-label" fill="#0B7A5C">Albert Einstein</text>
+            <text x="560" y="137" text-anchor="middle" class="dg-label" fill="#0B7A5C">:Person</text>
+            <path d="M640 124 H670" fill="none" stroke="#0B7A5C" stroke-width="1.5"/>
+            <path d="M670 52 V196" fill="none" stroke="#0B7A5C" stroke-width="1.5"/>
+            <path d="M670 52 H786" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <path d="M670 100 H786" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <path d="M670 148 H786" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <path d="M670 196 H786" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <text x="728" y="46" text-anchor="middle" class="dg-label" fill="#0B7A5C">STUDIED</text>
+            <text x="728" y="94" text-anchor="middle" class="dg-label" fill="#0B7A5C">WON</text>
+            <text x="728" y="142" text-anchor="middle" class="dg-label" fill="#0B7A5C">BORN_IN</text>
+            <text x="728" y="190" text-anchor="middle" class="dg-label" fill="#0B7A5C">DIED_IN</text>
+            <rect x="790" y="34" width="124" height="36" rx="8" class="dg-node"/>
+            <text x="852" y="56" text-anchor="middle" class="dg-label">Physics</text>
+            <rect x="790" y="82" width="124" height="36" rx="8" class="dg-node"/>
+            <text x="852" y="104" text-anchor="middle" class="dg-label">Nobel Prize</text>
+            <rect x="790" y="130" width="124" height="36" rx="8" class="dg-node"/>
+            <text x="852" y="152" text-anchor="middle" class="dg-label">Germany</text>
+            <rect x="790" y="178" width="124" height="36" rx="8" class="dg-node"/>
+            <text x="852" y="200" text-anchor="middle" class="dg-label">USA</text>
+          </svg>
+          <figcaption>One plan, two facts: the shared plan node is what makes the question answerable. The notebook’s graph has five nodes and four relationships, all pointing out of Einstein.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Part</th><th>Larkspur fixture</th><th>Notebook graph</th><th>What it decides</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Label</strong></td><td><code>Plan</code>, <code>Feature</code>, <code>Region</code></td><td><code>Person</code>, <code>Subject</code>, <code>NobelPrize</code>, <code>Country</code></td><td>which kind of entity a pattern can match</td></tr>
+            <tr><td><strong>Identity property</strong></td><td><code>id: "team"</code></td><td><code>name: "Albert Einstein"</code></td><td>which node a write or a query lands on</td></tr>
+            <tr><td><strong>Descriptive property</strong></td><td>display name, such as “EU Team”</td><td>none</td><td>what the answer can say about the node</td></tr>
+            <tr><td><strong>Relationship type</strong></td><td><code>SUPPORTS</code>, <code>AVAILABLE_IN</code></td><td><code>STUDIED</code>, <code>WON</code>, <code>BORN_IN</code>, <code>DIED_IN</code></td><td>which question a path can answer</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Pick an identity property</h4>
+            <p>The identity property decides which node a write or a query lands on. The notebook identifies each node by its <code>name</code>. That works for five famous entities; lesson 2 of T13.2 shows where a name stops being a safe identity. The fixture uses a stable <code>id</code> such as <code>"team"</code> and keeps the display name as a descriptive property.</p>
+          </div>
+          <div class="step">
+            <h4>Write with <code>MERGE</code> so a rerun is safe</h4>
+            <p><code>MERGE</code> matches a node or relationship if it exists and creates it if it does not. Running the notebook’s build twice therefore leaves five nodes, not ten.</p>
+          </div>
+          <div class="step">
+            <h4>Treat direction as part of the fact</h4>
+            <p><code>Plan SUPPORTS Feature</code> and <code>Feature DEPENDS_ON Service</code> answer different questions, and reading an edge backwards changes the claim. <code>BORN_IN</code> points from the person to the country; a query that walks it the other way finds who was born in Germany, which is a different question.</p>
+            <p class="small muted"><strong>Modelling test:</strong> write each golden question as a path first. If a question has no path in the model, no query can answer it. This happens before any retrieval algorithm runs.</p>
+          </div>
+          <div class="step">
+            <h4>Read an absent edge as unknown</h4>
+            <p>A graph answers only the relationships you stored or can derive from them. If the EU Team plan has no <code>AVAILABLE_IN</code> edge to the EU region, three things could be true: the plan is not available there, the source never said so, or extraction missed the sentence that did. The lesson calls this <strong>silent absence</strong>: an empty match looks the same in all three cases.</p>
+          </div>
+        </div>
+
+        <div class="callout blue">
+          <span class="lbl">Practical rule</span>
+          <p>Keep the source of each relationship (lesson 2 of T13.2) so a missing edge can be traced back to a document, and phrase empty results as “no matching facts in this graph” rather than “no”.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Cypher: draw the shape, bind the variables</h2></div>
+        <p><strong>Cypher is Neo4j’s query language: you draw the shape you want with nodes in parentheses and relationships as arrows, and the database returns every way that shape matches the stored graph.</strong> The EU export question becomes one pattern with two arms.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Left: one shared variable p with a SUPPORTS arm to Export and an AVAILABLE_IN arm to the EU region returns 2 plans, EU Team and EU Enterprise. Right: separate variables p1 and p2 bind 4 export plans and 6 EU nodes, giving 4 times 6 equals 24 rows and 4 plans back">
+            <defs>
+              <marker id="a2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="a2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="a2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <text x="20" y="18" class="dg-label" fill="#2F4BD8">ONE SHARED VARIABLE</text>
+            <text x="490" y="18" class="dg-label" fill="#0B7A5C">TWO SEPARATE VARIABLES</text>
+            <line x1="465" y1="8" x2="465" y2="242" stroke="#DCE0E8" stroke-width="1"/>
+            <!-- left -->
+            <rect x="20" y="97" width="60" height="46" rx="8" class="dg-nodeA"/>
+            <text x="50" y="125" text-anchor="middle" class="dg-label" fill="#2F4BD8">p</text>
+            <path d="M80 120 H95 V60 H196" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2b)"/>
+            <path d="M95 120 V180 H196" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2b)"/>
+            <text x="148" y="53" text-anchor="middle" class="dg-label" fill="#2F4BD8">SUPPORTS</text>
+            <text x="148" y="173" text-anchor="middle" class="dg-label" fill="#2F4BD8">AVAILABLE_IN</text>
+            <rect x="200" y="40" width="110" height="40" rx="8" class="dg-node"/>
+            <text x="255" y="64" text-anchor="middle" class="dg-label">Export</text>
+            <rect x="200" y="160" width="110" height="40" rx="8" class="dg-node"/>
+            <text x="255" y="184" text-anchor="middle" class="dg-label">EU region</text>
+            <line x1="310" y1="60" x2="324" y2="96" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2n)"/>
+            <line x1="310" y1="180" x2="324" y2="144" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2n)"/>
+            <rect x="326" y="84" width="128" height="72" rx="8" class="dg-nodeA"/>
+            <text x="390" y="106" text-anchor="middle" class="dg-label" fill="#2F4BD8">2 plans</text>
+            <text x="390" y="124" text-anchor="middle" class="dg-label" fill="#2F4BD8">EU Team</text>
+            <text x="390" y="142" text-anchor="middle" class="dg-label" fill="#2F4BD8">EU Enterprise</text>
+            <text x="50" y="166" text-anchor="middle" class="dg-label" fill="#8A90A0">same node</text>
+            <!-- right -->
+            <rect x="490" y="40" width="60" height="40" rx="8" class="dg-nodeB"/>
+            <text x="520" y="64" text-anchor="middle" class="dg-label" fill="#0B7A5C">p1</text>
+            <rect x="490" y="160" width="60" height="40" rx="8" class="dg-nodeB"/>
+            <text x="520" y="184" text-anchor="middle" class="dg-label" fill="#0B7A5C">p2</text>
+            <line x1="550" y1="60" x2="666" y2="60" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <line x1="550" y1="180" x2="666" y2="180" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <text x="608" y="53" text-anchor="middle" class="dg-label" fill="#0B7A5C">SUPPORTS</text>
+            <text x="608" y="173" text-anchor="middle" class="dg-label" fill="#0B7A5C">AVAILABLE_IN</text>
+            <rect x="670" y="40" width="110" height="40" rx="8" class="dg-node"/>
+            <text x="725" y="64" text-anchor="middle" class="dg-label">Export</text>
+            <rect x="670" y="160" width="110" height="40" rx="8" class="dg-node"/>
+            <text x="725" y="184" text-anchor="middle" class="dg-label">EU region</text>
+            <text x="635" y="100" text-anchor="middle" class="dg-label" fill="#8A90A0">arm 1: 4 export plans</text>
+            <text x="635" y="222" text-anchor="middle" class="dg-label" fill="#8A90A0">arm 2: 6 EU nodes</text>
+            <line x1="780" y1="60" x2="794" y2="96" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2n)"/>
+            <line x1="780" y1="180" x2="794" y2="144" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2n)"/>
+            <rect x="796" y="84" width="118" height="72" rx="8" class="dg-node"/>
+            <text x="855" y="106" text-anchor="middle" class="dg-label">4 × 6 =</text>
+            <text x="855" y="124" text-anchor="middle" class="dg-label">24 rows</text>
+            <text x="855" y="142" text-anchor="middle" class="dg-label">4 plans back</text>
+          </svg>
+          <figcaption>Both arms meet at one plan node on the left. On the right the arms share nothing, so Cypher pairs every plan from arm 1 with every node from arm 2.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Clause</th><th>What it says</th><th>Why it matters</th></tr></thead>
+          <tbody>
+            <tr><td><code>MATCH</code> arm 1</td><td>plan <code>p</code> has a <code>SUPPORTS</code> edge to the feature whose id is the parameter <code>feature</code></td><td>finds plans with export</td></tr>
+            <tr><td><code>MATCH</code> arm 2</td><td>the same <code>p</code> has an <code>AVAILABLE_IN</code> edge to the region whose id is the parameter <code>region</code></td><td>keeps only those also in the EU</td></tr>
+            <tr><td><code>RETURN DISTINCT p.id</code></td><td>one row per plan</td><td>removes repeated rows from several matching paths</td></tr>
+            <tr><td><code>ORDER BY plan</code></td><td>sorted output</td><td>stable results for tests</td></tr>
+            <tr><td>Parameters</td><td><code>feature = "export"</code>, <code>region = "eu"</code> passed separately from the query text</td><td>the query is reused, and values never get spliced into Cypher</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Bind the shared entity once</h4>
+            <p>The shared <code>p</code> carries the join. Bind one plan variable and both arms must hold for the same node, so a row needs one plan with both facts.</p>
+          </div>
+          <div class="step">
+            <h4>Return one row per entity</h4>
+            <p><code>RETURN DISTINCT p.id</code> gives one row per plan when several paths match the same plan, and <code>ORDER BY</code> keeps the output stable enough to assert in a test.</p>
+          </div>
+          <div class="step">
+            <h4>Pass values as parameters</h4>
+            <p><code>feature = "export"</code> and <code>region = "eu"</code> travel separately from the query text. The same query is reused for any feature and region, and no value is ever spliced into Cypher.</p>
+          </div>
+          <div class="step">
+            <h4>Write with <code>MATCH</code>, then <code>MERGE</code></h4>
+            <p>The notebook finds both endpoints first, then creates the relationship between them only if it is missing. If either endpoint is absent, the <code>MATCH</code> finds nothing and no edge is written, without an error. That is silent absence again, created at write time.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: DISTINCT is not deduplication</span>
+          <p><code>DISTINCT</code> removes repeated result rows. If the import created two EU Team nodes, both come back, because they are different nodes. Fixing duplicate entities is an import problem, covered in lesson 2 of T13.2.</p>
+        </div>
+
+        <h3>The notebook’s two read queries</h3>
+        <p>One lists every node’s <code>name</code>. The other returns four paths out of the Einstein node, one per relationship type, joined with <code>UNION</code>. Each arm of that union names its relationship type explicitly, so a fifth relationship added later would not appear until someone adds a fifth arm. A single pattern with an untyped relationship would return all of them, at the cost of returning edges you did not ask about.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The notebook run, and three failure cases</h2></div>
+        <p>Two habits keep driver code honest. Read a query’s results while its session is still open, because they stream from the database. Keep one driver for the life of the program and close it once at the end. The notebook breaks the second habit in an instructive way. Run it top to bottom on a fresh database:</p>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>What the cell does</th><th>What you see</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Driver</strong></td><td>creates a module-level <code>driver</code>; helper functions are defined but not run</td><td>nothing yet</td></tr>
+            <tr><td><strong>2. Build</strong></td><td><code>build_knowledge_graph()</code> appears only as a comment</td><td>a fresh database stays empty until you remove the comment</td></tr>
+            <tr><td><strong>3. Query</strong></td><td><code>query_graph</code> opens its own driver for this one call and closes it</td><td>4 paths on a built graph; on an empty one, nothing at all and no error</td></tr>
+            <tr><td><strong>4. Rerun</strong></td><td><code>build_knowledge_graph</code> closes the shared driver in its <code>finally</code> block</td><td>the next call that uses it prints “Error: Driver closed” and carries on</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The lesson checked stage 4 against the installed driver (neo4j 6.4.1): a session on a closed driver raises <code>DriverError: Driver closed</code>, and the helper’s <code>except</code> turns that into a printed line. Both quiet stages, the empty query and the printed error, look like a cell that ran.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Cross-product match</div>
+            <span class="k">Risk</span>
+            <p class="small">Each arm binds its own plan variable; US Export and Legacy plan come back beside the two EU plans.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Reuse one variable whenever one entity must satisfy several patterns.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Assert the fixture answer: exactly EU Team and EU Enterprise.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Silent absence</div>
+            <span class="k">Risk</span>
+            <p class="small">An empty match cannot tell “false” from “never stored” from “missed by extraction”, and a <code>MATCH</code> before <code>MERGE</code> skips edges without an error.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep each edge’s source; phrase empty results as “no matching facts in this graph”.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Trace a missing edge back to its document before anyone answers “no”.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Quiet notebook cells</div>
+            <span class="k">Risk</span>
+            <p class="small">The build is commented out, and a closed driver turns into a printed line.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">One driver for the program, closed once at the end, not inside a helper.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Before blaming the query, check the graph was built and look for “Error: Driver closed”.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Read the paths before the wording</span>
+          <p>When a model phrases the result (“No plan supports export in the EU”), the sentence can only be as good as the rows behind it. If the pattern used the wrong label, a reversed direction or the wrong identifier, the rows are empty, and a fluent answer cannot supply the relationship the query failed to match.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write golden questions as paths first.</b> Relationship types and directions are modelling decisions made before any retrieval algorithm runs. A question with no path in the model has no query that answers it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Give entities a stable identity property.</b> The fixture uses <code>id: "team"</code> for identity and keeps “EU Team” as a descriptive property, so a renamed plan stays one node.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Reuse one variable for one entity.</b> The shared <code>p</code> is the join. Separate variables are for questions that really want every pairing.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Parameterise every value.</b> Passing <code>feature</code> and <code>region</code> separately keeps the query reusable and keeps values out of the Cypher text.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write idempotently.</b> <code>MERGE</code> means a second build leaves five nodes, not ten.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the source of each edge.</b> A missing edge can then be traced to a document, and an empty result can be worded as missing facts.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the join</h4><p>“Which plans support export in the EU” needs one entity with two facts; text similarity has no notion of the same entity.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Model the path</h4><p>Labels <code>Plan</code>, <code>Feature</code>, <code>Region</code>; edges <code>SUPPORTS</code> and <code>AVAILABLE_IN</code>, both pointing out of the plan.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Pick identity</h4><p>A stable id, not a display name, decides which node a write or query lands on.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Write the pattern</h4><p>One shared variable across both arms, values as parameters, <code>DISTINCT</code> and <code>ORDER BY</code> on the return.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Name the traps</h4><p>The cross-product match (4 × 6 = 24 rows) and <code>DISTINCT</code> not merging duplicate nodes.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Word empty results honestly</h4><p>An absent edge is unknown, not no. Keep edge sources and inspect paths before the phrasing.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Why a graph</strong></td><td>Questions that are joins over entities; a vector index finds two relevant passages but cannot say they describe one plan.</td></tr>
+            <tr><td><strong>Modelling</strong></td><td>Labels, identity properties, descriptive properties, relationship types and direction; golden questions written as paths.</td></tr>
+            <tr><td><strong>Querying</strong></td><td>Shared variables, parameters, <code>RETURN DISTINCT</code>, <code>ORDER BY</code> for stable tests, typed against untyped relationships in a <code>UNION</code>.</td></tr>
+            <tr><td><strong>Writes</strong></td><td><code>MERGE</code> for reruns; <code>MATCH</code> then <code>MERGE</code> skips an edge silently when an endpoint is missing.</td></tr>
+            <tr><td><strong>Answer quality</strong></td><td>Empty results phrased as missing facts; rows and source facts checked before any model phrases them.</td></tr>
+            <tr><td><strong>Driver hygiene</strong></td><td>Read results inside the open session; one driver for the program, closed once.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>No Neo4j server ran for this lesson. The shared-variable table replays the lab fixture’s edges in Python with Cypher’s matching rules, and the notebook run and its four Einstein paths are read from its cells. The fixture is a teaching catalogue, not Larkspur’s handbook plan list, and the closed-driver error was checked with neo4j 6.4.1 only. Edge provenance is the practical rule the lesson recommends; the notebook does not store it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the Neo4j connection values it reads from the environment (<code>NEO4J_URI</code>, <code>NEO4J_USERNAME</code>, <code>NEO4J_PASSWORD</code>, <code>NEO4J_DATABASE</code>). To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>A simple knowledge graph</h4>
+            <p class="small muted">Five Einstein nodes and four relationships written with <code>MERGE</code>, a name query and a four-arm <code>UNION</code> path query.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/mandatory/notebook/01a_kg_simple.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/mandatory/notebook/01a_kg_simple.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The build cell <code>build_knowledge_graph()</code> is commented out. On a fresh database, remove the comment before the path query, or the query prints nothing and raises no error.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with five lines</h2>
+          <ol>
+            <li>A property graph stores labelled nodes, typed directed relationships and properties on both. Choose identity keys, relationship types and directions by writing each golden question as a path first.</li>
+            <li>An empty match cannot tell “false” from “never stored” from “missed by extraction”. Keep each edge’s source and phrase empty results as missing facts.</li>
+            <li>Reuse one variable when one entity must satisfy several patterns, and pass values as parameters.</li>
+            <li>Separate variables give a cross-product match, and <code>DISTINCT</code> does not merge duplicate nodes.</li>
+            <li>Inspect the returned paths before trusting any sentence a model writes from them.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why are relationship types and directions modelling decisions, and what can it mean when an expected edge is absent?</summary>
+          <div class="a"><p>The arrow is part of the fact: <code>Plan SUPPORTS Feature</code> answers a different question from <code>Feature DEPENDS_ON Service</code>, and reading an edge backwards changes the claim. A graph answers only what was stored or can be derived. An absent edge can mean the fact is false, the source never stated it, or extraction missed it.</p></div>
+        </details>
+        <details>
+          <summary>The EU export query reuses one variable p in both patterns. What goes wrong over the fixture if each pattern binds its own plan variable?</summary>
+          <div class="a"><p>It becomes a cross-product match: every export plan pairs with every node in the EU, 4 × 6 = 24 rows. US Export and Legacy plan come back beside EU Team and EU Enterprise, four plans instead of two. <code>DISTINCT</code> would not help, because the rows are different plans.</p></div>
+        </details>
+        <details>
+          <summary>You run the notebook top to bottom on a fresh database and the path query prints nothing. What do you check before blaming the query?</summary>
+          <div class="a"><p>Whether the graph was built at all. The <code>build_knowledge_graph()</code> call is commented out, so the database is empty and the query matches nothing without an error. After a build, also check for “Error: Driver closed”, because the build helper closes the shared driver.</p></div>
+        </details>
+        <details>
+          <summary>The import created two EU Team nodes. Does <code>RETURN DISTINCT</code> fix the answer?</summary>
+          <div class="a"><p>No. <code>DISTINCT</code> removes repeated result rows, and two EU Team nodes are two different nodes, so both come back. Duplicate entities are an import problem, which lesson 2 of T13.2 covers.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Graph fundamentals and Cypher · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -13,6 +13,11 @@
 > - **Place** a reranker in a LangChain chain as a document compressor.
 > - **Diagnose** three production mistakes: a tiny candidate list, a model loaded per question, and a threshold on uncalibrated scores.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/cross-encoder-reranking-in-a-rag-chain.html
+title: Cross-encoder reranking in a RAG chain
+```
+
 Lesson 1 of T6.3 treated the reranker as a box that lifts evidence from rank 9 to rank 3. This lesson opens it. Both stages read text with a transformer encoder; they differ in what goes into the encoder together:
 
 ```mermaid

@@ -13,6 +13,11 @@
 > - **Count** the calls decomposition spends, and recover the wall-clock time.
 > - **Diagnose** the list explosion that turned three sub-questions into eighteen.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/query-transformation-and-routing/query-decomposition-for-multi-hop-questions.html
+title: Query decomposition for multi-hop questions
+```
+
 Lessons 2 to 5 of T6.2 all produced better search keys for one need. Some questions carry two or three needs, and a better key for the whole question is still one key.
 
 A Larkspur customer writes *If I cancel my annual plan, do I get a refund, when does the money arrive, and how long is my data kept?* Three chunks answer it: `refund-window`, `refund-timing` and `retention`. Dense or sparse, retrieval gives the whole question one vector, which lands between the needs. With a top-k cut, the strongest needs crowd out the weakest. We call this the **between-needs vector**.

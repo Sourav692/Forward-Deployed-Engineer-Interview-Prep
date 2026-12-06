@@ -13,6 +13,11 @@
 > - **Explain** why two worked examples teach "make it broader" better than an instruction.
 > - **Choose** between step-back and plain retrieval by question type and cost.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/query-transformation-and-routing/step-back-prompting.html
+title: Step-back prompting
+```
+
 Lessons 2 and 3 of T6.2 reworded the question to reach the handbook's vocabulary. Rewording keeps the question's scope. Some questions fail because the scope itself is wrong.
 
 Notebook `04a` opens with *Did Leonardo da Vinci invent the printing press?* A retriever searches for exactly that and mostly finds pages about Gutenberg, movable type and 1440. None of them says what Leonardo did invent, which is the knowledge that settles the question. The question carries a **false premise**, and searching on its words retrieves documents about the premise rather than the answer.

@@ -13,6 +13,11 @@
 > - **Trace** a draft through the loop, the pass cap and the single place the approved output is written.
 > - **Choose** between a static pause on every run and a dynamic pause that only some runs take.
 
+```guide
+src: /guides/rag/multi-agent-systems/multi-agent-architectures/supervisor-workflow-with-human-review.html
+title: Supervisor workflow with human review
+```
+
 Lesson 2 of T11.1 sketched a supervisor with hard-coded routing. This lesson gives it real specialists, a grader and a person at the end.
 
 Larkspur's billing agent drafts refund replies. An annual plan gets a full refund within 30 days of purchase if the account used less than 100 GB of outbound traffic. After day 30 the refund is prorated, minus a 15% early-termination fee. A reply that promises a full refund on day 45 commits Larkspur to money the handbook does not allow. Someone has to read those replies before the customer does. The pattern needs three parts: a loop that keeps fixing a draft until it meets its rules, a cap on that loop, and a pause for review.

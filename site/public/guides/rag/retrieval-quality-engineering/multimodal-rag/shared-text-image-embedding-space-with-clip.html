@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shared text–image embedding space with CLIP — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How CLIP puts text and images in one space, the input limits and modality gap that bury the right figure, and how to explain the fix in an interview.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.5</span><span class="c-mid">Multimodal RAG</span><span class="c-sm">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.5 · Lesson 1</div>
+    <h1>Shared text–image embedding space with CLIP</h1>
+    <p class="standfirst">CLIP puts a question, a paragraph and a chart in one vector space, so a text question can retrieve an image directly. This guide covers how that index is built, the two input limits that cut documents before any search runs, the modality gap that buries the right figure, and how to explain the fix in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.5 Multimodal RAG</b></span>
+      <span>Based on <b>CLIP</b> (Radford et al., 2021) and <b>Mind the Gap</b> (NeurIPS 2022)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>CLIP’s scores are comparable <em>within a modality, not across modalities</em>. Rank text and images in one list and the right chart lands behind every paragraph, so give each modality its own list and its own quota.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two retrieval designs</a>
+      <a href="#s3"><span class="n">03</span> One shared index</a>
+      <a href="#s4"><span class="n">04</span> Separate quotas</a>
+      <a href="#s5"><span class="n">05</span> Scores and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: evidence that only a chart holds</h2></div>
+        <p>T6.4 built a system over text and tables. Larkspur’s status reports also carry charts: monthly availability as bars, refund times by month, a server table as an image. A text-only pipeline drops them at load time.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A customer asks <em>Which month missed the 99.95% availability target?</em> The answer is a bar on a chart. The text pipeline never loaded the chart, so the index holds no evidence for the question at all.</p>
+        </div>
+        <p><strong>CLIP</strong> has two encoders, one for text and one for images, trained together so that an image and a caption describing it land close in the same vector space (Radford et al., <em>Learning Transferable Visual Models From Natural Language Supervision</em>, 2021). That shared space is a <strong>joint embedding space</strong>: a text question can retrieve an image directly.</p>
+        <p>With <code>openai/clip-vit-base-patch32</code>, the model in notebook <code>01a</code>, both encoders end in a <strong>512-dimension</strong> vector. The notebook normalises each to unit length, so a dot product is a cosine.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>One space for text and images makes the design look simple. Where does it lose information before any search runs, and where does it lose the right figure during the search?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two retrieval designs over the same space</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Design A</span>
+            <h3>Shared ranking</h3>
+            <ul>
+              <li>Text chunks and images go into one FAISS index.</li>
+              <li>The question is embedded once with the text encoder.</li>
+              <li>One list, one cut at <code>k</code>; <code>01a</code> uses <code>k = 5</code>.</li>
+              <li>Whatever modality scores higher fills the list first.</li>
+            </ul>
+            <p class="fitline">On the lab pages: <b>no image in the top 5</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Design B</span>
+            <h3>Separate quotas</h3>
+            <ul>
+              <li>Text and images are searched on their own.</li>
+              <li>Each list is ranked only against its own kind.</li>
+              <li>A fixed number of each reaches the model: the top 4 chunks and the top 1 image.</li>
+              <li>Costs one more search per question.</li>
+            </ul>
+            <p class="fitline">On the lab pages: <b>the answer figure, for all three questions</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">Scores from different modalities are not comparable, so stop ranking them together. There are three ways to do that:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Option</th><th>How</th><th>Trade-off</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Separate quotas</strong></td><td>Search text and images separately; send the top text chunks plus the top image</td><td>On the lab pages the top-1 image is the answer figure for all three questions; costs one more search</td></tr>
+            <tr><td><strong>One modality</strong></td><td>Turn figures into text (lesson 2 of T6.5) or text into page images (lesson 3 of T6.5)</td><td>Every score comes from one comparison; captioning costs a vision call per image, page images cost a large index</td></tr>
+            <tr><td><strong>A text model for text</strong></td><td>Embed chunks with a text embedding model (T5.4); keep CLIP for image search</td><td>Fixes the 77-token cut; the two searches still need separate quotas</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Raising <code>k</code> until the figure appears is not on the list. It works on three pages and fails on a real report, where dozens of chunks sit above every image.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Design A: one shared index in notebook 01a</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 262" role="img" aria-label="CLIP indexing in notebook 01a: page text in 500-character chunks goes through the CLIP text encoder and embedded images through the CLIP image encoder, both into one FAISS index of 512-dimension unit vectors. The question goes through the CLIP text encoder into the same index, which returns one list of nine items sorted by score. A cut at k equals 5 sends five text chunks and no image to the model.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- inputs: "500-char chunks" 15 => 132 -->
+            <rect x="6" y="14" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="81" y="38" text-anchor="middle" class="dg-label">page text</text>
+            <text x="81" y="56" text-anchor="middle" class="dg-label">500-char chunks</text>
+            <rect x="6" y="100" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="81" y="124" text-anchor="middle" class="dg-label">embedded</text>
+            <text x="81" y="142" text-anchor="middle" class="dg-label">images</text>
+            <rect x="6" y="186" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="81" y="219" text-anchor="middle" class="dg-label">question</text>
+            <!-- encoders: "CLIP image encoder" 18 => 153.6 -->
+            <line x1="156" y1="42" x2="186" y2="42" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <line x1="156" y1="128" x2="186" y2="128" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <line x1="156" y1="214" x2="186" y2="214" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="190" y="14" width="180" height="56" rx="8" class="dg-nodeA"/>
+            <text x="280" y="38" text-anchor="middle" class="dg-label" fill="#2F4BD8">CLIP text encoder</text>
+            <text x="280" y="56" text-anchor="middle" class="dg-label" fill="#2F4BD8">stops at 77 tokens</text>
+            <rect x="190" y="100" width="180" height="56" rx="8" class="dg-nodeA"/>
+            <text x="280" y="124" text-anchor="middle" class="dg-label" fill="#2F4BD8">CLIP image encoder</text>
+            <text x="280" y="142" text-anchor="middle" class="dg-label" fill="#2F4BD8">crops to 224 x 224</text>
+            <rect x="190" y="186" width="180" height="56" rx="8" class="dg-nodeA"/>
+            <text x="280" y="219" text-anchor="middle" class="dg-label" fill="#2F4BD8">CLIP text encoder</text>
+            <!-- index: "512-dim unit vectors" 20 => 168 -->
+            <line x1="370" y1="42" x2="404" y2="84" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <line x1="370" y1="128" x2="404" y2="114" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <path d="M 370 214 L 500 214 L 500 150" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <rect x="408" y="64" width="192" height="80" rx="8" class="dg-nodeA"/>
+            <text x="504" y="92" text-anchor="middle" class="dg-label" fill="#2F4BD8">one FAISS index</text>
+            <text x="504" y="110" text-anchor="middle" class="dg-label" fill="#2F4BD8">512-dim unit vectors</text>
+            <text x="504" y="128" text-anchor="middle" class="dg-label" fill="#2F4BD8">text and images</text>
+            <!-- list: "sorted by score" 15 => 132 -->
+            <line x1="600" y1="104" x2="622" y2="104" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="626" y="76" width="146" height="56" rx="8" class="dg-node"/>
+            <text x="699" y="100" text-anchor="middle" class="dg-label">one list of 9</text>
+            <text x="699" y="118" text-anchor="middle" class="dg-label">sorted by score</text>
+            <!-- cut: "cut at k = 5" 12 => 110.4 -->
+            <line x1="772" y1="104" x2="788" y2="104" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#arrW)"/>
+            <rect x="792" y="76" width="122" height="56" rx="8" class="dg-warn"/>
+            <text x="853" y="100" text-anchor="middle" class="dg-label" fill="#9A4A0A">cut at</text>
+            <text x="853" y="118" text-anchor="middle" class="dg-label" fill="#9A4A0A">k = 5</text>
+            <!-- result: "no image reaches it" 19 => 160.8 -->
+            <line x1="853" y1="132" x2="853" y2="178" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="722" y="182" width="192" height="60" rx="8" class="dg-node"/>
+            <text x="818" y="207" text-anchor="middle" class="dg-label">5 text chunks to model</text>
+            <text x="818" y="225" text-anchor="middle" class="dg-label">no image reaches it</text>
+          </svg>
+          <figcaption>Design A: both modalities share one index, and one ranking decides what reaches the model.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Extract text and images from each page</h4>
+            <p>Each page’s text is split into <strong>500-character chunks with 100 of overlap</strong>. Every embedded image on the page is extracted alongside it.</p>
+          </div>
+          <div class="step">
+            <h4>Embed each with its own encoder, store in one index</h4>
+            <p>Chunks go through CLIP’s text encoder and images through its image encoder. One FAISS index holds both, ranked by L2 distance, which on unit vectors orders results like cosine. Each image is a stub document marked as an image, with the image kept as base64 for the answer model.</p>
+          </div>
+          <div class="step">
+            <h4>Embed the question with the text side and take the top 5</h4>
+            <p>The question goes through the text encoder and the top 5 items come back, text and images mixed. Retrieved images go to a vision-capable chat model as image parts of one message, the format T3.2 covers.</p>
+          </div>
+        </div>
+
+        <h3>Two input limits that cut documents before any search</h3>
+        <p>Both encoders have hard input limits, and both matter for documents.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Limit</th><th>What CLIP does</th><th>What a document loses</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Text stops at 77 tokens</strong></td><td>Truncates the rest, without a warning</td><td><code>01a</code>’s 500-character chunks run past 77: split the same way, page 2 of the Attention paper gives 11 chunks of 81 to 116 CLIP tokens, and even the sample PDF’s 365-character page is 79</td></tr>
+            <tr><td><strong>Images become 224 by 224</strong></td><td>Scales the shortest side to 224 and crops the centre square, then reads 7 by 7 patches of 32 pixels</td><td>A 400 by 300 chart becomes 299 by 224 and loses about a quarter of its width; small axis labels and printed values rarely survive</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>CLIP was trained to match images with short captions, so a long paragraph is outside what it learned. The first row is the <strong>silent truncation</strong>: the tail of every chunk is gone, and nothing in the output says so.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Design B: separate quotas per modality</h2></div>
+        <p><strong>Separate quotas</strong> search each modality on its own and fix how many items of each kind reach the model. Each list is ranked only against its own kind, where CLIP’s scores mean something.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 236" role="img" aria-label="Separate quotas: the question becomes a question vector, which searches a text index of 6 chunks and an image index of 3 figures separately. The text list is cut to the top 4 chunks and the image list to the top 1 image, and both go to the answer model.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- question: "question" 8 => 81.6 -->
+            <rect x="6" y="90" width="112" height="56" rx="8" class="dg-node"/>
+            <text x="62" y="123" text-anchor="middle" class="dg-label">question</text>
+            <line x1="118" y1="118" x2="140" y2="118" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- vector: "question vector" 15 => 132 -->
+            <rect x="144" y="90" width="160" height="56" rx="8" class="dg-nodeB"/>
+            <text x="224" y="123" text-anchor="middle" class="dg-label" fill="#0B7A5C">question vector</text>
+            <!-- fork -->
+            <path d="M 304 108 L 326 108 L 326 48 L 346 48" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <path d="M 304 128 L 326 128 L 326 188 L 346 188" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- indexes: "image index" 11 => 103.2 -->
+            <rect x="350" y="20" width="170" height="56" rx="8" class="dg-nodeB"/>
+            <text x="435" y="44" text-anchor="middle" class="dg-label" fill="#0B7A5C">text index</text>
+            <text x="435" y="62" text-anchor="middle" class="dg-label" fill="#0B7A5C">6 chunks</text>
+            <rect x="350" y="160" width="170" height="56" rx="8" class="dg-nodeB"/>
+            <text x="435" y="184" text-anchor="middle" class="dg-label" fill="#0B7A5C">image index</text>
+            <text x="435" y="202" text-anchor="middle" class="dg-label" fill="#0B7A5C">3 figures</text>
+            <!-- quotas: "top 4 chunks" 12 => 110.4 -->
+            <line x1="520" y1="48" x2="556" y2="48" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <line x1="520" y1="188" x2="556" y2="188" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <rect x="560" y="20" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="640" y="44" text-anchor="middle" class="dg-label">quota</text>
+            <text x="640" y="62" text-anchor="middle" class="dg-label">top 4 chunks</text>
+            <rect x="560" y="160" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="640" y="184" text-anchor="middle" class="dg-label">quota</text>
+            <text x="640" y="202" text-anchor="middle" class="dg-label">top 1 image</text>
+            <!-- answer: "4 chunks + 1 image" 18 => 153.6 -->
+            <path d="M 720 48 L 740 48 L 740 104 L 752 104" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <path d="M 720 188 L 740 188 L 740 132 L 752 132" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="756" y="88" width="158" height="60" rx="8" class="dg-node"/>
+            <text x="835" y="113" text-anchor="middle" class="dg-label">answer model</text>
+            <text x="835" y="131" text-anchor="middle" class="dg-label">4 chunks + 1 image</text>
+          </svg>
+          <figcaption>Design B: each modality has its own list and its own cut, then both go to the model.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Index figures and text separately</h4>
+            <p>Two indexes instead of one. For Larkspur the lesson goes further: a text embedding model for the chunks and CLIP for the images, which also removes the 77-token cut.</p>
+          </div>
+          <div class="step">
+            <h4>Search each with the question</h4>
+            <p>Each search ranks items against their own kind. Inside the image band CLIP does its job: for each lab question the image with the answer is the best image.</p>
+          </div>
+          <div class="step">
+            <h4>Send a fixed quota of each</h4>
+            <p>The top 4 text chunks and the top 1 image reach the answer model. The figure arrives without six paragraphs in front of it.</p>
+          </div>
+        </div>
+
+        <h3>The availability question under each choice</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Design</th><th>Items sent</th><th>Figure 1</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Shared, k = 5</strong> (<code>01a</code>’s setting)</td><td>Five text chunks, scores 0.692 or higher</td><td>Rank 7 of 9, cut off</td><td>The model sees no bar and cannot name May</td></tr>
+            <tr><td><strong>Shared, k = 7</strong></td><td>All six text chunks, then Figure 1</td><td>Included, at score 0.306</td><td>The answer is in context, with six chunks of text the model must read to use one picture</td></tr>
+            <tr><td><strong>Separate quotas</strong></td><td>Four text chunks and one image</td><td>The best image at 0.306, ahead of the next image at 0.268</td><td>The answer figure reaches the model, as it does for all three lab questions</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>A figure at 0.306 is a strong image match; a text chunk at 0.692 may be a weak text match. Compare scores only inside one modality.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Measured scores and failure cases</h2></div>
+        <p>The module’s interactive chart retrieval lab indexes three Larkspur status-report pages with <code>01a</code>’s own embedding functions: six text chunks and three figure images in one index, nine items. The scores split into two bands.</p>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Item type</th><th>Count</th><th>CLIP cosine score, any of the three questions</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Text chunks</strong></td><td class="num">6</td><td class="num">0.692 to 0.912</td></tr>
+            <tr><td><strong>Figure images</strong></td><td class="num">3</td><td class="num">0.200 to 0.382</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Liang et al. measured this split across contrastive models and named it the <strong>modality gap</strong> (<em>Mind the Gap</em>, NeurIPS 2022).</p>
+
+        <h3>The best image, ranked seventh</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Answer figure</th><th>Score</th><th>Best other image</th><th>Rank in shared index</th></tr></thead>
+          <tbody>
+            <tr><td><em>Which month missed the 99.95% availability target?</em></td><td>Figure 1</td><td class="num">0.306</td><td class="num">0.268</td><td class="num">7 of 9</td></tr>
+            <tr><td><em>How many business days did a refund take in May?</em></td><td>Figure 2</td><td class="num">0.382</td><td class="num">0.277</td><td class="num">7 of 9</td></tr>
+            <tr><td><em>How much memory does the Medium server have?</em></td><td>Table 1</td><td class="num">0.296</td><td class="num">0.213</td><td class="num">7 of 9</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">From the module’s chart retrieval lab. Each answer figure is the best image and the seventh item.</p>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The silent truncation</div>
+            <span class="k">Risk</span>
+            <p class="small">CLIP’s text side stops at 77 tokens. <code>01a</code>’s 500-character chunks run to 81 to 116 CLIP tokens on page 2 of the Attention paper, so every chunk loses its tail with no warning.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Embed text with a text embedding model (T5.4) and keep CLIP for image search.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Count CLIP tokens per chunk before indexing.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The buried figure</div>
+            <span class="k">Risk</span>
+            <p class="small">The answer figure is the best image and still sits behind all six text chunks. At <code>k = 5</code> the model never sees a bar; it takes <code>k = 7</code> to reach it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Separate quotas, or one modality for everything.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">A chart-only golden question per report, so a buried figure shows up as a miss.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A sample that cannot fail</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>01a</code>’s PDF holds one 365-character chunk and one 400 by 300 chart of three unlabelled bars. The index has two items, so <code>k = 5</code> returns both for any question.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Test on a corpus with more items than <code>k</code>.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">The scores still show the gap: 0.651 for the chunk, 0.270 for the chart.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: Larkspur’s status reports</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Index figures and text separately</b>, with a text embedding model for the chunks and CLIP for the images.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Send a quota</b>: the top 4 text chunks and the top 1 image.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Check figure resolution</b>: a chart whose values are small printed labels may need captioning (lesson 2 of T6.5) rather than CLIP.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Add a chart-only golden question</b> per report, such as the availability month, so a buried figure shows up as a miss.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Normalise to unit length.</b> A dot product becomes a cosine, and L2 distance in FAISS orders results the same way.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the image beside its vector.</b> <code>01a</code> stores each image as base64 on a stub document, so a hit can go straight to the vision model.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Never compare scores across modalities.</b> Rank each kind against its own kind and decide the mix with a quota.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use CLIP where it was trained.</b> Short captions and images; paragraphs go to a text embedding model.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Do not raise <code>k</code> to find the figure.</b> It works on three pages and fails on a report with dozens of chunks above every image.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Test with questions only a chart answers.</b> A golden set of text questions cannot catch a buried figure.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the space</h4><p>Two encoders trained together, one 512-dimension space, unit vectors, so a text question can retrieve an image.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>State the input limits</h4><p>77 text tokens, truncated silently; images cropped to 224 by 224, so small labels rarely survive.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the modality gap</h4><p>Text scores 0.692 to 0.912, images 0.200 to 0.382 on the lab pages. Scores are comparable only within a modality.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Show the buried figure</h4><p>The answer figure is the best image and ranks 7 of 9, so <code>k = 5</code> sends no image.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Pick a fix</h4><p>Separate quotas, one modality, or a text model for text. Not a larger <code>k</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Prove it with a golden question</h4><p>One chart-only question per report, so a buried figure shows up as a miss.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Indexing</strong></td><td>500-character chunks with 100 of overlap, embedded images, one FAISS index, base64 kept for the answer model.</td></tr>
+            <tr><td><strong>Model limits</strong></td><td>77-token text cut, 224 by 224 centre crop, 7 by 7 patches of 32 pixels.</td></tr>
+            <tr><td><strong>Ranking</strong></td><td>Two score bands, the answer figure at rank 7 of 9, why <code>k = 7</code> is not a fix.</td></tr>
+            <tr><td><strong>Design</strong></td><td>Separate quotas (top 4 text, top 1 image), captioning, page images, or a text model for chunks.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Chart-only golden questions; measure what reaches the model before scoring answers.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p><code>01a</code> implements the shared ranking only, and its two-item sample cannot fail. The score bands and ranks are real CLIP outputs on three fictional Larkspur pages, nine items; a different corpus moves the numbers, while the gap itself is the general finding Liang et al. report. The quota result is small: top-1 image is right because each page has one relevant figure, and a report with several similar charts needs a larger image quota or a reranker. The lab measures what reaches the model, not whether the model reads 99.91% off a 224 by 224 crop. Present separate quotas as the design you would propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Multimodal RAG with CLIP</h4>
+            <p class="small muted">Text chunks and embedded images in one FAISS index, retrieved at <code>k = 5</code> and answered by a vision-capable chat model.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/mandatory/notebook/01a_multimodal_rag_with_clip.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/mandatory/notebook/01a_multimodal_rag_with_clip.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook downloads the CLIP model and makes live calls to a chat model against your API key and quota. Its sample index has two items, so to see the buried figure, add pages until the index holds more items than <code>k</code>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>CLIP puts text and images in one 512-dimension space, but its text side stops at 77 tokens (the silent truncation) and its image side crops to 224 by 224, so long chunks and small chart labels are lost.</li>
+            <li>Text and image scores sit in separate bands (0.692 to 0.912 against 0.200 to 0.382 on the lab pages). In one shared ranking the right figure falls behind every text chunk (the buried figure).</li>
+            <li>Do not rank modalities together: use separate quotas, convert everything to one modality, or embed text with a text model.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Notebook 01a splits pages into 500-character chunks before embedding them with CLIP. What happens to each chunk?</summary>
+          <div class="a"><p>CLIP’s text encoder stops at 77 tokens and truncates the rest without a warning. Split that way, page 2 of the Attention paper gives chunks of 81 to 116 CLIP tokens, so every chunk loses its tail. CLIP was trained on short captions, so a text embedding model is the better retriever for paragraphs.</p></div>
+        </details>
+        <details>
+          <summary>For the availability question, Figure 1 is the best-scoring image at 0.306, yet with k = 5 the model never sees it. Why?</summary>
+          <div class="a"><p>The modality gap: every text chunk scores between 0.692 and 0.912 and every image between 0.200 and 0.382, so in one shared ranking all six text chunks come before any image. Figure 1 ranks 7th of 9, and <code>k = 5</code> sends only text. It is the buried figure.</p></div>
+        </details>
+        <details>
+          <summary>How would you change the retrieval so the answer figure reaches the model for all three lab questions?</summary>
+          <div class="a"><p>Search text and images separately and send a quota, such as the top text chunks plus the top image: on the lab pages the top-1 image is the answer figure for all three questions. Alternatively convert everything to one modality, by captioning figures (lesson 2 of T6.5) or retrieving page images (lesson 3 of T6.5).</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T6.5: lesson 2, caption-then-index with a vision LLM, removes the gap the other way by turning every figure into text before indexing.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Shared text–image embedding space with CLIP · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

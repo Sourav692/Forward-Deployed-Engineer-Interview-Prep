@@ -13,6 +13,11 @@
 > - **Diagnose** an ingestion pipeline that crashes on its cleaner and leaves its vector store empty.
 > - **Trace** a question through a query engine's three stages, and read what it returns.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/framework-fluency-llamaindex/simple-pdf-and-csv-rag-in-llamaindex.html
+title: Simple PDF and CSV RAG in LlamaIndex
+```
+
 [T5.1](../../llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview.md) to [T6.5](../multimodal-rag/multimodal-rag-overview.md) built every technique in LangChain. The ideas are framework-independent, and rebuilding them in LlamaIndex is the test: if a port behaves differently, either the framework does something different or the idea was only half understood.
 
 LlamaIndex has two text objects where LangChain has one. A **Document** is what a reader loads: the directory reader turns `01a`'s climate-change PDF into 33 Documents, one per page, and a paged CSV reader turns `01b`'s 100-row customer file into 100 Documents, one per row. A **Node** is what the index stores: a piece of a Document with its own id, text, metadata, an optional embedding, and relationships. Every node the sentence splitter produces carries three relationships: its source Document, the previous node and the next node. The neighbour links let a query engine fetch the text around a hit later (lesson 4 of T6.6).

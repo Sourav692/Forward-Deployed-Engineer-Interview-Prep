@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-faceted filtering — Forward Deployed Prep</title>
+<meta name="description" content="Ranking orders chunks; filters decide which are allowed. Four filters ordered by cost, pre-filter versus post-filter, and facets from ingestion: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.1</span><span class="c-mid">Retrievers &amp; Hybrid Search</span><span class="c-sm">/</span><span class="c-sm">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.1 · Lesson 5</div>
+    <h1>Multi-faceted filtering</h1>
+    <p class="standfirst">Ranking decides the order of chunks; filtering decides which chunks are allowed at all. This guide covers four filters ordered by cost, why a filter that runs after the search can empty the result, where facets have to come from, and how to explain the design in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.1 Retrievers &amp; Hybrid Search</b></span>
+      <span>Notebook <b>05a</b> on a customer table</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A filter is a yes-or-no test, and it can only test <em>a field that exists</em>. Run cheap exact checks first, push any condition known up front <em>into the store</em>, and write the facets at ingestion.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Ranking or filtering</a>
+      <a href="#s3"><span class="n">03</span> Four filters in sequence</a>
+      <a href="#s4"><span class="n">04</span> Pre-filter or post-filter</a>
+      <a href="#s5"><span class="n">05</span> One run + failure cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> Explaining it in an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways &amp; self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: similarity cannot tell two versions apart</h2></div>
+        <p>Lesson 4 of T6.1 ended on a failure MMR cannot fix: last year's refund policy competing with this year's. Similarity cannot tell the two apart, and diversity keeps whichever came first. A rule that can tell them apart has to look at something other than the text's meaning.</p>
+        <p>That rule is a <strong>filter</strong>: a yes-or-no test on a chunk.</p>
+        <div class="callout blue">
+          <span class="lbl">The example requirement</span>
+          <p>A Larkspur question about refunds on annual plans should never see the superseded policy, however well it scores.</p>
+        </div>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you keep chunks that should never reach the model out of the context, <strong>cheaply, and without leaving the model with nothing</strong>?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Ranking a chunk versus allowing it</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Ranking</span>
+            <h3>Decide the order</h3>
+            <ul>
+              <li>Scores every chunk by similarity to the question.</li>
+              <li>A superseded policy that reads like the current one scores like it too.</li>
+              <li>Returns the top <code>k</code>, whether or not each one should be there.</li>
+            </ul>
+            <p class="fitline">Answers: <b>which chunks are closest?</b></p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Filtering</span>
+            <h3>Decide what is allowed</h3>
+            <ul>
+              <li>A yes-or-no test on a field, a score, a term or a near-duplicate.</li>
+              <li>Can drop a chunk however well it scores.</li>
+              <li>Needs something to test: a metadata field, a score, or text.</li>
+            </ul>
+            <p class="fitline">Answers: <b>which chunks may be used at all?</b></p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Ranking</th><th>Filtering</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What does it look at?</strong></td><td>The text's meaning, as an embedding.</td><td>Metadata, the relevance score, terms in the text, or similarity to a chunk already kept.</td></tr>
+            <tr><td><strong>Can it drop a stale version?</strong></td><td>No. Near-copies score nearly the same.</td><td>Yes, if a <code>version</code> or <code>date</code> field was written at ingestion.</td></tr>
+            <tr><td><strong>What goes wrong?</strong></td><td>Wrong chunks fill slots because they read alike.</td><td>Applied after the search, it can leave nothing.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Four filters in sequence, cheapest first</h2></div>
+        <p>Notebook <code>05a</code> builds four filters on a customer table. Each row of <code>customers-100.csv</code> becomes a document whose metadata holds country, company, city, subscription date and website. It embeds them with <code>all-MiniLM-L6-v2</code> in Chroma, retrieves the top 10 for <em>Which customers work for companies in Chile?</em> with relevance scores, and passes them through this chain.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 150" role="img" aria-label="The four filters in 05a, cheapest first: top 10 by similarity, then metadata country equals Chile, then a score of at least 0.35, then the keyword chile in the text, then a diversity filter that drops cosine of 0.9 or more, then the context">
+            <defs>
+              <marker id="m5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="4" y="20" width="124" height="76" rx="8" class="dg-node"/>
+            <text x="66" y="52" text-anchor="middle" class="dg-label">top 10</text>
+            <text x="66" y="70" text-anchor="middle" class="dg-label">by similarity</text>
+            <line x1="128" y1="58" x2="148" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m5a)"/>
+            <rect x="152" y="20" width="140" height="76" rx="8" class="dg-nodeA"/>
+            <text x="222" y="42" text-anchor="middle" class="dg-label" fill="#2F4BD8">metadata</text>
+            <text x="222" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">country = Chile</text>
+            <text x="222" y="80" text-anchor="middle" class="dg-label" fill="#8A90A0">dict lookup</text>
+            <line x1="292" y1="58" x2="312" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m5a)"/>
+            <rect x="316" y="20" width="130" height="76" rx="8" class="dg-nodeA"/>
+            <text x="381" y="42" text-anchor="middle" class="dg-label" fill="#2F4BD8">score</text>
+            <text x="381" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">at least 0.35</text>
+            <text x="381" y="80" text-anchor="middle" class="dg-label" fill="#8A90A0">a comparison</text>
+            <line x1="446" y1="58" x2="466" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m5a)"/>
+            <rect x="470" y="20" width="140" height="76" rx="8" class="dg-nodeA"/>
+            <text x="540" y="42" text-anchor="middle" class="dg-label" fill="#2F4BD8">keywords</text>
+            <text x="540" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">'chile' in text</text>
+            <text x="540" y="80" text-anchor="middle" class="dg-label" fill="#8A90A0">string search</text>
+            <line x1="610" y1="58" x2="630" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m5a)"/>
+            <rect x="634" y="20" width="170" height="76" rx="8" class="dg-nodeB"/>
+            <text x="719" y="42" text-anchor="middle" class="dg-label" fill="#0B7A5C">diversity</text>
+            <text x="719" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">drop cosine ≥ 0.9</text>
+            <text x="719" y="80" text-anchor="middle" class="dg-label" fill="#8A90A0">1 embed per chunk</text>
+            <line x1="804" y1="58" x2="824" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m5a)"/>
+            <rect x="828" y="34" width="88" height="48" rx="8" class="dg-node"/>
+            <text x="872" y="62" text-anchor="middle" class="dg-label">context</text>
+            <line x1="152" y1="122" x2="800" y2="122" stroke="#DCE0E8" stroke-width="1.5" marker-end="url(#m5a)"/>
+            <text x="222" y="142" text-anchor="middle" class="dg-label" fill="#8A90A0">exact, cheap</text>
+            <text x="719" y="142" text-anchor="middle" class="dg-label" fill="#8A90A0">calls the embedding model</text>
+          </svg>
+          <figcaption>The four filters in 05a, cheapest first. The one filter that calls the embedding model runs last, on whatever survives.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Filter</th><th><code>05a</code> setting</th><th>What it removes</th><th>Cost</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Metadata</strong></td><td><code>country</code> equals Chile, exact match on every key</td><td>Chunks whose fields contradict the question</td><td>A dictionary lookup</td></tr>
+            <tr><td><strong>Similarity threshold</strong></td><td>Relevance at least 0.35</td><td>Chunks in the top 10 only because something has to be (forced top-k from lesson 1 of T6.1)</td><td>A comparison</td></tr>
+            <tr><td><strong>Content</strong></td><td><code>chile</code>, lower-cased substring, all keywords required</td><td>Chunks without a term the evidence must contain</td><td>A string search</td></tr>
+            <tr><td><strong>Diversity</strong></td><td>Cosine at least 0.9 with a chunk already kept</td><td>Near-duplicates, kept greedily in rank order</td><td>One embedding call per chunk</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Metadata: test the fields</h4>
+            <p>Reads each chunk's <code>country</code> field and keeps chunks whose value equals Chile exactly; every key in the filter must match. It drops customers from other countries that ranked high on similar wording.</p>
+          </div>
+          <div class="step">
+            <h4>Score: drop forced top-k</h4>
+            <p>Reads the relevance score the search returned with each chunk and keeps scores of 0.35 or more. It drops chunks that were in the top 10 only because 10 slots had to be filled.</p>
+          </div>
+          <div class="step">
+            <h4>Keywords: require the term</h4>
+            <p>Reads the chunk text, lower-cased, and keeps chunks containing every required keyword, here <code>chile</code>. It drops chunks whose text never names the term the evidence must contain.</p>
+          </div>
+          <div class="step">
+            <h4>Diversity: cut near-duplicates</h4>
+            <p>Embeds each survivor, one model call per chunk, and keeps chunks in rank order unless one already kept has cosine 0.9 or more with it.</p>
+            <p class="small muted"><strong>Compare with lesson 4 of T6.1:</strong> the diversity filter is a hard cut at one similarity. MMR makes the same trade softly, weighing redundancy against relevance with λ.</p>
+          </div>
+        </div>
+
+        <div class="callout blue">
+          <span class="lbl">Order is a cost decision</span>
+          <p>Exact checks run first, and the one filter that calls the embedding model runs last, on whatever survives. Each filter is optional, so the same function serves a question with a known country and one without.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pre-filter or post-filter</h2></div>
+        <p>The four filters in <code>05a</code> only remove. They run on the 10 chunks the search returned. If a Chilean customer ranked 11th, no filter brings it back, and a strict combination can remove all ten and leave nothing. The lesson calls this <strong>post-filter starvation</strong>: the filter is right and the result is empty, because the search spent its slots on chunks the filter was always going to reject.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 186" role="img" aria-label="Post-filter: rank all chunks, keep the top 10, drop non-Chile chunks, and the result may be empty. Pre-filter in the store: keep Chile chunks, rank them, keep the top 10, which gives 10 matches if 10 exist">
+            <defs>
+              <marker id="m5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="m5c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="74" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">post-filter</text>
+            <rect x="160" y="30" width="160" height="40" rx="8" class="dg-nodeA"/>
+            <text x="240" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">rank all chunks</text>
+            <line x1="320" y1="50" x2="356" y2="50" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m5b)"/>
+            <rect x="360" y="30" width="160" height="40" rx="8" class="dg-nodeA"/>
+            <text x="440" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">keep top 10</text>
+            <line x1="520" y1="50" x2="556" y2="50" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m5b)"/>
+            <rect x="560" y="30" width="160" height="40" rx="8" class="dg-nodeA"/>
+            <text x="640" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">drop non-Chile</text>
+            <line x1="720" y1="50" x2="746" y2="50" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m5b)"/>
+            <rect x="750" y="30" width="164" height="40" rx="8" class="dg-node"/>
+            <text x="832" y="54" text-anchor="middle" class="dg-label">may be empty</text>
+            <text x="74" y="126" text-anchor="middle" class="dg-label" fill="#0B7A5C">pre-filter in</text>
+            <text x="74" y="144" text-anchor="middle" class="dg-label" fill="#0B7A5C">the store</text>
+            <rect x="160" y="112" width="160" height="40" rx="8" class="dg-nodeB"/>
+            <text x="240" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">keep Chile chunks</text>
+            <line x1="320" y1="132" x2="356" y2="132" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m5c)"/>
+            <rect x="360" y="112" width="160" height="40" rx="8" class="dg-nodeB"/>
+            <text x="440" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">rank them</text>
+            <line x1="520" y1="132" x2="556" y2="132" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m5c)"/>
+            <rect x="560" y="112" width="160" height="40" rx="8" class="dg-nodeB"/>
+            <text x="640" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">keep top 10</text>
+            <line x1="720" y1="132" x2="746" y2="132" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m5c)"/>
+            <rect x="750" y="112" width="164" height="40" rx="8" class="dg-node"/>
+            <text x="832" y="136" text-anchor="middle" class="dg-label">10 if 10 exist</text>
+            <line x1="150" y1="91" x2="914" y2="91" stroke="#DCE0E8" stroke-width="1" stroke-dasharray="4 4"/>
+          </svg>
+          <figcaption>The same condition before and after ranking. Only the pre-filter guarantees 10 matching chunks when 10 exist.</figcaption>
+        </figure>
+
+        <p>When the condition is known before the search, push it into the store. Chroma takes the condition as a filter argument on the similarity search and ranks only the matching chunks, so every one of the 10 slots goes to a match. Keep post-filters for conditions the store cannot express, such as the diversity check.</p>
+
+        <h3>The arithmetic of starvation</h3>
+        <p>For a condition that one chunk in twenty satisfies, spread evenly through the ranking (illustrative):</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Approach</th><th>Chunks ranked</th><th>Matches that reach the model (at most 10)</th></tr></thead>
+          <tbody>
+            <tr><td>Post-filter on top 10</td><td>All</td><td class="num">About 0 to 1</td></tr>
+            <tr><td>Post-filter on top 100</td><td>All</td><td class="num">About 5</td></tr>
+            <tr><td>Pre-filter in the store</td><td>Matching only</td><td class="num">10</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">This table is arithmetic</span>
+          <p>It assumes matches spread evenly through the ranking. Real matches cluster, which can make post-filtering better or worse.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>One run, and its failure cases</h2></div>
+        <h3>The Chile question through the chain</h3>
+        <ol>
+          <li><strong>Search</strong>: Chroma returns the top 10 customers for <em>Which customers work for companies in Chile?</em>, each with a relevance score.</li>
+          <li><strong>Metadata</strong>: customers whose <code>country</code> is not Chile go, however similar their wording.</li>
+          <li><strong>Score</strong>: anything under 0.35 goes, so a short list is not padded to 10.</li>
+          <li><strong>Keywords</strong>: rows whose text never contains <code>chile</code> go.</li>
+          <li><strong>Diversity</strong>: the survivors are embedded, and a row with cosine 0.9 or more to one already kept goes.</li>
+        </ol>
+        <p class="muted small"><code>05a</code> prints the survivors for its own data; the lesson quotes none of them, and neither does this guide.</p>
+
+        <h3>Facets come from ingestion</h3>
+        <p>A filter can only test a field that exists. For the Larkspur handbook the useful facets are written at ingestion: the handbook section, which the header splitter in T5.3 records, and the <code>version</code> and <code>date</code> fields of the metadata schema in T5.2.</p>
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>A facet missing at ingestion cannot be recovered by retrieval. If the old refund policy was indexed without a version, no filter, MMR setting or reranker can reliably drop it.</p>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Post-filter starvation</div>
+            <span class="k">Risk</span>
+            <p class="small">The filters only remove from the 10 returned chunks. A match ranked 11th never comes back, and strict filters can leave nothing.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass any condition known before the search to the store as a filter argument.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Ask a question with a rare condition and check the context still holds matching chunks.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A facet that was never written</div>
+            <span class="k">Risk</span>
+            <p class="small">The old refund policy has no <code>version</code> field, so no filter can test it, and MMR and reranking see near-copies.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Re-ingest with a <code>version</code> or <code>date</code> field, or delete the superseded chunks, then pre-filter on the current version.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Every handbook chunk carries the facets the filters test.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Settings that do not travel</div>
+            <span class="k">Risk</span>
+            <p class="small">The 0.35 floor and the 0.9 duplicate cut fit <code>all-MiniLM-L6-v2</code> on a customer table. The substring test for <code>chile</code> also accepts any longer word containing those letters.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Treat each threshold as belonging to its setup, and set it again for a new corpus or model.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check the floor and cut on golden questions from the new corpus.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pre-filter on version.</b> Every Larkspur handbook query filters to the current <code>version</code> in the store, before ranking. That removes last year's refund policy outright.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pre-filter on section</b> when the question names a topic the router is sure of, such as Refunds.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Post-filter on score</b> with the floor from lesson 1 of T6.1, so an out-of-scope question still returns nothing.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Leave diversity to MMR</b> on the survivors, at the λ lesson 4 of T6.1 settled on.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Order post-filters by cost.</b> Dictionary lookup, comparison and string search before the check that needs an embedding call per chunk.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make every filter optional.</b> One function serves a question with a known country and one without.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Separate the two jobs</h4><p>Ranking orders chunks; filtering decides which are allowed. A stale policy needs a filter, not a better ranker.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>List the facets</h4><p>Section, <code>version</code> and <code>date</code>, written at ingestion so the filters have something to test.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Place each filter</h4><p>Known-up-front conditions go into the store's search; post-filters only for what the store cannot express.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Order by cost</h4><p>Metadata, score, keywords, then the diversity check that calls the embedding model.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Name the empty-result risk</h4><p>Post-filter starvation: the filter is right and the result is empty.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Tune per setup</h4><p>Score floors and duplicate cuts belong to one model and one corpus; set them on golden questions.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Data model</strong></td><td>Which facets exist, who writes them at ingestion, and what happens to chunks without them.</td></tr>
+            <tr><td><strong>Filter placement</strong></td><td>Pre-filter in the store for known conditions; post-filter for score, keywords and diversity.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>A dictionary lookup, a comparison and a string search before one embedding call per chunk.</td></tr>
+            <tr><td><strong>Recall</strong></td><td>Post-filter starvation on rare conditions; pre-filtering gives every slot to a match.</td></tr>
+            <tr><td><strong>Thresholds</strong></td><td>The 0.35 floor and 0.9 cut belong to <code>all-MiniLM-L6-v2</code> on a customer table.</td></tr>
+            <tr><td><strong>Interaction with MMR</strong></td><td>Version filters before MMR; MMR on the survivors for genuine overlap.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson quotes no counts from a run: it describes what each filter reads and drops. The starvation table is arithmetic under an even-spread assumption. The Larkspur version and section pre-filters are the lesson's recommended practice for the handbook; <code>05a</code> itself applies its four filters after the search, on the customer table.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Multi-faceted filtering</h4>
+            <p class="small muted">The customer table in Chroma, top 10 with relevance scores, and the metadata, score, keyword and diversity filters for the Chile question.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/05a_multi_faceted_filtering.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/05a_multi_faceted_filtering.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Try this</span>
+          <p>Tighten the filters until the result is empty, then move the country condition into the similarity search as a filter argument and compare what reaches the context.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Ranking orders chunks; filtering decides which are allowed. Run cheap exact checks (metadata, score, keywords) before the diversity check that needs an embedding call per chunk.</li>
+            <li>Post-filters only remove from what the search returned and can leave nothing (post-filter starvation). When a condition is known up front, pass it to the store so every slot goes to a match.</li>
+            <li>Write facets such as section, <code>version</code> and <code>date</code> at ingestion; a field that was never written cannot be filtered on.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the multi-faceted filter run the metadata, score and keyword checks before the diversity check?</summary>
+          <div class="a"><p>Order is a cost decision. The first three are a dictionary lookup, a comparison and a string search; the diversity check needs one embedding call per chunk. Running the cheap exact checks first means the embedding model sees only the chunks that survive them.</p></div>
+        </details>
+        <details>
+          <summary>A Chilean customer ranks 11th by similarity for the Chile question. Will the post-filters find it, and what should you do instead?</summary>
+          <div class="a"><p>No. The filters only remove from the 10 chunks the search returned, so a chunk ranked 11th never comes back, and strict filters can leave nothing at all (post-filter starvation). Pass the country condition to the store's search as a filter, so all 10 slots go to matching chunks.</p></div>
+        </details>
+        <details>
+          <summary>Larkspur's index holds two refund policies, and the old one has no version field. Which of filtering, MMR or reranking can reliably remove it, and what has to change?</summary>
+          <div class="a"><p>None of them reliably. MMR and reranking see similarity, and the two versions are near-copies; a filter needs a field to test, and the old chunk has none. Re-ingest with a <code>version</code> or <code>date</code> field, or delete the superseded chunks, then pre-filter on the current version.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Multi-faceted filtering · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -13,6 +13,11 @@
 > - **Explain** what keeping inference local costs: hardware, re-embedding, and the risk of loading a saved index.
 > - **Diagnose** two small reuse bugs: a double retrieval and an answer split.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/end-to-end-rag-systems/fully-local-rag-with-hugging-face-and-faiss.html
+title: Fully local RAG with Hugging Face and FAISS
+```
+
 Lessons 1 to 4 of T6.4 called a hosted embedding model and a hosted chat model. Some Larkspur customers sign contracts that say support tickets and the handbook may not leave their network. For them, every model call is a question of where the data goes.
 
 **Local inference** means a model runs on hardware you control and its inputs never cross the network. Notebook `05a` replaces every OpenAI call with open models:

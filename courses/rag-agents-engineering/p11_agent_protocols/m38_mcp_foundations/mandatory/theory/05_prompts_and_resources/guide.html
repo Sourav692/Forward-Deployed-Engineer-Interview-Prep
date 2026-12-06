@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompts and resources — Forward Deployed Prep</title>
+<meta name="description" content="Tools, resources and prompts in MCP: who decides to use each one, static URIs against templates, and how a host routes them, as an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.1</span><span class="c-mid">MCP Foundations</span><span class="c-sm">/</span><span class="c-sm">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.1 · Lesson 5</div>
+    <h1>Prompts and resources</h1>
+    <p class="standfirst">A server offers three kinds of thing, and who decides to use each one, model or user, decides which kind a feature should be. This guide covers tools, resources and prompts, static resource URIs against templates, how the 05a chatbot routes each kind, and how to choose the kind for a feature in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.1 MCP Foundations</b></span>
+      <span>Notebook <b>05a</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Choose the kind by <em>who decides to use it</em>. The model picks tools mid-answer; a person or the app picks resources (read-only data by URI) and prompts (server-owned message templates).</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Model or user decides</a>
+      <a href="#s3"><span class="n">03</span> Resources</a>
+      <a href="#s4"><span class="n">04</span> Prompts and routing</a>
+      <a href="#s5"><span class="n">05</span> One question, three ways</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: three ways into one answer</h2></div>
+        <p>Tools are one of three kinds of thing an MCP server can offer. This lesson adds the other two and asks when each one fits.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur support engineer answering “How long does a refund take?” can get handbook text into the answer three ways. They can let the model search the handbook mid-answer. They can attach the refund-timing section themselves. Or they can start a reply template the team wrote, which tells the model to search and cite.</p>
+        </div>
+        <p>All three reach the same handbook through the same server. What differs is who decides, and what the model ends up reading.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You are adding a feature to an MCP server. Should it be a tool, a resource or a prompt, and what does that choice change about who triggers it and what reaches the model?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>The model decides, or a person does</h2></div>
+        <p>The spec calls tools model-controlled, resources application-driven and prompts user-controlled. That splits the three kinds into two groups.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Model decides</span>
+            <h3>Tools</h3>
+            <ul>
+              <li>Declared with <code>@mcp.tool()</code>, listed with <code>tools/list</code>, used with <code>tools/call</code>.</li>
+              <li>The model calls one while it writes an answer, with arguments it chooses.</li>
+              <li>Returns content for the model, as a tool result inside its answer loop.</li>
+            </ul>
+            <p class="fitline">Fits when: <b>the arguments depend on the conversation</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">A person or the app decides</span>
+            <h3>Resources and prompts</h3>
+            <ul>
+              <li>A <strong>resource</strong> is data picked by URI: <code>@mcp.resource("papers://folders")</code>, read with <code>resources/read</code>. No model is involved in fetching it.</li>
+              <li>A <strong>prompt</strong> is a message template the server owns: <code>@mcp.prompt()</code>, fetched with <code>prompts/get</code>. Its output becomes the model's input.</li>
+            </ul>
+            <p class="fitline">Fits when: <b>someone picks it by name, on purpose</b>.</p>
+          </div>
+        </div>
+
+        <h3>The three primitives side by side</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Tool</th><th>Resource</th><th>Prompt</th></tr></thead>
+          <tbody>
+            <tr><td><strong>FastMCP decorator</strong></td><td><code>@mcp.tool()</code></td><td><code>@mcp.resource("papers://folders")</code></td><td><code>@mcp.prompt()</code></td></tr>
+            <tr><td><strong>Listed with</strong></td><td><code>tools/list</code></td><td><code>resources/list</code>, <code>resources/templates/list</code></td><td><code>prompts/list</code></td></tr>
+            <tr><td><strong>Used with</strong></td><td><code>tools/call</code></td><td><code>resources/read</code></td><td><code>prompts/get</code></td></tr>
+            <tr><td><strong>In the 05a chatbot, chosen by</strong></td><td>the model</td><td>the user, typing <code>@topic</code></td><td>the user, typing <code>/prompt name arg=value</code></td></tr>
+            <tr><td><strong>Returns</strong></td><td>content for the model</td><td>data the app shows or adds to context</td><td>messages to send to the model</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Resources: one URI or a family</h2></div>
+        <p><strong>Resources</strong> are read-only data, like GET endpoints in a REST API: they return data and should not change anything. Each has a URI the server chooses. A static URI names one thing: <code>papers://folders</code>, the list of topic folders. A template names a family: <code>papers://{topic}</code>, the papers saved under one topic, with the client filling in the parameter at read time.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Listing and reading Larkspur's resources: resources/list returns only the static handbook://sections, resources/templates/list returns the template handbook://section/{chunk_id}, and resources/read on the refund-timing section returns the chunk as text/plain">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="84" width="110" height="52" rx="8" class="dg-node"/>
+            <text x="61" y="114" text-anchor="middle" class="dg-label">client</text>
+            <line x1="116" y1="104" x2="156" y2="42" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <line x1="116" y1="110" x2="156" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <line x1="116" y1="116" x2="156" y2="178" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- "resources/templates/list" 24 => 197 -->
+            <rect x="160" y="14" width="230" height="52" rx="8" class="dg-node"/>
+            <text x="275" y="44" text-anchor="middle" class="dg-label">resources/list</text>
+            <rect x="160" y="84" width="230" height="52" rx="8" class="dg-node"/>
+            <text x="275" y="114" text-anchor="middle" class="dg-label">resources/templates/list</text>
+            <!-- "section/refund-timing" 21 -->
+            <rect x="160" y="154" width="230" height="52" rx="8" class="dg-node"/>
+            <text x="275" y="176" text-anchor="middle" class="dg-label">resources/read</text>
+            <text x="275" y="194" text-anchor="middle" class="dg-label">section/refund-timing</text>
+            <line x1="390" y1="40" x2="426" y2="40" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <line x1="390" y1="110" x2="426" y2="110" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <line x1="390" y1="180" x2="426" y2="180" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- "handbook://section/{chunk_id}" 29 => 233 -->
+            <rect x="430" y="14" width="270" height="52" rx="8" class="dg-nodeB"/>
+            <text x="565" y="36" text-anchor="middle" class="dg-label" fill="#0B7A5C">handbook://sections</text>
+            <text x="565" y="54" text-anchor="middle" class="dg-label" fill="#0B7A5C">static: names one thing</text>
+            <rect x="430" y="84" width="270" height="52" rx="8" class="dg-nodeB"/>
+            <text x="565" y="106" text-anchor="middle" class="dg-label" fill="#0B7A5C">handbook://section/{chunk_id}</text>
+            <text x="565" y="124" text-anchor="middle" class="dg-label" fill="#0B7A5C">template: names a family</text>
+            <rect x="430" y="154" width="270" height="52" rx="8" class="dg-nodeB"/>
+            <text x="565" y="176" text-anchor="middle" class="dg-label" fill="#0B7A5C">that chunk</text>
+            <text x="565" y="194" text-anchor="middle" class="dg-label" fill="#0B7A5C">as text/plain</text>
+            <text x="812" y="96" text-anchor="middle" class="dg-label">missed by a client</text>
+            <text x="812" y="114" text-anchor="middle" class="dg-label">that calls only</text>
+            <text x="812" y="132" text-anchor="middle" class="dg-label">resources/list</text>
+          </svg>
+          <figcaption>Listing and reading Larkspur's resources (SDK 1.30.0, in-memory session). Static resources and templates are listed separately.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>List the static resources</h4>
+            <p><code>resources/list</code> returns only the static resource, <code>handbook://sections</code>.</p>
+          </div>
+          <div class="step">
+            <h4>List the templates separately</h4>
+            <p><code>resources/templates/list</code> returns the template, <code>handbook://section/{chunk_id}</code>. A client that calls only <code>resources/list</code> never learns the template exists.</p>
+            <p class="small muted"><strong>Interview signal:</strong> say that templates need their own listing call before you design a client's routing table.</p>
+          </div>
+          <div class="step">
+            <h4>Read one member of the family</h4>
+            <p><code>resources/read</code> on <code>handbook://section/refund-timing</code> returns that chunk as <code>text/plain</code>. The host then decides what to do with it: show it, or add it to the model's context.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Prompts, and how the 05a chatbot routes input</h2></div>
+        <p><strong>Prompts</strong> are templates the server owns. The notebook's <code>generate_search_prompt(topic, num_papers=5)</code> returns a long instruction to search for papers on the topic, extract each paper's details and summarise the field. FastMCP takes the prompt's name from the function, its arguments from the signature and its description from the docstring. <code>prompts/get</code> returns the filled-in text as messages.</p>
+        <p>In the Larkspur replay, <code>prompts/get</code> for <code>answer_with_citations</code> with <code>question = "How long does a refund take?"</code> returned one message with <code>role: "user"</code>. The wording lives on the server. Every engineer who starts it sends the same instruction, and a fix to the template reaches all of them.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 236" role="img" aria-label="The 05a chatbot routes user input before the model sees it: input starting with @ is read as a resource and printed for the user; input starting with / fetches a prompt whose first message goes to process_query; anything else goes straight to process_query with the model and tools">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrI2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="104" width="110" height="52" rx="8" class="dg-node"/>
+            <text x="61" y="134" text-anchor="middle" class="dg-label">user input</text>
+            <line x1="116" y1="130" x2="136" y2="130" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <polygon points="220,84 300,130 220,176 140,130" class="dg-node"/>
+            <text x="220" y="126" text-anchor="middle" class="dg-label">starts</text>
+            <text x="220" y="142" text-anchor="middle" class="dg-label">with @?</text>
+            <!-- "printed, not sent" 17 => 146 -->
+            <rect x="136" y="6" width="168" height="54" rx="8" class="dg-nodeB"/>
+            <text x="220" y="29" text-anchor="middle" class="dg-label" fill="#0B7A5C">read_resource</text>
+            <text x="220" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">printed, not sent</text>
+            <line x1="220" y1="84" x2="220" y2="64" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <text x="234" y="78" class="dg-label" fill="#0B7A5C">yes</text>
+            <line x1="300" y1="130" x2="356" y2="130" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <text x="328" y="122" text-anchor="middle" class="dg-label">no</text>
+            <polygon points="440,84 520,130 440,176 360,130" class="dg-node"/>
+            <text x="440" y="126" text-anchor="middle" class="dg-label">starts</text>
+            <text x="440" y="142" text-anchor="middle" class="dg-label">with /?</text>
+            <!-- "first message only" 18 => 154 -->
+            <rect x="352" y="6" width="176" height="54" rx="8" class="dg-nodeB"/>
+            <text x="440" y="29" text-anchor="middle" class="dg-label" fill="#0B7A5C">get_prompt</text>
+            <text x="440" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">first message only</text>
+            <line x1="440" y1="84" x2="440" y2="64" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <text x="454" y="78" class="dg-label" fill="#0B7A5C">yes</text>
+            <path d="M 528 33 C 610 33, 660 50, 676 98" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <text x="626" y="26" text-anchor="middle" class="dg-label" fill="#0B7A5C">as a question</text>
+            <line x1="520" y1="130" x2="596" y2="130" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <text x="556" y="122" text-anchor="middle" class="dg-label">no</text>
+            <!-- "process_query" 13 => 118 -->
+            <rect x="600" y="102" width="166" height="56" rx="8" class="dg-nodeA"/>
+            <text x="683" y="126" text-anchor="middle" class="dg-label" fill="#2F4BD8">process_query</text>
+            <text x="683" y="144" text-anchor="middle" class="dg-label" fill="#2F4BD8">model + tools</text>
+            <line x1="766" y1="130" x2="796" y2="130" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <rect x="800" y="102" width="114" height="56" rx="8" class="dg-nodeA"/>
+            <text x="857" y="134" text-anchor="middle" class="dg-label" fill="#2F4BD8">model</text>
+            <text x="330" y="212" text-anchor="middle" class="dg-label">a resource never reaches the model in this chatbot</text>
+          </svg>
+          <figcaption>The 05a chatbot's input routing. Only prompts and plain questions reach the model.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4><code>@topic</code> reads a resource</h4>
+            <p>A resource is printed for the user and never reaches the model in this chatbot; another host could add it to the context instead.</p>
+          </div>
+          <div class="step">
+            <h4><code>/prompt name arg=value</code> fetches a prompt</h4>
+            <p><code>/prompts</code> only prints the list. A prompt fetched with <code>/prompt</code> goes to <code>process_query</code> like a typed question, and only its first message is used.</p>
+          </div>
+          <div class="step">
+            <h4>Anything else is a plain question</h4>
+            <p>It goes to <code>process_query</code>, where the model can call tools.</p>
+          </div>
+        </div>
+
+        <h3>Two details to know before you copy it</h3>
+        <div class="choice"><span class="tick">!</span><p><b>It lists only static resources.</b> <code>connect_to_server</code> calls <code>list_resources()</code>, which does not return templates. <code>papers://{topic}</code> never enters the routing table, and <code>get_resource</code> works around it: for an unknown <code>papers://</code> URI it uses any session that has a <code>papers://</code> resource. With two servers using that scheme it picks the first.</p></div>
+        <div class="choice"><span class="tick">!</span><p><b>One dict routes all three kinds.</b> <code>self.sessions</code> maps tool names, prompt names and resource URIs to sessions. A prompt named like another server's tool overwrites the route, the same collision lesson 4 of T12.1 shows for tools.</p></div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>One question through each kind, and the failure cases</h2></div>
+        <p>The refund question, “How long does a refund take?”, sent through each kind on a small Larkspur server, replayed in memory with SDK 1.30.0. Server responses come from the replay; the model's behaviour is described, not recorded.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Tool: <code>search_handbook</code></th><th>Resource: refund-timing section</th><th>Prompt: <code>answer_with_citations</code></th></tr></thead>
+          <tbody>
+            <tr><td><strong>Decided by</strong></td><td>The model, which writes the query itself</td><td>The engineer, who picks the section</td><td>The engineer, who starts the template on purpose</td></tr>
+            <tr><td><strong>Request</strong></td><td><code>tools/call</code> with a query and <code>k</code></td><td><code>resources/read</code> on <code>handbook://section/refund-timing</code></td><td><code>prompts/get</code> with the question as its argument</td></tr>
+            <tr><td><strong>Returns</strong></td><td>Chunks</td><td>The chunk as <code>text/plain</code></td><td>One message, <code>role: "user"</code>, asking the model to call <code>search_handbook</code> and cite chunk ids</td></tr>
+            <tr><td><strong>Model reads</strong></td><td>The returned chunks, as a tool result inside its own answer loop</td><td>Nothing in the 05a chatbot, which prints it; a host that adds it to context makes it evidence</td><td>That message as the question, and then usually calls the tool</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">A template is never listed</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>list_resources()</code> does not return templates, so <code>papers://{topic}</code> never enters the routing table.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Call <code>resources/templates/list</code> as well, and route templates by their URI pattern.</p></div>
+            <div class="row"><span class="k ctl">Source behaviour</span>
+            <p class="small">The 05a chatbot falls back to any session with a <code>papers://</code> resource, and picks the first of two.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A prompt name takes a tool's route</div>
+            <span class="k">Risk</span>
+            <p class="small">One dict maps tool names, prompt names and resource URIs, so a name on one server overwrites a route on another.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep separate routing tables per kind, or refuse a duplicate key at connect time.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Connect two servers with a clashing name and check where each call lands.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">An attached section is never evidence</div>
+            <span class="k">Risk</span>
+            <p class="small">The 05a chatbot prints a resource for the user. The model answers without it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Decide in the host whether a resource is shown or added to context. That is a host design choice, not a protocol rule.</p></div>
+            <div class="row"><span class="k ctl">Also</span>
+            <p class="small">A feature can be offered twice: a tool result for the model, and a resource a person can pin.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Ask who decides, and when.</b> The model, mid-answer, with arguments it writes: a tool. A person or the app, by name, as data: a resource. A person, on purpose, as a ready-made instruction: a prompt.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make search a tool.</b> Larkspur's <code>search_handbook</code> is a tool because the query depends on the conversation.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make attachable data a resource.</b> The handbook sections are resources, for a support console that lets an engineer attach a section: <code>handbook://sections</code> and the template <code>handbook://section/{chunk_id}</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep shared instructions on the server.</b> <code>answer_with_citations</code> is a prompt, started when an engineer wants a cited reply. Every engineer sends the same wording, and a fix reaches all of them.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep resources read-only.</b> Like GET endpoints, they return data and should not change anything.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Offer a feature twice when two people need it.</b> A section the model should find by itself and a person should be able to pin is both a search result from a tool and a resource.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the three kinds</h4><p>Tools, resources and prompts: model-controlled, application-driven and user-controlled.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Give the decision rule</h4><p>Who decides to use the feature, and when, picks the kind.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Map the methods</h4><p><code>tools/call</code>, <code>resources/read</code> and <code>prompts/get</code>, each with its own list call.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Separate static from template</h4><p><code>resources/list</code> does not return templates; list them with <code>resources/templates/list</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Say what reaches the model</h4><p>A tool result and a prompt message do. A resource does only if the host adds it to context.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Guard the routing</h4><p>One dict for names and URIs across servers lets a name on one server overwrite a route on another.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Primitive choice</strong></td><td>Who decides to use it; the Larkspur tool, resources and prompt as examples.</td></tr>
+            <tr><td><strong>Resource design</strong></td><td>Read-only, a URI the server chooses, static URIs against templates, <code>text/plain</code> chunks.</td></tr>
+            <tr><td><strong>Prompt design</strong></td><td>Name from the function, arguments from the signature, description from the docstring; messages returned with a role.</td></tr>
+            <tr><td><strong>Host behaviour</strong></td><td>Whether a resource is shown or added to context; which prompt messages are sent.</td></tr>
+            <tr><td><strong>Routing</strong></td><td>Templates listed separately; separate or collision-checked tables for tools, prompts and URIs.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The Larkspur server behind the replay was written for the lesson page and replayed in memory with SDK 1.30.0; the notebook's own research server was not run over stdio. What the model does with a tool result or a prompt message is described, not recorded. Printing a resource rather than adding it to context is the 05a chatbot's design, not a protocol rule. Separate routing tables and template routing are fixes to <em>propose explicitly</em>, not code the notebook ships.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Adding prompt and resource features</h4>
+            <p class="small muted">The research server gains <code>papers://folders</code>, <code>papers://{topic}</code> and <code>generate_search_prompt</code>; the chatbot routes <code>@topic</code> and <code>/prompt</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/05a_adding_prompt_and_resource_features.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m38_mcp_foundations/mandatory/notebook/05a_adding_prompt_and_resource_features.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The chatbot makes live model calls against your API key. Try all three paths: a plain question, <code>@topic</code> and <code>/prompt</code>, and note which one the model never sees.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Choose the kind by who decides to use it. The model picks tools mid-answer; the user picks resources (read-only data by URI) and prompts (server-owned message templates).</li>
+            <li>A static resource URI names one thing and a template such as <code>papers://{topic}</code> names a family. <code>list_resources()</code> does not return templates, so list them separately.</li>
+            <li>Routing tools, prompts and resource URIs through one dict lets a name on one server overwrite a route on another.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What decides whether a server feature should be a tool, a resource or a prompt?</summary>
+          <div class="a"><p>Who decides to use it. The model chooses a tool mid-answer through <code>tools/call</code>. The user chooses a resource, read-only data fetched with <code>resources/read</code>, and a prompt, a server-owned template fetched with <code>prompts/get</code>; in the 05a chatbot that means typing <code>@topic</code> or <code>/prompt name arg=value</code>.</p></div>
+        </details>
+        <details>
+          <summary>Why is search_handbook a tool on the Larkspur server, while the handbook sections are resources and answer_with_citations is a prompt?</summary>
+          <div class="a"><p><code>search_handbook</code> is a tool because the model needs it mid-answer, with a query it writes. The sections are resources because they are data a support console lets an engineer attach (<code>handbook://sections</code> and the template <code>handbook://section/{chunk_id}</code>). <code>answer_with_citations</code> is a prompt because the engineer starts it on purpose.</p></div>
+        </details>
+        <details>
+          <summary>The 05a chatbot never puts the papers topic template in its routing table. Why, and how does reading a topic still work?</summary>
+          <div class="a"><p><code>connect_to_server</code> calls <code>list_resources()</code>, which returns static resources but not templates, so <code>papers://{topic}</code> never enters the table. <code>get_resource</code> works around it: for an unknown <code>papers://</code> URI it uses any session that has a <code>papers://</code> resource. With two servers using that scheme, it picks the first.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Prompts and resources · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · T12.1 MCP Foundations</span>
+    <span><a href="https://forwarddeployedprep.com/learn/agent-protocols-mcp-and-a2a">More on Agent Protocols →</a></span>
+  </div>
+</footer>
+</body>
+</html>

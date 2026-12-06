@@ -13,6 +13,11 @@
 > - **Diagnose** a chain whose answers cannot be checked, and an embedding call that embeds characters.
 > - **Test** grounding with questions the corpus cannot answer.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/end-to-end-rag-systems/environment-setup-and-a-complete-rag-system.html
+title: Environment setup and a complete RAG system
+```
+
 Lessons [T6.1](/learn/retrieval-quality-engineering/retrieval-hybrid-rerank/retrieval-hybrid-rerank-overview) to [T6.3](/learn/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/post-retrieval-optimisation-and-reranking-overview) made retrieval find more, rank better and fit the budget. T6.4 turns a retrieval pipeline into a system someone can rely on, and starts by building one end to end.
 
 A Larkspur customer asks *Does Larkspur offer a free tier?* The handbook says nothing about one. A chain that retrieves five chunks and asks the model to "answer the question" gets a fluent reply anyway, drawn from what the model knows about other hosting providers. The answer reads as policy, and it is invented.

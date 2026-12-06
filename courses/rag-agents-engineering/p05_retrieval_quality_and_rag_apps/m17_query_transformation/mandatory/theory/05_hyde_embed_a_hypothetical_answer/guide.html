@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HyDE: embed a hypothetical answer — Forward Deployed Prep</title>
+<meta name="description" content="Why an invented answer can retrieve better than the question, which embedding calls run the LLM, and how to test HyDE on a private corpus: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.2</span><span class="c-mid">Query Transformation &amp; Routing</span><span class="c-sm">/</span><span class="c-sm">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.2 · Lesson 5</div>
+    <h1>HyDE: embed a hypothetical answer</h1>
+    <p class="standfirst">Search with an invented answer, because answers look like documents and questions do not. This guide covers why a made-up answer can retrieve better than the question, which embedding calls run the LLM, how averaging several guesses steadies the key, and how to test HyDE on a private corpus before you switch it on.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.2 Query Transformation &amp; Routing</b></span>
+      <span>Lesson <b>5 of T6.2</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The hypothetical answer is <em>only a search key</em>: it is embedded, then thrown away, and only real chunks come back. Whether it helps depends on its <em>vocabulary</em>, so test it on your golden set before you trust it on a private corpus.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Question or answer as key</a>
+      <a href="#s3"><span class="n">03</span> Two models, one index</a>
+      <a href="#s4"><span class="n">04</span> Several answers</a>
+      <a href="#s5"><span class="n">05</span> One question, three keys</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a question is not shaped like its answer</h2></div>
+        <p>Lessons 2 to 4 of T6.2 changed the question's words or its scope. The result was still a question: short, interrogative, unlike the passage that answers it. Lesson 1 of T6.2 called that the <strong>shape</strong> half of the query–document asymmetry.</p>
+        <div class="callout blue">
+          <span class="lbl">The example question</span>
+          <p>A Larkspur customer asks: “What happens if my server goes down?”</p>
+        </div>
+        <p>On the T5.1 TF-IDF index the question shares one word with the handbook, “server”. The top two chunks are <code>reboot</code> (0.416) and <code>sizing</code> (0.389). The two evidence chunks, <code>sla</code> and <code>incidents</code>, are not there, and recall at 2 is <strong>0.00</strong>.</p>
+        <p><strong>HyDE</strong> (Hypothetical Document Embeddings, Gao et al., arXiv:2212.10496) attacks the shape. Instead of embedding the question, it asks an LLM to write an answer, embeds that answer and searches with its vector. An invented answer is declarative, long and full of the vocabulary documentation uses, so it lands nearer the real passage than the question does.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you retrieve the right passage for a short, vague question whose words barely overlap with the document that answers it, without letting an invented answer reach the user?</p>
+        </div>
+        <p>The answer this page builds: write a hypothetical answer, use it as a <strong>search key only</strong>, embed it with the same model that built the index, and measure on your own golden set whether the guesses use your corpus's words.</p>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two search keys: the question or an invented answer</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Plain retrieval</span>
+            <h3>Embed the question</h3>
+            <ul>
+              <li>One embedding call per query.</li>
+              <li>Retrieves what is there, in the corpus's own terms.</li>
+              <li>Strong when the question already reads like a document.</li>
+              <li>Often misses on short or vague questions.</li>
+            </ul>
+            <p class="fitline">Best fit: questions that <b>already share the corpus's vocabulary</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">HyDE</span>
+            <h3>Embed a hypothetical answer</h3>
+            <ul>
+              <li>One LLM call plus one embedding call per query.</li>
+              <li>The LLM supplies vocabulary the short question lacks.</li>
+              <li>The answer may state wrong facts; it is discarded after embedding.</li>
+              <li>On a niche or private corpus the LLM can invent jargon and steer away from the right chunk.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>short, vague questions</b> on a corpus the guesses can describe.</p>
+          </div>
+        </div>
+        <h3>Decision flow</h3>
+        <ol>
+          <li>Run the golden set with plain retrieval and note which questions miss.</li>
+          <li>If the misses are short or vague, try HyDE with a prompt written in the corpus's genre.</li>
+          <li>Run the golden set again with HyDE and compare recall per question.</li>
+          <li>Route only the questions that gain; exact codes go to BM25 (T6.1) and compound questions to decomposition (lesson 6 of T6.2).</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Plain retrieval</th><th>HyDE</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cost per query</strong></td><td>One embedding call</td><td>One LLM call plus one embedding call</td></tr>
+            <tr><td><strong>Short or vague questions</strong></td><td>Often misses</td><td>The LLM supplies the missing vocabulary</td></tr>
+            <tr><td><strong>Niche or private corpus</strong></td><td>Retrieves what is there</td><td>The LLM can invent jargon and steer away from the right chunk</td></tr>
+            <tr><td><strong>Questions that already read like documents</strong></td><td>Strong</td><td>No better, sometimes worse</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">HyDE trades one LLM call for a better-shaped search key.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The pipeline: two models, one index</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 215" role="img" aria-label="HyDE pipeline: the question goes to an LLM that writes a hypothetical answer, the answer is embedded with the same model that built the index, the vector searches the index and real chunks come back; the hypothetical answer is discarded after embedding">
+            <defs>
+              <marker id="h1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="h1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="40" width="100" height="52" rx="8" class="dg-node"/>
+            <text x="56" y="70" text-anchor="middle" class="dg-label">question</text>
+            <line x1="106" y1="66" x2="126" y2="66" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#h1a)"/>
+            <rect x="130" y="40" width="176" height="52" rx="8" class="dg-nodeA"/>
+            <text x="218" y="62" text-anchor="middle" class="dg-label" fill="#2F4BD8">LLM writes a</text>
+            <text x="218" y="80" text-anchor="middle" class="dg-label" fill="#2F4BD8">hypothetical answer</text>
+            <line x1="306" y1="66" x2="326" y2="66" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#h1b)"/>
+            <rect x="330" y="40" width="176" height="52" rx="8" class="dg-nodeA"/>
+            <text x="418" y="62" text-anchor="middle" class="dg-label" fill="#2F4BD8">embed the answer</text>
+            <text x="418" y="80" text-anchor="middle" class="dg-label" fill="#2F4BD8">same model as index</text>
+            <line x1="506" y1="66" x2="526" y2="66" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#h1b)"/>
+            <rect x="530" y="40" width="176" height="52" rx="8" class="dg-nodeA"/>
+            <text x="618" y="62" text-anchor="middle" class="dg-label" fill="#2F4BD8">search the index</text>
+            <text x="618" y="80" text-anchor="middle" class="dg-label" fill="#2F4BD8">by vector</text>
+            <line x1="706" y1="66" x2="726" y2="66" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#h1a)"/>
+            <rect x="730" y="40" width="184" height="52" rx="8" class="dg-node"/>
+            <text x="822" y="62" text-anchor="middle" class="dg-label">real chunks</text>
+            <text x="822" y="80" text-anchor="middle" class="dg-label">to the answer prompt</text>
+            <line x1="418" y1="92" x2="418" y2="136" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#h1a)"/>
+            <rect x="288" y="140" width="260" height="52" rx="8" class="dg-node" stroke-dasharray="5 4"/>
+            <text x="418" y="162" text-anchor="middle" class="dg-label">discarded after embedding</text>
+            <text x="418" y="180" text-anchor="middle" class="dg-label">never shown to the user</text>
+            <text x="618" y="128" text-anchor="middle" class="dg-label" fill="#8A90A0">index built plainly:</text>
+            <text x="618" y="146" text-anchor="middle" class="dg-label" fill="#8A90A0">no LLM per chunk</text>
+          </svg>
+          <figcaption>HyDE: the invented answer is a search key; only real chunks come back.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Write a hypothetical answer in the corpus's genre</h4>
+            <p>An LLM answers the question as if it were a passage from the corpus. The wrapper ships with built-in prompt templates inherited from the datasets the paper used; the general one asks the model to “write a passage to answer the question”. Notebook <code>05a</code> writes its own prompt instead, asking for an excerpt from technical documentation, so the hypothetical answer matches the genre of the indexed chunks.</p>
+            <p class="small muted"><strong>Interview signal:</strong> the prompt is a retrieval knob. Ask for text that looks like your chunks, not for a helpful answer.</p>
+          </div>
+          <div class="step">
+            <h4>Embed it with the model that built the index</h4>
+            <p>HyDE always needs two models: an LLM to write and an embedding model to embed. The embedding model must be the one that built the index, or the vectors are not comparable. <code>05a</code> uses <code>text-embedding-3-small</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Search, then discard the guess</h4>
+            <p>The vector searches the index like any query vector. The hypothetical answer may state wrong facts, and that does not matter: it is discarded after embedding, never reaches the user and never enters the context. The answer is built from the real chunks that come back.</p>
+          </div>
+          <div class="step">
+            <h4>Keep indexing plain</h4>
+            <p>The index itself is built without the LLM. Documents are already answer-shaped, and indexing through an LLM would cost a generation per chunk.</p>
+          </div>
+        </div>
+
+        <h3>The two embedding paths of the HyDE embedder</h3>
+        <p>LangChain packages the steps as a hypothetical document embedder, which behaves differently for the two methods every embedding model has:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Method</th><th>Called when</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Embed documents</strong></td><td>Building the index</td><td>Passes straight through to the base embedder; no LLM call</td></tr>
+            <tr><td><strong>Embed query</strong></td><td>Every search</td><td>Runs the LLM, then embeds the generated text</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Notebook <code>05a</code> checks the first row: a document embedded through the HyDE wrapper matches its plain embedding. That pass-through makes the wrapper a drop-in. Hand it to a vector store as its embedding model, and indexing stays plain while every similarity search applies HyDE.</p>
+        <div class="callout blue">
+          <span class="lbl">Cost model</span>
+          <p>Plain retrieval: one embedding call per query. HyDE: one LLM call plus one embedding call per query. Indexing cost is unchanged, because document embedding passes straight through.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Several hypothetical answers, one averaged key</h2></div>
+        <p>The paper generates several hypothetical answers and averages their embeddings. No single invention then dominates the search vector: a jargon guess averaged with two good ones pulls the vector less.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="HyDE with several answers: an LLM writes three answers at temperature 0.8, each is embedded, the three vectors are averaged into one search key, and the mutual similarity of the answers is checked; near 1.0 means averaging bought nothing">
+            <defs>
+              <marker id="h2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="h2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="82" width="96" height="52" rx="8" class="dg-node"/>
+            <text x="54" y="112" text-anchor="middle" class="dg-label">question</text>
+            <line x1="102" y1="108" x2="122" y2="108" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#h2a)"/>
+            <rect x="126" y="82" width="190" height="52" rx="8" class="dg-nodeB"/>
+            <text x="221" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">LLM writes 3 answers</text>
+            <text x="221" y="122" text-anchor="middle" class="dg-label" fill="#0B7A5C">temperature 0.8</text>
+            <line x1="316" y1="100" x2="352" y2="42" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#h2b)"/>
+            <line x1="316" y1="108" x2="352" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#h2b)"/>
+            <line x1="316" y1="116" x2="352" y2="174" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#h2b)"/>
+            <rect x="356" y="18" width="150" height="44" rx="8" class="dg-nodeB"/>
+            <text x="431" y="44" text-anchor="middle" class="dg-label" fill="#0B7A5C">embed answer 1</text>
+            <rect x="356" y="86" width="150" height="44" rx="8" class="dg-nodeB"/>
+            <text x="431" y="112" text-anchor="middle" class="dg-label" fill="#0B7A5C">embed answer 2</text>
+            <rect x="356" y="154" width="150" height="44" rx="8" class="dg-nodeB"/>
+            <text x="431" y="180" text-anchor="middle" class="dg-label" fill="#0B7A5C">embed answer 3</text>
+            <line x1="506" y1="40" x2="542" y2="98" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#h2b)"/>
+            <line x1="506" y1="108" x2="542" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#h2b)"/>
+            <line x1="506" y1="176" x2="542" y2="118" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#h2b)"/>
+            <rect x="546" y="82" width="170" height="52" rx="8" class="dg-nodeB"/>
+            <text x="631" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">average the</text>
+            <text x="631" y="122" text-anchor="middle" class="dg-label" fill="#0B7A5C">3 vectors</text>
+            <line x1="716" y1="108" x2="736" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#h2b)"/>
+            <rect x="740" y="82" width="174" height="52" rx="8" class="dg-node"/>
+            <text x="827" y="104" text-anchor="middle" class="dg-label">search the index</text>
+            <text x="827" y="122" text-anchor="middle" class="dg-label">once, by vector</text>
+            <line x1="631" y1="134" x2="631" y2="182" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#h2a)"/>
+            <rect x="536" y="186" width="190" height="52" rx="8" class="dg-node"/>
+            <text x="631" y="208" text-anchor="middle" class="dg-label">mutual similarity</text>
+            <text x="631" y="226" text-anchor="middle" class="dg-label">near 1.0: no gain</text>
+          </svg>
+          <figcaption>HyDE with several hypothetical answers: one search, with a key no single guess controls.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Generate three answers at temperature 0.8</h4>
+            <p>LangChain's current wrapper cannot do this: its chain returns one string, and its averaging step always averages exactly one vector. <code>05a</code> therefore generates three answers itself at temperature 0.8.</p>
+          </div>
+          <div class="step">
+            <h4>Embed each and average the vectors</h4>
+            <p>Each answer is embedded with the index's model and the three vectors are averaged into one search key. The index is searched once.</p>
+            <p class="small muted"><strong>Trade-off:</strong> three generations cost three times the generation cost of one.</p>
+          </div>
+          <div class="step">
+            <h4>Check whether the answers differ</h4>
+            <p><code>05a</code> checks how similar the three answers are to each other. A cosine similarity near 1.0 means the answers are near-identical, and the average bought nothing for three times the generation cost. The notebook sets no cut-off for “near-identical”; pick one from your own runs.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">The two optional variants</span>
+          <p>Notebook <code>05b</code> builds HyDE by hand, then with LangChain's wrapper and a custom prompt. Notebook <code>05c</code> asks for one hypothetical document sized to the index's chunk length, so the search key and the chunks have the same shape.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>One question, three search keys, and the failure cases</h2></div>
+        <p>Here is the outage question searched three ways on the T5.1 TF-IDF index. The two hypothetical answers are hand-written to show the two outcomes; an LLM would write something similar.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Search key</th><th>Top 3 retrieved</th><th>Recall at 2</th></tr></thead>
+          <tbody>
+            <tr><td>The question: <em>What happens if my server goes down?</em></td><td><code>reboot</code> 0.416, <code>sizing</code> 0.389, <code>export</code> 0.217</td><td class="num">0.00</td></tr>
+            <tr><td>A good guess: “…the uptime guarantee applies. When availability falls below the promised level because of an outage, customers receive service credits, and the status page posts incident updates until recovery.”</td><td><code>sla</code> 0.476, <code>incidents</code> 0.423, <code>reboot</code> 0.100</td><td class="num"><strong>1.00</strong></td></tr>
+            <tr><td>A jargon guess: “…the platform automatically fails over to a standby node in another zone, and live migration restores your virtual machine without data loss.”</td><td><code>export</code> 0.511, <code>reboot</code> 0.275, <code>sizing</code> 0.257</td><td class="num">0.00</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The same question searched by itself and by two hypothetical answers (T5.1 index, TF-IDF; both answers illustrative).</p>
+
+        <h3>Why the two guesses split</h3>
+        <ol>
+          <li><strong>The question</strong> matches on “server” only, so it lands on the server chunks.</li>
+          <li><strong>The good guess</strong> uses the handbook's words, “availability”, “outage”, “service credits”, “incident”, and finds both evidence chunks.</li>
+          <li><strong>The jargon guess</strong> describes how a different provider handles failure. Its words (“data”, “loss”, “zone”) pull the search toward the <code>export</code> chunk.</li>
+        </ol>
+        <p>The lesson calls the third case <strong>invented jargon</strong>: a confident hypothetical answer written in vocabulary the corpus never uses. No model was trained on Larkspur's handbook. Its hypothetical answers come from what it knows about hosting providers in general, and the table shows both outcomes that knowledge can produce.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Invented jargon</div>
+            <span class="k">Risk</span>
+            <p class="small">The guess uses words the private corpus never uses and steers the search to the wrong chunk.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Prompt in the handbook's genre, and average three answers so no single guess dominates.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Run the golden set with and without HyDE and compare recall per question.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A mismatched embedder</div>
+            <span class="k">Risk</span>
+            <p class="small">The answer is embedded with a different model from the index, so query and chunk vectors are not comparable.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Give the HyDE wrapper the base embedder that built the index.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">As <code>05a</code> does, check a document embedded through the wrapper matches its plain embedding.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Averaging that buys nothing</div>
+            <span class="k">Risk</span>
+            <p class="small">Three near-identical answers cost three generations and give the same key as one.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Generate several answers only when single guesses vary.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Log the mutual cosine similarity of the answers; near 1.0 means drop to one.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: invented jargon on a private corpus</span>
+          <p>The guesses come from the model's general knowledge. On a corpus no model was trained on, a confident guess can be fluent and still use none of the corpus's words.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat the guess as a key, not an answer.</b> Embed it, discard it, and build the response only from the real chunks that come back.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Prompt in the corpus's genre.</b> For Larkspur: “Write a short excerpt from a cloud hosting provider's support handbook that answers…”. <code>05a</code> asks for an excerpt from technical documentation for the same reason.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Reuse the index's embedder.</b> The wrapper passes document embedding straight through, so indexing stays plain and only queries pay for the LLM.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Average three answers when single guesses vary.</b> Check their mutual similarity to see whether the extra calls buy anything.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Run the golden set twice.</b> With and without HyDE, counting the overlap and the recall per question, as <code>05a</code> ends by doing.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Route only short, vague questions to HyDE.</b> Exact codes go to BM25 (T6.1), compound questions to decomposition (lesson 6 of T6.2).</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the gap</h4><p>A question is short and interrogative; the passage that answers it is declarative and uses different words. That is the shape half of the asymmetry.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>State the move</h4><p>Have an LLM write an answer, embed the answer instead of the question, and search with that vector.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Defuse the hallucination worry</h4><p>The guess is a search key only. It never reaches the user or the context; only real chunks come back.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Pin the models</h4><p>Two models: an LLM to write, and the embedder that built the index. Indexing stays plain.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Name the risk</h4><p>Invented jargon on a private corpus. Show the outage example: a good guess lifts recall at 2 from 0.00 to 1.00, a jargon guess leaves it at 0.00.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Prove it before shipping</h4><p>Golden set with and without HyDE, a genre prompt, averaged answers when guesses vary, and routing so only vague questions pay for it.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Mechanism</strong></td><td>Embed a hypothetical answer; answers are document-shaped and land nearer the real passage.</td></tr>
+            <tr><td><strong>Models</strong></td><td>LLM writes; the index's own embedder embeds. Document embedding passes through; query embedding runs the LLM.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>One LLM call plus one embedding call per query, against one embedding call; three answers cost three generations.</td></tr>
+            <tr><td><strong>Quality risk</strong></td><td>Invented jargon on a niche or private corpus; questions that already read like documents gain nothing and can lose.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Golden set with and without HyDE, overlap and recall per question; mutual similarity of averaged answers.</td></tr>
+            <tr><td><strong>Placement</strong></td><td>Behind a router: short and vague questions only, exact codes to BM25, compound questions to decomposition.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson's outage table uses TF-IDF and hand-written guesses. HyDE is designed for dense embeddings; that index shows the vocabulary effect clearly but not the full embedding-space effect. Notebook <code>05a</code> uses <code>text-embedding-3-small</code> and model-written answers, and prints chunks rather than recall. The lesson sets no threshold for “near-identical” answers and does not measure how often a model writes a jargon guess. Propose those measurements on your golden set as extensions; do not quote them as results.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>HyDE</h4>
+            <p class="small muted">A genre prompt, the pass-through check, three answers at temperature 0.8 averaged with a mutual-similarity check, and a golden-set comparison.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/05a_hyde.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/mandatory/notebook/05a_hyde.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>HyDE walkthrough</h4>
+            <p class="small muted">HyDE built by hand, then with LangChain's wrapper and a custom prompt.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/05b_hyde_walkthrough.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/05b_hyde_walkthrough.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>HyDE sized to the chunks</h4>
+            <p class="small muted">One hypothetical document sized to the index's chunk length, so key and chunks share a shape.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/05c_hyde_rag_techniques.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/optional/notebook/05c_hyde_rag_techniques.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live LLM and embedding calls against your API keys. Generated answers change from run to run, so compare runs by the chunks they retrieve rather than by the wording of the guesses.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with four lines</h2>
+          <ol>
+            <li>HyDE embeds an LLM-written answer instead of the question, because an answer-shaped text lands nearer the real passage; on the outage question a good guess lifts recall at 2 from 0.00 to 1.00.</li>
+            <li>A guess in vocabulary the corpus never uses (invented jargon) misleads the search, and the risk is highest on a private corpus such as Larkspur's.</li>
+            <li>Embed with the same model that built the index: the HyDE embedder runs the LLM only for queries.</li>
+            <li>Test on the golden set before turning it on, and route only short, vague questions to it.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The hypothetical answer HyDE writes may state wrong facts. Why does that not mislead the user?</summary>
+          <div class="a"><p>It is only a search key. It is embedded, then discarded: it never reaches the user and never enters the context. The chunks that come back from the index are real, and the answer is built from them.</p></div>
+        </details>
+        <details>
+          <summary>Two hypothetical answers to the outage question give recall at 2 of 1.00 and 0.00. What separates them?</summary>
+          <div class="a"><p>Vocabulary. The good guess uses the handbook's words (availability, outage, service credits, incident) and retrieves <code>sla</code> and <code>incidents</code>. The jargon guess describes failover and live migration, words the handbook never uses, and its “data loss” pulls the search to the <code>export</code> chunk.</p></div>
+        </details>
+        <details>
+          <summary>You pass the HyDE embedder to a vector store to build the Larkspur index. Does indexing call the LLM, and what must the base embedder be?</summary>
+          <div class="a"><p>No. Embedding documents passes straight through to the base embedder, so indexing stays plain; only query embedding runs the LLM. The base embedder must be the model that built the index, or the query and chunk vectors are not comparable.</p></div>
+        </details>
+        <details>
+          <summary>Your three averaged hypothetical answers have a mutual cosine similarity close to 1.0. What does that tell you?</summary>
+          <div class="a"><p>The answers are near-identical, so the average bought nothing for three times the generation cost. One answer would give almost the same key. The lesson sets no cut-off for “near-identical”; choose one from your own runs.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>HyDE: embed a hypothetical answer · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/retrieval-quality-engineering/query-transformation-and-routing">More in T6.2 →</a></span>
+  </div>
+</footer>
+</body>
+</html>

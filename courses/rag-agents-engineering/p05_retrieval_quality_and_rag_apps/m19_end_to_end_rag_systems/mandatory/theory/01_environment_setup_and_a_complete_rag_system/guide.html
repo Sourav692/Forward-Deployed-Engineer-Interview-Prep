@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Environment setup and a complete RAG system — Forward Deployed Prep</title>
+<meta name="description" content="How a complete RAG system indexes once and answers per question, the three parts of a grounded prompt, and what the simple chain throws away: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.4</span><span class="c-mid">End-to-End RAG Systems</span><span class="c-sm">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.4 · Lesson 1</div>
+    <h1>Environment setup and a complete RAG system</h1>
+    <p class="standfirst">A complete RAG system has two halves: an index built once and a chain that runs per question. This guide traces both, shows the three parts a grounded prompt needs, and names the two things the simple chain gets wrong: it throws its sources away, and one setup call quietly embeds characters.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.4 End-to-End RAG Systems</b></span>
+      <span>Notebooks <b>01a, 01b, 01c</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A grounded answer needs <em>evidence, a limit and a way out</em>. A checkable answer also needs its sources kept, and the simple chain formats them away.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two halves</a>
+      <a href="#s3"><span class="n">03</span> The index, built once</a>
+      <a href="#s4"><span class="n">04</span> The chain, per question</a>
+      <a href="#s5"><span class="n">05</span> One run and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a fluent answer with nothing behind it</h2></div>
+        <p>Modules T6.1 to T6.3 made retrieval find more, rank better and fit the budget. T6.4 turns a retrieval pipeline into a system someone can rely on, and starts by building one end to end.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur customer asks <em>Does Larkspur offer a free tier?</em> The handbook says nothing about one. A chain that retrieves five chunks and asks the model to “answer the question” gets a fluent reply anyway, drawn from what the model knows about other hosting providers. The answer reads as policy, and it is invented.</p>
+        </div>
+        <p><strong>Grounded generation</strong> means the answer comes from evidence the system retrieved for this question, and the model is told to use nothing else. The lesson builds that system in two halves: an index built once, and a chain that runs per question.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you build a RAG system whose answers come only from retrieved evidence, that refuses when the evidence is missing, and whose answers a reviewer can check afterwards?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves of one system</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Offline half</span>
+            <h3>The index, built once</h3>
+            <ul>
+              <li>Loads two kinds of source: a Wikipedia sample in JSON lines and a folder of sample PDFs.</li>
+              <li>Splits only the PDFs; articles stay whole.</li>
+              <li>Embeds with <code>text-embedding-3-small</code> at 1,536 dimensions.</li>
+              <li>Stores in Chroma on disk, set to cosine distance.</li>
+            </ul>
+            <p class="fitline">Runs <b>before the first question</b> arrives.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Online half</span>
+            <h3>The chain, per question</h3>
+            <ul>
+              <li>Retrieves with similarity search, <code>k = 5</code>.</li>
+              <li>Formats the chunks into plain text inside the prompt.</li>
+              <li>Prompts with a limit and a way out.</li>
+              <li>Generates with <code>gpt-4o-mini</code> at temperature 0.</li>
+            </ul>
+            <p class="fitline">Runs <b>once per question</b>, against the persisted store.</p>
+          </div>
+        </div>
+        <h3>What ties the halves together</h3>
+        <p class="muted">The chain can only use the index if both halves agree on three things:</p>
+        <ol>
+          <li><strong>The same collection name</strong>: the notebook reopens the store from disk by name.</li>
+          <li><strong>The same embedding model</strong>: a question asked tomorrow lands in the same 1,536-dimension space as today’s chunks.</li>
+          <li><strong>The same distance</strong>: the store is set to cosine; without that setting Chroma uses Euclidean distance (lesson 4 of T5.1).</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Index (offline)</th><th>Chain (online)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>When does it run?</strong></td><td>Once, before any question</td><td>Per question</td></tr>
+            <tr><td><strong>What does it read?</strong></td><td>Wikipedia JSON lines and sample PDFs</td><td>The question and the five retrieved chunks</td></tr>
+            <tr><td><strong>What does it produce?</strong></td><td>A persisted Chroma collection</td><td>The model’s message</td></tr>
+            <tr><td><strong>Where it goes wrong</strong></td><td>Embedding characters instead of chunks</td><td>Ungrounded fills and formatted-away sources</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The index, built once</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Indexing half of notebook 01b: Wikipedia JSON lines go through a JSON loader that keeps title, id and source as metadata; sample PDFs go through a PDF loader and a splitter at 3,500 characters with 200 overlap; both are embedded with text-embedding-3-small at 1,536 dimensions and stored in Chroma on disk with cosine distance">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- row 1: "Wikipedia sample" 16 => 139 -->
+            <rect x="6" y="30" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="91" y="54" text-anchor="middle" class="dg-label">Wikipedia sample</text>
+            <text x="91" y="72" text-anchor="middle" class="dg-label">JSON lines</text>
+            <line x1="176" y1="58" x2="212" y2="58" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <!-- "one article per doc" 19 => 161 -->
+            <rect x="216" y="30" width="200" height="56" rx="8" class="dg-nodeA"/>
+            <text x="316" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">JSON loader</text>
+            <text x="316" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">one article per doc</text>
+            <line x1="416" y1="58" x2="452" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <!-- "title, id, source" 17 => 146 -->
+            <rect x="456" y="30" width="210" height="56" rx="8" class="dg-nodeA"/>
+            <text x="561" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">metadata kept:</text>
+            <text x="561" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">title, id, source</text>
+            <!-- row 2 -->
+            <rect x="6" y="150" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="91" y="183" text-anchor="middle" class="dg-label">sample PDFs</text>
+            <line x1="176" y1="178" x2="212" y2="178" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="216" y="150" width="200" height="56" rx="8" class="dg-nodeA"/>
+            <text x="316" y="174" text-anchor="middle" class="dg-label" fill="#2F4BD8">PDF loader</text>
+            <text x="316" y="192" text-anchor="middle" class="dg-label" fill="#2F4BD8">one doc per page</text>
+            <line x1="416" y1="178" x2="452" y2="178" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <!-- "3,500 chars, 200 overlap" 24 => 197 -->
+            <rect x="456" y="150" width="210" height="56" rx="8" class="dg-nodeA"/>
+            <text x="561" y="174" text-anchor="middle" class="dg-label" fill="#2F4BD8">splitter</text>
+            <text x="561" y="192" text-anchor="middle" class="dg-label" fill="#2F4BD8">3,500 chars, 200 overlap</text>
+            <!-- embed: "text-embedding-3-small" 22 => 182 -->
+            <line x1="666" y1="58" x2="704" y2="92" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="666" y1="178" x2="704" y2="130" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="708" y="76" width="206" height="72" rx="8" class="dg-nodeA"/>
+            <text x="811" y="98" text-anchor="middle" class="dg-label" fill="#2F4BD8">embed</text>
+            <text x="811" y="116" text-anchor="middle" class="dg-label" fill="#2F4BD8">text-embedding-3-small</text>
+            <text x="811" y="134" text-anchor="middle" class="dg-label" fill="#2F4BD8">1,536 dimensions</text>
+            <line x1="811" y1="148" x2="811" y2="180" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <!-- "cosine distance" 15 => 132 -->
+            <rect x="728" y="184" width="166" height="56" rx="8" class="dg-node"/>
+            <text x="811" y="208" text-anchor="middle" class="dg-label">Chroma on disk</text>
+            <text x="811" y="226" text-anchor="middle" class="dg-label">cosine distance</text>
+          </svg>
+          <figcaption>The indexing half of 01b. Articles stay whole; only the PDFs are split.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Load two kinds of source</h4>
+            <p>A JSON-lines loader reads the Wikipedia sample one article per document, keeping title, id and source as metadata. A PDF loader reads every PDF in a sample folder, one document per page.</p>
+          </div>
+          <div class="step">
+            <h4>Split only what is too long</h4>
+            <p>The PDFs are split into 3,500-character chunks with 200 of overlap. Wikipedia articles stay whole.</p>
+          </div>
+          <div class="step">
+            <h4>Embed and persist</h4>
+            <p>Every chunk is embedded with <code>text-embedding-3-small</code> (1,536 dimensions) and stored in Chroma, persisted to disk and set to cosine distance. Persisting matters for the second half: the chain reopens the store from disk with the same collection name and the same embedding model.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>What 01b does</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Load</strong></td><td>JSON-lines loader for the Wikipedia sample (title, id, source kept); PDF loader for every PDF in a sample folder</td></tr>
+            <tr><td><strong>Split</strong></td><td>3,500-character chunks, 200 overlap, PDFs only</td></tr>
+            <tr><td><strong>Embed</strong></td><td><code>text-embedding-3-small</code>, 1,536 dimensions</td></tr>
+            <tr><td><strong>Store</strong></td><td>Chroma, persisted to disk, cosine distance</td></tr>
+            <tr><td><strong>Retrieve</strong></td><td>Similarity search, <code>k = 5</code></td></tr>
+            <tr><td><strong>Generate</strong></td><td>A small chat model at temperature 0, with a prompt that restricts it to the retrieved context</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout blue">
+          <span class="lbl">Interview signal</span>
+          <p>Say out loud that the query must be embedded by the model that embedded the chunks, and that the store’s distance setting is explicit. Both are silent failures if they drift between the halves.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>The chain, per question</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="The 01b chain: the question goes to a similarity retriever with k equal to 5, format_docs keeps page_content only and drops the metadata, the prompt takes the question unchanged and the context, gpt-4o-mini at temperature 0 generates, and the chain returns the AIMessage only">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="90" width="110" height="50" rx="8" class="dg-node"/>
+            <text x="61" y="119" text-anchor="middle" class="dg-label">question</text>
+            <line x1="116" y1="115" x2="142" y2="115" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <!-- "similarity, k = 5" 17 => 146 -->
+            <rect x="146" y="90" width="170" height="50" rx="8" class="dg-nodeB"/>
+            <text x="231" y="110" text-anchor="middle" class="dg-label" fill="#0B7A5C">retriever</text>
+            <text x="231" y="128" text-anchor="middle" class="dg-label" fill="#0B7A5C">similarity, k = 5</text>
+            <line x1="316" y1="115" x2="342" y2="115" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <!-- "page_content only" 17 => 146 -->
+            <rect x="346" y="90" width="190" height="50" rx="8" class="dg-nodeB"/>
+            <text x="441" y="110" text-anchor="middle" class="dg-label" fill="#0B7A5C">format_docs</text>
+            <text x="441" y="128" text-anchor="middle" class="dg-label" fill="#0B7A5C">page_content only</text>
+            <!-- note: "metadata dropped" 16 => 139 -->
+            <rect x="351" y="10" width="180" height="40" rx="8" class="dg-node"/>
+            <text x="441" y="35" text-anchor="middle" class="dg-label">metadata dropped</text>
+            <line x1="441" y1="50" x2="441" y2="86" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrC)"/>
+            <line x1="536" y1="115" x2="562" y2="115" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <!-- "limit + way out" 15 => 132 -->
+            <rect x="566" y="90" width="170" height="50" rx="8" class="dg-nodeB"/>
+            <text x="651" y="110" text-anchor="middle" class="dg-label" fill="#0B7A5C">prompt</text>
+            <text x="651" y="128" text-anchor="middle" class="dg-label" fill="#0B7A5C">limit + way out</text>
+            <line x1="736" y1="115" x2="762" y2="115" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <!-- "temperature 0" 13 => 118 -->
+            <rect x="766" y="90" width="148" height="50" rx="8" class="dg-nodeB"/>
+            <text x="840" y="110" text-anchor="middle" class="dg-label" fill="#0B7A5C">gpt-4o-mini</text>
+            <text x="840" y="128" text-anchor="middle" class="dg-label" fill="#0B7A5C">temperature 0</text>
+            <!-- output: "AIMessage only" 14 => 125 -->
+            <line x1="840" y1="90" x2="840" y2="54" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <rect x="766" y="10" width="148" height="40" rx="8" class="dg-node"/>
+            <text x="840" y="35" text-anchor="middle" class="dg-label">AIMessage only</text>
+            <!-- question passed through -->
+            <path d="M 61 140 L 61 196 L 651 196 L 651 144" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrC)"/>
+            <text x="356" y="216" text-anchor="middle" class="dg-label">question, passed through unchanged</text>
+          </svg>
+          <figcaption>The 01b chain. The retrieved chunks become plain text inside the prompt, and only the model’s message comes back.</figcaption>
+        </figure>
+
+        <h3>The three parts of a grounded prompt</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Part</th><th>01b’s wording</th><th>What it prevents</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Evidence for this question</strong></td><td>The five retrieved chunks</td><td>The model answering from the whole of its training</td></tr>
+            <tr><td><strong>A limit</strong></td><td>“Answer the following question using only the following pieces of retrieved context”</td><td>Blending in outside knowledge</td></tr>
+            <tr><td><strong>A way out</strong></td><td>“If the answer is not in the context, do not make up answers, just say that you don’t know”</td><td>A forced answer when the evidence is missing</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The third part is the one most often left out. Without a permitted refusal, a model asked about something the context lacks answers from what it learned in training. The lesson calls that an <strong>ungrounded fill</strong>: the free-tier answer above.</p>
+
+        <h3>Same retrieval, three prompts</h3>
+        <p class="muted small">The free-tier question through three versions of the prompt. Retrieval is identical; only the instructions change. Illustrative: the expected behaviour of each prompt, not a recorded run.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Prompt</th><th>What the model may use</th><th>Likely answer</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Question only</strong>: the chunks and “answer the question”</td><td>The chunks and anything it learned in training</td><td>A confident free-tier description borrowed from other providers: an ungrounded fill</td></tr>
+            <tr><td><strong>Limit, no way out</strong></td><td>The chunks, but it must still produce an answer</td><td>A stretched reading of the nearest chunk, such as the pricing page, presented as if it settled the question</td></tr>
+            <tr><td><strong>All three parts</strong></td><td>The chunks, with refusal as a permitted answer</td><td>“I don’t know”; whether a given model complies is measured, not assumed</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The instruction lowers the rate of ungrounded fills; it does not guarantee compliance. A model can still blend in outside knowledge or misread a chunk. Put questions with no answer in the golden set and count the refusals. Later modules (T9.2 and T9.5) add a second call that grades the answer against its evidence.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>One run, and three failure cases</h2></div>
+
+        <h3>What grounding should produce</h3>
+        <p class="muted small">Two Larkspur questions. Illustrative: expected answers, not a recorded run.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Retrieved evidence</th><th>Grounded answer</th></tr></thead>
+          <tbody>
+            <tr><td><em>Can I export my data after I cancel my plan?</em></td><td><code>export</code>, <code>retention</code></td><td>Yes, within 30 days, from Settings, then Data</td></tr>
+            <tr><td><em>Does Larkspur offer a free tier?</em></td><td>Nothing relevant</td><td>I don’t know</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Follow the export question through the chain</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>Receives</th><th>Passes on</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Retrieve</strong></td><td>The question, embedded once</td><td>Five documents, each with its text and its metadata (title, id, source)</td></tr>
+            <tr><td><strong>2. Format</strong></td><td>The five documents</td><td>One string of chunk text separated by blank lines; <strong>the metadata is dropped here</strong></td></tr>
+            <tr><td><strong>3. Prompt</strong></td><td>The question, unchanged, and the context string</td><td>One message with the limit, the way out, the question and the context</td></tr>
+            <tr><td><strong>4. Generate</strong></td><td>The filled prompt, at temperature 0</td><td>An answer that may quote a chunk, with no way to name which one</td></tr>
+            <tr><td><strong>5. Return</strong></td><td>The model’s message</td><td>The message only; <strong>the five documents from stage 1 are lost</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Stages 2 and 5 are where checkability ends. Lesson 2 of T6.4 keeps the documents in the output and gives the model their ids, so every sentence can point at its evidence.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Ungrounded fill</div>
+            <span class="k">Risk</span>
+            <p class="small">With no permitted refusal, the free-tier question gets an invented answer that reads as policy.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">All three parts in the prompt, including “just say that you don’t know”.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Unanswerable golden questions (free tier, GPU servers); track the refusal rate.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Formatted-away sources</div>
+            <span class="k">Risk</span>
+            <p class="small">The format step keeps only chunk text and the chain returns only the message. Nobody can check which chunk a sentence came from.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep the retrieved chunks and their metadata in the output (lesson 2 of T6.4).</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">The response object carries the documents the model read.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Character embedding</div>
+            <span class="k">Risk</span>
+            <p class="small">01b embeds “Hello, world!” with the batch method and gets 13 vectors: a Python string is iterable, so each character is embedded.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Use the single-query method, or a one-item list, which gives one 1,536-dimension vector.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">After every indexing run, check that the number of vectors equals the number of chunks.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Why the vector count check matters</span>
+          <p>The same mistake inside an indexing loop embeds characters and stores them without an error. The optional 01c notebook shows the check in practice: it builds the pipeline on FAISS from one climate-change PDF (1,000-character chunks, 200 overlap, <code>k = 2</code>). The 33-page PDF splits into <strong>97 chunks</strong>, and the reconstructed index matrix is <strong>97 by 1,536</strong>: one row per chunk.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write all three parts into the prompt.</b> Evidence, a limit (“using only the following pieces of retrieved context”) and a way out (“just say that you don’t know”). The way out is the part most often left out.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Test refusals with questions the corpus cannot answer.</b> Free tier and GPU servers go into the golden set, and the refusal rate becomes a tracked number.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Persist the index and reopen it with the same settings.</b> Same collection name, same embedding model, cosine distance set explicitly.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Split only what is too long.</b> Wikipedia articles stay whole; only the PDFs are cut into 3,500-character chunks with 200 overlap.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count vectors against chunks after indexing.</b> A one-line assertion catches the character-embedding bug that raises no error.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the chunks in the output.</b> Lesson 2 of T6.4 shows how to do it with one retrieval, so the sources shown are the ones the model read.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain the design in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Split the system in two</h4><p>An offline index built once and an online chain per question, joined by a persisted store.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Pin what the halves share</h4><p>Collection name, embedding model and distance must match, or queries land in the wrong space.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Ground the prompt</h4><p>Evidence for this question, a limit to use only it, and a way out when it is missing.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Measure refusals</h4><p>Unanswerable golden questions and a refusal rate; the instruction alone guarantees nothing.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Keep the evidence trail</h4><p>Return the chunks and their metadata so a reviewer can check any sentence.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Check the index</h4><p>Vectors equal chunks after every run; the character-embedding bug is silent otherwise.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ingestion</strong></td><td>Loaders per source type, which metadata to keep, which sources to split and at what size</td></tr>
+            <tr><td><strong>Index</strong></td><td>Embedding model and dimension, persistence, explicit distance function, re-opening with identical settings</td></tr>
+            <tr><td><strong>Generation</strong></td><td>The three-part grounded prompt, temperature 0, what happens when evidence is missing</td></tr>
+            <tr><td><strong>Quality</strong></td><td>Golden set with unanswerable questions, refusal rate, a grader that checks the answer against its evidence</td></tr>
+            <tr><td><strong>Auditability</strong></td><td>Returning chunks and metadata with the answer, so sentences can be traced</td></tr>
+            <tr><td><strong>Operational checks</strong></td><td>Vector count equals chunk count after indexing</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson’s notebooks run against Wikipedia articles and papers, not the Larkspur handbook; the Larkspur answers here are illustrative expectations. 01b implements the grounded prompt and a persisted Chroma index, and its chain still returns only the model’s message. A refusal-rate metric, a vector-count assertion and an answer grader are extensions to propose explicitly.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>The lesson is backed by three notebooks from the course repository:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>01a Setup</h4>
+            <p class="small muted">Environment setup: dependencies come from the repository root with uv, and API keys load from a .env file.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/01a_setup.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/01a_setup.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>01b Build a simple RAG system</h4>
+            <p class="small muted">Both halves: the JSON and PDF index on Chroma, and the grounded chain with <code>k = 5</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/01b_build_a_simple_rag_system.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/01b_build_a_simple_rag_system.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>01c Simple RAG over a PDF</h4>
+            <p class="small muted">The same pipeline on FAISS from one climate-change PDF, with the 97 by 1,536 index matrix.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/optional/notebook/01c_simple_rag_pdf.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/optional/notebook/01c_simple_rag_pdf.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>To run the notebooks as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages the notebook imports and set the API keys it requires.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks call hosted OpenAI embedding and chat models, so each run uses your <strong>API quota</strong>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with five lines</h2>
+          <ol>
+            <li>A complete RAG system is an index built once and a chain per question; both must share the embedding model, the collection and the distance.</li>
+            <li>Grounding needs three things in the prompt: evidence for this question, an instruction to use only it, and permission to say “I don’t know”.</li>
+            <li>Without the way out, the model fills gaps from training: an ungrounded fill.</li>
+            <li>The instruction does not guarantee compliance. Put unanswerable questions in the golden set and count the refusals.</li>
+            <li>A chain that formats only chunk text and returns only the answer cannot be checked. Keep the chunks and their metadata.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>A Larkspur assistant answers “Does Larkspur offer a free tier?” with a confident description of one. Which part of a grounded prompt is missing?</summary>
+          <div class="a"><p>Most likely the way out: permission to say “I don’t know” when the answer is not in the context. Without it, a model whose evidence lacks the answer fills the gap from training. Add it, then test with unanswerable golden questions and count the refusals, because the instruction alone does not guarantee compliance.</p></div>
+        </details>
+        <details>
+          <summary>The 01b chain’s answers are grounded, but a reviewer cannot tell which chunk any sentence came from. Why?</summary>
+          <div class="a"><p>The formatting step joins only the chunks’ text, so titles, ids and sources never reach the model, and the chain returns only the model’s message. There is no list of chunks to check against. Keeping the retrieved chunks in the output, as lesson 2 of T6.4 does, makes the answer checkable.</p></div>
+        </details>
+        <details>
+          <summary>Embedding “Hello, world!” returns 13 vectors. What went wrong, and why is it dangerous in an indexing loop?</summary>
+          <div class="a"><p>The batch method expects a list of strings, and a Python string is iterable, so each of its 13 characters was embedded separately. In an indexing loop the same mistake stores character vectors without an error. Use the single-query method or a one-item list, and check that vectors equal chunks after indexing.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Environment setup and a complete RAG system · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics →</a></span>
+  </div>
+</footer>
+</body>
+</html>

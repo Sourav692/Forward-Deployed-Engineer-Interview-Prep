@@ -13,6 +13,11 @@
 > - **Diagnose** two failures diversity cannot fix: losing needed evidence, and keeping a stale policy.
 > - **Choose** λ and the candidate pool from golden questions.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/retrieval-hybrid-rerank/maximal-marginal-relevance-for-diversity.html
+title: Maximal Marginal Relevance for diversity
+```
+
 Lesson 3 of T6.1 merged two ranked lists into one. Whatever the merge, the top of a ranked list tends to hold chunks that are near each other as well as near the question.
 
 Larkspur's handbook index holds the current refund policy and, left over from a migration, last year's: "full refund within 14 days … less than 50 GB" against today's "30 days … less than 100 GB". A customer asks *Can I get my money back on an annual plan and how long does it take?* Plain top-3 returns both refund-window versions and the refund-timing chunk. Two of three slots say nearly the same thing, and one of them is wrong.

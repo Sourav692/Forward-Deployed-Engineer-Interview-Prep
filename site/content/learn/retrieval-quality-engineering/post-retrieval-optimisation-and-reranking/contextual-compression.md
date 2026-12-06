@@ -13,6 +13,11 @@
 > - **Diagnose** a compressed chunk that lost the condition on a rule.
 > - **Plan** saving and spending together for one Larkspur pipeline.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/contextual-compression.html
+title: Contextual compression
+```
+
 Lessons 1 to 3 of T6.3 decided which chunks reach the prompt. Each one still arrives whole, and most of a chunk is usually not about the question.
 
 The **context budget** is the share of each prompt that retrieved text may take. Four things set it: the model's context window, the cost of input tokens, the latency of reading them, and the position effect from lesson 1 of T6.3, which makes a long context less reliable than a short one.

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Single-server MCP, with resources — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How an MCP tool reports failure, how a return type shapes the result, and how the client turns prompts and resources into model context: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.2</span><span class="c-mid">Building MCP Servers &amp; Clients</span><span class="c-sm">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.2 · Lesson 1</div>
+    <h1>Single-server MCP, with resources</h1>
+    <p class="standfirst">A tool that catches its own failure reports success, and the client decides what a prompt or a resource becomes in the model's context. This guide covers the two signals in every tool result, how a return type shapes the reply, and how to explain both in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.2 Building MCP Servers &amp; Clients</b></span>
+      <span>Replayed with <b>MCP SDK 1.30.0</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The content of a result and its <em>isError</em> flag are separate signals. <em>Raise when the call failed, return data when it worked</em>, and remember that the client, not the server, decides what reaches the model.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two ways to fail</a>
+      <a href="#s3"><span class="n">03</span> Returned vs raised</a>
+      <a href="#s4"><span class="n">04</span> Shapes and the client</a>
+      <a href="#s5"><span class="n">05</span> Contracts and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the projects</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a missing key that looks like weather</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur's support assistant calls <code>search_handbook</code>. One day the server's index has not loaded. The assistant answers anyway, confidently, from a message that says the index is missing, because the protocol told the client the call worked.</p>
+        </div>
+        <p>The course projects show the same failure with weather instead of handbook chunks. Run the weather server with no API key and ask for the weather in Dublin: the tool returns an error message, and the result arrives marked as a <strong>success</strong>.</p>
+        <p>Both projects build one FastMCP weather server and a LangGraph client that talks to it over stdio. Project 01 gives the server a tool, <code>get_weather</code>, and a prompt, <code>compare_weather_prompt</code>. Project 02 swaps the prompt for a resource, <code>file://delivery_log</code>, which reads a ten-line order log from <code>delivery_log.txt</code>. Lesson 5 of T12.1 explains who chooses each kind of feature; this lesson is about what each one returns, because the client has to handle every shape.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you design an MCP server so that a failure reaches the agent as a failure, and how does the client decide what a prompt or a resource becomes in the model's context?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways a tool can report failure</h2></div>
+        <p>A tool result has two parts that do not depend on each other. The <strong>content</strong> is a list of blocks (text, images, embedded resources) meant for the model. <strong><code>isError</code></strong> is the protocol's own verdict on whether the call worked. A server can put the word "error" in the content and still report <code>isError: false</code>.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Approach A</span>
+            <h3>Return the error as data</h3>
+            <ul>
+              <li><code>get_weather</code> wraps its body in <code>try</code>.</li>
+              <li>Every failure (no key, a 404, a 401, a network fault, an unexpected payload) returns a dict with an <code>error</code> key.</li>
+              <li>FastMCP serialises that dict as an ordinary result.</li>
+              <li>The model reads the message as weather data.</li>
+            </ul>
+            <p class="fitline">Right for: <b>a call that worked</b> and found nothing.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Approach B</span>
+            <h3>Raise the exception</h3>
+            <ul>
+              <li>A Larkspur <code>search_handbook</code> raises <code>ValueError("index not loaded")</code>.</li>
+              <li>FastMCP catches the exception at the protocol boundary.</li>
+              <li>The result is marked <code>isError: true</code>.</li>
+              <li>The adapter hands the model a failed call it can act on.</li>
+            </ul>
+            <p class="fitline">Right for: <b>a call that failed</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li>Did the call do its job? "No chunks matched" is a successful search with an empty answer: <strong>return data</strong>.</li>
+          <li>Could the call not do its job? "Index not loaded" is a failure: <strong>raise</strong>.</li>
+          <li>Never wrap the whole body in a catch-all <code>try</code>. It erases that difference, and nothing downstream can recover it.</li>
+        </ol>
+
+        <h3>One request, two results</h3>
+        <p class="muted small">The request is <code>search_handbook {"query": "refund"}</code> with the index not loaded. The raised result was replayed with MCP SDK 1.30.0 and <code>langchain-mcp-adapters</code> 0.3.2; the returned one follows the <code>get_weather</code> replay.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Returned as data</th><th>Raised</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Content</strong></td><td>One text block: <code>{"error": "index not loaded"}</code></td><td>One text block: "Error executing tool search_handbook: index not loaded"</td></tr>
+            <tr><td><strong><code>isError</code></strong></td><td class="num">false</td><td class="num">true</td></tr>
+            <tr><td><strong>Adapter</strong></td><td>A <code>ToolMessage</code> with the default status, success</td><td>A <code>ToolMessage</code> with <code>status="error"</code></td></tr>
+            <tr><td><strong>Model</strong></td><td>Reads the message as handbook evidence and may answer from it</td><td>Sees a failed call and can try another tool, retry or say the handbook is unavailable</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>What comes back from a server</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 196" role="img" aria-label="Two lanes. Returned as data: tools/call get_weather, the tool catches the failure, returns a dict with an error key, one text block with isError false, and a success ToolMessage the model reads as data. Raised: tools/call search_handbook, the tool raises ValueError, FastMCP catches it at the boundary, one text block with isError true, and an error ToolMessage so the agent can retry or stop.">
+            <defs>
+              <marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="a1h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- lane A -->
+            <text x="6" y="16" class="dg-label" fill="#2F4BD8">A  returned as data</text>
+            <rect x="6" y="28" width="140" height="56" rx="8" class="dg-nodeA"/>
+            <text x="76" y="52" text-anchor="middle" class="dg-label" fill="#2F4BD8">tools/call</text>
+            <text x="76" y="70" text-anchor="middle" class="dg-label" fill="#2F4BD8">get_weather</text>
+            <line x1="146" y1="56" x2="174" y2="56" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <rect x="178" y="28" width="130" height="56" rx="8" class="dg-nodeA"/>
+            <text x="243" y="52" text-anchor="middle" class="dg-label" fill="#2F4BD8">tool catches</text>
+            <text x="243" y="70" text-anchor="middle" class="dg-label" fill="#2F4BD8">the failure</text>
+            <line x1="308" y1="56" x2="336" y2="56" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <rect x="340" y="28" width="160" height="56" rx="8" class="dg-nodeA"/>
+            <text x="420" y="52" text-anchor="middle" class="dg-label" fill="#2F4BD8">returns a dict</text>
+            <text x="420" y="70" text-anchor="middle" class="dg-label" fill="#2F4BD8">with an error key</text>
+            <line x1="500" y1="56" x2="528" y2="56" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <rect x="532" y="28" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="607" y="52" text-anchor="middle" class="dg-label">one text block</text>
+            <text x="607" y="70" text-anchor="middle" class="dg-label">isError: false</text>
+            <line x1="682" y1="56" x2="710" y2="56" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <rect x="714" y="28" width="196" height="56" rx="8" class="dg-nodeA"/>
+            <text x="812" y="52" text-anchor="middle" class="dg-label" fill="#2F4BD8">ToolMessage: success</text>
+            <text x="812" y="70" text-anchor="middle" class="dg-label" fill="#2F4BD8">model reads it as data</text>
+            <!-- lane B -->
+            <text x="6" y="118" class="dg-label" fill="#0B7A5C">B  raised</text>
+            <rect x="6" y="128" width="140" height="56" rx="8" class="dg-nodeB"/>
+            <text x="76" y="152" text-anchor="middle" class="dg-label" fill="#0B7A5C">tools/call</text>
+            <text x="76" y="170" text-anchor="middle" class="dg-label" fill="#0B7A5C">search_handbook</text>
+            <line x1="146" y1="156" x2="174" y2="156" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1h)"/>
+            <rect x="178" y="128" width="130" height="56" rx="8" class="dg-nodeB"/>
+            <text x="243" y="152" text-anchor="middle" class="dg-label" fill="#0B7A5C">tool raises</text>
+            <text x="243" y="170" text-anchor="middle" class="dg-label" fill="#0B7A5C">ValueError</text>
+            <line x1="308" y1="156" x2="336" y2="156" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1h)"/>
+            <rect x="340" y="128" width="160" height="56" rx="8" class="dg-nodeB"/>
+            <text x="420" y="152" text-anchor="middle" class="dg-label" fill="#0B7A5C">FastMCP catches</text>
+            <text x="420" y="170" text-anchor="middle" class="dg-label" fill="#0B7A5C">it at the boundary</text>
+            <line x1="500" y1="156" x2="528" y2="156" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1h)"/>
+            <rect x="532" y="128" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="607" y="152" text-anchor="middle" class="dg-label">one text block</text>
+            <text x="607" y="170" text-anchor="middle" class="dg-label">isError: true</text>
+            <line x1="682" y1="156" x2="710" y2="156" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1h)"/>
+            <rect x="714" y="128" width="196" height="56" rx="8" class="dg-nodeB"/>
+            <text x="812" y="152" text-anchor="middle" class="dg-label" fill="#0B7A5C">ToolMessage: error</text>
+            <text x="812" y="170" text-anchor="middle" class="dg-label" fill="#0B7A5C">agent retries or stops</text>
+          </svg>
+          <figcaption>The same failure, two results. Only a raised exception reaches the agent as a failed call.</figcaption>
+        </figure>
+
+        <h3>Every request, every shape</h3>
+        <p class="muted small">Replayed with MCP SDK 1.30.0 against copies of the two project servers, no API key set.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Request</th><th>What the client gets</th></tr></thead>
+          <tbody>
+            <tr><td><code>tools/call get_weather {"location": "Dublin"}</code></td><td>One text block holding <code>{"error": "OpenWeatherMap API key is not configured on the server."}</code>, with <code>isError: false</code> and no <code>structuredContent</code></td></tr>
+            <tr><td><code>prompts/get compare_weather_prompt</code></td><td>One message, <code>role: "user"</code>, holding the filled-in instructions; both arguments are required</td></tr>
+            <tr><td><code>prompts/get</code> with only <code>location_a</code></td><td>An <code>McpError</code>: "Missing required arguments: {'location_b'}"</td></tr>
+            <tr><td><code>resources/list</code></td><td>One resource, listed as <code>file://delivery_log/</code> with a trailing slash, MIME type <code>text/plain</code></td></tr>
+            <tr><td><code>resources/read file://delivery_log</code></td><td>One text block holding a JSON array of the ten log lines</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The log holds ten orders, #10583 to #10592. <code>wc -l</code> reports 9 because the last line has no newline, which is why an older version of the lesson counted nine.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The tool catches everything</h4>
+            <p><code>get_weather</code> returns a dict with an <code>error</code> key for every failure path. FastMCP has no exception to see, so it builds an ordinary result.</p>
+          </div>
+          <div class="step">
+            <h4>The protocol says success</h4>
+            <p>The result carries one text block and <code>isError: false</code>. The adapter turns it into a <code>ToolMessage</code> with the default status, success.</p>
+          </div>
+          <div class="step">
+            <h4>The error travels further than you expect</h4>
+            <p>The project 03 copy of the weather server ships with <code>OPENWEATHERMAP_API_KEY = "{{OPENWEATHERMAP_API_KEY}}"</code>. The guard rejects only an empty key or the literal <code>YOUR_OPENWEATHERMAP_API_KEY</code>, which lets the placeholder through. The API answers HTTP 401, and the tool returns <code>{"error": "Authentication failed. The API key is likely invalid or inactive."}</code>, again as a success.</p>
+            <p class="small muted"><strong>Interview signal:</strong> a guard that checks for one known placeholder misses every other one. Validate configuration at start-up, and let the call fail loudly when it cannot run.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>The return type decides the shape, and the client decides the context</h2></div>
+        <p>FastMCP builds the result from the Python function's return type, and tools and resources treat the same type differently.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Function</th><th>Content blocks</th><th><code>outputSchema</code> and <code>structuredContent</code></th></tr></thead>
+          <tbody>
+            <tr><td>Resource <code>delivery_log_resource() -&gt; list[str]</code></td><td>One text block: the whole list as one JSON array</td><td>Resources have neither</td></tr>
+            <tr><td>Tool <code>list_tasks() -&gt; List[str]</code>, two tasks</td><td>Two text blocks, one per item</td><td>Schema with an array field <code>result</code>; <code>{"result": [...]}</code></td></tr>
+            <tr><td>Tool <code>add_task(...) -&gt; str</code></td><td>One text block</td><td>Schema with a string field <code>result</code>; <code>{"result": "Task ... added"}</code></td></tr>
+            <tr><td>Tool <code>get_weather(...) -&gt; dict</code></td><td>One text block: the dict as JSON</td><td>No schema, no <code>structuredContent</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Replayed with MCP SDK 1.30.0 on the project 02 and 03 servers.</p>
+        <p>Two consequences follow. A client that reads a resource and pastes its text into a message gives the model <strong>one JSON array, not ten lines</strong>. And a tool typed <code>-&gt; dict</code> gives the client nothing to validate against; a typed return, such as a Pydantic model, publishes a schema the client can check every result against.</p>
+
+        <h3>What reaches the model</h3>
+        <p>The server only answers requests. The client decides which request to send and how to wrap the answer. Both project clients read a command prefix before falling through to the agent: project 01 handles <code>/prompt</code>, project 02 handles <code>/resource</code>, and anything else goes to the agent.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 224" role="img" aria-label="Command routing in the project clients. User input reaches the client router, which reads the prefix. A /resource command reads the resource and wraps it as CONTEXT plus TASK. A /prompt command checks the argument count and calls prompts/get, which returns a user message. Anything else makes no server call. All three paths reach the agent with tools, and the MemorySaver checkpointer keeps the result.">
+            <defs>
+              <marker id="a2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="90" width="110" height="44" rx="8" class="dg-node"/>
+            <text x="61" y="117" text-anchor="middle" class="dg-label">user input</text>
+            <line x1="116" y1="112" x2="146" y2="112" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <rect x="150" y="84" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="230" y="108" text-anchor="middle" class="dg-label">client router</text>
+            <text x="230" y="126" text-anchor="middle" class="dg-label">reads the prefix</text>
+            <line x1="310" y1="104" x2="358" y2="42" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <line x1="310" y1="112" x2="358" y2="112" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <line x1="310" y1="120" x2="358" y2="182" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <!-- row 1 -->
+            <rect x="362" y="12" width="168" height="56" rx="8" class="dg-nodeA"/>
+            <text x="446" y="36" text-anchor="middle" class="dg-label" fill="#2F4BD8">/resource &lt;uri&gt;</text>
+            <text x="446" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">resources/read</text>
+            <line x1="530" y1="40" x2="558" y2="40" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2b)"/>
+            <rect x="562" y="12" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="637" y="36" text-anchor="middle" class="dg-label" fill="#2F4BD8">wrap: CONTEXT</text>
+            <text x="637" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">+ TASK: &lt;task&gt;</text>
+            <!-- row 2 -->
+            <rect x="362" y="84" width="168" height="56" rx="8" class="dg-nodeA"/>
+            <text x="446" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">/prompt &lt;args&gt;</text>
+            <text x="446" y="126" text-anchor="middle" class="dg-label" fill="#2F4BD8">check arg count</text>
+            <line x1="530" y1="112" x2="558" y2="112" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2b)"/>
+            <rect x="562" y="84" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="637" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">prompts/get</text>
+            <text x="637" y="126" text-anchor="middle" class="dg-label" fill="#2F4BD8">user message</text>
+            <!-- row 3 -->
+            <rect x="362" y="156" width="168" height="56" rx="8" class="dg-node"/>
+            <text x="446" y="180" text-anchor="middle" class="dg-label">anything else</text>
+            <text x="446" y="198" text-anchor="middle" class="dg-label">no server call</text>
+            <!-- agent -->
+            <line x1="712" y1="48" x2="738" y2="94" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2b)"/>
+            <line x1="712" y1="112" x2="734" y2="112" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2b)"/>
+            <path d="M 530 184 L 824 184 L 824 144" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <rect x="738" y="84" width="176" height="56" rx="8" class="dg-node"/>
+            <text x="826" y="108" text-anchor="middle" class="dg-label">agent + tools</text>
+            <text x="826" y="126" text-anchor="middle" class="dg-label">MemorySaver keeps it</text>
+          </svg>
+          <figcaption>Command routing in the project clients. The server answers; the client chooses the request and the wrapper.</figcaption>
+        </figure>
+
+        <h3>Follow one resource into the conversation</h3>
+        <div class="steps">
+          <div class="step">
+            <h4><code>/resources</code> lists what the server offers</h4>
+            <p>The client sends <code>resources/list</code> and shows <code>file://delivery_log/</code> with the function's docstring as its description.</p>
+          </div>
+          <div class="step">
+            <h4><code>/resource file://delivery_log</code> reads it</h4>
+            <p>The client sends <code>resources/read</code>, receives one text block, and joins every text block it receives into one string.</p>
+          </div>
+          <div class="step">
+            <h4>The client asks what to do with it</h4>
+            <p>The user gives a task such as "Which orders went to Texas?", or presses Enter for none. No server call: this is client logic.</p>
+          </div>
+          <div class="step">
+            <h4>The client wraps the text</h4>
+            <p>With a task: <code>CONTEXT from a loaded resource</code>, the JSON array, then <code>TASK:</code> and the task. Without one: a request to acknowledge the context and remember it.</p>
+          </div>
+          <div class="step">
+            <h4>The checkpointer keeps it</h4>
+            <p>The wrapped message is stored in the <code>MemorySaver</code> thread <code>weather-session</code>. Every later turn in the thread carries the log, and its tokens.</p>
+          </div>
+        </div>
+        <p>A prompt takes the other branch. The project 01 client lists the prompt's arguments, checks that the user gave one value for each, and sends <code>prompts/get</code>. The returned user message goes to the agent as if the user had typed it; its instructions tell the model to fetch the weather for both cities before comparing them.</p>
+        <div class="callout green">
+          <span class="lbl">Operational note</span>
+          <p>Both servers open files by relative path (<code>python weather_server.py</code>, <code>Path("delivery_log.txt")</code>). The client only works when it is started from the project folder.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>A contract per feature, and the failure cases</h2></div>
+        <p>The same rules give one decision per feature for the Larkspur server:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Feature</th><th>Kind</th><th>Contract</th></tr></thead>
+          <tbody>
+            <tr><td><code>search_handbook</code></td><td>Tool</td><td>Raise when the index is missing; return chunk ids and text, or an empty list, when the search ran</td></tr>
+            <tr><td>Refund policy</td><td>Resource</td><td>A support engineer attaches it on purpose; the client wraps it with the engineer's task</td></tr>
+            <tr><td><code>answer_with_citations</code> (T12.1)</td><td>Prompt</td><td>The engineer starts it; the client checks its arguments before sending</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">A catch-all try hides a failure</div>
+            <span class="k">Risk</span>
+            <p class="small">The tool returns an error dict with <code>isError: false</code>, and the model answers from it as if it were evidence.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Raise when the call failed; return data only when it ran, including an empty result.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Call the tool with the index unloaded and assert <code>isError: true</code> and a <code>ToolMessage</code> with <code>status="error"</code>.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A dict return gives nothing to check</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>get_weather</code> is typed <code>-&gt; dict</code>, so it has no <code>outputSchema</code> and its results carry no <code>structuredContent</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Type the return, such as a Pydantic model, so FastMCP publishes a schema.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">List the tools and assert each one the client depends on has an <code>outputSchema</code>.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A resource stays in every turn</div>
+            <span class="k">Risk</span>
+            <p class="small">The wrapped log is stored in the <code>MemorySaver</code> thread, so every later turn carries it and its tokens.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Attach resources on purpose, with a task, as the Larkspur contract says.</p></div>
+            <div class="row"><span class="k ctl">Interview improvement</span>
+            <p class="small">Propose measuring the tokens a loaded resource adds per turn; the lesson does not measure it.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Raise on failure.</b> Let FastMCP catch the exception at the protocol boundary and mark the result <code>isError: true</code>. The adapter then gives the agent a failed call it can retry, route around or report.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Return empty, not an error, when nothing matched.</b> "No chunks matched" is a successful search. Keep it distinct from "index not loaded".</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Type every tool's return.</b> A typed return publishes an <code>outputSchema</code>; a <code>-&gt; dict</code> return publishes none.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Know the shape a resource will take.</b> A resource's <code>list[str]</code> arrives as one JSON array in one text block, not one line per item.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check prompt arguments in the client.</b> The project 01 client confirms one value per argument before <code>prompts/get</code>; a missing one otherwise comes back as an <code>McpError</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Wrap context with its task.</b> <code>CONTEXT from a loaded resource</code> followed by <code>TASK:</code> tells the model what the attached text is for.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the two signals</h4><p>Content blocks are for the model; <code>isError</code> is the protocol's verdict. They do not depend on each other.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>State the error rule</h4><p>Raise when the call failed, return data when it worked, and avoid a catch-all <code>try</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Show the shape</h4><p>The return type decides content blocks and <code>outputSchema</code>; tools and resources differ on the same type.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Give the client its job</h4><p>The client chooses the request, wraps the answer and decides what enters the model's context.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Count the context cost</h4><p>A checkpointed resource rides along on every later turn in the thread.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Write one contract per feature</h4><p>Tool, resource or prompt, each with who starts it and what it returns on failure.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Error semantics</strong></td><td><code>isError</code> vs content, raised vs returned, empty result vs failed call.</td></tr>
+            <tr><td><strong>Schemas</strong></td><td>Typed returns, <code>outputSchema</code>, <code>structuredContent</code>, and what a <code>-&gt; dict</code> tool loses.</td></tr>
+            <tr><td><strong>Feature choice</strong></td><td>Tool for the model to call, resource for an engineer to attach, prompt for a user to start.</td></tr>
+            <tr><td><strong>Context</strong></td><td>How the client wraps a resource, and how long the checkpointer keeps it.</td></tr>
+            <tr><td><strong>Configuration</strong></td><td>Placeholder keys that pass a guard, and files opened by relative path.</td></tr>
+            <tr><td><strong>Client compatibility</strong></td><td><code>status="error"</code> is one adapter's behaviour; other clients may surface <code>isError</code> differently.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson's tables come from copies of the project servers called offline with MCP SDK 1.30.0; only the 401 for the placeholder key came from the live weather API. That a model treats a returned error as evidence is the risk the lesson argues from, not a rate it measured. Typed Pydantic returns and start-up configuration checks are extensions to propose, not code the projects ship.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the projects</h2></div>
+        <p>This lesson is backed by two project folders from the course repository. They are Python scripts, not notebooks:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Project 01</span>
+            <h4>Single-server MCP</h4>
+            <p class="small muted">A FastMCP weather server with <code>get_weather</code> and <code>compare_weather_prompt</code>, and a LangGraph client with <code>/prompt</code> routing.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/01_single_server_mcp" target="_blank" rel="noopener">Open in GitHub ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Project 02</span>
+            <h4>Single-server MCP with resources</h4>
+            <p class="small muted">The same server with the <code>file://delivery_log</code> resource, and a client that wraps it as context.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/02_single_server_mcp_with_resources" target="_blank" rel="noopener">Open in GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>Clone the repository and start each client from inside its project folder, because both servers open files by relative path.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Live weather answers need an OpenWeatherMap API key. Without one, <code>get_weather</code> returns its error message as a successful result, which is the behaviour this lesson studies.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Raise when a tool call failed and return data when it worked. A caught error returned as a dict carries <code>isError: false</code>, and the model reads it as a real result.</li>
+            <li>The return type decides the shape: a resource's <code>list[str]</code> becomes one JSON array, a tool's list becomes one block per item, and a tool typed <code>-&gt; dict</code> publishes no <code>outputSchema</code>.</li>
+            <li>The client, not the server, decides what a prompt or a resource becomes in the model's context, and a checkpointer keeps it for every later turn.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>With no API key set, get_weather returns an error message with isError false. Why, and why is that a problem for the model?</summary>
+          <div class="a"><p><code>get_weather</code> catches every failure and returns a dict with an <code>error</code> key, which FastMCP sends as a successful result. The model reads the message as weather data. A tool that raises comes back with <code>isError: true</code>, and <code>langchain-mcp-adapters</code> turns it into a <code>ToolMessage</code> with <code>status="error"</code>.</p></div>
+        </details>
+        <details>
+          <summary>The delivery log resource function returns a list of ten strings. What does the model see after the client reads it?</summary>
+          <div class="a"><p>One JSON array. FastMCP serialises a resource's <code>list[str]</code> as one text block, and the client joins the blocks and pastes the result into a message wrapped as <code>CONTEXT</code> and <code>TASK:</code>. The <code>MemorySaver</code> checkpointer keeps it for the rest of the thread.</p></div>
+        </details>
+        <details>
+          <summary>You want the client to check get_weather results against a schema. Why does the server give it nothing to check, and what change fixes that?</summary>
+          <div class="a"><p><code>get_weather</code> is typed <code>-&gt; dict</code>, and FastMCP lists it with no <code>outputSchema</code>, so its results carry no <code>structuredContent</code>. Tools typed <code>-&gt; str</code> or <code>-&gt; List[str]</code> do get a schema. A typed return, such as a Pydantic model, gives the client a schema to check every result against.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Single-server MCP, with resources · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics →</a></span>
+  </div>
+</footer>
+</body>
+</html>

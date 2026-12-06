@@ -13,6 +13,11 @@
 > - **Diagnose** two silent multi-query bugs: the id-only merge and junk variants.
 > - **Judge** whether the extra calls bought anything, against the single-query baseline.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/query-transformation-and-routing/multi-query-retrieval.html
+title: Multi-query retrieval
+```
+
 Lesson 1 of T6.2 named the vocabulary gap and closed it with one expanded query. Expansion still produces a single query, and a single query is a single point in embedding space.
 
 If that point happens to sit far from how the handbook words the answer, the relevant chunks are missed, and nothing reports it. Retrieval fails silently: the top `k` is always full, as lesson 1 of T6.1 showed. The outage question in the [T5.1](/learn/llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview) index retrieves `reboot`, `sizing` and `export` with confidence and neither evidence chunk.

@@ -13,6 +13,11 @@
 > - **Compute** the best segment for a short list of chunk values by hand.
 > - **Judge** a reported benchmark gain that this course did not measure.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/relevant-segment-extraction.html
+title: Relevant segment extraction
+```
+
 Lesson 5 of T6.3's window grows every hit by the same amount. A factoid answer needs no neighbours; a financial statement spread over a dozen chunks needs all of them. A fixed window serves neither well.
 
 **Relevant segment extraction** (RSE) lets the reranker's scores decide how much to send. It rests on one observation from notebook `06a`: "relevant chunks tend to be clustered within their original documents". RSE finds those clusters and sends each as one contiguous segment, in document order, including chunks between two relevant ones that the reranker scored low.
