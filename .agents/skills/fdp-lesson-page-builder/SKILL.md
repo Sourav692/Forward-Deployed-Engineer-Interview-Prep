@@ -24,7 +24,41 @@ Canonical finished example: `examples/01_deep_research_and_reflective_planners.h
 Start every build from `assets/template.html` (same page, kept as the blank-ish
 starting point). Skim `examples/02_*` and `examples/03_*` for variants.
 
-## Inputs
+## In this repository (Forward-Deployed-Engineer-Interview-Prep)
+
+These rules override the generic ones below.
+
+- **Source**: the lesson's course page,
+  `courses/rag-agents-engineering/<pNN>/<mNN>/<mandatory|optional>/theory/<NN_slug>/README.md`,
+  plus the notebooks, `diagrams/` and `interactive/` it links. Not the live site page: the site
+  copy is generated from this file. Map a site URL `/learn/<track>/<module>/<lesson>` to the
+  course page with `RAG_COURSE_PAGES` in `site/src/lib/rag-tracks.ts` (key
+  `learn/ai-engineering/<track>/<module>/<lesson>.md`).
+- **Output**: `guide.html` in that same lesson folder. Never write into `site/public/guides/`:
+  `npm run import:rag-theory` (from `site/`) copies it there, swaps the Google Fonts link for
+  self-hosted fonts and adds the "Interview guide" card to the lesson. Commit the course change
+  before importing (the import refuses uncommitted theory files).
+- **Self-contained**: no external script, stylesheet, image or frame and no `url(http…)`; the
+  import fails on any. The Google Fonts `<link>` is the only exception (it is swapped).
+  `<a href>` links out are fine.
+- **`<title>`**: `<Lesson title> — Forward Deployed Prep`. The text before the dash becomes the
+  card title on the lesson.
+- **Notebook links**: the "Run the notebooks" section uses the notebooks the README header names,
+  as GitHub links `https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/<path>`
+  and Colab links `https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/<path>`.
+  Check every path exists.
+- **Breadcrumbs and codes**: use the site's names and codes (track T8, module T8.1, "lesson 3 of
+  T8.1"), never the course's (M25, Lesson 25.3, Part VII). The site codes are in `rag-tracks.ts`.
+- **Prose**: follow the `no-ai-slop` skill (em dashes at most twice in body text, no banned
+  words, no "not just X but Y", no recap endings). British spelling. No Databricks or its
+  products. No placeholder text (TODO, TBD, XXX).
+- **Facts are quoted**: every number, setting, model name and threshold must appear in the
+  README or a notebook it links. The `examples/` pages are style references only; their facts
+  may be stale (the planner lesson was reworded on 6 December 2026 and dropped its "first
+  version" framing).
+- **Automated check**: from `site/`, `node ../.claude/skills/fdp-lesson-page-builder/scripts/check-guide.mjs .. <guide.html>...` must print PASS for every guide before the visual pass.
+- **Width**: the page must not scroll sideways at 390px. Tables sit in `.scroll-x`; below 700px each `figure` scrolls sideways and its `svg.diagram` keeps a 640px minimum width so labels stay readable (template rule; keep it).
+
 
 Ask for NOTHING up front. In priority order, use:
 1. A local HTML/MD file the user names or attached to the conversation.

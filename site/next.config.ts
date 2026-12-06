@@ -66,6 +66,8 @@ const nextConfig: NextConfig = {
         ],
       },
       { source: '/learn-assets/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
+      // Interview guides are companions to lessons; the lessons are what search should find.
+      { source: '/guides/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
     ]
   },
 }

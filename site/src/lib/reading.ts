@@ -15,6 +15,8 @@ import { marked, type Links, type Token, type Tokens, type TokensList } from 'ma
  *  - at each ```lab fence (`src: /labs/…` and `title: …` lines, written by the RAG theory
  *    import), which a lesson shows as a card that opens the lab. A fence whose src is not
  *    under /labs/ stays a code block;
+ *  - at each ```guide fence (`src: /guides/…` and `title: …`, also written by the RAG theory
+ *    import), which a lesson shows as a card that opens the lesson's interview guide;
  *  - at each ```animated fence (an SVG figure the RAG theory import wrote), which a lesson
  *    draws and steps through. A fence that is not such a figure stays a code block.
  *
@@ -26,11 +28,19 @@ export type ReadingChunk =
   | { kind: 'html'; html: string }
   | { kind: 'diagram'; code: string }
   | { kind: 'lab'; src: string; title: string }
+  | { kind: 'guide'; src: string; title: string }
   | { kind: 'animated'; html: string }
 
 /** A ```lab fence's lab, or null when it is not a well-formed link to a file under /labs/. */
 export function parseLabFence(code: string): { src: string; title: string } | null {
   const src = code.match(/^src: (\/labs\/[\w./-]+\.html)$/m)?.[1]
+  const title = code.match(/^title: (.+)$/m)?.[1].trim()
+  return src && title && !src.includes('..') ? { src, title } : null
+}
+
+/** A ```guide fence's guide, or null when it is not a well-formed link to a file under /guides/. */
+export function parseGuideFence(code: string): { src: string; title: string } | null {
+  const src = code.match(/^src: (\/guides\/[\w./-]+\.html)$/m)?.[1]
   const title = code.match(/^title: (.+)$/m)?.[1].trim()
   return src && title && !src.includes('..') ? { src, title } : null
 }
@@ -132,6 +142,12 @@ export function parseReading(markdown: string, idPrefix: string): ReadingDocumen
     if (lab) {
       flush()
       current.chunks.push({ kind: 'lab', ...lab })
+      continue
+    }
+    const guide = token.type === 'code' && (token as Tokens.Code).lang?.trim() === 'guide' && parseGuideFence((token as Tokens.Code).text)
+    if (guide) {
+      flush()
+      current.chunks.push({ kind: 'guide', ...guide })
       continue
     }
     const animated = token.type === 'code' && (token as Tokens.Code).lang?.trim() === 'animated' && parseAnimatedFence((token as Tokens.Code).text)

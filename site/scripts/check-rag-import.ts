@@ -3,12 +3,12 @@
  * module-code rewriting, and the module page split. Run: `npm run check:rag-import`.
  */
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { britishSpelling } from '../src/lib/spelling.ts'
-import { britishText, coursePage, fileNamesAsTitles, fileTitle, makeRenumber, renumberDiagram, siteAnimation, siteLab, EXERCISE_HEADINGS, siteExercisePage, splitModulePage, transformLine, trimExercisePage, trimLessonPage } from './rag-theory-import.mjs'
-import { parseAnimatedFence, parseLabFence, parseReading } from '../src/lib/reading.ts'
+import { britishText, coursePage, fileNamesAsTitles, fileTitle, makeRenumber, renumberDiagram, siteAnimation, siteGuide, siteLab, withGuideFence, EXERCISE_HEADINGS, siteExercisePage, splitModulePage, transformLine, trimExercisePage, trimLessonPage } from './rag-theory-import.mjs'
+import { parseAnimatedFence, parseGuideFence, parseLabFence, parseReading } from '../src/lib/reading.ts'
 import { siteText } from './site-text-edits.mjs'
 import { BEHAVIOURAL, RAG_THEORY } from '../src/lib/repo-paths.ts'
 
@@ -126,5 +126,25 @@ assert.equal(coursePage(course, vendored('01_a.md')), join(course, 'p04_x/m10_y/
 assert.equal(coursePage(course, vendored('02_b.md')), join(course, 'p04_x/m10_y/optional/theory/02_b/README.md'))
 assert.throws(() => coursePage(course, vendored('03_c.md')), /both tiers/)
 assert.throws(() => coursePage(course, vendored('04_d.md')), /no lesson page/)
+
+
+// Interview guides: fonts self-hosted, nothing loaded from another origin, the fence after the callout.
+const guideHead = '<head><title>Reflection agents — Forward Deployed Prep</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=X&display=swap" rel="stylesheet">\n<style>a{}</style></head>'
+const guide = siteGuide(`${guideHead}<body><a href="https://github.com/x">nb</a></body>`, 'guide.html')
+assert.ok(!guide.includes('fonts.g') && guide.includes('<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">') && guide.includes('href="https://github.com/x"'))
+for (const bad of ['<script src="https://cdn.x/y.js"></script>', '<img src="//x.org/a.png">', '<style>b{background:url(https://x/a.png)}</style>', '<script>fetch("/a")</script>'])
+  assert.throws(() => siteGuide(`${guideHead}<body>${bad}</body>`, 'guide.html'), /another origin/)
+assert.equal(withGuideFence("# T\n\n## A\n\n> **What you'll learn**\n>\n> - X\n\nBody.\n", '/guides/rag/t/m/l.html', 'L'),
+  "# T\n\n## A\n\n> **What you'll learn**\n>\n> - X\n\n```guide\nsrc: /guides/rag/t/m/l.html\ntitle: L\n```\n\nBody.\n")
+assert.deepEqual(parseGuideFence('src: /guides/rag/t/m/l.html\ntitle: L'), { src: '/guides/rag/t/m/l.html', title: 'L' })
+assert.equal(parseGuideFence('src: /labs/x.html\ntitle: L'), null)
+
+// Every ```guide fence in the vendored lessons names a guide that exists, and every guide has a fence.
+const repo = join(import.meta.dirname, '..', '..')
+const walk = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)])) : [])
+const fenced = new Set(walk(join(repo, RAG_THEORY)).filter((f) => f.endsWith('.md')).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^```guide\nsrc: (\S+)$/gm)].map((m) => m[1])))
+const served = new Set(walk(join(repo, 'site', 'public', 'guides', 'rag')).filter((f) => f.endsWith('.html')).map((f) => f.slice(join(repo, 'site', 'public').length).split('\\').join('/')))
+for (const src of fenced) assert.ok(served.has(src), `a lesson links ${src}, which is not in public/guides/`)
+for (const src of served) assert.ok(fenced.has(src), `${src} has no lesson linking it`)
 
 console.log('rag import transforms: all checks pass')

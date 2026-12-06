@@ -19,6 +19,11 @@ Lesson 1 of T8.1 planned single searches. This project makes each planned step b
 
 It adds no new pattern. It combines lesson 1 of T8.1's planning and replanning with the Send fan-out from [T7.3](../../agentic-systems/agentic-workflow-patterns/agentic-workflow-patterns-overview.md). What changes is that each step now costs live web searches, which puts the planner in charge of how much the run spends.
 
+```guide
+src: /guides/rag/advanced-agents/planning-reflection-and-reasoning-patterns/deep-research-and-reflective-dynamic-planners.html
+title: Deep-research and reflective dynamic planners
+```
+
 ## Architecture
 
 The report planner is a **compound agent**: one system with one state, whose section builder is a compiled graph used as a single node:
