@@ -94,4 +94,4 @@ Minutes 55 to 60: the three-sentence thesis, three trade-offs with what would re
 
 ## References
 
-**Sources:** `01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/05_The_60_Minute_Whiteboard_Method.md`: "Step 4 — Deep dive", "Step 5 — Cross-cutting, failure, scale", "Step 6 — Close deliberately", "Three artefacts to prepare in advance" and "Interview lens". `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/01_Enterprise_RAG_With_Access_Control.md`: Step 4, used for the worked example.
+**Sources:** `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/05_The_60_Minute_Whiteboard_Method.md`: "Step 4 — Deep dive", "Step 5 — Cross-cutting, failure, scale", "Step 6 — Close deliberately", "Three artefacts to prepare in advance" and "Interview lens". `archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/01_Enterprise_RAG_With_Access_Control.md`: Step 4, used for the worked example.

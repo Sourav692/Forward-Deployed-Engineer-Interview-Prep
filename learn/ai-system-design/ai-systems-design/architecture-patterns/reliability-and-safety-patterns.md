@@ -89,4 +89,4 @@ The user got a smaller, honest answer instead of an exception or a confident gue
 
 ## References
 
-**Sources:** `01_Concept_Tutorials/Agentic_System_Design_Book/ch23_system_design_patterns.md` (Chapter 23 of *Cracking Agentic AI System Design Interviews*, summarised in our own words): "Family Four: Reliability Patterns" (including the deep dive on the degradation ladder and circuit breaker) and "Family Five: Safety Patterns".
+**Sources:** `archive/retired-sources/01_Concept_Tutorials/Agentic_System_Design_Book/ch23_system_design_patterns.md` (Chapter 23 of *Cracking Agentic AI System Design Interviews*, summarised in our own words): "Family Four: Reliability Patterns" (including the deep dive on the degradation ladder and circuit breaker) and "Family Five: Safety Patterns".

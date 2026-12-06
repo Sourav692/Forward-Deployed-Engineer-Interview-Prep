@@ -312,7 +312,7 @@ Adapt this spoken outline to the interviewer's constraints.
 
 ## References
 
-**Original case source:** `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/01_Enterprise_AI_Assistant.md`: the prompt, problem space, architecture, integration methods, orchestration, scaling, trade-offs, summary, and scope limitations.
+**Original case source:** `archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/01_Enterprise_AI_Assistant.md`: the prompt, problem space, architecture, integration methods, orchestration, scaling, trade-offs, summary, and scope limitations.
 
 **Primary-source clarifications:** [Function calling](https://developers.openai.com/api/docs/guides/function-calling), [MCP tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools), and [MCP security guidance](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices). Consulted on 15 October 2026 to clarify model proposals versus execution, discovery versus selective loading, and delegated access versus token passthrough.
 

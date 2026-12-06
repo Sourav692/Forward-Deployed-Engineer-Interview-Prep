@@ -146,4 +146,4 @@ The answer names the starting shape, the pressures that would change it and the 
 
 ## References
 
-**Sources:** `01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/03_Monolith_vs_Microservices.md`: "Why this matters", "Monolithic architecture", "Microservices architecture", "Side by side", "The same trade-off in an AI system", "When to choose which", "The evolution model" and "Interview lens".
+**Sources:** `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/03_Monolith_vs_Microservices.md`: "Why this matters", "Monolithic architecture", "Microservices architecture", "Side by side", "The same trade-off in an AI system", "When to choose which", "The evolution model" and "Interview lens".

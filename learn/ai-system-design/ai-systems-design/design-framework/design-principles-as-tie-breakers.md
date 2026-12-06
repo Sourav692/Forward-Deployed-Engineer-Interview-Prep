@@ -123,4 +123,4 @@ That is the job of a principle in a design round. It is a tie-breaker that can b
 
 ## References
 
-**Sources:** `01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/02_The_15_Principles.md`: "Why this matters", "The fifteen, at a glance", "The fifteen, expanded" (§1–§15), "A mnemonic: SCALED PRINCIPLES", "How this sounds in a design conversation", "Eight lenses, in order" and "Interview lens".
+**Sources:** `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/02_The_15_Principles.md`: "Why this matters", "The fifteen, at a glance", "The fifteen, expanded" (§1–§15), "A mnemonic: SCALED PRINCIPLES", "How this sounds in a design conversation", "Eight lenses, in order" and "Interview lens".

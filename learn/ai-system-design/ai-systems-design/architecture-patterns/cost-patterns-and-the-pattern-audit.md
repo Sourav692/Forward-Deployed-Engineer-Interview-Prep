@@ -85,4 +85,4 @@ In an interview, this is the closing move when asked to justify complexity. Rest
 
 ## References
 
-**Sources:** `01_Concept_Tutorials/Agentic_System_Design_Book/ch23_system_design_patterns.md` (Chapter 23 of *Cracking Agentic AI System Design Interviews*, summarised in our own words): "Family Six: Cost and Evaluation Patterns", "Composition Rules and the Pattern Audit" (including the deep dive on the system with nine patterns nobody could justify) and the cheat sheet.
+**Sources:** `archive/retired-sources/01_Concept_Tutorials/Agentic_System_Design_Book/ch23_system_design_patterns.md` (Chapter 23 of *Cracking Agentic AI System Design Interviews*, summarised in our own words): "Family Six: Cost and Evaluation Patterns", "Composition Rules and the Pattern Audit" (including the deep dive on the system with nine patterns nobody could justify) and the cheat sheet.

@@ -196,4 +196,4 @@ A suggestion is not an applied change. Recheck permissions and freshness even on
 
 ## References
 
-**Sources:** `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/03_Coding_Assistant.md`: "The prompt", Steps 1 to 5 (problem space; cache first, retrieve on a miss, route by task; the request flow; context engineering and model routing; scaling under 300 ms), "Security", "Trade-offs", "Follow-ups to have ready" and "Summary".
+**Sources:** `archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/03_Coding_Assistant.md`: "The prompt", Steps 1 to 5 (problem space; cache first, retrieve on a miss, route by task; the request flow; context engineering and model routing; scaling under 300 ms), "Security", "Trade-offs", "Follow-ups to have ready" and "Summary".

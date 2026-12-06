@@ -204,4 +204,4 @@ The source includes a mock session that ran the four clarifying questions and st
 
 ## References
 
-**Sources:** `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/05_Logistics_Exception_Handling.md`: "The prompt", Steps 1 to 6 (the four clarifying questions, high-level architecture, ingestion, the Policy Gate, regional deployment, scaling and reliability), "Security and governance", "Trade-offs", "Summary" and "The mock transcript".
+**Sources:** `archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/05_Logistics_Exception_Handling.md`: "The prompt", Steps 1 to 6 (the four clarifying questions, high-level architecture, ingestion, the Policy Gate, regional deployment, scaling and reliability), "Security and governance", "Trade-offs", "Summary" and "The mock transcript".

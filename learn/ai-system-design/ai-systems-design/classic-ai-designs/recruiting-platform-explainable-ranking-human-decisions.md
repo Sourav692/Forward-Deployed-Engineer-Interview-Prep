@@ -193,4 +193,4 @@ Repeated invitations need a supported backend deduplication contract. An applica
 
 ## References
 
-**Sources:** `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/04_Recruiting_Platform.md`: "The prompt", Steps 1 to 5 (problem space, two intake paths, the flow, explainable ranking, scaling), "Security and fairness", "Trade-offs", "Follow-ups to have ready" and "Summary".
+**Sources:** `archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/04_Recruiting_Platform.md`: "The prompt", Steps 1 to 5 (problem space, two intake paths, the flow, explainable ranking, scaling), "Security and fairness", "Trade-offs", "Follow-ups to have ready" and "Summary".
