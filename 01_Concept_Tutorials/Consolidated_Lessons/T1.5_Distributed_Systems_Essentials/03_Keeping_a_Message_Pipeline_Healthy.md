@@ -71,7 +71,7 @@ Partitioning orders delivery. It cannot fix events that left the producer out of
 
 ## A replay tool, not a replay button
 
-A DLQ holds messages that failed after their retries, so one bad message does not block the rest. The basics, including why a DLQ needs an owner, are in [reliability and failure handling](../../../07_Last_Day_Revision/module-12-reliability-and-failure-handling.md). The hard part comes after the fix: putting the messages back.
+A DLQ holds messages that failed after their retries, so one bad message does not block the rest. The basics, including why a DLQ needs an owner, are in [reliability and failure handling](../../../interview/final-week/module-12-reliability-and-failure-handling.md). The hard part comes after the fix: putting the messages back.
 
 A replay tool needs five things:
 

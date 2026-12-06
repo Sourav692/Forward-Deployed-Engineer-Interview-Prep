@@ -93,7 +93,7 @@ Taught in [recoverable data syncs](04_Recoverable_Data_Syncs.md).
 ## References
 
 1. The lessons linked under each heading in this module.
-2. Go deeper: [durability and idempotency](../T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md), [retries and fallbacks](../T3.5_Robust_Agents/02_Retries_and_Fallbacks.md) and [reliability and failure handling](../../../07_Last_Day_Revision/module-12-reliability-and-failure-handling.md).
+2. Go deeper: [durability and idempotency](../T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md), [retries and fallbacks](../T3.5_Robust_Agents/02_Retries_and_Fallbacks.md) and [reliability and failure handling](../../../interview/final-week/module-12-reliability-and-failure-handling.md).
 
 ## Key takeaways
 

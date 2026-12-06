@@ -18,10 +18,10 @@ Folders are grouped by the kind of material they hold, numbered in study order.
 | `casebook/` | The 33 five-section casebooks shown at /design, one folder per case, with its interview view in `interview-view/` |
 | `02_System_Design_Case_Studies/` | The classic design walkthroughs |
 | `practice/` | Fill-in worksheets with answer keys: customer discovery (`discovery/`), system design (`system-design/`), and the behavioural worksheets and story bank (`behavioural/`) |
-| `03_Practice_Worksheets_and_Keys/` | Problem decomposition bank and mock interviews with scorecards |
+| `03_Practice_Worksheets_and_Keys/` | Problem decomposition bank |
+| `interview/` | Mock interviews with scorecards and client simulations (`mock-interviews/`), and the final-week review: eighteen rapid-review modules, memory cards and the interview execution framework (`final-week/`) |
 | `05_FDE_Delivery_and_Scoping/` | How the job runs: scoping a project, delivery framework, cross-team delivery, day-to-day |
 | `06_Coding_Round_Prep/` | AI-assisted coding-round kit with tests |
-| `07_Last_Day_Revision/` | Eighteen rapid-review modules, memory cards and the final interview execution framework |
 | `08_Company_Specific_Prep/` | Company loops: Blitzy, OpenAI Applied, OpenAI/Anthropic |
 | `09_Study_Plans/` | Study-plan spreadsheets and coverage maps (local only, gitignored) |
 | `courses/rag-agents-engineering/` | RAG & Agents Engineering course: 14 parts, 46 modules and their notebooks; published on the site as the AI Engineering topic |
@@ -48,8 +48,7 @@ npm run dev
 ```
 
 The site syncs its source material from `casebook/`, `practice/`, `02_System_Design_Case_Studies/`,
-`03_Practice_Worksheets_and_Keys/`,
-`07_Last_Day_Revision/` and, when present locally, `08_Company_Specific_Prep/Blitzy/`. Generated content under `site/content/` is committed because the
+`interview/`, `03_Practice_Worksheets_and_Keys/` and, when present locally, `08_Company_Specific_Prep/Blitzy/`. Generated content under `site/content/` is committed because the
 Vercel project is rooted at `site/`.
 
 ## Versioning

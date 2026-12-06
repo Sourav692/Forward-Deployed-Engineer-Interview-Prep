@@ -20,7 +20,7 @@ Everything else is framed around Blitzy, so start here.
 | 5 | Same notebook, second pass | 15 min | Recall without looking | Rewrite 2 fixes from memory in a scratch cell |
 | 6 | `04_Incident_Triage_And_Customer_Comms.md` | 40 min | Triage order + customer comms | Give the 90-second answer and recite the 7-step triage order |
 | 7 | `06_Brownfield_Integration_And_Testing.md` | 40 min | Integrating into an existing stack + testing strategy | Whiteboard the bank loan-eligibility example in 5 minutes |
-| 8 | `08_Scaling_Spikes_And_Graceful_Degradation.md` (depth: repo `07_Last_Day_Revision/module-09`) | 15 min | Traffic spikes + graceful degradation | Say the 2-minute answer and the 5-level degradation ladder from memory |
+| 8 | `08_Scaling_Spikes_And_Graceful_Degradation.md` (depth: repo `interview/final-week/module-09`) | 15 min | Traffic spikes + graceful degradation | Say the 2-minute answer and the 5-level degradation ladder from memory |
 | 9 | Re-read `02` §6 (autonomy vs. control) | 10 min | The Blitzy trade-off question | State the one-line principle and argue 2 of the 6 scenarios |
 
 ## Phase 3: Round 2, Enterprise Readiness + Demo (≈ 2 h)
@@ -66,8 +66,8 @@ The final round tests engineering fit, ownership, and executive communication. T
 
 | Topic | Repo source |
 |---|---|
-| Reliability patterns (retries, breakers, idempotency) | `07_Last_Day_Revision/module-12-reliability-and-failure-handling.md` |
-| Release mechanics (shadow, canary, kill switch) | `07_Last_Day_Revision/module-14-release-and-change-management.md` |
+| Reliability patterns (retries, breakers, idempotency) | `interview/final-week/module-12-reliability-and-failure-handling.md` |
+| Release mechanics (shadow, canary, kill switch) | `interview/final-week/module-14-release-and-change-management.md` |
 | Incident drill with real telemetry | `FDE/Complete GEN AI FDE Interview System — Core + GenAI/05_.../04_PRODUCTION_INCIDENT_LOGS/03_latency_spike.md` |
 | AI coding-assistant system design | `casebook/enterprise-coding-assistant/` |
 | Use-case prioritization scoring | `casebook/prioritize-ai-use-cases/` |

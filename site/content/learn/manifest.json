@@ -9104,7 +9104,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-12-reliability-and-failure-handling.md",
+      "source": "interview/final-week/module-12-reliability-and-failure-handling.md",
       "estMinutes": 7,
       "href": "/interview/final-week/module-12-reliability-and-failure-handling",
       "updated": "2026-11-04"
@@ -9358,7 +9358,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/01_Running_and_Scoring_a_Mock_Interview.md",
+      "source": "interview/mock-interviews/running-and-scoring-a-mock-interview.md",
       "estMinutes": 12,
       "href": "/interview/mock-interviews/running-and-scoring-a-mock-interview",
       "updated": "2026-11-18"
@@ -9370,7 +9370,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/02_Internal_Knowledge_Assistant_Mock_Interview.md",
+      "source": "interview/mock-interviews/internal-knowledge-assistant-mock-interview.md",
       "estMinutes": 8,
       "href": "/interview/mock-interviews/internal-knowledge-assistant-mock-interview",
       "updated": "2026-11-18"
@@ -9382,7 +9382,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/03_Agentic_Support_Workflow_Mock_Interview.md",
+      "source": "interview/mock-interviews/agentic-support-workflow-mock-interview.md",
       "estMinutes": 8,
       "href": "/interview/mock-interviews/agentic-support-workflow-mock-interview",
       "updated": "2026-11-18"
@@ -9394,7 +9394,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/04_Financial_Compliance_and_Red_Team_Mock_Interview.md",
+      "source": "interview/mock-interviews/financial-compliance-and-red-team-mock-interview.md",
       "estMinutes": 8,
       "href": "/interview/mock-interviews/financial-compliance-and-red-team-mock-interview",
       "updated": "2026-11-18"
@@ -9406,7 +9406,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/05_SRE_Triage_Agent_Mock_Interview.md",
+      "source": "interview/mock-interviews/sre-triage-agent-mock-interview.md",
       "estMinutes": 8,
       "href": "/interview/mock-interviews/sre-triage-agent-mock-interview",
       "updated": "2026-11-18"
@@ -9418,7 +9418,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/06_Multi_Tenant_SaaS_Assistant_Mock_Interview.md",
+      "source": "interview/mock-interviews/multi-tenant-saas-assistant-mock-interview.md",
       "estMinutes": 8,
       "href": "/interview/mock-interviews/multi-tenant-saas-assistant-mock-interview",
       "updated": "2026-11-18"
@@ -9430,7 +9430,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/01_Bank_Policy_Assistant_Client_Simulation.md",
+      "source": "interview/mock-interviews/bank-policy-assistant-client-simulation.md",
       "estMinutes": 10,
       "href": "/interview/mock-interviews/bank-policy-assistant-client-simulation",
       "updated": "2026-10-28"
@@ -9442,7 +9442,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/02_IT_Service_Desk_Agent_Client_Simulation.md",
+      "source": "interview/mock-interviews/it-service-desk-agent-client-simulation.md",
       "estMinutes": 10,
       "href": "/interview/mock-interviews/it-service-desk-agent-client-simulation",
       "updated": "2026-10-28"
@@ -9454,7 +9454,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/03_Grocery_Forecast_Explainer_Client_Simulation.md",
+      "source": "interview/mock-interviews/grocery-forecast-explainer-client-simulation.md",
       "estMinutes": 9,
       "href": "/interview/mock-interviews/grocery-forecast-explainer-client-simulation",
       "updated": "2026-10-28"
@@ -9466,7 +9466,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/04_SaaS_Support_Deflection_Client_Simulation.md",
+      "source": "interview/mock-interviews/saas-support-deflection-client-simulation.md",
       "estMinutes": 9,
       "href": "/interview/mock-interviews/saas-support-deflection-client-simulation",
       "updated": "2026-10-28"
@@ -9478,7 +9478,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/05_Prior_Authorisation_Packets_Client_Simulation.md",
+      "source": "interview/mock-interviews/prior-authorisation-packets-client-simulation.md",
       "estMinutes": 9,
       "href": "/interview/mock-interviews/prior-authorisation-packets-client-simulation",
       "updated": "2026-10-28"
@@ -9490,7 +9490,7 @@
       "module": "mock-interviews",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/06_Contract_Review_Take_Home_Brief.md",
+      "source": "interview/mock-interviews/contract-review-take-home-brief.md",
       "estMinutes": 12,
       "href": "/interview/mock-interviews/contract-review-take-home-brief",
       "updated": "2026-11-20"
@@ -9502,7 +9502,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/Roadmap.md",
+      "source": "interview/final-week/roadmap.md",
       "estMinutes": 13,
       "href": "/interview/final-week/roadmap",
       "updated": "2026-11-03"
@@ -9514,7 +9514,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/Roadmap.md",
+      "source": "interview/final-week/roadmap.md",
       "estMinutes": 6,
       "href": "/interview/final-week/roadmap-full-practice-and-checklists",
       "updated": "2026-11-03"
@@ -9526,7 +9526,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/Rapid_Revision_Guide.md",
+      "source": "interview/final-week/rapid-revision-guide.md",
       "estMinutes": 10,
       "href": "/interview/final-week/rapid-revision-guide",
       "updated": "2026-11-04"
@@ -9538,7 +9538,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/trigger-to-concept-cheat-sheet.md",
+      "source": "interview/final-week/trigger-to-concept-cheat-sheet.md",
       "estMinutes": 11,
       "href": "/interview/final-week/trigger-to-concept-cheat-sheet",
       "updated": "2026-11-03"
@@ -9550,7 +9550,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-01-fde-problem-decomposition.md",
+      "source": "interview/final-week/module-01-fde-problem-decomposition.md",
       "estMinutes": 11,
       "href": "/interview/final-week/module-01-fde-problem-decomposition",
       "updated": "2026-11-04"
@@ -9562,7 +9562,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-02-functional-requirements.md",
+      "source": "interview/final-week/module-02-functional-requirements.md",
       "estMinutes": 11,
       "href": "/interview/final-week/module-02-functional-requirements",
       "updated": "2026-11-04"
@@ -9574,7 +9574,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-03-non-functional-requirements.md",
+      "source": "interview/final-week/module-03-non-functional-requirements.md",
       "estMinutes": 9,
       "href": "/interview/final-week/module-03-non-functional-requirements",
       "updated": "2026-11-04"
@@ -9586,7 +9586,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-04-core-architecture-building-blocks.md",
+      "source": "interview/final-week/module-04-core-architecture-building-blocks.md",
       "estMinutes": 8,
       "href": "/interview/final-week/module-04-core-architecture-building-blocks",
       "updated": "2026-11-03"
@@ -9598,7 +9598,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-05-rag-and-enterprise-data.md",
+      "source": "interview/final-week/module-05-rag-and-enterprise-data.md",
       "estMinutes": 9,
       "href": "/interview/final-week/module-05-rag-and-enterprise-data",
       "updated": "2026-11-04"
@@ -9610,7 +9610,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-06-agentic-architecture.md",
+      "source": "interview/final-week/module-06-agentic-architecture.md",
       "estMinutes": 10,
       "href": "/interview/final-week/module-06-agentic-architecture",
       "updated": "2026-11-03"
@@ -9622,7 +9622,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-07-tools-actions-and-enterprise-integration.md",
+      "source": "interview/final-week/module-07-tools-actions-and-enterprise-integration.md",
       "estMinutes": 8,
       "href": "/interview/final-week/module-07-tools-actions-and-enterprise-integration",
       "updated": "2026-11-03"
@@ -9634,7 +9634,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-08-guardrails-policy-and-human-approval.md",
+      "source": "interview/final-week/module-08-guardrails-policy-and-human-approval.md",
       "estMinutes": 8,
       "href": "/interview/final-week/module-08-guardrails-policy-and-human-approval",
       "updated": "2026-11-04"
@@ -9646,7 +9646,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-09-scaling-ai-systems.md",
+      "source": "interview/final-week/module-09-scaling-ai-systems.md",
       "estMinutes": 8,
       "href": "/interview/final-week/module-09-scaling-ai-systems",
       "updated": "2026-11-03"
@@ -9658,7 +9658,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-10-latency-optimization.md",
+      "source": "interview/final-week/module-10-latency-optimization.md",
       "estMinutes": 9,
       "href": "/interview/final-week/module-10-latency-optimization",
       "updated": "2026-11-03"
@@ -9670,7 +9670,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-11-cost-optimization.md",
+      "source": "interview/final-week/module-11-cost-optimization.md",
       "estMinutes": 9,
       "href": "/interview/final-week/module-11-cost-optimization",
       "updated": "2026-11-03"
@@ -9682,7 +9682,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-13-ai-evaluation.md",
+      "source": "interview/final-week/module-13-ai-evaluation.md",
       "estMinutes": 8,
       "href": "/interview/final-week/module-13-ai-evaluation",
       "updated": "2026-11-03"
@@ -9694,7 +9694,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-14-release-and-change-management.md",
+      "source": "interview/final-week/module-14-release-and-change-management.md",
       "estMinutes": 8,
       "href": "/interview/final-week/module-14-release-and-change-management",
       "updated": "2026-11-18"
@@ -9706,7 +9706,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-15-observability-and-production-operations.md",
+      "source": "interview/final-week/module-15-observability-and-production-operations.md",
       "estMinutes": 8,
       "href": "/interview/final-week/module-15-observability-and-production-operations",
       "updated": "2026-11-04"
@@ -9718,7 +9718,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-16-security-and-enterprise-multi-tenancy.md",
+      "source": "interview/final-week/module-16-security-and-enterprise-multi-tenancy.md",
       "estMinutes": 9,
       "href": "/interview/final-week/module-16-security-and-enterprise-multi-tenancy",
       "updated": "2026-11-04"
@@ -9730,7 +9730,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-17-trade-off-thinking.md",
+      "source": "interview/final-week/module-17-trade-off-thinking.md",
       "estMinutes": 10,
       "href": "/interview/final-week/module-17-trade-off-thinking",
       "updated": "2026-11-03"
@@ -9742,7 +9742,7 @@
       "module": "final-week",
       "kind": "sync",
       "publish": "own",
-      "source": "07_Last_Day_Revision/module-18-end-to-end-fde-interview-execution.md",
+      "source": "interview/final-week/module-18-end-to-end-fde-interview-execution.md",
       "estMinutes": 8,
       "href": "/interview/final-week/module-18-end-to-end-fde-interview-execution",
       "updated": "2026-11-03"

@@ -3445,7 +3445,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-12-reliability-and-failure-handling',
     title: 'Reliability and Failure Handling',
-    source: '07_Last_Day_Revision/module-12-reliability-and-failure-handling.md',
+    source: 'interview/final-week/module-12-reliability-and-failure-handling.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7773,7 +7773,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'running-and-scoring-a-mock-interview',
     title: 'Running and Scoring a Mock Interview',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/01_Running_and_Scoring_a_Mock_Interview.md',
+    source: 'interview/mock-interviews/running-and-scoring-a-mock-interview.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7781,7 +7781,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'internal-knowledge-assistant-mock-interview',
     title: 'Internal Knowledge Assistant Mock Interview',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/02_Internal_Knowledge_Assistant_Mock_Interview.md',
+    source: 'interview/mock-interviews/internal-knowledge-assistant-mock-interview.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7790,7 +7790,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'agentic-support-workflow-mock-interview',
     title: 'Agentic Support Workflow Mock Interview',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/03_Agentic_Support_Workflow_Mock_Interview.md',
+    source: 'interview/mock-interviews/agentic-support-workflow-mock-interview.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7799,7 +7799,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'financial-compliance-and-red-team-mock-interview',
     title: 'Financial Compliance and Red-Team Mock Interview',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/04_Financial_Compliance_and_Red_Team_Mock_Interview.md',
+    source: 'interview/mock-interviews/financial-compliance-and-red-team-mock-interview.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7808,7 +7808,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'sre-triage-agent-mock-interview',
     title: 'SRE Triage Agent Mock Interview',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/05_SRE_Triage_Agent_Mock_Interview.md',
+    source: 'interview/mock-interviews/sre-triage-agent-mock-interview.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7817,7 +7817,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'multi-tenant-saas-assistant-mock-interview',
     title: 'Multi-Tenant SaaS Assistant Mock Interview',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/06_Multi_Tenant_SaaS_Assistant_Mock_Interview.md',
+    source: 'interview/mock-interviews/multi-tenant-saas-assistant-mock-interview.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7826,7 +7826,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'bank-policy-assistant-client-simulation',
     title: 'Bank Policy Assistant Client Simulation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/01_Bank_Policy_Assistant_Client_Simulation.md',
+    source: 'interview/mock-interviews/bank-policy-assistant-client-simulation.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7834,7 +7834,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'it-service-desk-agent-client-simulation',
     title: 'IT Service Desk Agent Client Simulation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/02_IT_Service_Desk_Agent_Client_Simulation.md',
+    source: 'interview/mock-interviews/it-service-desk-agent-client-simulation.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7842,7 +7842,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'grocery-forecast-explainer-client-simulation',
     title: 'Grocery Forecast Explainer Client Simulation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/03_Grocery_Forecast_Explainer_Client_Simulation.md',
+    source: 'interview/mock-interviews/grocery-forecast-explainer-client-simulation.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7850,7 +7850,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'saas-support-deflection-client-simulation',
     title: 'SaaS Support Deflection Client Simulation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/04_SaaS_Support_Deflection_Client_Simulation.md',
+    source: 'interview/mock-interviews/saas-support-deflection-client-simulation.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7858,7 +7858,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'prior-authorisation-packets-client-simulation',
     title: 'Prior Authorisation Packets Client Simulation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/05_Prior_Authorisation_Packets_Client_Simulation.md',
+    source: 'interview/mock-interviews/prior-authorisation-packets-client-simulation.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7866,7 +7866,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'contract-review-take-home-brief',
     title: 'Contract Review Take-Home Brief',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/Client_Simulations/06_Contract_Review_Take_Home_Brief.md',
+    source: 'interview/mock-interviews/contract-review-take-home-brief.md',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'own',
@@ -7874,7 +7874,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'short-practice-mocks',
     title: 'Short practice mocks: five 45-minute mocks, each with transcript, weak-candidate signals, follow-ups and scorecard',
-    source: '03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/',
+    source: 'archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Short_Practice_Mocks/',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'excluded',
@@ -7882,7 +7882,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'full-mock-interviews',
     title: 'Full mock interviews: the same five as full transcripts with weak, average and strong versions, score and debrief',
-    source: '03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/',
+    source: 'archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/',
     home: 'mock-interviews',
     kind: 'sync',
     publish: 'excluded',
@@ -7890,7 +7890,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'roadmap',
     title: 'Interview Learning Roadmap',
-    source: '07_Last_Day_Revision/Roadmap.md',
+    source: 'interview/final-week/roadmap.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7900,7 +7900,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'roadmap-full-practice-and-checklists',
     title: 'Interview Learning Roadmap: Full Practice and Checklists',
-    source: '07_Last_Day_Revision/Roadmap.md',
+    source: 'interview/final-week/roadmap.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7909,7 +7909,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'rapid-revision-guide',
     title: 'Rapid Revision Guide',
-    source: '07_Last_Day_Revision/Rapid_Revision_Guide.md',
+    source: 'interview/final-week/rapid-revision-guide.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7917,7 +7917,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'trigger-to-concept-cheat-sheet',
     title: 'Trigger-to-Concept Cheat Sheet',
-    source: '07_Last_Day_Revision/trigger-to-concept-cheat-sheet.md',
+    source: 'interview/final-week/trigger-to-concept-cheat-sheet.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7925,7 +7925,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-01-fde-problem-decomposition',
     title: 'FDE Problem Decomposition',
-    source: '07_Last_Day_Revision/module-01-fde-problem-decomposition.md',
+    source: 'interview/final-week/module-01-fde-problem-decomposition.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7933,7 +7933,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-02-functional-requirements',
     title: 'Functional Requirements',
-    source: '07_Last_Day_Revision/module-02-functional-requirements.md',
+    source: 'interview/final-week/module-02-functional-requirements.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7941,7 +7941,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-03-non-functional-requirements',
     title: 'Non-Functional Requirements',
-    source: '07_Last_Day_Revision/module-03-non-functional-requirements.md',
+    source: 'interview/final-week/module-03-non-functional-requirements.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7949,7 +7949,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-04-core-architecture-building-blocks',
     title: 'Core Architecture Building Blocks',
-    source: '07_Last_Day_Revision/module-04-core-architecture-building-blocks.md',
+    source: 'interview/final-week/module-04-core-architecture-building-blocks.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7957,7 +7957,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-05-rag-and-enterprise-data',
     title: 'RAG and Enterprise Data',
-    source: '07_Last_Day_Revision/module-05-rag-and-enterprise-data.md',
+    source: 'interview/final-week/module-05-rag-and-enterprise-data.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7965,7 +7965,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-06-agentic-architecture',
     title: 'Agentic Architecture',
-    source: '07_Last_Day_Revision/module-06-agentic-architecture.md',
+    source: 'interview/final-week/module-06-agentic-architecture.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7973,7 +7973,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-07-tools-actions-and-enterprise-integration',
     title: 'Tools, Actions and Enterprise Integration',
-    source: '07_Last_Day_Revision/module-07-tools-actions-and-enterprise-integration.md',
+    source: 'interview/final-week/module-07-tools-actions-and-enterprise-integration.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7981,7 +7981,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-08-guardrails-policy-and-human-approval',
     title: 'Guardrails, Policy and Human Approval',
-    source: '07_Last_Day_Revision/module-08-guardrails-policy-and-human-approval.md',
+    source: 'interview/final-week/module-08-guardrails-policy-and-human-approval.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7989,7 +7989,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-09-scaling-ai-systems',
     title: 'Scaling AI Systems',
-    source: '07_Last_Day_Revision/module-09-scaling-ai-systems.md',
+    source: 'interview/final-week/module-09-scaling-ai-systems.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -7997,7 +7997,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-10-latency-optimization',
     title: 'Latency Optimisation',
-    source: '07_Last_Day_Revision/module-10-latency-optimization.md',
+    source: 'interview/final-week/module-10-latency-optimization.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -8005,7 +8005,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-11-cost-optimization',
     title: 'Cost Optimisation',
-    source: '07_Last_Day_Revision/module-11-cost-optimization.md',
+    source: 'interview/final-week/module-11-cost-optimization.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -8013,7 +8013,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-13-ai-evaluation',
     title: 'AI Evaluation',
-    source: '07_Last_Day_Revision/module-13-ai-evaluation.md',
+    source: 'interview/final-week/module-13-ai-evaluation.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -8021,7 +8021,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-14-release-and-change-management',
     title: 'Release and Change Management',
-    source: '07_Last_Day_Revision/module-14-release-and-change-management.md',
+    source: 'interview/final-week/module-14-release-and-change-management.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -8029,7 +8029,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-15-observability-and-production-operations',
     title: 'Observability and Production Operations',
-    source: '07_Last_Day_Revision/module-15-observability-and-production-operations.md',
+    source: 'interview/final-week/module-15-observability-and-production-operations.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -8037,7 +8037,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-16-security-and-enterprise-multi-tenancy',
     title: 'Security and Enterprise Multi-Tenancy',
-    source: '07_Last_Day_Revision/module-16-security-and-enterprise-multi-tenancy.md',
+    source: 'interview/final-week/module-16-security-and-enterprise-multi-tenancy.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -8045,7 +8045,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-17-trade-off-thinking',
     title: 'Trade-Off Thinking',
-    source: '07_Last_Day_Revision/module-17-trade-off-thinking.md',
+    source: 'interview/final-week/module-17-trade-off-thinking.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
@@ -8053,7 +8053,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-18-end-to-end-fde-interview-execution',
     title: 'End-to-End FDE Interview Execution',
-    source: '07_Last_Day_Revision/module-18-end-to-end-fde-interview-execution.md',
+    source: 'interview/final-week/module-18-end-to-end-fde-interview-execution.md',
     home: 'final-week',
     kind: 'sync',
     publish: 'own',
