@@ -1797,3 +1797,21 @@ The repository was reorganised to mirror the site in December 2026. Each table l
 | `05_FDE_Delivery_and_Scoping/FDE_Track/fde-take-home/take-home-assignments/README.md` | `archive/retired-sources/05_FDE_Delivery_and_Scoping/FDE_Track/fde-take-home/take-home-assignments/README.md` |
 | `05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/debugging-customer-environment/README.md` | `archive/retired-sources/05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/debugging-customer-environment/README.md` |
 | `05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/requirements-and-solution-design/README.md` | `archive/retired-sources/05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/requirements-and-solution-design/README.md` |
+
+## career
+
+| Old path | New path |
+|---|---|
+| `01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/01_Three_Formats_for_One_Project.md` | `learn/career/communication-and-behavioural/telling-the-build-story/three-formats-for-one-project.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/02_Proof_versus_Knowledge.md` | `learn/career/communication-and-behavioural/telling-the-build-story/proof-versus-knowledge.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/03_Building_the_Story_Kit.md` | `learn/career/communication-and-behavioural/telling-the-build-story/building-the-story-kit.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/04_The_Timed_Deep_Dive.md` | `learn/career/communication-and-behavioural/telling-the-build-story/the-timed-deep-dive.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/05_The_Open_Ended_Conversation.md` | `learn/career/communication-and-behavioural/telling-the-build-story/the-open-ended-conversation.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/06_The_Technical_Implementation_Flow.md` | `learn/career/communication-and-behavioural/telling-the-build-story/the-technical-implementation-flow.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/01_Choose_a_Capstone_Project.md` | `learn/career/capstone-and-portfolio/capstone-build/choose-a-capstone-project.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/02_Build_From_a_Pinned_Revision.md` | `learn/career/capstone-and-portfolio/capstone-build/build-from-a-pinned-revision.md` |
+| `01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/01_Deep_Dive_And_Conversational_Formats.md` | `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/01_Deep_Dive_And_Conversational_Formats.md` |
+| `01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/02_Proof_vs_Cheat_Sheet_Honesty.md` | `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/02_Proof_vs_Cheat_Sheet_Honesty.md` |
+| `00_Start_Here/COMPANION_COURSE.md` | `archive/retired-sources/00_Start_Here/COMPANION_COURSE.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/README.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/README.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/README.md` |

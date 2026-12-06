@@ -163,7 +163,7 @@ Taught in [defending your take-home](defending-your-take-home.md). Answer each q
 
 1. scikit-learn, [Metrics and scoring](https://scikit-learn.org/stable/modules/model_evaluation.html), accessed 17 November 2026. Recall and the confusion matrix, used to report emergencies caught and the priority table.
 2. Hamel Husain, [Your AI product needs evals](https://hamel.dev/blog/posts/evals/), accessed 17 November 2026. Reading failures one by one before changing the prompt.
-3. The site's [golden sets and sample size](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md) lesson, for building the held-back set, and the [capstone build](../../../../01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/01_Choose_a_Capstone_Project.md) module, for growing this brief into a portfolio project.
+3. The site's [golden sets and sample size](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md) lesson, for building the held-back set, and the [capstone build](../../../career/capstone-and-portfolio/capstone-build/choose-a-capstone-project.md) module, for growing this brief into a portfolio project.
 
 ## Key takeaways
 

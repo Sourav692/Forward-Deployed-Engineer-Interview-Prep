@@ -4,7 +4,7 @@
 
 ◷ 8 min
 
-A technical peer does not want the pitch. They want the evolution: what was tried, why it broke, and why each tool won. Tell the build as a sequence of stages and pivots, not as a finished diagram, and keep the results honest in the way [Proof versus Knowledge](02_Proof_versus_Knowledge.md) describes.
+A technical peer does not want the pitch. They want the evolution: what was tried, why it broke, and why each tool won. Tell the build as a sequence of stages and pivots, not as a finished diagram, and keep the results honest in the way [Proof versus Knowledge](proof-versus-knowledge.md) describes.
 
 > **What you'll learn**
 >
@@ -35,7 +35,7 @@ The handbook's insurer and lender flows share one structure.
 | 7 | Full stack | A table |
 | 8 | Results, stated honestly, and what you would verify next | Including what the evidence does not show |
 
-Part 3 carries the most judgement. A pivot explained as "we needed a better model" says little. A pivot explained as an architectural fix for a named failure says a lot. Part 8 follows the habits in [Proof versus Knowledge](02_Proof_versus_Knowledge.md): every result comes with what it does not prove.
+Part 3 carries the most judgement. A pivot explained as "we needed a better model" says little. A pivot explained as an architectural fix for a named failure says a lot. Part 8 follows the habits in [Proof versus Knowledge](proof-versus-knowledge.md): every result comes with what it does not prove.
 
 ## Separate a Pivot From Planned Scope
 

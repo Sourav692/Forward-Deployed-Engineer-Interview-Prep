@@ -104,7 +104,7 @@ The walkthrough is a scripted illustration. The lines are examples, not a script
 
 ## Limits of this lesson
 
-- **Telling the story of a larger build.** Presenting a longer project, such as a capstone, is taught in [the timed deep dive](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/04_The_Timed_Deep_Dive.md).
+- **Telling the story of a larger build.** Presenting a longer project, such as a capstone, is taught in [the timed deep dive](../../../career/communication-and-behavioural/telling-the-build-story/the-timed-deep-dive.md).
 - **Session formats vary.** Some teams skip the live change, others make it the main event. Ask the recruiter what to expect.
 - **Composite example.** Whitby Outdoor and the session are illustrative, not a real customer.
 
@@ -152,7 +152,7 @@ Each answer is an outline to say in about a minute. Open each question and try i
 
 1. AWS Architecture Blog, [Exponential backoff and jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/), accessed 17 November 2026. Why retries wait longer each time with a random part.
 2. Michael Nygard, [Documenting architecture decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions), accessed 17 November 2026. Recording each decision with its context and consequences, the basis of the decision list.
-3. The site's [proof versus knowledge](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/02_Proof_versus_Knowledge.md) lesson and the [capstone build](../../../../01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/01_Choose_a_Capstone_Project.md) module, where the same defence applies to a longer project.
+3. The site's [proof versus knowledge](../../../career/communication-and-behavioural/telling-the-build-story/proof-versus-knowledge.md) lesson and the [capstone build](../../../career/capstone-and-portfolio/capstone-build/choose-a-capstone-project.md) module, where the same defence applies to a longer project.
 4. The author's own interviewing experience on both sides of the table, the basis for the session shape and the three take-home challenges.
 
 ## Key takeaways

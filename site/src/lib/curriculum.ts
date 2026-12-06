@@ -7547,7 +7547,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'three-formats-for-one-project',
     title: 'Three Formats for One Project',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/01_Three_Formats_for_One_Project.md',
+    source: 'learn/career/communication-and-behavioural/telling-the-build-story/three-formats-for-one-project.md',
     home: 'telling-the-build-story',
     kind: 'sync',
     publish: 'own',
@@ -7555,7 +7555,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-timed-deep-dive',
     title: 'The Timed Deep-Dive',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/04_The_Timed_Deep_Dive.md',
+    source: 'learn/career/communication-and-behavioural/telling-the-build-story/the-timed-deep-dive.md',
     home: 'telling-the-build-story',
     kind: 'sync',
     publish: 'own',
@@ -7563,7 +7563,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-open-ended-conversation',
     title: 'The Open-Ended Conversation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/05_The_Open_Ended_Conversation.md',
+    source: 'learn/career/communication-and-behavioural/telling-the-build-story/the-open-ended-conversation.md',
     home: 'telling-the-build-story',
     kind: 'sync',
     publish: 'own',
@@ -7571,7 +7571,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-technical-implementation-flow',
     title: 'The Technical Implementation Flow',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/06_The_Technical_Implementation_Flow.md',
+    source: 'learn/career/communication-and-behavioural/telling-the-build-story/the-technical-implementation-flow.md',
     home: 'telling-the-build-story',
     kind: 'sync',
     publish: 'own',
@@ -7579,7 +7579,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'proof-versus-knowledge',
     title: 'Proof versus Knowledge',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/02_Proof_versus_Knowledge.md',
+    source: 'learn/career/communication-and-behavioural/telling-the-build-story/proof-versus-knowledge.md',
     home: 'telling-the-build-story',
     kind: 'sync',
     publish: 'own',
@@ -7587,7 +7587,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'building-the-story-kit',
     title: 'Building the Story Kit',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/03_Building_the_Story_Kit.md',
+    source: 'learn/career/communication-and-behavioural/telling-the-build-story/building-the-story-kit.md',
     home: 'telling-the-build-story',
     kind: 'sync',
     publish: 'own',
@@ -7595,7 +7595,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'deep-dive-and-conversational-formats',
     title: 'Deep-Dive and Conversational Formats',
-    source: '01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/01_Deep_Dive_And_Conversational_Formats.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/01_Deep_Dive_And_Conversational_Formats.md',
     home: 'telling-the-build-story',
     kind: 'sync',
     publish: 'excluded',
@@ -7603,7 +7603,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'proof-vs-cheat-sheet-honesty',
     title: 'Proof vs Cheat-Sheet — the Honesty Discipline',
-    source: '01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/02_Proof_vs_Cheat_Sheet_Honesty.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/02_Proof_vs_Cheat_Sheet_Honesty.md',
     home: 'telling-the-build-story',
     kind: 'sync',
     publish: 'excluded',
@@ -8141,7 +8141,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'companion-course',
     title: 'Companion AI Engineering Course',
-    source: '00_Start_Here/COMPANION_COURSE.md',
+    source: 'archive/retired-sources/00_Start_Here/COMPANION_COURSE.md',
     home: 'capstone-build',
     kind: 'sync',
     publish: 'excluded',
@@ -8149,7 +8149,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'choose-a-capstone-project',
     title: 'Choose a Capstone Project',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/01_Choose_a_Capstone_Project.md',
+    source: 'learn/career/capstone-and-portfolio/capstone-build/choose-a-capstone-project.md',
     home: 'capstone-build',
     kind: 'sync',
     publish: 'own',
@@ -8157,7 +8157,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'build-from-a-pinned-revision',
     title: 'Build From a Pinned Revision',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/02_Build_From_a_Pinned_Revision.md',
+    source: 'learn/career/capstone-and-portfolio/capstone-build/build-from-a-pinned-revision.md',
     home: 'capstone-build',
     kind: 'sync',
     publish: 'own',

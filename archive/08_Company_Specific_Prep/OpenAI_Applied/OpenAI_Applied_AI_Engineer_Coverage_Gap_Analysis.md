@@ -7,7 +7,7 @@ Prepared against the two resources OpenAI HR sent ahead of the Decomposition rou
 
 The Decomp round is discussion-based: clarify requirements, decompose an ambiguous agentic-system problem, discuss design choices and tradeoffs, and explain how you'd assess/improve the solution in practice. No coding. This doc maps every topic in the two resources to where — if anywhere — this repo already has hands-on coverage, then names what's genuinely missing.
 
-> **Paths in this doc.** `FDE/…` paths are in this repository. Every other repo path (`01_…`–`05_…`, and the two companion docs linked in section 1) is in the companion AI Engineering course at the revision pinned in [`COMPANION_COURSE.md`](../../../00_Start_Here/COMPANION_COURSE.md). In that course's current tree the two companion docs live in `03_Advanced/06_Agent_SDKs_First_Party/OpenAI_Agents_SDK/`.
+> **Paths in this doc.** `FDE/…` paths are in this repository. Every other repo path (`01_…`–`05_…`, and the two companion docs linked in section 1) is in the companion AI Engineering course at the revision pinned in [`COMPANION_COURSE.md`](../../retired-sources/00_Start_Here/COMPANION_COURSE.md). In that course's current tree the two companion docs live in `03_Advanced/06_Agent_SDKs_First_Party/OpenAI_Agents_SDK/`.
 
 ---
 

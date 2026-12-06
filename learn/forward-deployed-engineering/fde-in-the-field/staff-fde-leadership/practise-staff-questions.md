@@ -25,7 +25,7 @@ Work through them in order:
 2. Answer aloud with a real story of your own.
 3. Open the outline. Check your answer against the structure, not the example.
 
-The full method for the project deep dive and for building your stories stays in the Career track: [telling the build story](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/01_Three_Formats_for_One_Project.md) for presenting a project, and the [story bank](../../../../practice/behavioural/story_bank.md) for building a set of stories that covers these questions. Dunholme Systems, Sedbergh Health, Wigton Ports, Brough Insurance and every figure below are composites, not real customers.
+The full method for the project deep dive and for building your stories stays in the Career track: [telling the build story](../../../career/communication-and-behavioural/telling-the-build-story/three-formats-for-one-project.md) for presenting a project, and the [story bank](../../../../practice/behavioural/story_bank.md) for building a set of stories that covers these questions. Dunholme Systems, Sedbergh Health, Wigton Ports, Brough Insurance and every figure below are composites, not real customers.
 
 > **What you'll practise**
 >
@@ -36,7 +36,7 @@ The full method for the project deep dive and for building your stories stays in
 
 ## A metric under challenge
 
-Taught in [proof versus knowledge](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/02_Proof_versus_Knowledge.md).
+Taught in [proof versus knowledge](../../../career/communication-and-behavioural/telling-the-build-story/proof-versus-knowledge.md).
 
 <details>
 <summary>Practice question 1. You say your team cut referral triage time at a hospital customer by 40%. The interviewer replies: "That is a team number. How do you know the system caused it, and what was your part?"</summary>
@@ -93,7 +93,7 @@ Taught in the Career worksheets [delivery under pressure](../../../../practice/b
 
 ## The project deep dive
 
-Taught in [the timed deep dive](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/04_The_Timed_Deep_Dive.md).
+Taught in [the timed deep dive](../../../career/communication-and-behavioural/telling-the-build-story/the-timed-deep-dive.md).
 
 <details>
 <summary>Practice question 6. Walk me through an engagement you led.</summary>

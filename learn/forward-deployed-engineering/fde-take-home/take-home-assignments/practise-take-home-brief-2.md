@@ -167,7 +167,7 @@ Taught in [defending your take-home](defending-your-take-home.md). Answer each q
 
 1. OpenAI, [Evaluation best practices](https://platform.openai.com/docs/guides/evaluation-best-practices), accessed 17 November 2026. Building a task-specific evaluation set and reviewing failures before changing the system.
 2. Hamel Husain, [Your AI product needs evals](https://hamel.dev/blog/posts/evals/), accessed 17 November 2026. Separating checks code can make from judgements a person makes.
-3. The site's [contract review take-home brief](../../../../interview/mock-interviews/contract-review-take-home-brief.md), a written take-home on another document-heavy domain, and the [capstone build](../../../../01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/01_Choose_a_Capstone_Project.md) module, for growing this brief into a portfolio project.
+3. The site's [contract review take-home brief](../../../../interview/mock-interviews/contract-review-take-home-brief.md), a written take-home on another document-heavy domain, and the [capstone build](../../../career/capstone-and-portfolio/capstone-build/choose-a-capstone-project.md) module, for growing this brief into a portfolio project.
 
 ## Key takeaways
 

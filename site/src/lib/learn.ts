@@ -20,7 +20,7 @@ import type {
 import { parseReading, type ReadingDocument } from './reading'
 import { parseExercise, type Exercise } from './exercise'
 import { studyTime, type StudyTime } from './study-time'
-import { CASEBOOK, CONCEPT_TUTORIALS, INTERVIEW, LEARN, START_HERE } from './repo-paths'
+import { CASEBOOK, CONCEPT_TUTORIALS, INTERVIEW, LEARN } from './repo-paths'
 import type { ModuleInput } from '@/components/learn/progress-model'
 
 /**
@@ -399,7 +399,6 @@ const SOURCE_NOTES: [prefix: string, note: string][] = [
   ...['customer-discovery', 'scoping-an-fde-project', 'delivery-stages-and-gates', 'adoption-and-impact'].map(
     (m): [string, string] => [`${LEARN}/forward-deployed-engineering/forward-deployed/${m}/`, ''],
   ),
-  [`${START_HERE}/`, 'From the Start Here Guides'],
 ]
 
 export function sourceNote(source: string): string {

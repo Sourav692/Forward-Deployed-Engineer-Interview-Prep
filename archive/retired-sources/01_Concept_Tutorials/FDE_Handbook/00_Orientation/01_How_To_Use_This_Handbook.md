@@ -10,7 +10,7 @@ A handbook is not a reading list. It is a sequence in which each thing you learn
 
 Three principles shaped it:
 
-1. **Grounded in implementations.** Concepts in Levels 1–3 point to implementations at the immutable companion-course revision recorded in [`COMPANION_COURSE.md`](../../../../../00_Start_Here/COMPANION_COURSE.md). When the text says "the post-check re-runs the full policy on every candidate", there is a function and test you can inspect without duplicating that source tree here.
+1. **Grounded in implementations.** Concepts in Levels 1–3 point to implementations at the immutable companion-course revision recorded in [`COMPANION_COURSE.md`](../../../00_Start_Here/COMPANION_COURSE.md). When the text says "the post-check re-runs the full policy on every candidate", there is a function and test you can inspect without duplicating that source tree here.
 2. **Problem before solution.** Every document opens with *why this matters* — the failure the concept prevents — before it explains the concept. If you understand the failure, you can reconstruct the solution under pressure. If you memorise the solution, you cannot.
 3. **Honest about what is proven.** The source projects were built with a discipline called the *coverage map*: for every claim the design makes, is it demonstrated in code, or is it cheat-sheet knowledge? That discipline runs through the handbook and gets its own treatment in Module 11.
 
@@ -71,7 +71,7 @@ belong to this course.
 Broader runnable implementations—enterprise RAG, workflow platforms, multi-agent
 systems, and the supporting notebooks and tests—remain in the AI Engineering
 repository. Every implementation path in this handbook is relative to the pinned
-revision in [`COMPANION_COURSE.md`](../../../../../00_Start_Here/COMPANION_COURSE.md), not to this repository.
+revision in [`COMPANION_COURSE.md`](../../../00_Start_Here/COMPANION_COURSE.md), not to this repository.
 
 ## What to bring
 

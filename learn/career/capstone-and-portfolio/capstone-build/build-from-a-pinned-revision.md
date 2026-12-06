@@ -16,7 +16,7 @@ A link to a branch is a promise that the code behind it will not change; branche
 
 ## Start From the Verified Revision
 
-The companion repository is pinned to one verified revision: [`db71e98600bf98c145b6172968da489e05220352`](https://github.com/Sourav692/ai-engineering-demystified-14-projects/tree/db71e98600bf98c145b6172968da489e05220352), verified on 3 October 2026. Every project path in [Choose a Capstone Project](01_Choose_a_Capstone_Project.md) is relative to it.
+The companion repository is pinned to one verified revision: [`db71e98600bf98c145b6172968da489e05220352`](https://github.com/Sourav692/ai-engineering-demystified-14-projects/tree/db71e98600bf98c145b6172968da489e05220352), verified on 3 October 2026. Every project path in [Choose a Capstone Project](choose-a-capstone-project.md) is relative to it.
 
 A claim can only be checked against code that holds still. When a lesson says a function and a test exist, they exist at this revision. Fork or check out the capstone at this revision, then record any later move.
 
@@ -66,4 +66,4 @@ They check the provenance table: that legacy path maps to tool-calling foundatio
 
 ## References
 
-**Sources:** `00_Start_Here/COMPANION_COURSE.md`: the introduction, "Current canonical project mappings" and "Frozen source provenance". `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md`: "Grounded in implementations".
+**Sources:** `archive/retired-sources/00_Start_Here/COMPANION_COURSE.md`: the introduction, "Current canonical project mappings" and "Frozen source provenance". `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md`: "Grounded in implementations".
