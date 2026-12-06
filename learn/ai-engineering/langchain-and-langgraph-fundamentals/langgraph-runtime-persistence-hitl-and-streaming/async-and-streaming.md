@@ -13,6 +13,11 @@
 > - **Diagnose** grader text leaking into a customer's chat, and filter it out.
 > - **Explain** what an async node changes for a server, and why async and streaming are separate choices.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/async-and-streaming.html
+title: Async and streaming
+```
+
 [Lesson 3 of T4.4](subgraphs.md) nested one graph inside another. Every graph so far returned its result once, at the end of `invoke`.
 
 Larkspur's support chat runs a graph that triages the message, retrieves handbook passages, grades them and writes the answer. With `invoke`, the customer stares at an empty box until the last node finishes, then the whole reply appears at once. If the refund branch pauses for billing, the chat shows nothing at all, because the caller only learns about the pause when `invoke` returns. Meanwhile, one worker process blocks on each conversation for its full length, model calls included. The desk needs to show progress and text while the run is in flight, show an approval card when it pauses, and serve many customers from one process.

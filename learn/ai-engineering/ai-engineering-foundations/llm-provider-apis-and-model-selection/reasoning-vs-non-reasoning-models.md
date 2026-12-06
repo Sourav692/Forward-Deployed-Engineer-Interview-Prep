@@ -13,6 +13,11 @@
 > - **Diagnose** an effort setting that never reached the model.
 > - **Choose** between a fast model and a reasoning model for a given question.
 
+```guide
+src: /guides/rag/ai-engineering-foundations/llm-provider-apis-and-model-selection/reasoning-vs-non-reasoning-models.html
+title: Reasoning vs non-reasoning models
+```
+
 A team switches the Larkspur generator to a reasoning model, estimates the new bill from the length of the replies, and on a short answer is off by a factor of 57 (an illustrative case, priced in Figure 1). The replies were the same length as before. Almost everything they paid for was text they never received.
 
 "Think step by step" is a prompt: you ask an ordinary model to write its working into the answer, and you can read every word. A **reasoning model** is trained to work before it answers. It produces reasoning tokens internally, decides how many to spend, and returns only the conclusion. The notebook sums up the difference in three rows:

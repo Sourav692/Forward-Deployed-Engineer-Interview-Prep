@@ -13,6 +13,11 @@
 > - **Price** a page, an image and a second of audio in tokens before you call the model.
 > - **Design** prompts that fix the output shape and refuse anything the file does not contain.
 
+```guide
+src: /guides/rag/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-with-gemini.html
+title: Multimodal prompting with Gemini
+```
+
 [T3.1](../prompt-engineering-patterns/prompt-engineering-patterns-overview.md) wrote prompt patterns for text alone: roles, few-shot examples, chain of thought. This lesson keeps those patterns and adds the part they never needed: the evidence arrives as a picture, a document or a recording.
 
 A Larkspur customer sends a screenshot of the pricing page and asks *How much outbound traffic does the starter plan include?* A text-only assistant cannot see the screenshot. A multimodal model can, and it can still answer badly: it can describe the page instead of reading it, or estimate a value from a bar that carries no printed number. The prompt has three jobs here. It must tell the model what kind of image it holds, ask the exact question, and give it a way to say the answer is not on the page.

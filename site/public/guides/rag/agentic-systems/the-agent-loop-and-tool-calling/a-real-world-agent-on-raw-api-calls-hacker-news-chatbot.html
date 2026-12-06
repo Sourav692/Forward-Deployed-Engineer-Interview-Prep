@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A real-world agent on raw API calls (Hacker News chatbot) — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="What changes when a ReAct agent leaves the notebook: packaging, bounded live tools, a dependent call and behaviour tests. An interview guide for lesson 2 of T7.1.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Agent Foundations</span><span class="c-wide">/</span><span class="c-wide">T7.1 The Agent Loop &amp; Tool Calling</span><span class="c-wide">/</span><span>Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T7.1 · Lesson 2</div>
+    <h1>A real-world agent on raw API calls</h1>
+    <p class="standfirst">A Hacker News chatbot built from the hand-written ReAct agent of lesson 1, three live tools and a chat app. The project adds no new pattern. This guide covers what changes when a pattern leaves the notebook, how the agent chains a dependent call, and how you test answers that change every hour.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T7 Agent Foundations</b></span>
+      <span>Module <b>T7.1 The Agent Loop &amp; Tool Calling</b></span>
+      <span>Built on <b>the public Hacker News API</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A pattern becomes a product when its code is importable and its tools are <em>bounded</em>. With live data, test the agent’s behaviour, not its text.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Agent and tools</a>
+      <a href="#s3"><span class="n">03</span> The architecture</a>
+      <a href="#s4"><span class="n">04</span> A two-step question</a>
+      <a href="#s5"><span class="n">05</span> Limits and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a pattern leaves the notebook</h2></div>
+        <p>Lesson 1 of T7.1 built reflection, tool use and ReAct inline, one notebook cell at a time. This project puts the ReAct loop to work on a live source.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A reader of Hacker News asks the chatbot <em>What are the top five stories right now?</em> or <em>What is the top story, and what are people saying about it?</em> The agent has three tools over the public Hacker News API and decides which to call, and in what order.</p>
+        </div>
+        <p>Three things change once the loop leaves the notebook:</p>
+        <ul>
+          <li><strong>The code has to be importable.</strong> An app cannot import from a notebook.</li>
+          <li><strong>The tools return real, changing data.</strong> A long thread or article can flood the context, and a page can fail to load.</li>
+          <li><strong>A chat app has to remember earlier turns</strong>, without two users sharing one history.</li>
+        </ul>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You have a working ReAct loop in a notebook. How do you ship it behind a chat interface over a live API, keep one call from flooding the context, and write a regression test when the right answer changes every hour?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves: the agent and its tools</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Half A</span>
+            <h3>The agent: lesson 1’s loop, packaged</h3>
+            <ul>
+              <li>The tool decorator, the tool class and the three agents become importable modules.</li>
+              <li>The bot is a ReAct agent with a persona prompt that asks for stories as a table.</li>
+              <li>The same classes serve the notebook and the chat app.</li>
+            </ul>
+            <p class="fitline">Adds: <b>no new pattern</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Half B</span>
+            <h3>The tools: live data, bounded</h3>
+            <ul>
+              <li>Top, new or best stories with their ids.</li>
+              <li>The first few top-level comments of one story.</li>
+              <li>The text of a story’s web page, cut to 4,000 characters.</li>
+            </ul>
+            <p class="fitline">Adds: <b>limits and readable failures</b>.</p>
+          </div>
+        </div>
+
+        <h3>The project’s five pieces</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Piece</th><th>What it does</th><th>Built on</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Agent library</strong></td><td>The tool decorator, the tool class, and the tool-use, ReAct and reflection agents, packaged as importable modules</td><td>The classes from lesson 1 of T7.1</td></tr>
+            <tr><td><strong>Three tools</strong></td><td>Top, new or best stories with their ids; the first few top-level comments of one story; the text of a story’s web page</td><td>The tool contract from lesson 1 of T7.1</td></tr>
+            <tr><td><strong>Three helpers</strong></td><td>Fetch one item, fetch a list of story ids, fetch a page’s text. Plain functions, not tools</td><td></td></tr>
+            <tr><td><strong>The bot</strong></td><td>A ReAct agent with the three tools and a system prompt that sets its persona and asks for stories as a table</td><td>Lesson 1’s ReAct loop</td></tr>
+            <tr><td><strong>Chat app</strong></td><td>A Streamlit page that keeps one agent and the chat history per browser session</td><td></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The library comes from the open-source, MIT-licensed agentic_patterns project, adapted for the course to use the OpenAI SDK.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Half A: the architecture</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 292" role="img" aria-label="Chatbot architecture: the user talks to a chat app that keeps one agent per browser session; the ReAct agent with its persona prompt calls three tools (top stories, story comments up to a limit, story page text cut to 4,000 characters), which call the public Hacker News API. Three plain helper functions also fetch from the API but are not in the tool list.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- user -->
+            <rect x="6" y="100" width="80" height="50" rx="8" class="dg-node"/>
+            <text x="46" y="130" text-anchor="middle" class="dg-label">user</text>
+            <line x1="86" y1="125" x2="112" y2="125" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- chat app: "browser session" 15 => 132 -->
+            <rect x="116" y="88" width="166" height="74" rx="8" class="dg-node"/>
+            <text x="199" y="110" text-anchor="middle" class="dg-label">chat app</text>
+            <text x="199" y="128" text-anchor="middle" class="dg-label">one agent per</text>
+            <text x="199" y="146" text-anchor="middle" class="dg-label">browser session</text>
+            <line x1="282" y1="125" x2="302" y2="125" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- agent: "stories as a table" 18 => 153.6 -->
+            <rect x="306" y="88" width="176" height="74" rx="8" class="dg-nodeA"/>
+            <text x="394" y="110" text-anchor="middle" class="dg-label" fill="#2F4BD8">ReAct agent</text>
+            <text x="394" y="128" text-anchor="middle" class="dg-label" fill="#2F4BD8">persona prompt,</text>
+            <text x="394" y="146" text-anchor="middle" class="dg-label" fill="#2F4BD8">stories as a table</text>
+            <!-- tool calls -->
+            <path d="M 482 110 L 500 110 L 500 46 L 520 46" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <line x1="482" y1="125" x2="520" y2="125" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <path d="M 482 140 L 500 140 L 500 204 L 520 204" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- tools: "first few, to a limit" 21 => 175.2 ; box 200 -->
+            <rect x="524" y="20" width="200" height="52" rx="8" class="dg-nodeA"/>
+            <text x="624" y="42" text-anchor="middle" class="dg-label" fill="#2F4BD8">top stories</text>
+            <text x="624" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">top, new or best</text>
+            <rect x="524" y="99" width="200" height="52" rx="8" class="dg-warn"/>
+            <text x="624" y="121" text-anchor="middle" class="dg-label" fill="#9A4A0A">story comments</text>
+            <text x="624" y="139" text-anchor="middle" class="dg-label" fill="#9A4A0A">first few, to a limit</text>
+            <rect x="524" y="178" width="200" height="52" rx="8" class="dg-warn"/>
+            <text x="624" y="200" text-anchor="middle" class="dg-label" fill="#9A4A0A">story page text</text>
+            <text x="624" y="218" text-anchor="middle" class="dg-label" fill="#9A4A0A">cut to 4,000 chars</text>
+            <!-- to API -->
+            <line x1="724" y1="46" x2="768" y2="104" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <line x1="724" y1="125" x2="764" y2="125" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <line x1="724" y1="204" x2="768" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- API: "Hacker News API" 15 => 132 -->
+            <rect x="768" y="96" width="146" height="58" rx="8" class="dg-node"/>
+            <text x="841" y="120" text-anchor="middle" class="dg-label">Hacker News</text>
+            <text x="841" y="138" text-anchor="middle" class="dg-label">API, no key</text>
+            <!-- helpers: "not in tool list" 16 => 139.2 -->
+            <rect x="306" y="228" width="176" height="56" rx="8" class="dg-node" stroke-dasharray="5 4"/>
+            <text x="394" y="251" text-anchor="middle" class="dg-label">3 plain helpers</text>
+            <text x="394" y="269" text-anchor="middle" class="dg-label">not in tool list</text>
+            <path d="M 482 262 L 841 262 L 841 158" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
+            <text x="760" y="254" text-anchor="middle" class="dg-label">plain code</text>
+          </svg>
+          <figcaption>Half A meets half B: the agent picks tools and their order; amber marks the two caps in the tools’ code.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Package the classes</h4>
+            <p>The tool decorator, the tool class and the tool-use, ReAct and reflection agents move from notebook cells into a small library that a notebook, a script and an app can all import.</p>
+          </div>
+          <div class="step">
+            <h4>Decorate only what the model may call</h4>
+            <p>Three decorated tools reach the model. Fetching one item, fetching a list of story ids and fetching a page’s text stay plain helper functions the model cannot call directly.</p>
+          </div>
+          <div class="step">
+            <h4>Give the bot a persona</h4>
+            <p>The ReAct agent gets the three tools and a system prompt that sets its persona and asks for stories as a table.</p>
+          </div>
+          <div class="step">
+            <h4>Keep one agent per browser session</h4>
+            <p>The Streamlit page keeps one agent and the chat history per browser session, so two people using the app never share a history.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Half B at work: a two-step question</h2></div>
+        <p>Ask <em>What is the current top story, and what are people saying about it in the first five comments?</em> The second tool needs an id that only the first tool can supply.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 226" role="img" aria-label="The dependent call: model call 1 asks the stories tool for the top story with a limit of 1; observation 1 returns title, url, score and the story id; model call 2 asks the comments tool for that id with a limit of 5; observation 2 returns five top-level comments; model call 3 writes the final response.">
+            <defs>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrI2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- model calls: "top stories, limit 1" 20 => 168 ; box 210 -->
+            <rect x="6" y="14" width="210" height="74" rx="8" class="dg-nodeA"/>
+            <text x="111" y="36" text-anchor="middle" class="dg-label" fill="#2F4BD8">model call 1</text>
+            <text x="111" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">stories tool,</text>
+            <text x="111" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">limit 1</text>
+            <rect x="355" y="14" width="210" height="74" rx="8" class="dg-nodeA"/>
+            <text x="460" y="36" text-anchor="middle" class="dg-label" fill="#2F4BD8">model call 2</text>
+            <text x="460" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">comments tool,</text>
+            <text x="460" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">that id, limit 5</text>
+            <rect x="704" y="14" width="210" height="74" rx="8" class="dg-nodeA"/>
+            <text x="809" y="45" text-anchor="middle" class="dg-label" fill="#2F4BD8">model call 3</text>
+            <text x="809" y="63" text-anchor="middle" class="dg-label" fill="#2F4BD8">final response</text>
+            <!-- observations: "title, url, score, id" 21 => 175.2 ; box 200 -->
+            <rect x="185" y="140" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="285" y="163" text-anchor="middle" class="dg-label" fill="#0B7A5C">observation 1</text>
+            <text x="285" y="181" text-anchor="middle" class="dg-label" fill="#0B7A5C">title, url, score, id</text>
+            <rect x="534" y="140" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="634" y="163" text-anchor="middle" class="dg-label" fill="#0B7A5C">observation 2</text>
+            <text x="634" y="181" text-anchor="middle" class="dg-label" fill="#0B7A5C">5 top-level comments</text>
+            <!-- arrows -->
+            <line x1="150" y1="88" x2="230" y2="136" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <line x1="340" y1="140" x2="408" y2="92" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <text x="404" y="124" text-anchor="start" class="dg-label">id travels</text>
+            <line x1="500" y1="88" x2="580" y2="136" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <line x1="690" y1="140" x2="756" y2="92" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+          </svg>
+          <figcaption>The story id travels from the first observation into the second call. Three model calls, two tool calls.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Ask for the top story</h4>
+            <p>The model reads the persona prompt, the three tool signatures and the question, then writes a thought and a call to the stories tool with a limit of 1. Observation: title, url, score and the story id.</p>
+          </div>
+          <div class="step">
+            <h4>Ask for its comments</h4>
+            <p>The model reads the history, now holding the story id, and calls the comments tool with that id and a limit of 5. Observation: five top-level comments.</p>
+          </div>
+          <div class="step">
+            <h4>Answer</h4>
+            <p>The model reads both observations and writes a final response; the loop returns after <strong>three model calls</strong>.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>This is the chaining one round of tool use cannot do, lesson 1’s one-shot blindness. The loop handles it with no code specific to this question: the model reads the id in the observation and writes the next call. A question that needs only the story list takes one tool call.</p>
+        </div>
+        <p>The answers change with Hacker News, and the notebook prints no fixed result. What stays the same from run to run is the order of the calls.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Limits and failure cases</h2></div>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">No expected answer</div>
+            <span class="k">Risk</span>
+            <p class="small">Live data means answers differ on every run, with nothing fixed to compare against.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Test behaviour: which tools were called, in what order, with which ids.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Stub tools that return fixed stories make the answer text checkable too.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Growing memory</div>
+            <span class="k">Risk</span>
+            <p class="small">The app puts every earlier answer in front of each new question. The prompt grows each turn (lesson 1’s context creep), and the user’s earlier questions are not kept, only the bot’s answers.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep both sides of the conversation, and trim history once it grows.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Inspect the prompt sent on a later turn.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">No round cap in the app</div>
+            <span class="k">Risk</span>
+            <p class="small">The app relies on the ReAct agent’s default of 10 rounds. After the cap, that agent asks the model once more and returns the raw reply.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Set the cap explicitly and show a fixed fallback reply.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">A scripted stubborn model hits the cap and gets the fallback.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">The cost of returning failures as text</span>
+          <p>A page that cannot be fetched comes back as an informative message, so the model can apologise or try another story. Lesson 5 of T7.1 names the price: a failure returned as text reaches the model as a normal result, so monitoring that counts errors never sees it.</p>
+        </div>
+
+        <h3>What a regression test can check</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Check</th><th>Live tools</th><th>Stubbed tools</th></tr></thead>
+          <tbody>
+            <tr><td><strong>First call is the stories tool</strong></td><td class="num">✓</td><td class="num">✓</td></tr>
+            <tr><td><strong>Comments call uses the id from observation 1</strong></td><td class="num">✓</td><td class="num">✓</td></tr>
+            <tr><td><strong>Loop ends with a final response</strong></td><td class="num">✓</td><td class="num">✓</td></tr>
+            <tr><td><strong>Answer text matches</strong></td><td class="num">✗</td><td class="num">✓</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Package the agent code.</b> An app cannot import from a notebook. The same classes now serve the notebook and the chat app.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep helpers out of the tool list.</b> The model sees only decorated tools. Fetching ids or raw pages stays plain code the model cannot call directly.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cap what a tool returns.</b> Comments stop at a limit and page text is cut to 4,000 characters. One long article would otherwise fill the context.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Return failures as text.</b> A page that cannot be fetched comes back as an informative message, so the model can apologise or try another story.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One agent per browser session.</b> Two people using the app never share a history.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>No new pattern</h4><p>The same ReAct loop as lesson 1, packaged as an importable library.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Three tools, three helpers</h4><p>Stories, comments, page text are tools; fetching items, ids and pages stays plain code.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Trace the dependent call</h4><p>Stories with limit 1, then comments for that id with limit 5: three model calls.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Bound every tool</h4><p>A comment limit and a 4,000-character cut on page text keep one call from flooding the context.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Isolate sessions</h4><p>One agent and one history per browser session.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Test behaviour</h4><p>Tool order and ids on live data; stubbed tools when you need to check the text.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Packaging</strong></td><td>Notebook classes moved into modules that a notebook, a script and a chat app all import.</td></tr>
+            <tr><td><strong>Tool surface</strong></td><td>Only decorated tools reach the model; helpers stay plain code.</td></tr>
+            <tr><td><strong>Context budget</strong></td><td>Comment limit, 4,000-character page text, and the growing chat history.</td></tr>
+            <tr><td><strong>Errors</strong></td><td>Failures returned as text keep the run alive but hide from error-counting monitoring.</td></tr>
+            <tr><td><strong>Testing</strong></td><td>Behaviour checks on live tools, text checks on stubbed tools.</td></tr>
+            <tr><td><strong>Hardening</strong></td><td>An explicit round cap and a fixed fallback reply instead of the default 10 rounds and a raw reply.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook prints no fixed result, so this lesson has no measured accuracy or cost figures to quote. The explicit cap, the fixed fallback reply, keeping the user’s questions in the history and stubbed-tool tests are improvements you would propose, not things the project ships.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>The notebook runs with an OpenAI key; the Hacker News API needs none. It writes the tools, the bot and the app as files beside itself, and the chat app runs separately with Streamlit. To run it as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages its first cell imports and set the key it reads.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Hacker News chatbot</h4>
+            <p class="small muted">The packaged agent library, three live tools, the ReAct bot and the Streamlit app.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/optional/notebook/02a_real_world_agent_hacker_news_chatbot.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/optional/notebook/02a_real_world_agent_hacker_news_chatbot.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live LLM calls against your API key and quota, and live requests to the Hacker News API and to story pages.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A pattern becomes a product when its code is importable: the same agent class serves a notebook, a script and a chat app.</li>
+            <li>Tools over live sources need limits on what they return and readable failure messages, or one call can flood the context or end the run.</li>
+            <li>With live data there is no fixed expected answer, so test the agent’s behaviour: the tools it chose, their order and the ids it passed.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why can the chatbot answer what people say about the top story, when one round of tool use could not?</summary>
+          <div class="a"><p>The comments tool needs the story’s id, and that id exists only after the stories tool has run. The ReAct loop sends the first observation back to the model, which reads the id and writes the comments call. One round of tool use must write every argument before any tool runs.</p></div>
+        </details>
+        <details>
+          <summary>All three tools return live data. Which two guards keep a single call from flooding the agent’s context?</summary>
+          <div class="a"><p>The comments tool returns only the first few top-level comments, up to a limit, and the page-text tool cuts a page to 4,000 characters. Without them, one long thread or article could fill the context window.</p></div>
+        </details>
+        <details>
+          <summary>You want a regression test for the chatbot, but the top stories change every hour. What can the test check?</summary>
+          <div class="a"><p>The behaviour rather than the text: for the two-step question, that the agent called the stories tool first, then the comments tool with the id from the first observation, and then gave a final response. Replacing the tools with stubs that return fixed stories makes the answer text checkable too.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T7.1: lesson 3 replaces the hand-written tool prompt with a real schema the provider understands, and binds it to the model.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>A real-world agent on raw API calls · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

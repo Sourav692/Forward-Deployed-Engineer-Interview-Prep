@@ -13,6 +13,11 @@
 > - **Refine** a prompt in stages: structure first, then length and focus.
 > - **Design** an output contract that code parses, validates and routes, with a fallback to a person.
 
+```guide
+src: /guides/rag/prompt-and-context-engineering/prompt-engineering-patterns/applied-prompting-on-business-tasks.html
+title: Applied prompting on business tasks
+```
+
 Lessons 1 to 3 of T3.1 built single patterns and compared models on them. A production prompt usually combines several patterns and feeds its reply to code, not to a reader.
 
 Picture the Larkspur support inbox. A ticket in Portuguese says a server stopped responding. A prompt detects the language, picks a category, translates the ticket and drafts a reply. The model returns a reply with one field misspelt and the category written as a sentence. The code that routes tickets reads the category, finds no match and drops the ticket into a default queue, where it waits a day (illustrative). Nothing was wrong with the patterns. Nothing checked the reply.

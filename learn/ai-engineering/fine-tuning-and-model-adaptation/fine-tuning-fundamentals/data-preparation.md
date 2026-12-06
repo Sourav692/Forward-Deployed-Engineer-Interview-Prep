@@ -13,6 +13,11 @@
 > - **Diagnose** the three silent failures: a cut answer, a cut question and a missing end token.
 > - **Check** a dataset for empty rows, duplicates, refusals and length before training on it.
 
+```guide
+src: /guides/rag/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/data-preparation.html
+title: Data preparation
+```
+
 Lesson 3 of T14.1 ended on a rule: decode the tokenized row, not the string. This page shows why. A Larkspur engineer sets a token limit of 48 to save memory, trains, and finds the assistant now stops the refund answer mid-sentence. Nothing raised an error. The limit cut the end off every long answer before the model ever saw it.
 
 ## Data preparation

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open-source LLMs via Hugging Face Inference and locally — Forward Deployed Prep</title>
+<meta name="description" content="Who runs an open model, why the same model id can reach different servers, and the steps you do yourself on a local GPU: an interview guide for lesson 2 of T2.2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">AI Engineering Foundations</span><span class="c-wide">/</span><span>T2.2</span><span class="c-wide">LLM Provider APIs &amp; Model Selection</span><span class="c-wide">/</span><span class="c-wide">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T2.2 · Lesson 2</div>
+    <h1>Open-source LLMs via Hugging Face Inference and locally</h1>
+    <p class="standfirst">The model id names the weights, not the server. This guide covers who runs an open model, why the same id can reach different servers, the token a client sends when you thought it sent none, and the steps you take yourself when the server is your own GPU.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T2 AI Engineering Foundations</b></span>
+      <span>Module <b>T2.2 LLM Provider APIs &amp; Model Selection</b></span>
+      <span>Notebooks <b>02a, 02b (optional)</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A model id says <em>which weights</em>, never which server. Pin the provider and record it with every answer; when the server is your GPU, apply the chat template and strip the prompt yourself.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Where the weights run</a>
+      <a href="#s3"><span class="n">03</span> Hugging Face Inference</a>
+      <a href="#s4"><span class="n">04</span> Running locally</a>
+      <a href="#s5"><span class="n">05</span> Settings, cost, failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: same model id, different server</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Two runs of the same Llama question through Hugging Face come back with different latencies, and nobody changed the code. The model id was the same both times. The server was not, and the client never said which one it wanted.</p>
+        </div>
+        <p>An <strong>inference endpoint</strong> is a server that holds a model’s weights and answers calls to it. For a vendor model such as <code>gpt-4o</code> the vendor runs that server. For an open model you choose who runs it: a provider that Hugging Face routes to, or your own GPU.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your team wants an open model behind the assistant. Where can it run, what exactly are you calling when you send a model id, and which steps does a hosted endpoint do for you that you must do yourself when you host it?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Three places an open model can run</h2></div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Where the weights run</th><th>The call</th><th>What you manage</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Vendor API (lesson 1)</strong></td><td>The vendor’s servers</td><td><code>openai.chat.completions.create(...)</code></td><td>A key and a budget</td></tr>
+            <tr><td><strong>Hugging Face Inference (02a)</strong></td><td>A provider Hugging Face routes to</td><td><code>InferenceClient(...).chat.completions.create(...)</code></td><td>A token, and which provider serves the model</td></tr>
+            <tr><td><strong>Local (02b)</strong></td><td>Your GPU</td><td><code>model.generate(...)</code> or a <code>pipeline</code></td><td>Memory, the chat template, generation settings</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The notebooks show the second and third options, which are the two this guide contrasts.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Hosted: Hugging Face Inference</h3>
+            <ul>
+              <li>The client mirrors the OpenAI call: <code>chat.completions.create</code> with a model and messages.</li>
+              <li>The reply sits in the first choice’s message content.</li>
+              <li>A provider that hosts the model serves the call.</li>
+              <li>The server applies the chat template for you.</li>
+            </ul>
+            <p class="fitline">You manage: <b>a token and the provider</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Local: your own GPU</h3>
+            <ul>
+              <li><code>transformers</code> loads the weights onto a CUDA device.</li>
+              <li>You apply the chat template, encode, generate and decode.</li>
+              <li><code>generate</code> returns the prompt ids before the new ones.</li>
+              <li>The notebook’s model needs at least 5 GB of GPU memory.</li>
+            </ul>
+            <p class="fitline">You manage: <b>memory, template, generation settings</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">Choose by what you are prepared to manage:</p>
+        <ol>
+          <li><strong>Only a key and a budget?</strong> A vendor API, as in lesson 1 of T2.2.</li>
+          <li><strong>An open model without a GPU?</strong> Hugging Face Inference, with the provider named in every call.</li>
+          <li><strong>Your own hardware?</strong> A local run, where memory, the chat template and generation settings become your code.</li>
+        </ol>
+        <p>Code written against the OpenAI shape moves to an open model by changing the client and the model id, so the choice can change later without rewriting the callers.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: Hugging Face Inference</h2></div>
+        <p>Notebook 02a calls <code>meta-llama/Llama-3.1-8B-Instruct</code>, an 8B-parameter instruction-tuned model, and <code>deepseek-ai/DeepSeek-V3-0324</code> with the same messages and <code>max_tokens=1000</code>.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Unpinned routing: an InferenceClient call with only a model id goes to the Hugging Face router with provider auto, which sends it to one provider or another, fastest by default, so latency and price can differ. Pinned: a client that sets provider reaches the named provider, and the answer is recorded with the provider.">
+            <defs>
+              <marker id="b1I" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="b1G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <text x="10" y="16" class="dg-label" fill="#2F4BD8">UNPINNED: THE ROUTER PICKS THE SERVER</text>
+            <!-- "InferenceClient" 15 => 132 -->
+            <rect x="10" y="40" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="105" y="65" text-anchor="middle" class="dg-label">InferenceClient</text>
+            <text x="105" y="83" text-anchor="middle" class="dg-label">model id only</text>
+            <line x1="200" y1="70" x2="236" y2="70" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1I)"/>
+            <!-- "Hugging Face router" 19 => 160.8 -->
+            <rect x="240" y="40" width="210" height="60" rx="8" class="dg-nodeA"/>
+            <text x="345" y="65" text-anchor="middle" class="dg-label" fill="#2F4BD8">Hugging Face router</text>
+            <text x="345" y="83" text-anchor="middle" class="dg-label" fill="#2F4BD8">provider="auto"</text>
+            <line x1="450" y1="62" x2="496" y2="44" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1I)"/>
+            <line x1="450" y1="78" x2="496" y2="96" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#b1I)"/>
+            <!-- "another provider" 16 => 139.2 -->
+            <rect x="500" y="24" width="180" height="40" rx="8" class="dg-node"/>
+            <text x="590" y="48" text-anchor="middle" class="dg-label">one provider</text>
+            <rect x="500" y="76" width="180" height="40" rx="8" class="dg-node"/>
+            <text x="590" y="100" text-anchor="middle" class="dg-label">another provider</text>
+            <!-- "latency and price" 17 => 146.4 -->
+            <rect x="720" y="40" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="815" y="65" text-anchor="middle" class="dg-label">latency and price</text>
+            <text x="815" y="83" text-anchor="middle" class="dg-label">can differ</text>
+            <line x1="680" y1="70" x2="716" y2="70" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1G)"/>
+
+            <text x="10" y="156" class="dg-label" fill="#2F4BD8">PINNED: YOU NAME THE PROVIDER</text>
+            <rect x="10" y="176" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="105" y="201" text-anchor="middle" class="dg-label">InferenceClient</text>
+            <text x="105" y="219" text-anchor="middle" class="dg-label">provider= set</text>
+            <line x1="200" y1="206" x2="236" y2="206" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1I)"/>
+            <!-- "the named provider" 18 => 153.6 -->
+            <rect x="240" y="176" width="210" height="60" rx="8" class="dg-nodeA"/>
+            <text x="345" y="210" text-anchor="middle" class="dg-label" fill="#2F4BD8">the named provider</text>
+            <line x1="450" y1="206" x2="496" y2="206" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1I)"/>
+            <!-- "answer + provider" 17 => 146.4 -->
+            <rect x="500" y="176" width="180" height="60" rx="8" class="dg-node"/>
+            <text x="590" y="201" text-anchor="middle" class="dg-label">answer + provider</text>
+            <text x="590" y="219" text-anchor="middle" class="dg-label">recorded</text>
+          </svg>
+          <figcaption>Pattern A: with no provider argument the call is routed; pinning names the server and makes a regression traceable.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The client mirrors the OpenAI call on purpose</h4>
+            <p>The same <code>chat.completions.create</code> method with a model and messages, and the reply in the first choice’s message content. Moving code from a vendor model to an open one means changing the client and the model id.</p>
+          </div>
+          <div class="step">
+            <h4>The model id names the weights, not the server</h4>
+            <p>In the installed <code>huggingface_hub</code> 1.16.1, a chat call with no <code>provider</code> argument defaults to <code>"auto"</code>: Hugging Face routes the call to a provider that hosts the model, by default the fastest one. Latency and price can differ by provider, so a production client passes <code>provider=</code> explicitly and records it with each answer.</p>
+          </div>
+          <div class="step">
+            <h4>“Without API key” still sends one</h4>
+            <p>The notebook creates a client with no token after setting <code>HF_TOKEN</code> in the environment. With <code>token=None</code> the library falls back to <code>HF_TOKEN</code>, so both of the notebook’s clients are authenticated; building the request headers with <code>token=None</code> returns the bearer token from the environment. To send no token at all, pass <code>token=False</code>.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: unpinned routing</span>
+          <p>Two answers to the same question can come from different providers with different latency, price and serving settings. Without the provider recorded, a regression cannot be traced to its cause.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: running a model locally</h2></div>
+        <p>Optional notebook 02b loads <code>google/recurrentgemma-2b-it</code> with <code>transformers</code> in <code>bfloat16</code> on a CUDA device, and states that it needs at least 5 GB of GPU memory. Running locally exposes the steps a hosted endpoint does for you.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="Local generation path: chat messages with role and content go through apply_chat_template with the generation prompt, are encoded to ids without special tokens, generated with max_new_tokens 150, and decoded. Below each step, what goes wrong: a wrong template gives off-format replies, special tokens added twice, max_new_tokens or max_length, and an output that starts with the prompt.">
+            <defs>
+              <marker id="b2N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="b2G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <!-- "role + content" 14 => 124.8 -->
+            <rect x="5" y="20" width="130" height="64" rx="8" class="dg-node"/>
+            <text x="70" y="47" text-anchor="middle" class="dg-label">chat</text>
+            <text x="70" y="65" text-anchor="middle" class="dg-label">role + content</text>
+            <line x1="135" y1="52" x2="156" y2="52" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2N)"/>
+            <!-- "apply_chat_template" 19 => 160.8 ; "+ generation prompt" 19 -->
+            <rect x="160" y="20" width="190" height="64" rx="8" class="dg-nodeB"/>
+            <text x="255" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">apply_chat_template</text>
+            <text x="255" y="65" text-anchor="middle" class="dg-label" fill="#0B7A5C">+ generation prompt</text>
+            <line x1="350" y1="52" x2="371" y2="52" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2N)"/>
+            <!-- "no special tokens" 17 => 146.4 -->
+            <rect x="375" y="20" width="160" height="64" rx="8" class="dg-nodeB"/>
+            <text x="455" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">encode to ids</text>
+            <text x="455" y="65" text-anchor="middle" class="dg-label" fill="#0B7A5C">no special tokens</text>
+            <line x1="535" y1="52" x2="556" y2="52" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2N)"/>
+            <!-- "max_new_tokens 150" 18 => 153.6 -->
+            <rect x="560" y="20" width="170" height="64" rx="8" class="dg-nodeB"/>
+            <text x="645" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">generate</text>
+            <text x="645" y="65" text-anchor="middle" class="dg-label" fill="#0B7A5C">max_new_tokens 150</text>
+            <line x1="730" y1="52" x2="751" y2="52" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2N)"/>
+            <!-- "strip prompt ids" 16 => 139.2 -->
+            <rect x="755" y="20" width="160" height="64" rx="8" class="dg-nodeB"/>
+            <text x="835" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">decode</text>
+            <text x="835" y="65" text-anchor="middle" class="dg-label" fill="#0B7A5C">strip prompt ids</text>
+            <!-- failure row -->
+            <text x="70" y="150" text-anchor="middle" class="dg-label">what goes wrong</text>
+            <line x1="255" y1="84" x2="255" y2="122" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#b2G)"/>
+            <line x1="455" y1="84" x2="455" y2="122" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#b2G)"/>
+            <line x1="645" y1="84" x2="645" y2="122" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#b2G)"/>
+            <line x1="835" y1="84" x2="835" y2="122" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#b2G)"/>
+            <!-- "off-format replies" 18 => 153.6 -->
+            <rect x="160" y="126" width="190" height="54" rx="8" class="dg-node"/>
+            <text x="255" y="148" text-anchor="middle" class="dg-label">wrong template:</text>
+            <text x="255" y="166" text-anchor="middle" class="dg-label">off-format replies</text>
+            <rect x="375" y="126" width="160" height="54" rx="8" class="dg-node"/>
+            <text x="455" y="148" text-anchor="middle" class="dg-label">special tokens</text>
+            <text x="455" y="166" text-anchor="middle" class="dg-label">added twice</text>
+            <rect x="560" y="126" width="170" height="54" rx="8" class="dg-node"/>
+            <text x="645" y="148" text-anchor="middle" class="dg-label">setting both caps</text>
+            <text x="645" y="166" text-anchor="middle" class="dg-label">is redundant</text>
+            <!-- "with the prompt" 15 => 132 -->
+            <rect x="755" y="126" width="160" height="54" rx="8" class="dg-node"/>
+            <text x="835" y="148" text-anchor="middle" class="dg-label">output starts</text>
+            <text x="835" y="166" text-anchor="middle" class="dg-label">with the prompt</text>
+          </svg>
+          <figcaption>Pattern B: the local path from chat messages to decoded text, with the failure point under each step.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Apply the model’s own chat template</h4>
+            <p>Each chat model was trained on its own markup around roles. A hosted endpoint applies the template on the server; locally you call it yourself with the generation prompt switched on, which ends the text with the cue for the assistant’s turn. A wrong template gives fluent but off-format replies.</p>
+          </div>
+          <div class="step">
+            <h4>Encode without adding special tokens again</h4>
+            <p>Encode the templated text with <code>add_special_tokens=False</code>, because the template already added them. Adding them twice duplicates the start markers.</p>
+          </div>
+          <div class="step">
+            <h4>Generate with one cap and a decoding choice</h4>
+            <p><code>max_new_tokens</code> caps the reply (150 in the first call) and <code>max_length</code> caps prompt plus reply; the notebook uses one or the other. <code>do_sample=False</code> is greedy decoding, the same answer every run; sampling with a temperature of 0.5 varies it.</p>
+          </div>
+          <div class="step">
+            <h4>Decode only the new tokens</h4>
+            <p><code>generate</code> returns the prompt ids followed by the new ones, so decoding the whole first output prints the template and the question before the answer. The text-generation <code>pipeline</code> with <code>return_full_text=False</code> returns only the new text.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Read the code, not the heading</span>
+          <p>The notebook’s Markdown calls the model “Google Gemma 2B IT” while the code loads RecurrentGemma, a recurrent variant that the notebook says needs less memory than Gemma on long sequences. The model id in the code is the one that runs.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The notebooks’ settings, cost and failure cases</h2></div>
+
+        <h3>What each notebook sets</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>02a, hosted</th><th>02b, local</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Model</strong></td><td><code>meta-llama/Llama-3.1-8B-Instruct</code>, <code>deepseek-ai/DeepSeek-V3-0324</code></td><td><code>google/recurrentgemma-2b-it</code></td></tr>
+            <tr><td><strong>Where it runs</strong></td><td>A provider Hugging Face routes to</td><td>A CUDA device, at least 5 GB of GPU memory</td></tr>
+            <tr><td><strong>Reply cap</strong></td><td class="num">max_tokens=1000</td><td class="num">max_new_tokens=150</td></tr>
+            <tr><td><strong>Precision</strong></td><td class="muted">Not covered</td><td class="num">bfloat16</td></tr>
+            <tr><td><strong>Decoding</strong></td><td class="muted">Not covered</td><td><code>do_sample=False</code>, or sampling at temperature 0.5</td></tr>
+            <tr><td><strong>Auth</strong></td><td><code>HF_TOKEN</code>, sent even by the “without API key” client</td><td class="muted">Not covered</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Cost: measure it, the module does not price it</h3>
+        <p>The notebooks price only the OpenAI models, so this module has no per-answer figure for the open ones. Measure them the same way lesson 4 of T2.2 measures <code>o4-mini</code>: from <code>usage</code> where the provider returns it, or from GPU hours when you host the model.</p>
+
+        <h3>Three failure cases worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Unpinned routing</div>
+            <span class="k">Risk</span>
+            <p class="small">No <code>provider</code> argument means <code>"auto"</code>: two answers to one question come from different providers with different latency, price and serving settings.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass <code>provider=</code> explicitly on every call.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Every logged answer carries the provider, so a regression traces to its cause.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The token you left out</div>
+            <span class="k">Risk</span>
+            <p class="small">A client built with no token after <code>HF_TOKEN</code> was set falls back to it, so a test of an unauthenticated call is authenticated.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass <code>token=False</code> to send no token at all.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small"><code>build_hf_headers(token=None)</code> shows the bearer token the client would send.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The echoed prompt</div>
+            <span class="k">Risk</span>
+            <p class="small">Decoding the whole output of <code>generate</code> prints the chat template and the question before the answer.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Decode only the new ids, or use the <code>pipeline</code> with <code>return_full_text=False</code>.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">The returned text starts with the answer, not the template.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write against the OpenAI shape.</b> Moving to an open model is then a change of client and model id, not of the callers.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pin and record the provider.</b> <code>provider=</code> on every hosted call, stored with each answer.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Be explicit about auth.</b> <code>token=False</code> when a call must carry no token; never assume an empty argument means none.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Template, then encode once.</b> Apply the model’s chat template with the generation prompt and encode with <code>add_special_tokens=False</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Set one length cap.</b> <code>max_new_tokens</code> or <code>max_length</code>, not both.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Price open models from measurements.</b> <code>usage</code> where the provider returns it, GPU hours when you host.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the three places</h4><p>A vendor, a provider Hugging Face routes to, or your own GPU, each with a different list of things you manage.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Keep one call shape</h4><p>The Hugging Face client mirrors <code>chat.completions.create</code>, so callers do not change.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Separate weights from server</h4><p>The model id names the weights; <code>"auto"</code> routing picks the server, by default the fastest.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Make it traceable</h4><p>Pin <code>provider=</code>, record it with each answer, and check what auth the client really sends.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Walk the local path</h4><p>Chat template with generation prompt, encode without special tokens, generate with one cap, decode only new ids.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Say how you would price it</h4><p>No module figure for open models: measure from <code>usage</code> or GPU hours.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Deployment choice</strong></td><td>Vendor API, Hugging Face Inference or local, and what each makes you manage.</td></tr>
+            <tr><td><strong>Reproducibility</strong></td><td>Unpinned routing, <code>provider=</code>, the provider stored with every answer.</td></tr>
+            <tr><td><strong>Security</strong></td><td>The <code>token=None</code> fallback to <code>HF_TOKEN</code> and <code>token=False</code> to send none.</td></tr>
+            <tr><td><strong>Local serving</strong></td><td><code>bfloat16</code>, 5 GB of GPU memory for the notebook’s model, chat template, special tokens, length caps, greedy against sampled decoding.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Measured from <code>usage</code> or GPU hours, since the module prices only the OpenAI models.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Both notebooks ship without outputs, and neither the hosted calls nor the local GPU run were repeated for the lesson. The routing default and the token fallback were read from the installed <code>huggingface_hub</code> 1.16.1, and the fallback was checked by building headers. Which providers host a model, and which one is fastest, change over time. The module has no measured cost for the open models, so do not quote one; say how you would measure it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and supply the tokens it asks for. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Open-source LLMs via Hugging Face Inference</h4>
+            <p class="small muted">Llama 3.1 8B Instruct and DeepSeek V3 through <code>InferenceClient</code>, with the same messages and <code>max_tokens=1000</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/mandatory/notebook/02a_open_source_llms_via_hugging_face_inference_api.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/mandatory/notebook/02a_open_source_llms_via_hugging_face_inference_api.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Open-source LLMs locally</h4>
+            <p class="small muted">RecurrentGemma 2B IT with <code>transformers</code> in <code>bfloat16</code>: chat template, <code>generate</code> and the text-generation pipeline.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/optional/notebook/02b_open_source_llms_locally.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/optional/notebook/02b_open_source_llms_locally.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Notebook 02a makes live calls against your Hugging Face token and quota. Notebook 02b needs a CUDA GPU with at least 5 GB of memory.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>For an open model you choose who runs the weights: a routed provider through Hugging Face Inference or your own GPU. The client mirrors the OpenAI call, so moving code means changing the client and the model id.</li>
+            <li>The model id names the weights, not the server. Pass <code>provider=</code> explicitly, record it with each answer, and price open models from <code>usage</code> or GPU hours.</li>
+            <li>Running locally means doing the hosted steps yourself: apply the model’s chat template, cap the reply with <code>max_new_tokens</code>, and strip the prompt ids that <code>generate</code> returns before the answer.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why should a production client pass provider explicitly when it calls an open model through Hugging Face Inference?</summary>
+          <div class="a"><p>The model id names the weights, not the server. With no <code>provider</code> argument, <code>huggingface_hub</code> 1.16.1 uses auto routing and Hugging Face picks a provider that hosts the model, and latency and price can differ by provider. Passing <code>provider=</code> and recording it with each answer tells you what you actually called.</p></div>
+        </details>
+        <details>
+          <summary>You create InferenceClient() with no token to test an unauthenticated call, after the notebook set HF_TOKEN. Is the call unauthenticated?</summary>
+          <div class="a"><p>No. With <code>token=None</code> the library falls back to <code>HF_TOKEN</code> from the environment, so the client sends the bearer token anyway; <code>build_hf_headers(token=None)</code> shows it. Pass <code>token=False</code> to send no token at all.</p></div>
+        </details>
+        <details>
+          <summary>Running RecurrentGemma locally, decoding the first output of model.generate prints the chat template and the question before the answer. Is something wrong?</summary>
+          <div class="a"><p>No. <code>model.generate</code> returns the prompt’s token ids followed by the new ones, so decoding the whole output prints both. The text-generation <code>pipeline</code> with <code>return_full_text=False</code> returns only the new text.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T2.2: lesson 3, reasoning vs non-reasoning models, looks at models that think before they answer and bill you for tokens you never see.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Open-source LLMs via Hugging Face Inference and locally · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

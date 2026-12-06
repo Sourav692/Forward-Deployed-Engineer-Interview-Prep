@@ -13,6 +13,11 @@
 > - **Diagnose** a backend setting that sounds safer than it is.
 > - **Separate** conversation state from long-term memory, and spot a memory shared by every user.
 
+```guide
+src: /guides/rag/advanced-agents/coding-computer-use-and-deep-agents/deep-agents-orchestrator-sub-agents-skills-and-long-term-memory.html
+title: Deep agents: orchestrator, sub-agents, skills and long-term memory
+```
+
 Lesson 2 of T8.2 wired two agents into a graph node by node. This lesson starts from the other end, with a ready-made harness you configure instead of a graph you draw. The examples are two command-line scripts, `03a_simple_coding_agent.py` and its long-term-memory variant `03b_long_term_memory_agent.py`, plus the eight skill folders in `03c_skills`.
 
 Larkspur Cloud wants one assistant for its support engineers. It should research an outage on the web, draft a fix to a billing script, and remember that one engineer wants refund answers as a checklist. Built as a graph, that is a node per specialist, a router, a file store, a memory store and the edges between them. A **deep agent** is the shortcut: one orchestrator model inside a **harness**, a prebuilt set of tools and middleware that gives it files, sub-agents, skills, an execution backend and memory.

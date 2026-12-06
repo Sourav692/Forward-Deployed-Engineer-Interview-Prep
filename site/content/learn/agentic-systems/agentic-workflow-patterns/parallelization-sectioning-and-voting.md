@@ -13,6 +13,11 @@
 > - **Diagnose** a lost or rejected write when two branches update the same state key.
 > - **Choose** between sectioning and voting, and set a vote threshold knowingly.
 
+```guide
+src: /guides/rag/agentic-systems/agentic-workflow-patterns/parallelization-sectioning-and-voting.html
+title: Parallelisation: sectioning and voting
+```
+
 Chaining runs steps one after another, and routing runs one of several. **Parallelization** runs all of a fixed set of branches at once and merges what they return.
 
 A Larkspur reply about an outage needs three pieces of evidence: the handbook's outage policy, the status page, and the customer's account. None of the three lookups needs another's result, yet a chain would run them back to back. Running them together cuts the wait to the slowest one, provided the merge is defined.

@@ -13,6 +13,11 @@
 > - **Calculate** examples seen, share of an epoch and the learning rate of each update for a short run.
 > - **Diagnose** a run that reports steps but trained on almost nothing.
 
+```guide
+src: /guides/rag/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/training.html
+title: Training
+```
+
 Lesson 4 of T14.1 produced 1,260 tokenised training rows. A Larkspur engineer runs the notebook's training cell on rows like these, sees a loss logged at every step, and reports "fine-tuned". The run made three updates. One of them had a learning rate of zero, and the loss stored in the trainer's history was smoothed so heavily that it could not have moved. We call that the **step-count illusion**: a run that looks like training in the log and changes almost nothing in the weights.
 
 This page takes the run apart in the order the trainer executes it: the loop, the settings, the three updates one at a time, and then how to size a run that trains.

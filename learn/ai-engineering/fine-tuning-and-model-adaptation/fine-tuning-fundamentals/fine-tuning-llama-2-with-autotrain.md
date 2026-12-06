@@ -13,6 +13,11 @@
 > - **Explain** what 4-bit loading stores, and why LoRA plus 4-bit loading (QLoRA) fits one GPU.
 > - **Diagnose** the notebook's AutoTrain command: outdated flags and a learning rate far too high.
 
+```guide
+src: /guides/rag/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/fine-tuning-llama-2-with-autotrain.html
+title: Fine-tuning Llama 2 with AutoTrain
+```
+
 Lessons 3 to 6 of T14.1 update every weight of a 70-million-parameter model. The Larkspur team now wants the same house style on a model large enough to serve customers, with one 24 GB GPU. Llama 2 7B has 6,738,415,616 parameters: 13.5 GB in 16-bit floats before any gradients or optimiser state, so a full fine-tune does not fit. The notebook fine-tunes it with two settings that change what is stored and what is trained: parameter-efficient fine-tuning and 4-bit loading.
 
 ## LoRA and 4-bit loading

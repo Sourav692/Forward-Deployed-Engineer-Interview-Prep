@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concurrency: threads, processes, the GIL and asyncio (22 runnable scripts) — Forward Deployed Prep</title>
+<meta name="description" content="asyncio gather and a semaphore for model calls, the blocked loop, threads and processes under the GIL, and the race and deadlock behind 22 runnable scripts. An interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-grid.three{grid-template-columns:1fr 1fr 1fr}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid,.nb-grid.three{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1000px){.crumbs .c-mid{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-mid">AI Engineering Foundations</span><span class="c-wide c-mid">/</span><span>T2.1</span><span class="c-wide c-mid">Python &amp; Data Toolkit Refresher</span><span class="c-wide">/</span><span class="c-wide">Lesson 6</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T2.1 · Lesson 6</div>
+    <h1>Concurrency: threads, processes, the GIL and asyncio</h1>
+    <p class="standfirst">Overlap the waits, cap the calls, and know which shared write a pause can corrupt. This guide covers the event loop that runs eight model calls in 3.1 seconds instead of 11, the one sync call that undoes it, when threads and processes win, and the race and deadlock behind 22 runnable scripts.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T2 AI Engineering Foundations</b></span>
+      <span>Module <b>T2.1 Python &amp; Data Toolkit Refresher</b></span>
+      <span>Scripts <b>01 to 22</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Concurrency only helps where code <em>waits</em>. One call that never awaits holds the event loop, and one <em>await</em> between a read and a write is enough for a race.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two execution models</a>
+      <a href="#s3"><span class="n">03</span> asyncio and the semaphore</a>
+      <a href="#s4"><span class="n">04</span> Threads, processes, the GIL</a>
+      <a href="#s5"><span class="n">05</span> Races and deadlocks</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the scripts</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: concurrent on paper, sequential in practice</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>An evaluation of eight Larkspur handbook questions takes 11 seconds. A teammate wraps the calls in <code>async def</code> and a semaphore of 4, expecting about 3 seconds, and the run still takes 11. The code is concurrent on paper. One call that never pauses holds everything else up.</p>
+        </div>
+        <p>A model call is a network wait of a second or more, and RAG work is full of independent ones: a golden-set evaluation, a batch of embedding requests, one question sent to several retrievers. Overlapping those waits is the cheapest speed-up in the stack. Doing it wrongly either changes nothing or corrupts shared state.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You need to send many model calls at once without breaking the provider’s rate limit. Which concurrency model do you pick, what caps the speed-up, and how do you keep shared counters correct?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two execution models, one question: what does the work wait on?</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Model A · scripts 13 to 18</span>
+            <h3>asyncio: one thread, one event loop</h3>
+            <ul>
+              <li>A coroutine (<code>async def</code>) can pause at each <code>await</code>.</li>
+              <li>While one coroutine waits for a network reply, the event loop runs another.</li>
+              <li><code>gather</code> starts calls together; a <code>Semaphore</code> caps how many are in flight.</li>
+              <li>Breaks when a call never awaits.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>network waits with an async client</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Model B · scripts 01 to 12, 19 to 22</span>
+            <h3>Threads and processes, under the GIL</h3>
+            <ul>
+              <li>The GIL lets one thread execute Python bytecode at a time.</li>
+              <li>Threads overlap waiting but not pure-Python computation.</li>
+              <li>Each process has its own interpreter and GIL, so processes can use several cores.</li>
+              <li>Processes cost more: a new interpreter, pickled arguments, no shared memory by default.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>pure-Python CPU work</b> (processes) or <b>blocking calls</b> (threads).</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>asyncio</th><th>Threads</th><th>Processes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What overlaps?</strong></td><td>Waits at each <code>await</code></td><td>Sleeps and I/O waits</td><td>Computation, on several cores</td></tr>
+            <tr><td><strong>Who switches?</strong></td><td>The coroutine, at <code>await</code></td><td>The interpreter</td><td>The operating system</td></tr>
+            <tr><td><strong>Shared state</strong></td><td>Shared; races need an <code>await</code></td><td>Shared; races at any switch</td><td>None by default: <code>Queue</code> or <code>Value</code></td></tr>
+            <tr><td><strong>Main risk</strong></td><td>A blocked loop</td><td>Races; no CPU speed-up</td><td>Start-up and pickling cost</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Model A: asyncio, gather and a semaphore</h2></div>
+        <div class="steps">
+          <div class="step">
+            <h4>Start a loop and pause at await</h4>
+            <p>Script 13: <code>asyncio.run</code> starts an event loop and runs one coroutine to completion. Each <code>await</code> is a pause point where the loop can run something else.</p>
+          </div>
+          <div class="step">
+            <h4>Overlap the waits with gather</h4>
+            <p>Script 14: <code>asyncio.gather</code> runs three coroutines that each sleep for 3 s; the waits overlap and the three take about 3 s instead of 9. Script 15 does the same with real HTTP: three <code>aiohttp</code> requests to an endpoint that delays 2 s overlap in one session.</p>
+          </div>
+          <div class="step">
+            <h4>Cap the calls in flight</h4>
+            <p>Every provider enforces a rate limit, so a <strong>semaphore</strong> caps how many calls run at once. Each call acquires the semaphore, waiting there while the limit is reached, then awaits the model and releases its slot.</p>
+          </div>
+          <div class="step">
+            <h4>Keep blocking work off the loop</h4>
+            <p>Scripts 16 and 17: <code>loop.run_in_executor</code> hands a blocking function to a thread pool, or CPU-bound work to a process pool, and awaits the result without stopping the loop. Script 18 keeps a daemon thread logging while the loop runs a coroutine.</p>
+          </div>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 186" role="img" aria-label="Eight calls through asyncio Semaphore of 2 on a timeline from 0 to 6 seconds. Slot 1 runs refund from 0 to 1.2, export to 2.2, support to 3.7 and server size to 5.6 seconds. Slot 2 runs annual from 0 to 0.8, server down to 3.4, reboot to 4.3 and promo to 5.4 seconds. The wall time is 5.6 seconds.">
+            <text x="140" y="57" text-anchor="end" class="dg-label">slot 1</text>
+            <text x="140" y="117" text-anchor="end" class="dg-label">slot 2</text>
+            <!-- slot 1: x = 150 + 120 * t -->
+            <rect x="150" y="34" width="144" height="40" rx="6" class="dg-nodeA"/>
+            <text x="222" y="58" text-anchor="middle" class="dg-label" fill="#2F4BD8">refund</text>
+            <rect x="294" y="34" width="120" height="40" rx="6" class="dg-nodeA"/>
+            <text x="354" y="58" text-anchor="middle" class="dg-label" fill="#2F4BD8">export</text>
+            <rect x="414" y="34" width="180" height="40" rx="6" class="dg-nodeA"/>
+            <text x="504" y="58" text-anchor="middle" class="dg-label" fill="#2F4BD8">support</text>
+            <rect x="594" y="34" width="228" height="40" rx="6" class="dg-nodeA"/>
+            <text x="708" y="58" text-anchor="middle" class="dg-label" fill="#2F4BD8">server size</text>
+            <!-- slot 2 -->
+            <rect x="150" y="94" width="96" height="40" rx="6" class="dg-nodeA"/>
+            <text x="198" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">annual</text>
+            <rect x="246" y="94" width="312" height="40" rx="6" class="dg-nodeA"/>
+            <text x="402" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">server down</text>
+            <rect x="558" y="94" width="108" height="40" rx="6" class="dg-nodeA"/>
+            <text x="612" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">reboot</text>
+            <rect x="666" y="94" width="132" height="40" rx="6" class="dg-nodeA"/>
+            <text x="732" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">promo</text>
+            <!-- axis -->
+            <line x1="150" y1="150" x2="870" y2="150" stroke="#8A90A0" stroke-width="1"/>
+            <text x="150" y="168" text-anchor="middle" class="dg-label">0 s</text>
+            <text x="270" y="168" text-anchor="middle" class="dg-label">1</text>
+            <text x="390" y="168" text-anchor="middle" class="dg-label">2</text>
+            <text x="510" y="168" text-anchor="middle" class="dg-label">3</text>
+            <text x="630" y="168" text-anchor="middle" class="dg-label">4</text>
+            <text x="750" y="168" text-anchor="middle" class="dg-label">5</text>
+            <text x="870" y="168" text-anchor="middle" class="dg-label">6</text>
+            <line x1="822" y1="22" x2="822" y2="150" stroke="#171A21" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="828" y="18" class="dg-label">wall 5.6 s</text>
+          </svg>
+          <figcaption>Eight calls through asyncio.Semaphore(2): each queued call starts the moment a slot frees up.</figcaption>
+        </figure>
+
+        <p>The lesson’s interactive lab runs that schedule for every limit from 1 to 8. Its scheduler was checked against real <code>asyncio.gather</code> with <code>asyncio.Semaphore</code> on a virtual clock (Python 3.12), and a rerun of real asyncio at scaled-down times gives the same wall times. The calculator below uses the lab’s eight call times and its scheduler.</p>
+
+        <!-- ===== signature: semaphore calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Wall time for the eight calls</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old">invoke, Semaphore(4)</button>
+              <button type="button" id="p-new" class="on">ainvoke, Semaphore(4)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-lim">Semaphore limit (calls in flight) <output id="o-lim">4</output></label>
+                <input type="range" id="c-lim" min="1" max="8" value="4" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-cli">Client <output id="o-cli">await llm.ainvoke</output></label>
+                <input type="range" id="c-cli" min="0" max="1" value="0" step="1">
+              </div>
+              <div class="fine">Call times in seconds, in the order passed to gather: 1.2, 0.8, 2.6, 1.0, 1.5, 0.9, 1.9, 1.1. They sum to 11.0 s. The times are representative; the schedule is what asyncio does with them.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-wall">3.1 s</span> <small>WALL TIME</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Faster than one at a time</div><div class="v" id="o-x">3.5×</div></div>
+                <div class="out-cell"><div class="k">Floor: slowest call</div><div class="v" id="o-floor">2.6 s</div></div>
+                <div class="out-cell"><div class="k">Last call starts at</div><div class="v" id="o-start">1.9 s</div></div>
+                <div class="out-cell"><div class="k">One more slot saves</div><div class="v" id="o-save">0.0 s</div></div>
+              </div>
+              <div class="bench" id="o-bench"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Semaphore limit</th><th>Wall time</th><th>Faster than one at a time</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td class="num">11.0 s</td><td class="num">1.0×</td></tr>
+            <tr><td class="num">2</td><td class="num">5.6 s</td><td class="num">2.0×</td></tr>
+            <tr><td class="num">3</td><td class="num">4.5 s</td><td class="num">2.4×</td></tr>
+            <tr><td class="num">4</td><td class="num">3.1 s</td><td class="num">3.5×</td></tr>
+            <tr><td class="num">7 or 8</td><td class="num">2.6 s</td><td class="num">4.2×</td></tr>
+            <tr><td>Any, with a sync client</td><td class="num">11.0 s</td><td class="num">1.0×</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three things the table shows</h3>
+        <ul>
+          <li><strong>A semaphore of 1 is a for loop.</strong> The wall time is the sum of the calls, 11.0 s.</li>
+          <li><strong>The slowest call sets the floor.</strong> <em>What happens if my server goes down?</em> takes 2.6 s, so no limit beats 2.6 s, and from 7 on a higher limit changes nothing. Going from 4 to 8 saves 0.5 s; going from 1 to 2 saved 5.4 s. Pick the limit from the provider’s rate limit, then measure.</li>
+          <li><strong>A call that never awaits blocks everything.</strong> <code>llm.invoke</code>, <code>requests.get</code> and <code>time.sleep</code> inside <code>async def</code> hold the event loop until they return. The lesson calls this a <strong>blocked loop</strong>. Use the async method (<code>ainvoke</code>, <code>aiohttp</code>), or move the sync call to a thread with <code>asyncio.to_thread</code>.</li>
+        </ul>
+        <div class="callout blue">
+          <span class="lbl">Two rules for production runs</span>
+          <p><code>gather</code> raises the first exception to the caller while the other calls keep running; pass <code>return_exceptions=True</code> to get every result and every error back in order, so one failed question cannot hide the other seven. In a Jupyter notebook an event loop is already running and <code>asyncio.run</code> raises <code>RuntimeError</code>; await the main coroutine directly in the cell.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Model B: threads, processes and the GIL</h2></div>
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 236" role="img" aria-label="Choosing a model. If the work is pure-Python CPU work such as loops or parsing, use processes with ProcessPoolExecutor. Otherwise, if it is network waits with an async client, use asyncio with gather and a Semaphore. Otherwise use threads, or asyncio.to_thread.">
+            <defs>
+              <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="6" y="88" width="230" height="60" rx="8" class="dg-node"/>
+            <text x="121" y="114" text-anchor="middle" class="dg-label">pure-Python CPU work?</text>
+            <text x="121" y="132" text-anchor="middle" class="dg-label">(loops, parsing)</text>
+            <line x1="236" y1="104" x2="286" y2="44" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <text x="250" y="62" class="dg-label">yes</text>
+            <line x1="236" y1="132" x2="286" y2="164" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <text x="250" y="166" class="dg-label">no</text>
+            <rect x="290" y="12" width="250" height="60" rx="8" class="dg-nodeB"/>
+            <text x="415" y="38" text-anchor="middle" class="dg-label" fill="#0B7A5C">processes</text>
+            <text x="415" y="56" text-anchor="middle" class="dg-label" fill="#0B7A5C">ProcessPoolExecutor</text>
+            <rect x="290" y="140" width="250" height="60" rx="8" class="dg-node"/>
+            <text x="415" y="166" text-anchor="middle" class="dg-label">network waits with</text>
+            <text x="415" y="184" text-anchor="middle" class="dg-label">an async client?</text>
+            <line x1="540" y1="156" x2="616" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <text x="572" y="122" class="dg-label">yes</text>
+            <line x1="540" y1="184" x2="616" y2="200" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <text x="572" y="210" class="dg-label">no</text>
+            <rect x="620" y="72" width="294" height="60" rx="8" class="dg-nodeA"/>
+            <text x="767" y="98" text-anchor="middle" class="dg-label" fill="#2F4BD8">asyncio</text>
+            <text x="767" y="116" text-anchor="middle" class="dg-label" fill="#2F4BD8">gather + Semaphore</text>
+            <rect x="620" y="170" width="294" height="60" rx="8" class="dg-nodeB"/>
+            <text x="767" y="196" text-anchor="middle" class="dg-label" fill="#0B7A5C">threads, or</text>
+            <text x="767" y="214" text-anchor="middle" class="dg-label" fill="#0B7A5C">asyncio.to_thread</text>
+          </svg>
+          <figcaption>Choosing asyncio, threads or processes by what the work waits on.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Threads overlap waiting</h4>
+            <p>CPython’s <strong>global interpreter lock</strong> (GIL) lets one thread execute Python bytecode at a time. A thread gives up the GIL while it sleeps or waits on I/O, so threads overlap waiting (scripts 01 and 05 to 07: brewing, toasting, three downloads) but not pure-Python computation.</p>
+          </div>
+          <div class="step">
+            <h4>Processes use more cores</h4>
+            <p>Script 03 runs two threads that each count to 100 million and script 04 runs the same count in two processes; time both on your machine. Each process has its own interpreter and its own GIL, and the processes can use two cores.</p>
+            <p class="small muted"><strong>Caveat:</strong> scripts 09 and 10 make the same comparison, but 10 counts to a billion per process against 10 million per thread in 09, a hundred times the work. Compare 03 with 04 instead.</p>
+          </div>
+          <div class="step">
+            <h4>Pay for isolation</h4>
+            <p>Each process starts a new interpreter, its arguments are pickled across, and it shares no memory by default: script 11 sends a result back through a <code>multiprocessing.Queue</code>, and script 12 shares one counter through a <code>Value</code>. On macOS and Windows a new process imports your script again, which is why scripts 02, 04 and 10 put their start-up code under a main guard.</p>
+          </div>
+          <div class="step">
+            <h4>Choose daemon or regular threads</h4>
+            <p>Daemon threads (script 19) are killed when the main program exits, which suits a background logger. A regular thread (script 20) keeps the process alive until it returns, and one stuck in a loop keeps the program from ever exiting.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Races, deadlocks and the blocked loop</h2></div>
+        <p>A <strong>race</strong> happens when two flows of control read shared state, one changes it, and the other writes back a value computed from the stale read. Script 21 has two threads each add 1 to a shared stock count 100,000 times. On CPython 3.12 it printed 200,000 in all three runs on the machine the lesson was written on: the interpreter rarely switches threads inside <code>+=</code>, which hides the race without removing it. Put <code>time.sleep(0)</code> between the read and the write and two threads of 1,000 increments lose most of their work: a rerun ended at 1,001 and 1,019 of 2,000.</p>
+        <p>asyncio has the same bug in a form that never hides. Code between two <code>await</code>s runs without interruption, so a race needs an <code>await</code> between the read and the write, and a model call is exactly that. Eight coroutines under <code>gather</code> each track spending around an awaited model call:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Moment</th><th>Coroutine 1</th><th>Coroutines 2 to 8</th><th><code>spent</code></th></tr></thead>
+          <tbody>
+            <tr><td>Read</td><td>Copies <code>spent</code> (0)</td><td>Each copies <code>spent</code> (0) before anyone writes</td><td class="num">0</td></tr>
+            <tr><td>Await</td><td>Waits for the model</td><td>Wait for the model</td><td class="num">0</td></tr>
+            <tr><td>Write back</td><td>Writes its copy plus 1</td><td>Each writes its copy plus 1</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Rerun on Python 3.12, <code>spent</code> ends at 1 on every run, not 8. Updating after the <code>await</code>, in one statement with no pause inside it, gives 8; an <code>asyncio.Lock</code> around the read and the write also works.</p>
+        <p>For threads the fix is a lock around the read-modify-write. Script 08 wraps the increment in a lock and ten threads of 100,000 reach exactly 1,000,000; script 12 does the same across four processes with the counter’s own lock and reaches 400,000.</p>
+        <p>Locks bring the opposite failure, a <strong>deadlock</strong>. In script 22, task 1 holds lock A and waits for B while task 2 holds B and waits for A, so both wait forever.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The blocked loop</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>llm.invoke</code> inside <code>async def</code> holds the loop: 11.0 s under any semaphore limit.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>await llm.ainvoke</code>, or <code style="white-space:normal">await asyncio.to_thread(llm.invoke, question)</code>.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Time the run: a limit of 4 with an async client gives 3.1 s, not 11.0 s.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The stale write-back</div>
+            <span class="k">Risk</span>
+            <p class="small">Read, await, write: eight coroutines leave <code>spent</code> at 1 instead of 8.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Update after the <code>await</code> in one line, or hold an <code>asyncio.Lock</code>; a lock for threads.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Force a switch with <code>time.sleep(0)</code> between read and write; a single passing run proves nothing.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The deadlock</div>
+            <span class="k">Risk</span>
+            <p class="small">Task 1 holds A and waits for B; task 2 holds B and waits for A.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Acquire locks in one fixed order (A before B), and hold one lock at a time where you can.</p></div>
+            <div class="row"><span class="k ctl">Visible failure</span>
+            <p class="small">Acquire with a timeout so a thread fails with an error instead of hanging.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>gather plus a Semaphore for model calls.</b> Start independent calls together and cap the number in flight.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Set the limit from the rate limit, then measure.</b> The slowest call sets the floor: 2.6 s here, reached from a limit of 7.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Only async calls inside async def.</b> <code>ainvoke</code>, <code>aiohttp</code>, or <code>asyncio.to_thread</code> for anything that blocks.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>return_exceptions=True.</b> Every result and every error comes back in order, so one failure cannot hide the rest.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Processes for pure-Python CPU work.</b> One GIL per process; put start-up code under a main guard.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Lock every read-modify-write, in one order.</b> A lock removes the race; a fixed acquisition order or a timeout removes the deadlock.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Ask what the work waits on</h4><p>Network waits, blocking calls or pure-Python computation decide the model.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Overlap the waits</h4><p>One event loop, <code>gather</code> over the calls, each awaiting the model.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Cap and size the run</h4><p>A semaphore from the rate limit; the slowest call is the floor.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the blocked loop</h4><p>A sync call in <code>async def</code> turns any limit into a for loop.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Explain the GIL</h4><p>Threads for waits, processes for CPU, at the cost of start-up and pickling.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Guard shared state</h4><p>A lock around read-modify-write, a fixed lock order, a timeout.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Throughput</strong></td><td><code>gather</code>, <code>Semaphore(n)</code>, the floor set by the slowest call, measured wall time.</td></tr>
+            <tr><td><strong>Rate limits</strong></td><td>The limit comes from the provider, not from speed: from 7 on, a higher limit saves nothing.</td></tr>
+            <tr><td><strong>Error handling</strong></td><td><code>return_exceptions=True</code>; <code>RuntimeError</code> from <code>asyncio.run</code> inside Jupyter.</td></tr>
+            <tr><td><strong>CPU work</strong></td><td>The GIL, <code>ProcessPoolExecutor</code>, <code>run_in_executor</code>, the main guard.</td></tr>
+            <tr><td><strong>Correctness</strong></td><td>Stale write-backs across an <code>await</code>, <code>asyncio.Lock</code>, thread locks, lock order, timeouts.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The eight call durations are illustrative; the schedule and the wall-time table follow from them exactly, but real calls vary from run to run. The table was rerun with real asyncio at a two-thousandth of the durations, not at full length against a provider. The thread counts with <code>time.sleep(0)</code> change every run, and script 21’s 200,000 depends on the interpreter’s switching; it is not proof that <code>+=</code> is safe. Script 10’s own comment calls its loop ten times the work of script 09; the ranges in the code make it a hundred times.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the scripts</h2></div>
+        <p>The 22 scripts are plain Python files, not notebooks. Clone the repository, use its <code>uv</code> environment, and run each script from its folder; script 15 needs <code>aiohttp</code> and a network connection.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Concurrency scripts 01 to 22</h4>
+            <p class="small muted">Threads and processes (01 to 12), asyncio (13 to 18), daemon threads (19, 20), the race (21) and the deadlock (22).</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m01_python_data_refresher/optional/notebook/06a_concurrency_scripts" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Lab</span>
+            <h4>asyncio concurrency lab</h4>
+            <p class="small muted">Move the semaphore limit, switch between an async and a sync client, and read the wall time on the call timeline.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m01_python_data_refresher/optional/theory/06_concurrency_threads_processes_the_gil_and_asyncio_22_runnable_scripts/interactive/asyncio-concurrency-lab.html" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Script 22 deadlocks on purpose and never exits; stop it with Ctrl+C. Scripts 03, 04 and 10 count to 100 million or more and keep the CPU busy for a while.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Run independent model calls with <code>gather</code> and cap them with a <code>Semaphore</code>. The slowest call sets the floor, so pick the limit from the provider’s rate limit, then measure.</li>
+            <li>A sync call inside <code>async def</code> holds the event loop and turns any limit into a for loop. Use <code>ainvoke</code> or <code>asyncio.to_thread</code>, and use processes for pure-Python CPU work, since the GIL runs one thread at a time.</li>
+            <li>A race needs a read, a switch and a stale write-back; in asyncio one <code>await</code> between them is enough. Lock the read-modify-write, and acquire locks in one fixed order to avoid deadlock.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Two threads each count to 100 million in pure Python. Why can they not use two cores, and what can?</summary>
+          <div class="a"><p>CPython’s GIL lets one thread execute Python bytecode at a time, so threads overlap waiting but not pure-Python computation. Processes can, because each has its own interpreter and its own GIL (script 04, or a <code>ProcessPoolExecutor</code>). They cost more: a new interpreter per process, pickled arguments and no shared memory by default.</p></div>
+        </details>
+        <details>
+          <summary>The eight Larkspur calls run under Semaphore(4), but the code calls llm.invoke inside async def. What wall time do you expect, and what is the fix?</summary>
+          <div class="a"><p>About 11.0 s, the same as one call at a time. A call that never awaits holds the event loop until it returns, so the calls run one after another at any limit. Use the async method (<code>ainvoke</code>) or <code style="white-space:normal">await asyncio.to_thread(llm.invoke, question)</code>; with an async client, a limit of 4 gives 3.1 s.</p></div>
+        </details>
+        <details>
+          <summary>Eight coroutines under gather each add 1 to a shared spent total around an awaited model call, and spent ends at 1. What went wrong?</summary>
+          <div class="a"><p>Each coroutine read <code>spent</code> into <code>v</code>, awaited the model call, then wrote <code>v + cost</code>. All eight read 0 before any of them wrote, so every write was <code>0 + 1</code>. Do the update after the <code>await</code> in one line (<code>spent += cost</code>), or hold an <code>asyncio.Lock</code> around the read and the write.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T2.1: the module’s interview questions.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Concurrency in Python · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var LAT=[1.2,0.8,2.6,1.0,1.5,0.9,1.9,1.1];
+  function schedule(limit,blocking){
+    var out=[];
+    if(blocking){var t=0;LAT.forEach(function(d){out.push([t,t+d]);t+=d;});return out;}
+    var free=[];for(var i=0;i<limit;i++)free.push(0);
+    LAT.forEach(function(d){var j=0;for(var s=1;s<limit;s++)if(free[s]<free[j]-1e-9)j=s;var st=free[j];free[j]=st+d;out.push([st,st+d]);});
+    return out;
+  }
+  function wallOf(s){return Math.max.apply(null,s.map(function(c){return c[1];}));}
+  function f1(x){return (Math.floor(x*10+0.5+1e-9)/10).toFixed(1);}
+  var SEQ=wallOf(schedule(1,false)),SLOW=Math.max.apply(null,LAT);
+  var lim=document.getElementById('c-lim'),cli=document.getElementById('c-cli');
+  var oL=document.getElementById('o-lim'),oC=document.getElementById('o-cli'),oW=document.getElementById('o-wall'),
+      oX=document.getElementById('o-x'),oF=document.getElementById('o-floor'),oS=document.getElementById('o-start'),
+      oV=document.getElementById('o-save'),oB=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  function render(){
+    var L=+lim.value,B=+cli.value===1;
+    oL.textContent=L;oC.textContent=B?'llm.invoke (blocks)':'await llm.ainvoke';
+    var s=schedule(L,B),w=wallOf(s),start=Math.max.apply(null,s.map(function(c){return c[0];}));
+    oW.textContent=f1(w)+' s';oX.textContent=(SEQ/w).toFixed(1)+'×';oF.textContent=f1(SLOW)+' s';oS.textContent=f1(start)+' s';
+    oV.textContent=(B||L===8)?'0.0 s':f1(w-wallOf(schedule(L+1,false)))+' s';
+    var msg;
+    if(B)msg='<b>A blocked loop.</b> llm.invoke never awaits, so the eight calls run one after another at any limit: the wall time is their sum, '+f1(w)+' s.';
+    else if(L===1)msg='<b>A semaphore of 1 is a for loop.</b> The wall time is the sum of the eight calls, '+f1(w)+' s.';
+    else if(Math.abs(w-SLOW)<1e-9)msg='<b>The slowest call sets the floor.</b> '+f1(w)+' s is the server-down question alone; a higher limit cannot lower it. Keep the cap for the provider’s rate limit.';
+    else msg=L+' calls in flight: <b>'+f1(w)+' s</b>, '+(SEQ/w).toFixed(1)+' times faster than one at a time. Each queued call starts the moment a slot frees up.';
+    oB.innerHTML=msg;
+    pOld.classList.toggle('on',L===4&&B);
+    pNew.classList.toggle('on',L===4&&!B);
+  }
+  [lim,cli].forEach(function(el){el.addEventListener('input',render);});
+  pOld.addEventListener('click',function(){lim.value=4;cli.value=1;render();});
+  pNew.addEventListener('click',function(){lim.value=4;cli.value=0;render();});
+  render();
+})();
+</script>
+</body>
+</html>

@@ -13,6 +13,11 @@
 > - **Compare** `invoke`, `batch` and `generate` by what they take and return.
 > - **Diagnose** an ignored system rule as a completion model flattening the roles.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/inputs-and-outputs-messages-llm-vs-chat-model.html
+title: Inputs and outputs: messages, LLM vs chat model
+```
+
 Lessons 2 and 3 of T4.1 sent one prompt to a chat model and read one `AIMessage` back. A support conversation has more than one turn.
 
 A Larkspur customer asks *How long does a refund take?* and gets a good answer. The follow-up is *And for annual plans?* The assistant replies as if it had never seen the first question. Nothing failed: the app sent only the second question, and the model had nothing else to read.

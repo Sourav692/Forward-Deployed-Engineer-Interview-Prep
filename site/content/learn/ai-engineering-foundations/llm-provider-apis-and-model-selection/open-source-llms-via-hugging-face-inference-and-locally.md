@@ -13,6 +13,11 @@
 > - **Diagnose** a client that sends a token you thought you had left out.
 > - **Explain** the steps a hosted endpoint performs that a local run makes you do yourself.
 
+```guide
+src: /guides/rag/ai-engineering-foundations/llm-provider-apis-and-model-selection/open-source-llms-via-hugging-face-inference-and-locally.html
+title: Open-source LLMs via Hugging Face Inference and locally
+```
+
 Two runs of the same Llama question through Hugging Face come back with different latencies, and nobody changed the code. The model id was the same both times. The server was not, and the client never said which one it wanted.
 
 An **inference endpoint** is a server that holds a model's weights and answers calls to it. For an open model you choose who runs that server. The notebooks show two of the three options:

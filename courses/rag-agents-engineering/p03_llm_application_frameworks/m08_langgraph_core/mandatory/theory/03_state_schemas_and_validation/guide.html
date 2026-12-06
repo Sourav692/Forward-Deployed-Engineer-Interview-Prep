@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>State schemas and validation — Forward Deployed Prep</title>
+<meta name="description" content="Four kinds of LangGraph state schema, where each catches a bad input, and the two things even Pydantic state never checks: an interview guide for lesson 3 of T4.3.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A: first mechanism */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B: second mechanism */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1200px){.crumbs .c-track{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:440px){.crumbs .c-narrow{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-track">LLM Application Frameworks</span><span class="c-wide c-track">/</span><span class="c-wide">T4.3</span><span class="c-wide c-track">LangGraph Core: Graphs, State &amp; Control Flow</span><span class="c-wide">/</span><span class="c-narrow">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.3 · Lesson 3</div>
+    <h1>State schemas and validation</h1>
+    <p class="standfirst"><code>StateGraph</code> accepts four kinds of state schema, and only one of them checks anything. This guide covers where each kind catches a bad input, the two things even Pydantic state never checks, and how to choose a schema in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.3 LangGraph Core: Graphs, State &amp; Control Flow</b></span>
+      <span>Measured on <b>LangGraph 1.2.18, Pydantic 2.14</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A <code>TypedDict</code> annotation is a hint, not a check. Only a Pydantic state schema stops bad input <em>before the first node</em>, and it never checks what nodes write.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Hints or a check</a>
+      <a href="#s3"><span class="n">03</span> Schemas that describe</a>
+      <a href="#s4"><span class="n">04</span> Pydantic state</a>
+      <a href="#s5"><span class="n">05</span> Planted failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a number where a question goes</h2></div>
+        <p>Lesson 2 of T4.3 ended with a router that trusts whatever is in the state. Every node so far has done the same.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur’s support graph sits behind a web widget, and a client bug sends the question as a ticket number, <strong>123</strong>, instead of text. The state schema says the question is a string. The run starts anyway, <code>classify</code> tries to split the number into words, and the graph fails inside the first node with an error about an <code>int</code>. With a model call in that node, the failure would also have cost a request.</p>
+        </div>
+        <p>The one-line reason: a <code>TypedDict</code> annotation is a hint for people and editors, and LangGraph checks no types against it.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Input to the graph comes from outside your code. Where should a wrong type be caught, what error should the caller see, and what is still unprotected once input is validated?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Hints or a check: four schema kinds</h2></div>
+        <p><strong>A state schema is the type you pass to <code>StateGraph</code> to declare the state’s keys, their types and their reducers.</strong> The schemas notebook runs the same two-node graph on each kind; the wiring, nodes and reducers (<code>custom_add</code> on <code>step_count</code>, <code>add_messages</code> on <code>messages</code>) stay the same.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Mechanism A</span>
+            <h3>Schemas that only describe</h3>
+            <ul>
+              <li><code>dict</code>: no schema at all, so no place to attach a reducer.</li>
+              <li><code>TypedDict</code>: names keys and types, checks neither.</li>
+              <li><code>@dataclass</code>: adds defaults and passes nodes an instance, checks no types.</li>
+              <li>A bad input fails late, inside a node.</li>
+            </ul>
+            <p class="fitline">Caught: <b>inside a node, or nowhere</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Mechanism B</span>
+            <h3>Pydantic state</h3>
+            <ul>
+              <li>A <code>BaseModel</code> as the state schema.</li>
+              <li>Checks the input before the first node and converts values where it can.</li>
+              <li>Raises <code>ValidationError</code> at <code>invoke</code>; no node runs.</li>
+              <li>Never checks what nodes write.</li>
+            </ul>
+            <p class="fitline">Caught: <b>at <code>invoke</code>, input only</b>.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Schema</th><th>Nodes read</th><th>Defaults</th><th>Wrong type in the input</th></tr></thead>
+          <tbody>
+            <tr><td><code>dict</code></td><td><code>state["key"]</code></td><td>none</td><td>accepted</td></tr>
+            <tr><td><code>TypedDict</code></td><td><code>state["key"]</code></td><td>none</td><td>accepted</td></tr>
+            <tr><td><code>@dataclass</code></td><td><code>state.key</code></td><td>yes</td><td>accepted</td></tr>
+            <tr><td>Pydantic <code>BaseModel</code></td><td><code>state.key</code></td><td>yes</td><td><code>ValidationError</code> at <code>invoke</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Does input come from outside?</strong> Use Pydantic.</li>
+          <li><strong>Otherwise, do you need defaults?</strong> Use a dataclass.</li>
+          <li><strong>Otherwise</strong>, <code>TypedDict</code>: right for a graph whose only callers are your own code and tests, where a late failure is a bug you will see in a stack trace.</li>
+        </ol>
+        <p class="muted small">Validation costs a parse on every <code>invoke</code>, small next to a single model call. The lesson marks that as a judgement, not a benchmark.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Mechanism A: schemas that only describe</h2></div>
+        <p>Both nodes in the schemas notebook return one message and a <code>step_count</code> of 1. All four builds, rerun on LangGraph 1.2.18:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Schema</th><th>Final <code>messages</code></th><th>Final <code>step_count</code></th><th>Type <code>invoke</code> returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>dict</code></td><td>only "Step B Completed"</td><td class="num">1</td><td><code>dict</code></td></tr>
+            <tr><td><code>TypedDict</code></td><td>2 messages</td><td class="num">2</td><td><code>dict</code></td></tr>
+            <tr><td><code>@dataclass</code></td><td>2 messages</td><td class="num">2</td><td><code>dict</code></td></tr>
+            <tr><td>Pydantic</td><td>2 messages</td><td class="num">2</td><td><code>dict</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The <code>dict</code> row is lesson 1’s lost write again: with no schema there are no reducers, and node B’s write replaces node A’s. The last column holds for every schema. Nodes of a dataclass or Pydantic graph receive an instance, yet <code>invoke</code> hands the caller a plain <code>dict</code>.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Where a bad input stops. invoke with an input: if the state schema is Pydantic and the input is invalid, a ValidationError is raised and no node runs; if valid, nodes run. If the schema is not Pydantic, nodes run unchecked and a bad input becomes a late failure inside a node, such as an AttributeError or TypeError.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- invoke: "invoke(input)" 13 => 117.6 -->
+            <rect x="6" y="100" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="81" y="132" text-anchor="middle" class="dg-label">invoke(input)</text>
+            <line x1="156" y1="128" x2="192" y2="128" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- decision: "state schema?" 13 -->
+            <rect x="196" y="100" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="276" y="123" text-anchor="middle" class="dg-label">Pydantic</text>
+            <text x="276" y="141" text-anchor="middle" class="dg-label">state schema?</text>
+            <!-- yes -->
+            <path d="M 356 114 L 386 114 L 386 50 L 416 50" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="401" y="40" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <!-- no -->
+            <path d="M 356 142 L 386 142 L 386 208 L 416 208" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="401" y="232" text-anchor="middle" class="dg-label" fill="#2F4BD8">no</text>
+            <!-- input valid -->
+            <rect x="420" y="22" width="150" height="56" rx="8" class="dg-nodeB"/>
+            <text x="495" y="54" text-anchor="middle" class="dg-label" fill="#0B7A5C">input valid?</text>
+            <!-- unchecked -->
+            <rect x="420" y="180" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="495" y="203" text-anchor="middle" class="dg-label" fill="#2F4BD8">nodes run</text>
+            <text x="495" y="221" text-anchor="middle" class="dg-label" fill="#2F4BD8">unchecked</text>
+            <!-- valid outcomes -->
+            <line x1="570" y1="40" x2="636" y2="28" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="600" y="22" text-anchor="middle" class="dg-label" fill="#0B7A5C">no</text>
+            <!-- "no node runs, no model call" 27 => 218.4 -->
+            <rect x="640" y="4" width="274" height="52" rx="8" class="dg-nodeB"/>
+            <text x="777" y="26" text-anchor="middle" class="dg-label" fill="#0B7A5C">ValidationError</text>
+            <text x="777" y="44" text-anchor="middle" class="dg-label" fill="#0B7A5C">no node runs, no model call</text>
+            <line x1="570" y1="62" x2="636" y2="86" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="606" y="90" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <rect x="640" y="68" width="274" height="44" rx="8" class="dg-nodeB"/>
+            <text x="777" y="94" text-anchor="middle" class="dg-label" fill="#0B7A5C">nodes run on an instance</text>
+            <!-- late failure: "AttributeError, TypeError" 25 => 204 -->
+            <line x1="570" y1="208" x2="636" y2="208" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <rect x="640" y="180" width="274" height="56" rx="8" class="dg-nodeA"/>
+            <text x="777" y="203" text-anchor="middle" class="dg-label" fill="#2F4BD8">late failure in a node</text>
+            <text x="777" y="221" text-anchor="middle" class="dg-label" fill="#2F4BD8">AttributeError, TypeError</text>
+          </svg>
+          <figcaption>Where a bad input stops. Only a Pydantic state schema stops it before the first node.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4><code>TypedDict</code>: the run starts anyway</h4>
+            <p>With <code>name</code> as 123, the validation notebook’s node fails with <code>TypeError: unsupported operand type(s) for +: 'int' and 'str'</code>. With <code>name</code> missing, <code>KeyError: 'name'</code>, also inside the node.</p>
+          </div>
+          <div class="step">
+            <h4>Dataclass: an instance, but no type check</h4>
+            <p>The node receives the <code>int</code> 123 unchecked. It fails only if it treats the value as text; a node that formats it into a string carries on with a wrong value.</p>
+          </div>
+          <div class="step">
+            <h4>The error names an operation, not a field</h4>
+            <p>That is the cost of a late failure: the stack trace points at a line of the node, after any work the node did first, and says nothing about which field the caller got wrong.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Mechanism B: Pydantic state, and what it leaves open</h2></div>
+        <p>With a Pydantic <code>BaseModel</code> as the state schema, LangGraph checks the input against the model before the first node, and converts values where it can. The same widget bug under three schemas, rerun with a stub <code>classify</code> that lowercases the question and splits it into words:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>State schema</th><th>At <code>invoke</code></th><th>Nodes that ran</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><strong><code>TypedDict</code></strong></td><td>accepted; nothing checks the type</td><td><code>classify</code>, once</td><td><code>AttributeError</code>: an <code>int</code> has no <code>lower</code></td></tr>
+            <tr><td><strong>Dataclass</strong></td><td>accepted; builds an instance without checking types</td><td><code>classify</code>, once</td><td>the same <code>AttributeError</code>, from the same line</td></tr>
+            <tr><td><strong>Pydantic</strong></td><td>rejected: <code>ValidationError</code>, the question should be a valid string</td><td>none</td><td>the error names the <code>question</code> field; no model call is made</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 190" role="img" aria-label="What a Pydantic state schema covers along one run. The caller's input reaches a Pydantic check that validates and converts it; nodes get an instance; what nodes write is not checked; invoke returns a plain dict. The check covers input only. A Pydantic input schema on a TypedDict state did not check types on LangGraph 1.2.18.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <!-- boxes w=156; widest "checked, converted" 18 => 153.6 -->
+            <rect x="6" y="30" width="156" height="60" rx="8" class="dg-node"/>
+            <text x="84" y="55" text-anchor="middle" class="dg-label">caller input</text>
+            <text x="84" y="73" text-anchor="middle" class="dg-label">the question</text>
+            <line x1="162" y1="60" x2="190" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="194" y="30" width="156" height="60" rx="8" class="dg-nodeB"/>
+            <text x="272" y="55" text-anchor="middle" class="dg-label" fill="#0B7A5C">Pydantic check</text>
+            <text x="272" y="73" text-anchor="middle" class="dg-label" fill="#0B7A5C">checked, converted</text>
+            <line x1="350" y1="60" x2="378" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="382" y="30" width="156" height="60" rx="8" class="dg-node"/>
+            <text x="460" y="55" text-anchor="middle" class="dg-label">nodes run</text>
+            <text x="460" y="73" text-anchor="middle" class="dg-label">get an instance</text>
+            <line x1="538" y1="60" x2="566" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="570" y="30" width="156" height="60" rx="8" class="dg-nodeA"/>
+            <text x="648" y="55" text-anchor="middle" class="dg-label" fill="#2F4BD8">node writes</text>
+            <text x="648" y="73" text-anchor="middle" class="dg-label" fill="#2F4BD8">not checked</text>
+            <line x1="726" y1="60" x2="754" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="758" y="30" width="156" height="60" rx="8" class="dg-nodeA"/>
+            <text x="836" y="55" text-anchor="middle" class="dg-label" fill="#2F4BD8">invoke returns</text>
+            <text x="836" y="73" text-anchor="middle" class="dg-label" fill="#2F4BD8">a plain dict</text>
+            <!-- brackets -->
+            <line x1="194" y1="108" x2="350" y2="108" stroke="#0B7A5C" stroke-width="1.5"/>
+            <text x="272" y="128" text-anchor="middle" class="dg-label" fill="#0B7A5C">checked: input only</text>
+            <line x1="570" y1="108" x2="914" y2="108" stroke="#2F4BD8" stroke-width="1.5"/>
+            <text x="742" y="128" text-anchor="middle" class="dg-label" fill="#2F4BD8">unchecked: what nodes write and return</text>
+            <text x="460" y="172" text-anchor="middle" class="dg-label">a Pydantic input_schema on a TypedDict state did not check types (LangGraph 1.2.18)</text>
+          </svg>
+          <figcaption>What a Pydantic state schema covers along one run. The type check comes from the state schema itself.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Conversion is for nodes only</h4>
+            <p>Send "5" for an <code>int</code> field and the node receives the <code>int</code> 5, while the returned state still holds the string "5".</p>
+          </div>
+          <div class="step">
+            <h4>Node writes are never checked</h4>
+            <p>A node that writes 5 into the <code>str</code> field finishes with no error, and the final state holds 5.</p>
+          </div>
+          <div class="step">
+            <h4>The input-schema trap</h4>
+            <p>An input schema narrows which keys a caller may send (lesson 5 of T4.3). Made from a Pydantic model on a <code>TypedDict</code> state, it still let the number 123 through to the first node, which failed there.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Pydantic does not touch reducers</span>
+          <p>The validation notebook also runs a message graph under <code>TypedDict</code> and Pydantic state. Both end with the same three messages, all <code>HumanMessage</code>: lesson 1’s speaker drift happens under either schema.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Planted failures and the widget question</h2></div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Planted case</th><th>What happened</th><th>Where</th></tr></thead>
+          <tbody>
+            <tr><td><code>TypedDict</code>, <code>name</code> is 123</td><td><code>TypeError</code>: unsupported operand types for +, <code>int</code> and <code>str</code></td><td>inside the node</td></tr>
+            <tr><td><code>TypedDict</code>, <code>name</code> missing</td><td><code>KeyError: 'name'</code></td><td>inside the node</td></tr>
+            <tr><td>dataclass, <code>name</code> is 123</td><td>the node receives the <code>int</code> unchecked</td><td>inside the node, or nowhere</td></tr>
+            <tr><td>Pydantic, <code>name</code> is 123</td><td><code>ValidationError</code>; no node runs</td><td>at <code>invoke</code></td></tr>
+            <tr><td>Pydantic, <code>name</code> missing</td><td><code>ValidationError</code>; no node runs</td><td>at <code>invoke</code></td></tr>
+            <tr><td>Pydantic, "5" for an <code>int</code> field</td><td>the node gets 5; the returned state holds "5"</td><td>converted for nodes only</td></tr>
+            <tr><td>Pydantic, a node writes 5 into the <code>str</code> field</td><td>no error; the final state holds 5</td><td>nowhere</td></tr>
+            <tr><td>Pydantic <code>input_schema</code> on a <code>TypedDict</code> state, question 123</td><td>the number reaches the first node, which fails</td><td>inside the node</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">LangGraph 1.2.18. The first and fourth rows are the validation notebook’s own runs; the rest are planted variations.</p>
+
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Late failure</div>
+            <span class="k">Risk</span>
+            <p class="small">A bad input passes the schema and fails deep inside a node, after any work that node did first, with an error that names an operand.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A Pydantic state schema for any graph fed from outside.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Send 123 as the question: expect <code>ValidationError</code> naming the field, and no node run.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Unchecked write</div>
+            <span class="k">Risk</span>
+            <p class="small">Pydantic validates what comes in, never what nodes write. A wrong type sits in the state for every later node.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Build important output, such as the structured answer, as a Pydantic model inside the node.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">A malformed answer fails in the node that produced it.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Input-schema trap</div>
+            <span class="k">Risk</span>
+            <p class="small">A Pydantic <code>input_schema</code> on a <code>TypedDict</code> state looks like validation, and let 123 through on LangGraph 1.2.18.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Make the state schema itself Pydantic.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Retest after an upgrade before relying on either behaviour.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: the widget question</h3>
+        <p class="muted">The Larkspur state schema becomes a Pydantic model: <code>question</code> as a string, with <code>route</code> and <code>answer</code> given defaults.</p>
+        <div class="choice"><span class="tick">1</span><p><b>The client bug returns.</b> The widget sends 123. <code>invoke</code> raises <code>ValidationError</code> naming the <code>question</code> field. No node runs and no model is called.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>A real question arrives.</b> <em>When will my refund appear on my statement?</em> passes validation, and <code>classify</code> receives an instance with <code>question</code> as text.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>The billing node answers.</b> It builds its structured answer (route, source, text) as a Pydantic model of its own before returning it, and a malformed answer fails inside that node.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>The caller reads the result.</b> <code>invoke</code> returns a plain <code>dict</code> holding every key. Lesson 5 of T4.3 narrows that to the answer alone.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Validate at the boundary with a Pydantic state schema.</b> A bad input stops at <code>invoke</code>, before any node or model call, with an error that names the field.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Validate important output inside the node.</b> The structured answer is built as its own Pydantic model, because state validation never covers writes.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Give non-input keys defaults.</b> <code>route</code> and <code>answer</code> start with defaults so the caller sends only the question.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep <code>TypedDict</code> for internal graphs.</b> When the only callers are your code and tests, a late failure is a bug you will see in a stack trace.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Expect a plain <code>dict</code> back.</b> Whatever the schema, <code>invoke</code> returns a dict; do not write callers that expect an instance.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Retest version-specific behaviour.</b> The input-schema result was observed on one release.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>List the four kinds</h4><p><code>dict</code>, <code>TypedDict</code>, dataclass, Pydantic, and what each lets nodes read.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Say where each catches</h4><p>Only Pydantic checks, at <code>invoke</code>; the others fail late, inside a node, or not at all.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the late failure</h4><p>The widget’s 123 becomes an <code>AttributeError</code> in <code>classify</code>, after a model call could have run.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the gaps</h4><p>Unchecked writes, conversion for nodes only, and the input-schema trap.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Give the choice</h4><p>Outside input: Pydantic. Defaults: dataclass. Otherwise <code>TypedDict</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Cover the output</h4><p>Validate the structured answer in the node that builds it.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Type safety</strong></td><td>Annotations are hints; Python does not enforce them at run time.</td></tr>
+            <tr><td><strong>Input validation</strong></td><td>Pydantic state, <code>ValidationError</code> at <code>invoke</code>, no node runs, no model call.</td></tr>
+            <tr><td><strong>Output validation</strong></td><td>Node writes unchecked; build the answer as a Pydantic model in the node.</td></tr>
+            <tr><td><strong>Reducers</strong></td><td>A plain <code>dict</code> has none; Pydantic changes nothing about them.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>A parse per <code>invoke</code> against a wasted model call on bad input.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The results come from the notebooks’ graphs and small variations of them, rerun on LangGraph 1.2.18 and Pydantic 2.14 with no model call. The input-schema trap is version-specific, and “small next to a model call” is a judgement, not a measurement. The Larkspur Pydantic schema and the in-node answer model are a design for the running example.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Different graph states</h4>
+            <p class="small muted">The same two-node graph on <code>dict</code>, <code>TypedDict</code>, dataclass and Pydantic state.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/03a_Different_Graph_States.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/03a_Different_Graph_States.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Pydantic state validation</h4>
+            <p class="small muted">The one-key <code>name</code> graph fed a number, and the message graph under both schemas.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/03b_Pydantic_State_Validation.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/03b_Pydantic_State_Validation.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Neither notebook needs a model to show the checks. Behaviour was observed on LangGraph 1.2.18 and Pydantic 2.14; retest after an upgrade.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li><code>TypedDict</code> and dataclass annotations check no types, so a bad input fails late, inside a node. A plain <code>dict</code> cannot attach reducers at all.</li>
+            <li>Use a Pydantic state schema when input comes from outside. It raises <code>ValidationError</code> at <code>invoke</code> before any node runs, and converts values for nodes where it can.</li>
+            <li>Pydantic validates input only, never what nodes write, and <code>invoke</code> always returns a plain dict. Validate important node output, such as a structured answer, inside the node.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>A graph with a TypedDict state receives a name of 123, and its node fails with a TypeError. Why did the schema not stop it?</summary>
+          <div class="a"><p><code>TypedDict</code> annotations are hints for people and editors; LangGraph checks no types against them. The run starts and the node fails when it adds a string to the int: a late failure. With a Pydantic <code>BaseModel</code> state, the same input raises <code>ValidationError</code> at <code>invoke</code> and no node runs.</p></div>
+        </details>
+        <details>
+          <summary>The Larkspur question arrives from a web widget. Why make the state schema itself Pydantic instead of adding a Pydantic input schema to a TypedDict state?</summary>
+          <div class="a"><p>On LangGraph 1.2.18 a Pydantic input schema on a <code>TypedDict</code> state let a question of 123 through to the first node, which failed there. The type check comes from the state schema: with a Pydantic state the same input stops at <code>invoke</code> before any node runs.</p></div>
+        </details>
+        <details>
+          <summary>A node in a Pydantic-state graph returns 5 for a str field, and the run finishes cleanly. How should Larkspur protect its structured answer?</summary>
+          <div class="a"><p>Validate it in the node. Pydantic checks what comes in at <code>invoke</code>, not what nodes write, and the final state simply holds 5: an unchecked write. A node whose output matters builds its answer as a Pydantic model before returning it, and a bad answer then fails in the node that made it.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T4.3: lesson 4, nodes, runtime context and Command, shows what else a node can ask for, and how a node can route the run by itself.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>State schemas and validation · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

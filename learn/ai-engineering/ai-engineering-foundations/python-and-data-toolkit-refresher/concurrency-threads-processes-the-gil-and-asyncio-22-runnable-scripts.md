@@ -13,6 +13,11 @@
 > - **Choose** between asyncio, threads and processes for a given workload.
 > - **Diagnose** a race and a deadlock, and name the guard for each.
 
+```guide
+src: /guides/rag/ai-engineering-foundations/python-and-data-toolkit-refresher/concurrency-threads-processes-the-gil-and-asyncio-22-runnable-scripts.html
+title: Concurrency: threads, processes, the GIL and asyncio (22 runnable scripts)
+```
+
 An evaluation of eight Larkspur handbook questions takes 11 seconds. A teammate wraps the calls in `async def` and a semaphore of 4, expecting about 3 seconds, and the run still takes 11. The code is concurrent on paper. One call that never pauses holds everything else up.
 
 A **coroutine**, written `async def`, is a function that can pause. Each `await` is a pause point: while one coroutine waits for a network reply, the **event loop** runs another. One thread and one loop can keep many waits overlapping. Scripts 13 to 18 build this up:

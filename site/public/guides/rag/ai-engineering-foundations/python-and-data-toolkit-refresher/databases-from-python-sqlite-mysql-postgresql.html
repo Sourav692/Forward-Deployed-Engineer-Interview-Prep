@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Databases from Python: SQLite, MySQL, PostgreSQL — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="One DB-API for SQLite, MySQL and PostgreSQL, and the two habits that keep a lookup safe: query parameters and transactions. An interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-grid.three{grid-template-columns:1fr 1fr 1fr}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid,.nb-grid.three{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1000px){.crumbs .c-mid{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-mid">AI Engineering Foundations</span><span class="c-wide c-mid">/</span><span>T2.1</span><span class="c-wide c-mid">Python &amp; Data Toolkit Refresher</span><span class="c-wide">/</span><span class="c-wide">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T2.1 · Lesson 4</div>
+    <h1>Databases from Python: SQLite, MySQL, PostgreSQL</h1>
+    <p class="standfirst">One interface reaches three databases, and two habits keep a lookup safe: values go in as parameters, and writes happen in a transaction. This guide covers both, with the plan lookup that leaked every plan and the insert that rolled back cleanly.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T2 AI Engineering Foundations</b></span>
+      <span>Module <b>T2.1 Python &amp; Data Toolkit Refresher</b></span>
+      <span>Notebooks <b>04a, 04b, 04c</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A value passed as a <em>parameter</em> is data and cannot rewrite the query. A write counts only after <em>commit</em>, and a failed block rolls back as a whole.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> One interface, two habits</a>
+      <a href="#s3"><span class="n">03</span> Values as parameters</a>
+      <a href="#s4"><span class="n">04</span> Writes in a transaction</a>
+      <a href="#s5"><span class="n">05</span> The lookup and its failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a correct lookup that answers with every plan</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A support assistant answers <em>How fast do you reply on my plan?</em> by looking up the customer’s plan in a table. One customer’s account holds a plan name with a quote and <code>OR '1'='1</code> in it, and the assistant answers with every plan’s terms. The lookup was correct; the way the value reached the database was not.</p>
+        </div>
+        <p>RAG systems keep structured facts in tables because a lookup beats a similarity search when the answer is one exact value. The Larkspur handbook says support tickets are answered within 4 hours on business plans and within 24 hours on starter plans. As a table, <code>plans</code> has two rows: <code>business</code> with 4 support hours and <code>starter</code> with 24.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your assistant turns a customer’s data into a SQL lookup and writes rows back. How do you stop a value from rewriting the query, and stop a failed write from leaving half a change behind?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>One interface, two habits</h2></div>
+        <p>Python talks to SQLite, MySQL and PostgreSQL through the same interface, the <strong>DB-API</strong>: open a connection, get a cursor, execute a statement, fetch rows, commit writes, close. The three notebooks differ only in the driver and the connection arguments.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>Call</th><th>Same for all three?</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Connect</strong></td><td><code>connect(...)</code></td><td>The arguments differ: a file or <code>:memory:</code> for SQLite, a server for MySQL and PostgreSQL.</td></tr>
+            <tr><td><strong>Cursor</strong></td><td><code>con.cursor()</code></td><td>Yes.</td></tr>
+            <tr><td><strong>Execute</strong></td><td><code>execute(sql, params)</code></td><td>Yes, but the placeholder in <code>sql</code> differs by driver.</td></tr>
+            <tr><td><strong>Fetch</strong></td><td><code>fetchone()</code> / <code>fetchall()</code></td><td>Yes.</td></tr>
+            <tr><td><strong>Commit</strong></td><td><code>commit()</code> after writes</td><td>Yes.</td></tr>
+            <tr><td><strong>Close</strong></td><td><code>close()</code></td><td>Yes.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p><code>sqlite3</code> ships with Python and opens a file or <code>:memory:</code>; PyMySQL and <code>mysql.connector</code> need a MySQL server; <code>psycopg2</code> needs a PostgreSQL server. Two of those steps carry the habits this lesson is about:</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Habit A · execute</span>
+            <h3>Values go in as parameters</h3>
+            <ul>
+              <li>A placeholder tells the driver to send the value as data, separately from the SQL text.</li>
+              <li>An f-string makes the value part of the SQL instead.</li>
+              <li>Guards against <strong>query injection</strong>: a value that rewrites the statement it was meant to fill in.</li>
+            </ul>
+            <p class="fitline">Covers <b>values only</b>, never table or column names.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Habit B · commit</span>
+            <h3>Writes happen in a transaction</h3>
+            <ul>
+              <li>Nothing an <code>INSERT</code> or <code>UPDATE</code> changes is permanent until <code>commit()</code>.</li>
+              <li><code>with con:</code> commits when the block succeeds and rolls back when it raises.</li>
+              <li>Guards against a <strong>half-applied write</strong>: one failed insert undoes the whole block.</li>
+            </ul>
+            <p class="fitline">The <b>with</b> block does not close the connection.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Habit A: values go in as parameters</h2></div>
+        <p>The lookup selects <code>support_hours</code> from <code>plans</code> where <code>name = ?</code>, with the customer’s plan passed separately. Send the same hostile plan name through both styles of query and compare what reaches the database:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 244" role="img" aria-label="The plan value starter quote OR quote 1 quote equals quote 1 takes two paths. Pasted into the SQL with an f-string, the condition becomes name equals starter or 1 equals 1 and every plan comes back, 4 and 24. Sent as a parameter through the question-mark placeholder, the condition looks for a plan with that whole string as its name and nothing comes back.">
+            <defs>
+              <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <text x="240" y="18" class="dg-label">pasted into the SQL</text>
+            <text x="240" y="164" class="dg-label" fill="#2F4BD8">sent as a parameter</text>
+            <rect x="6" y="99" width="200" height="60" rx="8" class="dg-node"/>
+            <text x="106" y="125" text-anchor="middle" class="dg-label">plan value</text>
+            <text x="106" y="143" text-anchor="middle" class="dg-label">starter' OR '1'='1</text>
+            <line x1="206" y1="118" x2="236" y2="62" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <line x1="206" y1="140" x2="236" y2="196" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aB)"/>
+            <!-- row A -->
+            <rect x="240" y="26" width="210" height="60" rx="8" class="dg-node"/>
+            <text x="345" y="52" text-anchor="middle" class="dg-label">f-string: value</text>
+            <text x="345" y="70" text-anchor="middle" class="dg-label">inside the SQL text</text>
+            <line x1="450" y1="56" x2="472" y2="56" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <rect x="476" y="26" width="210" height="60" rx="8" class="dg-node"/>
+            <text x="581" y="52" text-anchor="middle" class="dg-label">name = 'starter'</text>
+            <text x="581" y="70" text-anchor="middle" class="dg-label">OR '1'='1'</text>
+            <line x1="686" y1="56" x2="708" y2="56" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <rect x="712" y="26" width="202" height="60" rx="8" class="dg-node"/>
+            <text x="813" y="52" text-anchor="middle" class="dg-label">[(4,), (24,)]</text>
+            <text x="813" y="70" text-anchor="middle" class="dg-label">every plan</text>
+            <!-- row B -->
+            <rect x="240" y="172" width="210" height="60" rx="8" class="dg-nodeA"/>
+            <text x="345" y="198" text-anchor="middle" class="dg-label" fill="#2F4BD8">? placeholder:</text>
+            <text x="345" y="216" text-anchor="middle" class="dg-label" fill="#2F4BD8">value sent as data</text>
+            <line x1="450" y1="202" x2="472" y2="202" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aB)"/>
+            <rect x="476" y="172" width="210" height="60" rx="8" class="dg-nodeA"/>
+            <text x="581" y="198" text-anchor="middle" class="dg-label" fill="#2F4BD8">name = that whole</text>
+            <text x="581" y="216" text-anchor="middle" class="dg-label" fill="#2F4BD8">string, quotes too</text>
+            <line x1="686" y1="202" x2="708" y2="202" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aB)"/>
+            <rect x="712" y="172" width="202" height="60" rx="8" class="dg-nodeA"/>
+            <text x="813" y="198" text-anchor="middle" class="dg-label" fill="#2F4BD8">[]</text>
+            <text x="813" y="216" text-anchor="middle" class="dg-label" fill="#2F4BD8">no plan has that name</text>
+          </svg>
+          <figcaption>Query injection: the same hostile value as SQL text and as a parameter, reproduced on in-memory SQLite.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Write the placeholder, not the value</h4>
+            <p>The <code>?</code> tells the driver to send the plan name as data, separately from the SQL text. Build the same query with an f-string and the value becomes part of the SQL: <code>OR '1'='1'</code> joins the condition and matches every row.</p>
+          </div>
+          <div class="step">
+            <h4>Use the driver’s placeholder</h4>
+            <p>The placeholder differs by driver, and each driver publishes it as <code>paramstyle</code>: <code>qmark</code> (<code>?</code>) for <code>sqlite3</code>, <code>pyformat</code> (<code>%s</code> or <code>%(name)s</code>) for the MySQL and PostgreSQL drivers.</p>
+          </div>
+          <div class="step">
+            <h4>Pass values as the second argument</h4>
+            <p>The <code>%s</code> placeholder looks like Python string formatting, but the driver fills it in. Pass the values as the second argument to <code>execute</code>, never with the <code>%</code> operator or an f-string.</p>
+            <p class="small muted"><strong>Limit:</strong> a placeholder can stand for a value, never for a table or column name. Code that chooses a table at run time must pick it from a fixed list.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Driver</th><th>Database</th><th><code>paramstyle</code></th><th>Placeholder</th></tr></thead>
+          <tbody>
+            <tr><td><code>sqlite3</code></td><td>SQLite</td><td class="num">qmark</td><td class="num">?</td></tr>
+            <tr><td>PyMySQL 2.2.8, <code>mysql.connector</code></td><td>MySQL</td><td class="num">pyformat</td><td class="num">%s or %(name)s</td></tr>
+            <tr><td><code>psycopg2</code> 2.9.13</td><td>PostgreSQL</td><td class="num">pyformat</td><td class="num">%s or %(name)s</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Read from each installed driver’s <code>paramstyle</code>.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Habit B: writes happen in a transaction</h2></div>
+        <p>Nothing an <code>INSERT</code> or <code>UPDATE</code> changes is permanent until <code>commit()</code>, which is why notebook 04a calls <code>connection.commit()</code> after each write. Using the connection as a context manager (<code>with con:</code>) commits when the block succeeds and rolls back when it raises.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 226" role="img" aria-label="Inside one with con block, inserting a pro plan succeeds, then inserting a duplicate starter plan raises IntegrityError. The whole block rolls back, so plans still holds 2 rows and the pro insert is undone. The connection stays open and must be closed. A block that succeeds commits instead.">
+            <defs>
+              <marker id="aC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="aD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="30" width="150" height="60" rx="8" class="dg-nodeB"/>
+            <text x="81" y="56" text-anchor="middle" class="dg-label" fill="#0B7A5C">with con:</text>
+            <text x="81" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">one block</text>
+            <line x1="156" y1="60" x2="182" y2="60" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aD)"/>
+            <rect x="186" y="30" width="170" height="60" rx="8" class="dg-node"/>
+            <text x="271" y="56" text-anchor="middle" class="dg-label">INSERT pro</text>
+            <text x="271" y="74" text-anchor="middle" class="dg-label">succeeds</text>
+            <line x1="356" y1="60" x2="382" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aC)"/>
+            <rect x="386" y="30" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="481" y="56" text-anchor="middle" class="dg-label">INSERT starter</text>
+            <text x="481" y="74" text-anchor="middle" class="dg-label">duplicate name</text>
+            <line x1="576" y1="60" x2="602" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aC)"/>
+            <rect x="606" y="30" width="150" height="60" rx="8" class="dg-node"/>
+            <text x="681" y="56" text-anchor="middle" class="dg-label">IntegrityError</text>
+            <text x="681" y="74" text-anchor="middle" class="dg-label">raised</text>
+            <line x1="756" y1="60" x2="782" y2="60" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aD)"/>
+            <rect x="786" y="30" width="128" height="60" rx="8" class="dg-nodeB"/>
+            <text x="850" y="56" text-anchor="middle" class="dg-label" fill="#0B7A5C">rollback</text>
+            <text x="850" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">whole block</text>
+            <line x1="850" y1="90" x2="850" y2="146" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aD)"/>
+            <rect x="756" y="150" width="158" height="60" rx="8" class="dg-nodeB"/>
+            <text x="835" y="176" text-anchor="middle" class="dg-label" fill="#0B7A5C">plans: 2 rows</text>
+            <text x="835" y="194" text-anchor="middle" class="dg-label" fill="#0B7A5C">pro undone</text>
+            <line x1="756" y1="180" x2="530" y2="180" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aC)"/>
+            <rect x="300" y="150" width="226" height="60" rx="8" class="dg-node"/>
+            <text x="413" y="176" text-anchor="middle" class="dg-label">connection still open</text>
+            <text x="413" y="194" text-anchor="middle" class="dg-label">call close() yourself</text>
+            <line x1="81" y1="90" x2="81" y2="146" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#aD)"/>
+            <rect x="6" y="150" width="150" height="60" rx="8" class="dg-nodeB"/>
+            <text x="81" y="176" text-anchor="middle" class="dg-label" fill="#0B7A5C">no error:</text>
+            <text x="81" y="194" text-anchor="middle" class="dg-label" fill="#0B7A5C">commit()</text>
+          </svg>
+          <figcaption>A failed write inside with con: rolls back the whole block and leaves the connection open.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Group related writes in one block</h4>
+            <p>In the plan lookup, <code>plans</code> is created and both rows are inserted inside one transaction, then committed.</p>
+          </div>
+          <div class="step">
+            <h4>Let a failure undo the block</h4>
+            <p>Inserting a new <code>pro</code> plan and then a duplicate <code>starter</code> in one block raises <code>IntegrityError</code> (a unique constraint failure on the plan name), and the table still has 2 rows: the <code>pro</code> insert was rolled back with the rest.</p>
+          </div>
+          <div class="step">
+            <h4>Close the connection yourself</h4>
+            <p>The <code>with</code> block commits or rolls back. It does not close the connection; call <code>close()</code>.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Rule</span>
+          <p>Writes count only after <code>commit()</code>, and <code>with con:</code> rolls back the whole block on an error without closing the connection.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The lookup end to end, and its failure cases</h2></div>
+        <h3>The Larkspur plan lookup through the DB-API</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>What happens</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Connect</td><td><code>sqlite3</code> opens an in-memory database</td><td>A connection</td></tr>
+            <tr><td>Create and fill</td><td><code>plans</code> is created, then both rows are inserted inside one transaction</td><td>Two rows, committed</td></tr>
+            <tr><td>Query</td><td><code>SELECT support_hours FROM plans WHERE name = ?</code>, with the customer’s plan passed separately</td><td>The statement runs with the value as data</td></tr>
+            <tr><td>Fetch</td><td><code>fetchone()</code> for <code>starter</code></td><td class="num">(24,)</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>pandas sits on top</h3>
+        <p><code>pd.read_sql</code> runs a query and returns a DataFrame, and <code>df.to_sql</code> writes one. With the T5.1 top-k lab’s baseline rows in a <code>runs</code> table, grouping by <code>k</code> and averaging recall and precision in SQL gives the same baseline as the pandas <code>groupby</code> in lesson 3 of T2.1:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th><code>k</code></th><th>Mean recall</th><th>Mean precision</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td class="num">0.33</td><td class="num">0.67</td></tr>
+            <tr><td class="num">2</td><td class="num">0.5</td><td class="num">0.5</td></tr>
+            <tr><td class="num">5</td><td class="num">0.5</td><td class="num">0.2</td></tr>
+            <tr><td class="num">12</td><td class="num">0.5</td><td class="num">0.08</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">One grouped query per <code>k</code>, rounded to two places. For MySQL and PostgreSQL, notebook 04b passes <code>pd.read_sql</code> a SQLAlchemy engine built from a connection URL that names the driver, user, password, host and database; the engine manages the connections.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Query injection</div>
+            <span class="k">Risk</span>
+            <p class="small">A plan name of <code>starter' OR '1'='1</code> in an f-string returns <code>[(4,), (24,)]</code>, every plan.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Use the driver’s placeholder and pass values as the second argument to <code>execute</code>.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Send the hostile name through the lookup and expect <code>[]</code>.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A half-applied write</div>
+            <span class="k">Risk</span>
+            <p class="small">The second of two inserts fails, and the first would stay if each were committed on its own.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Put related writes in one <code>with con:</code> block so an error rolls back all of them.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Insert <code>pro</code> then a duplicate <code>starter</code>; expect <code>IntegrityError</code> and 2 rows.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Credentials in a cell</div>
+            <span class="k">Risk</span>
+            <p class="small">The MySQL and PostgreSQL notebooks put host, user and password in a cell so the demo runs as is.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Read them from environment variables, or a <code>.env</code> file loaded at start-up.</p></div>
+            <div class="row"><span class="k ctl">Least privilege</span>
+            <p class="small">An assistant that answers from <code>plans</code> needs <code>SELECT</code> on that table and nothing else.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use a table for exact values.</b> A lookup beats a similarity search when the answer is one value, such as a plan’s support hours.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Parameters for every value.</b> <code>?</code> for <code>sqlite3</code>, <code>%s</code> for the MySQL and PostgreSQL drivers, always as the second argument to <code>execute</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>A fixed list for names.</b> Placeholders cannot stand for a table or column; pick those from a list you wrote.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One transaction per related change.</b> <code>with con:</code> commits on success and rolls back the whole block on an error; close the connection separately.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Credentials from the environment.</b> Environment variables or a <code>.env</code> file loaded at start-up, never a hard-coded cell.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>The smallest database user.</b> Grant only the statements the application needs.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Justify the table</h4><p>One exact value, such as support hours by plan, is a lookup, not a similarity search.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the DB-API</h4><p>Connect, cursor, execute, fetch, commit, close; only driver, arguments and placeholder change.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Parameterise</h4><p>The driver sends the value as data, so it cannot rewrite the query.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Wrap writes</h4><p>One transaction per change; an error rolls back the whole block.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Lock down access</h4><p>Credentials from the environment and a user with only the statements it needs.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Say where SQL returns</h4><p>As a text-to-SQL retriever in T8.3 and a memory store on SQLite in T10.2.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Interface</strong></td><td>The DB-API steps; <code>sqlite3</code>, PyMySQL or <code>mysql.connector</code>, <code>psycopg2</code>.</td></tr>
+            <tr><td><strong>Injection</strong></td><td><code>paramstyle</code> per driver, the second argument to <code>execute</code>, a fixed list for table names.</td></tr>
+            <tr><td><strong>Consistency</strong></td><td><code>commit()</code>, <code>with con:</code> rollback on error, explicit <code>close()</code>.</td></tr>
+            <tr><td><strong>Analysis</strong></td><td><code>pd.read_sql</code>, <code>df.to_sql</code>, a SQLAlchemy engine for server databases.</td></tr>
+            <tr><td><strong>Security</strong></td><td>Credentials in the environment; <code>SELECT</code> on <code>plans</code> and nothing else.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The injection results and the rollback were reproduced on an in-memory SQLite database. The MySQL and PostgreSQL notebooks need running servers and were not run; the placeholder table reads each installed driver’s <code>paramstyle</code> instead. PyMySQL 2.2.8 and <code>psycopg2</code> 2.9.13 are the versions installed in the course environment, so check placeholders after an upgrade. Least-privilege users and environment credentials are what the lesson recommends for your own code, not what the demo notebooks do.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid three">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>SQLite operations</h4>
+            <p class="small muted">Connect, create, insert, query and <code>commit()</code> with the built-in <code>sqlite3</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m01_python_data_refresher/mandatory/notebook/04a_sqlite_operations.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m01_python_data_refresher/mandatory/notebook/04a_sqlite_operations.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>MySQL connection</h4>
+            <p class="small muted">PyMySQL, <code>mysql.connector</code> and <code>pd.read_sql</code> over a SQLAlchemy engine.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m01_python_data_refresher/optional/notebook/04b_mysql_connection.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m01_python_data_refresher/optional/notebook/04b_mysql_connection.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>PostgreSQL connection</h4>
+            <p class="small muted">The same steps through <code>psycopg2</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m01_python_data_refresher/optional/notebook/04c_postgresdb_connection.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m01_python_data_refresher/optional/notebook/04c_postgresdb_connection.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The MySQL and PostgreSQL notebooks need a running server, and their credentials sit in a cell. Replace them with your own and keep them out of anything you commit.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Use a table lookup when the answer is one exact value. SQLite, MySQL and PostgreSQL share the DB-API steps; only the driver, connection arguments and placeholder change.</li>
+            <li>Pass values as the second argument to <code>execute</code>, never through an f-string or the <code>%</code> operator, so the driver sends them as data and they cannot rewrite the query.</li>
+            <li>Writes count only after <code>commit()</code>, and <code>with con:</code> rolls back the whole block on an error without closing the connection. Keep credentials in the environment and grant only the statements the application needs.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>A customer’s plan arrives as the string starter' OR '1'='1. Why does the f-string query return every plan while the parameterised one returns nothing?</summary>
+          <div class="a"><p>The <code>?</code> placeholder makes the driver send the value as data, separately from the SQL text, so the query looks for a plan with that literal name and returns <code>[]</code>. The f-string puts the value inside the SQL, so <code>OR '1'='1'</code> becomes part of the condition and matches every row: <code>[(4,), (24,)]</code>.</p></div>
+        </details>
+        <details>
+          <summary>Inside one with con: block you insert a pro plan and then a duplicate starter plan. How many rows does plans hold afterwards, and is the connection open?</summary>
+          <div class="a"><p>Two rows, and the connection is still open. The duplicate raises <code>IntegrityError</code>, so <code>with con:</code> rolls back the whole block, including the <code>pro</code> insert. The <code>with</code> block commits or rolls back but does not close the connection; call <code>close()</code> yourself.</p></div>
+        </details>
+        <details>
+          <summary>The PostgreSQL notebook puts the host, user and password in a cell. What should the Larkspur support assistant’s own code do instead?</summary>
+          <div class="a"><p>Read the credentials from environment variables, such as <code>os.environ["PGPASSWORD"]</code> or a <code>.env</code> file loaded at start-up. Give the application a database user that can only run the statements it needs: an assistant that answers from the <code>plans</code> table needs <code>SELECT</code> on that table and nothing else.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T2.1: lesson 6, concurrency with threads, processes and asyncio, overlaps the waits of many model calls.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Databases from Python · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -13,6 +13,11 @@
 > - **Diagnose** a wrapped built-in tool whose argument name changed under you.
 > - **Choose** where a bad argument should be rejected: before the function runs, never inside it.
 
+```guide
+src: /guides/rag/agentic-systems/the-agent-loop-and-tool-calling/defining-tools-and-binding-them-to-a-model.html
+title: Defining tools and binding them to a model
+```
+
 Lesson 1 of T7.1 described tools in a hand-written prompt and parsed the model's calls out of its text. This lesson replaces that prompt with the real thing: a schema the provider understands.
 
 Larkspur's support agent has two tools. One searches the policy handbook, the other checks a customer's server. For every question it must pick one, both or neither, and fill in the arguments, and it makes that choice without ever seeing the code behind either tool.

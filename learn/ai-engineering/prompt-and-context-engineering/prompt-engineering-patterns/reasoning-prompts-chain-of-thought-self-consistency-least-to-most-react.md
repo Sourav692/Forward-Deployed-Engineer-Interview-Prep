@@ -13,6 +13,11 @@
 > - **Predict** when a self-consistency vote raises accuracy and when it locks in a wrong answer.
 > - **Describe** the ReAct loop of thought, tool call and observation, and what actually stops it.
 
+```guide
+src: /guides/rag/prompt-and-context-engineering/prompt-engineering-patterns/reasoning-prompts-chain-of-thought-self-consistency-least-to-most-react.html
+title: Reasoning prompts: chain-of-thought, self-consistency, least-to-most, ReAct
+```
+
 Lesson 1 of T3.1 shaped the reply with examples, personas and templates, each asking for an answer straight away. Some questions need intermediate steps first, and some need facts the model does not have.
 
 A Larkspur customer asks *Can I get a refund after 45 days?* An assistant that answers in one breath tends to grab the nearest rule it remembers, the 30-day full refund, and reply "No". The handbook has more to say. Monthly plans are never refundable. An annual plan gets a full refund within 30 days, and after day 30 it gets the unused whole months back, minus a 15% early-termination fee. The right answer depends on the plan and on the start date, and the start date is not in the handbook at all.

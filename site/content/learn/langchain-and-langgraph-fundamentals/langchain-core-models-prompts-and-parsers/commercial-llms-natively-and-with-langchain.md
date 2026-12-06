@@ -13,6 +13,11 @@
 > - **Diagnose** a reply that stopped at the token limit from its metadata.
 > - **Decide** when a provider swap is ready to ship.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/commercial-llms-natively-and-with-langchain.html
+title: Commercial LLMs natively and with LangChain
+```
+
 Lesson 1 of T4.1 placed the chat model in a partner package, the one part of a chain that lives outside `langchain-core`. This lesson looks at what that class gives you.
 
 Larkspur's support team wants to compare OpenAI and Gemini on the refund question. The optional notebook calls both through their own SDKs, and the two calls share almost nothing:

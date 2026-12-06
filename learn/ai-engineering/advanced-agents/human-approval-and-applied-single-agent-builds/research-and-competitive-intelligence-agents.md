@@ -18,6 +18,11 @@ Lesson 1 of T8.3 guarded an agent that acts. These two agents only read. Their r
 
 The project adds no new pattern. It shows what changes on the live web: each tool call costs tokens, the data changes between runs, and there is no fixed expected answer. Each check therefore compares the answer with the tool data from the same run.
 
+```guide
+src: /guides/rag/advanced-agents/human-approval-and-applied-single-agent-builds/research-and-competitive-intelligence-agents.html
+title: Research and competitive-intelligence agents
+```
+
 ## Architecture
 
 The two builds share one shape and differ in what comes out:

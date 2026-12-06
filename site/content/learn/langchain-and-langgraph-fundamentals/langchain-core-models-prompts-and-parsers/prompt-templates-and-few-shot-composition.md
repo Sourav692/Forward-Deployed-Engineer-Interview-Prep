@@ -13,6 +13,11 @@
 > - **Diagnose** the two template mistakes that raise and the two that pass silently.
 > - **Compose** templates from examples and parts, and save them as data.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/prompt-templates-and-few-shot-composition.html
+title: Prompt templates and few-shot composition
+```
+
 Lesson 4 of T4.1 ended with the app holding a list of messages per conversation. Something still has to put the passages, the question and the format rules into that list on every call.
 
 The first Larkspur version builds the prompt with string concatenation. It works until someone adds an example answer, `{"answer": ..., "citations": [...]}`, to the system text, and the next refactor swaps concatenation for a format call. The prompt now fails on a key named `"answer"`, and the error points at the wrong line.

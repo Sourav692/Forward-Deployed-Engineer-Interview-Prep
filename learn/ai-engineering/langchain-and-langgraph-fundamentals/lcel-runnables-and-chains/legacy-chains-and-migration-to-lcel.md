@@ -13,6 +13,11 @@
 > - **Diagnose** a legacy chain that runs without warnings.
 > - **Plan** a migration that callers never notice.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/legacy-chains-and-migration-to-lcel.html
+title: Legacy chains and migration to LCEL
+```
+
 Lessons 1 to 3 of T4.2 built chains as pipes. Older code did not. Larkspur's billing FAQ service was written on LangChain 0.x with `RetrievalQA`, a prompt pulled from the prompt hub, and `load_summarize_chain` for weekly digests. After the upgrade to 1.x its first import fails with `ModuleNotFoundError: No module named 'langchain.chains'`. Repointing the imports makes it run again, and the digest job prints no warning at all. This page explains why "it runs" and "it warns about nothing" do not mean "it is current", and how to finish the move.
 
 ## Where the old classes went

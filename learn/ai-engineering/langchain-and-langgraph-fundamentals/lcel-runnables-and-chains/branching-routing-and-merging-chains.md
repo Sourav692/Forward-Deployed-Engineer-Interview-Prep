@@ -13,6 +13,11 @@
 > - **Explain** how `RunnableBranch` picks a chain, and why the order of its conditions decides ties.
 > - **Design** a default branch that surfaces classifier drift instead of hiding it.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/branching-routing-and-merging-chains.html
+title: Branching, routing and merging chains
+```
+
 Lesson 2 of T4.2 showed that a dict inside a pipe runs its values in parallel and that `.assign()` keeps old keys. A straight pipe still does one thing in one order. The Larkspur support desk needs more: tickets arrive in Spanish and French and must be answered in the customer's language, sales wants a plan comparison written from three angles at once, and every ticket must reach the chain that holds the right policy. On the first day of routing, a ticket labelled "Refund or outage" goes to the refund chain, and nobody notices that the outage was never handled. Notebook 03a builds the three shapes these jobs need, each from the pieces of lessons 1 and 2 of T4.2.
 
 ## Linking: keep the trail

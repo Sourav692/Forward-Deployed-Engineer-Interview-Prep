@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parallelisation: sectioning and voting — Forward Deployed Prep</title>
+<meta name="description" content="Fan-out and fan-in, colliding writes, the critical path under a concurrency cap, and the two jobs of one mechanism, sectioning and voting: an interview guide for lesson 3 of T7.3.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+.thesis code,.takeaways code{background:#2A2F3A;border-color:#4A5060;color:#F0F1F4}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+select{font-family:var(--mono);font-size:12.5px;width:100%;padding:6px 8px;border:1px solid var(--hairline);border-radius:6px;background:var(--card);color:var(--ink)}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.f-grid.two{grid-template-columns:repeat(2,1fr)}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.f-grid.two,.nb-grid{grid-template-columns:1fr}
+  .calc-presets{margin-left:0;flex-wrap:wrap}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Agent Foundations</span><span class="c-wide">/</span><span class="c-wide">T7.3 Agentic Workflow Patterns</span><span class="c-wide">/</span><span class="c-wide">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T7.3 · Lesson 3</div>
+    <h1>Parallelisation: sectioning and voting</h1>
+    <p class="standfirst">Run independent branches at once, merge them safely, and know what the slowest branch and a rate limit cost you. This guide covers fan-out and fan-in, colliding writes, the critical path under a concurrency cap, and the two jobs one mechanism does: sectioning and voting.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T7 Agent Foundations</b></span>
+      <span>Module <b>T7.3 Agentic Workflow Patterns</b></span>
+      <span>Based on <b>Building Effective Agents</b> (Anthropic, December 2024)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A fan-out costs <em>the step before, plus the slowest branch, plus the merge</em>. Declare a reducer on every key the branches share, and under a concurrency cap start the long branches first.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Sectioning vs voting</a>
+      <a href="#s3"><span class="n">03</span> Fan-out and fan-in</a>
+      <a href="#s4"><span class="n">04</span> The security vote</a>
+      <a href="#s5"><span class="n">05</span> Caps, timing and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: independent lookups run back to back</h2></div>
+        <p>Chaining runs steps one after another, and routing runs one of several. <strong>Parallelisation</strong> runs all of a fixed set of branches at once and merges what they return.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur reply about an outage needs three pieces of evidence: the handbook’s outage policy, the status page, and the customer’s account. None of the three lookups needs another’s result, yet a chain would run them back to back.</p>
+        </div>
+        <p>Running them together cuts the wait to the slowest one, provided the merge is defined. That proviso is the lesson: who waits for whom, what happens when two branches write the same key, and what a rate limit does to the schedule.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Three independent calls take 1.6, 4.7 and 7.0 seconds and a merge takes 3.6. How long does the request take in parallel, what changes when the API only allows two at a time, and how do you stop two branches from overwriting each other’s results?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Sectioning or voting: one mechanism, two jobs</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Sectioning: split one task</h3>
+            <ul>
+              <li>Branches do different parts of one task.</li>
+              <li>One state key per branch, no reducer needed.</li>
+              <li>The fan-in is an LLM call that weaves the parts together.</li>
+              <li>Lesson example: a story’s characters, setting and premise.</li>
+            </ul>
+            <p class="fitline">Buys you: <b>latency</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Voting: repeat one check</h3>
+            <ul>
+              <li>Branches do the same kind of check, independently.</li>
+              <li>One shared list of votes, reducer required.</li>
+              <li>The fan-in is plain code that counts flags against a threshold.</li>
+              <li>Lesson example: three security reviews of one function.</li>
+            </ul>
+            <p class="fitline">Buys you: <b>confidence</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Are the parts different and independent?</strong> Section them, give each branch its own key and merge with an LLM call.</li>
+          <li><strong>Is one judgement too unreliable alone?</strong> Vote: give each reviewer one narrow concern and count flags in code.</li>
+          <li><strong>Does a step need another’s result?</strong> Keep it in sequence; parallel branches must not depend on each other.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Sectioning</th><th>Voting</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Branches do</strong></td><td>different parts of one task</td><td>the same kind of check, independently</td></tr>
+            <tr><td><strong>Lesson example</strong></td><td>characters, setting and premise of a story</td><td>three security reviews of one function</td></tr>
+            <tr><td><strong>State</strong></td><td>one key per branch, no reducer</td><td>one shared list of votes, reducer required</td></tr>
+            <tr><td><strong>Fan-in</strong></td><td>an LLM call that weaves the parts together</td><td>plain code that counts flags against a threshold</td></tr>
+            <tr><td><strong>Buys you</strong></td><td>latency</td><td>confidence</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: fan-out, fan-in and the critical path</h2></div>
+        <p>In LangGraph the graph and its state schema decide both the scheduling and the merging:</p>
+        <ul>
+          <li><strong>Fan-out</strong>: several edges leave one node, and their targets run in the same step, concurrently.</li>
+          <li><strong>Fan-in</strong>: several edges enter one node, and it waits until every one of them has finished.</li>
+          <li><strong>Sync point</strong>: when one path is longer (A to B to X, beside A to C), an edge from the list of both endpoints into the next node makes it wait for the longer path explicitly.</li>
+        </ul>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 870 262" role="img" aria-label="The recorded sectioning run: a topic fans out to three branches, characters finishing at 4.7 seconds, setting at 7.0 seconds and premise at 1.6 seconds. Synthesis waits for all three and takes 3.6 seconds, then returns the introduction. Wall time is 7.0 plus 3.6, 10.6 seconds.">
+            <defs>
+              <marker id="a3G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a3I" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="94" width="90" height="56" rx="8" class="dg-node"/>
+            <text x="51" y="126" text-anchor="middle" class="dg-label">topic</text>
+            <line x1="96" y1="122" x2="166" y2="42" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a3I)"/>
+            <line x1="96" y1="122" x2="166" y2="122" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a3I)"/>
+            <line x1="96" y1="122" x2="166" y2="202" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a3I)"/>
+            <!-- "finished at 4.7 s" 17 => 146.4 -->
+            <rect x="170" y="14" width="200" height="56" rx="8" class="dg-nodeA"/>
+            <text x="270" y="38" text-anchor="middle" class="dg-label" fill="#2F4BD8">characters</text>
+            <text x="270" y="56" text-anchor="middle" class="dg-label" fill="#2F4BD8">finished at 4.7 s</text>
+            <rect x="170" y="94" width="200" height="56" rx="8" class="dg-nodeA" stroke-width="2.5"/>
+            <text x="270" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">setting (slowest)</text>
+            <text x="270" y="136" text-anchor="middle" class="dg-label" fill="#2F4BD8">finished at 7.0 s</text>
+            <rect x="170" y="174" width="200" height="56" rx="8" class="dg-nodeA"/>
+            <text x="270" y="198" text-anchor="middle" class="dg-label" fill="#2F4BD8">premise</text>
+            <text x="270" y="216" text-anchor="middle" class="dg-label" fill="#2F4BD8">finished at 1.6 s</text>
+            <line x1="370" y1="42" x2="446" y2="112" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a3I)"/>
+            <line x1="370" y1="122" x2="446" y2="122" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a3I)"/>
+            <line x1="370" y1="202" x2="446" y2="132" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a3I)"/>
+            <!-- "waits for all 3" 15 => 132 -->
+            <rect x="450" y="86" width="190" height="72" rx="8" class="dg-nodeA"/>
+            <text x="545" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">synthesis</text>
+            <text x="545" y="126" text-anchor="middle" class="dg-label" fill="#2F4BD8">3.6 s</text>
+            <text x="545" y="144" text-anchor="middle" class="dg-label" fill="#2F4BD8">waits for all 3</text>
+            <line x1="640" y1="122" x2="686" y2="122" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a3G)"/>
+            <!-- "introduction" 12 => 110.4 -->
+            <rect x="690" y="94" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="775" y="126" text-anchor="middle" class="dg-label">introduction</text>
+            <text x="545" y="254" text-anchor="middle" class="dg-label">wall time = 7.0 s slowest branch + 3.6 s merge = 10.6 s</text>
+          </svg>
+          <figcaption>Pattern A, the recorded sectioning run. Each branch is labelled with the time it finished; the merge overlaps nothing.</figcaption>
+        </figure>
+
+        <h3>Two branches, one key: colliding writes</h3>
+        <p>A <strong>reducer</strong> says how to combine a node’s update with the value already in a state key. Branches that each own a key, as the three story sections do, need none. Branches that write the same key in the same step do. A model-free fan-out had a handbook branch and an account branch each append their name to one shared list, on the LangGraph version the course pins (1.2.18):</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Shared key declared as</th><th>Both branches write in one step</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>a list with an addition reducer</td><td>yes</td><td>both names kept: account, handbook</td></tr>
+            <tr><td>a plain list, no reducer</td><td>yes</td><td><code>InvalidUpdateError</code>: the key “can receive only one value per step”</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The lesson calls this failure <strong>colliding writes</strong>. Here it fails loudly, which is the useful outcome; the fix is to declare the reducer on any key that more than one parallel branch writes.</p>
+
+        <h3>The critical path</h3>
+        <p class="muted small">Wall time follows the longest path through the graph, not the sum of the steps. The first three rows use nodes that sleep 0.5 s each; the last uses real LLM calls.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Graph</th><th>Wall time</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>A, B, C, D in a line</td><td class="num">2.01 s</td><td>four steps, one after another</td></tr>
+            <tr><td>A, then B and C in parallel, then D</td><td class="num">1.51 s</td><td>B and C overlap: three steps’ worth</td></tr>
+            <tr><td>A, then B to X beside C, then D</td><td class="num">2.02 s</td><td>paced by the longer path A, B, X, D</td></tr>
+            <tr><td>Three story sections, then synthesis</td><td class="num">10.6 s</td><td>sections finished at 1.6, 4.7 and 7.0 s; in sequence they take about 13.4 s</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: the recorded security vote</h2></div>
+        <p>The voting graph gives each reviewer one concern (injection, secrets handling, input validation), and no reviewer sees another’s vote. Each returns a structured vote, flagged or not, with a reason, and appends it to one shared list.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 830 256" role="img" aria-label="The voting graph: a function fans out to an injection review, a secrets review and a validation review. Each appends a structured vote to one votes list through an addition reducer. An aggregator in plain code, with no LLM call, counts the flags and blocks at 2 of 3, returning BLOCK or APPROVE.">
+            <defs>
+              <marker id="b3G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b3N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="94" width="100" height="56" rx="8" class="dg-node"/>
+            <text x="56" y="126" text-anchor="middle" class="dg-label">function</text>
+            <line x1="106" y1="122" x2="156" y2="42" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b3N)"/>
+            <line x1="106" y1="122" x2="156" y2="122" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b3N)"/>
+            <line x1="106" y1="122" x2="156" y2="202" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b3N)"/>
+            <!-- "validation review" 17 => 146.4 -->
+            <rect x="160" y="14" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="250" y="38" text-anchor="middle" class="dg-label" fill="#0B7A5C">injection review</text>
+            <text x="250" y="56" text-anchor="middle" class="dg-label" fill="#0B7A5C">vote + reason</text>
+            <rect x="160" y="94" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="250" y="118" text-anchor="middle" class="dg-label" fill="#0B7A5C">secrets review</text>
+            <text x="250" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">vote + reason</text>
+            <rect x="160" y="174" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="250" y="198" text-anchor="middle" class="dg-label" fill="#0B7A5C">validation review</text>
+            <text x="250" y="216" text-anchor="middle" class="dg-label" fill="#0B7A5C">vote + reason</text>
+            <line x1="340" y1="42" x2="396" y2="112" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b3N)"/>
+            <line x1="340" y1="122" x2="396" y2="122" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b3N)"/>
+            <line x1="340" y1="202" x2="396" y2="132" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b3N)"/>
+            <!-- "reducer: add" 12 => 110.4 -->
+            <rect x="400" y="94" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="485" y="118" text-anchor="middle" class="dg-label">votes list</text>
+            <text x="485" y="136" text-anchor="middle" class="dg-label">reducer: add</text>
+            <line x1="570" y1="122" x2="606" y2="122" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b3G)"/>
+            <!-- "aggregate, no LLM" 17 => 146.4 -->
+            <rect x="610" y="86" width="210" height="72" rx="8" class="dg-node"/>
+            <text x="715" y="108" text-anchor="middle" class="dg-label">aggregate, no LLM</text>
+            <text x="715" y="126" text-anchor="middle" class="dg-label">count the flags</text>
+            <text x="715" y="144" text-anchor="middle" class="dg-label">block at 2 of 3</text>
+            <line x1="715" y1="158" x2="715" y2="190" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b3G)"/>
+            <!-- "BLOCK or APPROVE" 16 => 139.2 -->
+            <rect x="620" y="194" width="190" height="50" rx="8" class="dg-node"/>
+            <text x="715" y="223" text-anchor="middle" class="dg-label">BLOCK or APPROVE</text>
+          </svg>
+          <figcaption>Pattern B: three reviewers write to one votes list through a reducer; plain code counts the flags.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Snippet</th><th>Injection</th><th>Secrets</th><th>Validation</th><th>Verdict</th></tr></thead>
+          <tbody>
+            <tr><td>SQL built from user input by string interpolation; hard-coded password written to the log</td><td>flagged</td><td>flagged</td><td>flagged (SQL injection)</td><td><strong>BLOCK</strong>, 3 of 3</td></tr>
+            <tr><td>Parameterised query, validated username, password read from the environment</td><td>clear</td><td>clear</td><td>clear</td><td><strong>APPROVE</strong>, 0 of 3</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Setting the threshold</h3>
+        <p class="muted small">The threshold trades false alarms against misses. On the two recorded snippets every setting gives the same verdict, because the votes were unanimous.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Threshold</th><th>Blocks when</th><th>Unsafe</th><th>Safe</th><th>Trade-off</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1 of 3</td><td>any reviewer flags</td><td>BLOCK</td><td>APPROVE</td><td>most false alarms, fewest misses</td></tr>
+            <tr><td class="num"><strong>2 of 3</strong></td><td>a majority flags (reference)</td><td>BLOCK</td><td>APPROVE</td><td>balanced</td></tr>
+            <tr><td class="num">3 of 3</td><td>every reviewer flags</td><td>BLOCK</td><td>APPROVE</td><td>fewest false alarms, most misses</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The validation reviewer flagged the SQL injection, which is the injection reviewer’s concern, so the votes are not fully independent. The lesson calls this <strong>correlated reviewers</strong>: two flags can be one finding counted twice. Allow for it before lowering the threshold, and test thresholds on snippets where the reviewers disagree.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Concurrency caps, submission order and failures</h2></div>
+        <p>Production adds a limit the toy graphs lack. The API behind the branches is rate-limited, so you cap how many branches run at once. In LCEL the cap is a setting on the call (<code>max_concurrency</code>): six 0.5 s branches took 0.51 s unbounded and 1.51 s two at a time, three rounds of two.</p>
+        <p>Under a cap, order starts to matter. The lesson’s interactive lab schedules the recorded section durations the way a thread pool does: branches are submitted in order and each starts on the first free slot. The calculator below does the same.</p>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Wall time of one fan-out under a cap</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-3">Cap 3</button>
+              <button type="button" id="p-2w">Cap 2, as written</button>
+              <button type="button" id="p-2f">Cap 2, fastest first</button>
+              <button type="button" id="p-1">Cap 1</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-a">Characters branch, s <output id="o-a">4.7</output></label>
+                <input type="range" id="c-a" min="0.5" max="10" value="4.7" step="0.1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-b">Setting branch, s <output id="o-b">7.0</output></label>
+                <input type="range" id="c-b" min="0.5" max="10" value="7" step="0.1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-c">Premise branch, s <output id="o-c">1.6</output></label>
+                <input type="range" id="c-c" min="0.5" max="10" value="1.6" step="0.1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-m">Synthesis (merge), s <output id="o-m">3.6</output></label>
+                <input type="range" id="c-m" min="0.5" max="10" value="3.6" step="0.1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-k">Concurrency cap <output id="o-k">3</output></label>
+                <input type="range" id="c-k" min="1" max="3" value="3" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-o">Submission order</label>
+                <select id="c-o">
+                  <option value="w">As written: characters, setting, premise</option>
+                  <option value="f">Fastest first</option>
+                  <option value="s">Slowest first</option>
+                </select>
+              </div>
+              <div class="fine">Recorded durations from the sectioning run. Each branch starts on the first free slot; the merge waits for the last branch.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-wall">10.6</span> <small>SECONDS, WALL TIME</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Merge starts</div><div class="v" id="o-ms">7.0 s</div></div>
+                <div class="out-cell"><div class="k">Slowest branch waited</div><div class="v" id="o-wait">0.0 s</div></div>
+                <div class="out-cell"><div class="k">Sections back to back</div><div class="v" id="o-seq">13.3 s</div></div>
+                <div class="out-cell"><div class="k">Saved vs cap 1</div><div class="v" id="o-save">6.3 s</div></div>
+              </div>
+              <div class="bench" id="o-bench">Wall time = step before + slowest branch + merge.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Cap</th><th>Submitted</th><th>Merge starts</th><th>Wall time</th></tr></thead>
+          <tbody>
+            <tr><td class="num">3 (all at once)</td><td>as written</td><td class="num">7.0 s</td><td class="num">10.6 s</td></tr>
+            <tr><td class="num">2</td><td>as written</td><td class="num">7.0 s</td><td class="num"><strong>10.6 s</strong></td></tr>
+            <tr><td class="num">2</td><td>fastest first</td><td class="num">8.6 s</td><td class="num">12.2 s</td></tr>
+            <tr><td class="num">1</td><td>any order</td><td class="num">13.3 s</td><td class="num">16.9 s</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A cap of 2 costs nothing as written: the 7.0 s setting branch gets a slot at once, and the premise runs after the characters in the other slot, finishing at 6.3 s. Submit the fast branches first and the setting waits 1.6 s for a slot, which the whole request pays.</p>
+        <p class="muted small">The lab and this calculator add the printed one-decimal times, so the back-to-back total shows 13.3 s where the recorded run printed 13.4 s.</p>
+
+        <h3>Three named failures</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Colliding writes</div>
+            <span class="k">Risk</span>
+            <p class="small">Two branches write one plain list in the same step; LangGraph raises <code>InvalidUpdateError</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Declare a reducer on any key that more than one parallel branch writes.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">A model-free two-branch run keeps both names.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The queued straggler</div>
+            <span class="k">Risk</span>
+            <p class="small">The slowest branch held behind faster ones under a cap: 12.2 s instead of 10.6 s at a cap of 2.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Start long branches first when you know their durations.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Check when the merge starts against the slowest branch’s own duration.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Correlated reviewers</div>
+            <span class="k">Risk</span>
+            <p class="small">The validation reviewer flagged the SQL injection too, so two flags can be one finding counted twice.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">One narrow concern per reviewer; allow for overlap before lowering the threshold.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Test thresholds on snippets where the reviewers disagree.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: Larkspur’s outage reply</h3>
+        <p class="muted">Both uses appear in one reply to an outage ticket, at different points (an illustrative design, not a recorded run):</p>
+        <div class="choice"><span class="tick">1</span><p><b>Section the evidence.</b> Three branches for the handbook’s outage policy, the status page and the customer’s account, one key each, each result keeping its source label for citation; no reducer.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Draft at the fan-in.</b> The drafting call waits for the slowest source, so give each branch a timeout and a fallback value.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Vote before sending.</b> Three narrow reviewers check for a refund the policy does not allow, the wrong refund window and a promised support response time, writing one shared votes list.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Count in code.</b> Flags against a threshold, which is easier to tune than one judge asked about everything.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Give each section its own key.</b> Branches that own their keys need no reducer and cannot collide.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Declare a reducer on every shared key.</b> An addition reducer keeps every vote; a plain list fails loudly.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make the longer path explicit.</b> A sync point edge from both endpoints makes the next node wait for the longer path.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cap concurrency, then order the work.</b> Under a rate limit, submit the long branches first.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count votes in plain code.</b> A structured vote with a reason per reviewer, and a threshold the aggregator applies without an LLM call.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep reviewers blind and narrow.</b> No reviewer sees another’s vote, and each owns one concern.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the mechanism</h4><p>Fan-out runs targets in the same step; fan-in waits for all of them; a sync point waits for the longer path.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Give the cost formula</h4><p>Step before, plus slowest branch, plus merge: 7.0 s plus 3.6 s is 10.6 s, against about 13.4 s of sections in sequence.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Define the merge</h4><p>A reducer on any shared key, or <code>InvalidUpdateError</code> on the second write in one step.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Respect the rate limit</h4><p>Cap concurrency, and submit long branches first: fastest first at a cap of 2 costs 1.6 s.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Split the two jobs</h4><p>Sectioning buys latency, voting buys confidence. Different state, different fan-in.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Tune the vote honestly</h4><p>2 of 3 in code, correlated reviewers allowed for, thresholds tested on split votes.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Scheduling</strong></td><td>Same-step targets, fan-in waits for all, sync points for uneven paths.</td></tr>
+            <tr><td><strong>State</strong></td><td>One key per section; a reducer on shared keys; colliding writes fail loudly in langgraph 1.2.18.</td></tr>
+            <tr><td><strong>Latency</strong></td><td>The critical path, the merge that overlaps nothing, the queued straggler under a cap.</td></tr>
+            <tr><td><strong>Voting</strong></td><td>Narrow blind reviewers, structured votes, a code threshold, the false-alarm and miss trade-off.</td></tr>
+            <tr><td><strong>Production</strong></td><td>Per-branch timeouts and fallback values when a branch calls a service that can hang.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The LLM timings come from one recorded run per graph; another run will finish its branches at different times. Neither recorded snippet split the reviewers, so the threshold’s effect is reasoned, not measured. The reducer table is a model-free run on langgraph 1.2.18 and the cap schedule was rechecked by hand; the LLM timings and votes are inherited from the recorded runs, and the notebooks ship without outputs. The Larkspur outage reply is an illustrative design. Per-branch timeouts and fallback values are an extension you would propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Parallelisation in LangGraph</h4>
+            <p class="small muted">Fan-out, fan-in, sync points and the timing runs, ending with the story sections.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/03a_parallelization_langgraph.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/03a_parallelization_langgraph.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Sectioning and voting</h4>
+            <p class="small muted">The two uses side by side, including the three-reviewer security vote.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/03b_parallelization_sectioning_and_voting.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/03b_parallelization_sectioning_and_voting.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Parallelisation in LCEL</h4>
+            <p class="small muted">A parallel runnable and the <code>max_concurrency</code> setting on the call.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/optional/notebook/03c_parallelization_lcel.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/optional/notebook/03c_parallelization_lcel.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live LLM calls against your API keys and quotas, several at once in the parallel branches.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A fan-out costs the step before, plus the slowest branch, plus the merge. Declare a reducer on any state key that parallel branches share, or the writes collide.</li>
+            <li>Rate limits force a concurrency cap, and then submission order matters: a queued straggler delays the whole request, so start long branches first.</li>
+            <li>Sectioning splits one task to cut latency; voting repeats one check to raise confidence. The threshold trades false alarms against misses, and correlated reviewers can count one finding twice.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does a fan-out’s wall time follow its slowest branch rather than the sum of its branches?</summary>
+          <div class="a"><p>The targets of a fan-out run in the same step, concurrently, and the fan-in node waits until all of them finish. So the cost is the step before, plus the slowest branch, plus the merge: the three story sections took 10.6 s in all, against about 13.4 s for the same calls in sequence.</p></div>
+        </details>
+        <details>
+          <summary>Under a concurrency cap of 2, the story sections take 1.6, 4.7 and 7.0 seconds. Should you submit the fastest or the slowest branch first?</summary>
+          <div class="a"><p>The slowest first. Submitted as written, the 7.0 s setting branch gets a slot at once and the request takes 10.6 s, the same as with no cap. Submitted fastest first, it waits 1.6 s for a slot, the merge starts at 8.6 s and the request takes 12.2 s.</p></div>
+        </details>
+        <details>
+          <summary>The security vote blocks code at 2 of 3 flags and raises too many false alarms. Which way do you move the threshold, and what does it cost?</summary>
+          <div class="a"><p>Raise it to 3 of 3. The aggregator then blocks less often: fewer false alarms, but more misses. Allow for correlated reviewers too, since the validation reviewer flagged the SQL injection outside its own concern, and check the change on snippets where the reviewers disagree.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T7.3: lesson 4, orchestrator-worker with the Send API, removes the last fixed piece: an orchestrator decides at run time how many branches there are.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Parallelisation: sectioning and voting · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+<script>
+(function(){
+  var a=document.getElementById('c-a'),b=document.getElementById('c-b'),c=document.getElementById('c-c'),
+      m=document.getElementById('c-m'),k=document.getElementById('c-k'),o=document.getElementById('c-o');
+  var oA=document.getElementById('o-a'),oB=document.getElementById('o-b'),oC=document.getElementById('o-c'),
+      oM=document.getElementById('o-m'),oK=document.getElementById('o-k'),
+      oWall=document.getElementById('o-wall'),oMs=document.getElementById('o-ms'),oWait=document.getElementById('o-wait'),
+      oSeq=document.getElementById('o-seq'),oSave=document.getElementById('o-save'),oBench=document.getElementById('o-bench');
+  var presets={'p-3':[3,'w'],'p-2w':[2,'w'],'p-2f':[2,'f'],'p-1':[1,'w']};
+  var f1=function(n){return (Math.round(n*10)/10).toFixed(1);};
+  function schedule(durs,cap){
+    var slots=[];for(var i=0;i<cap;i++)slots.push(0);
+    var starts=[],end=0;
+    durs.forEach(function(d){
+      var j=0;for(var i=1;i<slots.length;i++)if(slots[i]<slots[j])j=i;
+      starts.push(slots[j]);slots[j]+=d;if(slots[j]>end)end=slots[j];
+    });
+    return {end:end,starts:starts};
+  }
+  function render(){
+    var A=+a.value,B=+b.value,C=+c.value,M=+m.value,K=+k.value,O=o.value;
+    oA.textContent=f1(A);oB.textContent=f1(B);oC.textContent=f1(C);oM.textContent=f1(M);oK.textContent=K;
+    var durs=[A,B,C];
+    if(O==='f')durs.sort(function(x,y){return x-y;});
+    if(O==='s')durs.sort(function(x,y){return y-x;});
+    var r=schedule(durs,K),slow=Math.max(A,B,C),seq=A+B+C;
+    var slowStart=r.starts[durs.indexOf(slow)];
+    var wall=r.end+M;
+    oWall.textContent=f1(wall);oMs.textContent=f1(r.end)+' s';oWait.textContent=f1(slowStart)+' s';
+    oSeq.textContent=f1(seq)+' s';oSave.textContent=f1(seq+M-wall)+' s';
+    oBench.innerHTML='Wall time = step before + slowest branch + merge. Here the merge starts at <b>'+f1(r.end)+' s</b>'
+      +(r.end>slow+1e-9?', later than the slowest branch’s own '+f1(slow)+' s because it waited for a slot':' (the slowest branch, '+f1(slow)+' s)')
+      +', and '+f1(M)+' s of synthesis gives <b>'+f1(wall)+' s</b>.';
+    var rec=(A===4.7&&B===7&&C===1.6&&M===3.6);
+    Object.keys(presets).forEach(function(id){var p=presets[id];
+      document.getElementById(id).classList.toggle('on',rec&&K===p[0]&&(O===p[1]||(p[0]===1&&id==='p-1')));});
+  }
+  [a,b,c,m,k].forEach(function(el){el.addEventListener('input',render);});
+  o.addEventListener('change',render);
+  Object.keys(presets).forEach(function(id){
+    document.getElementById(id).addEventListener('click',function(){
+      a.value=4.7;b.value=7;c.value=1.6;m.value=3.6;k.value=presets[id][0];o.value=presets[id][1];render();});
+  });
+  render();
+})();
+</script>
+</body>
+</html>

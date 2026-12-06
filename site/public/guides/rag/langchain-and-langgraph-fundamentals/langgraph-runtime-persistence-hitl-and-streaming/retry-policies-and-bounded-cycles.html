@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retry policies and bounded cycles — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How a LangGraph node retries a flaky call, which errors it should retry, and how to make a loop stop when the model never gets it right: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+.mark{white-space:nowrap}
+.nb-grid.one{grid-template-columns:1fr}
+@media(max-width:1199px){.crumbs .c-track{display:none}}
+@media(max-width:959px){.crumbs .c-mt{display:none}}
+@media(max-width:700px){.crumbs{gap:6px}.crumbs .c-wide{display:none}code{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:960px){.nb-grid{grid-template-columns:1fr}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-track">LLM Application Frameworks</span><span class="c-wide c-track">/</span><span>T4.4<span class="c-mt"> LangGraph Runtime: Persistence, HITL &amp; Streaming</span></span><span class="c-wide">/</span><span class="c-wide">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.4 · Lesson 5</div>
+    <h1>Retry policies and bounded cycles</h1>
+    <p class="standfirst">How a node retries a flaky call without the caller noticing, which errors it should retry, and how to make a loop stop when the model never gets it right. This guide covers the wait formula, the default retry rule, the three-part loop guard and the two bugs that defeat them.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.4 LangGraph Runtime: Persistence, HITL &amp; Streaming</b></span>
+      <span>Checked on <b>LangGraph 1.2.18</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A retry handles a node that <em>fails</em>; a cycle guard handles a loop that <em>keeps succeeding without finishing</em>. Name the errors you retry, count in the node, and pass an explicit recursion limit on every run.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two guards</a>
+      <a href="#s3"><span class="n">03</span> Retry policies</a>
+      <a href="#s4"><span class="n">04</span> Bounded cycles</a>
+      <a href="#s5"><span class="n">05</span> Loop runs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: flaky providers and endless loops</h2></div>
+        <p>Lesson 4 of T4.4 showed a caller what a run is doing while it runs. This lesson is about runs that go wrong in two different ways.</p>
+        <ul>
+          <li><strong>A call that fails for a few seconds.</strong> Larkspur’s refund graph calls a payment provider that sometimes answers 503 for a few seconds. One failed call should not fail the refund, and nobody wants retry code inside every node.</li>
+          <li><strong>A loop that never passes.</strong> In the support chat, a node rewrites the customer reply until a tone checker passes it, and on a bad day the checker never passes. Without a guard, that loop calls the model until something outside the graph stops it.</li>
+        </ul>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you make retries short, bounded and aimed at the right errors, and make every loop end whether or not the model gets it right?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two guards for two failures</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Guard A</span>
+            <h3>A retry policy on the node</h3>
+            <ul>
+              <li>Attach with <code>add_node(..., retry_policy=...)</code>.</li>
+              <li>The node re-runs when it raises, inside the same invoke. The caller sees one call and one result.</li>
+              <li>Waits double from <code>initial_interval</code> up to <code>max_interval</code>, with optional jitter.</li>
+              <li><code>retry_on</code> names which exceptions count.</li>
+            </ul>
+            <p class="fitline">Fits: a node that <b>raises</b> on a transient fault.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Guard B</span>
+            <h3>A bounded cycle</h3>
+            <ul>
+              <li>A cycle is a conditional edge that routes back to a node the run already visited.</li>
+              <li>The node counts; the router checks success, then the cap.</li>
+              <li><code>recursion_limit</code> is the backstop, passed on every run.</li>
+            </ul>
+            <p class="fitline">Fits: a loop that <b>succeeds every step</b> but never finishes.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Retry policy (A)</th><th>Bounded cycle (B)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What triggers it?</strong></td><td>The node raises an exception the policy retries.</td><td>The router sends the run back to an earlier node.</td></tr>
+            <tr><td><strong>What stops it?</strong></td><td><code>max_attempts</code>; then the exception reaches the caller.</td><td>A success check, then a cap on a counter in state, then <code>recursion_limit</code>.</td></tr>
+            <tr><td><strong>What does the caller see?</strong></td><td>One call and one result.</td><td>A result whose <code>success</code> may still be false.</td></tr>
+            <tr><td><strong>Main trap</strong></td><td>The default rule retries any custom exception: the patient bug.</td><td>A counter written in the router never grows: the runaway loop.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Retry policies</h2></div>
+        <p><strong>A <code>RetryPolicy</code> re-runs a node when it raises, inside the same invoke.</strong> The lesson gave a node a policy and made it fail twice with <code>ConnectionError</code> before succeeding: the <code>updates</code> stream showed the node once, after the third attempt.</p>
+        <p>The retries notebook wraps a weather API that fails 70% of the time and gives it this policy: <code>max_attempts</code> 5, <code>initial_interval</code> 1 second, <code>backoff_factor</code> 2, <code>max_interval</code> 10 seconds, <code>jitter</code> on, and <code>retry_on</code> set to the notebook’s own <code>APIError</code>.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 810 220" role="img" aria-label="A run that succeeds on the third attempt: attempt 1 raises APIError, wait 1 second, attempt 2 raises APIError, wait 2 seconds, attempt 3 returns a result; the caller of invoke sees none of the retries; the policy caps attempts at 5 and any single wait at 10 seconds">
+            <defs>
+              <marker id="a5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="10" y="10" width="790" height="36" rx="8" class="dg-node"/>
+            <text x="405" y="33" text-anchor="middle" class="dg-label">caller of invoke: sees one call, one result, none of the retries</text>
+            <line x1="70" y1="46" x2="70" y2="76" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a5a)"/>
+            <line x1="735" y1="80" x2="735" y2="50" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a5a)"/>
+            <!-- row -->
+            <rect x="10" y="80" width="120" height="44" rx="8" class="dg-nodeA"/>
+            <text x="70" y="107" text-anchor="middle" class="dg-label" fill="#2F4BD8">attempt 1</text>
+            <line x1="130" y1="102" x2="146" y2="102" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a5b)"/>
+            <rect x="150" y="80" width="100" height="44" rx="8" class="dg-node"/>
+            <text x="200" y="107" text-anchor="middle" class="dg-label">wait 1 s</text>
+            <line x1="250" y1="102" x2="266" y2="102" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a5b)"/>
+            <rect x="270" y="80" width="120" height="44" rx="8" class="dg-nodeA"/>
+            <text x="330" y="107" text-anchor="middle" class="dg-label" fill="#2F4BD8">attempt 2</text>
+            <line x1="390" y1="102" x2="406" y2="102" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a5b)"/>
+            <rect x="410" y="80" width="100" height="44" rx="8" class="dg-node"/>
+            <text x="460" y="107" text-anchor="middle" class="dg-label">wait 2 s</text>
+            <line x1="510" y1="102" x2="526" y2="102" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a5b)"/>
+            <rect x="530" y="80" width="120" height="44" rx="8" class="dg-nodeA"/>
+            <text x="590" y="107" text-anchor="middle" class="dg-label" fill="#2F4BD8">attempt 3</text>
+            <line x1="650" y1="102" x2="666" y2="102" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a5b)"/>
+            <rect x="670" y="80" width="130" height="44" rx="8" class="dg-node"/>
+            <text x="735" y="107" text-anchor="middle" class="dg-label">result</text>
+            <!-- outcomes -->
+            <text x="70" y="144" text-anchor="middle" class="dg-label" fill="#8A90A0">APIError</text>
+            <text x="330" y="144" text-anchor="middle" class="dg-label" fill="#8A90A0">APIError</text>
+            <text x="590" y="144" text-anchor="middle" class="dg-label" fill="#8A90A0">succeeds</text>
+            <!-- cap -->
+            <rect x="10" y="164" width="420" height="44" rx="8" class="dg-warn"/>
+            <text x="220" y="191" text-anchor="middle" class="dg-label" fill="#9A4A0A">cap: max_attempts 5, max_interval 10 s</text>
+            <text x="450" y="191" class="dg-label" fill="#8A90A0">fifth failure: the exception reaches the caller</text>
+          </svg>
+          <figcaption>Retries happen between the graph and the node. Jitter is left out; with it each wait gains up to 1 second.</figcaption>
+        </figure>
+
+        <h3>How long the waits are</h3>
+        <p>In the installed LangGraph 1.2.18 the wait after the n-th failure is the smaller of <code>max_interval</code> and <code>initial_interval × backoff_factor^(n − 1)</code>, plus a random 0 to 1 second when <code>jitter</code> is on. The notebook’s summary writes the exponent as the attempt number; the source uses one less.</p>
+        <div class="formula"><span class="v">wait(n)</span> <span class="op">=</span> min(<span class="v">max_interval</span>, <span class="v">initial_interval</span> <span class="op">×</span> <span class="v">backoff_factor</span>^(n − 1)) <span class="op">+</span> jitter[0, 1 s]<br><span class="v">P(all attempts fail)</span> <span class="op">=</span> <span class="res">p ^ max_attempts</span> <span class="op">(independent attempts)</span></div>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Worst-case wait and the odds of exhausting the policy</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-nb" class="on">Notebook (5, 1 s, ×2, 10 s)</button>
+              <button type="button" id="p-def">Default (3, 0.5 s, ×2, 128 s)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-n">max_attempts <output id="o-n">5</output></label>
+                <input type="range" id="c-n" min="1" max="8" value="5" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-i">initial_interval (s) <output id="o-i">1</output></label>
+                <input type="range" id="c-i" min="0.5" max="4" value="1" step="0.5">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-f">backoff_factor <output id="o-f">2</output></label>
+                <input type="range" id="c-f" min="1" max="3" value="2" step="0.5">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-m">max_interval (s) <output id="o-m">10</output></label>
+                <input type="range" id="c-m" min="1" max="128" value="10" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-p">failure rate per attempt <output id="o-p">70%</output></label>
+                <input type="range" id="c-p" min="0" max="95" value="70" step="5">
+              </div>
+              <div class="fine">There is no wait after the last failure: the exception reaches the caller. Jitter adds 0 to 1 s to each wait. The odds treat attempts as independent, as the notebook’s random draw is; a real outage fails attempts together.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-tot">15</span> <small>SECONDS OF WAITING BEFORE FAILING (NO JITTER)</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Waits</div><div class="v" id="o-w">1, 2, 4, 8</div></div>
+                <div class="out-cell"><div class="k">With jitter</div><div class="v" id="o-j">15 to 19 s</div></div>
+                <div class="out-cell"><div class="k">All attempts fail</div><div class="v" id="o-pf">0.168</div></div>
+                <div class="out-cell"><div class="k">That is one run in</div><div class="v" id="o-x">5.9</div></div>
+              </div>
+              <div class="bench" id="o-bench">Notebook policy: waits of 1, 2, 4 and 8 s, <b>15 to 19 s</b> before failing, and all five attempts fail with probability 0.7^5 ≈ <b>0.168</b>, about one run in six.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>After failure</th><th>Wait</th><th>With jitter</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td class="num">1 s</td><td class="num">1 to 2 s</td></tr>
+            <tr><td class="num">2</td><td class="num">2 s</td><td class="num">2 to 3 s</td></tr>
+            <tr><td class="num">3</td><td class="num">4 s</td><td class="num">4 to 5 s</td></tr>
+            <tr><td class="num">4</td><td class="num">8 s</td><td class="num">8 to 9 s</td></tr>
+            <tr><td class="num">5</td><td colspan="2">no wait, the exception reaches the caller</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The <code>max_interval</code> of 10 seconds caps any single wait. With five attempts it never bites. A sixth attempt would bring it into play: the wait after the fifth failure would double to 16 seconds and be cut to 10. More attempts lower the odds of failing and lengthen the worst wait. A policy created without arguments is shorter: 3 attempts, a first wait of 0.5 seconds, a factor of 2, a cap of 128 seconds, and jitter on.</p>
+
+        <h3>Which errors get retried by default</h3>
+        <p>With no <code>retry_on</code>, a policy uses a default rule. The lesson read it in the installed source and tested it offline:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Exception</th><th>Retried by default</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><code>ConnectionError</code> (and <code>ConnectionResetError</code>)</td><td>yes</td><td>checked first, as a network blip</td></tr>
+            <tr><td>HTTP 5xx from <code>httpx</code> or <code>requests</code></td><td>yes</td><td>server errors are worth another try</td></tr>
+            <tr><td><code>TimeoutError</code></td><td>no</td><td>it is an <code>OSError</code>, and <code>OSError</code> is on the never list</td></tr>
+            <tr><td><code>ValueError</code>, <code>TypeError</code>, <code>RuntimeError</code>, <code>LookupError</code> (incl. <code>KeyError</code>)</td><td>no</td><td>programming errors</td></tr>
+            <tr><td>a custom <code>APIError(Exception)</code></td><td>yes</td><td>anything not on the never list is retried</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">Offline checks: a custom exception made 3 attempts, a <code>ValueError</code> made 1.</p>
+        <p>Two rows surprise people. A plain timeout is not retried, and a custom exception is, even without <code>retry_on</code>. The second hides bugs: a node that raises its own error class for a bad input waits through every backoff before failing. The lesson calls this the <strong>patient bug</strong>. Name the exceptions you mean in <code>retry_on</code>, as the notebook does, so a bug fails on the first attempt and a real outage gets the retries.</p>
+        <div class="callout">
+          <span class="lbl">Pitfall: the retried side effect</span>
+          <p>A retry repeats everything the node did before it raised. If the payment provider applied a Larkspur refund and then the connection dropped, the retry refunds again. Lesson 6 of T4.4 shows the fix and the lab that counts it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Bounded cycles</h2></div>
+        <p><strong>A cycle is a conditional edge that routes back to a node the run already visited.</strong> The cycles notebook uses one to regenerate code until it passes its tests, and another to research a topic to a fixed depth. Every cycle needs a reason to stop that does not depend on the model getting it right.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="The bounded code-generation loop: start, generate increments iteration, validate, then a router asks whether the run succeeded or iteration reached the maximum; no loops back to generate, yes goes to finalize; recursion_limit passed on every run is the backstop">
+            <defs>
+              <marker id="a5c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a5d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="74" width="80" height="40" rx="20" class="dg-node"/>
+            <text x="50" y="98" text-anchor="middle" class="dg-label">start</text>
+            <line x1="90" y1="94" x2="126" y2="94" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a5c)"/>
+            <rect x="130" y="66" width="170" height="56" rx="8" class="dg-nodeB"/>
+            <text x="215" y="89" text-anchor="middle" class="dg-label" fill="#0B7A5C">generate</text>
+            <text x="215" y="107" text-anchor="middle" class="dg-label" fill="#0B7A5C">iteration + 1</text>
+            <line x1="300" y1="94" x2="336" y2="94" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a5d)"/>
+            <rect x="340" y="72" width="130" height="44" rx="8" class="dg-nodeB"/>
+            <text x="405" y="98" text-anchor="middle" class="dg-label" fill="#0B7A5C">validate</text>
+            <line x1="470" y1="94" x2="500" y2="94" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a5d)"/>
+            <polygon points="620,34 740,94 620,154 500,94" class="dg-nodeB"/>
+            <text x="620" y="78" text-anchor="middle" class="dg-label" fill="#0B7A5C">router</text>
+            <text x="620" y="96" text-anchor="middle" class="dg-label" fill="#0B7A5C">success, or</text>
+            <text x="620" y="114" text-anchor="middle" class="dg-label" fill="#0B7A5C">iteration ≥ max?</text>
+            <line x1="740" y1="94" x2="776" y2="94" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a5d)"/>
+            <text x="758" y="86" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <rect x="780" y="72" width="130" height="44" rx="8" class="dg-node"/>
+            <text x="845" y="98" text-anchor="middle" class="dg-label">finalize</text>
+            <path d="M 620 34 C 600 4, 260 4, 228 62" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a5d)"/>
+            <text x="420" y="46" text-anchor="middle" class="dg-label" fill="#0B7A5C">no: loop again</text>
+            <text x="620" y="176" text-anchor="middle" class="dg-label" fill="#8A90A0">the router only reads the count</text>
+            <rect x="130" y="190" width="460" height="40" rx="8" class="dg-warn"/>
+            <text x="360" y="215" text-anchor="middle" class="dg-label" fill="#9A4A0A">backstop: explicit recursion_limit on every run</text>
+          </svg>
+          <figcaption>The bounded code-generation loop. The node counts, the router reads the count, and the recursion limit catches anything the cap misses.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The node counts</h4>
+            <p><code>generate</code> returns <code>iteration + 1</code>. The router only reads it. A router function picks an edge, and anything it writes to <code>state</code> is discarded.</p>
+          </div>
+          <div class="step">
+            <h4>The router checks success first, then the cap</h4>
+            <p>With a cap of 3 and a validator that always fails, the run is generate, validate, three times over, then <code>finalize</code>.</p>
+          </div>
+          <div class="step">
+            <h4><code>recursion_limit</code> is the backstop</h4>
+            <p>It counts steps, not loops. The installed LangGraph’s default is <strong>10,007</strong> (read from the environment variable <code>LANGGRAPH_DEFAULT_RECURSION_LIMIT</code>), far too high to protect a model budget. Pass it on every run.</p>
+          </div>
+        </div>
+
+        <h3>The loop with a validator that always fails</h3>
+        <p>The lesson ran the loop offline with stub nodes and a validator that fails every time, the worst case a real model can produce:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Round</th><th><code>generate</code> sets iteration</th><th><code>validate</code></th><th>Router sees</th><th>Goes to</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td class="num">1</td><td>fails, error 1</td><td>not success, 1 below 3</td><td><code>generate</code></td></tr>
+            <tr><td class="num">2</td><td class="num">2</td><td>fails, error 2</td><td>not success, 2 below 3</td><td><code>generate</code></td></tr>
+            <tr><td class="num">3</td><td class="num">3</td><td>fails, error 3</td><td>not success, 3 reaches 3</td><td><code>finalize</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>That is 7 node runs, 3 errors accumulated through the <code>operator.add</code> reducer, and a result whose <code>success</code> is still false. The caller must handle that result: a capped loop ends, but it does not end well.</p>
+        <div class="callout green">
+          <span class="lbl">Safety principle</span>
+          <p>Test every loop with a grader that always says no, and check that it ends where you expect.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Where the counter lives, and three failure cases</h2></div>
+
+        <h3>Planted failure: the counter in the router</h3>
+        <p>Move the increment into the router function and the guard stops working. The lesson ran that version with the same always-failing validator:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Version</th><th>Where the count grows</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr><td>Counter in <code>generate</code></td><td>node update, saved to state</td><td><code>finalize</code> after 3 rounds, 7 node runs</td></tr>
+            <tr><td>Counter in the router, <code>recursion_limit</code> 10</td><td>router writes, discarded</td><td><code>GraphRecursionError</code> after 10 steps (5 generates, 5 validations)</td></tr>
+            <tr><td>Counter in the router, default limit</td><td>router writes, discarded</td><td>stops only after 10,007 steps</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">The first two rows are offline runs; the third follows from the default limit and was not run to 10,007 steps.</p>
+
+        <h3>The tone-check loop, built properly</h3>
+        <ol>
+          <li><strong>Count in the node.</strong> The rewriting node increments <code>attempts</code> in its update. The router only reads it.</li>
+          <li><strong>Success, then cap, then loop.</strong> The router sends a passing reply to <code>send</code> first, then sends a reply that has used 3 attempts to a fallback node, and only then loops.</li>
+          <li><strong>Fall back to a person.</strong> The fallback hands the conversation to a person instead of sending an unchecked reply.</li>
+          <li><strong>Explicit backstop.</strong> Every run passes an explicit <code>recursion_limit</code> a little above the steps three rounds need.</li>
+          <li><strong>Narrow retries.</strong> The model call inside the rewriting node gets a <code>RetryPolicy</code> with <code>retry_on</code> naming the provider’s connection and 5xx errors, and nothing else.</li>
+        </ol>
+        <p>The grade-and-rewrite loops of T9.2 Self-Correcting RAG are built this way.</p>
+
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The patient bug</div>
+            <span class="k">Risk</span>
+            <p class="small">A policy without <code>retry_on</code> retries a custom exception raised for a bad input, so a bug waits through every backoff before failing.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Name the transient exceptions in <code>retry_on</code>.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Raise a <code>ValueError</code> and a named error; count attempts (1 against the policy’s maximum).</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The runaway loop</div>
+            <span class="k">Risk</span>
+            <p class="small">The cap is written correctly and never reached, because the router increments a counter that is discarded.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Count in the node, read in the router, and pass an explicit <code>recursion_limit</code>.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Run with an always-failing validator; expect <code>finalize</code> after 3 rounds and 7 node runs.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The pass-through that returns everything</div>
+            <span class="k">Risk</span>
+            <p class="small">The notebook’s <code>finalize</code> returns the whole state, so <code>operator.add</code> adds the three errors again: the rerun ended with 6.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A pass-through node returns an empty update.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Assert the error list holds 3 entries after the capped run, not 6.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Retry in the graph, not in every node.</b> A <code>RetryPolicy</code> on <code>add_node</code> keeps retry code out of node bodies, and the caller sees one call.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Name the exceptions.</b> <code>retry_on</code> set to the errors you mean, as the notebook does with <code>APIError</code>, so a bug fails on the first attempt.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Compute the worst wait before shipping.</b> The notebook’s policy waits 15 to 19 seconds before failing; check that against the user’s patience and the request timeout.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count in the node, read in the router.</b> Anything a router writes to state is discarded.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check success before the cap.</b> A reply that passes on its last allowed attempt is sent, not sent to the fallback.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pass <code>recursion_limit</code> on every run.</b> The default of 10,007 steps will not protect a model budget.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Handle the capped result.</b> A loop that hits its cap returns with <code>success</code> false; route it to a person or a fallback, never to the customer as if it passed.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Separate the two failures</h4><p>A node that raises needs a retry; a loop that never passes needs a cycle guard.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>State the policy in numbers</h4><p>Attempts, first wait, factor, cap, jitter; then the worst wait and the odds of exhausting it.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Aim the retries</h4><p>Connection and 5xx errors, named in <code>retry_on</code>. Programming errors fail at once.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Flag side effects</h4><p>A retry repeats what the node did before it raised; external writes need idempotency.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Bound the loop in three parts</h4><p>Node counts, router checks success then cap, explicit <code>recursion_limit</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Test the worst case</h4><p>An always-failing grader, and assert where the loop ends and what it returns.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Retry shape</strong></td><td>Exponential backoff capped at <code>max_interval</code>, jitter, attempts; the worst wait and the failure odds.</td></tr>
+            <tr><td><strong>Error classes</strong></td><td>Transient (connection, 5xx) versus programming errors; the default rule’s surprises with timeouts and custom exceptions.</td></tr>
+            <tr><td><strong>Side effects</strong></td><td>Retries re-run the node body; an applied refund with a lost connection refunds twice without a guard.</td></tr>
+            <tr><td><strong>Loop termination</strong></td><td>Counter in state, success-then-cap routing, a fallback path, an explicit recursion limit.</td></tr>
+            <tr><td><strong>Testing</strong></td><td>Stub nodes and an always-failing validator; assert node-run counts and accumulated errors.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The wait formula, the default policy, the default retry rule and the 10,007 limit were read from LangGraph 1.2.18’s source and can change in a later release. The waits are computed, not timed, and the loop tables come from stub runs with no model. The 0.168 figure assumes independent failures; a real outage fails attempts together. Circuit breakers or a retry budget across nodes are extensions to propose, not part of the lesson.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Retries</h4>
+            <p class="small muted">A weather API that fails 70% of the time, wrapped by a five-attempt <code>RetryPolicy</code> that retries only <code>APIError</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05a_Retries.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05a_Retries.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Cycles and loops</h4>
+            <p class="small muted">The bounded code-generation loop and a research loop with a fixed depth.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05b_Cycles_and_Loops.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/05b_Cycles_and_Loops.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Cells that call a hosted model use your API key and quota. A loop without an explicit recursion limit can make many calls before it stops.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A <code>RetryPolicy</code> re-runs a failing node inside one call, with waits that double from <code>initial_interval</code> up to <code>max_interval</code>. Name the exceptions in <code>retry_on</code>, because the default retries any custom exception and skips timeouts.</li>
+            <li>Every retry repeats the node’s side effects, and an external write that already succeeded can happen twice.</li>
+            <li>Bound every cycle: count in the node, check success then the cap in the router, and pass an explicit <code>recursion_limit</code>. The default of 10,007 steps will not protect a model budget.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why should a RetryPolicy name its exceptions in retry_on instead of relying on the default?</summary>
+          <div class="a"><p>The default retries <code>ConnectionError</code> and HTTP 5xx errors and skips the programming errors on its list, but any class not on that list is retried, including a custom <code>APIError(Exception)</code>. A node that raises its own error for a bad input then waits through every backoff before failing. Naming the exceptions makes a bug fail on the first attempt and keeps retries for real outages.</p></div>
+        </details>
+        <details>
+          <summary>With the retries notebook’s policy and a weather API that fails 70% of the time, how long does a run that exhausts the policy wait, and how often does that happen?</summary>
+          <div class="a"><p>15 to 19 seconds: waits of 1, 2, 4 and 8 seconds, plus up to 1 second of jitter each, and no wait after the fifth failure. All five attempts fail with probability 0.7^5 ≈ 0.168, about one run in six.</p></div>
+        </details>
+        <details>
+          <summary>A rewrite loop bumps its attempt counter in the router function, and the loop runs until GraphRecursionError. What went wrong?</summary>
+          <div class="a"><p>Anything a router writes to <code>state</code> is discarded: the counter never grows and the cap is never reached. The node must count (<code>generate</code> returns <code>iteration + 1</code>) and the router only reads it, checking success first, then the cap. Pass an explicit <code>recursion_limit</code> as the backstop, since the default of 10,007 steps is far too high to protect a model budget.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T4.4: lesson 6, state management in practice, puts retries, resumes and crashes together and counts what reaches the outside world.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Retry policies and bounded cycles · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var n=document.getElementById('c-n'),i=document.getElementById('c-i'),f=document.getElementById('c-f'),
+      m=document.getElementById('c-m'),p=document.getElementById('c-p');
+  var oN=document.getElementById('o-n'),oI=document.getElementById('o-i'),oF=document.getElementById('o-f'),
+      oM=document.getElementById('o-m'),oP=document.getElementById('o-p'),oTot=document.getElementById('o-tot'),
+      oW=document.getElementById('o-w'),oJ=document.getElementById('o-j'),oPf=document.getElementById('o-pf'),
+      oX=document.getElementById('o-x'),oBench=document.getElementById('o-bench');
+  var pNb=document.getElementById('p-nb'),pDef=document.getElementById('p-def');
+  var fmt=function(x){return (Math.round(x*100)/100).toLocaleString('en-GB');};
+  function render(){
+    var N=+n.value,I=+i.value,F=+f.value,M=+m.value,P=+p.value/100;
+    oN.textContent=N;oI.textContent=fmt(I);oF.textContent=fmt(F);oM.textContent=M;oP.textContent=Math.round(P*100)+'%';
+    var waits=[],tot=0,capped=0;
+    for(var k=1;k<N;k++){var raw=I*Math.pow(F,k-1),w=Math.min(M,raw);if(raw>M)capped++;waits.push(w);tot+=w;}
+    var pf=Math.pow(P,N);
+    oTot.textContent=fmt(tot);
+    oW.textContent=waits.length?waits.map(fmt).join(', '):'none';
+    oJ.textContent=fmt(tot)+' to '+fmt(tot+waits.length)+' s';
+    oPf.textContent=pf.toFixed(3);
+    oX.textContent=pf>0?fmt(1/pf):'never';
+    oBench.innerHTML='Waits '+(waits.length?waits.map(fmt).join(' + '):'none')+' = <b>'+fmt(tot)+' s</b> before the exception reaches the caller ('+fmt(tot)+' to '+fmt(tot+waits.length)+' s with jitter). '
+      +(capped?'max_interval cut '+capped+' wait'+(capped>1?'s':'')+'. ':'max_interval never bites. ')
+      +'All '+N+' attempts fail with probability '+P.toFixed(2)+'^'+N+' ≈ <b>'+pf.toFixed(3)+'</b>.';
+    pNb.classList.toggle('on',N===5&&I===1&&F===2&&M===10);
+    pDef.classList.toggle('on',N===3&&I===0.5&&F===2&&M===128);
+  }
+  [n,i,f,m,p].forEach(function(el){el.addEventListener('input',render);});
+  pNb.addEventListener('click',function(){n.value=5;i.value=1;f.value=2;m.value=10;p.value=70;render();});
+  pDef.addEventListener('click',function(){n.value=3;i.value=0.5;f.value=2;m.value=128;render();});
+  render();
+})();
+</script>
+</body>
+</html>

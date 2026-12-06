@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research and competitive-intelligence agents — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Two read-only web agents with budgeted tools, memory per thread and a grounding check in code: an interview guide for lesson 2 of T8.3.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:1000px){.crumbs .c-mid{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Advanced Agents</span><span class="c-wide">/</span><span>T8.3</span><span class="c-mid">Human Approval &amp; Applied Single-Agent Builds</span><span class="c-wide">/</span><span class="c-wide">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T8.3 · Lesson 2</div>
+    <h1>Research and competitive-intelligence agents</h1>
+    <p class="standfirst">Two web-research agents that only read: a research assistant with budgeted tools and memory, and a market analyst that returns a typed brief. This guide covers the tool budgets, the follow-up that needs a thread, the grounding check in code, and how to explain the build in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T8 Advanced Agents</b></span>
+      <span>Module <b>T8.3 Human Approval &amp; Applied Single-Agent Builds</b></span>
+      <span>Built with <b>create_agent, Tavily, OpenWeatherMap</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>On the live web there is no fixed expected answer, so <em>check the answer against the tool data from the same run</em>: the weather results stored in the thread, and the URLs the searches actually returned.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two builds</a>
+      <a href="#s3"><span class="n">03</span> The research assistant</a>
+      <a href="#s4"><span class="n">04</span> The analyst’s brief</a>
+      <a href="#s5"><span class="n">05</span> Checks and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: agents that read the live web</h2></div>
+        <p>Lesson 1 of T8.3 guarded an agent that acts. These two agents only read, so their risk is a wrong claim rather than a wrong action. Both are <code>create_agent</code> agents from T7.2 with tools in the style of T7.1. The first answers general research questions. The second specialises the same idea into a retail analyst that watches clothing-store competitors in Bangalore.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>For Larkspur, the same build would watch competing hosts’ pricing pages. The notebook’s analyst asks for the top five clothing-store competitors near Koramangala, Bangalore, and their busiest hours.</p>
+        </div>
+        <p>The project adds no new pattern. It shows what changes on the live web: each tool call costs tokens, the data changes between runs, and there is no fixed expected answer.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your agent searches the web and returns a brief with sources. Pages are long, results change daily and there is no golden answer to compare with. How do you keep one search from flooding the context, make a follow-up question work, and tell a cited claim from one the model remembered or invented?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two builds, one shape</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Build A</span>
+            <h3>The research assistant</h3>
+            <ul>
+              <li>A prompt with today’s date: search first, cite URLs, admit empty results.</li>
+              <li>A search-and-read tool and a weather tool, both budgeted.</li>
+              <li>An in-memory checkpointer keyed by a thread id.</li>
+              <li>A check that the answer to a follow-up matches the stored weather results.</li>
+            </ul>
+            <p class="fitline">Output: <b>a cited answer in prose</b></p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Build B</span>
+            <h3>The competitive-intelligence analyst</h3>
+            <ul>
+              <li>A persona prompt for owners, marketers, location analysts and investors.</li>
+              <li>One search tool returning five results.</li>
+              <li>A typed brief with one evidence URL per competitor and a data-gaps field.</li>
+              <li>A grounding check in code on every evidence URL.</li>
+            </ul>
+            <p class="fitline">Output: <b>a typed brief with sources</b></p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">Pick the output shape by what you need to check:</p>
+        <ol>
+          <li><strong>Open questions and follow-ups</strong> suit the assistant: prose with URLs, memory per thread, and a check that reads the tool results stored in the thread.</li>
+          <li><strong>A report someone will act on</strong> suits the analyst: a schema whose fields can be tested, one evidence URL per claim, and a field for what could not be found.</li>
+        </ol>
+
+        <h3>The project’s pieces</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Piece</th><th>What it does</th><th>Built on</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Search-and-read tool</strong></td><td>Up to three search results, each page fetched in parallel, converted to text and cut to 4,000 characters. After 15 seconds it falls back to the snippet</td><td>Tool schemas, T7.1</td></tr>
+            <tr><td><strong>Weather tool</strong></td><td>Current weather, trimmed from about 40 fields to 7. An unknown city returns a sentence</td><td>Tool errors as messages, T7.1</td></tr>
+            <tr><td><strong>Tool-choice check</strong></td><td>Reads which tool the model would call for three questions (earnings, weather, arithmetic), running none</td><td>Native tool calls, T7.1</td></tr>
+            <tr><td><strong>The assistant</strong></td><td>A prompt with today’s date: search first, cite URLs, admit empty results</td><td><code>create_agent</code>, T7.2</td></tr>
+            <tr><td><strong>Memory</strong></td><td>An in-memory checkpointer keyed by a thread id</td><td>Checkpointers, T4.4</td></tr>
+            <tr><td><strong>Analyst persona</strong></td><td>A prompt for owners, marketers, location analysts and investors, and one search tool (five results)</td><td></td></tr>
+            <tr><td><strong>Brief schema</strong></td><td>Area, audience, up to five competitors with an evidence URL each, opportunities, risks and data gaps</td><td>Structured output, T7.2</td></tr>
+            <tr><td><strong>Grounding check</strong></td><td>Tests each evidence URL against every URL the search returned in the run</td><td></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Build A: budgeted tools and memory</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="The research assistant: the user asks create_agent, whose prompt carries today's date. The agent calls a search-and-read tool capped at 3 pages of 4,000 characters with a 15-second fallback to the snippet, and a weather tool that keeps 7 fields. A checkpointer stores each thread so a follow-up can use earlier tool results.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- user -->
+            <rect x="6" y="95" width="100" height="50" rx="8" class="dg-node"/>
+            <text x="56" y="125" text-anchor="middle" class="dg-label">user</text>
+            <line x1="106" y1="120" x2="146" y2="120" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- agent: "prompt with today's date" 24 => 196.8 -->
+            <rect x="150" y="90" width="220" height="60" rx="8" class="dg-nodeA"/>
+            <text x="260" y="116" text-anchor="middle" class="dg-label" fill="#2F4BD8">create_agent</text>
+            <text x="260" y="134" text-anchor="middle" class="dg-label" fill="#2F4BD8">prompt with today’s date</text>
+            <!-- search tool (cap): "3 pages x 4,000 chars" 21 => 175.2 ; "15 s, then the snippet" 22 => 182.4 -->
+            <path d="M 370 105 L 420 105 L 420 52 L 476 52" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="440" y="40" text-anchor="middle" class="dg-label" fill="#2F4BD8">tool call</text>
+            <rect x="480" y="8" width="250" height="84" rx="8" class="dg-warn"/>
+            <text x="605" y="30" text-anchor="middle" class="dg-label" fill="#9A4A0A">search and read</text>
+            <text x="605" y="48" text-anchor="middle" class="dg-label" fill="#9A4A0A">3 pages × 4,000 chars</text>
+            <text x="605" y="66" text-anchor="middle" class="dg-label" fill="#9A4A0A">15 s, then the snippet</text>
+            <text x="605" y="84" text-anchor="middle" class="dg-label" fill="#9A4A0A">12,000 chars at most</text>
+            <!-- weather (cap): "about 40 fields to 7" 20 => 168 -->
+            <path d="M 370 135 L 420 135 L 420 170 L 476 170" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <rect x="480" y="128" width="250" height="84" rx="8" class="dg-warn"/>
+            <text x="605" y="150" text-anchor="middle" class="dg-label" fill="#9A4A0A">weather</text>
+            <text x="605" y="168" text-anchor="middle" class="dg-label" fill="#9A4A0A">about 40 fields to 7</text>
+            <text x="605" y="186" text-anchor="middle" class="dg-label" fill="#9A4A0A">unknown city returns</text>
+            <text x="605" y="204" text-anchor="middle" class="dg-label" fill="#9A4A0A">a sentence</text>
+            <!-- checkpointer: "per thread_id" -->
+            <line x1="260" y1="150" x2="260" y2="186" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="150" y="190" width="220" height="54" rx="8" class="dg-node"/>
+            <text x="260" y="213" text-anchor="middle" class="dg-label">checkpointer</text>
+            <text x="260" y="231" text-anchor="middle" class="dg-label">one thread per chat</text>
+            <!-- answer: "cited answer" -->
+            <path d="M 730 50 L 755 50 L 755 98 L 776 98" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <path d="M 730 170 L 755 170 L 755 122 L 776 122" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="780" y="80" width="130" height="60" rx="8" class="dg-node"/>
+            <text x="845" y="106" text-anchor="middle" class="dg-label">results back</text>
+            <text x="845" y="124" text-anchor="middle" class="dg-label">to the agent</text>
+          </svg>
+          <figcaption>Build A: both tools cap what they return. The checkpointer holds each thread, tool results included.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Budget what each tool returns</h4>
+            <p>A full page can be tens of thousands of tokens. The search-and-read tool keeps up to three results, fetches each page in parallel, converts it to text and cuts it to 4,000 characters, so a search is capped at 12,000. A page that takes more than 15 seconds falls back to the snippet. The weather tool keeps 7 of about 40 fields.</p>
+          </div>
+          <div class="step">
+            <h4>Return failures as text</h4>
+            <p>An unknown city returns a sentence, so the agent adapts instead of crashing. Lesson 5 of T7.1 names the cost: error monitoring never sees these.</p>
+          </div>
+          <div class="step">
+            <h4>Check tool choice before the loop</h4>
+            <p>For three questions (earnings, weather, arithmetic) the notebook reads which tool the model would call, running none. That is one model call per question.</p>
+          </div>
+          <div class="step">
+            <h4>Give the agent the date and a thread</h4>
+            <p>Without today’s date in the prompt, “most recent quarter” means the latest one in the training data. The checkpointer, keyed by <code>thread_id</code> <code>weather-chat-1</code>, loads the earlier turns, tool results included, before the model runs.</p>
+          </div>
+        </div>
+
+        <h3>Following a follow-up question</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Turn</th><th>Tool call</th><th>What the thread holds after</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1.</strong> How is the weather in Bangalore right now?</td><td>Weather for Bangalore</td><td>The question, the call, its result and the answer</td></tr>
+            <tr><td><strong>2.</strong> And in Dubai?</td><td>Weather for Dubai</td><td>Both cities’ results</td></tr>
+            <tr><td><strong>3.</strong> Which of the two cities is hotter right now?</td><td>None needed</td><td>An answer drawn from turns 1 and 2</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The data is live, and no values are fixed. The notebook asks turn 3 twice: once to an agent with no checkpointer, and once on the thread that holds turns 1 and 2.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Build B: a typed brief, checked in code</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="One analyst run: the question about competitors near Koramangala goes to the agent, which searches with five results per call and keeps every result URL in the tool messages. It returns a typed brief with one evidence URL per competitor and a data-gaps field. The grounding check in code compares each evidence URL with the set of URLs seen in the run, and marks each competitor grounded or flagged.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- ask: "near Koramangala" 16 => 139 -->
+            <rect x="6" y="40" width="160" height="60" rx="8" class="dg-node"/>
+            <text x="86" y="66" text-anchor="middle" class="dg-label">top 5 competitors</text>
+            <text x="86" y="84" text-anchor="middle" class="dg-label">near Koramangala</text>
+            <line x1="166" y1="70" x2="192" y2="70" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- search: "5 results per call" 18 => 153.6 -->
+            <rect x="196" y="40" width="190" height="60" rx="8" class="dg-nodeB"/>
+            <text x="291" y="66" text-anchor="middle" class="dg-label" fill="#0B7A5C">search tool</text>
+            <text x="291" y="84" text-anchor="middle" class="dg-label" fill="#0B7A5C">5 results per call</text>
+            <line x1="386" y1="70" x2="412" y2="70" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- brief: "1 evidence URL each" 19 => 160.8 -->
+            <rect x="416" y="32" width="200" height="76" rx="8" class="dg-nodeB"/>
+            <text x="516" y="54" text-anchor="middle" class="dg-label" fill="#0B7A5C">typed brief</text>
+            <text x="516" y="72" text-anchor="middle" class="dg-label" fill="#0B7A5C">1 evidence URL each</text>
+            <text x="516" y="90" text-anchor="middle" class="dg-label" fill="#0B7A5C">+ data gaps field</text>
+            <line x1="616" y1="70" x2="642" y2="70" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- check: "evidence URL in seen set?" 25 => 204 -->
+            <rect x="646" y="32" width="264" height="76" rx="8" class="dg-warn"/>
+            <text x="778" y="54" text-anchor="middle" class="dg-label" fill="#9A4A0A">grounding check, in code</text>
+            <text x="778" y="72" text-anchor="middle" class="dg-label" fill="#9A4A0A">evidence URL in the set</text>
+            <text x="778" y="90" text-anchor="middle" class="dg-label" fill="#9A4A0A">of URLs seen this run?</text>
+            <!-- seen set from tool messages: "every result URL" 16 -->
+            <path d="M 291 100 L 291 190 L 640 190" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <path d="M 640 190 L 700 190 L 700 112" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG2)"/>
+            <text x="470" y="182" text-anchor="middle" class="dg-label">every result URL, kept in the tool messages</text>
+            <!-- outcomes -->
+            <line x1="830" y1="108" x2="830" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="740" y="150" width="170" height="64" rx="8" class="dg-node"/>
+            <text x="825" y="174" text-anchor="middle" class="dg-label">grounded, or</text>
+            <text x="825" y="192" text-anchor="middle" class="dg-label">flagged by name</text>
+          </svg>
+          <figcaption>Build B: the check compares the brief with what the run saw, never with the model’s own claim.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Ask</h4>
+            <p>The top five clothing-store competitors near Koramangala, Bangalore, and their busiest hours.</p>
+          </div>
+          <div class="step">
+            <h4>Search</h4>
+            <p>The search tool returns five results per call, and the agent makes as many calls as it chooses. Every result URL stays in the run, inside the tool messages.</p>
+          </div>
+          <div class="step">
+            <h4>Brief</h4>
+            <p>A typed brief: area, audience, up to five competitors with one evidence URL each, opportunities, risks and data gaps. Busiest hours belong under data gaps unless a search result gave them.</p>
+          </div>
+          <div class="step">
+            <h4>Check</h4>
+            <p>Each evidence URL is compared with the set of URLs the searches returned in this run. The report gives how many competitors cite a seen URL, and the name and URL of each one that does not.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The original prompt asked for “example insights” when data was missing, an invitation to invent footfall figures. The data-gaps field makes “no data” a visible answer, and the evidence URL separates claims from this run’s searches from claims out of the model’s memory.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Checks, budgets and failure cases</h2></div>
+
+        <h3>The budget per search</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>Value</th><th>What it protects</th></tr></thead>
+          <tbody>
+            <tr><td>Results read per search (assistant)</td><td class="num">3</td><td>The context window</td></tr>
+            <tr><td>Characters kept per page</td><td class="num">4,000</td><td>The context window</td></tr>
+            <tr><td><strong>Cap per search</strong></td><td class="num"><strong>3 × 4,000 = 12,000</strong></td><td>One call cannot flood the context</td></tr>
+            <tr><td>Page fetch timeout</td><td class="num">15 s</td><td>A slow page falls back to the snippet</td></tr>
+            <tr><td>Weather fields kept</td><td class="num">7 of about 40</td><td>The context window</td></tr>
+            <tr><td>Results per search (analyst)</td><td class="num">5</td><td>Enough candidates for five competitors</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>The grounding check on a planted entry</h3>
+        <p>To see the check fail, the notebook appends one invented competitor to a real brief:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Competitor entry</th><th>Evidence URL</th><th>In this run’s search results</th></tr></thead>
+          <tbody>
+            <tr><td>Entries from the agent’s brief</td><td>URLs the search returned</td><td>Grounded</td></tr>
+            <tr><td>“Urban Threads Koramangala”, busiest 6 to 9 pm on weekends</td><td>An <code>example.com</code> footfall report</td><td>Flagged as not from this run’s searches</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">A plausible line from memory has no URL the run saw.</p>
+
+        <h3>The memory check</h3>
+        <p>After turn 3 the check reads the temperatures from the weather results stored in the thread, keyed by the city name the agent asked for (the API can report Bangalore as “Bengaluru”). It finds the hotter city and tests whether the answer’s first line names it. It never trusts the model’s own comparison.</p>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Phantom referent</div>
+            <span class="k">Risk</span>
+            <p class="small">A follow-up answered about something the conversation never named. On a fresh thread the agent asks which cities, or picks two the user never named.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A checkpointer with a thread id carries the Bangalore and Dubai results into the follow-up.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Compare the answer’s first line with the hotter city in the stored results.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Invented source</div>
+            <span class="k">Risk</span>
+            <p class="small">A competitor cited with a URL the run never saw, such as the planted <code>example.com</code> footfall report.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">One evidence URL per competitor, and a data-gaps field for what the searches did not give.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Test each evidence URL against every URL the searches returned in the run.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Stale “latest”</div>
+            <span class="k">Risk</span>
+            <p class="small">Without the date, “most recent quarter” means the latest one in the training data, and the agent reports an old quarter as current.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Put today’s date in the system prompt.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Test behaviour: which tools were called, in what order, and whether the answer agrees with the stored tool results.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">A URL proves sight, not support</span>
+          <p>The grounding check shows the agent saw the page in this run. It does not show the page says what the brief claims. That needs a person, or a second check that quotes the page.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Today’s date in the system prompt.</b> Without it, “most recent quarter” means the latest one in the training data.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Budget every tool’s output.</b> A full page can be tens of thousands of tokens. Three pages of 4,000 characters cap a search at 12,000.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Return failures as text.</b> The agent adapts instead of crashing; the cost is that error monitoring never sees these.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check tool choice before the loop.</b> One model call per question, and no tool runs.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make data gaps a field.</b> “No data” becomes a visible answer instead of an invitation to invent footfall figures.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One evidence URL per claim, checked in code.</b> Separates claims from this run’s searches from claims out of the model’s memory.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the risk</h4><p>A read-only agent’s risk is a wrong claim, not a wrong action, so the guard is checks in code rather than an approval.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Budget the tools</h4><p>3 pages of 4,000 characters per search, 15 seconds then the snippet, 7 weather fields. Failures come back as text.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Ground the time</h4><p>Today’s date in the prompt, so “latest” means latest.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Carry the thread</h4><p>A checkpointer per thread id so “And in Dubai?” and “which is hotter?” resolve against stored results.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Type the output</h4><p>Up to five competitors, one evidence URL each, and a data-gaps field.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Check against the run</h4><p>Every evidence URL must be one the searches returned; say plainly that this proves sight, not support.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Context budget</strong></td><td>Per-tool caps: 12,000 characters per search, 7 weather fields, snippet fallback after 15 seconds.</td></tr>
+            <tr><td><strong>Testing live data</strong></td><td>No expected answer: test which tools were called, in what order, and whether the answer agrees with the tool results stored in the run.</td></tr>
+            <tr><td><strong>Memory</strong></td><td>In-memory checkpointer keyed by thread id; it loses every thread on restart.</td></tr>
+            <tr><td><strong>Structured output</strong></td><td>Brief schema with area, audience, competitors, opportunities, risks and data gaps.</td></tr>
+            <tr><td><strong>Grounding</strong></td><td>Evidence URL against the run’s seen URLs; a second check that quotes the page, or a person, for support.</td></tr>
+            <tr><td><strong>Evidence quality</strong></td><td>A blocked or slow page leaves the agent a two-line snippet, which is weaker evidence.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson did not run either agent for its page: it describes what the notebooks’ code checks and quotes no live results. Both notebooks call <code>gpt-4o-mini</code>. A second check that quotes the page, a persistent checkpointer and the Larkspur pricing-page watcher are extensions you would propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. The assistant needs OpenAI, Tavily and OpenWeatherMap keys, and the analyst needs OpenAI and Tavily. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Research assistant agent</h4>
+            <p class="small muted">Budgeted search-and-read and weather tools, the tool-choice check, and the memory test on one thread.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/02a_research_assistant_agent.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/mandatory/notebook/02a_research_assistant_agent.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Competitive-intelligence agent</h4>
+            <p class="small muted">The analyst persona, the typed brief and the grounding check with a planted competitor.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/02b_competitive_intelligence_agent.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/02b_competitive_intelligence_agent.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Both notebooks make live LLM and search calls against your API keys and quotas, and their answers differ on every run.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>An agent over live sources needs budgets on what each tool returns and failures returned as readable text, or one call floods the context or ends the run.</li>
+            <li>Give the agent today’s date and memory per thread, then check its answers against the tool data stored in the same run rather than its own summary.</li>
+            <li>Make missing data a field of the output and check every cited source against the URLs the run actually retrieved.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the research assistant’s system prompt include today’s date?</summary>
+          <div class="a"><p>The model does not know the date. Without it, “most recent quarter” means the most recent one in its training data, so the agent searches for an old quarter and reports it as current.</p></div>
+        </details>
+        <details>
+          <summary>A brief lists a competitor whose evidence URL never appeared in the run’s search results. What does the grounding check conclude, and what does it not prove?</summary>
+          <div class="a"><p>It flags the entry as not from this run’s searches. The URL came from the model’s memory or was invented, and the claim needs checking by hand. A URL that passes proves only that the agent saw the page in this run, not that the page supports the claim.</p></div>
+        </details>
+        <details>
+          <summary>A fresh thread receives the question of which of the two cities is hotter. What goes wrong, and what fixes it?</summary>
+          <div class="a"><p>With no earlier turns, the agent asks which cities, or picks two of its own and answers confidently. A checkpointer with a thread id carries the Bangalore and Dubai weather results into the follow-up, and the check reads those stored results to confirm the answer.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T8.3: lesson 3, the financial analyst agent, applies the same read-only build to market data.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Research and competitive-intelligence agents · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

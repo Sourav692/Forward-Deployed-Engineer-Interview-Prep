@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multimodal prompting with Gemini — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How to send images, PDFs and recordings to Gemini as ordered parts or uploaded handles, and price every part in tokens before the call. An interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}code{white-space:normal;overflow-wrap:anywhere}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:900px){.crumbs .c-wide{display:none}}
+@media(max-width:480px){.crumbs .c-mid{display:none}}
+.calc-presets{flex-wrap:wrap}
+.flag{color:var(--amber);font-weight:500}
+.ok{color:var(--green);font-weight:500}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Prompt &amp; Context Engineering</span><span class="c-wide">/</span><span class="c-wide">T3.2 Multimodal Prompting</span><span class="c-wide">/</span><span class="c-mid">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T3.2 · Lesson 1</div>
+    <h1>Multimodal prompting with Gemini</h1>
+    <p class="standfirst">A prompt becomes an ordered list of images, documents, recordings and text, and every part has a token price you can work out before you send it. This guide covers inline image prompts, uploaded file handles, the arithmetic behind both, and how to explain the choice in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T3 Prompt &amp; Context Engineering</b></span>
+      <span>Module <b>T3.2 Multimodal Prompting</b></span>
+      <span>Model <b>gemini-2.5-flash</b>, temperature 0</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A multimodal prompt is an <em>ordered list of parts</em>, and each part is priced in tokens on every call. An uploaded handle saves the transfer, <em>not the tokens</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Inline or uploaded</a>
+      <a href="#s3"><span class="n">03</span> Image prompts</a>
+      <a href="#s4"><span class="n">04</span> PDFs and audio by handle</a>
+      <a href="#s5"><span class="n">05</span> Cost and failure cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: the evidence is a picture</h2></div>
+        <p>Module T3.1 wrote prompt patterns for text alone: roles, few-shot examples, chain of thought. This lesson keeps those patterns and adds the part they never needed. The evidence now arrives as a picture, a document or a recording.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur customer sends a screenshot of the pricing page and asks <em>“How much outbound traffic does the starter plan include?”</em> A text-only assistant cannot see the screenshot. A multimodal model can, and it can still answer badly.</p>
+        </div>
+        <p>The model can <strong>describe the page instead of reading it</strong>, or estimate a value from a bar that carries no printed number. The prompt therefore has three jobs:</p>
+        <ol>
+          <li>Tell the model what kind of image it holds.</li>
+          <li>Ask the exact question.</li>
+          <li>Give it a way to say the answer is not on the page.</li>
+        </ol>
+        <p>The lesson names the failure that the third job prevents: <strong>guessing from the picture</strong>, an answer that looks like a reading of the page but is a measurement of pixels.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you send images, PDFs and recordings to a model so it reads what is printed, refuses what is not, and costs a number you can state before the call?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways media reach the model</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Inline parts in the request</h3>
+            <ul>
+              <li>The prompt is a contents list: one or more images, then the question as text.</li>
+              <li>The pictures travel inline with the request; nothing is uploaded first.</li>
+              <li>The notebook sends two scanned pages on US wildfires this way.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>small images sent once</b>, such as the pricing screenshot.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Upload once, reuse a file handle</h3>
+            <ul>
+              <li>PDFs, audio and video go through the <strong>File API</strong>.</li>
+              <li>The upload returns a <strong>file handle</strong> that takes the image’s place in the contents list.</li>
+              <li>The notebook reuses one audio handle for three prompts.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>PDFs, recordings and anything you ask about more than once</b>.</p>
+          </div>
+        </div>
+        <h3>Decision rule</h3>
+        <ol>
+          <li>A small image you will ask about once goes <strong>inline</strong>.</li>
+          <li>A PDF, a recording, a video or any file you will reuse goes up once as an <strong>uploaded handle</strong>.</li>
+          <li>Upload whenever the whole request, files and prompt together, is larger than <strong>100 MB</strong>.</li>
+          <li>In both cases, price the media in tokens before you send it.</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Inline parts (A)</th><th>Uploaded handle (B)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What goes in the contents list?</strong></td><td>The image bytes, then the question text.</td><td>The file handle, then the prompt text.</td></tr>
+            <tr><td><strong>Media in the notebook</strong></td><td>Two scanned wildfire pages.</td><td>A Congressional Research Service PDF, an interview recording, three videos and one still image.</td></tr>
+            <tr><td><strong>Transfers for three questions</strong></td><td>Three, one per call.</td><td>One, the upload.</td></tr>
+            <tr><td><strong>Tokens for three questions</strong></td><td>Paid on every call.</td><td>Still paid on every call.</td></tr>
+            <tr><td><strong>Lifetime</strong></td><td>One request.</td><td>Uploaded files stay available for 48 hours.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: an image prompt as an ordered list</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 210" role="img" aria-label="Two page images and the question text, last, form one contents list in order; gemini-2.5-flash at temperature 0 reads every part as tokens and returns a text answer">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="10" y="20" width="180" height="42" rx="8" class="dg-node"/>
+            <text x="100" y="46" text-anchor="middle" class="dg-label">page image 1</text>
+            <rect x="10" y="84" width="180" height="42" rx="8" class="dg-node"/>
+            <text x="100" y="110" text-anchor="middle" class="dg-label">page image 2</text>
+            <rect x="10" y="148" width="180" height="42" rx="8" class="dg-nodeA"/>
+            <text x="100" y="174" text-anchor="middle" class="dg-label" fill="#2F4BD8">question text, last</text>
+            <line x1="190" y1="41" x2="246" y2="88" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="190" y1="105" x2="246" y2="105" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="190" y1="169" x2="246" y2="122" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="250" y="62" width="180" height="86" rx="8" class="dg-nodeA"/>
+            <text x="340" y="90" text-anchor="middle" class="dg-label" fill="#2F4BD8">contents list</text>
+            <text x="340" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">in this order</text>
+            <text x="340" y="126" text-anchor="middle" class="dg-label" fill="#2F4BD8">images, then text</text>
+            <line x1="430" y1="105" x2="466" y2="105" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="470" y="62" width="200" height="86" rx="8" class="dg-nodeA"/>
+            <text x="570" y="90" text-anchor="middle" class="dg-label" fill="#2F4BD8">gemini-2.5-flash</text>
+            <text x="570" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">temperature 0</text>
+            <text x="570" y="126" text-anchor="middle" class="dg-label" fill="#2F4BD8">every part = tokens</text>
+            <line x1="670" y1="105" x2="706" y2="105" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="710" y="76" width="200" height="58" rx="8" class="dg-node"/>
+            <text x="810" y="100" text-anchor="middle" class="dg-label">text answer</text>
+            <text x="810" y="118" text-anchor="middle" class="dg-label">one question per call</text>
+          </svg>
+          <figcaption>Pattern A: the pictures come first and the question last. Nothing is uploaded before the call.</figcaption>
+        </figure>
+
+        <p>The notebook’s code runs <code>gemini-2.5-flash</code> at temperature 0, although its Markdown cells still describe Gemini 1.5 Flash. The model name changes over time; the shape of the request stays.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Say what the images hold</h4>
+            <p>The wildfire prompt states that the pages “can contain graphs, tables and text”. That tells the model to read the chart and the table instead of describing the picture. For Larkspur: “This is a pricing page with a plan table and a traffic chart.”</p>
+          </div>
+          <div class="step">
+            <h4>Ask the model to use every image</h4>
+            <p>“Analyze all of them” spreads the answer across both pages. The Larkspur case has one screenshot, so one image.</p>
+          </div>
+          <div class="step">
+            <h4>Ask one question per call</h4>
+            <p>The notebook makes two calls over the same images: the top five years, then the acreage trend. For Larkspur, one call per question, each graded on its own.</p>
+            <p class="small muted"><strong>Trade-off:</strong> lesson 2 of T3.2 sends both wildfire questions in one GPT-4o call. Separate calls pay for the images twice, but each answer can be graded by itself.</p>
+          </div>
+          <div class="step">
+            <h4>Give the model a way out</h4>
+            <p>The Larkspur prompt adds one line the wildfire prompt lacks: <em>“If the value is not printed on the page, say so.”</em> Without it the model meets a bar with no label and estimates its height.</p>
+            <p class="small muted"><strong>Interview signal:</strong> name the escape line before anyone asks how you stop the model guessing.</p>
+          </div>
+          <div class="step">
+            <h4>Use an image as the question</h4>
+            <p>The notebook’s last example sends a video, a still image and the prompt “When is the moment in the image happening in the video? Provide a timestamp.” For a support team, that is a customer’s screenshot of an error matched against a recorded walkthrough to find the step where they are stuck.</p>
+          </div>
+        </div>
+
+        <h3>What an image costs</h3>
+        <p>Images cost tokens like text. Gemini’s token documentation counts an image of <strong>384 pixels or less on both sides as 258 tokens</strong>, and tiles larger images into <strong>768 by 768 tiles of 258 tokens each</strong>. A large screenshot therefore costs a multiple of a small one.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Choice in the prompt</th><th>What it does</th><th>Larkspur pricing screenshot</th></tr></thead>
+          <tbody>
+            <tr><td>“can contain graphs, tables and text”</td><td>Tells the model to read the chart and the table, not describe the picture.</td><td>“This is a pricing page with a plan table and a traffic chart.”</td></tr>
+            <tr><td>“analyze all of them”</td><td>Spreads the answer across both pages.</td><td>One screenshot, one image.</td></tr>
+            <tr><td>One question per call</td><td>Two calls over the same images.</td><td>One call per question, each graded on its own.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: PDFs and audio by uploaded handle</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="pixel.mp3 is uploaded once to the File API, which returns a handle; the handle is sent with three prompts, chapters, transcript and summary, which return chapters with timestamps, speaker-labelled captions, and speakers, products and topics">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="80" width="140" height="52" rx="8" class="dg-node"/>
+            <text x="80" y="102" text-anchor="middle" class="dg-label">pixel.mp3</text>
+            <text x="80" y="120" text-anchor="middle" class="dg-label">uploaded once</text>
+            <line x1="150" y1="106" x2="186" y2="106" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <rect x="190" y="72" width="170" height="68" rx="8" class="dg-nodeB"/>
+            <text x="275" y="94" text-anchor="middle" class="dg-label" fill="#0B7A5C">File API</text>
+            <text x="275" y="112" text-anchor="middle" class="dg-label" fill="#0B7A5C">upload_file()</text>
+            <text x="275" y="130" text-anchor="middle" class="dg-label" fill="#0B7A5C">returns a handle</text>
+            <line x1="360" y1="106" x2="402" y2="42" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <line x1="360" y1="106" x2="402" y2="106" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <line x1="360" y1="106" x2="402" y2="170" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="406" y="20" width="236" height="44" rx="8" class="dg-nodeB"/>
+            <text x="524" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">handle + chapters prompt</text>
+            <rect x="406" y="84" width="236" height="44" rx="8" class="dg-nodeB"/>
+            <text x="524" y="111" text-anchor="middle" class="dg-label" fill="#0B7A5C">handle + transcript prompt</text>
+            <rect x="406" y="148" width="236" height="44" rx="8" class="dg-nodeB"/>
+            <text x="524" y="175" text-anchor="middle" class="dg-label" fill="#0B7A5C">handle + summary prompt</text>
+            <line x1="642" y1="42" x2="680" y2="42" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <line x1="642" y1="106" x2="680" y2="106" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <line x1="642" y1="170" x2="680" y2="170" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <rect x="684" y="20" width="228" height="44" rx="8" class="dg-node"/>
+            <text x="798" y="47" text-anchor="middle" class="dg-label">chapters + timestamps</text>
+            <rect x="684" y="84" width="228" height="44" rx="8" class="dg-node"/>
+            <text x="798" y="111" text-anchor="middle" class="dg-label">speaker-labelled captions</text>
+            <rect x="684" y="148" width="228" height="44" rx="8" class="dg-node"/>
+            <text x="798" y="175" text-anchor="middle" class="dg-label">speakers, products, topics</text>
+            <text x="524" y="224" text-anchor="middle" class="dg-label" fill="#8A90A0">three calls to gemini-2.5-flash, one transfer, audio tokens paid on each call</text>
+          </svg>
+          <figcaption>Pattern B: one upload, three prompts. Each call sends the handle, not the recording’s bytes.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Upload the file once</h4>
+            <p>The File API takes the file and returns a handle, a reference the model can read. The handle takes the image’s place in the contents list. The notebook uploads <code>pixel.mp3</code> once and reuses the handle for all three prompts.</p>
+          </div>
+          <div class="step">
+            <h4>Fix the output shape in each prompt</h4>
+            <p>Each of the three prompts sets a format and keeps the model to what is in the recording (table below). For Larkspur, the transcript prompt turns a recorded support call into turns labelled Customer and Agent.</p>
+          </div>
+          <div class="step">
+            <h4>Check the answer against a source of truth</h4>
+            <p>A follow-up such as “What refund window did the agent quote?” can then be checked against the handbook’s <strong>30 days</strong>. A summary that states the wrong window is the expensive error here, because a customer will act on it.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Prompt</th><th>Output shape it asks for</th><th>Guard against invention</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Chapters</strong></td><td>Chapter titles with timestamps, short, no chapter summaries.</td><td>“Do not make up any information that is not part of the audio”</td></tr>
+            <tr><td><strong>Transcript</strong></td><td><code>[timecode] - [speaker] : caption</code>, speakers A, B and so on mapped to real names first, one caption per speaker turn.</td><td>Only the part of the conversation about the Pixel Watch.</td></tr>
+            <tr><td><strong>Summary</strong></td><td>Three headed lists: key speakers, products and features, other notable discussion.</td><td>Scoped to the audio file.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The notebook ships without outputs, and the answers depend on your run.</p>
+
+        <h3>When to upload</h3>
+        <ul>
+          <li>Gemini accepts PDFs up to <strong>50 MB or 1,000 pages</strong>.</li>
+          <li>Its Files API guide says to upload whenever the whole request, files and prompt together, is larger than <strong>100 MB</strong>.</li>
+          <li>Upload below that size too when the same file serves several prompts, as the audio handle does.</li>
+          <li>Video goes in the same way, and Gemini samples it into frames by itself. Lesson 2 of T3.2 samples video by hand and shows what the sampling rate decides.</li>
+        </ul>
+
+        <div class="callout green">
+          <span class="lbl">The re-upload tax</span>
+          <p>Sending the bytes again with every prompt means the same file crosses the network three times for three questions. A handle avoids that, and uploaded files stay available for 48 hours. It does not avoid the token charge.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Price the media before you send it</h2></div>
+        <p>The token rates come from Gemini’s documentation: <strong>258 tokens per PDF page</strong> and <strong>32 tokens per second of audio</strong>. With Larkspur sizes:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Input</th><th>Gemini rate</th><th>Larkspur example</th><th>Tokens</th></tr></thead>
+          <tbody>
+            <tr><td>PDF</td><td class="num">258 per page</td><td>40-page handbook</td><td class="num">10,320</td></tr>
+            <tr><td>Audio</td><td class="num">32 per second</td><td>10-minute support call</td><td class="num">19,200</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A 10-minute call costs almost twice the whole handbook. Every question about that call pays the 19,200 again, because the handle saves transfer, not tokens.</p>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Media tokens, before the question is read</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old">Handbook (40 pages, 1 question)</button>
+              <button type="button" id="p-new" class="on">Support call (10 min, 3 questions)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-pg">PDF pages <output id="o-pg">0</output></label>
+                <input type="range" id="c-pg" min="0" max="100" value="0" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-min">Audio minutes <output id="o-min">10</output></label>
+                <input type="range" id="c-min" min="0" max="30" value="10" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-q">Questions about the same files <output id="o-q">3</output></label>
+                <input type="range" id="c-q" min="1" max="6" value="3" step="1">
+              </div>
+              <div class="fine">Rates: 258 tokens per PDF page, 32 tokens per second of audio. The question text and the answer are extra.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-tok">19,200</span> <small>MEDIA TOKENS PER CALL</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">PDF tokens</div><div class="v" id="o-pdf">0</div></div>
+                <div class="out-cell"><div class="k">Audio tokens</div><div class="v" id="o-aud">19,200</div></div>
+                <div class="out-cell"><div class="k">All questions</div><div class="v" id="o-tt">57,600</div></div>
+                <div class="out-cell"><div class="k">Transfers: bytes / handle</div><div class="v" id="o-x">3 / 1</div></div>
+              </div>
+              <div class="bench" id="o-bench">Tokens = (pages × 258 + seconds × 32) × questions.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Guessing from the picture</div>
+            <span class="k">Risk</span>
+            <p class="small">The model meets a bar with no label and estimates its height, then reports it as if it were printed.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Say what the image holds and add “If the value is not printed on the page, say so.”</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Ask one question per call so each answer can be graded on its own.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The re-upload tax</div>
+            <span class="k">Risk</span>
+            <p class="small">Sending a recording’s bytes with each of three prompts moves the same file across the network three times.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Upload once through the File API and reuse the handle across prompts.</p></div>
+            <div class="row"><span class="k ctl">Limit</span>
+            <p class="small">The handle saves transfer only. Each call still pays 19,200 tokens for a 10-minute call.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A summary states the wrong fact</div>
+            <span class="k">Risk</span>
+            <p class="small">A summary of a support call quotes the wrong refund window, and the customer acts on it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Forbid anything not in the audio, and fix the output shape so each claim has a place.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check the quoted window against the handbook’s 30 days.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pictures first, question last.</b> The wildfire prompt lists both page images, then the question, as one ordered contents list.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Name what the image holds.</b> “Graphs, tables and text” steers the model to read values instead of describing the picture.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Give the model an exit.</b> “If the value is not printed on the page, say so” turns a missing value into a visible answer instead of a guess.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Upload once, reuse the handle.</b> One audio handle serves the chapters, transcript and summary prompts.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Fix the output shape.</b> Chapters with timestamps, a <code>[timecode] - [speaker] : caption</code> transcript, a summary in three headed lists.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Price media per call.</b> 258 tokens per small image or PDF page, 32 per second of audio, paid again on every question.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the media</h4><p>Screenshot, PDF, recording or video: each has a different way in and a different token rate.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Order the parts</h4><p>Images first, question last, with a line saying what the images hold.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Choose inline or handle</h4><p>Inline for a small image sent once; an uploaded handle for PDFs, recordings and anything reused or over 100 MB.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Price it out loud</h4><p>40 pages × 258 = 10,320 tokens; 600 seconds × 32 = 19,200 tokens, paid per question.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Stop the guessing</h4><p>Add the “not printed on the page” exit and forbid anything that is not in the file.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Grade each answer</h4><p>One question per call, each answer checked against a known value such as the 30-day refund window.</p></div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Prompt shape</strong></td><td>Ordered contents list, a statement of what the images hold, one question, an explicit exit.</td></tr>
+            <tr><td><strong>Transport</strong></td><td>Inline bytes against an uploaded handle; the 48-hour lifetime; the 100 MB request threshold; PDFs up to 50 MB or 1,000 pages.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>258 per small image or PDF page, 768 by 768 tiles for larger images, 32 per second of audio; repeated on every call.</td></tr>
+            <tr><td><strong>Quality</strong></td><td>Fixed output shapes, a ban on invented content, answers checked against a source of truth.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook ships without outputs, so the lesson quotes no Gemini answer. The 40-page PDF and the 10-minute call are illustrative Larkspur sizes; the handbook itself is Markdown in this course. The rates come from Google’s documentation, checked again on 14 November 2026, and can change. Grading answers against known values is something you propose; the notebook does not do it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Multimodal prompting with Google Gemini</h4>
+            <p class="small muted">Inline image prompts over the wildfire pages, File API uploads of a PDF, an audio file, videos and a still image, and the three audio prompts.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m05_multimodal_prompting/mandatory/notebook/01a_multimodal_google_gemini.ipynb" target="_blank" rel="noopener">Open in GitHub</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m05_multimodal_prompting/mandatory/notebook/01a_multimodal_google_gemini.ipynb" target="_blank" rel="noopener">Open in Colab</a>
+            </div>
+          </div>
+        </div>
+        <p>To run the notebook as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages the notebook imports and set the API key it requires.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Every call bills the media tokens above. Uploaded files stay on the provider’s side for 48 hours.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>An image prompt is an ordered list of images followed by the question. Say what the images hold, ask the model to use all of them, and give it a way to say a value is not printed.</li>
+            <li>Upload PDFs, recordings and video once through the File API and reuse the handle across prompts; upload anything that takes a request over 100 MB.</li>
+            <li>Media cost tokens on every call: 258 per small image or PDF page and 32 per second of audio. Fix the output shape in the prompt and forbid anything that is not in the file.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the notebook upload the interview recording through the File API instead of sending it inline with each prompt?</summary>
+          <div class="a"><p>The upload returns a handle that takes the image’s place in the contents list, and one upload serves the chapters, transcript and summary prompts. Sending the bytes with each prompt pays the re-upload tax three times. The handle saves transfer, not tokens: each call still pays for the audio’s seconds.</p></div>
+        </details>
+        <details>
+          <summary>How many tokens does Gemini count for the 40-page Larkspur handbook as a PDF, and for a 10-minute support call as audio?</summary>
+          <div class="a"><p>10,320 for the PDF, at 258 tokens per page. 19,200 for the call, at 32 tokens per second over 600 seconds, almost twice the handbook.</p></div>
+        </details>
+        <details>
+          <summary>You want the starter plan’s included outbound traffic from a pricing-page screenshot. How do you build the prompt?</summary>
+          <div class="a"><p>Send the screenshot first and the question last, say that the image holds a plan table and a chart, and add “If the value is not printed on the page, say so.” That last line stops the model guessing from the picture when a bar has no label. Ask one question per call and grade each answer on its own.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Multimodal prompting with Gemini · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var pg=document.getElementById('c-pg'),mn=document.getElementById('c-min'),q=document.getElementById('c-q');
+  var oPg=document.getElementById('o-pg'),oMin=document.getElementById('o-min'),oQ=document.getElementById('o-q'),
+      oTok=document.getElementById('o-tok'),oPdf=document.getElementById('o-pdf'),oAud=document.getElementById('o-aud'),
+      oTT=document.getElementById('o-tt'),oX=document.getElementById('o-x'),oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  var fmt=function(n){return n.toLocaleString('en-US');};
+  function render(){
+    var P=+pg.value,M=+mn.value,Q=+q.value;
+    oPg.textContent=P;oMin.textContent=M;oQ.textContent=Q;
+    var pdf=P*258,aud=M*60*32,call=pdf+aud,total=call*Q;
+    oPdf.textContent=fmt(pdf);oAud.textContent=fmt(aud);oTok.textContent=fmt(call);oTT.textContent=fmt(total);
+    oX.textContent=Q+' / 1';
+    oBench.innerHTML='Tokens = ('+P+' pages × 258 + '+fmt(M*60)+' s × 32) × '+Q+' questions = <b>'+fmt(total)+' media tokens</b>. '
+      +'Bytes every call: '+Q+' transfer'+(Q>1?'s':'')+'. One handle: 1 transfer, <b>same tokens</b>.';
+    pOld.classList.toggle('on',P===40&&M===0&&Q===1);
+    pNew.classList.toggle('on',P===0&&M===10&&Q===3);
+  }
+  [pg,mn,q].forEach(function(el){el.addEventListener('input',render);});
+  pOld.addEventListener('click',function(){pg.value=40;mn.value=0;q.value=1;render();});
+  pNew.addEventListener('click',function(){pg.value=0;mn.value=10;q.value=3;render();});
+  render();
+})();
+</script>
+</body>
+</html>
