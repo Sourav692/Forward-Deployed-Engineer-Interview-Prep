@@ -39,7 +39,6 @@ import { AREA_TRACKS } from '../src/lib/curriculum-href.ts'
 import {
   CASEBOOK_REWRITES,
   INTERVIEW_VIEW,
-  PRACTICE,
   RAG_THEORY,
   REFERENCE_LIBRARY,
   SD_COURSE,
@@ -49,6 +48,7 @@ import {
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 /** Folders this script moved and no other script reads any more. */
 const OLD_BEHAVIOURAL = '04_Behavioral_and_Leadership'
+const OLD_PRACTICE = '03_Practice_Worksheets_and_Keys'
 const OLD_COMPANY_PREP = '08_Company_Specific_Prep'
 
 /** The content folders the move empties (plan Facts). */
@@ -231,8 +231,8 @@ export function buildTable(files = trackedFiles()) {
     claim(f, rest.length ? `casebook/${first}/interview-view/${rest.join('/')}` : `casebook/interview-view/${first}`, 'casebook', 'interview view')
   }
   // Practice: the worksheet folders sync-content.mjs reads, and the story bank.
-  claimTree(`${PRACTICE}/Customer_Discovery_Worksheets`, 'practice/discovery', 'practice', 'worksheet')
-  claimTree(`${PRACTICE}/System_Design_Worksheets`, 'practice/system-design', 'practice', 'worksheet')
+  claimTree(`${OLD_PRACTICE}/Customer_Discovery_Worksheets`, 'practice/discovery', 'practice', 'worksheet')
+  claimTree(`${OLD_PRACTICE}/System_Design_Worksheets`, 'practice/system-design', 'practice', 'worksheet')
   claimTree(`${OLD_BEHAVIOURAL}/fde_competencies`, 'practice/behavioural', 'practice', 'worksheet')
   claimTree(`${OLD_BEHAVIOURAL}/story_bank.md`, 'practice/behavioural/story_bank.md', 'practice', 'story bank')
   // Company prep, then the archive list of decision 5.

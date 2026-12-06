@@ -23,9 +23,7 @@
 
 export const START_HERE = '00_Start_Here'
 export const CONCEPT_TUTORIALS = '01_Concept_Tutorials'
-export const PRACTICE = '03_Practice_Worksheets_and_Keys'
 export const PRACTICE_AREA = 'practice'
-export const DELIVERY = '05_FDE_Delivery_and_Scoping'
 export const INTERVIEW = 'interview'
 export const LEARN = 'learn'
 export const COMPANY_PREP = 'company-prep'
@@ -61,12 +59,10 @@ export const ALLOWED_ROOTS = [
   `${START_HERE}/`,
   `${CONCEPT_TUTORIALS}/`,
   `${CASEBOOK}/`,
-  `${PRACTICE}/`,
   `${PRACTICE_AREA}/`,
-  `${DELIVERY}/`,
   `${INTERVIEW}/`,
   `${COMPANY_PREP}/`,
 ]
 
 /** Folders whose presence means the Learn sources are available. */
-export const PRESENCE_ROOTS = [CONCEPT_TUTORIALS, DELIVERY]
+export const PRESENCE_ROOTS = [CONCEPT_TUTORIALS, LEARN]
