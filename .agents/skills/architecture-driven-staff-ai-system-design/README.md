@@ -82,8 +82,8 @@ Example: `Use architecture-driven-staff-ai-system-design to review Stage 1. Run 
 The structural helper is read-only unless an ignored report directory is supplied:
 
 ```sh
-python <skill-dir>/scripts/audit_stage.py --workspace 10_AI_System_Design --stage 1
-python <skill-dir>/scripts/audit_stage.py --workspace 10_AI_System_Design --stage 1 --report-dir .system_design_review/stage-01/<unique-run>
+python <skill-dir>/scripts/audit_stage.py --workspace courses/staff-ai-system-design --stage 1
+python <skill-dir>/scripts/audit_stage.py --workspace courses/staff-ai-system-design --repo-root . --stage 1 --report-dir .system_design_review/stage-01/<unique-run>
 ```
 
 Structural checks do not prove teaching depth, technical correctness, interactivity, lab functionality, or learner mastery. Missing artifacts and unchecked runtime/browser evidence must remain visible in the review.

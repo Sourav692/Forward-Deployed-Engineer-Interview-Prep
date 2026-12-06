@@ -188,7 +188,7 @@ For D3, add a fifth: build/test/debug a representative slice. Review at ~1, 7, a
 
 ## Output and repository contract
 
-In this repository, use `10_AI_System_Design/` at the repository root as the learning workspace. Write stages to `10_AI_System_Design/stages/`, individual modules to `10_AI_System_Design/topics/`, and shared architecture and progress files beneath the same workspace. Do not add an `enterprise-ai-platform-learning/` wrapper or place these outputs under `02_System_Design_Case_Studies/`. Paths in the curriculum map are relative to this workspace.
+In this repository, use `courses/staff-ai-system-design/` as the learning workspace. Write stages to `courses/staff-ai-system-design/stages/`, individual modules to `courses/staff-ai-system-design/topics/`, and shared architecture and progress files beneath the same workspace. Do not add an `enterprise-ai-platform-learning/` wrapper or place these outputs under `learn/`. Paths in the curriculum map are relative to this workspace.
 
 Use the structure in `templates/repository-tree.md`. For each stage, produce:
 - `stage-plan.md` — scenario, dependencies, scope, module coverage, learning contract.
