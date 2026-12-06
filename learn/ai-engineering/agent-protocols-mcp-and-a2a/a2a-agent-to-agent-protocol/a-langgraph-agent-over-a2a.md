@@ -13,6 +13,11 @@
 > - **Trace** the four calls a client makes against a Task, including the one that fails.
 > - **Wrap** a LangGraph graph in an `AgentExecutor` without blocking the server.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/a2a-agent-to-agent-protocol/a-langgraph-agent-over-a2a.html
+title: A LangGraph agent over A2A
+```
+
 The echo agent in 41.1 answered at once, in one Message. Larkspur's handbook agent is a LangGraph graph: it retrieves, reasons and sometimes calls a tool. It may take seconds, it may stream progress, and it may fail after it has started, for example when its vector index is not loaded. The caller needs to know which of those happened, and a one-shot Message cannot say.
 
 This lesson puts a LangGraph agent behind A2A and follows what the caller sees in each case.

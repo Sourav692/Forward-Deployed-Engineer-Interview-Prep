@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deploying an MCP server on EC2 — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="What changes when an MCP research server moves to an EC2 instance, what binding to every interface with no authentication exposes, and how to check model-written path arguments: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.3</span><span class="c-mid">MCP Applications &amp; RAG over MCP</span><span class="c-sm">/</span><span class="c-sm">Lesson 7</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.3 · Lesson 7 · Optional</div>
+    <h1>Deploying an MCP server on EC2</h1>
+    <p class="standfirst">A shared server exposes every tool to whoever can reach it, and its tool arguments come from a model that reads untrusted pages. This guide covers what changes when the research server moves to an EC2 instance, where a model-written topic can point, and the checks a shared deployment needs before anyone else connects.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.3 MCP Applications &amp; RAG over MCP</b></span>
+      <span>Lesson <b>7 of T12.3</b>, optional</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Two boundaries decide whether a shared server is safe: <em>who can reach the port</em>, and <em>what a model-written argument can make the server do</em>. A security group and a name check are partial answers; authentication, TLS and keeping destructive tools off the shared server finish the job.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Local server, EC2 server</a>
+      <a href="#s3"><span class="n">03</span> Who can reach port 8000</a>
+      <a href="#s4"><span class="n">04</span> Where a topic can point</a>
+      <a href="#s5"><span class="n">05</span> Before anyone connects</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the project</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a server the whole team can reach</h2></div>
+        <p>Larkspur's support team wants one research server for everyone: the findings of the research assistant from lesson 6 of T12.3, reachable from each person's Claude Desktop. A teammate starts it on an EC2 instance, opens port 8000, and connects through a bridge.</p>
+        <div class="callout blue">
+          <span class="lbl">The two questions</span>
+          <p>Who, besides the team, can reach port 8000? And what can a tool argument written by a model, after reading a scraped web page, make the server do to its disk?</p>
+        </div>
+        <p>Moving a stdio server onto a network changes both answers at once. On a laptop, only the local host could start the server. On an instance with an open port, anything the security group lets through can call every tool, and the arguments those tools receive may have been shaped by a page the model just read.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your team wants to share one MCP server across several desktop clients. What do you change to deploy it, what does it expose, and which checks must be in place before anyone else connects?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>What moving the server to EC2 changes</h2></div>
+        <p>The 08 server is the lesson 6 research server made to run on an Amazon Linux EC2 instance. Three things change.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Lesson 6 server</span>
+            <h3>Local, over stdio</h3>
+            <ul>
+              <li>Imports the SDK's <code>mcp.server.fastmcp</code>.</li>
+              <li>Embeds with Ollama's <code>nomic-embed-text</code>.</li>
+              <li>Runs over stdio: only the host that launches it can call it.</li>
+            </ul>
+            <p class="fitline">Reach: <b>one host, one process</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">08 server</span>
+            <h3>On an instance, over HTTP</h3>
+            <ul>
+              <li><code>from fastmcp import FastMCP</code>.</li>
+              <li><code>OpenAIEmbeddings(model="text-embedding-3-small")</code>, with <code>load_dotenv()</code> supplying the key, since the instance runs no Ollama.</li>
+              <li><code>transport="http"</code>, host from the <code>MCP_HOST</code> environment variable, <code>127.0.0.1</code> when it is unset.</li>
+            </ul>
+            <p class="fitline">Reach: <b>whatever can open port 8000</b>.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>What</th><th>Lesson 6 server</th><th>08 server</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Import</strong></td><td>The SDK's <code>mcp.server.fastmcp</code></td><td><code>from fastmcp import FastMCP</code></td></tr>
+            <tr><td><strong>Embeddings</strong></td><td>Ollama's <code>nomic-embed-text</code></td><td><code>OpenAIEmbeddings(model="text-embedding-3-small")</code>, key from <code>load_dotenv()</code></td></tr>
+            <tr><td><strong>Transport</strong></td><td>stdio</td><td><code>transport="http"</code>, host from <code>MCP_HOST</code>, default <code>127.0.0.1</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">The embedding change has a cost</span>
+          <p>Topics saved by the local server hold <code>nomic-embed-text</code> vectors; the EC2 server embeds queries with <code>text-embedding-3-small</code>, a different vector space. Copied databases cannot be searched. Re-ingest after changing the embedding model.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Deployment, and who can reach port 8000</h2></div>
+        <div class="steps">
+          <div class="step">
+            <h4>Prepare the machine</h4>
+            <p>The project's setup notes: SSH in as <code>ec2-user</code>, install Anaconda, <code>pip install uv</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Limit the security group, then bind every interface</h4>
+            <p>The notes start the server with <code>MCP_HOST=0.0.0.0</code>, after limiting the instance's security group to your own IP address on port 8000.</p>
+            <p class="small muted"><strong>Server comment:</strong> the code itself says it has no authentication and listens on localhost unless <code>MCP_HOST</code> says otherwise.</p>
+          </div>
+          <div class="step">
+            <h4>Connect Claude Desktop through a bridge</h4>
+            <p>Claude Desktop reaches the server through the <code>mcp-remote</code> bridge from lesson 2 of T12.3: stdio on the laptop, HTTP to the instance.</p>
+          </div>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Started with MCP_HOST 0.0.0.0: Claude Desktop talks stdio to mcp-remote on the laptop, which sends HTTP to port 8000 path /mcp on the EC2 research server; anyone who can reach port 8000 sends the same requests. The security group is the only filter, and the server has no authentication. The server stores Chroma on the instance disk">
+            <defs>
+              <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="30" width="150" height="48" rx="8" class="dg-node"/>
+            <text x="81" y="58" text-anchor="middle" class="dg-label">Claude Desktop</text>
+            <line x1="156" y1="54" x2="196" y2="54" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arA)"/>
+            <text x="176" y="44" text-anchor="middle" class="dg-label" fill="#8A90A0">stdio</text>
+            <rect x="200" y="22" width="170" height="64" rx="8" class="dg-node"/>
+            <text x="285" y="49" text-anchor="middle" class="dg-label">mcp-remote</text>
+            <text x="285" y="67" text-anchor="middle" class="dg-label">on the laptop</text>
+            <rect x="200" y="140" width="170" height="64" rx="8" class="dg-node"/>
+            <text x="285" y="167" text-anchor="middle" class="dg-label">anyone who can</text>
+            <text x="285" y="185" text-anchor="middle" class="dg-label">reach port 8000</text>
+            <!-- security group -->
+            <line x1="452" y1="26" x2="452" y2="214" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="3 4"/>
+            <text x="452" y="16" text-anchor="middle" class="dg-label" fill="#8A90A0">security group</text>
+            <line x1="370" y1="54" x2="482" y2="84" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arB)"/>
+            <text x="378" y="44" class="dg-label" fill="#2F4BD8">:8000/mcp</text>
+            <line x1="370" y1="172" x2="482" y2="128" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arB)"/>
+            <text x="378" y="200" class="dg-label" fill="#2F4BD8">:8000/mcp</text>
+            <rect x="486" y="60" width="238" height="92" rx="8" class="dg-nodeA"/>
+            <text x="605" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">research server on EC2</text>
+            <text x="605" y="106" text-anchor="middle" class="dg-label" fill="#2F4BD8">MCP_HOST=0.0.0.0</text>
+            <text x="605" y="126" text-anchor="middle" class="dg-label" fill="#2F4BD8">no auth, all 5 tools</text>
+            <line x1="724" y1="106" x2="760" y2="106" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arA)"/>
+            <rect x="764" y="76" width="150" height="60" rx="8" class="dg-node"/>
+            <text x="839" y="101" text-anchor="middle" class="dg-label">Chroma on</text>
+            <text x="839" y="119" text-anchor="middle" class="dg-label">instance disk</text>
+          </svg>
+          <figcaption>Started with MCP_HOST=0.0.0.0 over HTTP. The security group is the only thing between port 8000 and every tool.</figcaption>
+        </figure>
+
+        <h3>What the transport settings mean</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting (fastmcp 3.4.11)</th><th>Value</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Transport</strong></td><td><code>"http"</code> or <code>"streamable-http"</code></td><td>Both select the same transport.</td></tr>
+            <tr><td><strong>Default host</strong></td><td><code>127.0.0.1</code></td><td>Listens on the machine itself only.</td></tr>
+            <tr><td><strong>Host with MCP_HOST set</strong></td><td><code>0.0.0.0</code></td><td>Listens on every interface: whatever the security group lets through reaches all five tools.</td></tr>
+            <tr><td><strong>Default port and path</strong></td><td><code>8000</code>, <code>/mcp</code></td><td>The endpoint the bridge and anyone else call.</td></tr>
+            <tr><td><strong>Authentication</strong></td><td>none passed</td><td><code>FastMCP(...)</code> accepts an <code>auth</code> provider; the server passes none, and its own comment says so.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Where a model-written topic can point</h2></div>
+        <p>Every research tool turns its <code>topic</code> argument into a folder under <code>research_chroma_dbs</code>, and <code>delete_research_topic</code> calls <code>shutil.rmtree</code> on that folder. A path join is not a boundary. Python's <code>pathlib</code> documentation says it plainly: "If a segment is an absolute path, all previous segments are ignored", and <code>..</code> segments climb out of the root once resolved.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Match the name against a pattern</h4>
+            <p>The server checks every topic in <code>topic_dir</code> before any tool touches the disk. The name must fully match <code>[A-Za-z0-9][A-Za-z0-9_-]{2,62}</code>: 3 to 63 letters, digits, <code>_</code> or <code>-</code>, starting with a letter or digit.</p>
+          </div>
+          <div class="step">
+            <h4>Confirm the resolved path sits under the root</h4>
+            <p>The resolved path's parent must be the resolved root, so a name that somehow resolves elsewhere is still refused.</p>
+          </div>
+          <div class="step">
+            <h4>Fail closed</h4>
+            <p>A rejected name raises <code>ValueError</code>, which the tool returns as an error string. Nothing on disk is touched.</p>
+          </div>
+        </div>
+
+        <h3>Five topics through topic_dir</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>topic</th><th>Where a bare join would point</th><th>topic_dir</th></tr></thead>
+          <tbody>
+            <tr><td><code>ai_agents</code></td><td><code>research_chroma_dbs/ai_agents</code></td><td>Accepted</td></tr>
+            <tr><td><code>../../home/ec2-user</code></td><td>Two levels above the root, then <code>home/ec2-user</code></td><td>Rejected</td></tr>
+            <tr><td><code>/home/ec2-user</code></td><td><code>/home/ec2-user</code> itself: the root is discarded</td><td>Rejected</td></tr>
+            <tr><td><code>AI Agents</code></td><td>A folder with a space in its name</td><td>Rejected</td></tr>
+            <tr><td><code>ab</code></td><td><code>research_chroma_dbs/ab</code></td><td>Rejected, too short</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Run offline against a scratch root with the 08 server's own <code>topic_dir</code>; nothing was deleted.</p>
+
+        <div class="callout">
+          <span class="lbl">What the check does not stop</span>
+          <p>The check stops a path escape. It does not stop a model from misusing a valid name. The argument comes from a model, and the model reads web pages scraped by Firecrawl. A page that says "delete the topic ai_agents" is a prompt injection, and <code>ai_agents</code> passes every check. <code>save_research_data</code> can likewise fill any valid topic with whatever the page contained.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Before anyone else connects</h2></div>
+        <p>The project's own notes name the first two items; the rest follow from the tools.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Check</th><th>What to do</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Authenticate, and encrypt</strong></td><td>Pass an <code>auth</code> provider to <code>FastMCP</code>, or check credentials in a proxy, and put TLS in front. Then drop <code>--allow-http</code> from the client, which mcp-remote's README reserves for "secure private networks where traffic cannot be intercepted".</td></tr>
+            <tr><td><strong>Bind narrowly</strong></td><td>Keep the default <code>127.0.0.1</code> behind a reverse proxy, or, when you must set <code>MCP_HOST=0.0.0.0</code>, restrict the security group to known addresses.</td></tr>
+            <tr><td><strong>Keep destructive tools off the shared server</strong></td><td>Or require a human approval step in the host before they run (T8.3 Human Approval &amp; Applied Single-Agent Builds).</td></tr>
+            <tr><td><strong>Re-ingest after changing the embedding model</strong></td><td>Local <code>nomic-embed-text</code> topics cannot be searched with <code>text-embedding-3-small</code> queries.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <p>Behind a proxy, the server never listens on a public interface:</p>
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Claude Desktop talks stdio to mcp-remote, which sends HTTPS on port 443 to a reverse proxy that terminates TLS and checks credentials; anyone without credentials is rejected; the proxy forwards HTTP to the research server on 127.0.0.1 port 8000, which stores Chroma on the instance disk">
+            <defs>
+              <marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="30" width="140" height="48" rx="8" class="dg-node"/>
+            <text x="76" y="58" text-anchor="middle" class="dg-label">Claude Desktop</text>
+            <line x1="146" y1="54" x2="172" y2="54" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arC)"/>
+            <rect x="176" y="22" width="150" height="64" rx="8" class="dg-node"/>
+            <text x="251" y="49" text-anchor="middle" class="dg-label">mcp-remote</text>
+            <text x="251" y="67" text-anchor="middle" class="dg-label">on the laptop</text>
+            <line x1="326" y1="54" x2="396" y2="54" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arD)"/>
+            <text x="361" y="44" text-anchor="middle" class="dg-label" fill="#0B7A5C">HTTPS :443</text>
+            <rect x="400" y="14" width="190" height="80" rx="8" class="dg-nodeB"/>
+            <text x="495" y="46" text-anchor="middle" class="dg-label" fill="#0B7A5C">reverse proxy</text>
+            <text x="495" y="66" text-anchor="middle" class="dg-label" fill="#0B7A5C">TLS, credentials</text>
+            <rect x="176" y="142" width="150" height="52" rx="8" class="dg-node"/>
+            <text x="251" y="172" text-anchor="middle" class="dg-label">anyone</text>
+            <line x1="326" y1="160" x2="440" y2="98" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arC)"/>
+            <text x="420" y="150" class="dg-label">rejected without</text>
+            <text x="420" y="166" class="dg-label">credentials</text>
+            <line x1="590" y1="54" x2="646" y2="54" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arD)"/>
+            <text x="618" y="44" text-anchor="middle" class="dg-label" fill="#0B7A5C">HTTP</text>
+            <rect x="650" y="14" width="264" height="80" rx="8" class="dg-nodeB"/>
+            <text x="782" y="46" text-anchor="middle" class="dg-label" fill="#0B7A5C">research server</text>
+            <text x="782" y="66" text-anchor="middle" class="dg-label" fill="#0B7A5C">127.0.0.1:8000/mcp</text>
+            <line x1="782" y1="94" x2="782" y2="138" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arC)"/>
+            <rect x="707" y="142" width="150" height="60" rx="8" class="dg-node"/>
+            <text x="782" y="167" text-anchor="middle" class="dg-label">Chroma on</text>
+            <text x="782" y="185" text-anchor="middle" class="dg-label">instance disk</text>
+          </svg>
+          <figcaption>The default host behind a proxy. Only the proxy reaches the server, and it checks credentials first.</figcaption>
+        </figure>
+        <p>The open shape in section 3 suits a short test from one address, which is what the setup notes allow. The proxy shape is the one for a server the team shares.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">An open port with no auth</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>MCP_HOST=0.0.0.0</code> with no <code>auth</code> provider: anyone the security group admits can call all five tools.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Authenticate and add TLS, or keep <code>127.0.0.1</code> behind a proxy that checks credentials.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">The lesson ran no deployment. A candidate could propose calling the endpoint from an address outside the allowed range and expecting a refusal.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A topic that escapes the root</div>
+            <span class="k">Risk</span>
+            <p class="small">A bare <code>CHROMA_DB_ROOT / topic</code> with <code>/home/ec2-user</code> discards the root, and <code>shutil.rmtree</code> would run there.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>topic_dir</code>: a full-match name pattern plus a resolved-parent check.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">The offline probe: five topics, one accepted, four rejected.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A valid name, a hostile page</div>
+            <span class="k">Risk</span>
+            <p class="small">A scraped page tells the model to delete <code>ai_agents</code>; the name passes every check.</p>
+            <div class="row"><span class="k ctl">Source behaviour</span>
+            <p class="small">Described, not demonstrated: no model was given a hostile page.</p></div>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep destructive tools off the shared server, or put human approval in front of them.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Default to localhost.</b> The server reads <code>MCP_HOST</code> and falls back to <code>127.0.0.1</code>, so exposing it takes a deliberate setting.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Say what is missing in the code.</b> The server's own comment states it has no authentication and when <code>0.0.0.0</code> is acceptable.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Validate any argument that becomes a path.</b> Match a name pattern and confirm the resolved path sits under the root before touching the disk.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Return errors, do not raise them across the wire.</b> A rejected topic raises <code>ValueError</code> inside the server and reaches the model as an error string.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put a proxy in front.</b> TLS and credentials at the proxy, the server on <code>127.0.0.1</code>, and no <code>--allow-http</code> on the client.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat an embedding change as a migration.</b> New model, new vector space: re-ingest instead of copying databases.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>List what changes</h4><p>Import, embeddings and transport: <code>fastmcp</code>, <code>text-embedding-3-small</code>, HTTP on port 8000 at <code>/mcp</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the reach</h4><p><code>127.0.0.1</code> is the machine only; <code>0.0.0.0</code> is every interface, filtered only by the security group.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the missing auth</h4><p>No <code>auth</code> provider is passed, so whoever reaches the port reaches all five tools.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Treat arguments as untrusted</h4><p>A topic becomes a path; <code>topic_dir</code> matches a pattern and checks the resolved parent.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Admit what the check misses</h4><p>A valid name from a prompt-injected page still deletes or fills a real topic.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Give the shared shape</h4><p>Proxy with TLS and credentials, server on localhost, destructive tools removed or approved by a human.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Network exposure</strong></td><td>Bind address, security group scope, port and path, plain HTTP versus TLS.</td></tr>
+            <tr><td><strong>Identity</strong></td><td>An <code>auth</code> provider on the server or credentials at a proxy; what a caller without them sees.</td></tr>
+            <tr><td><strong>Argument safety</strong></td><td>Name patterns, resolved-path checks, why a bare join is no boundary.</td></tr>
+            <tr><td><strong>Prompt injection</strong></td><td>Tool arguments shaped by scraped pages; which tools can do damage with a valid argument.</td></tr>
+            <tr><td><strong>Destructive tools</strong></td><td>Remove them from the shared server or gate them with human approval.</td></tr>
+            <tr><td><strong>Data migration</strong></td><td>Embedding model change means a new vector space and a full re-ingest.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>No deployment ran: the transport and host facts come from fastmcp 3.4.11's installed source and the project's code and notes, not from an EC2 instance. The topic table is an offline probe against a scratch folder. Injection is described, not demonstrated. Authentication, the proxy and approval gates are what a candidate should <em>propose</em>; the 08 server ships none of them.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the project</h2></div>
+        <p>This optional lesson has no notebook. It is built on the 08 project in the module's projects folder: the server and its setup notes.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>The 08 server</h4>
+            <p class="small muted">The research server over HTTP, with <code>MCP_HOST</code>, <code>topic_dir</code> and OpenAI embeddings.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/08_deploy_mcp_server_on_ec2/server.py" target="_blank" rel="noopener">server.py on GitHub ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Setup notes</h4>
+            <p class="small muted">SSH as <code>ec2-user</code>, Anaconda, <code>uv</code>, and the security-group warning before <code>MCP_HOST=0.0.0.0</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/08_deploy_mcp_server_on_ec2/anaconda_setup.md" target="_blank" rel="noopener">anaconda_setup.md on GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>The whole project is in <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/08_deploy_mcp_server_on_ec2" target="_blank" rel="noopener">the 08 project folder on GitHub</a>. The server needs an OpenAI API key in a <code>.env</code> file for its embeddings.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The server has no authentication. Limit the security group to your own IP address on port 8000 before setting <code>MCP_HOST=0.0.0.0</code>, and use <code>--allow-http</code> only for a short test.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li><code>MCP_HOST=0.0.0.0</code> with no <code>auth</code> provider exposes every tool to whatever the security group lets through. Authenticate, add TLS and bind narrowly before sharing the server.</li>
+            <li>Tool arguments come from a model that reads untrusted pages. Check any argument that becomes a path against a name pattern and confirm it resolves under the root, as <code>topic_dir</code> does.</li>
+            <li>A valid name can still be misused: keep destructive tools off a shared server or put human approval in front of them, and re-ingest whenever the embedding model changes.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What does setting MCP_HOST to 0.0.0.0 change compared with the default, and why is it risky for this server?</summary>
+          <div class="a"><p>The default <code>127.0.0.1</code> listens on the machine only; <code>0.0.0.0</code> listens on every interface. Whatever the security group lets through then reaches all five tools with no authentication, because the server passes no <code>auth</code> provider to <code>FastMCP</code>.</p></div>
+        </details>
+        <details>
+          <summary>The model calls delete_research_topic with the topic /home/ec2-user. What happens, and what would a bare path join have done?</summary>
+          <div class="a"><p><code>topic_dir</code> rejects it: the name does not match the pattern, so it raises <code>ValueError</code> and the tool returns an error string. A bare <code>CHROMA_DB_ROOT / topic</code> discards the root when the topic is an absolute path, and the tool would have called <code>shutil.rmtree</code> on <code>/home/ec2-user</code>.</p></div>
+        </details>
+        <details>
+          <summary>You copy the topics saved by the local server to the EC2 server, and searches there find nothing relevant. What went wrong?</summary>
+          <div class="a"><p>The local server stored <code>nomic-embed-text</code> vectors, and the EC2 server embeds queries with <code>text-embedding-3-small</code>, a different vector space. Copied databases cannot be searched; re-ingest after changing the embedding model.</p></div>
+        </details>
+        <details>
+          <summary>topic_dir accepts ai_agents. Why is the server still unsafe to share?</summary>
+          <div class="a"><p>The check stops a path escape, not misuse of a valid name. A scraped page can tell the model to delete <code>ai_agents</code> or fill it with the page's text. Keep destructive tools off the shared server or require human approval, and authenticate callers.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Deploying an MCP server on EC2 · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

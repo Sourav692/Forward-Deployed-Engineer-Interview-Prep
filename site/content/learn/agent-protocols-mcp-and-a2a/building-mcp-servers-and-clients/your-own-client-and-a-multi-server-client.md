@@ -12,6 +12,11 @@
 > - **Compare** a session held for the life of the agent with a session opened for every tool call, in messages, HTTP requests and processes.
 > - **Diagnose** why a server's in-memory cache is empty on every call, and why a hand-written client fails when the model asks for a second tool.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/building-mcp-servers-and-clients/your-own-client-and-a-multi-server-client.html
+title: Your own client and a multi-server client
+```
+
 Larkspur's support agent talks to two MCP servers: `handbook`, which searches the policy pages, and `status`, which reports incidents. One conversation makes 8 tool calls across them.
 
 Wired through `MultiServerMCPClient.get_tools()` over stdio, those 8 calls start 10 server processes and send 38 protocol messages. The handbook server's result cache never warms up: every call meets a process that has just started. A hand-written client for the same servers has a different failure. It answers one tool request, and when the model's next reply asks for another tool, it crashes.

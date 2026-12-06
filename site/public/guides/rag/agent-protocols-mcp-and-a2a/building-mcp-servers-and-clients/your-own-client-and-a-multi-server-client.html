@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your own client and a multi-server client — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="What an MCP client holds, why holding one session per server beats a session per call, and what a hand-written client must do that an adapter does for you: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.2</span><span class="c-mid">Building MCP Servers &amp; Clients</span><span class="c-sm">/</span><span class="c-sm">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.2 · Lesson 4</div>
+    <h1>Your own client and a multi-server client</h1>
+    <p class="standfirst">A client is a transport, a session and a handshake. How long it holds the session decides what every call costs, and a hand-written client has to loop until the model stops asking for tools. This guide covers both, with the recorded wire cost of one conversation.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.2 Building MCP Servers &amp; Clients</b></span>
+      <span>Recorded with <b>MCP SDK 1.30.0</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The session is the unit of state, and over stdio it is also a process. <em>Hold one session per server</em> and reopen it when it drops; a session per call pays <em>4 messages every time</em> and forgets its memory.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two session lifetimes</a>
+      <a href="#s3"><span class="n">03</span> The session, on the wire</a>
+      <a href="#s4"><span class="n">04</span> A client by hand</a>
+      <a href="#s5"><span class="n">05</span> What eight calls cost</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the projects</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: eight calls to two servers</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur's support agent talks to two MCP servers: <code>handbook</code>, which searches the policy pages, and <code>status</code>, which reports incidents. One conversation makes <strong>8 tool calls</strong> across them.</p>
+        </div>
+        <p>Wired through <code>MultiServerMCPClient.get_tools()</code> over stdio, those 8 calls start <strong>10 server processes</strong> and send <strong>38 protocol messages</strong>. The handbook server's result cache never warms up: every call meets a process that has just started.</p>
+        <p>A hand-written client for the same servers has a different failure. It answers one tool request, and when the model's next reply asks for another tool, it crashes. Both failures come from the client side, and neither shows up in a single test call.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>What does an MCP client actually hold, how long should it hold it, and what does a client have to do that an adapter otherwise does for you?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two session lifetimes</h2></div>
+        <p>Every client in these projects is built from the same three layers, each an async context manager on one <code>AsyncExitStack</code>:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Layer</th><th>Built from</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Transport</strong></td><td><code>stdio_client(params)</code>, <code>sse_client(url)</code> or <code>streamable_http_client(url)</code></td><td>Moves bytes: pipes to a child process, or HTTP</td></tr>
+            <tr><td><strong>Session</strong></td><td><code>ClientSession(read, write)</code></td><td>Speaks JSON-RPC over the transport and matches replies to requests</td></tr>
+            <tr><td><strong>Handshake</strong></td><td><code>await session.initialize()</code></td><td>Agrees the protocol version and capabilities before any other request</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A <strong>session</strong> is the unit of state in MCP. The protocol version, the capabilities and anything the server ties to the connection live for one session. Over stdio a session is also a process, because the client starts one server process per connection. How long a session lives is therefore the main design choice in a client.</p>
+
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Held for the life of the agent</h3>
+            <ul>
+              <li>Project 02 holds one session per server, all on one <code>AsyncExitStack</code>.</li>
+              <li>Setup is paid once per server.</li>
+              <li>Each later call is a single message, on a process that keeps its cache.</li>
+            </ul>
+            <p class="fitline">Cost: <b>6 messages once</b> for two servers, then <b>1 per call</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Opened for every call</h3>
+            <ul>
+              <li><code>MultiServerMCPClient.get_tools()</code> in project 03 holds none.</li>
+              <li>Each call starts a session, initialises it, calls the tool and closes it.</li>
+              <li>Over stdio, every call meets a fresh process.</li>
+            </ul>
+            <p class="fitline">Cost: the same <b>6 messages</b> to list tools, then <b>4 per call</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li>Is the server stateless and behind several replicas, where any request may land anywhere? A session per call buys nothing to lose: it is acceptable there.</li>
+          <li>Everywhere else, hold one session per server and reopen it when it drops.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Held session (A)</th><th>Session per call (B)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Messages per tool call</strong></td><td class="num">1</td><td class="num">4</td></tr>
+            <tr><td><strong>stdio processes, 8 calls, 2 servers</strong></td><td class="num">2</td><td class="num">10</td></tr>
+            <tr><td><strong>Server memory between calls</strong></td><td>Kept</td><td>Over stdio, starts empty every time; over HTTP the process keeps its memory, but nothing tied to a session survives</td></tr>
+            <tr><td><strong>Right for</strong></td><td>Almost every client</td><td>A stateless server behind several replicas</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The session, on the wire</h2></div>
+        <p class="muted">One held session against the handbook server over stdio, from the transport opening to the stack closing. Message names and versions are from MCP SDK 1.30.0.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Open the transport</h4>
+            <p>The client starts the handbook server as a child process and takes its standard input and output as a read and a write stream. Bytes can move; no protocol has been agreed.</p>
+          </div>
+          <div class="step">
+            <h4>Send <code>initialize</code></h4>
+            <p>The client sends its protocol version, <code>2025-11-25</code>, and its capabilities. The server replies with its own version, capabilities and name.</p>
+          </div>
+          <div class="step">
+            <h4>Confirm with a notification</h4>
+            <p>The client sends <code>notifications/initialized</code>, which has no reply. The session is open; ordinary requests may follow.</p>
+          </div>
+          <div class="step">
+            <h4>List the tools</h4>
+            <p><code>tools/list</code> returns each tool's name, description, input schema and output schema, which the client keeps for the model and for checking results.</p>
+          </div>
+          <div class="step">
+            <h4>Call a tool, as often as needed</h4>
+            <p><code>tools/call</code> with the tool name and arguments: 1 message, on a process that keeps whatever it cached on the previous call.</p>
+          </div>
+          <div class="step">
+            <h4>Close the stack</h4>
+            <p>The client closes the session, then the transport. The stdio server process exits; a Streamable HTTP client would send <code>DELETE</code> to end the session on the server.</p>
+          </div>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 216" role="img" aria-label="Held session: initialize, the initialized notification and tools/list once, then one tools/call message per call. Session per call: a new process over stdio, initialize, the initialized notification, tools/call and a tools/list for the output-schema check, repeated for every tool call, 4 messages each.">
+            <defs>
+              <marker id="c1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="c1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- lane A -->
+            <text x="6" y="16" class="dg-label" fill="#2F4BD8">A  held: setup once per server</text>
+            <rect x="6" y="28" width="130" height="56" rx="8" class="dg-nodeA"/>
+            <text x="71" y="52" text-anchor="middle" class="dg-label" fill="#2F4BD8">initialize</text>
+            <text x="71" y="70" text-anchor="middle" class="dg-label" fill="#2F4BD8">2025-11-25</text>
+            <line x1="136" y1="56" x2="162" y2="56" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <rect x="166" y="28" width="140" height="56" rx="8" class="dg-nodeA"/>
+            <text x="236" y="52" text-anchor="middle" class="dg-label" fill="#2F4BD8">notifications/</text>
+            <text x="236" y="70" text-anchor="middle" class="dg-label" fill="#2F4BD8">initialized</text>
+            <line x1="306" y1="56" x2="332" y2="56" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <rect x="336" y="28" width="130" height="56" rx="8" class="dg-nodeA"/>
+            <text x="401" y="52" text-anchor="middle" class="dg-label" fill="#2F4BD8">tools/list</text>
+            <text x="401" y="70" text-anchor="middle" class="dg-label" fill="#2F4BD8">once</text>
+            <line x1="466" y1="56" x2="512" y2="56" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <rect x="516" y="28" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="591" y="52" text-anchor="middle" class="dg-label" fill="#2F4BD8">tools/call</text>
+            <text x="591" y="70" text-anchor="middle" class="dg-label" fill="#2F4BD8">every call</text>
+            <text x="790" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">1 message per call</text>
+            <!-- lane B -->
+            <text x="6" y="120" class="dg-label" fill="#0B7A5C">B  per call: repeated for every tool call</text>
+            <rect x="6" y="130" width="786" height="78" rx="10" fill="none" stroke="#0B7A5C" stroke-dasharray="5 4"/>
+            <rect x="16" y="142" width="130" height="56" rx="8" class="dg-node"/>
+            <text x="81" y="166" text-anchor="middle" class="dg-label">new process</text>
+            <text x="81" y="184" text-anchor="middle" class="dg-label">over stdio</text>
+            <line x1="146" y1="170" x2="170" y2="170" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <rect x="174" y="142" width="130" height="56" rx="8" class="dg-nodeB"/>
+            <text x="239" y="166" text-anchor="middle" class="dg-label" fill="#0B7A5C">initialize</text>
+            <text x="239" y="184" text-anchor="middle" class="dg-label" fill="#0B7A5C">message 1</text>
+            <line x1="304" y1="170" x2="328" y2="170" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <rect x="332" y="142" width="140" height="56" rx="8" class="dg-nodeB"/>
+            <text x="402" y="166" text-anchor="middle" class="dg-label" fill="#0B7A5C">notifications/</text>
+            <text x="402" y="184" text-anchor="middle" class="dg-label" fill="#0B7A5C">initialized</text>
+            <line x1="472" y1="170" x2="496" y2="170" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <rect x="500" y="142" width="130" height="56" rx="8" class="dg-nodeB"/>
+            <text x="565" y="166" text-anchor="middle" class="dg-label" fill="#0B7A5C">tools/call</text>
+            <text x="565" y="184" text-anchor="middle" class="dg-label" fill="#0B7A5C">message 3</text>
+            <line x1="630" y1="170" x2="654" y2="170" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <rect x="658" y="142" width="126" height="56" rx="8" class="dg-nodeB"/>
+            <text x="721" y="166" text-anchor="middle" class="dg-label" fill="#0B7A5C">tools/list</text>
+            <text x="721" y="184" text-anchor="middle" class="dg-label" fill="#0B7A5C">schema check</text>
+            <text x="856" y="174" text-anchor="middle" class="dg-label" fill="#0B7A5C">4 per call</text>
+          </svg>
+          <figcaption>A held session pays setup once; a session per call pays four messages, and over stdio a new process, every time.</figcaption>
+        </figure>
+
+        <p><code>MultiServerMCPClient.get_tools()</code>'s docstring in langchain-mcp-adapters 0.3.2 says it plainly: "A new session will be created for each tool call". With SDK 1.30.0 the fresh session also sends <code>tools/list</code> after the call, because <code>call_tool</code> checks the result against the tool's output schema and a new session has not listed its tools yet.</p>
+
+        <h3>Holding an adapter session explicitly</h3>
+        <p>To keep the convenience of <code>MultiServerMCPClient</code> and still hold the session, open it yourself and load the tools from it:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>Call</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td><code>MultiServerMCPClient(connections)</code></td><td>Records how to reach each server; opens nothing</td></tr>
+            <tr><td class="num">2</td><td><code>async with client.session("handbook") as session</code></td><td>Opens and initialises one session, held until the block ends</td></tr>
+            <tr><td class="num">3</td><td><code>load_mcp_tools(session)</code></td><td>Builds LangChain tools bound to that session</td></tr>
+            <tr><td class="num">4</td><td><code>create_agent(model, tools)</code></td><td>Every tool call from the agent reuses the held session</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>A client written by hand</h2></div>
+        <p>Project 01's <code>client.py</code> connects Gemini to a terminal server without LangChain, which shows the work an adapter otherwise does. After the handshake it lists the server's tools and turns each into a Gemini <code>FunctionDeclaration</code>:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>MCP tool field</th><th>Gemini declaration field</th><th>Change</th></tr></thead>
+          <tbody>
+            <tr><td><code>name</code></td><td><code>name</code></td><td>Copied</td></tr>
+            <tr><td><code>description</code></td><td><code>description</code></td><td>Copied</td></tr>
+            <tr><td><code>inputSchema</code></td><td><code>parameters</code></td><td>Every <code>title</code> key removed, recursively</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>FastMCP's schema for <code>get_weather</code> in lesson 1 of T12.2 shows what gets stripped: <code>"title": "get_weatherArguments"</code> on the object and <code>"title": "Location"</code> on the property.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 222" role="img" aria-label="The hand-written client's single round. A query goes to Gemini call 1 with the tools. If there is no function call, the text reply is returned. If there is, session.call_tool runs over MCP and Gemini call 2 gets the result. If that reply is text, it is returned; if it asks for another tool, joining the reply parts raises TypeError and the tool never runs.">
+            <defs>
+              <marker id="c2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="70" width="80" height="48" rx="8" class="dg-node"/>
+            <text x="46" y="98" text-anchor="middle" class="dg-label">query</text>
+            <line x1="86" y1="94" x2="110" y2="94" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <rect x="114" y="66" width="140" height="56" rx="8" class="dg-nodeA"/>
+            <text x="184" y="90" text-anchor="middle" class="dg-label" fill="#2F4BD8">Gemini call 1</text>
+            <text x="184" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">with the tools</text>
+            <line x1="254" y1="94" x2="278" y2="94" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c2b)"/>
+            <rect x="282" y="66" width="140" height="56" rx="8" class="dg-node"/>
+            <text x="352" y="90" text-anchor="middle" class="dg-label">function</text>
+            <text x="352" y="108" text-anchor="middle" class="dg-label">call?</text>
+            <line x1="422" y1="94" x2="446" y2="94" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c2b)"/>
+            <text x="434" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes</text>
+            <rect x="450" y="66" width="160" height="56" rx="8" class="dg-nodeA"/>
+            <text x="530" y="90" text-anchor="middle" class="dg-label" fill="#2F4BD8">session.call_tool</text>
+            <text x="530" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">over MCP</text>
+            <line x1="610" y1="94" x2="634" y2="94" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c2b)"/>
+            <rect x="638" y="66" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="713" y="90" text-anchor="middle" class="dg-label" fill="#2F4BD8">Gemini call 2</text>
+            <text x="713" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">with the result</text>
+            <!-- no branch -->
+            <line x1="352" y1="122" x2="352" y2="160" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <text x="364" y="146" class="dg-label">no</text>
+            <rect x="282" y="164" width="140" height="44" rx="8" class="dg-node"/>
+            <text x="352" y="191" text-anchor="middle" class="dg-label">text reply</text>
+            <!-- call 2 outcomes -->
+            <line x1="788" y1="80" x2="816" y2="50" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <rect x="802" y="6" width="112" height="40" rx="8" class="dg-node"/>
+            <text x="858" y="31" text-anchor="middle" class="dg-label">text reply</text>
+            <line x1="713" y1="122" x2="713" y2="156" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#c2g)"/>
+            <rect x="600" y="160" width="226" height="56" rx="8" class="dg-node"/>
+            <text x="713" y="184" text-anchor="middle" class="dg-label">reply asks for a tool</text>
+            <text x="713" y="202" text-anchor="middle" class="dg-label">TypeError, never run</text>
+          </svg>
+          <figcaption>The hand-written client's single round. A second tool request ends the round with an exception.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The round stops after one tool</h4>
+            <p>The client reads the text of the first part of Gemini's second reply. If that reply asks for another tool instead, the part is a function call whose <code>text</code> is <code>None</code>, and joining the reply parts raises <code>TypeError: sequence item 0: expected str instance, NoneType found</code>. The tool is never run.</p>
+          </div>
+          <div class="step">
+            <h4>The function response wraps objects, not text</h4>
+            <p>The client wraps <code>execution_result.content</code>, a list of MCP content objects, in <code>{"result": ...}</code> as the function response, where the text of each item would be safer.</p>
+          </div>
+          <div class="step">
+            <h4>The adapter version replaces all of it</h4>
+            <p><code>langchain_mcp_client.py</code> in the same project uses two calls. <code>load_mcp_tools(session)</code> converts the tools, and <code>create_react_agent(llm, tools)</code> runs the loop until the model stops asking for tools. In langgraph 1.2.18 <code>create_react_agent</code> is deprecated in favour of <code>create_agent</code> from <code>langchain.agents</code>, the ReAct loop that T7.2 builds.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Treat it as remote code execution</span>
+          <p>The terminal server these clients drive runs whatever shell command the model writes, with <code>shell=True</code> in the project's own <code>workspace/</code> folder (or <code>WORKSPACE_PATH</code>) and a 30-second timeout. The working directory limits nothing: a command can reach anything its user can. Project 02's copy runs inside a container, which limits what a bad command can reach.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>What eight calls cost, and the failure cases</h2></div>
+        <p>The lesson's interactive lab drives the two Larkspur servers through both clients over every transport and records each message. For 8 tool calls:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Transport</th><th>Held sessions</th><th>A session per call</th></tr></thead>
+          <tbody>
+            <tr><td><strong>stdio</strong></td><td class="num">2 processes, 14 messages</td><td class="num">10 processes, 38 messages</td></tr>
+            <tr><td><strong>SSE</strong></td><td class="num">14 messages, 16 HTTP requests</td><td class="num">38 messages, 48 HTTP requests</td></tr>
+            <tr><td><strong>Streamable HTTP</strong></td><td class="num">14 messages, 18 HTTP requests</td><td class="num">38 messages, 58 HTTP requests</td></tr>
+            <tr><td><strong>Streamable HTTP, stateless</strong></td><td class="num">14 messages, 14 HTTP requests</td><td class="num">38 messages, 38 HTTP requests</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Recorded wire cost of 8 tool calls across two servers, MCP SDK 1.30.0.</p>
+        <p>Held sessions pay 6 messages once (an <code>initialize</code>, a notification and a <code>tools/list</code> per server) and then 1 per call. The per-call client lists both servers' tools once to build its tool list, the same 6 messages, and then pays 4 per call.</p>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Messages per conversation, held vs per call</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-run" class="on">Larkspur run (2 servers, 8 calls)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-srv">Servers <output id="o-srv">2</output></label>
+                <input type="range" id="c-srv" min="1" max="6" value="2" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-call">Tool calls in the conversation <output id="o-call">8</output></label>
+                <input type="range" id="c-call" min="1" max="40" value="8" step="1">
+              </div>
+              <div class="fine">Setup per server: initialize, the initialized notification and tools/list (3 messages). Held: 1 message per call. Per call: 4 messages per call (initialize, notification, tools/call, tools/list for the schema check, SDK 1.30.0). Over stdio, the per-call client's processes are one per server for listing plus one per call.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-per">38</span> <small>MESSAGES, A SESSION PER CALL</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Messages, held</div><div class="v" id="o-held">14</div></div>
+                <div class="out-cell"><div class="k">Extra messages</div><div class="v" id="o-extra">24</div></div>
+                <div class="out-cell"><div class="k">stdio processes, held</div><div class="v" id="o-ph">2</div></div>
+                <div class="out-cell"><div class="k">stdio processes, per call</div><div class="v" id="o-pp">10</div></div>
+              </div>
+              <div class="bench" id="o-bench">Held = 3 × servers + calls. Per call = 3 × servers + 4 × calls.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The server cache is always empty</div>
+            <span class="k">Risk</span>
+            <p class="small">Over stdio, 8 calls were answered by 8 different server processes. A cache, a loaded index or a counter starts empty every time.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>async with client.session("handbook")</code> and <code>load_mcp_tools(session)</code>, so every call reuses one process.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Count processes and messages for a fixed run, as the lab does: 2 and 14, not 10 and 38.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The model asks for a second tool</div>
+            <span class="k">Risk</span>
+            <p class="small">The hand-written client reads <code>None</code> text from a function-call part and raises <code>TypeError</code>; the tool never runs.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Loop until the model stops asking for tools, as <code>create_agent</code> does.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Feed the parser a function-call part offline, as the lesson did, and assert it calls the tool instead of raising.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A shell tool runs any command</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>shell=True</code> in a working directory; a command can reach anything its user can.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Run the server in a container, as project 02's copy does.</p></div>
+            <div class="row"><span class="k ctl">Interview improvement</span>
+            <p class="small">Propose an allow-list of commands and a read-only mount; the projects do not ship them.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Stack the layers on one <code>AsyncExitStack</code>.</b> Transport, <code>ClientSession</code> and <code>initialize()</code> open in order and close in reverse.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Hold one session per server.</b> Setup is paid once, each call is 1 message, and the server keeps what it cached.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Reopen a dropped session.</b> Holding a session means owning its failure; reconnect instead of falling back to a session per call.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Hold sessions through the adapter when you want its tools.</b> <code>client.session(...)</code> plus <code>load_mcp_tools(session)</code> keeps the convenience without the per-call cost.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Loop until no tool is requested.</b> A single round breaks the first time the model chains two tools.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pass text, not objects, back to the model.</b> Send the text of each content item as the function response.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the three layers</h4><p>Transport moves bytes, the session speaks JSON-RPC, the handshake agrees version and capabilities.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Make the session the unit of state</h4><p>Over stdio a session is a process, so its lifetime decides what the server remembers.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Count the wire cost</h4><p>3 setup messages per server, then 1 per call held or 4 per call fresh: 14 against 38 for the Larkspur run.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the exception</h4><p>A session per call fits a stateless server behind several replicas, and little else.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Show the loop</h4><p>Convert schemas, call the model, run tools, and repeat until it stops asking for tools.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Contain dangerous tools</h4><p>A shell-running tool is remote code execution; run it in a container.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Lifecycle</strong></td><td><code>initialize</code>, <code>notifications/initialized</code>, <code>tools/list</code>, <code>tools/call</code>, close or <code>DELETE</code>.</td></tr>
+            <tr><td><strong>State</strong></td><td>What lives in a session; why a per-call stdio session forgets its cache.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Messages, HTTP requests and processes per conversation, by transport.</td></tr>
+            <tr><td><strong>Reliability</strong></td><td>Reopening a dropped held session; one session per server on one exit stack.</td></tr>
+            <tr><td><strong>Model integration</strong></td><td>Schema conversion (removing <code>title</code> keys), function responses, and the agent loop.</td></tr>
+            <tr><td><strong>Security</strong></td><td><code>shell=True</code> tools, working directories that limit nothing, and container isolation.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The cost table and the lab come from recorded runs with MCP SDK 1.30.0 and langchain-mcp-adapters 0.3.2; another version can send a different count. They count messages, requests and processes, not latency. The hand-written client's failure was confirmed by running its parsing steps on a Gemini function-call part offline, not with a live reply. Reconnect logic and command allow-lists are extensions to propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the projects</h2></div>
+        <p>This lesson is backed by two project folders from the course repository. They are Python clients and servers, not notebooks:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Project 01</span>
+            <h4>Build your own server and client</h4>
+            <p class="small muted">The terminal server, the hand-written Gemini <code>client.py</code> and the LangChain <code>langchain_mcp_client.py</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/01_build_your_own_server_client" target="_blank" rel="noopener">Open in GitHub ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Project 02</span>
+            <h4>Multi-server client</h4>
+            <p class="small muted">One held session per server on an <code>AsyncExitStack</code>, with the servers in Docker.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/projects/02_multi_server_client" target="_blank" rel="noopener">Open in GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>Clone the repository and run each client from its project folder. The hand-written client calls the Gemini API.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The terminal server runs any shell command the model writes. Run project 01 somewhere you can afford to lose, or use project 02's container.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>A client stacks a transport, a <code>ClientSession</code> and the <code>initialize()</code> handshake. The session is the unit of state, and over stdio it is also a process.</li>
+            <li>Hold one session per server and reopen it when it drops. A session per call costs 4 messages each time and, over stdio, a fresh process that forgets its memory.</li>
+            <li>A hand-written client must convert schemas and loop until the model stops asking for tools. Treat a shell-running tool as remote code execution and contain it.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does a session per tool call cost 4 messages per call, when a held session costs 1 per call after setup?</summary>
+          <div class="a"><p>A held session pays its setup once (an <code>initialize</code>, a notification and a <code>tools/list</code> per server, 6 messages for two servers) and then sends only the call. A session per call opens and initialises a new session each time, and with SDK 1.30.0 also sends <code>tools/list</code> after the call, because <code>call_tool</code> checks the result against the tool's output schema and a new session has not listed its tools yet.</p></div>
+        </details>
+        <details>
+          <summary>A Larkspur server keeps a cache in memory, but over stdio through get_tools the cache is empty on every call. Why, and how do you keep it?</summary>
+          <div class="a"><p>Over stdio a session is also a process, and <code>get_tools()</code> opens a new session for each tool call: 8 calls were answered by 8 different server processes, and each started empty. Hold the session with <code>async with client.session("handbook") as session</code> and <code>load_mcp_tools(session)</code>, and every call reuses one process.</p></div>
+        </details>
+        <details>
+          <summary>Gemini's second reply in the hand-written client asks for another tool. What happens, and what replaces the client's loop in the LangChain version?</summary>
+          <div class="a"><p>The client never runs the second tool. It reads the text of the reply's first part, which is <code>None</code> for a function call, and joining the parts raises <code>TypeError</code>. <code>langchain_mcp_client.py</code> converts the tools with <code>load_mcp_tools(session)</code> and runs <code>create_react_agent(llm, tools)</code>, which loops until the model stops asking for tools; in langgraph 1.2.18 that is deprecated in favour of <code>create_agent</code>.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Your own client and a multi-server client · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics →</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var srv=document.getElementById('c-srv'),call=document.getElementById('c-call');
+  var oSrv=document.getElementById('o-srv'),oCall=document.getElementById('o-call'),
+      oPer=document.getElementById('o-per'),oHeld=document.getElementById('o-held'),
+      oExtra=document.getElementById('o-extra'),oPh=document.getElementById('o-ph'),
+      oPp=document.getElementById('o-pp'),oBench=document.getElementById('o-bench');
+  var pRun=document.getElementById('p-run');
+  var fmt=function(n){return n.toLocaleString('en-US');};
+  function render(){
+    var S=+srv.value,C=+call.value;
+    oSrv.textContent=S;oCall.textContent=C;
+    var held=3*S+C, per=3*S+4*C;
+    oPer.textContent=fmt(per);
+    oHeld.textContent=fmt(held);
+    oExtra.textContent=fmt(per-held);
+    oPh.textContent=S;
+    oPp.textContent=S+C;
+    oBench.innerHTML='Held = 3 × '+S+' + '+C+' = <b>'+fmt(held)+' messages</b>. Per call = 3 × '+S+' + 4 × '+C+' = <b>'+fmt(per)+' messages</b>. '
+      +'Over stdio the per-call client meets <b>'+(S+C)+' processes</b>, and every call starts with an empty cache.';
+    pRun.classList.toggle('on',S===2&&C===8);
+  }
+  [srv,call].forEach(function(el){el.addEventListener('input',render);});
+  pRun.addEventListener('click',function(){srv.value=2;call.value=8;render();});
+  render();
+})();
+</script>
+</body>
+</html>
