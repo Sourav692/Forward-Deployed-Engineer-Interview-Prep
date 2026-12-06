@@ -3429,7 +3429,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'identity-secrets-tenant-fairness',
     title: 'Identity, Secrets, Per-Tenant Keys and Fair Sharing',
-    source: '01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/01_Identity_Secrets_Tenant_Fairness.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/01_Identity_Secrets_Tenant_Fairness.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'excluded',
@@ -3437,7 +3437,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'infra-and-cicd',
     title: 'Infrastructure and CI/CD',
-    source: '01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/06_Infra_And_CICD.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/06_Infra_And_CICD.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'excluded',
@@ -3547,7 +3547,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'core-8-drivers-memorize',
     title: 'The 8 Drivers to Actually Memorise',
-    source: '01_Concept_Tutorials/Cost_and_Latency_Optimization/CORE_8_DRIVERS_MEMORIZE.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Cost_and_Latency_Optimization/CORE_8_DRIVERS_MEMORIZE.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'excluded',
@@ -3918,7 +3918,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-agent-computer-interface',
     title: 'The Agent-Computer Interface',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/01_The_Agent_Computer_Interface.md',
+    source: 'learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/the-agent-computer-interface.md',
     home: 'tool-design-mcp-a2a',
     kind: 'sync',
     publish: 'credited',
@@ -3928,7 +3928,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'tool-schema-design',
     title: 'Tool Schema Design',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/02_Tool_Schema_Design.md',
+    source: 'learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/tool-schema-design.md',
     home: 'tool-design-mcp-a2a',
     kind: 'sync',
     publish: 'credited',
@@ -3938,7 +3938,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'typed-tool-results-and-teachable-errors',
     title: 'Typed Tool Results and Teachable Errors',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/03_Typed_Tool_Results_and_Teachable_Errors.md',
+    source: 'learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md',
     home: 'tool-design-mcp-a2a',
     kind: 'sync',
     publish: 'credited',
@@ -3948,7 +3948,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-tool-gateway-and-code-sandboxing',
     title: 'The Tool Gateway and Code Sandboxing',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/04_The_Tool_Gateway_and_Code_Sandboxing.md',
+    source: 'learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/the-tool-gateway-and-code-sandboxing.md',
     home: 'tool-design-mcp-a2a',
     kind: 'sync',
     publish: 'credited',
@@ -3958,7 +3958,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-model-context-protocol',
     title: 'The Model Context Protocol',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/05_The_Model_Context_Protocol.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/05_The_Model_Context_Protocol.md',
     home: 'tool-design-mcp-a2a',
     kind: 'sync',
     publish: 'excluded',
@@ -3968,7 +3968,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'tool-selection-at-scale',
     title: 'Tool Selection at Scale',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/06_Tool_Selection_at_Scale.md',
+    source: 'learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/tool-selection-at-scale.md',
     home: 'tool-design-mcp-a2a',
     kind: 'sync',
     publish: 'credited',
@@ -3978,7 +3978,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-tool-design-interview-questions',
     title: 'Practise Tool Design Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/07_Practise_Tool_Design_Interview_Questions.md',
+    source: 'learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/practise-tool-design-interview-questions.md',
     home: 'tool-design-mcp-a2a',
     kind: 'sync',
     publish: 'credited',
@@ -3988,7 +3988,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ch05-tool-use-agent-computer-interface',
     title: 'Tool Use and the Agent-Computer Interface',
-    source: '01_Concept_Tutorials/Agentic_System_Design_Book/ch05_tool_use_agent_computer_interface.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Agentic_System_Design_Book/ch05_tool_use_agent_computer_interface.md',
     home: 'tool-design-mcp-a2a',
     kind: 'sync',
     publish: 'excluded',
@@ -3997,7 +3997,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'control-placement',
     title: 'Control Placement',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/01_Control_Placement.md',
+    source: 'learn/production-ai-engineering/production-ai/context-engineering/control-placement.md',
     home: 'context-engineering',
     kind: 'sync',
     publish: 'credited',
@@ -4007,7 +4007,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'orchestration-topologies',
     title: 'Orchestration Topologies',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/02_Orchestration_Topologies.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/02_Orchestration_Topologies.md',
     home: 'context-engineering',
     kind: 'sync',
     publish: 'excluded',
@@ -4017,7 +4017,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'planning-and-self-correction-patterns',
     title: 'Planning and Self-Correction Patterns',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/03_Planning_and_Self_Correction_Patterns.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/03_Planning_and_Self_Correction_Patterns.md',
     home: 'context-engineering',
     kind: 'sync',
     publish: 'excluded',
@@ -4025,7 +4025,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-four-context-operations',
     title: 'The Four Context Operations',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/04_The_Four_Context_Operations.md',
+    source: 'learn/production-ai-engineering/production-ai/context-engineering/the-four-context-operations.md',
     home: 'context-engineering',
     kind: 'sync',
     publish: 'credited',
@@ -4035,7 +4035,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'deterministic-context-assembly',
     title: 'Deterministic Context Assembly',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/05_Deterministic_Context_Assembly.md',
+    source: 'learn/production-ai-engineering/production-ai/context-engineering/deterministic-context-assembly.md',
     home: 'context-engineering',
     kind: 'sync',
     publish: 'credited',
@@ -4045,7 +4045,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'context-rot-and-sub-agent-isolation',
     title: 'Context Rot and Sub-Agent Isolation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/06_Context_Rot_and_Sub_Agent_Isolation.md',
+    source: 'learn/production-ai-engineering/production-ai/context-engineering/context-rot-and-sub-agent-isolation.md',
     home: 'context-engineering',
     kind: 'sync',
     publish: 'credited',
@@ -4055,7 +4055,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-context-and-orchestration-interview-questions',
     title: 'Practise Context and Orchestration Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/07_Practise_Context_and_Orchestration_Interview_Questions.md',
+    source: 'learn/production-ai-engineering/production-ai/context-engineering/practise-context-and-orchestration-interview-questions.md',
     home: 'context-engineering',
     kind: 'sync',
     publish: 'credited',
@@ -4065,7 +4065,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ch06-orchestration-context-engineering',
     title: 'Orchestration and Context Engineering',
-    source: '01_Concept_Tutorials/Agentic_System_Design_Book/ch06_orchestration_context_engineering.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Agentic_System_Design_Book/ch06_orchestration_context_engineering.md',
     home: 'context-engineering',
     kind: 'sync',
     publish: 'excluded',
@@ -4192,7 +4192,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-confirmation-gate-and-memoization',
     title: 'The Confirmation Gate and Memoization',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/01_The_Confirmation_Gate_and_Memoization.md',
+    source: 'learn/production-ai-engineering/production-ai/robust-agents/the-confirmation-gate-and-memoization.md',
     home: 'robust-agents',
     kind: 'sync',
     publish: 'own',
@@ -4200,7 +4200,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'retries-and-fallbacks',
     title: 'Retries and Fallbacks',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/02_Retries_and_Fallbacks.md',
+    source: 'learn/production-ai-engineering/production-ai/robust-agents/retries-and-fallbacks.md',
     home: 'robust-agents',
     kind: 'sync',
     publish: 'own',
@@ -4208,7 +4208,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'parallel-and-sequential-tool-calls',
     title: 'Parallel and Sequential Tool Calls',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/03_Parallel_and_Sequential_Tool_Calls.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/03_Parallel_and_Sequential_Tool_Calls.md',
     home: 'robust-agents',
     kind: 'sync',
     publish: 'excluded',
@@ -4216,7 +4216,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'observability-for-tool-calls',
     title: 'Observability for Tool Calls',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/04_Observability_for_Tool_Calls.md',
+    source: 'learn/production-ai-engineering/production-ai/robust-agents/observability-for-tool-calls.md',
     home: 'robust-agents',
     kind: 'sync',
     publish: 'own',
@@ -4224,7 +4224,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-eight-guard-checks',
     title: 'The Eight Guard Checks',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/05_The_Eight_Guard_Checks.md',
+    source: 'learn/production-ai-engineering/production-ai/robust-agents/the-eight-guard-checks.md',
     home: 'robust-agents',
     kind: 'sync',
     publish: 'own',
@@ -4232,7 +4232,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-robust-agents',
     title: 'Practise Robust Agent Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/06_Practise_Robust_Agent_Interview_Questions.md',
+    source: 'learn/production-ai-engineering/production-ai/robust-agents/practise-robust-agents.md',
     home: 'robust-agents',
     kind: 'sync',
     publish: 'own',
@@ -4240,7 +4240,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'retry-fallback-memo-confirm',
     title: 'Retry, Fallback, Memoization and the Confirmation Gate',
-    source: '01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/01_Retry_Fallback_Memo_Confirm.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/01_Retry_Fallback_Memo_Confirm.md',
     home: 'robust-agents',
     kind: 'sync',
     publish: 'excluded',
@@ -4248,7 +4248,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'parallel-vs-sequential',
     title: 'Parallel vs Sequential Tool Calls',
-    source: '01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/03_Parallel_vs_Sequential.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/03_Parallel_vs_Sequential.md',
     home: 'robust-agents',
     kind: 'sync',
     publish: 'excluded',
@@ -4256,7 +4256,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'guarding-tool-calls',
     title: 'Guarding tool calls in an agentic system',
-    source: '01_Concept_Tutorials/Production_and_Platform_Judgment/05-guarding-tool-calls.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Production_and_Platform_Judgment/05-guarding-tool-calls.md',
     home: 'robust-agents',
     kind: 'sync',
     publish: 'excluded',
@@ -4313,7 +4313,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'anatomy-of-a-deployed-multi-agent-platform',
     title: 'Anatomy of a Deployed Multi-Agent Platform',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/07_Anatomy_of_a_Deployed_Multi_Agent_Platform.md',
+    source: 'learn/production-ai-engineering/production-ai/agentops/anatomy-of-a-deployed-multi-agent-platform.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'own',
@@ -4362,7 +4362,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'why-workflow-automation-is-a-trust-problem',
     title: 'Why Workflow Automation Is a Trust Problem',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/01_Why_Workflow_Automation_Is_a_Trust_Problem.md',
+    source: 'learn/production-ai-engineering/production-ai/agentic-workflow-platforms/why-workflow-automation-is-a-trust-problem.md',
     home: 'agentic-workflow-platforms',
     kind: 'sync',
     publish: 'own',
@@ -4370,7 +4370,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'canonical-events-and-routing',
     title: 'Canonical Events and Routing',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/02_Canonical_Events_and_Routing.md',
+    source: 'learn/production-ai-engineering/production-ai/agentic-workflow-platforms/canonical-events-and-routing.md',
     home: 'agentic-workflow-platforms',
     kind: 'sync',
     publish: 'own',
@@ -4378,7 +4378,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'determinism-over-free-text',
     title: 'Determinism Over Free Text',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/03_Determinism_Over_Free_Text.md',
+    source: 'learn/production-ai-engineering/production-ai/agentic-workflow-platforms/determinism-over-free-text.md',
     home: 'agentic-workflow-platforms',
     kind: 'sync',
     publish: 'own',
@@ -4386,7 +4386,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'durability-and-idempotency',
     title: 'Durability and Idempotency',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md',
+    source: 'learn/production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md',
     home: 'agentic-workflow-platforms',
     kind: 'sync',
     publish: 'own',
@@ -4394,7 +4394,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'approvals-and-spend-caps',
     title: 'Approvals and Spend Caps',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/05_Approvals_and_Spend_Caps.md',
+    source: 'learn/production-ai-engineering/production-ai/agentic-workflow-platforms/approvals-and-spend-caps.md',
     home: 'agentic-workflow-platforms',
     kind: 'sync',
     publish: 'own',
@@ -4402,7 +4402,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'staged-rollout',
     title: 'Staged Rollout',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/06_Staged_Rollout.md',
+    source: 'learn/production-ai-engineering/production-ai/agentic-workflow-platforms/staged-rollout.md',
     home: 'agentic-workflow-platforms',
     kind: 'sync',
     publish: 'own',
@@ -4410,7 +4410,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-agentic-workflow-platforms',
     title: 'Practise Agentic Workflow Platform Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/07_Practise_Agentic_Workflow_Platform_Interview_Questions.md',
+    source: 'learn/production-ai-engineering/production-ai/agentic-workflow-platforms/practise-agentic-workflow-platforms.md',
     home: 'agentic-workflow-platforms',
     kind: 'sync',
     publish: 'own',
@@ -4418,7 +4418,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-problem-in-plain-english',
     title: 'The Problem in Plain English',
-    source: '01_Concept_Tutorials/FDE_Handbook/05_Agentic_Workflow_Platforms/01_The_Problem_In_Plain_English.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/05_Agentic_Workflow_Platforms/01_The_Problem_In_Plain_English.md',
     home: 'agentic-workflow-platforms',
     kind: 'sync',
     publish: 'excluded',
@@ -4426,7 +4426,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'canonical-events-and-channels',
     title: 'Canonical Events, Channels and Routing',
-    source: '01_Concept_Tutorials/FDE_Handbook/05_Agentic_Workflow_Platforms/02_Canonical_Events_And_Channels.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/05_Agentic_Workflow_Platforms/02_Canonical_Events_And_Channels.md',
     home: 'agentic-workflow-platforms',
     kind: 'sync',
     publish: 'excluded',
@@ -4434,7 +4434,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'approvals-spend-caps-staged-rollout',
     title: 'Approvals, Spend Caps and Staged Rollout',
-    source: '01_Concept_Tutorials/FDE_Handbook/05_Agentic_Workflow_Platforms/05_Approvals_Spend_Caps_Staged_Rollout.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/05_Agentic_Workflow_Platforms/05_Approvals_Spend_Caps_Staged_Rollout.md',
     home: 'agentic-workflow-platforms',
     kind: 'sync',
     publish: 'excluded',
@@ -4444,7 +4444,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'why-access-control-shapes-enterprise-rag',
     title: 'Why Access Control Shapes Enterprise RAG',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/01_Why_Access_Control_Shapes_Enterprise_RAG.md',
+    source: 'learn/production-ai-engineering/production-ai/enterprise-rag-in-production/why-access-control-shapes-enterprise-rag.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'own',
@@ -4452,7 +4452,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-seven-access-rules',
     title: 'The Seven Access Rules',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/02_The_Seven_Access_Rules.md',
+    source: 'learn/production-ai-engineering/production-ai/enterprise-rag-in-production/the-seven-access-rules.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'own',
@@ -4460,7 +4460,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'pushing-policy-into-the-index',
     title: 'Pushing Policy Into the Index',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/03_Pushing_Policy_Into_the_Index.md',
+    source: 'learn/production-ai-engineering/production-ai/enterprise-rag-in-production/pushing-policy-into-the-index.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'own',
@@ -4468,7 +4468,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'permission-aware-ingestion',
     title: 'Permission-Aware Ingestion',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/04_Permission_Aware_Ingestion.md',
+    source: 'learn/production-ai-engineering/production-ai/enterprise-rag-in-production/permission-aware-ingestion.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'own',
@@ -4476,7 +4476,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-security-first-query-graph',
     title: 'The Security-First Query Graph',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/05_The_Security_First_Query_Graph.md',
+    source: 'learn/production-ai-engineering/production-ai/enterprise-rag-in-production/the-security-first-query-graph.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'own',
@@ -4484,7 +4484,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'output-guardrails-and-refusals',
     title: 'Output Guardrails and Refusals',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/06_Output_Guardrails_and_Refusals.md',
+    source: 'learn/production-ai-engineering/production-ai/enterprise-rag-in-production/output-guardrails-and-refusals.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'own',
@@ -4492,7 +4492,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-enterprise-rag',
     title: 'Practise Enterprise RAG Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/07_Practise_Enterprise_RAG_Interview_Questions.md',
+    source: 'learn/production-ai-engineering/production-ai/enterprise-rag-in-production/practise-enterprise-rag.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'own',
@@ -4500,7 +4500,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'why-enterprise-changes-the-problem',
     title: 'Why Enterprise Changes the Problem',
-    source: '01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/01_Why_Enterprise_Changes_The_Problem.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/01_Why_Enterprise_Changes_The_Problem.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'excluded',
@@ -4508,7 +4508,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'access-control-abac',
     title: 'Access Control with ABAC',
-    source: '01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/02_Access_Control_ABAC.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/02_Access_Control_ABAC.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'excluded',
@@ -4516,7 +4516,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ingestion-pipeline',
     title: 'The Ingestion Pipeline',
-    source: '01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/03_Ingestion_Pipeline.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/03_Ingestion_Pipeline.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'excluded',
@@ -4524,7 +4524,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-query-graph',
     title: 'The Query Graph',
-    source: '01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/05_The_Query_Graph.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/05_The_Query_Graph.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'excluded',
@@ -4532,7 +4532,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'output-guardrails',
     title: 'Output Guardrails',
-    source: '01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/06_Output_Guardrails.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/06_Output_Guardrails.md',
     home: 'enterprise-rag-in-production',
     kind: 'sync',
     publish: 'excluded',
@@ -4542,7 +4542,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-evaluation-pyramid',
     title: 'The Evaluation Pyramid',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/01_The_Evaluation_Pyramid.md',
+    source: 'learn/production-ai-engineering/production-ai/evaluation-and-release-gates/the-evaluation-pyramid.md',
     home: 'evaluation-and-release-gates',
     kind: 'sync',
     publish: 'credited',
@@ -4552,7 +4552,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'component-and-trajectory-metrics',
     title: 'Component and Trajectory Metrics',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/02_Component_and_Trajectory_Metrics.md',
+    source: 'learn/production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md',
     home: 'evaluation-and-release-gates',
     kind: 'sync',
     publish: 'credited',
@@ -4562,7 +4562,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'golden-sets-and-sample-size',
     title: 'Golden Sets and Sample Size',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/03_Golden_Sets_and_Sample_Size.md',
+    source: 'learn/production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md',
     home: 'evaluation-and-release-gates',
     kind: 'sync',
     publish: 'credited',
@@ -4572,7 +4572,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'validating-llm-judges',
     title: 'Validating LLM Judges',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/04_Validating_LLM_Judges.md',
+    source: 'learn/production-ai-engineering/production-ai/evaluation-and-release-gates/validating-llm-judges.md',
     home: 'evaluation-and-release-gates',
     kind: 'sync',
     publish: 'credited',
@@ -4582,7 +4582,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'release-gates-safety-quality-and-cost',
     title: 'Release Gates: Safety, Quality, and Cost',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/05_Release_Gates_Safety_Quality_and_Cost.md',
+    source: 'learn/production-ai-engineering/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost.md',
     home: 'evaluation-and-release-gates',
     kind: 'sync',
     publish: 'credited',
@@ -4592,7 +4592,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'reliability-is-an-evidence-system',
     title: 'Reliability Is an Evidence System',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/07_Reliability_Is_an_Evidence_System.md',
+    source: 'learn/production-ai-engineering/production-ai/evaluation-and-release-gates/reliability-is-an-evidence-system.md',
     home: 'evaluation-and-release-gates',
     kind: 'sync',
     publish: 'own',
@@ -4600,7 +4600,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'run-a-readiness-review',
     title: 'Run a Readiness Review',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/08_Run_a_Readiness_Review.md',
+    source: 'learn/production-ai-engineering/production-ai/evaluation-and-release-gates/run-a-readiness-review.md',
     home: 'evaluation-and-release-gates',
     kind: 'sync',
     publish: 'own',
@@ -4608,7 +4608,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-evaluation-and-release-gates',
     title: 'Practise Evaluation and Release-Gate Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/06_Practise_Evaluation_Interview_Questions.md',
+    source: 'learn/production-ai-engineering/production-ai/evaluation-and-release-gates/practise-evaluation-and-release-gates.md',
     home: 'evaluation-and-release-gates',
     kind: 'sync',
     publish: 'credited',
@@ -4618,7 +4618,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'evaluation-golden-sets-judges',
     title: 'Evaluation — Golden Sets, Judges and the Gate',
-    source: '01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/07_Evaluation_Golden_Sets_Judges.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/07_Evaluation_Golden_Sets_Judges.md',
     home: 'evaluation-and-release-gates',
     kind: 'sync',
     publish: 'excluded',
@@ -4626,7 +4626,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'observability',
     title: 'Observability',
-    source: '01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/08_Observability.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/08_Observability.md',
     home: 'observability-and-diagnosis',
     kind: 'sync',
     publish: 'excluded',
@@ -4642,7 +4642,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ch12-validation-and-measurement',
     title: 'Chapter 12 — Validation and Measurement',
-    source: '01_Concept_Tutorials/Agentic_System_Design_Book/ch12_validation_and_measurement.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Agentic_System_Design_Book/ch12_validation_and_measurement.md',
     home: 'evaluation-and-release-gates',
     kind: 'sync',
     publish: 'excluded',
@@ -4652,7 +4652,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'identity-verification-with-sso-and-oidc',
     title: 'Identity Verification with SSO and OIDC',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/01_Identity_Verification_with_SSO_and_OIDC.md',
+    source: 'learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'own',
@@ -4660,7 +4660,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'secrets-and-per-tenant-encryption-keys',
     title: 'Secrets and Per-Tenant Encryption Keys',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/02_Secrets_and_Per_Tenant_Encryption_Keys.md',
+    source: 'learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/secrets-and-per-tenant-encryption-keys.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'own',
@@ -4668,7 +4668,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'prompt-injection-and-egress-control',
     title: 'Prompt Injection and Egress Control',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/03_Prompt_Injection_and_Egress_Control.md',
+    source: 'learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'own',
@@ -4676,7 +4676,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'tenant-isolation-levels',
     title: 'Tenant Isolation Levels',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/04_Tenant_Isolation_Levels.md',
+    source: 'learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'own',
@@ -4684,7 +4684,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'fair-sharing-between-tenants',
     title: 'Fair Sharing Between Tenants',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/05_Fair_Sharing_Between_Tenants.md',
+    source: 'learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/fair-sharing-between-tenants.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'own',
@@ -4692,7 +4692,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'threat-model-each-request-path',
     title: 'Threat Model Each Request Path',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/07_Threat_Model_Each_Request_Path.md',
+    source: 'learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/threat-model-each-request-path.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'own',
@@ -4700,7 +4700,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'delegated-authority-and-zero-ambient-authority',
     title: 'Delegated Authority and Zero Ambient Authority',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/08_Delegated_Authority_and_Zero_Ambient_Authority.md',
+    source: 'learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'own',
@@ -4708,7 +4708,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'tool-poisoning-memory-poisoning-and-the-supply-chain',
     title: 'Tool Poisoning, Memory Poisoning and the Supply Chain',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/09_Tool_Poisoning_Memory_Poisoning_and_the_Supply_Chain.md',
+    source: 'learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/tool-poisoning-memory-poisoning-and-the-supply-chain.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'own',
@@ -4716,7 +4716,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'policy-lives-outside-the-prompt',
     title: 'Policy Lives Outside the Prompt',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/10_Policy_Lives_Outside_the_Prompt.md',
+    source: 'learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/policy-lives-outside-the-prompt.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'own',
@@ -4724,7 +4724,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'connecting-a-customers-account-with-oauth',
     title: 'Connecting a Customer\'s Account with OAuth',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/11_Connecting_a_Customers_Account_with_OAuth.md',
+    source: 'learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/connecting-a-customers-account-with-oauth.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'own',
@@ -4732,7 +4732,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-security-and-tenancy',
     title: 'Practise Security and Tenancy Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/06_Practise_Security_and_Tenancy_Interview_Questions.md',
+    source: 'learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/practise-security-and-tenancy.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'own',
@@ -4740,7 +4740,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'prompt-injection-egress-tenancy',
     title: 'Prompt Injection, Egress and Tenancy',
-    source: '01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/04_Prompt_Injection_Egress_Tenancy.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/04_Prompt_Injection_Egress_Tenancy.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'excluded',
@@ -4748,7 +4748,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'identity-secrets-and-tenant-fairness',
     title: 'Identity, secrets, encryption, and fair sharing',
-    source: '01_Concept_Tutorials/Production_and_Platform_Judgment/01-identity-secrets-and-tenant-fairness.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Production_and_Platform_Judgment/01-identity-secrets-and-tenant-fairness.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'excluded',
@@ -4756,7 +4756,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'cross-cutting-system-design-quick-reference-v2',
     title: 'Cross-Cutting System Design — Interview Quick Reference',
-    source: '01_Concept_Tutorials/Production_and_Platform_Judgment/Cross_Cutting_System_Design_Quick_Reference_v2.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Production_and_Platform_Judgment/Cross_Cutting_System_Design_Quick_Reference_v2.md',
     home: 'security-tenancy-prompt-injection',
     kind: 'sync',
     publish: 'excluded',
@@ -4774,7 +4774,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'logs-metrics-and-traces',
     title: 'Logs, Metrics, and Traces',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/01_Logs_Metrics_and_Traces.md',
+    source: 'learn/production-ai-engineering/production-ai/observability-and-diagnosis/logs-metrics-and-traces.md',
     home: 'observability-and-diagnosis',
     kind: 'sync',
     publish: 'own',
@@ -4782,7 +4782,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-run-trace',
     title: 'The Run Trace',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/02_The_Run_Trace.md',
+    source: 'learn/production-ai-engineering/production-ai/observability-and-diagnosis/the-run-trace.md',
     home: 'observability-and-diagnosis',
     kind: 'sync',
     publish: 'credited',
@@ -4792,7 +4792,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'standard-tracing-and-customer-facing-dashboards',
     title: 'Standard Tracing and Customer-Facing Dashboards',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/03_Standard_Tracing_and_Customer_Facing_Dashboards.md',
+    source: 'learn/production-ai-engineering/production-ai/observability-and-diagnosis/standard-tracing-and-customer-facing-dashboards.md',
     home: 'observability-and-diagnosis',
     kind: 'sync',
     publish: 'own',
@@ -4800,7 +4800,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'production-monitoring-metrics-drift-and-slos',
     title: 'Production Monitoring: Metrics, Drift, and SLOs',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/04_Production_Monitoring_Metrics_Drift_and_SLOs.md',
+    source: 'learn/production-ai-engineering/production-ai/observability-and-diagnosis/production-monitoring-metrics-drift-and-slos.md',
     home: 'observability-and-diagnosis',
     kind: 'sync',
     publish: 'credited',
@@ -4810,7 +4810,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'diagnosing-production-incidents',
     title: 'Diagnosing Production Incidents',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/05_Diagnosing_Production_Incidents.md',
+    source: 'learn/production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md',
     home: 'observability-and-diagnosis',
     kind: 'sync',
     publish: 'credited',
@@ -4820,7 +4820,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'define-working-with-slis-and-slos',
     title: 'Define Working With SLIs and SLOs',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/07_Define_Working_With_SLIs_and_SLOs.md',
+    source: 'learn/production-ai-engineering/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos.md',
     home: 'observability-and-diagnosis',
     kind: 'sync',
     publish: 'own',
@@ -4828,7 +4828,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-observability-and-diagnosis',
     title: 'Practise Observability and Diagnosis Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/06_Practise_Observability_and_Diagnosis_Interview_Questions.md',
+    source: 'learn/production-ai-engineering/production-ai/observability-and-diagnosis/practise-observability-and-diagnosis.md',
     home: 'observability-and-diagnosis',
     kind: 'sync',
     publish: 'credited',
@@ -4838,7 +4838,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'observability-standards-failure-patterns',
     title: 'Observability Standards and Failure Patterns',
-    source: '01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/02_Observability_Standards_Failure_Patterns.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/02_Observability_Standards_Failure_Patterns.md',
     home: 'observability-and-diagnosis',
     kind: 'sync',
     publish: 'excluded',
@@ -4846,7 +4846,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'observability-standards-and-failure-patterns',
     title: 'Observability standards and failure patterns',
-    source: '01_Concept_Tutorials/Production_and_Platform_Judgment/02-observability-standards-and-failure-patterns.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Production_and_Platform_Judgment/02-observability-standards-and-failure-patterns.md',
     home: 'observability-and-diagnosis',
     kind: 'sync',
     publish: 'excluded',
@@ -4854,7 +4854,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'production-and-operations-interview-tutorial',
     title: 'Production & Observability — Interview Tutorial',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/12_production_and_operations_INTERVIEW_TUTORIAL.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/12_production_and_operations_INTERVIEW_TUTORIAL.md',
     home: 'observability-and-diagnosis',
     kind: 'sync',
     publish: 'excluded',
@@ -4872,7 +4872,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'why-cost-and-latency-decide-production',
     title: 'Why Cost and Latency Decide Production',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/01_Why_Cost_and_Latency_Decide_Production.md',
+    source: 'learn/production-ai-engineering/production-ai/cost-and-latency/why-cost-and-latency-decide-production.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'credited',
@@ -4882,7 +4882,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-eight-cost-and-latency-drivers',
     title: 'The Eight Cost and Latency Drivers',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/02_The_Eight_Cost_and_Latency_Drivers.md',
+    source: 'learn/production-ai-engineering/production-ai/cost-and-latency/the-eight-cost-and-latency-drivers.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'credited',
@@ -4892,7 +4892,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'latency-prefill-decode-streaming-and-the-tail',
     title: 'Latency: Prefill, Decode, Streaming, and the Tail',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/03_Latency_Prefill_Decode_Streaming_and_the_Tail.md',
+    source: 'learn/production-ai-engineering/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'credited',
@@ -4902,7 +4902,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'model-routing-and-prompt-discipline',
     title: 'Model Routing and Prompt Discipline',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/04_Model_Routing_and_Prompt_Discipline.md',
+    source: 'learn/production-ai-engineering/production-ai/cost-and-latency/model-routing-and-prompt-discipline.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'credited',
@@ -4912,7 +4912,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'caching-in-genai-systems',
     title: 'Caching in GenAI Systems',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/05_Caching_in_GenAI_Systems.md',
+    source: 'learn/production-ai-engineering/production-ai/cost-and-latency/caching-in-genai-systems.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'credited',
@@ -4922,7 +4922,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'rag-and-agent-cost-controls',
     title: 'RAG and Agent Cost Controls',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/06_RAG_and_Agent_Cost_Controls.md',
+    source: 'learn/production-ai-engineering/production-ai/cost-and-latency/rag-and-agent-cost-controls.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'credited',
@@ -4932,7 +4932,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'budgets-and-spend-guardrails',
     title: 'Budgets and Spend Guardrails',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/07_Budgets_and_Spend_Guardrails.md',
+    source: 'learn/production-ai-engineering/production-ai/cost-and-latency/budgets-and-spend-guardrails.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'credited',
@@ -4942,7 +4942,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-cost-and-latency',
     title: 'Practise Cost and Latency Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/08_Practise_Cost_and_Latency_Interview_Questions.md',
+    source: 'learn/production-ai-engineering/production-ai/cost-and-latency/practise-cost-and-latency.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'credited',
@@ -4952,7 +4952,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'cram-sheet-full-playbook',
     title: 'Cost & Latency Optimization Playbook — Full Cram Sheet (§1–§18)',
-    source: '01_Concept_Tutorials/Cost_and_Latency_Optimization/CRAM_SHEET_FULL_PLAYBOOK.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Cost_and_Latency_Optimization/CRAM_SHEET_FULL_PLAYBOOK.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'excluded',
@@ -4962,7 +4962,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'cram-sheet-s15-s16',
     title: 'Cost & Latency Playbook — §15 + §16 Cram Sheet',
-    source: '01_Concept_Tutorials/Cost_and_Latency_Optimization/CRAM_SHEET_S15_S16.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Cost_and_Latency_Optimization/CRAM_SHEET_S15_S16.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'excluded',
@@ -4972,7 +4972,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'additions-beyond-playbook',
     title: 'Beyond the Playbook — what §15/§16 leave out',
-    source: '01_Concept_Tutorials/Cost_and_Latency_Optimization/ADDITIONS_BEYOND_PLAYBOOK.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Cost_and_Latency_Optimization/ADDITIONS_BEYOND_PLAYBOOK.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'excluded',
@@ -4982,7 +4982,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'cost-latency-cicd-rigor-and-build-vs-buy',
     title: 'Caching, streaming, CI/CD rigor, and build vs. buy',
-    source: '01_Concept_Tutorials/Production_and_Platform_Judgment/03-cost-latency-cicd-rigor-and-build-vs-buy.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Production_and_Platform_Judgment/03-cost-latency-cicd-rigor-and-build-vs-buy.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'excluded',
@@ -4992,7 +4992,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'what-breaks-at-twenty-million-documents',
     title: 'What Breaks at Twenty Million Documents',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/01_What_Breaks_at_Twenty_Million_Documents.md',
+    source: 'learn/production-ai-engineering/production-ai/scaling-and-reliability/what-breaks-at-twenty-million-documents.md',
     home: 'scaling-and-reliability',
     kind: 'sync',
     publish: 'own',
@@ -5000,7 +5000,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scaling-the-index-and-access-control',
     title: 'Scaling the Index and Access Control',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/02_Scaling_the_Index_and_Access_Control.md',
+    source: 'learn/production-ai-engineering/production-ai/scaling-and-reliability/scaling-the-index-and-access-control.md',
     home: 'scaling-and-reliability',
     kind: 'sync',
     publish: 'own',
@@ -5008,7 +5008,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'capacity-latency-and-cost-at-scale',
     title: 'Capacity, Latency, and Cost at Scale',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/03_Capacity_Latency_and_Cost_at_Scale.md',
+    source: 'learn/production-ai-engineering/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale.md',
     home: 'scaling-and-reliability',
     kind: 'sync',
     publish: 'credited',
@@ -5018,7 +5018,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'retries-circuit-breakers-and-bulkheads',
     title: 'Retries, Circuit Breakers, and Bulkheads',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md',
+    source: 'learn/production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md',
     home: 'scaling-and-reliability',
     kind: 'sync',
     publish: 'own',
@@ -5026,7 +5026,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'failover-graceful-degradation-and-kill-switches',
     title: 'Failover, Graceful Degradation, and Kill Switches',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/05_Failover_Graceful_Degradation_and_Kill_Switches.md',
+    source: 'learn/production-ai-engineering/production-ai/scaling-and-reliability/failover-graceful-degradation-and-kill-switches.md',
     home: 'scaling-and-reliability',
     kind: 'sync',
     publish: 'own',
@@ -5034,7 +5034,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'know-every-store-you-run',
     title: 'Know Every Store You Run',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/07_Know_Every_Store_You_Run.md',
+    source: 'learn/production-ai-engineering/production-ai/scaling-and-reliability/know-every-store-you-run.md',
     home: 'scaling-and-reliability',
     kind: 'sync',
     publish: 'own',
@@ -5042,7 +5042,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'what-a-model-gateway-owns',
     title: 'What a Model Gateway Owns',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/08_What_a_Model_Gateway_Owns.md',
+    source: 'learn/production-ai-engineering/production-ai/scaling-and-reliability/what-a-model-gateway-owns.md',
     home: 'scaling-and-reliability',
     kind: 'sync',
     publish: 'own',
@@ -5050,7 +5050,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'route-from-evidence-and-fall-back-with-care',
     title: 'Route From Evidence and Fall Back With Care',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/09_Route_From_Evidence_and_Fall_Back_With_Care.md',
+    source: 'learn/production-ai-engineering/production-ai/scaling-and-reliability/route-from-evidence-and-fall-back-with-care.md',
     home: 'scaling-and-reliability',
     kind: 'sync',
     publish: 'own',
@@ -5058,7 +5058,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'direct-provider-apis-or-a-managed-platform',
     title: 'Direct Provider APIs or a Managed Platform',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/10_Direct_Provider_APIs_or_a_Managed_Platform.md',
+    source: 'learn/production-ai-engineering/production-ai/scaling-and-reliability/direct-provider-apis-or-a-managed-platform.md',
     home: 'scaling-and-reliability',
     kind: 'sync',
     publish: 'own',
@@ -5066,7 +5066,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-scaling-and-reliability',
     title: 'Practise Scaling and Reliability Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/06_Practise_Scaling_and_Reliability_Interview_Questions.md',
+    source: 'learn/production-ai-engineering/production-ai/scaling-and-reliability/practise-scaling-and-reliability.md',
     home: 'scaling-and-reliability',
     kind: 'sync',
     publish: 'own',
@@ -5074,7 +5074,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scaling-to-20m-documents',
     title: 'Scaling to Twenty Million Documents',
-    source: '01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/06_Scaling_To_20M_Documents.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/06_Scaling_To_20M_Documents.md',
     home: 'scaling-and-reliability',
     kind: 'sync',
     publish: 'excluded',
@@ -5108,7 +5108,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'prompt-versioning-rollout-and-rollback',
     title: 'Prompt Versioning, Rollout, and Rollback',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/01_Prompt_Versioning_Rollout_and_Rollback.md',
+    source: 'learn/production-ai-engineering/production-ai/agentops/prompt-versioning-rollout-and-rollback.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'own',
@@ -5116,7 +5116,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'testing-prompt-changes',
     title: 'Testing Prompt Changes',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/02_Testing_Prompt_Changes.md',
+    source: 'learn/production-ai-engineering/production-ai/agentops/testing-prompt-changes.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'credited',
@@ -5126,7 +5126,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'agentops-mapped-to-databricks',
     title: 'AgentOps Mapped to Databricks',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/03_AgentOps_Mapped_to_Databricks.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/03_AgentOps_Mapped_to_Databricks.md',
     home: 'agentops',
     kind: 'sync',
     // Databricks-specific: off the site until the platform track (production plan, future additions).
@@ -5135,7 +5135,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'enterprise-rag-on-a-governed-lakehouse',
     title: 'Enterprise RAG on a Governed Lakehouse',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/04_Enterprise_RAG_on_a_Governed_Lakehouse.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/04_Enterprise_RAG_on_a_Governed_Lakehouse.md',
     home: 'agentops',
     kind: 'sync',
     // Databricks-specific: off the site until the platform track (production plan, future additions).
@@ -5146,7 +5146,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'enterprise-rag-on-a-governed-lakehouse-running-and-auditing',
     title: 'Enterprise RAG on a Governed Lakehouse: Running and Auditing',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/04_Enterprise_RAG_on_a_Governed_Lakehouse.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/04_Enterprise_RAG_on_a_Governed_Lakehouse.md',
     home: 'agentops',
     kind: 'sync',
     // Databricks-specific: off the site until the platform track (production plan, future additions).
@@ -5156,7 +5156,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'channel-adapters-and-human-escalation',
     title: 'Channel Adapters and Human Escalation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/05_Channel_Adapters_and_Human_Escalation.md',
+    source: 'learn/production-ai-engineering/production-ai/agentops/channel-adapters-and-human-escalation.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'own',
@@ -5164,7 +5164,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'red-teaming-and-layered-guardrails',
     title: 'Red Teaming and Layered Guardrails',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/06_Red_Teaming_and_Layered_Guardrails.md',
+    source: 'learn/production-ai-engineering/production-ai/agentops/red-teaming-and-layered-guardrails.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'own',
@@ -5172,7 +5172,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'infrastructure-as-code-and-the-release-pipeline',
     title: 'Infrastructure as Code and the Release Pipeline',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/07_Infrastructure_as_Code_and_the_Release_Pipeline.md',
+    source: 'learn/production-ai-engineering/production-ai/agentops/infrastructure-as-code-and-the-release-pipeline.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'own',
@@ -5180,7 +5180,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'govern-ai-systems-by-risk-tier',
     title: 'Govern AI Systems by Risk Tier',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/09_Govern_AI_Systems_by_Risk_Tier.md',
+    source: 'learn/production-ai-engineering/production-ai/agentops/govern-ai-systems-by-risk-tier.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'own',
@@ -5188,7 +5188,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-data-lifecycle-across-every-store',
     title: 'The Data Lifecycle Across Every Store',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/10_The_Data_Lifecycle_Across_Every_Store.md',
+    source: 'learn/production-ai-engineering/production-ai/agentops/the-data-lifecycle-across-every-store.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'own',
@@ -5196,7 +5196,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-agentops',
     title: 'Practise AgentOps Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/08_Practise_AgentOps_Interview_Questions.md',
+    source: 'learn/production-ai-engineering/production-ai/agentops/practise-agentops.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'own',
@@ -5204,7 +5204,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'prompt-versioning-rollout-rollback',
     title: 'Prompt Versioning, Rollout and Rollback',
-    source: '01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/01_Prompt_Versioning_Rollout_Rollback.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/01_Prompt_Versioning_Rollout_Rollback.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'excluded',
@@ -5212,7 +5212,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'agentops-on-databricks',
     title: 'AgentOps on Databricks',
-    source: '01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/02_AgentOps_On_Databricks.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/02_AgentOps_On_Databricks.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'excluded',
@@ -5220,7 +5220,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'enterprise-rag-on-databricks',
     title: 'Enterprise RAG on Databricks',
-    source: '01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/03_Enterprise_RAG_On_Databricks.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/03_Enterprise_RAG_On_Databricks.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'excluded',
@@ -5228,7 +5228,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'multi-channel-and-hitl-escalation',
     title: 'Multi-Channel Delivery and Human Escalation',
-    source: '01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/04_Multi_Channel_And_HITL_Escalation.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/04_Multi_Channel_And_HITL_Escalation.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'excluded',
@@ -5236,7 +5236,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'red-teaming',
     title: 'Red Teaming',
-    source: '01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/05_Red_Teaming.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/05_Red_Teaming.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'excluded',
@@ -5244,7 +5244,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'production-and-platform-judgment-agentops-on-databricks',
     title: 'AgentOps on Databricks — prompt versioning, rollout, and observability, with real tools named',
-    source: '01_Concept_Tutorials/Production_and_Platform_Judgment/04-agentops-on-databricks.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Production_and_Platform_Judgment/04-agentops-on-databricks.md',
     home: 'agentops',
     kind: 'sync',
     publish: 'excluded',
@@ -5270,7 +5270,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'four-learning-surfaces',
     title: 'Four Learning Surfaces',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.8_Model_Adaptation_and_Serving/01_Four_Learning_Surfaces.md',
+    source: 'learn/production-ai-engineering/production-ai/model-adaptation-and-serving/four-learning-surfaces.md',
     home: 'model-adaptation-and-serving',
     kind: 'sync',
     publish: 'credited',
@@ -5280,7 +5280,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-skill-library-and-its-promotion-gate',
     title: 'The Skill Library and Its Promotion Gate',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.8_Model_Adaptation_and_Serving/02_The_Skill_Library_and_Its_Promotion_Gate.md',
+    source: 'learn/production-ai-engineering/production-ai/model-adaptation-and-serving/the-skill-library-and-its-promotion-gate.md',
     home: 'model-adaptation-and-serving',
     kind: 'sync',
     publish: 'credited',
@@ -5290,7 +5290,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'when-fine-tuning-earns-its-cost',
     title: 'When Fine-Tuning Earns Its Cost',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.8_Model_Adaptation_and_Serving/03_When_Fine_Tuning_Earns_Its_Cost.md',
+    source: 'learn/production-ai-engineering/production-ai/model-adaptation-and-serving/when-fine-tuning-earns-its-cost.md',
     home: 'model-adaptation-and-serving',
     kind: 'sync',
     publish: 'credited',
@@ -5300,7 +5300,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-data-flywheel',
     title: 'The Data Flywheel',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T4.8_Model_Adaptation_and_Serving/04_The_Data_Flywheel.md',
+    source: 'learn/production-ai-engineering/production-ai/model-adaptation-and-serving/the-data-flywheel.md',
     home: 'model-adaptation-and-serving',
     kind: 'sync',
     publish: 'credited',
@@ -5310,7 +5310,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ch08-learning-in-agentic-systems',
     title: 'Chapter 8 — Learning in Agentic Systems',
-    source: '01_Concept_Tutorials/Agentic_System_Design_Book/ch08_learning_in_agentic_systems.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Agentic_System_Design_Book/ch08_learning_in_agentic_systems.md',
     home: 'model-adaptation-and-serving',
     kind: 'sync',
     publish: 'excluded',

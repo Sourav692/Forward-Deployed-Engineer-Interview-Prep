@@ -72,7 +72,7 @@ Four habits keep the test fair:
 - **Count tokens with each model's own counter.** Tokenisers differ. The same letter can cost a different number of tokens on each model.
 - **Measure latency at the expected volume,** not from one call at a quiet hour.
 
-Anthropic's guidance on building evaluations and OpenAI's evals guide describe the same pattern: task-specific cases, a clear grading rule and reruns after every change. [Evaluating on the customer's work](../ai-delivery-in-customer-estates/05_Evaluating_on_the_Customers_Work.md) covers how to sample and label the set, and [golden sets and sample size](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/03_Golden_Sets_and_Sample_Size.md) how many cases a given confidence needs.
+Anthropic's guidance on building evaluations and OpenAI's evals guide describe the same pattern: task-specific cases, a clear grading rule and reruns after every change. [Evaluating on the customer's work](../ai-delivery-in-customer-estates/05_Evaluating_on_the_Customers_Work.md) covers how to sample and label the set, and [golden sets and sample size](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md) how many cases a given confidence needs.
 
 ## A cheaper model against a stronger one
 
@@ -110,7 +110,7 @@ The routed design wins on Arden's numbers, though not by much on quality. If the
 
 > **Key distinction:** The cheaper model is not the cheaper design if it fails the bar. Compare designs that pass, then pick on cost.
 
-Routing between models in production, with fallbacks and prompt discipline, is covered in [model routing and prompt discipline](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/04_Model_Routing_and_Prompt_Discipline.md).
+Routing between models in production, with fallbacks and prompt discipline, is covered in [model routing and prompt discipline](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/model-routing-and-prompt-discipline.md).
 
 ## Cost a workload from token counts
 

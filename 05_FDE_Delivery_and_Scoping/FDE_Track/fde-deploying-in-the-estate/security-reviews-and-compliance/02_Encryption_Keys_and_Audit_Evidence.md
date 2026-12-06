@@ -56,7 +56,7 @@ flowchart LR
 
 *Figure 1: Envelope encryption. Each document has its own data key. Only the key service can unwrap it, and it logs every request.*
 
-Two properties make this the default. Reading any document needs a call to the KMS, which is logged and can be refused. And rotating the KEK never means re-encrypting every file: old key versions still unwrap existing DEKs, and re-wrapping, where a policy asks for it, touches only the small DEKs. With a separate KEK per tenant, one customer's data can be made unreadable without touching another's. The key hierarchy itself is covered in [secrets and per-tenant encryption keys](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/02_Secrets_and_Per_Tenant_Encryption_Keys.md).
+Two properties make this the default. Reading any document needs a call to the KMS, which is logged and can be refused. And rotating the KEK never means re-encrypting every file: old key versions still unwrap existing DEKs, and re-wrapping, where a policy asks for it, touches only the small DEKs. With a separate KEK per tenant, one customer's data can be made unreadable without touching another's. The key hierarchy itself is covered in [secrets and per-tenant encryption keys](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/secrets-and-per-tenant-encryption-keys.md).
 
 The question a customer cares about is who holds the KEK.
 
@@ -131,7 +131,7 @@ Each answer is an outline to say in about two minutes. Open the question and try
 - **Answer:** In transit, TLS on every hop, including internal ones. At rest, envelope encryption: a data key per object, wrapped by a per-tenant key in a KMS. For a bank, offer a customer-managed key in their own account, so they see every unwrap and can revoke access. For access, an audit trail of staff reads, permission changes, key use and exports, shipped to a separate store engineers cannot alter, kept as long as their policy needs. Prove it with dated exports, their own key logs and a live test read.
 - **Trade-off:** A customer-managed key gives them control and means their mistake can take their tenant offline.
 - **Follow-up to expect:** "Can your administrators read our data?" Only through the service's key use, which they would see.
-- **Go deeper:** [Secrets and per-tenant encryption keys](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/02_Secrets_and_Per_Tenant_Encryption_Keys.md).
+- **Go deeper:** [Secrets and per-tenant encryption keys](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/secrets-and-per-tenant-encryption-keys.md).
 
 </details>
 

@@ -154,7 +154,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Split cost into volume and cost per task. If volume matches the forecast, measure where tokens go per task: input context, retrieved passages, retries, extra calls. Compare pilot and production inputs, because real users behave differently. Fix the largest drivers first, check quality on the evaluation set after each change, and set a budget alert.
 - **Trade-off:** Cutting context can cut quality. Measure both after every change.
 - **Follow-up to expect:** "Could you switch to a cheaper model?" Possibly, for simple enquiries, if the evaluation set says quality holds.
-- **Go deeper:** [RAG and agent cost controls](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/06_RAG_and_Agent_Cost_Controls.md).
+- **Go deeper:** [RAG and agent cost controls](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/rag-and-agent-cost-controls.md).
 
 </details>
 

@@ -112,7 +112,7 @@ Lag in messages can mislead, because 10,000 small messages may clear in seconds.
 ## Limits of this lesson
 
 - **Broker details differ.** Partition assignment, FIFO group limits and redrive features vary by broker and version. Check your broker's documentation.
-- **Retries and breakers are taught elsewhere.** Go deeper in [retries, circuit breakers and bulkheads](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md) and [retries and fallbacks](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/02_Retries_and_Fallbacks.md).
+- **Retries and breakers are taught elsewhere.** Go deeper in [retries, circuit breakers and bulkheads](../../../production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md) and [retries and fallbacks](../../../production-ai-engineering/production-ai/robust-agents/retries-and-fallbacks.md).
 - **Fictional data.** Hartside Pharmacy, its patients and the figures are illustrative.
 
 ## Interview angle

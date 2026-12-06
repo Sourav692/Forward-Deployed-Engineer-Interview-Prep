@@ -84,7 +84,7 @@ Close the race in the database. Give the keys table a unique constraint on clien
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Add a second defence in the data: a unique constraint on the order's natural key, such as the cart identifier, rejects a duplicate even when a client forgets the key. If the server crashes during step 3, the key row stays in progress. Give in-progress rows an expiry, after which a retry may claim the key, and make the work safe to repeat. [Durability and Idempotency](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md) covers that for multi-step workflows.
+The walkthrough is a scripted illustration. Add a second defence in the data: a unique constraint on the order's natural key, such as the cart identifier, rejects a duplicate even when a client forgets the key. If the server crashes during step 3, the key row stays in progress. Give in-progress rows an expiry, after which a retry may claim the key, and make the work safe to repeat. [Durability and Idempotency](../../../production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md) covers that for multi-step workflows.
 
 ### Timeouts that agree with each other
 
@@ -138,7 +138,7 @@ A streamed chat answer is a short job whose result arrives in pieces, and someti
 What to do next depends on what you kept:
 
 - **Keep the partial text on the server**, marked incomplete. Never save it to the conversation as a finished answer.
-- **Retry the generation once**, from the start, because most provider APIs cannot resume a broken stream. Reuse your own request identifier. [Retries and Fallbacks](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/02_Retries_and_Fallbacks.md) covers falling back to a second model.
+- **Retry the generation once**, from the start, because most provider APIs cannot resume a broken stream. Reuse your own request identifier. [Retries and Fallbacks](../../../production-ai-engineering/production-ai/robust-agents/retries-and-fallbacks.md) covers falling back to a second model.
 - **Let the client resume.** A reconnecting browser sends the last server-sent event identifier it saw in the `Last-Event-ID` header. A server that buffered the events can replay from there.
 - **Do not repeat side effects.** If the model already called a tool that changed something, a blind retry may do it twice. Check the tool's idempotency key first.
 
@@ -194,7 +194,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** The server sends an error event inside the stream, because the status code has already gone. The user sees the partial text marked as interrupted, with a retry option or an automatic retry. The server keeps the partial text but does not save it as a finished answer, retries the generation once with the same request identifier, and falls back to another model if the provider is down. A reconnecting client sends `Last-Event-ID` to replay buffered events.
 - **Trade-off:** An automatic retry hides the failure but may show a different answer. Asking the user adds a click.
 - **Follow-up to expect:** "A tool call ran before the drop." Check its idempotency key before retrying, so the action does not run twice.
-- **Go deeper:** [Build a Streaming Chat Endpoint](build-a-streaming-chat-endpoint.md) and [Retries and Fallbacks](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/02_Retries_and_Fallbacks.md).
+- **Go deeper:** [Build a Streaming Chat Endpoint](build-a-streaming-chat-endpoint.md) and [Retries and Fallbacks](../../../production-ai-engineering/production-ai/robust-agents/retries-and-fallbacks.md).
 
 </details>
 

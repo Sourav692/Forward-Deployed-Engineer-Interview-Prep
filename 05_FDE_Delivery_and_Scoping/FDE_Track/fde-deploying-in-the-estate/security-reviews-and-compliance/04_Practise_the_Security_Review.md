@@ -31,7 +31,7 @@ Every customer and figure below is fictional.
 
 ## The threat model in the pack
 
-Taught in [threat modelling a deployment](01_Threat_Modelling_a_Deployment.md). AI-specific threats, such as instructions hidden in documents, are canonical in [threat model each request path](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/07_Threat_Model_Each_Request_Path.md).
+Taught in [threat modelling a deployment](01_Threat_Modelling_a_Deployment.md). AI-specific threats, such as instructions hidden in documents, are canonical in [threat model each request path](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/threat-model-each-request-path.md).
 
 <details>
 <summary>Practice question 1. Sandling Pay's analysts will upload card dispute evidence (PDFs, photos and zip files of up to 50 MB) to a service you run. A worker parses each file and calls a model to extract fields. Build the threat model you would hand Sandling's reviewer.</summary>

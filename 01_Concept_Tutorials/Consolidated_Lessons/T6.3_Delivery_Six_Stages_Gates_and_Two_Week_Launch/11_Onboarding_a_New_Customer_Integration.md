@@ -39,7 +39,7 @@ The walkthrough shows the sequence for Lydford as it should have run.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Three of its steps have deeper lessons elsewhere: [connecting a customer's account with OAuth](../T4.4_Security_Tenancy_and_Prompt_Injection/11_Connecting_a_Customers_Account_with_OAuth.md) for step 1, the lanes section of [capacity, latency and cost at scale](../T4.6_Scaling_and_Reliability/03_Capacity_Latency_and_Cost_at_Scale.md) for step 3, and the integration alerts in [production monitoring](../T4.3_Observability_and_Diagnosis/04_Production_Monitoring_Metrics_Drift_and_SLOs.md) for step 5.
+The walkthrough is a scripted illustration. Three of its steps have deeper lessons elsewhere: [connecting a customer's account with OAuth](../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/connecting-a-customers-account-with-oauth.md) for step 1, the lanes section of [capacity, latency and cost at scale](../../../learn/production-ai-engineering/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale.md) for step 3, and the integration alerts in [production monitoring](../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/production-monitoring-metrics-drift-and-slos.md) for step 5.
 
 Live sync can start in shadow during step 4: it writes to a staging copy, and reconciliation compares that copy with the source as well. The switch to writing for real waits for the completion criteria.
 

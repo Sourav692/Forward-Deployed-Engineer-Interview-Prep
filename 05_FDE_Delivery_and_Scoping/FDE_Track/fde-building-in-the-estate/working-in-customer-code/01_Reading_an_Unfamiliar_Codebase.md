@@ -111,7 +111,7 @@ Keep the note in the customer's repository or wiki, not in your own files, so th
 
 ## Limits of this lesson
 
-- **Some bugs have no single request.** Scheduled jobs and data written by another system need other entry points, covered in [reproduce, isolate, fix](03_Reproduce_Isolate_Fix.md). Race conditions depend on timing, not on one path: see [concurrency without surprises](05_Concurrency_Without_Surprises.md) and [diagnosing production incidents](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/05_Diagnosing_Production_Incidents.md).
+- **Some bugs have no single request.** Scheduled jobs and data written by another system need other entry points, covered in [reproduce, isolate, fix](03_Reproduce_Isolate_Fix.md). Race conditions depend on timing, not on one path: see [concurrency without surprises](05_Concurrency_Without_Surprises.md) and [diagnosing production incidents](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md).
 - **Production access varies.** You may only see logs, not run queries. Ask early for read access to a copy of the data.
 - **Composite engagement.** Garrow Software, its staff and its figures are illustrative, not a real customer.
 

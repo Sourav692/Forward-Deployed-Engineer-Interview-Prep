@@ -93,11 +93,11 @@ With the cause proven, make the smallest change that removes it, at the place wh
 
 Resist the rewrite. Finding the bug in an old exporter makes it tempting to replace the exporter. A rewrite changes behaviour that other customers depend on, and it needs its own testing. Propose it separately, with the evidence, if the code deserves it.
 
-The site's [diagnosing production incidents](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/05_Diagnosing_Production_Incidents.md) lesson covers the same discipline when the system is live and the clock is running.
+The site's [diagnosing production incidents](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md) lesson covers the same discipline when the system is live and the clock is running.
 
 ## Limits of this lesson
 
-- **Some failures resist reproduction.** Race conditions and load-dependent bugs may need logs, traces and many runs instead of one setup. See [concurrency without surprises](05_Concurrency_Without_Surprises.md) and [diagnosing production incidents](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/05_Diagnosing_Production_Incidents.md). When the fault depends on the customer's network path, identity or scale, [isolate the failing boundary](../../forward-deployed/debugging-customer-environment/03_Isolate_the_Failing_Boundary.md) lists the gaps to close.
+- **Some failures resist reproduction.** Race conditions and load-dependent bugs may need logs, traces and many runs instead of one setup. See [concurrency without surprises](05_Concurrency_Without_Surprises.md) and [diagnosing production incidents](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md). When the fault depends on the customer's network path, identity or scale, [isolate the failing boundary](../../forward-deployed/debugging-customer-environment/03_Isolate_the_Failing_Boundary.md) lists the gaps to close.
 - **Customers cannot always share data.** Then you run scripts in their environment and reason from what they report.
 - **Composite engagement.** Islay Bank, the vendor, its staff and its figures are illustrative, not a real customer.
 

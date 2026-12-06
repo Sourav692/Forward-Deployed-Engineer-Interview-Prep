@@ -112,7 +112,7 @@ A release checklist is only as good as the evidence behind each line. "Tested: y
 
 *Table 2: Orwell's release checklist. Each line names its evidence and an owner.*
 
-The site's [run a readiness review](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/08_Run_a_Readiness_Review.md) lesson covers the same discipline for AI systems, where evaluation results join the evidence.
+The site's [run a readiness review](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/run-a-readiness-review.md) lesson covers the same discipline for AI systems, where evaluation results join the evidence.
 
 ## A sign-off that means something
 
@@ -149,7 +149,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 ## References
 
 1. Google, [Reliable Product Launches at Scale](https://sre.google/sre-book/reliable-product-launches/), Site Reliability Engineering, accessed 17 November 2026. Launch checklists and launch coordination.
-2. The site's [run a readiness review](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/08_Run_a_Readiness_Review.md) lesson, for evidence-based go-live decisions.
+2. The site's [run a readiness review](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/run-a-readiness-review.md) lesson, for evidence-based go-live decisions.
 3. The site's [requirements you can test](../../forward-deployed/requirements-and-solution-design/01_Requirements_You_Can_Test.md) lesson, for writing acceptance criteria.
 4. The author's own field experience, the basis for the UAT plan, severity rules and sign-off contents.
 

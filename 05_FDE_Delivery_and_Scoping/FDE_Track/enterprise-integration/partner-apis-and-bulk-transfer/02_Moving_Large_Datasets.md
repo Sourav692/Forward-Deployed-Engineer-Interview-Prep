@@ -65,7 +65,7 @@ Start with the budget. Reading a partner's limits, sharing them with live traffi
 
 Then use a simple rule: **calls in flight = rate × time per call**. If the transfer may make 80 calls a minute (1.33 a second) and each call takes 3 seconds, about 4 calls are in flight at once. A cap of 4 workers keeps the transfer at the budget. More workers would only queue at the limiter or collect 429 responses.
 
-Put a limiter in front of the workers as well as the cap. It stops a run of fast calls bursting above the rate. The cap also adapts: if the partner slows down, the same 4 workers send fewer calls a minute. Go deeper on retries: [retries, circuit breakers and bulkheads](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md).
+Put a limiter in front of the workers as well as the cap. It stops a run of fast calls bursting above the rate. The cap also adapts: if the partner slows down, the same 4 workers send fewer calls a minute. Go deeper on retries: [retries, circuit breakers and bulkheads](../../../../learn/production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md).
 
 ## Checkpoints you can resume from
 

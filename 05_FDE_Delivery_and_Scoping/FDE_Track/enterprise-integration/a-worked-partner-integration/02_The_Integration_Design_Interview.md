@@ -79,7 +79,7 @@ Now walk the boundaries the update crosses and say what can go wrong at each.
 
 *Table 1: Correctness at each boundary. Every row survives a repeat.*
 
-This is where an interviewer probes, so keep each answer to one sentence and offer depth only when asked. The partner-facing contract that the bulk call relies on is taught in [an API partners build against](../partner-apis-and-bulk-transfer/01_An_API_Partners_Build_Against.md). Retry policy has its own home in [retries, circuit breakers and bulkheads](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md).
+This is where an interviewer probes, so keep each answer to one sentence and offer depth only when asked. The partner-facing contract that the bulk call relies on is taught in [an API partners build against](../partner-apis-and-bulk-transfer/01_An_API_Partners_Build_Against.md). Retry policy has its own home in [retries, circuit breakers and bulkheads](../../../../learn/production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md).
 
 ## Minutes 25 to 35: scale, security, observability
 

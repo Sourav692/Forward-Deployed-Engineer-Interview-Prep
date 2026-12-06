@@ -36,7 +36,7 @@ Hallam Clinic, a group of private clinics, gave its staff an assistant over 9,00
 - **Never filter after generation.** Once a forbidden passage reaches the model, its content can appear in the answer in paraphrase. No output filter reliably catches that.
 - **Resolve groups at query time.** Look up the user's current groups from the identity provider for each request, or from a cache with a short expiry.
 
-The site's [permission-aware ingestion](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/04_Permission_Aware_Ingestion.md) and [pushing policy into the index](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/03_Pushing_Policy_Into_the_Index.md) lessons go deeper. This lesson covers where the field version breaks.
+The site's [permission-aware ingestion](../../../../learn/production-ai-engineering/production-ai/enterprise-rag-in-production/permission-aware-ingestion.md) and [pushing policy into the index](../../../../learn/production-ai-engineering/production-ai/enterprise-rag-in-production/pushing-policy-into-the-index.md) lessons go deeper. This lesson covers where the field version breaks.
 
 ## Caches that leak
 
@@ -82,7 +82,7 @@ Three rules keep this honest:
 - **Prefer events, keep a sweep.** Subscribe to the source's change events where it has them. Run a nightly job that compares document IDs and access lists between source and index, because events get lost.
 - **Measure the lag.** Record the time from source change to index change, and alert when it passes the agreed limit.
 
-Deletion has legal weight when it follows a person's request to erase their data. The [data lifecycle across every store](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/10_The_Data_Lifecycle_Across_Every_Store.md) lesson covers that, and [residency, retention and deletion](../../fde-deploying-in-the-estate/security-reviews-and-compliance/03_Residency_Retention_and_Deletion.md) shows how to prove to the customer that every copy is gone, backups and logs included.
+Deletion has legal weight when it follows a person's request to erase their data. The [data lifecycle across every store](../../../../learn/production-ai-engineering/production-ai/agentops/the-data-lifecycle-across-every-store.md) lesson covers that, and [residency, retention and deletion](../../fde-deploying-in-the-estate/security-reviews-and-compliance/03_Residency_Retention_and_Deletion.md) shows how to prove to the customer that every copy is gone, backups and logs included.
 
 ## Exact codes and natural language
 
@@ -140,7 +140,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 
 1. PostgreSQL, [Introduction to full text search](https://www.postgresql.org/docs/current/textsearch-intro.html), accessed 17 November 2026. Tokens, dictionaries and exact-term matching.
 2. OWASP, [LLM02: Sensitive information disclosure](https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/), accessed 17 November 2026. Disclosure of data a user should not see through model outputs.
-3. The site's [permission-aware ingestion](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/04_Permission_Aware_Ingestion.md) lesson, the deep dive on carrying access lists into the index.
+3. The site's [permission-aware ingestion](../../../../learn/production-ai-engineering/production-ai/enterprise-rag-in-production/permission-aware-ingestion.md) lesson, the deep dive on carrying access lists into the index.
 4. The author's own field experience, the basis for the cache-key comparison.
 
 ## Key takeaways

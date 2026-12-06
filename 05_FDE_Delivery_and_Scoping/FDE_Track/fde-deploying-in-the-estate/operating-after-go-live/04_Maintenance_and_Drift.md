@@ -125,7 +125,7 @@ After go-live, the customer's staff become the best source of defects. Make thei
 ## Limits of this lesson
 
 - **Vendor terms differ.** Retirement notice periods and version pinning vary by provider and contract.
-- **Evaluation design.** Building a labelled evaluation set, and sizing each slice, is covered in [golden sets and sample size](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/03_Golden_Sets_and_Sample_Size.md).
+- **Evaluation design.** Building a labelled evaluation set, and sizing each slice, is covered in [golden sets and sample size](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md).
 - **Composite engagement.** Ravensworth Insurance, Yusuf, its broker and figures are illustrative, not a real customer.
 
 ## Interview angle

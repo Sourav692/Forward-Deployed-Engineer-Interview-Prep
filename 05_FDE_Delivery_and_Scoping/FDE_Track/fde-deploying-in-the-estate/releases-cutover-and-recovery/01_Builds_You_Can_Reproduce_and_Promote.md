@@ -98,7 +98,7 @@ Three rules keep state trustworthy:
 - **Protect it like a secret.** State can contain resource attributes and sometimes credentials.
 - **Never edit resources by hand without telling the code.** A change made in the console is **drift**: reality no longer matches the code.
 
-Drift appears in an FDE engagement more often than in your own systems, because the customer's operations team owns the console. Lanark's network team once widened a firewall rule by hand during an incident. The next pipeline run planned to reverse it, which would have broken a partner integration. Run a plan on a schedule to detect drift, and for each difference decide with the owner whether to adopt the change into code or revert it. The site's [infrastructure as code and the release pipeline](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/07_Infrastructure_as_Code_and_the_Release_Pipeline.md) lesson covers environment definitions and pipeline stages in depth.
+Drift appears in an FDE engagement more often than in your own systems, because the customer's operations team owns the console. Lanark's network team once widened a firewall rule by hand during an incident. The next pipeline run planned to reverse it, which would have broken a partner integration. Run a plan on a schedule to detect drift, and for each difference decide with the owner whether to adopt the change into code or revert it. The site's [infrastructure as code and the release pipeline](../../../../learn/production-ai-engineering/production-ai/agentops/infrastructure-as-code-and-the-release-pipeline.md) lesson covers environment definitions and pipeline stages in depth.
 
 ## Why one commit still behaves differently
 
@@ -152,7 +152,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Store state remotely with locking and restricted access. Run a scheduled plan that reports drift without applying anything. For each difference, ask the owner whether the change was intended. If it was, write it into the code so the next apply keeps it. If not, revert it through the pipeline. Agree that console changes are for emergencies and must reach the code within a set time, such as one working day.
 - **Trade-off:** Blocking console access stops drift and slows incident fixes. Detection and reconciliation keep both.
 - **Follow-up to expect:** "The state file is lost." Rebuild it by importing existing resources, checked against a plan that shows no changes.
-- **Go deeper:** [Infrastructure as code and the release pipeline](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/07_Infrastructure_as_Code_and_the_Release_Pipeline.md).
+- **Go deeper:** [Infrastructure as code and the release pipeline](../../../../learn/production-ai-engineering/production-ai/agentops/infrastructure-as-code-and-the-release-pipeline.md).
 
 </details>
 

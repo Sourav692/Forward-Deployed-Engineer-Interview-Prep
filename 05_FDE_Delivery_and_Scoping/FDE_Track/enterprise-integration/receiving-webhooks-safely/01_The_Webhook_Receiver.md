@@ -42,7 +42,7 @@ A webhook receiver is an HTTPS endpoint on the internet. Assume anyone can find 
 
 Replay needs no attacker. The provider's own retries are replays. Felbrigg's failure was a replay with no bad actor anywhere.
 
-The cross-tenant case appears when one receiver serves many customers. Give each tenant its own endpoint path or identifier, look up that tenant's secret from it, and reject an event whose account ID belongs to someone else. Never let the event body choose which secret verifies it. How tenant identity is carried through the rest of the system is taught in [tenant isolation levels](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/04_Tenant_Isolation_Levels.md).
+The cross-tenant case appears when one receiver serves many customers. Give each tenant its own endpoint path or identifier, look up that tenant's secret from it, and reject an event whose account ID belongs to someone else. Never let the event body choose which secret verifies it. How tenant identity is carried through the rest of the system is taught in [tenant isolation levels](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels.md).
 
 ## Verify, then parse, then act
 
@@ -91,7 +91,7 @@ The reply is the acknowledgement that stops the provider retrying. Its timing de
 
 Replying after the enqueue changes what "received" means: stored where a crash cannot lose it, not done. The work happens afterwards, at a pace the downstream systems can bear. That is the idea behind [queue-based load levelling](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling): the queue absorbs the first-of-the-month peak.
 
-The worker still has to be idempotent. It can crash after writing to the ledger and before marking the inbox row done, and then the row is processed again. Key the ledger write on the event ID, so the second attempt finds it already applied. Retry policy for the worker's own calls is taught in [retries, circuit breakers and bulkheads](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md).
+The worker still has to be idempotent. It can crash after writing to the ledger and before marking the inbox row done, and then the row is processed again. Key the ledger write on the event ID, so the second attempt finds it already applied. Retry policy for the worker's own calls is taught in [retries, circuit breakers and bulkheads](../../../../learn/production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md).
 
 ## Status codes the provider reads
 

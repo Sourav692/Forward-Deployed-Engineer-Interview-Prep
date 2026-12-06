@@ -93,7 +93,7 @@ Account first, by agent and by hop. Then collapse pass-through agents, send only
 ## Practise the Case-Study Questions
 
 **21. "Is a search, summarise, write, and critique loop multi-agent?"**
-Name the definition in use. By the FDE Handbook's test, it is a pipeline with a loop and a gate that shares one context and tool set. The coordination-patterns guide would call the generator and Critic an evaluator-optimiser pair. What justifies the split is the Critic's independent judgement and the bounded retry. → [Anatomy of a Deployed Multi-Agent Platform](07_Anatomy_of_a_Deployed_Multi_Agent_Platform.md)
+Name the definition in use. By the FDE Handbook's test, it is a pipeline with a loop and a gate that shares one context and tool set. The coordination-patterns guide would call the generator and Critic an evaluator-optimiser pair. What justifies the split is the Critic's independent judgement and the bounded retry. → [Anatomy of a Deployed Multi-Agent Platform](../../../learn/production-ai-engineering/production-ai/agentops/anatomy-of-a-deployed-multi-agent-platform.md)
 
 **22. "Why centralise data-asset resolution at the supervisor?"**
 Independent retrieval per specialist could resolve one question to different tables. One extra hop buys a single, auditable source of truth. → [From Supervisor to Deep Agent](06_From_Supervisor_to_Deep_Agent.md)

@@ -101,7 +101,7 @@ When a timeout fires, the waiting task is **cancelled**. In async Python, cancel
 
 Then decide what the caller gets. **Partial results** return what succeeded, mark what did not, and say so. Garrow's page shows 197 statuses and three rows reading "not available, retrying". That is better than an error page, and better than leaving three rows silently blank. Partial results suit read-only views. For a write, such as charging 200 accounts, a partial result needs a record of exactly which succeeded, so a retry does not charge anyone twice.
 
-For retry policy, circuit breakers and bulkheads around a flaky dependency, see the site's [retries, circuit breakers and bulkheads](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md) lesson.
+For retry policy, circuit breakers and bulkheads around a flaky dependency, see the site's [retries, circuit breakers and bulkheads](../../../../learn/production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md) lesson.
 
 ## Limits of this lesson
 

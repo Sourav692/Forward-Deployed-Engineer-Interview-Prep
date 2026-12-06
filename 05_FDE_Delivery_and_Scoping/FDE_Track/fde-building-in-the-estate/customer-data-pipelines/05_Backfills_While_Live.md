@@ -61,7 +61,7 @@ Backfills fail halfway. Each unit of work, here one day, must be safe to run aga
 - **Keep the newest version.** The provider resends corrected files with a higher version number. When two files cover the same meter and half-hour, keep the reading from the highest version. Never let an older original overwrite a correction.
 - **Work in small units.** One day at a time means a failure costs one day's rerun, not the whole job.
 
-These rules make the backfill **idempotent**: running it twice gives the same result as running it once. The mechanics of idempotent writes and checkpoints are taught in [durability and idempotency](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md).
+These rules make the backfill **idempotent**: running it twice gives the same result as running it once. The mechanics of idempotent writes and checkpoints are taught in [durability and idempotency](../../../../learn/production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md).
 
 ## Protect the live load
 

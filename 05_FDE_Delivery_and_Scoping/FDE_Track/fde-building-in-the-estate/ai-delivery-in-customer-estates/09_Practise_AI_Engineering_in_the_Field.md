@@ -31,7 +31,7 @@ Every customer and figure below is fictional.
 
 ## Tool calling and conversation state
 
-Taught in [defining tools and binding them to a model](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/03_defining_tools_and_binding_them_to_a_model.md), [tool schema design](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/02_Tool_Schema_Design.md), [trimming, windowing and summary memory](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m33_short_term_memory_conversation_state/03_trimming_windowing_and_summary_memory.md), [the four context operations](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/04_The_Four_Context_Operations.md) and [build a streaming chat endpoint](../../../../learn/start-here/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint.md).
+Taught in [defining tools and binding them to a model](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/03_defining_tools_and_binding_them_to_a_model.md), [tool schema design](../../../../learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/tool-schema-design.md), [trimming, windowing and summary memory](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m33_short_term_memory_conversation_state/03_trimming_windowing_and_summary_memory.md), [the four context operations](../../../../learn/production-ai-engineering/production-ai/context-engineering/the-four-context-operations.md) and [build a streaming chat endpoint](../../../../learn/start-here/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint.md).
 
 <details>
 <summary>Practice question 1. Wenlock Housing wants its tenant assistant to book repair visits through a tool. Which checks live in the prompt and which in code?</summary>
@@ -75,7 +75,7 @@ Taught in [trimming, windowing and summary memory](../../../../01_Concept_Tutori
 
 ## Retrieval
 
-Taught in [choosing chunk size empirically](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m12_chunking/04_choosing_chunk_size_empirically_retrieval_quality_faithfulness_latency.md), [embedding fundamentals](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m13_embeddings/01_embedding_fundamentals_similarity_metrics_and_model_selection.md), [incremental indexing](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m14_vector_stores/05_incremental_indexing_indexing_api_and_record_manager.md), [dense, sparse and hybrid retrieval](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/02_dense_sparse_hybrid_retrieval_with_bm25_and_ensembleretriever.md), [two-stage retrieval](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/01_two_stage_retrieval_retrieve_wide_rerank_narrow.md), [answers with sources and per-claim citations](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/02_answers_with_sources_and_per_claim_citations.md), [output guardrails and refusals](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/06_Output_Guardrails_and_Refusals.md) and [permissions, deletions and citations](03_Permissions_Deletions_and_Citations.md).
+Taught in [choosing chunk size empirically](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m12_chunking/04_choosing_chunk_size_empirically_retrieval_quality_faithfulness_latency.md), [embedding fundamentals](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m13_embeddings/01_embedding_fundamentals_similarity_metrics_and_model_selection.md), [incremental indexing](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m14_vector_stores/05_incremental_indexing_indexing_api_and_record_manager.md), [dense, sparse and hybrid retrieval](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/02_dense_sparse_hybrid_retrieval_with_bm25_and_ensembleretriever.md), [two-stage retrieval](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/01_two_stage_retrieval_retrieve_wide_rerank_narrow.md), [answers with sources and per-claim citations](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/02_answers_with_sources_and_per_claim_citations.md), [output guardrails and refusals](../../../../learn/production-ai-engineering/production-ai/enterprise-rag-in-production/output-guardrails-and-refusals.md) and [permissions, deletions and citations](03_Permissions_Deletions_and_Citations.md).
 
 <details>
 <summary>Practice question 5. Hexham Water has 3,000 operating procedures full of numbered steps and tables. Design the chunking, embeddings and index.</summary>
@@ -128,7 +128,7 @@ Taught in [answers with sources and per-claim citations](../../../../01_Concept_
 
 ## MCP and tool contracts
 
-Taught in [MCP foundations](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/00_overview.md), [building an MCP server](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/02_building_an_mcp_server.md), [prompts and resources](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/05_prompts_and_resources.md), [delegated authority and zero ambient authority](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/08_Delegated_Authority_and_Zero_Ambient_Authority.md), [typed tool results and teachable errors](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/03_Typed_Tool_Results_and_Teachable_Errors.md) and [agents that touch business systems](04_Agents_That_Touch_Business_Systems.md).
+Taught in [MCP foundations](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/00_overview.md), [building an MCP server](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/02_building_an_mcp_server.md), [prompts and resources](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/05_prompts_and_resources.md), [delegated authority and zero ambient authority](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority.md), [typed tool results and teachable errors](../../../../learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md) and [agents that touch business systems](04_Agents_That_Touch_Business_Systems.md).
 
 <details>
 <summary>Practice question 10. Tavistock Freight wants its shipment system available to three different AI assistants. How do you structure it with the Model Context Protocol (MCP)?</summary>
@@ -159,7 +159,7 @@ Taught in [MCP foundations](../../../../01_Concept_Tutorials/RAG_Agents_Engineer
 
 ## Tool loops and MCP tools
 
-Taught in [the manual tool loop](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/04_the_manual_tool_loop_and_the_augmented_llm_in_langgraph.md), [tool schema design](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/02_Tool_Schema_Design.md), [typed tool results and teachable errors](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/03_Typed_Tool_Results_and_Teachable_Errors.md), [building an MCP server](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/02_building_an_mcp_server.md) and [agents that touch business systems](04_Agents_That_Touch_Business_Systems.md).
+Taught in [the manual tool loop](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/04_the_manual_tool_loop_and_the_augmented_llm_in_langgraph.md), [tool schema design](../../../../learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/tool-schema-design.md), [typed tool results and teachable errors](../../../../learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md), [building an MCP server](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/02_building_an_mcp_server.md) and [agents that touch business systems](04_Agents_That_Touch_Business_Systems.md).
 
 <details>
 <summary>Practice question 13. Skipton Rail's operations agent checks train faults and raises work orders. Describe its tool loop, with the argument and permission checks.</summary>
@@ -199,7 +199,7 @@ Taught in [the manual tool loop](../../../../01_Concept_Tutorials/RAG_Agents_Eng
 
 ## Evaluation
 
-Taught in [golden sets and sample size](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/03_Golden_Sets_and_Sample_Size.md), [component and trajectory metrics](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/02_Component_and_Trajectory_Metrics.md), [validating LLM judges](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/04_Validating_LLM_Judges.md) and [evaluating on the customer's work](05_Evaluating_on_the_Customers_Work.md).
+Taught in [golden sets and sample size](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md), [component and trajectory metrics](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md), [validating LLM judges](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/validating-llm-judges.md) and [evaluating on the customer's work](05_Evaluating_on_the_Customers_Work.md).
 
 <details>
 <summary>Practice question 17. Build the evaluation set for Wenlock's repairs assistant.</summary>
@@ -239,7 +239,7 @@ Taught in [golden sets and sample size](../../../../01_Concept_Tutorials/Consoli
 
 ## Evaluating an operations agent
 
-Taught in [component and trajectory metrics](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/02_Component_and_Trajectory_Metrics.md), [validating LLM judges](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/04_Validating_LLM_Judges.md), [release gates for safety, quality and cost](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/05_Release_Gates_Safety_Quality_and_Cost.md) and [evaluating on the customer's work](05_Evaluating_on_the_Customers_Work.md).
+Taught in [component and trajectory metrics](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md), [validating LLM judges](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/validating-llm-judges.md), [release gates for safety, quality and cost](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost.md) and [evaluating on the customer's work](05_Evaluating_on_the_Customers_Work.md).
 
 <details>
 <summary>Practice question 21. Write the rubric Skipton's reviewers use to score the operations agent.</summary>
@@ -261,7 +261,7 @@ Taught in [component and trajectory metrics](../../../../01_Concept_Tutorials/Co
 
 ## Prompt injection
 
-Taught in [prompt injection and egress control](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/03_Prompt_Injection_and_Egress_Control.md) and [untrusted content in customer data](06_Untrusted_Content_in_Customer_Data.md).
+Taught in [prompt injection and egress control](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control.md) and [untrusted content in customer data](06_Untrusted_Content_in_Customer_Data.md).
 
 <details>
 <summary>Practice question 23. Hexham's assistant reads procedures, contractor emails and asset notes, and can raise work orders. Where can injected instructions enter, and how do you contain them?</summary>
@@ -274,7 +274,7 @@ Taught in [prompt injection and egress control](../../../../01_Concept_Tutorials
 
 ## Execution limits
 
-Taught in [the eight guard checks](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/05_The_Eight_Guard_Checks.md) and [budgets and spend guardrails](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/07_Budgets_and_Spend_Guardrails.md).
+Taught in [the eight guard checks](../../../../learn/production-ai-engineering/production-ai/robust-agents/the-eight-guard-checks.md) and [budgets and spend guardrails](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/budgets-and-spend-guardrails.md).
 
 <details>
 <summary>Practice question 24. Design an execution controller for Saltram's billing agent with limits on time, tokens, cost and tool calls.</summary>

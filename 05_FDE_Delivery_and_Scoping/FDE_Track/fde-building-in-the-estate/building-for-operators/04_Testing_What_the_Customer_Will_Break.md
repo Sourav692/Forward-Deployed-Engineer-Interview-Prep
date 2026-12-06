@@ -127,7 +127,7 @@ The Principles of Chaos Engineering describe the same loop for production system
 ## Limits of this lesson
 
 - **Test tooling is not covered.** Frameworks and proxies differ by stack. The choices here apply whichever tools the customer uses.
-- **Evaluating AI output is a separate subject.** Testing a model's answers needs evaluation sets, covered in the site's [evaluation pyramid](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/01_The_Evaluation_Pyramid.md) lesson.
+- **Evaluating AI output is a separate subject.** Testing a model's answers needs evaluation sets, covered in the site's [evaluation pyramid](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/the-evaluation-pyramid.md) lesson.
 - **Composite engagement.** Rydal Water, its vendor and its figures are illustrative, not a real customer.
 
 ## Interview angle
@@ -140,7 +140,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Unit tests check one piece of logic with no network, fast and many. Integration tests check your code with a real database or queue, catching wrong queries and encoding. Contract tests check two services agree on messages, catching a changed field or unit. End-to-end tests run a whole journey and catch wiring. Put each failure where it is cheapest to catch, with few end-to-end tests for the journeys that matter.
 - **Trade-off:** End-to-end tests give the most confidence per test but are slow and flaky. Unit tests are fast but miss the boundaries.
 - **Follow-up to expect:** "Which matters most in customer integrations?" Contract and integration tests, at the boundaries you do not control.
-- **Go deeper:** [the evaluation pyramid](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/01_The_Evaluation_Pyramid.md).
+- **Go deeper:** [the evaluation pyramid](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/the-evaluation-pyramid.md).
 
 </details>
 

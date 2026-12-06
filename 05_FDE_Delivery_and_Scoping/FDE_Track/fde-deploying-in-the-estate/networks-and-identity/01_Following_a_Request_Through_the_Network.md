@@ -75,7 +75,7 @@ Three things go wrong in the field:
 2. **The destination is not on the allow list.** The proxy returns 403 or closes the tunnel. Ask for the exact hostnames your service needs, not wildcards, and list them in the install guide.
 3. **TLS inspection.** The proxy decrypts traffic to scan it, then re-encrypts with a certificate signed by the customer's own authority. Clients that do not trust that root fail the handshake. Add the root to the image's trust bundle, or ask for the destination to be excluded from inspection. Never switch certificate checks off.
 
-Set `NO_PROXY` for internal names, or internal calls will try to leave through the proxy too. The site's [prompt injection and egress control](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/03_Prompt_Injection_and_Egress_Control.md) lesson covers egress limits as a security control for AI agents.
+Set `NO_PROXY` for internal names, or internal calls will try to leave through the proxy too. The site's [prompt injection and egress control](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control.md) lesson covers egress limits as a security control for AI agents.
 
 ## Private endpoints
 

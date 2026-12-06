@@ -126,7 +126,7 @@ Set the threshold on labelled data. Kestrel labelled 500 chats. The model was wr
 ## Limits of this lesson
 
 - **Composite engagement.** Kestrel, Ravi, the model shape, memory budget, latencies and review figures are illustrative, not a real customer. Real servers add overheads this lesson leaves out.
-- **Throughput is a separate question.** This lesson sizes memory for concurrent requests. Tokens per second per GPU, batching and scheduling are not covered here. For the latency side, see [latency: prefill, decode, streaming and the tail](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/03_Latency_Prefill_Decode_Streaming_and_the_Tail.md).
+- **Throughput is a separate question.** This lesson sizes memory for concurrent requests. Tokens per second per GPU, batching and scheduling are not covered here. For the latency side, see [latency: prefill, decode, streaming and the tail](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail.md).
 - **Threshold drift.** A threshold set on last quarter's chats can drift. Recheck it against reviewers' corrections each month.
 
 ## Interview angle

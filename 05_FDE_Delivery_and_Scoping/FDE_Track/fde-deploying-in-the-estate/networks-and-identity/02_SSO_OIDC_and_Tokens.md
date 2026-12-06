@@ -65,7 +65,7 @@ sequenceDiagram
 
 Keeping tokens on the backend, a pattern often called **backend for frontend**, means script injected into the page cannot read them. A single-page app with no backend can run the same flow in the browser, with short-lived tokens and stricter limits on refresh tokens. The OAuth security best current practice describes both.
 
-The API must validate every access token before using it: the signature against the IdP's published keys, the issuer, the **audience** (the token was meant for this API) and the expiry. The site's [identity verification with SSO and OIDC](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/01_Identity_Verification_with_SSO_and_OIDC.md) lesson covers validation in depth.
+The API must validate every access token before using it: the signature against the IdP's published keys, the issuer, the **audience** (the token was meant for this API) and the expiry. The site's [identity verification with SSO and OIDC](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc.md) lesson covers validation in depth.
 
 ## Three tokens, three jobs
 
@@ -115,7 +115,7 @@ Combine the last two. Short tokens give a ceiling on exposure even if an event i
 ## Limits of this lesson
 
 - **IdP behaviour varies.** Whether a refresh fails after a disable, and how events are pushed, depends on the product and its settings. Test it with the customer's IdP.
-- **Not a protocol course.** The flows have more options, such as the device flow and token exchange, than one lesson covers. [Identity verification with SSO and OIDC](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/01_Identity_Verification_with_SSO_and_OIDC.md) goes further into token validation.
+- **Not a protocol course.** The flows have more options, such as the device flow and token exchange, than one lesson covers. [Identity verification with SSO and OIDC](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc.md) goes further into token validation.
 - **Composite engagement.** Bexley Council, Rohan, Femi and the timings are illustrative, not a real customer.
 
 ## Interview angle
@@ -146,7 +146,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Use the authorisation code flow with PKCE. The backend redirects to the IdP with state and a PKCE challenge, receives a one-time code, exchanges it with the verifier and keeps the tokens server-side. The browser holds only a secure, HTTP-only session cookie. The backend calls the API with the access token, and the API checks signature, issuer, audience and expiry on every call. Refresh on expiry and end the session on refusal.
 - **Trade-off:** A backend that holds tokens is safer and adds a component. A browser-only flow is simpler and exposes tokens to script.
 - **Follow-up to expect:** "How do you log out?" End the app session, revoke the refresh token and call the IdP's logout.
-- **Go deeper:** [Identity verification with SSO and OIDC](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/01_Identity_Verification_with_SSO_and_OIDC.md).
+- **Go deeper:** [Identity verification with SSO and OIDC](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc.md).
 
 </details>
 

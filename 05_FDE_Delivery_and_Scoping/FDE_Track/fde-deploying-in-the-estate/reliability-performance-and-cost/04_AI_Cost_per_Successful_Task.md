@@ -65,7 +65,7 @@ More context is not always better either. Models can miss facts placed in the mi
 
 **Routing** sends each request to the cheapest model that handles it well. About 60 per cent of Hartfell's questions are lookups, such as a torque value or a part number. Sending those to a model at a tenth of the price brings model spend to 0.6 × 0.1 + 0.4 = 0.46 of before, if success holds on that share. Measure success per route, because a router that misjudges hard questions as easy saves money and fails tasks.
 
-A **fallback** model takes over when the primary is down or slow. It is often a different model, with different quality. Hartfell's fallback scored 72 per cent on the graded set against 86 for the primary. Decide in advance which tasks may use it. Hartfell lets lookups fall back, but questions about isolation procedures return the manual's section and a notice instead of a weaker answer. Label fallback answers in logs, and alert when the fallback share rises. The T16.10 lesson on [model routing and prompt discipline](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/04_Model_Routing_and_Prompt_Discipline.md) covers routers and cascades. Choosing which models to compare before launch is covered in [picking a model for a customer](../../fde-building-in-the-estate/choosing-the-ai-approach/02_Picking_a_Model_for_a_Customer.md).
+A **fallback** model takes over when the primary is down or slow. It is often a different model, with different quality. Hartfell's fallback scored 72 per cent on the graded set against 86 for the primary. Decide in advance which tasks may use it. Hartfell lets lookups fall back, but questions about isolation procedures return the manual's section and a notice instead of a weaker answer. Label fallback answers in logs, and alert when the fallback share rises. The T16.10 lesson on [model routing and prompt discipline](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/model-routing-and-prompt-discipline.md) covers routers and cascades. Choosing which models to compare before launch is covered in [picking a model for a customer](../../fde-building-in-the-estate/choosing-the-ai-approach/02_Picking_a_Model_for_a_Customer.md).
 
 ## Streaming and batch size
 
@@ -79,7 +79,7 @@ Streaming and batching are often confused. One improves how fast an answer feels
 
 *Table 1: What streaming and batching change. Hartfell's answers are about 400 tokens, generated at about 50 a second.*
 
-Choose batch size from the provider's rate limits and the cost of retrying a failed batch, and make each item idempotent so a retry does not duplicate it. The T16.10 lesson on [latency, prefill, decode and streaming](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/03_Latency_Prefill_Decode_Streaming_and_the_Tail.md) explains where generation time goes.
+Choose batch size from the provider's rate limits and the cost of retrying a failed batch, and make each item idempotent so a retry does not duplicate it. The T16.10 lesson on [latency, prefill, decode and streaming](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail.md) explains where generation time goes.
 
 ## Where a RAG system's money goes
 
@@ -109,7 +109,7 @@ flowchart LR
 
 *Table 2: Hartfell's monthly breakdown after the reranking change. Illustrative prices: embedding at $0.10 per million tokens, 400 tokens per passage.*
 
-The re-embedding line was a surprise. Each night the job re-embedded 800 million tokens, although only about 2 per cent of passages had changed. Storing a hash of each passage's text and embedding only new or changed ones cut that line from $2,400 to about $48. The [RAG and agent cost controls](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/06_RAG_and_Agent_Cost_Controls.md) lesson in T16.10 covers further levers.
+The re-embedding line was a surprise. Each night the job re-embedded 800 million tokens, although only about 2 per cent of passages had changed. Storing a hash of each passage's text and embedding only new or changed ones cut that line from $2,400 to about $48. The [RAG and agent cost controls](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/rag-and-agent-cost-controls.md) lesson in T16.10 covers further levers.
 
 ## Limits of this lesson
 
@@ -136,7 +136,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Classify each request by difficulty and risk, with rules or a small classifier, and send easy, low-risk ones to a cheaper model. Measure success per route on graded samples, since misrouting hard requests saves money and fails tasks. Pick the fallback by testing it on the same graded set. Decide which tasks may use it, label its answers, alert when its share rises, and for high-risk tasks return a safe response instead.
 - **Trade-off:** Routing adds a decision that can be wrong. One model for everything is simpler and costs more.
 - **Follow-up to expect:** "Both providers fail." Queue or degrade to search results with sources.
-- **Go deeper:** [Model routing and prompt discipline](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/04_Model_Routing_and_Prompt_Discipline.md).
+- **Go deeper:** [Model routing and prompt discipline](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/model-routing-and-prompt-discipline.md).
 
 </details>
 
@@ -171,7 +171,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 
 1. Anthropic, [Batch processing](https://docs.claude.com/en/docs/build-with-claude/batch-processing), accessed 17 November 2026. Asynchronous batches at half the standard price.
 2. Liu and others, [Lost in the middle: how language models use long contexts](https://arxiv.org/abs/2307.03172), arXiv, accessed 17 November 2026. Accuracy falls when relevant facts sit in the middle of long contexts.
-3. The site's T16.10 module, [RAG and agent cost controls](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/06_RAG_and_Agent_Cost_Controls.md). Cost levers across the RAG pipeline.
+3. The site's T16.10 module, [RAG and agent cost controls](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/rag-and-agent-cost-controls.md). Cost levers across the RAG pipeline.
 4. The author's own field experience, the basis for the cost-per-successful-task framing and the failure-cost estimate.
 
 ## Key takeaways

@@ -117,7 +117,7 @@ Tokens are secrets. Store them encrypted, keep them out of logs, and delete a us
 
 - **Providers differ.** Token lifetimes, rotation, grace periods for a reused refresh token and consent rules vary. Read the provider's documentation before relying on any of them.
 - **Sign-in is taught elsewhere.** How users sign in with the customer's identity provider is in the [single sign-on and tokens](../../fde-deploying-in-the-estate/networks-and-identity/02_SSO_OIDC_and_Tokens.md) lesson.
-- **The platform side of a connected account.** Storing, revoking and cleaning up a customer's OAuth connection on your own platform is taught in [connecting a customer's account with OAuth](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/11_Connecting_a_Customers_Account_with_OAuth.md).
+- **The platform side of a connected account.** Storing, revoking and cleaning up a customer's OAuth connection on your own platform is taught in [connecting a customer's account with OAuth](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/connecting-a-customers-account-with-oauth.md).
 - **Composite engagement.** Coverack Insurance, Penhallow Marine, their staff and the figures are illustrative, not a real customer.
 
 ## Interview angle

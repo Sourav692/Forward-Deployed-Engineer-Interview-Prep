@@ -44,7 +44,7 @@ Two different questions are often blurred into one word, "auth".
 
 *Table 1: Authentication establishes identity. Authorisation decides each action. Passing the first says nothing about the second.*
 
-Authentication is a solved problem you configure: validate the token's signature, issuer, audience and expiry, then turn it into a caller identity. [Identity Verification with SSO and OIDC](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/01_Identity_Verification_with_SSO_and_OIDC.md) teaches that in depth.
+Authentication is a solved problem you configure: validate the token's signature, issuer, audience and expiry, then turn it into a caller identity. [Identity Verification with SSO and OIDC](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc.md) teaches that in depth.
 
 Authorisation is the part you write, because only your code knows that appointment 48214 belongs to patient P-3381 and that a patient may read only their own.
 
@@ -114,7 +114,7 @@ A check that each developer must remember on each endpoint will be forgotten on 
 
 The same failure appears without any identifier in the path. A list endpoint that returns appointments "for clinic 12" must check that the caller works at clinic 12. A search that counts matching records across all patients leaks a number even if it shows no names. A bulk export is a list endpoint with a large page size. Apply the caller's scope as a filter the client cannot remove, before any client filter, as [Pagination, Filtering and Versioning](pagination-filtering-and-versioning.md) notes for list endpoints.
 
-AI features add one more path. A retrieval step that searches documents for a model must apply the same permission filter, or the model will quote documents the user could never open. [Tenant Isolation Levels](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/04_Tenant_Isolation_Levels.md) covers tenancy across a whole AI service.
+AI features add one more path. A retrieval step that searches documents for a model must apply the same permission filter, or the model will quote documents the user could never open. [Tenant Isolation Levels](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels.md) covers tenancy across a whole AI service.
 
 ## Limits of this lesson
 

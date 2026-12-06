@@ -99,7 +99,7 @@ flowchart LR
 - **Cache per user only what is per user.** Shared data, such as a product, can be shared across users within a brand. Anything that depends on who asks needs the user or role in the key.
 - **Never cache permissions longer than you can tolerate a revoked user keeping access.** Mossgiel cached each staff member's "can refund" check for an hour. A team leader removed from the refunds role kept refunding for 40 minutes. Cache permission checks for seconds, and delete them on a revoke event from the identity system.
 
-For caching model answers, see [caching in GenAI systems](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/05_Caching_in_GenAI_Systems.md) in T16.10 and [cache answers without serving wrong ones](../../../../learn/start-here/engineering-foundations/apis-and-backend/cache-answers-without-serving-wrong-ones.md).
+For caching model answers, see [caching in GenAI systems](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/caching-in-genai-systems.md) in T16.10 and [cache answers without serving wrong ones](../../../../learn/start-here/engineering-foundations/apis-and-backend/cache-answers-without-serving-wrong-ones.md).
 
 ## Limits of this lesson
 

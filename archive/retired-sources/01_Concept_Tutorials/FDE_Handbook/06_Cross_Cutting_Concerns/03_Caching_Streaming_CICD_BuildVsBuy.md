@@ -88,4 +88,4 @@ The line is not "build everything to prove capability" or "buy everything to mov
 - Give the four-rung testing ladder from cheapest to most expensive.
 - State the one question that decides build vs buy, and apply it to a vector index and to a permission policy.
 
-**Next →** [Prompt Injection, Egress and Tenancy](../../../../../01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/04_Prompt_Injection_Egress_Tenancy.md)
+**Next →** [Prompt Injection, Egress and Tenancy](04_Prompt_Injection_Egress_Tenancy.md)

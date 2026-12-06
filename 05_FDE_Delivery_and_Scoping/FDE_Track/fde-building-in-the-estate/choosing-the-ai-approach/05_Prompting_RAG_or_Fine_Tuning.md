@@ -66,7 +66,7 @@ Four rules keep the template reliable:
 - **Label the sources.** Every passage carries an ID. An answer can cite it and you can trace it.
 - **Log the final prompt.** When an answer changes, diff the logged prompts before guessing.
 
-Each edit to the template reruns the evaluation set. The site's [deterministic context assembly](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/05_Deterministic_Context_Assembly.md) lesson covers the assembly in depth, and the [prompt engineering patterns](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/00_overview.md) module covers the instructions themselves.
+Each edit to the template reruns the evaluation set. The site's [deterministic context assembly](../../../../learn/production-ai-engineering/production-ai/context-engineering/deterministic-context-assembly.md) lesson covers the assembly in depth, and the [prompt engineering patterns](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/00_overview.md) module covers the instructions themselves.
 
 ## When RAG earns its place
 
@@ -91,7 +91,7 @@ The evidence that justifies it:
 - **The task is stable.** The style or skill will not change next quarter.
 - **Volume pays for it.** A tuned model can need shorter prompts, which matters at high volume.
 
-The costs are a training pipeline, an evaluation run for every retrain, and knowledge frozen at training time. The site's [when fine-tuning earns its cost](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.8_Model_Adaptation_and_Serving/03_When_Fine_Tuning_Earns_Its_Cost.md) lesson is the deep dive.
+The costs are a training pipeline, an evaluation run for every retrain, and knowledge frozen at training time. The site's [when fine-tuning earns its cost](../../../../learn/production-ai-engineering/production-ai/model-adaptation-and-serving/when-fine-tuning-earns-its-cost.md) lesson is the deep dive.
 
 ## Combining them
 
@@ -141,7 +141,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Build a small evaluation set and classify the failures by cause. Instruction and format failures go to prompting first. Missing, private or changing facts go to RAG. Fine-tune only when style or a narrow skill stays below the bar after clear instructions and examples, and when you have hundreds of clean examples for a stable task.
 - **Trade-off:** Fine-tuning freezes knowledge at training time and adds a retraining cycle. RAG keeps facts current but adds retrieval failures to evaluate.
 - **Follow-up to expect:** "They already have 10,000 past examples." Check how clean they are, and whether the failures are about style at all.
-- **Go deeper:** [When fine-tuning earns its cost](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.8_Model_Adaptation_and_Serving/03_When_Fine_Tuning_Earns_Its_Cost.md).
+- **Go deeper:** [When fine-tuning earns its cost](../../../../learn/production-ai-engineering/production-ai/model-adaptation-and-serving/when-fine-tuning-earns-its-cost.md).
 
 </details>
 
@@ -151,7 +151,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Keep a versioned template with fixed parts first: role, task, rules, output format and a few examples. Fill the variable parts in code, in a fixed order, from named sources: retrieved passages with IDs, account data, then the user's question. Give each part a token cap, and log the final prompt for every call.
 - **Trade-off:** A strict template is easy to test and review but slower to change, because every edit reruns the evaluation set.
 - **Follow-up to expect:** "Answers changed after a small edit." Diff the logged prompts, then rerun the evaluation set on both versions.
-- **Go deeper:** [Deterministic context assembly](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/05_Deterministic_Context_Assembly.md).
+- **Go deeper:** [Deterministic context assembly](../../../../learn/production-ai-engineering/production-ai/context-engineering/deterministic-context-assembly.md).
 
 </details>
 
@@ -160,7 +160,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. Anthropic, [Prompt engineering overview](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview), accessed 17 November 2026. Clear instructions, examples and testing against success criteria.
 2. Patrick Lewis and others, [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401), arXiv, accessed 17 November 2026. A model paired with an updatable external source of knowledge.
 3. OpenAI, [Fine-tuning guide](https://platform.openai.com/docs/guides/fine-tuning), accessed 17 November 2026. When to fine-tune, and preparing example pairs.
-4. The site's [when fine-tuning earns its cost](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.8_Model_Adaptation_and_Serving/03_When_Fine_Tuning_Earns_Its_Cost.md) lesson.
+4. The site's [when fine-tuning earns its cost](../../../../learn/production-ai-engineering/production-ai/model-adaptation-and-serving/when-fine-tuning-earns-its-cost.md) lesson.
 
 ## Key takeaways
 
