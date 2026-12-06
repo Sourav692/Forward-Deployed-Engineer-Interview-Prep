@@ -17,6 +17,11 @@ Lesson 1 of T7.1 built reflection, tool use and ReAct inline, one notebook cell 
 
 The project adds no new pattern. It shows what changes when a pattern leaves the notebook: the code has to be importable, the tools return real and changing data, and a chat app has to remember earlier turns.
 
+```guide
+src: /guides/rag/agentic-systems/the-agent-loop-and-tool-calling/a-real-world-agent-on-raw-api-calls-hacker-news-chatbot.html
+title: A real-world agent on raw API calls (Hacker News chatbot)
+```
+
 ## Architecture
 
 ```mermaid

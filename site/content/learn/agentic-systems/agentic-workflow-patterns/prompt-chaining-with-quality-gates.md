@@ -13,6 +13,11 @@
 > - **Trace** a gated chain through its pass path and its retry-limit path, call by call.
 > - **Diagnose** why a gate leaks, loops or lets an unusable result through.
 
+```guide
+src: /guides/rag/agentic-systems/agentic-workflow-patterns/prompt-chaining-with-quality-gates.html
+title: Prompt chaining with quality gates
+```
+
 [T7.2](/learn/agentic-systems/react-agents-and-langchain-create-agent/react-agents-and-langchain-create-agent-overview) ended with an agent that picks its own tools. This module goes the other way: five patterns where your code draws the path and the model fills in one kind of decision.
 
 A Larkspur customer writes *I want my money back for last month*. A useful reply needs the plan and the purchase date before it can apply the refund-window policy. A chain that drafts straight away turns those missing inputs into a polished guess. This lesson builds the guard against that, and first separates two kinds of system.

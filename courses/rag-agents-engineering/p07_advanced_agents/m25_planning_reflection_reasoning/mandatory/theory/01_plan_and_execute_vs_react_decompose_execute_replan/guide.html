@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan-and-execute vs ReAct; decompose, execute, replan — Forward Deployed Prep</title>
+<meta name="description" content="ReAct against a fixed plan, the evaluate-and-replan loop and the call arithmetic for sizing its cap: an interview guide for lesson 1 of T8.1.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1100px){.crumbs .c-mid{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Advanced Agents</span><span class="c-wide">/</span><span class="c-wide">T8.1</span><span class="c-mid">Planning, Reflection &amp; Reasoning Patterns</span><span class="c-wide">/</span><span>Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T8.1 · Lesson 1</div>
+    <h1>Plan-and-execute vs ReAct</h1>
+    <p class="standfirst">Writing the lookups down first saves calls, and a check on every result is what keeps a plan honest. This guide compares ReAct with a fixed plan, adds an evaluate-and-replan loop, and works through the call arithmetic you need to size the cap.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T8 Advanced Agents</b></span>
+      <span>Module <b>T8.1 Planning, Reflection &amp; Reasoning Patterns</b></span>
+      <span>Based on <b>ReAct and Plan-and-Solve</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The plan buys cheap, visible work, and <em>the evaluator buys correctness</em>. A plan without the evaluator saves calls and passes wrong results straight through.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> ReAct or a plan</a>
+      <a href="#s3"><span class="n">03</span> The fixed plan</a>
+      <a href="#s4"><span class="n">04</span> Evaluate and replan</a>
+      <a href="#s5"><span class="n">05</span> Cost, caps and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a search that succeeds and still misleads</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur Cloud customer wants to cancel an annual plan. The answer needs up to six handbook facts: the refund rule, how long a refund takes, what happens to the servers, how long data is kept, what an export includes and how fast support answers. The search for the refund rule comes back with the passage on <strong>refund timing</strong> instead. The search ran without error.</p>
+        </div>
+        <p>Whether that passage reaches the customer depends on how the agent decides its steps. T7.1 and T7.2 built the <strong>ReAct loop</strong>, where the model reads each result and then decides the next step. A <strong>plan-and-execute agent</strong> decides all its steps first and then runs them.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A multi-fact question can be answered by an agent that decides one step at a time or by one that writes the steps down first. Which costs fewer calls, which drops a lookup, and what stops a wrong search result from landing in the answer?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>ReAct or a plan: when you know the steps</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Plan-and-execute</h3>
+            <ul>
+              <li>A planner writes every lookup as a plain search query in one structured-output call.</li>
+              <li>An executor runs the queries with no LLM.</li>
+              <li>A synthesizer reads every result and writes the answer.</li>
+              <li>The to-do list lives in state, where nothing can drop it.</li>
+            </ul>
+            <p class="fitline">Cost: <b>2 LLM calls</b> however long the plan is.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Plan, evaluate and replan</h3>
+            <ul>
+              <li>An evaluator judges every result: the right fact, about the right entity?</li>
+              <li>A failed step sends the run to a replanner that rewrites the steps still to come.</li>
+              <li>Only accepted results reach the synthesizer.</li>
+              <li>A cap on executed steps ends the loop.</li>
+            </ul>
+            <p class="fitline">Cost: <b>N + 2 + 2f LLM calls</b> for N lookups and f wrong results.</p>
+          </div>
+        </div>
+        <p>ReAct is the baseline both patterns are measured against: one LLM call per search plus one to answer, and each call re-reads every earlier result. It suits work where the next step depends on what the last one found, as in troubleshooting a server that will not start.</p>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Can you list the lookups from the question?</strong> If not, use ReAct and decide per step.</li>
+          <li><strong>Can a search return the wrong passage?</strong> If not, a fixed plan at 2 LLM calls is enough.</li>
+          <li>If it can, plan, evaluate and replan.</li>
+        </ol>
+
+        <h3>What each agent reads on a clean run</h3>
+        <p class="muted small">From the lesson’s interactive lab on the Larkspur cancellation question, where every search returns the right chunk.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Lookups</th><th>ReAct calls</th><th>ReAct tokens</th><th>Fixed plan calls</th><th>Fixed plan tokens</th></tr></thead>
+          <tbody>
+            <tr><td class="num">2</td><td class="num">3</td><td class="num">~362</td><td class="num">2</td><td class="num">~363</td></tr>
+            <tr><td class="num">4</td><td class="num">5</td><td class="num">~918</td><td class="num">2</td><td class="num">~504</td></tr>
+            <tr><td class="num">6</td><td class="num">7</td><td class="num">~1,676</td><td class="num">2</td><td class="num">~620</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>At two lookups the two agents read about the same. At six, ReAct reads <strong>2.7 times</strong> as much, because it pays for its growing prompt on every call. Wall time is a different matter: the searches dominate it and the executor runs them one after another, so either agent can be faster from run to run.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: the fixed plan</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="Fixed plan: the question goes to a planner that makes one LLM call and writes every query. An executor pops the next query and searches with no LLM. A router asks whether the plan is empty; if not it loops back to the executor, and if so the synthesizer makes one LLM call and writes the answer.">
+            <defs>
+              <marker id="aG1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="aI1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- question: "6 lookups" 9 => 88.8 -->
+            <rect x="6" y="60" width="120" height="76" rx="8" class="dg-node"/>
+            <text x="66" y="94" text-anchor="middle" class="dg-label">question</text>
+            <text x="66" y="112" text-anchor="middle" class="dg-label">6 facts</text>
+            <line x1="126" y1="98" x2="150" y2="98" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG1)"/>
+            <!-- planner: "writes 6 queries" 16 => 139.2 -->
+            <rect x="154" y="60" width="170" height="76" rx="8" class="dg-nodeA"/>
+            <text x="239" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">planner</text>
+            <text x="239" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">1 LLM call</text>
+            <text x="239" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">writes 6 queries</text>
+            <line x1="324" y1="98" x2="350" y2="98" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aI1)"/>
+            <!-- executor: "pops next query" 15 => 132 -->
+            <rect x="354" y="60" width="180" height="76" rx="8" class="dg-nodeA"/>
+            <text x="444" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">executor</text>
+            <text x="444" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">pops next query</text>
+            <text x="444" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">search, no LLM</text>
+            <line x1="534" y1="98" x2="572" y2="98" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aI1)"/>
+            <!-- router: "plan empty?" 11 => 103.2 -->
+            <rect x="576" y="66" width="140" height="64" rx="8" class="dg-node"/>
+            <text x="646" y="94" text-anchor="middle" class="dg-label">pure router</text>
+            <text x="646" y="112" text-anchor="middle" class="dg-label">plan empty?</text>
+            <line x1="716" y1="98" x2="752" y2="98" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG1)"/>
+            <text x="734" y="88" text-anchor="middle" class="dg-label">yes</text>
+            <!-- synthesizer: "synthesizer" 11 => 103.2 -->
+            <rect x="756" y="60" width="158" height="76" rx="8" class="dg-nodeA"/>
+            <text x="835" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">synthesizer</text>
+            <text x="835" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">1 LLM call</text>
+            <text x="835" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">writes answer</text>
+            <!-- loop back -->
+            <path d="M 646 130 L 646 172 L 444 172 L 444 140" fill="none" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aI1)"/>
+            <text x="545" y="190" text-anchor="middle" class="dg-label" fill="#2F4BD8">no: run the next step</text>
+            <!-- note -->
+            <text x="239" y="24" text-anchor="middle" class="dg-label">every lookup written down</text>
+            <text x="239" y="40" text-anchor="middle" class="dg-label">before the first search</text>
+          </svg>
+          <figcaption>Pattern A: only the planner and the synthesizer call the model. Nothing in the graph checks a result.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Node</th><th>What it does</th><th>LLM calls</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Planner</strong></td><td>One structured-output call returns the plan, a list of search queries with one fact each</td><td class="num">1</td></tr>
+            <tr><td><strong>Executor</strong></td><td>Pops the next query and runs the search tool</td><td class="num">0</td></tr>
+            <tr><td><strong>Synthesizer</strong></td><td>Reads every collected result and writes the answer, including any arithmetic</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The planner writes every lookup first</h4>
+            <p>Each step is a plain query, so the executor needs no model. The agent makes 2 LLM calls however long the plan is.</p>
+          </div>
+          <div class="step">
+            <h4>One pure router drives the loop</h4>
+            <p>After planning and after every execution it asks whether the plan is empty. If not, the executor pops the next query; if so, the synthesizer writes the answer.</p>
+          </div>
+          <div class="step">
+            <h4>The plan cannot forget a lookup</h4>
+            <p>On a three-capitals task, a ReAct agent stopped after the capitals in <strong>4 of 4 runs</strong>, each time writing <em>“Next, I will find the current population of the United States”</em> as text instead of a tool call. LangGraph’s <code>tools_condition</code> ends the loop on any turn without a tool call, so the promised search never ran. The planner wrote that lookup into its plan before the first search.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">The weakness is the reverse of the strength</span>
+          <p>The plan was fixed before the first search, and nothing in the graph checks a result. The refund-timing passage from the opening counts as a finished step.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: evaluate every step, replan on failure</h2></div>
+        <p><strong>Replanning</strong> treats the plan as a living document. After every step an evaluator asks one structured question: <em>does this result state the fact the step asks for, about the right entity?</em> The notebook stores the verdict as <code>StepEvaluation.satisfied</code> with a one-sentence reason, and pure routers read it.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 280" role="img" aria-label="Replanning loop: the planner writes the steps; each step is executed and evaluated with one LLM call; a router in code checks executed steps against max_iterations first and goes straight to the synthesizer at the cap; otherwise the verdict decides. A satisfied step with steps left loops back to execute; a satisfied step with none left goes to the synthesizer; an unsatisfied step goes to the replanner, which rewrites what is left and returns to execute.">
+            <defs>
+              <marker id="aG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="aN2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="aW2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- planner: "1 LLM call" 10 => 96 -->
+            <rect x="6" y="40" width="120" height="80" rx="8" class="dg-nodeB"/>
+            <text x="66" y="76" text-anchor="middle" class="dg-label" fill="#0B7A5C">planner</text>
+            <text x="66" y="94" text-anchor="middle" class="dg-label" fill="#0B7A5C">1 LLM call</text>
+            <line x1="126" y1="80" x2="156" y2="80" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN2)"/>
+            <!-- exec/eval: "search + 1 LLM call" 19 => 160.8 -->
+            <rect x="160" y="40" width="192" height="80" rx="8" class="dg-nodeB"/>
+            <text x="256" y="68" text-anchor="middle" class="dg-label" fill="#0B7A5C">execute, evaluate</text>
+            <text x="256" y="86" text-anchor="middle" class="dg-label" fill="#0B7A5C">search + 1 LLM call</text>
+            <text x="256" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">satisfied, reason</text>
+            <line x1="352" y1="80" x2="382" y2="80" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN2)"/>
+            <!-- cap router: "router, in code" 15 => 132 -->
+            <rect x="386" y="40" width="180" height="80" rx="8" class="dg-warn"/>
+            <text x="476" y="68" text-anchor="middle" class="dg-label" fill="#9A4A0A">router, in code</text>
+            <text x="476" y="86" text-anchor="middle" class="dg-label" fill="#9A4A0A">max_iterations</text>
+            <text x="476" y="104" text-anchor="middle" class="dg-label" fill="#9A4A0A">checked first</text>
+            <line x1="566" y1="80" x2="596" y2="80" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG2)"/>
+            <!-- verdict: "steps left?" 11 => 103.2 -->
+            <rect x="600" y="40" width="130" height="80" rx="8" class="dg-node"/>
+            <text x="665" y="76" text-anchor="middle" class="dg-label">satisfied?</text>
+            <text x="665" y="94" text-anchor="middle" class="dg-label">steps left?</text>
+            <line x1="730" y1="80" x2="772" y2="80" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG2)"/>
+            <text x="751" y="70" text-anchor="middle" class="dg-label">done</text>
+            <!-- synth: "accepted only" 13 => 117.6 -->
+            <rect x="776" y="40" width="138" height="80" rx="8" class="dg-nodeB"/>
+            <text x="845" y="76" text-anchor="middle" class="dg-label" fill="#0B7A5C">synthesizer</text>
+            <text x="845" y="94" text-anchor="middle" class="dg-label" fill="#0B7A5C">accepted only</text>
+            <!-- at cap lane -->
+            <path d="M 476 40 L 476 20 L 845 20 L 845 36" fill="none" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aW2)"/>
+            <text x="660" y="14" text-anchor="middle" class="dg-label" fill="#9A4A0A">at the cap: stop and synthesize</text>
+            <!-- steps left loop -->
+            <path d="M 640 120 L 640 160 L 300 160 L 300 124" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aN2)"/>
+            <text x="470" y="152" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes, steps left</text>
+            <!-- no -> replanner: "rewrites what is left" 21 => 175.2 -->
+            <line x1="695" y1="120" x2="695" y2="196" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG2)"/>
+            <text x="707" y="166" text-anchor="start" class="dg-label">no</text>
+            <rect x="565" y="200" width="210" height="64" rx="8" class="dg-nodeB"/>
+            <text x="670" y="226" text-anchor="middle" class="dg-label" fill="#0B7A5C">replanner, 1 LLM call</text>
+            <text x="670" y="244" text-anchor="middle" class="dg-label" fill="#0B7A5C">rewrites what is left</text>
+            <path d="M 565 232 L 220 232 L 220 124" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN2)"/>
+            <text x="392" y="224" text-anchor="middle" class="dg-label" fill="#0B7A5C">new remaining steps</text>
+          </svg>
+          <figcaption>Pattern B: the cap is checked before the verdict. Only accepted results reach the synthesizer.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>A replan rewrites the remaining steps</h4>
+            <p>The replanner sees the goal, the history of OK and INSUFFICIENT steps and the reason the last one failed, then writes a new list of steps still to do. It is told never to resubmit a failed step unchanged.</p>
+          </div>
+          <div class="step">
+            <h4>Only accepted results reach the answer</h4>
+            <p>The synthesizer gets the satisfied results as data and is told to say a fact could not be found rather than fill it in from memory.</p>
+          </div>
+          <div class="step">
+            <h4>A cap ends the loop</h4>
+            <p><code>max_iterations</code> counts executed steps. The router checks it before the verdict, which sends a run at the cap straight to the synthesizer.</p>
+          </div>
+        </div>
+
+        <h3>One rejected lookup, traced</h3>
+        <p class="muted small">The lab plants the wrong refund result in the Larkspur question, with four lookups and scripted models.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Plan</strong></td><td>Step 1 is “refund rule for an annual plan”. 1 LLM call so far.</td></tr>
+            <tr><td><strong>2. Search</strong></td><td>Returns <code>refund-timing</code>: refunds take 5 to 10 business days to appear on the statement. A fixed plan would pop the step here.</td></tr>
+            <tr><td><strong>3. Evaluate</strong></td><td>Satisfied false, reason: the result is about a different topic. 1 executed step is under the cap, so the router replans.</td></tr>
+            <tr><td><strong>4. Replan</strong></td><td>Reads the goal and the INSUFFICIENT history line. New first step: full refund window for an annual plan, in days.</td></tr>
+            <tr><td><strong>5. Retry</strong></td><td>Returns <code>refund-window</code>: a full refund within 30 days of purchase if the account used less than 100 GB of outbound traffic. Accepted; the other three lookups pass first time.</td></tr>
+            <tr><td><strong>6. Answer</strong></td><td>5 searches and 8 LLM calls: 1 plan, 5 evaluations, 1 replan, 1 final answer. The rejected timing passage is left out.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>In the notebook’s controlled test a stub search returns the U.S. state of Georgia for a question about the country. A fixed plan would write the state’s 11 million people into the country’s row. The replanning agent marks the step INSUFFICIENT, rewrites the query and accepts the next result. A dead search tool runs until the cap and returns an honest “not found”.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Cost, caps and failure cases</h2></div>
+
+        <h3>Four lookups, one wrong first result</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Agent</th><th>LLM calls</th><th>Searches</th><th>Tokens read</th><th>Answer</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ReAct, at its best</strong></td><td class="num">6</td><td class="num">5</td><td class="num">~1,211</td><td>Complete</td></tr>
+            <tr><td><strong>Fixed plan</strong></td><td class="num">2</td><td class="num">4</td><td class="num">~500</td><td>One wrong fact</td></tr>
+            <tr><td><strong>Plan and replan</strong></td><td class="num">8</td><td class="num">5</td><td class="num">~1,582</td><td>Complete</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>What a rejection costs</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Part</th><th>Calls</th></tr></thead>
+          <tbody>
+            <tr><td>Planner</td><td class="num">1</td></tr>
+            <tr><td>Evaluator, one per executed step (N + f steps)</td><td class="num">N + f</td></tr>
+            <tr><td>Replanner, one per rejected step</td><td class="num">f</td></tr>
+            <tr><td>Synthesizer</td><td class="num">1</td></tr>
+            <tr><td><strong>Total</strong></td><td class="num"><strong>N + 2 + 2f</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>On a clean run that is N + 2, one more than ReAct, and the extra machinery changes nothing in the answer. The evaluator is the bottleneck. Too lenient, and wrong data slips through. Too strict, and the agent replans good results and pays 2 calls for each.</p>
+
+        <!-- ===== signature: cap calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Size the cap before you run it</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old">Notebook cap (6, 1, 6)</button>
+              <button type="button" id="p-new" class="on">Sized cap (6, 1, 7)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-n">Lookups in the plan, N <output id="o-n">6</output></label>
+                <input type="range" id="c-n" min="1" max="8" value="6" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-f">Wrong results, f <output id="o-f">1</output></label>
+                <input type="range" id="c-f" min="0" max="6" value="1" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-c">max_iterations (executed steps) <output id="o-c">7</output></label>
+                <input type="range" id="c-c" min="1" max="14" value="7" step="1">
+              </div>
+              <div class="fine">Assumes the wrong results come first, as in the lab’s refund-rule run. The router checks the cap before the verdict, so a rejection on the step that reaches the cap gets no replan. ReAct is shown at its best: one call per search plus one to answer, two graph steps per search plus the final turn, against <code>recursion_limit = 20</code>.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-calls">10</span> <small>LLM CALLS, PLAN AND REPLAN</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Steps needed</div><div class="v" id="o-need">7</div></div>
+                <div class="out-cell"><div class="k">Lookups unanswered</div><div class="v" id="o-miss">0</div></div>
+                <div class="out-cell"><div class="k">ReAct calls</div><div class="v" id="o-rc">8</div></div>
+                <div class="out-cell"><div class="k">ReAct graph steps</div><div class="v" id="o-rs">15</div></div>
+              </div>
+              <div class="bench" id="o-bench">Calls = N + 2 + 2f when the cap covers N + f executed steps.</div>
+            </div>
+          </div>
+        </div>
+
+        <p>Six lookups with one wrong result need 7 executed steps. At the notebook’s <code>max_iterations = 6</code>, the lab’s run stops with one lookup unanswered after 9 LLM calls. At 7 it completes in 10, which is N + 2 + 2f with N = 6 and f = 1.</p>
+        <p>ReAct has its own ceiling. The reference implementation runs it with <code>recursion_limit = 20</code> graph steps, and each search costs two (an agent turn and the tool). Six lookups with four wrong results need 10 searches and 21 steps, so LangGraph raises <code>GraphRecursionError</code> and the user gets no answer at all.</p>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The unkept promise</div>
+            <span class="k">Risk</span>
+            <p class="small">ReAct keeps its to-do list in the model’s head, and a turn of plain text ends the run. Seen in 4 of 4 runs with <code>gpt-4o-mini</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Write every lookup into a plan before the first search.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Judge the answer per requirement in code, since nothing in the ReAct graph checks that the task is finished.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The silent wrong fact</div>
+            <span class="k">Risk</span>
+            <p class="small">The search ran, the step counted as done and the answer is confidently wrong, as with Georgia the state in the country’s row.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Evaluate every result for the right fact about the right entity, and replan on failure.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Log planned, executed and rejected steps per run, so a rising replan rate shows up early.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The short cap</div>
+            <span class="k">Risk</span>
+            <p class="small">A limit set from the plan’s length that forgets a retry is an execution too. Six lookups, one wrong result, cap 6: one lookup unanswered.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Size the cap as lookups plus allowed retries: <code>max_iterations = 7</code> here.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">The synthesizer reports any fact still missing instead of filling it in.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">The judge is its own problem</span>
+          <p>The notebook’s first judge asked yes or no per requirement and passed an answer that only promised the U.S. lookup. Its fix asks the judge to copy each figure or write <code>none</code>, and code decides.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Plan the lookups you can list.</b> The six cancellation facts are known from the question, so a planner writes them as six queries.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Run plain queries without a model.</b> The executor makes no LLM call, which keeps the fixed plan at 2 calls however long it is.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Evaluate every result.</b> Each search result must state the fact its step names, about the right subject: refund rule, not refund timing.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Replan from the failure reason.</b> Rewrite the remaining steps from the history and the reason, never resubmit a failed step unchanged.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cap from the plan, checked first.</b> Six lookups plus one allowed retry gives <code>max_iterations = 7</code>, and the router reads the cap before the verdict.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count from state.</b> Log planned, executed and rejected steps per run, and let the synthesizer report what it could not find.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Frame the choice</h4><p>Steps you can list from the question suit a plan. Steps that depend on the last result suit ReAct.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Count the calls</h4><p>A fixed plan makes 2 LLM calls. ReAct makes one per search plus one, each re-reading every result.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name ReAct’s failure</h4><p>The unkept promise: a turn of text instead of a tool call ends the run, 4 of 4 times in the recorded runs.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the plan’s failure</h4><p>The silent wrong fact: nothing checks a result, so the refund-timing passage becomes the refund rule.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Add the evaluator</h4><p>One structured verdict per step, a replanner that rewrites what is left, only accepted results in the answer.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Size the cap</h4><p>N + 2 + 2f calls; cap executed steps at lookups plus retries, checked before the verdict.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Control flow</strong></td><td>Planner, executor and synthesizer nodes; one pure router asking whether the plan is empty; <code>tools_condition</code> ending ReAct on a turn without a tool call.</td></tr>
+            <tr><td><strong>Token cost</strong></td><td>~1,676 against ~620 tokens at six lookups, 2.7 times, because ReAct re-reads its growing prompt on every call.</td></tr>
+            <tr><td><strong>Correctness</strong></td><td><code>StepEvaluation.satisfied</code> with a reason; the replanner reads the history; the synthesizer says “not found” rather than filling in.</td></tr>
+            <tr><td><strong>Limits</strong></td><td><code>max_iterations</code> on executed steps, checked first; ReAct’s <code>recursion_limit = 20</code> and <code>GraphRecursionError</code>.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>A judge that copies each figure or writes <code>none</code>, with code deciding; replan rate logged per run.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lab’s numbers are exact for its prompts and chunks with scripted models, not for a live model; they match the reference node and router code run under LangGraph on all 1,764 settings. A real ReAct agent may stop early, and a real replanner may need more than one rewrite. The unkept promise was seen in 4 of 4 runs with <code>gpt-4o-mini</code>, a small sample. Present per-run replan-rate monitoring as something you would add.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>ReAct vs plan-and-execute</h4>
+            <p class="small muted">The fixed plan’s three nodes against a ReAct agent, and the unkept promise on the three-capitals task.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01a_planning_react_vs_plan.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01a_planning_react_vs_plan.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Decompose, execute, replan</h4>
+            <p class="small muted">The evaluator, the replanner, <code>max_iterations</code> and the Georgia stub search.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01b_planning_decompose_execute_replan.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/01b_planning_decompose_execute_replan.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live LLM and search calls against your API keys and quotas. The lesson page’s interactive lab runs the same comparison with scripted models and costs nothing.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Use a plan when the steps are knowable from the question and ReAct when each step depends on the last result. ReAct can promise a search in text and stop, while a plan writes every lookup down.</li>
+            <li>A fixed plan never checks a result, so a wrong search lands in the answer. Replanning evaluates each step and rewrites the remaining steps from the failure reason instead of retrying unchanged.</li>
+            <li>Size caps from the call arithmetic: N + 2 + 2f calls for N lookups and f wrong results. Too lenient an evaluator lets wrong data through, and too strict a one replans good results.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the plan-and-execute agent make two LLM calls whatever the length of its plan?</summary>
+          <div class="a"><p>The planner writes every step as a plain search query in one structured-output call, the executor runs each query with no LLM, and the synthesizer makes the one call that writes the answer. ReAct makes one call per search plus one to answer, and each call re-reads the whole conversation.</p></div>
+        </details>
+        <details>
+          <summary>On clean runs with six lookups, how many tokens does ReAct read compared with the fixed plan, and why the gap?</summary>
+          <div class="a"><p>About 1,676 against about 620, 2.7 times as much. ReAct’s prompt grows with every result and it pays for that prompt on every call. At two lookups the two read about the same (about 362 and 363).</p></div>
+        </details>
+        <details>
+          <summary>A replanning run with six lookups and one wrong result stops with one lookup unanswered. What caused it, and what fixes it?</summary>
+          <div class="a"><p>The cap: <code>max_iterations = 6</code> counts executed steps, and six lookups with one wrong result need 7. The run stops after 9 LLM calls. At 7 it completes in 10. Size the cap from N + 2 + 2f calls for N lookups and f wrong results.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T8.1: lesson 2, deep-research and reflective dynamic planners, keeps the planner and replanner and hands each step to a whole research workflow instead of one search.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Plan-and-execute vs ReAct · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+<script>
+(function(){
+  var n=document.getElementById('c-n'),f=document.getElementById('c-f'),c=document.getElementById('c-c');
+  var oN=document.getElementById('o-n'),oF=document.getElementById('o-f'),oC=document.getElementById('o-c'),
+      oCalls=document.getElementById('o-calls'),oNeed=document.getElementById('o-need'),oMiss=document.getElementById('o-miss'),
+      oRc=document.getElementById('o-rc'),oRs=document.getElementById('o-rs'),oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  function render(){
+    var N=+n.value,F=+f.value,C=+c.value;
+    oN.textContent=N;oF.textContent=F;oC.textContent=C;
+    var need=N+F, ex=Math.min(C,need), rej=Math.min(F,ex), rep=Math.min(F,C-1);
+    var calls=1+ex+rep+1, miss=N-(ex-rej);
+    var rSearch=need, rCalls=rSearch+1, rSteps=2*rSearch+1;
+    oCalls.textContent=calls;oNeed.textContent=need;oMiss.textContent=miss;
+    oRc.textContent=rSteps>20?'none':rCalls;oRs.textContent=rSteps;
+    oBench.innerHTML=(need<=C
+      ?'Cap covers '+need+' executed steps: calls = N + 2 + 2f = '+N+' + 2 + '+(2*F)+' = <b>'+calls+'</b>, every lookup answered.'
+      :'Cap stops the run at '+C+' of '+need+' needed steps: <b>'+miss+' lookup'+(miss===1?'':'s')+' unanswered</b> after '+calls+' calls. Raise the cap to '+need+'.')
+      +(rSteps>20?' ReAct needs '+rSteps+' graph steps against a limit of 20: <b>GraphRecursionError, no answer</b>.':'');
+    pOld.classList.toggle('on',N===6&&F===1&&C===6);
+    pNew.classList.toggle('on',N===6&&F===1&&C===7);
+  }
+  [n,f,c].forEach(function(el){el.addEventListener('input',render);});
+  pOld.addEventListener('click',function(){n.value=6;f.value=1;c.value=6;render();});
+  pNew.addEventListener('click',function(){n.value=6;f.value=1;c.value=7;render();});
+  render();
+})();
+</script>
+</body>
+</html>

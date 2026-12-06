@@ -13,6 +13,11 @@
 > - **Trace** an evaluate-and-replan loop through a rejected step, and count what the rejection costs.
 > - **Size** an executed-step cap from the plan and the retries you allow.
 
+```guide
+src: /guides/rag/advanced-agents/planning-reflection-and-reasoning-patterns/plan-and-execute-vs-react-decompose-execute-replan.html
+title: Plan-and-execute vs ReAct; decompose, execute, replan
+```
+
 A Larkspur Cloud customer wants to cancel an annual plan. The answer needs up to six handbook facts: the refund rule, how long a refund takes, what happens to the servers, how long data is kept, what an export includes and how fast support answers. The search for the refund rule comes back with the passage on refund timing instead. The search ran without error. Whether that passage reaches the customer depends on how the agent decides its steps.
 
 [T7.1](../../agentic-systems/the-agent-loop-and-tool-calling/the-agent-loop-and-tool-calling-overview.md) and [T7.2](../../agentic-systems/react-agents-and-langchain-create-agent/react-agents-and-langchain-create-agent-overview.md) built the ReAct loop, where the model reads each result and then decides the next step:

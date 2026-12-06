@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Routing by handler and by model tier — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How a router picks one handler from a closed set of labels, and how a cheap triage call decides who pays for reasoning: an interview guide for lesson 2 of T7.3.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+.thesis code,.takeaways code{background:#2A2F3A;border-color:#4A5060;color:#F0F1F4}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+select{font-family:var(--mono);font-size:12.5px;width:100%;padding:6px 8px;border:1px solid var(--hairline);border-radius:6px;background:var(--card);color:var(--ink)}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.f-grid.two{grid-template-columns:repeat(2,1fr)}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.f-grid.two,.nb-grid{grid-template-columns:1fr}
+  .calc-presets{margin-left:0;flex-wrap:wrap}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Agent Foundations</span><span class="c-wide">/</span><span class="c-wide">T7.3 Agentic Workflow Patterns</span><span class="c-wide">/</span><span class="c-wide">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T7.3 · Lesson 2</div>
+    <h1>Routing by handler and by model tier</h1>
+    <p class="standfirst">One label from a closed set picks the handler, and a cheap triage call decides who pays for reasoning. This guide covers both routers, the recorded payoff table, the confusion matrix behind it, and why a router should err toward the expensive model.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T7 Agent Foundations</b></span>
+      <span>Module <b>T7.3 Agentic Workflow Patterns</b></span>
+      <span>Based on <b>Building Effective Agents</b> (Anthropic, December 2024)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The model writes one label; <em>plain code dispatches</em>. When the label picks a model tier, hard work sent to the cheap tier costs more than overspend, so lean toward hard and escalate before answering.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two routers</a>
+      <a href="#s3"><span class="n">03</span> Routing by handler</a>
+      <a href="#s4"><span class="n">04</span> Routing by model tier</a>
+      <a href="#s5"><span class="n">05</span> Payoff and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: tickets are not all the same kind</h2></div>
+        <p>Lesson 1 of T7.3 sent every request down one chain. <strong>Routing</strong> classifies the input once and sends it down exactly one specialist path.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur’s tickets differ: <em>I want my money back</em> belongs in billing, <em>my server will not boot</em> in technical support. And some questions that read like lookups need arithmetic: <em>Can I get a refund after 45 days?</em></p>
+        </div>
+        <p>This lesson routes on two axes. The first picks a <strong>handler</strong>. The second picks a <strong>model</strong>: a cheap model triages each request as easy or hard, so reasoning prices are paid only on the traffic that needs them.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you make sure the model’s routing answer always lands on a real path? And when the router picks a model tier, which of its two mistakes costs more, and which way should it lean?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two routers, one shape</h2></div>
+        <p>Both routers have the same two-part shape as the lesson 1 gate: a model makes a small, constrained decision, and a pure function acts on it.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Router A</span>
+            <h3>By handler: which path runs</h3>
+            <ul>
+              <li>A constrained classifier returns one label: <em>story</em>, <em>poem</em> or <em>joke</em>.</li>
+              <li>A dictionary maps the label to a node, with <em>story</em> as the default.</li>
+              <li>A fourth category is one more label, one node and one edge.</li>
+            </ul>
+            <p class="fitline">Cost: <b>2 LLM calls per request</b>, however many handlers exist.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Router B</span>
+            <h3>By model tier: who pays for reasoning</h3>
+            <ul>
+              <li>A cheap triage call labels the request <em>easy</em> or <em>hard</em>.</li>
+              <li>Easy stays on <code>gpt-4o-mini</code>; hard goes to <code>o4-mini</code> with reasoning effort high.</li>
+              <li>Both answering nodes send the same prompt.</li>
+            </ul>
+            <p class="fitline">Cost: <b>1 triage call on every request</b>, reasoning only on hard traffic.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Do requests need different handling?</strong> Route by handler: for Larkspur, the closed set is the ticket queue (billing, technical, sales).</li>
+          <li><strong>Do requests need different amounts of reasoning?</strong> Route by model tier, and measure the router on labelled requests.</li>
+          <li><strong>Is the triage unsure?</strong> Escalate to the reasoning tier before answering, not after a bad answer.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Router by handler</th><th>Router by model tier</th></tr></thead>
+          <tbody>
+            <tr><td><strong>The model decides</strong></td><td>one content type from a closed set</td><td>easy or hard, from the question text alone</td></tr>
+            <tr><td><strong>Code decides</strong></td><td>the label-to-node map and its default</td><td>which model answers each label</td></tr>
+            <tr><td><strong>What a wrong route costs</strong></td><td>a fluent answer from the wrong queue</td><td>overspend, or a confident wrong answer</td></tr>
+            <tr><td><strong>The test that matters</strong></td><td>routing decisions on labelled tickets</td><td>a confusion matrix against true difficulty</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Router A: one label from a closed set</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 830 220" role="img" aria-label="Routing by handler: the request goes to a classifier that returns one label, story, poem or joke. A dictionary lookup in code, with story as the default, sends it to exactly one of the story, poem or joke handlers.">
+            <defs>
+              <marker id="a2G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a2I" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="80" width="110" height="58" rx="8" class="dg-node"/>
+            <text x="61" y="113" text-anchor="middle" class="dg-label">request</text>
+            <line x1="116" y1="109" x2="138" y2="109" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2I)"/>
+            <!-- "story, poem or joke" 19 => 160.8 -->
+            <rect x="142" y="80" width="210" height="58" rx="8" class="dg-nodeA"/>
+            <text x="247" y="104" text-anchor="middle" class="dg-label" fill="#2F4BD8">classify: one label</text>
+            <text x="247" y="122" text-anchor="middle" class="dg-label" fill="#2F4BD8">story, poem or joke</text>
+            <line x1="352" y1="109" x2="376" y2="109" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2I)"/>
+            <!-- "dict lookup, in code" 20 => 168 -->
+            <rect x="380" y="80" width="200" height="58" rx="8" class="dg-node"/>
+            <text x="480" y="104" text-anchor="middle" class="dg-label">dict lookup, in code</text>
+            <text x="480" y="122" text-anchor="middle" class="dg-label">default: story</text>
+            <line x1="580" y1="109" x2="636" y2="39" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2I)"/>
+            <line x1="580" y1="109" x2="636" y2="109" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2I)"/>
+            <line x1="580" y1="109" x2="636" y2="179" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2I)"/>
+            <!-- "story handler" 13 => 117.6 -->
+            <rect x="640" y="14" width="180" height="50" rx="8" class="dg-nodeA"/>
+            <text x="730" y="43" text-anchor="middle" class="dg-label" fill="#2F4BD8">story handler</text>
+            <rect x="640" y="84" width="180" height="50" rx="8" class="dg-nodeA"/>
+            <text x="730" y="113" text-anchor="middle" class="dg-label" fill="#2F4BD8">poem handler</text>
+            <rect x="640" y="154" width="180" height="50" rx="8" class="dg-nodeA"/>
+            <text x="730" y="183" text-anchor="middle" class="dg-label" fill="#2F4BD8">joke handler</text>
+          </svg>
+          <figcaption>Router A: the model writes one label; a lookup in code picks the single handler that runs.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>A constrained classifier</h4>
+            <p>The model returns structured output whose only field is a content type limited to <em>story</em>, <em>poem</em> or <em>joke</em>. It cannot answer with a label the graph has no edge for.</p>
+          </div>
+          <div class="step">
+            <h4>A pure condition function</h4>
+            <p>A dictionary maps the stored label to a node name, with <em>story</em> as the default. Even an unexpected label lands on a real node.</p>
+          </div>
+          <div class="step">
+            <h4>Exactly one handler runs</h4>
+            <p>Each request costs two LLM calls, one to classify and one in the chosen handler. The LCEL version dispatches with a branch runnable that runs exactly one specialist chain and must have a default.</p>
+          </div>
+        </div>
+
+        <h3>The recorded routes</h3>
+        <p class="muted small">The test uses phrasing that implies a category without naming it.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Request</th><th>Routed to</th><th>Expected</th></tr></thead>
+          <tbody>
+            <tr><td><em>Tell me something funny about artificial intelligence</em></td><td>joke</td><td>joke</td></tr>
+            <tr><td><em>I want to hear a tale about a brave knight</em></td><td>story</td><td>story</td></tr>
+            <tr><td><em>Create something poetic about the ocean</em></td><td>poem</td><td>poem</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Three requests, three correct routes, two LLM calls each. The LCEL test calls the classifier a second time to print the label, so that demo spends three calls per request where the router alone needs two.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Router B: routing by model tier</h2></div>
+        <p>The second router picks a model, not a handler. Easy work stays on the cheap model; hard work goes to a reasoning model.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Routing by model tier: a request goes to a triage call on gpt-4o-mini that labels it easy or hard. Easy goes to the cheap tier, gpt-4o-mini. Hard, or unsure, goes to the reasoning tier, o4-mini with reasoning effort high at temperature 1. Both tiers get the same prompt.">
+            <defs>
+              <marker id="b2G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b2N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="80" width="110" height="58" rx="8" class="dg-node"/>
+            <text x="61" y="113" text-anchor="middle" class="dg-label">request</text>
+            <line x1="116" y1="109" x2="146" y2="109" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2N)"/>
+            <!-- "triage: easy or hard" 20 => 168 -->
+            <rect x="150" y="80" width="200" height="58" rx="8" class="dg-nodeB"/>
+            <text x="250" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">triage: easy or hard</text>
+            <text x="250" y="122" text-anchor="middle" class="dg-label" fill="#0B7A5C">gpt-4o-mini</text>
+            <path d="M 350 100 L 410 100 L 410 46 L 476 46" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2N)"/>
+            <text x="402" y="72" text-anchor="end" class="dg-label" fill="#0B7A5C">easy</text>
+            <path d="M 350 118 L 410 118 L 410 170 L 476 170" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2N)"/>
+            <text x="402" y="152" text-anchor="end" class="dg-label" fill="#0B7A5C">hard or unsure</text>
+            <!-- "cheap tier" -->
+            <rect x="480" y="20" width="220" height="54" rx="8" class="dg-nodeB"/>
+            <text x="590" y="43" text-anchor="middle" class="dg-label" fill="#0B7A5C">cheap tier</text>
+            <text x="590" y="61" text-anchor="middle" class="dg-label" fill="#0B7A5C">gpt-4o-mini</text>
+            <!-- "o4-mini, effort high" 20 => 168 -->
+            <rect x="480" y="134" width="220" height="74" rx="8" class="dg-nodeB"/>
+            <text x="590" y="156" text-anchor="middle" class="dg-label" fill="#0B7A5C">reasoning tier</text>
+            <text x="590" y="174" text-anchor="middle" class="dg-label" fill="#0B7A5C">o4-mini, effort high</text>
+            <text x="590" y="192" text-anchor="middle" class="dg-label" fill="#0B7A5C">temperature 1</text>
+            <!-- note: "same prompt to both" 19 => 160.8 -->
+            <line x1="700" y1="47" x2="740" y2="90" stroke="#8A90A0" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="700" y1="171" x2="740" y2="128" stroke="#8A90A0" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <rect x="740" y="84" width="174" height="50" rx="8" class="dg-node"/>
+            <text x="827" y="105" text-anchor="middle" class="dg-label">same prompt</text>
+            <text x="827" y="122" text-anchor="middle" class="dg-label">to both tiers</text>
+          </svg>
+          <figcaption>Router B: the triage call is the only extra cost on every request. Any difference in the answers belongs to the model.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Triage on the cheap model</h4>
+            <p><code>gpt-4o-mini</code> labels each request <em>easy</em> or <em>hard</em>. It predicts difficulty from the question text and never observes it.</p>
+          </div>
+          <div class="step">
+            <h4>Answer on the chosen tier, with the same prompt</h4>
+            <p>Easy goes to <code>gpt-4o-mini</code>, hard to <code>o4-mini</code> with <code>reasoning_effort="high"</code>. Both nodes send the same prompt.</p>
+          </div>
+          <div class="step">
+            <h4>Two details on the first real call</h4>
+            <p>O-series reasoning models accept only the default temperature, so the reasoning tier runs at 1. The reasoning-effort setting only means something to a reasoning model.</p>
+          </div>
+        </div>
+
+        <h3>The labelled workload</h3>
+        <p class="muted small">Seven requests, mixed the way real traffic is, mostly easy. Each carries its true difficulty and an expected answer.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Kind</th><th>Requests</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Easy (4)</strong></td><td>extract an order id from a shipping note; name the capital of Portugal; convert 2:45 pm to 24-hour time; reply with the word <em>ok</em></td></tr>
+            <tr><td><strong>Hard (3)</strong></td><td>a deploy-schedule puzzle with ordering constraints; which key an LRU cache evicts; the total wait under exponential backoff</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>A router means nothing without “cheaper than what”. The comparison is against sending everything to the cheap model and everything to the reasoning model, on the same labelled workload.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The payoff table, the confusion matrix and failures</h2></div>
+
+        <h3>Three strategies on seven requests</h3>
+        <p class="muted small">An answer counts as correct when the expected value appears as a whole word in it.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Strategy</th><th>Correct</th><th>Answering time, total</th><th>Reasoning calls</th></tr></thead>
+          <tbody>
+            <tr><td>All cheap</td><td class="num">71% (5 of 7)</td><td class="num">5.2 s</td><td class="num">0 of 7</td></tr>
+            <tr><td><strong>Routed</strong></td><td class="num"><strong>86% (6 of 7)</strong></td><td class="num"><strong>13.4 s</strong></td><td class="num"><strong>1 of 7</strong></td></tr>
+            <tr><td>All reasoning</td><td class="num">100% (7 of 7)</td><td class="num">20.1 s</td><td class="num">7 of 7</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Read the table for its shape. Routed accuracy should sit near all-reasoning while its reasoning-call count sits near all-cheap. The time column counts answering calls only; the routed strategy also pays one triage call per request, seven in all.</p>
+
+        <h3>The router’s confusion matrix</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Sent to reasoning</th><th>Sent to cheap</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Truly hard</strong></td><td>1 (the deploy puzzle)</td><td><strong>2</strong> (LRU: wrong answer; backoff: right)</td></tr>
+            <tr><td><strong>Truly easy</strong></td><td class="num">0</td><td class="num">4</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A <strong>confusion matrix</strong> is a table of predicted against true labels. The two kinds of mistake cost different things:</p>
+        <ul>
+          <li><strong>Easy sent to reasoning</strong>: overspend. Bounded, and visible on the bill.</li>
+          <li><strong>Hard sent to cheap</strong>: a confident wrong answer. Invisible until someone acts on it.</li>
+        </ul>
+
+        <h3>Four planted or recorded failures</h3>
+        <div class="f-grid two">
+          <div class="fcard">
+            <div class="fh">The free-text label</div>
+            <span class="k">Risk</span>
+            <p class="small">The model answers “I think they want a poem”. No edge matches the string, so dispatch fails.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The closed set makes this answer impossible to return.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The unknown label</div>
+            <span class="k">Risk</span>
+            <p class="small">A label slips through that the map does not know, and lookup fails mid-request.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The default sends it to the story handler.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The silent downgrade</div>
+            <span class="k">Risk</span>
+            <p class="small">Hard work sent to the cheap tier. In the recorded run it happened twice and cost one wrong answer.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Bias the triage prompt toward <em>hard</em> on borderline cases and accept some overspend as insurance.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The nervous router</div>
+            <span class="k">Risk</span>
+            <p class="small">A router that sends everything to <em>hard</em> is worse than no router: the full reasoning bill plus a triage call on every request.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Watch the reasoning-call count against the all-reasoning baseline.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Which way to fall back</span>
+          <p>“Answer on the cheap model, detect a bad answer, retry on reasoning” only works with a reliable wrong-answer detector, and that detector can miss exactly the confident errors a silent downgrade produces. A measured detector can support a cheap-first fallback. Without one, escalate on uncertainty before answering.</p>
+        </div>
+
+        <h3>In practice: the 45-day refund question</h3>
+        <p class="muted">The handbook makes monthly plans non-refundable and prorates annual refunds after day 30: the unused whole months come back, minus a 15% early-termination fee. An illustrative trace through both routers:</p>
+        <div class="choice"><span class="tick">1</span><p><b>Pick a queue.</b> The handler router, with labels billing, technical or sales, picks billing, which is correct.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Triage.</b> The tier router labels from the question text alone, and the question reads like a lookup, so it may be labelled easy.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Answer.</b> The answer needs the plan type, then for an annual plan the unused whole months (10 of 12 at day 45) minus the 15% fee. On the cheap tier that is a confident wrong amount, with nothing in the reply that looks broken.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Measure.</b> Add questions like this one, labelled hard, to the set the router is scored on, and re-read the confusion matrix after every triage-prompt change.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Ask for one label from a closed set.</b> Structured output with one constrained field, so the model cannot return a label the graph has no edge for.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Dispatch in plain code, with a default.</b> A dictionary from label to node; an unexpected label still lands on a real node.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Send both tiers the same prompt.</b> Any difference in the answers then belongs to the model.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Compare against both baselines.</b> All cheap and all reasoning, on one labelled workload, before claiming the router saves anything.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read the confusion matrix, not just accuracy.</b> It separates overspend from the silent downgrade.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Escalate before answering.</b> Lean triage toward hard on borderline cases; fall back cheap-first only with a measured detector.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>State the shape</h4><p>The model makes one constrained decision; a pure function acts on it. Same as the lesson 1 gate.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Close the label set</h4><p>Structured output limited to the allowed labels, a dictionary dispatch and a default route.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Count the calls</h4><p>Two per request for the handler router, however many handlers. One triage call on every request for the tier router.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Show the payoff</h4><p>Routed 86% with 1 of 7 reasoning calls, against 71% all cheap and 100% all reasoning.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Name the costly error</h4><p>The silent downgrade: hard work on the cheap tier gives a confident wrong answer, worse than overspend.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Pick the fallback direction</h4><p>Escalate on uncertainty before answering. Cheap-first needs a measured wrong-answer detector.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Constrained output</strong></td><td>One field limited to the closed set; free text such as “I think they want a poem” cannot come back.</td></tr>
+            <tr><td><strong>Dispatch</strong></td><td>A pure condition function or a branch runnable with a default; one more category is one label, one node, one edge.</td></tr>
+            <tr><td><strong>Model tiers</strong></td><td><code>gpt-4o-mini</code> for triage and easy work, <code>o4-mini</code> at reasoning effort high and temperature 1 for hard work.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>A labelled workload, both baselines, whole-word grading, a confusion matrix re-read after every prompt change.</td></tr>
+            <tr><td><strong>Cost asymmetry</strong></td><td>Overspend is bounded and visible; the silent downgrade is invisible until someone acts on it.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The payoff table rests on seven questions, so one question moves accuracy by 14 points: it shows a shape, not a ranking of models. Grading is a token match, so an answer that states the right value in other words counts as wrong. Times and triage labels come from a single recorded run; the notebook ships without outputs, and a rerun can route differently. The 45-day trace is illustrative, on the handbook’s rule. A measured wrong-answer detector for a cheap-first fallback is an extension you would propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Routing in LangGraph</h4>
+            <p class="small muted">The story, poem or joke router with a constrained label and a default route.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/02a_routing_langgraph.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/02a_routing_langgraph.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Routing by model tier</h4>
+            <p class="small muted">Triage, two tiers, the three-strategy payoff table and the confusion matrix.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/02b_routing_by_model_tier.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/02b_routing_by_model_tier.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Routing with a branch runnable</h4>
+            <p class="small muted">The LCEL version: one specialist chain runs, and the branch must have a default.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/optional/notebook/02c_routing_lcel_runnable_branch.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/optional/notebook/02c_routing_lcel_runnable_branch.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live LLM calls against your API keys and quotas, including reasoning-model calls in the model-tier notebook.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A router asks the model for one label from a closed set and dispatches in plain code, with a default route. Each request costs two calls however many handlers exist.</li>
+            <li>Routing by model tier pays reasoning prices only on hard traffic: in the recorded run, 86% correct with 1 of 7 reasoning calls, against 71% all cheap and 100% all reasoning.</li>
+            <li>The silent downgrade, hard work sent to the cheap tier, costs more than overspend. Lean triage toward hard on borderline cases and escalate before answering, not after.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the content router classify into a fixed set of labels instead of free text?</summary>
+          <div class="a"><p>With the label limited to story, poem or joke, the model cannot return a value the graph has no edge for, which a free-text answer like “I think they want a poem” could. A pure function then maps the label to a node, with a default so even an unexpected label lands somewhere.</p></div>
+        </details>
+        <details>
+          <summary>A Larkspur customer asks whether they can get a refund after 45 days. Why is this a risky question for the model-tier router?</summary>
+          <div class="a"><p>It looks like a lookup but needs proration arithmetic, so triage may label it easy and send it to the cheap tier. That is a silent downgrade: the cheap model can return a confident wrong answer. Put questions like it in the labelled set the router is measured on.</p></div>
+        </details>
+        <details>
+          <summary>A teammate proposes answering on the cheap model first and retrying on the reasoning model when the answer is bad. Why is this risky?</summary>
+          <div class="a"><p>It needs a reliable wrong-answer detector, and the detector can miss the confident errors a cheap model makes on hard questions. A measured detector may support the fallback, but without one, escalate on uncertainty before answering and bias triage toward hard on borderline cases.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T7.3: lesson 3, parallelisation, keeps all the work but runs it at once: several branches in parallel, merged into one answer.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Routing by handler and by model tier · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

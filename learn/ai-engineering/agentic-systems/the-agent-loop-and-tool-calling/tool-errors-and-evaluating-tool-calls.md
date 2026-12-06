@@ -13,6 +13,11 @@
 > - **Choose** between returning an error from the tool and catching the exception in the loop.
 > - **Score** tool selection, tool input and synthesis separately from the same message trace.
 
+```guide
+src: /guides/rag/agentic-systems/the-agent-loop-and-tool-calling/tool-errors-and-evaluating-tool-calls.html
+title: Tool errors and evaluating tool calls
+```
+
 Lesson 4 of T7.1 closed the loop from the tool node back to the model. This lesson asks what travels along that edge when a call fails.
 
 A Larkspur customer asks the support agent *Is my server web-9 up?* The customer has no server called web-9, and the status tool raises an error. With LangGraph's default settings, that error escapes the graph and the customer gets no answer at all.

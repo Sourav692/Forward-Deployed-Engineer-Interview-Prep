@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Discover and reflective code generation — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Planning how to reason before the answer, and running generated code as the critic after it: an interview guide for lesson 5 of T8.1.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1100px){.crumbs .c-mid{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Advanced Agents</span><span class="c-wide">/</span><span class="c-wide">T8.1</span><span class="c-mid">Planning, Reflection &amp; Reasoning Patterns</span><span class="c-wide">/</span><span>Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T8.1 · Lesson 5</div>
+    <h1>Self-Discover and reflective code generation</h1>
+    <p class="standfirst">Spend extra calls before the answer on how to reason, or after it on running what the model wrote. This guide covers Self-Discover’s four stages, the puzzle that measures it, the generate-check-retry loop with the interpreter as critic, and how to choose between them.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T8 Advanced Agents</b></span>
+      <span>Module <b>T8.1 Planning, Reflection &amp; Reasoning Patterns</b></span>
+      <span>Based on <b>Self-Discover</b> (Zhou et al., 2024)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A reasoning structure makes the checks mandatory but adds no knowledge, and <em>an exception is evidence where a reviewer’s opinion is not</em>. Neither one sees code that runs and is wrong.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Before or after</a>
+      <a href="#s3"><span class="n">03</span> Self-Discover</a>
+      <a href="#s4"><span class="n">04</span> Execution as the critic</a>
+      <a href="#s5"><span class="n">05</span> Cost, runs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a recommendation that drops one constraint</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur’s sales assistant gets the same kind of question every day: <em>which plan and server sizes fit this workload?</em> The answer depends on several constraints at once (server count, peak memory, backup needs). A customer runs <strong>five servers</strong>, and the assistant recommends <strong>Starter, which allows three</strong>. The reply reads well and is still invalid.</p>
+        </div>
+        <p>Lessons 3 and 4 of T8.1 spent their extra calls after a draft existed, on critique and verification. This lesson spends them in two other places. <strong>Before</strong> the answer, the model works out how to reason about this kind of problem. <strong>After</strong> the answer, a critic runs the output instead of reading it.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A model can do each step of a multi-constraint task and still skip one, and a code critic that only reads code trusts its own guess about bugs. Where do you spend extra calls to fix each failure, and what does each fix leave behind?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Before the answer or after it</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A, before</span>
+            <h3>Self-Discover</h3>
+            <ul>
+              <li>Three stages compose a reasoning plan for the <em>type</em> of task.</li>
+              <li>Built from a fixed catalog of 10 generic reasoning modules.</li>
+              <li>Only SOLVE sees the specific instance.</li>
+              <li>Fixes a dropped constraint within the model’s reach.</li>
+            </ul>
+            <p class="fitline">Cost: <b>3 calls once</b>, then 1 per instance.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B, after</span>
+            <h3>Execution as the critic</h3>
+            <ul>
+              <li>The generator returns a prefix, the imports and the code.</li>
+              <li>A check runs the imports, then the code.</li>
+              <li>An exception goes back as feedback for the next attempt.</li>
+              <li>Fixes crashes and import errors.</li>
+            </ul>
+            <p class="fitline">Cap: <b><code>MAX_ATTEMPTS = 3</code></b> generations.</p>
+          </div>
+        </div>
+
+        <h3>Four places to spend extra calls</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Where the calls go</th><th>Pattern</th><th>Fixes</th><th>Leaves</th></tr></thead>
+          <tbody>
+            <tr><td>Before the answer, on how to reason</td><td><strong>Self-Discover</strong></td><td>Dropped constraints within the model’s reach</td><td>Reasoning beyond its reach</td></tr>
+            <tr><td>After, on opinion</td><td>Reflection, lesson 3 of T8.1</td><td>Style and structure</td><td>Facts and bugs</td></tr>
+            <tr><td>After, on independent questions</td><td>Chain-of-verification, lesson 4 of T8.1</td><td>Unsupported claims</td><td>Missing claims</td></tr>
+            <tr><td>After, on running the output</td><td><strong>Execution critic</strong></td><td>Crashes and import errors</td><td>Code that runs and is wrong</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Is the failure a skipped step on a task type you see often?</strong> Spend calls before the answer, with Self-Discover.</li>
+          <li><strong>Is the output code, and can you also check its result?</strong> Spend calls on execution, plus assertions or hidden tests.</li>
+          <li>For a one-off question, a discovered structure quadruples the calls for little return.</li>
+        </ol>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: Self-Discover plans the reasoning first</h2></div>
+        <p><strong>Self-Discover</strong> (Zhou et al., 2024) has the model compose a reasoning plan for the type of task before it attempts any instance.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 190" role="img" aria-label="Self-Discover: SELECT picks modules from a catalog of 10, ADAPT rewords each for the task type, IMPLEMENT orders them into a reasoning plan. These three see only the task type and run once. SOLVE runs per instance, uses the plan, and returns a worked trace and a typed answer.">
+            <defs>
+              <marker id="aI5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- bracket over the first three -->
+            <path d="M 6 44 L 6 34 L 648 34 L 648 44" fill="none" stroke="#8A90A0" stroke-width="1.2"/>
+            <text x="327" y="24" text-anchor="middle" class="dg-label">task type only: run once, reused</text>
+            <path d="M 684 44 L 684 34 L 914 34 L 914 44" fill="none" stroke="#8A90A0" stroke-width="1.2"/>
+            <text x="799" y="24" text-anchor="middle" class="dg-label">once per instance</text>
+            <!-- SELECT: "a catalog of 10" 15 => 132 -->
+            <rect x="6" y="54" width="190" height="80" rx="8" class="dg-nodeA"/>
+            <text x="101" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">SELECT</text>
+            <text x="101" y="100" text-anchor="middle" class="dg-label" fill="#2F4BD8">modules from</text>
+            <text x="101" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">a catalog of 10</text>
+            <line x1="196" y1="94" x2="228" y2="94" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aI5)"/>
+            <!-- ADAPT: "for the task type" 17 => 146.4 -->
+            <rect x="232" y="54" width="190" height="80" rx="8" class="dg-nodeA"/>
+            <text x="327" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">ADAPT</text>
+            <text x="327" y="100" text-anchor="middle" class="dg-label" fill="#2F4BD8">reword each</text>
+            <text x="327" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">for the task type</text>
+            <line x1="422" y1="94" x2="454" y2="94" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aI5)"/>
+            <!-- IMPLEMENT: "reasoning plan" 14 => 124.8 -->
+            <rect x="458" y="54" width="190" height="80" rx="8" class="dg-nodeA"/>
+            <text x="553" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">IMPLEMENT</text>
+            <text x="553" y="100" text-anchor="middle" class="dg-label" fill="#2F4BD8">an ordered</text>
+            <text x="553" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">reasoning plan</text>
+            <line x1="648" y1="94" x2="680" y2="94" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aI5)"/>
+            <!-- SOLVE: "worked trace + answer" 21 => 175.2 -->
+            <rect x="684" y="54" width="230" height="80" rx="8" class="dg-nodeA"/>
+            <text x="799" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">SOLVE</text>
+            <text x="799" y="100" text-anchor="middle" class="dg-label" fill="#2F4BD8">plan + one instance</text>
+            <text x="799" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">worked trace + answer</text>
+            <text x="327" y="164" text-anchor="middle" class="dg-label">named, inspectable moves you can read before any instance</text>
+          </svg>
+          <figcaption>Pattern A: the first three stages never see an instance, so their output is reusable across the type.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>SELECT picks from a fixed catalog</h4>
+            <p>The notebook’s catalog has 10 generic reasoning modules, among them Decomposition, Constraint Propagation, Case Analysis and Verification.</p>
+          </div>
+          <div class="step">
+            <h4>ADAPT rewords each module for the task type</h4>
+            <p>The model only selects and rewords entries, which keeps the structure made of named, inspectable moves instead of an opaque chain of thought.</p>
+          </div>
+          <div class="step">
+            <h4>IMPLEMENT orders the instructions</h4>
+            <p>A structured plan with numbered steps: the discovered structure, still not an answer.</p>
+          </div>
+          <div class="step">
+            <h4>SOLVE applies the structure to one instance</h4>
+            <p>It returns a worked trace and a typed answer, told to skip no step, verification included.</p>
+          </div>
+        </div>
+
+        <h3>A puzzle with a known answer</h3>
+        <p>Priya, Quinn and Rae each take one interview slot, 9:00 AM, 11:00 AM or 2:00 PM, under four clues: (1) Priya is not at 9:00; (2) Quinn is earlier than Rae; (3) if Priya is at 2:00, then Quinn is at 9:00; (4) Rae is not at 11:00. Code brute-forces all six assignments, so every model answer is checked against a ground truth nobody typed in by hand.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Priya</th><th>Quinn</th><th>Rae</th><th>Clues broken</th></tr></thead>
+          <tbody>
+            <tr><td class="num">9:00</td><td class="num">11:00</td><td class="num">2:00</td><td>1</td></tr>
+            <tr><td class="num">9:00</td><td class="num">2:00</td><td class="num">11:00</td><td>1, 2, 4</td></tr>
+            <tr><td class="num"><strong>11:00</strong></td><td class="num"><strong>9:00</strong></td><td class="num"><strong>2:00</strong></td><td><strong>none</strong></td></tr>
+            <tr><td class="num">11:00</td><td class="num">2:00</td><td class="num">9:00</td><td>2</td></tr>
+            <tr><td class="num">2:00</td><td class="num">9:00</td><td class="num">11:00</td><td>4</td></tr>
+            <tr><td class="num">2:00</td><td class="num">11:00</td><td class="num">9:00</td><td>2, 3</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Direct answer</th><th>Self-Discover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Reads</strong></td><td>The puzzle and “final answer only”</td><td>The discovered structure plus the puzzle, skip no step</td></tr>
+            <tr><td><strong>Calls</strong></td><td>One per sample, five samples</td><td>Three discovery calls once, then one SOLVE per sample, three samples</td></tr>
+            <tr><td><strong>Sampling</strong></td><td>Temperature 0.7, typed assignment</td><td>Temperature 0.7, typed assignment</td></tr>
+            <tr><td><strong>Recorded result</strong></td><td>Between 0 of 5 and 2 of 6 right</td><td>3 of 3, 4 of 4 and 2 of 3 right</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The usual wrong answer puts Rae at 11:00, which breaks clue 4; with Priya at 2:00 and Quinn at 9:00 it is the only clue broken. The structure added no knowledge. It made enumerating the cases and checking every clue against the final assignment mandatory instead of optional. On a harder five-person version, <code>gpt-4o-mini</code> failed with and without the structure.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: execution as the critic</h2></div>
+        <p>The optional notebook of lesson 3 of T8.1 showed a critic that reads code and trusts its own guess about bugs. The reflective code-generation agent replaces that critic with the Python interpreter: run the generated code and treat any exception as the feedback for the next attempt.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 330" role="img" aria-label="Generate, check, retry: the generator returns a prefix, imports and code. A check runs the imports, then the code. If both run, the router ends the run. If either fails, the error becomes feedback asking the model to reflect and give the full solution. A router in code checks MAX_ATTEMPTS = 3: under the cap it returns to the generator, at the cap it stops with the code still failing.">
+            <defs>
+              <marker id="aG5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="aN5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="aW5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- generate: "prefix, imports, code" 21 => 175.2 -->
+            <rect x="6" y="40" width="220" height="80" rx="8" class="dg-nodeB"/>
+            <text x="116" y="68" text-anchor="middle" class="dg-label" fill="#0B7A5C">generate</text>
+            <text x="116" y="86" text-anchor="middle" class="dg-label" fill="#0B7A5C">prefix, imports, code</text>
+            <text x="116" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">attempts + 1</text>
+            <line x1="226" y1="80" x2="266" y2="80" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN5)"/>
+            <rect x="270" y="46" width="160" height="68" rx="8" class="dg-node"/>
+            <text x="350" y="76" text-anchor="middle" class="dg-label">imports</text>
+            <text x="350" y="94" text-anchor="middle" class="dg-label">run?</text>
+            <line x1="430" y1="80" x2="470" y2="80" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG5)"/>
+            <text x="450" y="70" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="474" y="46" width="180" height="68" rx="8" class="dg-node"/>
+            <text x="564" y="76" text-anchor="middle" class="dg-label">code runs</text>
+            <text x="564" y="94" text-anchor="middle" class="dg-label">with imports?</text>
+            <line x1="654" y1="80" x2="700" y2="80" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG5)"/>
+            <text x="677" y="70" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="704" y="46" width="210" height="68" rx="8" class="dg-node"/>
+            <text x="809" y="76" text-anchor="middle" class="dg-label">done</text>
+            <text x="809" y="94" text-anchor="middle" class="dg-label">router ends run</text>
+            <line x1="350" y1="114" x2="350" y2="166" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG5)"/>
+            <text x="360" y="146" text-anchor="start" class="dg-label">no: import error</text>
+            <line x1="564" y1="114" x2="564" y2="166" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG5)"/>
+            <text x="574" y="146" text-anchor="start" class="dg-label">no: exception</text>
+            <!-- feedback: "reflect, then the full solution" 31 => 247.2 -->
+            <rect x="270" y="170" width="384" height="64" rx="8" class="dg-nodeB"/>
+            <text x="462" y="196" text-anchor="middle" class="dg-label" fill="#0B7A5C">feedback: the real error</text>
+            <text x="462" y="214" text-anchor="middle" class="dg-label" fill="#0B7A5C">reflect, then the full solution</text>
+            <line x1="270" y1="202" x2="230" y2="202" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN5)"/>
+            <!-- cap: "MAX_ATTEMPTS = 3" 16 => 139.2 -->
+            <rect x="6" y="170" width="220" height="64" rx="8" class="dg-warn"/>
+            <text x="116" y="196" text-anchor="middle" class="dg-label" fill="#9A4A0A">router, in code</text>
+            <text x="116" y="214" text-anchor="middle" class="dg-label" fill="#9A4A0A">MAX_ATTEMPTS = 3</text>
+            <line x1="116" y1="170" x2="116" y2="124" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aN5)"/>
+            <text x="128" y="152" text-anchor="start" class="dg-label" fill="#0B7A5C">under cap: retry</text>
+            <line x1="116" y1="234" x2="116" y2="262" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#aW5)"/>
+            <!-- stop: "stop, still failing" 19 => 160.8 -->
+            <rect x="6" y="266" width="220" height="56" rx="8" class="dg-node"/>
+            <text x="116" y="290" text-anchor="middle" class="dg-label">3 attempts used:</text>
+            <text x="116" y="307" text-anchor="middle" class="dg-label">stop, still failing</text>
+            <text x="590" y="296" text-anchor="middle" class="dg-label">the check runs the imports first, then the code with them</text>
+          </svg>
+          <figcaption>Pattern B: the router ends on success or at the attempt cap. Only the generator calls the model.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Three fields from the generator</h4>
+            <p>A <strong>prefix</strong> describing the approach, the <strong>imports</strong> and the <strong>code</strong>. Splitting them lets the checker run the imports first, so a missing library produces a precise message.</p>
+          </div>
+          <div class="step">
+            <h4>The exception becomes the next prompt</h4>
+            <p>The code runs with the imports. An exception goes back to the generator as a user message that names the error, asks the model to say what went wrong and asks for the full solution again.</p>
+          </div>
+          <div class="step">
+            <h4>A pure router stops it</h4>
+            <p>The run ends when the code runs or after <code>MAX_ATTEMPTS = 3</code> generations.</p>
+          </div>
+        </div>
+
+        <h3>The repair path, traced</h3>
+        <p class="muted small">Models rarely fail on demand, so the notebook plants the failure: its first generator call returns code that uses <code>statistics</code> without importing it. The lesson replayed the graph without a model, with a stub second attempt that adds the import.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>What happens</th><th>State</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Generate</strong></td><td>Imports empty; the code prints the mean and median of eight numbers through <code>statistics</code></td><td>attempts 1</td></tr>
+            <tr><td><strong>2. Check</strong></td><td>Imports run cleanly, because there are none; the code raises <code>NameError</code></td><td>error flag yes</td></tr>
+            <tr><td><strong>3. Feedback</strong></td><td>The exception name and text, a request to reflect and a request for the full solution</td><td>1 attempt of 3: back to the generator</td></tr>
+            <tr><td><strong>4. Finish</strong></td><td>Imports now include <code>statistics</code>; no exception, one line of output</td><td>2 attempts, error flag no</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: running model-written code</span>
+          <p>The notebook executes the generated code directly on the machine. That is acceptable for a small, self-contained task. Anything untrusted belongs in a sandbox, such as the hosted code interpreter from T7.1.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Cost, proven paths and failure cases</h2></div>
+
+        <h3>What the structure costs</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Instances of the type</th><th>Direct answers</th><th>Self-Discover</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td class="num">1 call</td><td class="num">3 + 1 = 4 calls</td></tr>
+            <tr><td class="num">3</td><td class="num">3 calls</td><td class="num">3 + 3 = 6 calls</td></tr>
+            <tr><td class="num">100</td><td class="num">100 calls</td><td class="num">3 + 100 = 103 calls</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The structure pays off on a task type you see often, where its fixed cost spreads thin. For a one-off question it quadruples the calls.</p>
+
+        <h3>Three paths, two of them without asking the model to fail</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Run</th><th>Generator</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Real task: a pandas pivot table</strong></td><td>The model</td><td>Usually runs on the first attempt, the happy path</td></tr>
+            <tr><td><strong>Repair path</strong></td><td>The planted missing import, then the real model</td><td>The check raises a <code>NameError</code>, the model sees the real error and repairs the import</td></tr>
+            <tr><td><strong>The cap</strong></td><td>A stub that always returns code raising an error, no LLM calls</td><td>Stops after exactly 3 attempts and reports the code as still failing</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The dropped constraint</div>
+            <span class="k">Risk</span>
+            <p class="small">An answer that satisfies most clues and quietly ignores one: Rae at 11:00, or Starter for five servers.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A discovered structure that enumerates cases and checks every constraint against the final answer.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">A ground truth computed in code, over several samples.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Runs but wrong</div>
+            <span class="k">Risk</span>
+            <p class="small">Code that executes cleanly and computes the wrong result. The execution critic cannot see it, because wrong output raises no exception.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Add assertions or hidden tests, as lesson 3’s ten-test parser check does.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Expected values checked in code, outside the generator’s view.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The unfixable environment</div>
+            <span class="k">Risk</span>
+            <p class="small">A task that needs an API key, a network call or a model download fails for reasons no rewrite of the code can repair.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The attempt cap ends the loop and reports the code as still failing.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Prove the cap with a stub that always errors, as the notebook does.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: fitting a Larkspur plan</h3>
+        <p class="muted">An illustrative application to the sales question, using the handbook’s limits:</p>
+        <div class="choice"><span class="tick">1</span><p><b>Discover once</b> on the task type “fit a workload to a Larkspur plan and server sizes”. Start from the hardest constraint: the server count fixes the plan (Starter up to 3, Business up to 50, Enterprise unlimited), then each server’s peak memory picks its size (Small 4 GB, Medium 16 GB, Large 64 GB), then check every constraint against the final answer.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Solve per question.</b> Five servers, one peaking at 40 GB, gets Business and a Large server for that workload, because Medium has 16 GB. The final check catches a Starter answer.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Verify in code.</b> The plan limits and sizes fit in a table, and a short function checks every answer the way the brute force checked the puzzle.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Run what is written.</b> A sizing script for the customer goes through an execution critic with test inputs and assertions before it is shared.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Build the structure from a fixed catalog.</b> Selecting and rewording named modules keeps the plan inspectable before any instance is solved.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the instance out of discovery.</b> SELECT, ADAPT and IMPLEMENT see only the task type, so one structure serves every instance.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Compute the ground truth in code.</b> Brute-force the six assignments instead of typing an answer key by hand.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Split imports from code.</b> Running the imports first turns a missing library into a precise message.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Prove the repair and the cap with stubs.</b> A planted bug and an always-failing stub make both paths repeatable without asking the model to fail.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Sandbox untrusted code.</b> Direct execution suits a small, self-contained task only.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failure</h4><p>The dropped constraint: an answer that reads well and ignores one rule.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Walk the four stages</h4><p>SELECT, ADAPT, IMPLEMENT on the task type; SOLVE per instance.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Measure against code</h4><p>Brute-force ground truth; direct answers 0 of 5 to 2 of 6, structured 3 of 3, 4 of 4, 2 of 3.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>State the ceiling</h4><p>The structure adds no knowledge; the five-person puzzle failed either way.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Make execution the critic</h4><p>Prefix, imports, code; exceptions as feedback; <code>MAX_ATTEMPTS = 3</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Close the gap</h4><p>Code that runs can be wrong: add tests, and sandbox anything untrusted.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cost</strong></td><td>3 discovery calls once, then 1 per instance: 4 calls for one question, 103 for a hundred.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Ground truth by brute force; several samples at temperature 0.7; one puzzle is not a frequency estimate.</td></tr>
+            <tr><td><strong>Control flow</strong></td><td>Imports checked before code; the error as a user message; a pure router on success or the cap.</td></tr>
+            <tr><td><strong>Testing the loop</strong></td><td>The planted missing import, the always-failing stub, the happy path on a pandas pivot table.</td></tr>
+            <tr><td><strong>Safety</strong></td><td>Direct execution on the machine for small tasks only; a sandbox such as the hosted code interpreter otherwise.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The puzzle accuracies come from the notebook’s recorded <code>gpt-4o-mini</code> runs, not reruns, and sampled answers vary. Table 1 was recomputed from the notebook’s clue check; one small puzzle shows the dropped constraint without measuring how often it happens. The lesson’s trace of the repair path used a stub for attempt 2, where the real model may need more than one try. The Larkspur sizing flow is illustrative: present it as a design you would propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Self-Discover</h4>
+            <p class="small muted">The four stages on the interview-slot puzzle, scored against a brute-force ground truth.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05a_self_discover.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05a_self_discover.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Reflective code generation</h4>
+            <p class="small muted">Generate, check, retry, with the planted import bug and the always-failing stub.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05b_reflective_code_generation_agent.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/05b_reflective_code_generation_agent.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live LLM calls against your API keys and quotas. The code-generation notebook runs model-written code with <code>exec</code> on your machine.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Self-Discover composes a reasoning plan from a fixed catalog for a task type, once, and reuses it for every instance. It makes checks like case analysis and final verification mandatory, and helps only within the model’s reach.</li>
+            <li>Measure a reasoning strategy against a ground truth computed in code, over several samples. The puzzle’s direct answers dropped a constraint, and the structured answers mostly did not.</li>
+            <li>Running generated code makes the critique evidence. Cap the retries, prove the repair and the cap with stubs, and add tests, because code that runs can still be wrong.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why do the SELECT, ADAPT and IMPLEMENT stages never see the specific puzzle?</summary>
+          <div class="a"><p>They work out how to reason about the task type, so their output is a reusable structure for every instance of that type and can be inspected before any instance is solved. Only SOLVE sees the instance, and it follows the structure step by step.</p></div>
+        </details>
+        <details>
+          <summary>The direct answers to the interview-slot puzzle usually put Rae at 11:00 AM. What went wrong, and what did the discovered structure change?</summary>
+          <div class="a"><p>That assignment breaks clue 4, which says Rae is not at 11:00, so the model dropped one constraint. The structure did not add knowledge. It made enumerating the cases and checking every clue against the final assignment mandatory, and the structured answers were right far more often.</p></div>
+        </details>
+        <details>
+          <summary>A code-generation agent with an execution critic reports success, yet the function returns wrong totals. How did that pass, and what should be added?</summary>
+          <div class="a"><p>The critic only checks that the imports and the code run without an exception, and wrong output raises none. Add assertions or hidden tests with expected values, so the check measures correctness as well as whether the code runs.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T8.1: lesson 6, self-consistency, tree of thoughts and LATS, spends extra calls on several reasoning paths at once and keeps the best.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Self-Discover and reflective code generation · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>
