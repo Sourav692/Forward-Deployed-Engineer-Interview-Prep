@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research assistant with MCP and LangGraph — Forward Deployed Prep</title>
+<meta name="description" content="How a LangGraph tool loop uses tools from two MCP servers, where the conversation and the saved research live, and what three session lifetimes cost in recorded traffic: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agent Protocols: MCP &amp; A2A</span><span class="c-mid">/</span><span>T12.3</span><span class="c-mid">MCP Applications &amp; RAG over MCP</span><span class="c-sm">/</span><span class="c-sm">Lesson 6</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T12.3 · Lesson 6</div>
+    <h1>Research assistant with MCP and LangGraph</h1>
+    <p class="standfirst">The graph thinks and the servers act. The conversation and the saved research live in different processes, and one line of client code decides how often a server starts. This guide walks the research assistant's tool loop, locates its two memories, and compares three session lifetimes with recorded traffic.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T12 Agent Protocols: MCP &amp; A2A</b></span>
+      <span>Module <b>T12.3 MCP Applications &amp; RAG over MCP</b></span>
+      <span>Lesson <b>6 of T12.3</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>MCP changes only <em>where the tools come from</em>; the LangGraph loop is unchanged. What it adds is a session lifetime, and the default opens <em>a new server process for every tool call</em>. Hold one session for a conversation.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Graph and servers</a>
+      <a href="#s3"><span class="n">03</span> One question, traced</a>
+      <a href="#s4"><span class="n">04</span> How long a session lives</a>
+      <a href="#s5"><span class="n">05</span> Recorded counts and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the project</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a server that starts ten times</h2></div>
+        <p>Larkspur's support team builds a research assistant. It keeps findings about the product, such as refund rules and status-page history, in a searchable store, and crawls the web for anything new. An analyst asks three follow-up questions, and the assistant answers each with three tool calls.</p>
+        <div class="callout blue">
+          <span class="lbl">What the default costs</span>
+          <p>With the client's default tools, each of those nine calls opens a new session. Recorded on the course's handbook server, that conversation shape starts the server <strong>ten times</strong> and exchanges <strong>68 messages</strong>. A client that holds one session starts it <strong>once</strong> and sends <strong>23</strong>.</p>
+        </div>
+        <p>The code that decides this is one line long. Nothing in the answers shows it; only the server's process count does.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You connect a LangGraph agent to two MCP servers for a multi-turn research chat. Where does each kind of memory live, how long does a server session last, and how do you prove the server is not restarting on every call?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>A graph that thinks, servers that act</h2></div>
+        <p><code>client.py</code> builds the graph. Two MCP servers, both launched over stdio from <code>mcp.json</code>, supply every tool it can call.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">The client</span>
+            <h3>The LangGraph tool loop</h3>
+            <ul>
+              <li><code>MultiServerMCPClient(mcp_json).get_tools()</code> turns every tool of both servers into a LangChain tool.</li>
+              <li><code>llm.bind_tools(tools)</code> shows them to Ollama's <code>qwen3</code>.</li>
+              <li><code>ToolNode(tools=tools)</code> runs whichever the model picks; <code>tools_condition</code> routes.</li>
+              <li>A system prompt says: search saved research before crawling, and save what you find.</li>
+            </ul>
+            <p class="fitline">Holds <b>the conversation</b>, in <code>MemorySaver</code>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">The servers</span>
+            <h3>research_server and firecrawl_server</h3>
+            <ul>
+              <li><strong>research_server</strong> (the project's <code>server.py</code>) keeps research in Chroma, one database per topic under <code>research_chroma_dbs/&lt;topic&gt;/</code>.</li>
+              <li><strong>firecrawl_server</strong> is the published <code>firecrawl-mcp</code> package, started with <code>npx -y</code>, which scrapes the web.</li>
+              <li>The client copies <code>FIRECRAWL_API_KEY</code> from its environment into that server's <code>env</code> before it connects.</li>
+            </ul>
+            <p class="fitline">Holds <b>the saved research</b>, on disk.</p>
+          </div>
+        </div>
+
+        <h3>The research server's five tools</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>save_research_data(content, topic)</code></td><td>Saves a list of texts to the topic. Skips any text whose MD5 hash is already in the topic's <code>content_hashes.json</code>.</td></tr>
+            <tr><td><code>search_research_data(query, topic, max_results=5)</code></td><td>Searches one topic's saved research.</td></tr>
+            <tr><td><code>list_research_topics()</code></td><td>Lists the topics on disk.</td></tr>
+            <tr><td><code>get_topic_info(topic)</code></td><td>Reports on one topic.</td></tr>
+            <tr><td><code>delete_research_topic(topic)</code></td><td>Deletes a topic's database.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Two memories, two processes</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Memory</th><th>Held by</th><th>Lasts</th><th>Seen by</th></tr></thead>
+          <tbody>
+            <tr><td><strong>The conversation</strong></td><td>The client's <code>MemorySaver</code>, thread <code>research_session</code></td><td>Until <code>client.py</code> exits</td><td>This client only</td></tr>
+            <tr><td><strong>Saved research</strong></td><td>The research server's Chroma databases on disk</td><td>Across sessions and restarts</td><td>Any host that connects, Claude Desktop included (the <code>research_server</code> entry in lesson 2 of T12.3's config)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The graph is the tool loop from T7.1 The Agent Loop &amp; Tool Calling and T9.4 RAG as an Agent Tool, unchanged. MCP changes only where the tools come from.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>One question through the assistant</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="The assistant's graph: START to chat_node, then tools_condition routes to tool_node when the model calls a tool, and tool_node returns results to chat_node; with no call the graph ends. tool_node reaches research_server and firecrawl_server over stdio. MemorySaver checkpoints the conversation under thread research_session">
+            <defs>
+              <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <circle cx="36" cy="94" r="28" class="dg-node"/>
+            <text x="36" y="98" text-anchor="middle" class="dg-label">START</text>
+            <line x1="64" y1="94" x2="84" y2="94" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arA)"/>
+            <rect x="88" y="66" width="190" height="56" rx="8" class="dg-nodeA"/>
+            <text x="183" y="89" text-anchor="middle" class="dg-label" fill="#2F4BD8">chat_node</text>
+            <text x="183" y="107" text-anchor="middle" class="dg-label" fill="#2F4BD8">qwen3 + bind_tools</text>
+            <line x1="278" y1="94" x2="286" y2="94" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arB)"/>
+            <polygon points="380,50 474,94 380,138 288,94" class="dg-nodeA"/>
+            <text x="381" y="98" text-anchor="middle" class="dg-label" fill="#2F4BD8">tools_condition</text>
+            <line x1="474" y1="94" x2="496" y2="94" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arB)"/>
+            <text x="487" y="58" text-anchor="middle" class="dg-label" fill="#2F4BD8">tools</text>
+            <rect x="500" y="66" width="170" height="56" rx="8" class="dg-nodeA"/>
+            <text x="585" y="89" text-anchor="middle" class="dg-label" fill="#2F4BD8">tool_node</text>
+            <text x="585" y="107" text-anchor="middle" class="dg-label" fill="#2F4BD8">ToolNode(tools)</text>
+            <!-- loop back on top -->
+            <path d="M 585 66 L 585 28 L 183 28 L 183 62" fill="none" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arB)"/>
+            <text x="384" y="20" text-anchor="middle" class="dg-label" fill="#2F4BD8">ToolMessage back to the model</text>
+            <!-- end -->
+            <line x1="380" y1="138" x2="380" y2="174" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arA)"/>
+            <text x="392" y="162" class="dg-label">no call</text>
+            <circle cx="380" cy="204" r="26" class="dg-node"/>
+            <text x="380" y="208" text-anchor="middle" class="dg-label">END</text>
+            <!-- memory -->
+            <rect x="88" y="168" width="190" height="56" rx="8" class="dg-node"/>
+            <text x="183" y="191" text-anchor="middle" class="dg-label">MemorySaver</text>
+            <text x="183" y="209" text-anchor="middle" class="dg-label">research_session</text>
+            <line x1="183" y1="122" x2="183" y2="164" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arA)"/>
+            <!-- servers -->
+            <line x1="670" y1="86" x2="716" y2="60" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arC)"/>
+            <line x1="670" y1="102" x2="716" y2="150" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arC)"/>
+            <text x="698" y="100" text-anchor="middle" class="dg-label" fill="#0B7A5C">stdio</text>
+            <rect x="720" y="20" width="194" height="72" rx="8" class="dg-nodeB"/>
+            <text x="817" y="44" text-anchor="middle" class="dg-label" fill="#0B7A5C">research_server</text>
+            <text x="817" y="62" text-anchor="middle" class="dg-label" fill="#0B7A5C">Chroma per topic</text>
+            <text x="817" y="80" text-anchor="middle" class="dg-label" fill="#0B7A5C">5 tools</text>
+            <rect x="720" y="118" width="194" height="72" rx="8" class="dg-nodeB"/>
+            <text x="817" y="142" text-anchor="middle" class="dg-label" fill="#0B7A5C">firecrawl_server</text>
+            <text x="817" y="160" text-anchor="middle" class="dg-label" fill="#0B7A5C">npx -y firecrawl-mcp</text>
+            <text x="817" y="178" text-anchor="middle" class="dg-label" fill="#0B7A5C">web scraping</text>
+          </svg>
+          <figcaption>The assistant's graph is the ordinary LangGraph tool loop. MCP supplies the tools; the conversation is checkpointed in the client.</figcaption>
+        </figure>
+
+        <p>The lesson steps through one illustrative question, "What have we saved about Larkspur's refund window, and is there anything newer?", read from <code>client.py</code>, <code>server.py</code> and <code>mcp.json</code>. No model ran; the topic and tool choices are illustrative.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>chat_node: search first</h4>
+            <p>Following the system prompt, the model calls <code>search_research_data</code> with topic <code>larkspur_refunds</code>. <code>tools_condition</code> sees a tool call and routes to <code>tool_node</code>.</p>
+          </div>
+          <div class="step">
+            <h4>tool_node: a session for one call</h4>
+            <p>The adapter opens a new session to <code>research_server</code>: a new process, a handshake, the call, then <code>tools/list</code>, then exit. Saved results come back as text, each with a "Similarity" line computed as <code>1 - distance</code>.</p>
+            <p class="small muted"><strong>Same caveat as lesson 5 of T12.3:</strong> on a default Chroma collection that number is not the cosine.</p>
+          </div>
+          <div class="step">
+            <h4>chat_node, then tool_node: crawl</h4>
+            <p>The model wants newer sources and calls a Firecrawl scrape tool. <code>npx -y firecrawl-mcp</code> starts Node for this one call, with the API key in its environment.</p>
+          </div>
+          <div class="step">
+            <h4>chat_node, then tool_node: save</h4>
+            <p>The model calls <code>save_research_data</code> with the new texts and the same topic. New texts are embedded and stored; texts whose MD5 hash is already saved are skipped.</p>
+          </div>
+          <div class="step">
+            <h4>chat_node: answer</h4>
+            <p>No tool call, so <code>tools_condition</code> goes to END. <code>MemorySaver</code> checkpoints the conversation under thread <code>research_session</code>.</p>
+          </div>
+        </div>
+
+        <h3>Topic names become directories</h3>
+        <p>Topic names come from the model and become directory names. The server checks every one with <code>topic_dir</code>: it accepts 3 to 63 letters, digits, <code>_</code> and <code>-</code>, starting with a letter or digit, and refuses any path that resolves outside <code>research_chroma_dbs</code>. Lesson 7 of T12.3 shows what that check stops once the server is shared.</p>
+        <div class="callout">
+          <span class="lbl">Fix before it runs</span>
+          <p><code>client.py</code> imports <code>ChatPromptTemplate</code> and <code>MessagesPlaceholder</code> from <code>langchain.prompts</code>, which raises <code>ModuleNotFoundError</code> under langchain 1.4.7. They live in <code>langchain_core.prompts</code>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>How long a session lives</h2></div>
+        <p><code>MultiServerMCPClient.get_tools()</code> returns tools with no open connection behind them. Its docstring in langchain-mcp-adapters 0.3.2 says: "A new session will be created for each tool call". For a stdio server, a new session is a new process.</p>
+        <p>The <code>tools/list</code> after each call comes from the SDK. mcp 1.30.0's <code>ClientSession</code> validates each tool result against the tool's output schema, and a session that has not cached that tool's schema lists the tools first. A held session pays for that listing once; a session per call pays for it every time.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 214" role="img" aria-label="Server processes for three questions with three tool calls each. Session per tool call: ten processes, 68 messages. Session per question: three processes, 33 messages. Hold one session: one process, 23 messages">
+            <text x="430" y="14" text-anchor="middle" class="dg-label" fill="#8A90A0">server processes, 3 questions × 3 tool calls</text>
+            <!-- row 1: per call -->
+            <rect x="6" y="28" width="200" height="48" rx="8" class="dg-node"/>
+            <text x="106" y="48" text-anchor="middle" class="dg-label">per tool call</text>
+            <text x="106" y="66" text-anchor="middle" class="dg-label">get_tools() default</text>
+            <rect x="220" y="34" width="38" height="36" rx="5" class="dg-node"/>
+            <rect x="264" y="34" width="38" height="36" rx="5" class="dg-nodeA"/>
+            <rect x="308" y="34" width="38" height="36" rx="5" class="dg-nodeA"/>
+            <rect x="352" y="34" width="38" height="36" rx="5" class="dg-nodeA"/>
+            <rect x="396" y="34" width="38" height="36" rx="5" class="dg-nodeA"/>
+            <rect x="440" y="34" width="38" height="36" rx="5" class="dg-nodeA"/>
+            <rect x="484" y="34" width="38" height="36" rx="5" class="dg-nodeA"/>
+            <rect x="528" y="34" width="38" height="36" rx="5" class="dg-nodeA"/>
+            <rect x="572" y="34" width="38" height="36" rx="5" class="dg-nodeA"/>
+            <rect x="616" y="34" width="38" height="36" rx="5" class="dg-nodeA"/>
+            <text x="676" y="49" class="dg-label">10 starts</text>
+            <text x="676" y="67" class="dg-label">68 messages, 19,726 bytes</text>
+            <!-- row 2: per question -->
+            <rect x="6" y="92" width="200" height="48" rx="8" class="dg-node"/>
+            <text x="106" y="112" text-anchor="middle" class="dg-label">per question</text>
+            <text x="106" y="130" text-anchor="middle" class="dg-label">06 app.py pattern</text>
+            <rect x="220" y="98" width="140" height="36" rx="5" class="dg-nodeA"/>
+            <text x="290" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">question 1</text>
+            <rect x="367" y="98" width="140" height="36" rx="5" class="dg-nodeA"/>
+            <text x="437" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">question 2</text>
+            <rect x="514" y="98" width="140" height="36" rx="5" class="dg-nodeA"/>
+            <text x="584" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">question 3</text>
+            <text x="676" y="113" class="dg-label">3 starts</text>
+            <text x="676" y="131" class="dg-label">33 messages, 12,131 bytes</text>
+            <!-- row 3: hold -->
+            <rect x="6" y="156" width="200" height="48" rx="8" class="dg-nodeB"/>
+            <text x="106" y="176" text-anchor="middle" class="dg-label" fill="#0B7A5C">hold one session</text>
+            <text x="106" y="194" text-anchor="middle" class="dg-label" fill="#0B7A5C">client.session(...)</text>
+            <rect x="220" y="162" width="434" height="36" rx="5" class="dg-nodeB"/>
+            <text x="437" y="184" text-anchor="middle" class="dg-label" fill="#0B7A5C">one process for all 3 questions</text>
+            <text x="676" y="177" class="dg-label" fill="#0B7A5C">1 start</text>
+            <text x="676" y="195" class="dg-label" fill="#0B7A5C">23 messages, 9,963 bytes</text>
+          </svg>
+          <figcaption>One bar is one server process. In the top row the grey bar is the initial get_tools() listing; each blue bar is one tool call.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Session per tool call: the get_tools() default</h4>
+            <p>Every call starts the server, initialises, calls the tool, lists tools again and exits. There is one start for the initial <code>get_tools()</code> listing, then one per call.</p>
+            <p class="small muted"><strong>Trade-off:</strong> no lifecycle code, which is why it is the quickstart, and the costliest pattern.</p>
+          </div>
+          <div class="step">
+            <h4>Session per question</h4>
+            <p>Open a session inside the request handler, as the 06 <code>app.py</code> does in lesson 5 of T12.3. Each question gets one process: initialise, <code>tools/list</code>, its tool calls, exit.</p>
+            <p class="small muted"><strong>Trade-off:</strong> questions are isolated from each other and it suits a request handler such as Streamlit's, at one start per question.</p>
+          </div>
+          <div class="step">
+            <h4>Hold one session for the conversation</h4>
+            <p>Open it with <code>async with client.session("research_server") as session:</code>, then load its tools with <code>load_mcp_tools(session)</code>. One start and one discovery cover the whole conversation.</p>
+            <p class="small muted"><strong>Trade-off:</strong> one process and one handshake, and server-side state stays in memory for as long as the session lives.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Measure your own server</span>
+          <p>Message counts are not latency, and the lab times nothing, because start-up cost depends on the machine and the server. Log one line on the server's <strong>stderr</strong> at start-up, never stdout, and count the lines per conversation.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The recorded counts, and the failure cases</h2></div>
+        <p>The module's interactive lab records the real JSON-RPC traffic of the Larkspur handbook server under all three patterns, with a scripted model so every run makes the same calls. Versions: mcp 1.30.0, fastmcp 3.4.11, langchain-mcp-adapters 0.3.2.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Questions × calls per question</th><th>Hold one session</th><th>Session per question (06 app.py)</th><th>Session per tool call (07 client)</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1 × 1</td><td>1 start, 7 messages</td><td>1 start, 7 messages</td><td>2 starts, 12 messages</td></tr>
+            <tr><td class="num">3 × 2</td><td>1 start, 17 messages, 6,966 bytes</td><td>3 starts, 27 messages, 9,136 bytes</td><td><strong>7 starts, 47 messages, 13,476 bytes</strong></td></tr>
+            <tr><td class="num">3 × 3</td><td>1 start, 23 messages, 9,963 bytes</td><td>3 starts, 33 messages, 12,131 bytes</td><td><strong>10 starts, 68 messages, 19,726 bytes</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The gap grows with the conversation. With one call, holding a session and opening one per question are the same; at nine calls the per-call default sends 68 messages against 23 for a held session.</p>
+
+        <div class="callout">
+          <span class="lbl">Start-up work multiplies too</span>
+          <p>The lab counts messages. On a real server each start also pays for the work done at import time: the research server builds its Ollama embeddings client at every start, and <code>npx -y firecrawl-mcp</code> starts Node for every crawl.</p>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The server restarts on every call</div>
+            <span class="k">Risk</span>
+            <p class="small">The <code>get_tools()</code> default opens a session per tool call: 10 starts for a 3 × 3 conversation.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Hold one session with <code>client.session(...)</code> and <code>load_mcp_tools(session)</code>.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">One stderr line at server start-up; count the lines per conversation.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The conversation vanishes on exit</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>MemorySaver</code> keeps the thread only until <code>client.py</code> exits, while the saved research persists on disk.</p>
+            <div class="row"><span class="k ctl">Source behaviour</span>
+            <p class="small">The lesson places the two memories in different processes with different lifetimes.</p></div>
+            <div class="row"><span class="k ctl">Interview improvement</span>
+            <p class="small">If conversations must survive restarts, propose a persistent checkpointer; the lesson does not build one.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A model-written topic becomes a path</div>
+            <span class="k">Risk</span>
+            <p class="small">Topic names come from the model and become directory names under <code>research_chroma_dbs</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>topic_dir</code> accepts 3 to 63 safe characters and refuses paths that resolve outside the root.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Lesson 7 of T12.3 runs five topics through <code>topic_dir</code> offline.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the loop ordinary.</b> <code>chat_node</code>, <code>tools_condition</code> and <code>ToolNode</code> are the standard LangGraph tool loop. Swapping local tools for MCP tools changes one line of tool loading.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Search before you crawl.</b> The system prompt tells the model to check saved research first and save what it finds, so repeat questions can be answered from the store.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Deduplicate on save.</b> <code>save_research_data</code> skips any text whose MD5 hash is already in the topic's <code>content_hashes.json</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pass secrets through the server's env.</b> The client copies <code>FIRECRAWL_API_KEY</code> into the Firecrawl server's <code>env</code> before connecting.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Validate model-written names.</b> <code>topic_dir</code> checks every topic against a pattern and the resolved root before any tool touches the disk.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Choose the session lifetime on purpose.</b> Hold one session for a conversation; use a session per question when questions must be isolated; accept per-call sessions only for a quickstart.</p></div>
+        <p class="muted small" style="margin-top:14px">Count starts, not answers: a model's replies look the same under all three lifetimes, so only a server-side start-up log shows which one is running.</p>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Split thinking from acting</h4><p>The graph decides; two MCP servers, a research store and a web scraper, supply every tool over stdio.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Show the loop is unchanged</h4><p><code>get_tools()</code>, <code>bind_tools</code>, <code>ToolNode</code>, <code>tools_condition</code>: MCP only changes where tools come from.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Place the two memories</h4><p>Conversation in the client's <code>MemorySaver</code> until exit; research in Chroma on disk for every host.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the session lifetime</h4><p>Per tool call by default, per question in a handler, or held for the conversation.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Quote the counts</h4><p>For 3 × 3: 10 starts and 68 messages per call, 3 and 33 per question, 1 and 23 held.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Say how you would measure</h4><p>One stderr line per start-up, counted per conversation; timings depend on the machine.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Architecture</strong></td><td>One LangGraph client, two stdio servers from <code>mcp.json</code>, tools merged by <code>MultiServerMCPClient</code>.</td></tr>
+            <tr><td><strong>State</strong></td><td>Checkpointer and thread for the conversation; per-topic Chroma databases for research; MD5 deduplication on save.</td></tr>
+            <tr><td><strong>Lifecycle</strong></td><td>Session per call, per question or held; the extra <code>tools/list</code> from output-schema validation.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Processes, messages and bytes per conversation; import-time work such as the embeddings client and Node start-up.</td></tr>
+            <tr><td><strong>Safety</strong></td><td>Model-written topic names checked by <code>topic_dir</code>; a delete tool on the research server.</td></tr>
+            <tr><td><strong>Observability</strong></td><td>Start-up lines on stderr, never stdout, counted per conversation.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lab records the Larkspur handbook server, not the research server or Firecrawl, with a scripted model; the pattern counts carry over, but byte totals depend on each server's schemas and results. The walkthrough follows the code with no model run, and a real <code>qwen3</code> may skip the search, crawl twice or save nothing. No timings were measured. A persistent checkpointer or a latency budget are extensions to <em>propose</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the project</h2></div>
+        <p>This lesson has no notebook. It is built on the 07 project in the module's projects folder, plus the session-lifetime lab in the lesson folder.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Project</span>
+            <h4>The LangGraph client</h4>
+            <p class="small muted">The tool loop, <code>MemorySaver</code> and the per-call tools from <code>get_tools()</code>. Fix the prompts import first.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/07_research_assistant_with_mcp_and_langgraph/client.py" target="_blank" rel="noopener">client.py on GitHub ↗</a>
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/07_research_assistant_with_mcp_and_langgraph/mcp.json" target="_blank" rel="noopener">mcp.json on GitHub ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Project</span>
+            <h4>The research server</h4>
+            <p class="small muted">Five tools over per-topic Chroma databases, with <code>topic_dir</code> and MD5 deduplication.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/07_research_assistant_with_mcp_and_langgraph/server.py" target="_blank" rel="noopener">server.py on GitHub ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Lab</span>
+            <h4>Session-lifetime lab</h4>
+            <p class="small muted">Recorded JSON-RPC traffic under all three session patterns.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/mandatory/theory/06_research_assistant_with_mcp_and_langgraph/interactive/session-lifetime-lab.html" target="_blank" rel="noopener">Lab source on GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>The whole project is in <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p11_agent_protocols/m40_mcp_applications/projects/07_research_assistant_with_mcp_and_langgraph" target="_blank" rel="noopener">the 07 project folder on GitHub</a>. Clone the repository and use its <code>uv</code> environment; the client needs a local Ollama with <code>qwen3</code>, Node for <code>npx</code>, and <code>FIRECRAWL_API_KEY</code> in its environment.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Crawls go through Firecrawl with your API key, and <code>delete_research_topic</code> removes a topic's database from disk.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>MCP changes only where the tools come from. The LangGraph tool loop stays the same, with the graph thinking and the servers acting.</li>
+            <li>Conversation memory lives in the client's checkpointer and ends with the process; research saved by the server persists on disk for every host that connects.</li>
+            <li>Hold one session for a conversation. A session per tool call needs no lifecycle code but restarts the server on every call, so measure start-ups with one stderr line.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The research assistant has two memories. Where does each live, and how long does it last?</summary>
+          <div class="a"><p>The client's <code>MemorySaver</code> keeps the conversation for the thread <code>research_session</code> and loses it when <code>client.py</code> exits. The research server keeps findings in Chroma on disk, across sessions and for any host that connects, Claude Desktop included.</p></div>
+        </details>
+        <details>
+          <summary>For 3 questions with 3 tool calls each, what does the lab record for holding one session versus a session per tool call?</summary>
+          <div class="a"><p>Holding one session: 1 start, 23 messages, 9,963 bytes. A session per tool call, as in the 07 client: 10 starts, 68 messages, 19,726 bytes. A session per question sits between, at 3 starts, 33 messages and 12,131 bytes.</p></div>
+        </details>
+        <details>
+          <summary>You turn the research assistant into a chat that holds long conversations. Which session pattern should the client use, and why not the get_tools default?</summary>
+          <div class="a"><p>Hold one session per conversation: <code>async with client.session("research_server") as session:</code> then <code>load_mcp_tools(session)</code>, for one process and one handshake. The <code>get_tools()</code> default opens a session per tool call, the costliest pattern: every start rebuilds the Ollama embeddings client, and <code>npx -y firecrawl-mcp</code> starts Node for every crawl. Log one stderr line at server start-up to count the starts.</p></div>
+        </details>
+        <details>
+          <summary>Why does a session per tool call send a tools/list after every call?</summary>
+          <div class="a"><p>mcp 1.30.0's <code>ClientSession</code> validates each tool result against the tool's output schema. A new session has no cached schema, so it lists the tools first. A held session pays for that listing once.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T12.3: lesson 7 moves this research server to an EC2 instance and asks who can reach it and what a model-written topic can do to its disk.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Research assistant with MCP and LangGraph · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>
