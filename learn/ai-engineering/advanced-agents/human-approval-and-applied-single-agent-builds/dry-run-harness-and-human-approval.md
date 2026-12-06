@@ -13,6 +13,11 @@
 > - **Diagnose** an unclear answer and an edit made after review, and say why each one must stop the post.
 > - **Choose** where the dry run sits in the graph, and what the approval has to cover.
 
+```guide
+src: /guides/rag/advanced-agents/human-approval-and-applied-single-agent-builds/dry-run-harness-and-human-approval.html
+title: Dry-run harness and human approval
+```
+
 [T8.2](../coding-computer-use-and-deep-agents/coding-computer-use-and-deep-agents-overview.md) gave agents real reach: they write files, run commands and drive a browser. Every one of those agents ends a turn by doing something, and so far nothing stood between the model's decision and its effect.
 
 Larkspur's operations agent drafts posts for the status feed. After the eu-west outage it writes *"The eu-west outage is resolved and all servers are back online. Engineers will publish a root-cause report within 72 hours of recovery."* With a plain tool call, the model proposes the post and the same call publishes it. A wrong number, a promise the engineers never made or a jab at a competitor reaches every customer before anyone reads it.

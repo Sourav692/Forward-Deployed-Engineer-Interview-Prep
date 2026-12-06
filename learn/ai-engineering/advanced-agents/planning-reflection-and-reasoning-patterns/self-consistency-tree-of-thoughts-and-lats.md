@@ -13,6 +13,11 @@
 > - **Explain** why legal moves and two-number states are judged in code, not by the model.
 > - **Choose** whether a Larkspur question deserves tree search at all.
 
+```guide
+src: /guides/rag/advanced-agents/planning-reflection-and-reasoning-patterns/self-consistency-tree-of-thoughts-and-lats.html
+title: Self-consistency, tree of thoughts and LATS
+```
+
 Ask `gpt-4o-mini` how many three-digit numbers have digits that add up to 10. The right answer, counted in code, is 54. In the notebook's prototyping runs the model was right about 40% of the time, and most wrong answers were the same number, 55. Ask five times and take a majority, and you get 55 more reliably than from a single sample.
 
 Lesson 5 of T8.1 spent extra calls on one better path. This lesson spends them on several paths at once and keeps the best, which helps only if something can pick the better path. The notebooks test three patterns on arithmetic, where code checks every answer. The question for Larkspur is whether its support questions have anything like that check.

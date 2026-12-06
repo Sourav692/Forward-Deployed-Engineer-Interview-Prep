@@ -13,6 +13,11 @@
 > - **Trace** a chat-model node through `invoke` and both stream modes, and say why it forgets the last call.
 > - **Choose** between keyword rules and a model label for the routing decision.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-and-langgraph/conditional-edges-and-llm-nodes.html
+title: Conditional edges and LLM nodes
+```
+
 Lesson 1 of T4.3 followed the refund question through the Larkspur support graph and stopped at step 3, where a conditional edge read `route` and picked the billing handler. That step is where most routing bugs live.
 
 Here it fails. A customer asks *Can I export my data after I cancel my plan?* It is a question about data: the customer wants the export page and the 30-day retention window. The graph sends it to billing, and the billing node answers from the cancellation page. Every step ran, nothing raised, and the answer is about the wrong thing.

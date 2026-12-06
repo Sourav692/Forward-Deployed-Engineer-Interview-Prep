@@ -13,6 +13,11 @@
 > - **Diagnose** a reviser that removes a correct claim and calls it a fix.
 > - **Compare** factual verification with critique against a written constitution.
 
+```guide
+src: /guides/rag/advanced-agents/planning-reflection-and-reasoning-patterns/chain-of-verification-and-constitutional-critique.html
+title: Chain-of-verification and constitutional critique
+```
+
 Lesson 3 of T8.1 showed that a critic re-reading its own draft tends to agree with it. If the model did not know a fact was wrong the first time, the draft sitting in the prompt rarely changes its mind.
 
 A Larkspur cancellation draft promises a full refund and 90 days of data retention. Both promises have to be checked against policy before the answer goes out, and asking the same model "is this right?" with the draft in view is the weak check lesson 3 of T8.1 measured.

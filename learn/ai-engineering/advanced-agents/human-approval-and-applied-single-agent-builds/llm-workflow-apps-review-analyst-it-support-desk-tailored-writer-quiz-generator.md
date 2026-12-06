@@ -13,6 +13,11 @@
 > - **Diagnose** the planted failures each check catches: a wrong route, an invented figure, an unsupported quote.
 > - **Choose** between one structured call and a chain of calls by measuring both on the same inputs.
 
+```guide
+src: /guides/rag/advanced-agents/human-approval-and-applied-single-agent-builds/llm-workflow-apps-review-analyst-it-support-desk-tailored-writer-quiz-generator.html
+title: LLM workflow apps: review analyst, IT support desk, tailored writer, quiz generator
+```
+
 Lesson 4 of T8.3 compared a fixed SQL workflow with an agent and found the workflow cheaper, more predictable and easier to test. This lesson applies the fixed workflow to business text: reviews, support tickets, a fact sheet, a PDF.
 
 Larkspur's support queue gets tickets in several languages. A model can read each one, sort it and draft a reply, and most drafts are good. The bad ones read just as well. A draft that tells a customer the annual-plan refund window is 14 days, when the handbook says 30, looks exactly like a correct draft until someone checks the number.

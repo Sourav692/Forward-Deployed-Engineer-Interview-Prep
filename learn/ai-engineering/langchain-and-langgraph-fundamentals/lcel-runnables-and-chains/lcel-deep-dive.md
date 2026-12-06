@@ -13,6 +13,11 @@
 > - **Choose** between `RunnableParallel` and `.assign()` when a later step still needs the original input.
 > - **Trace** the Larkspur RAG chain from question string to prompt variables.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-deep-dive.html
+title: LCEL deep dive
+```
+
 Lesson 1 of T4.2 made every step a Runnable with one input and one output. A chain is several of them joined with `|`, and the Larkspur team's RAG chain looks harmless: a dict that fetches context and keeps the question, then a prompt, a model and a parser. Then someone adds a step that computes a confidence score as a `RunnableParallel`, and the next step fails with a `KeyError` for `question`. The question was there one step earlier. This page explains where it went, starting with what `|` actually does.
 
 ## The pipe is a Python operator

@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tool errors and evaluating tool calls — Forward Deployed Prep</title>
+<meta name="description" content="Where a failed tool call goes under each handle_tool_errors setting, who gets to read it, and how to score a run that finished but was wrong: an interview guide for lesson 5 of T7.1.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Agent Foundations</span><span class="c-wide">/</span><span class="c-wide">T7.1 The Agent Loop &amp; Tool Calling</span><span class="c-wide">/</span><span>Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T7.1 · Lesson 5</div>
+    <h1>Tool errors and evaluating tool calls</h1>
+    <p class="standfirst">Where a failed tool call goes, who gets to read it, and how to score a run that finished but was wrong. This guide covers the two places a call can fail, what LangGraph’s three error settings do with each, and three scores you can take from one message trace.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T7 Agent Foundations</b></span>
+      <span>Module <b>T7.1 The Agent Loop &amp; Tool Calling</b></span>
+      <span>Checked against <b>langgraph 1.2.18</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Choose error routing explicitly: the default returns the model’s mistakes but <em>re-raises the tool’s own errors</em>. Then score tool selection, tool input and synthesis separately, and count the runs that never finished.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two failure points</a>
+      <a href="#s3"><span class="n">03</span> Routing tool errors</a>
+      <a href="#s4"><span class="n">04</span> Scoring tool calls</a>
+      <a href="#s5"><span class="n">05</span> Golden runs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: an error the model never sees</h2></div>
+        <p>Lesson 4 of T7.1 closed the loop from the tool node back to the model. This lesson asks what travels along that edge when a call fails.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur customer asks the support agent <em>Is my server web-9 up?</em> The customer has no server called web-9, and the status tool raises an error. With LangGraph’s default settings, that error escapes the graph and the customer gets no answer at all.</p>
+        </div>
+        <p>The agent loop has two nodes. The <strong>agent node</strong> calls the model. The <strong>tool node</strong> runs every tool call the model asked for and appends one tool message per call. An edge from the tool node back to the agent node lets the model read the results, and a router ends the run when the last model reply has no tool calls.</p>
+        <p>The error text in the web-9 case is useful: “Unknown server 'web-9'; your servers: ['db-1', 'web-1']”. It lists the customer’s real servers, so a model that could read it could ask which one the customer meant. Under the default it never gets the chance.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A tool call fails. Should the run crash, or should the model read the error and recover? And when a run does finish, how do you tell a good answer from one that picked the wrong tool, passed the wrong argument or ignored what the tool returned?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two places a call can fail</h2></div>
+        <p>To isolate the tool node, the lesson fed it a hand-written model reply with one call, which keeps every result deterministic. The tool checks a customer’s servers, web-1 and db-1, and raises an error naming the real servers when asked about any other.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Failure point A</span>
+            <h3>Validation error</h3>
+            <ul>
+              <li>The model sends bad arguments.</li>
+              <li>They fail the schema check before the tool runs.</li>
+              <li>Example: a call naming the argument <code>id</code> instead of <code>server_id</code>.</li>
+              <li>The model’s mistake.</li>
+            </ul>
+            <p class="fitline">Default setting: <b>returned as a message</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Failure point B</span>
+            <h3>Execution error</h3>
+            <ul>
+              <li>The arguments are fine.</li>
+              <li>The tool itself raises.</li>
+              <li>Example: the status of web-9.</li>
+              <li>The tool’s failure, not the model’s.</li>
+            </ul>
+            <p class="fitline">Default setting: <b>re-raised, the run crashes</b>.</p>
+          </div>
+        </div>
+
+        <h3>A valid call and a controlled failure, default settings</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Call</th><th>What came back</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Status of web-1</strong></td><td>A tool message with status <em>success</em>: “web-1: running”</td></tr>
+            <tr><td><strong>Status of web-9</strong></td><td>No tool message. The error escaped: “Unknown server 'web-9'; your servers: ['db-1', 'web-1']”</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>The three error settings</h3>
+        <p>The tool node’s <code>handle_tool_errors</code> setting decides what happens at each failure point. The lesson ran both planted failures under each of its three values, in the LangGraph version the course pins (1.2.18):</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>Bad arguments from the model</th><th>Error raised inside the tool</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Default</strong></td><td>Error message: the missing field, then “Please fix the error and try again.”</td><td><strong>Re-raised: the run crashes</strong></td></tr>
+            <tr><td><code>True</code></td><td>Error message ending “Please fix your mistakes.”</td><td>Error message with the exception text</td></tr>
+            <tr><td><code>False</code></td><td>Re-raised</td><td>Re-raised</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Of the three, only <code>True</code> turns both failures into messages the model can read. The default catches the model’s mistakes but not the tool’s, which is why the web-9 question crashes under it. The table was re-run on langgraph 1.2.18 with <code>langgraph-prebuilt</code> 1.1.1; check it again after an upgrade.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Routing tool errors back to the model</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 340" role="img" aria-label="The two failure points of a tool call. A tool call from the model goes to a schema check; if the arguments do not match, it is a validation error, which the default and True return as a message and False re-raises. If they match, the tool runs; if it raises, it is an execution error, which True returns as a message and the default and False re-raise. Otherwise the result is a success message.">
+            <defs>
+              <marker id="l5g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="l5i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="l5n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- "from the model" 14 => 124.8 -->
+            <rect x="10" y="30" width="140" height="60" rx="8" class="dg-node"/>
+            <text x="80" y="56" text-anchor="middle" class="dg-label">tool call</text>
+            <text x="80" y="74" text-anchor="middle" class="dg-label">from the model</text>
+            <line x1="150" y1="60" x2="176" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#l5g)"/>
+            <!-- "arguments match" 15 => 132 -->
+            <rect x="180" y="30" width="190" height="60" rx="8" class="dg-nodeA"/>
+            <text x="275" y="56" text-anchor="middle" class="dg-label" fill="#2F4BD8">arguments match</text>
+            <text x="275" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">the schema?</text>
+            <line x1="370" y1="60" x2="436" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#l5g)"/>
+            <text x="403" y="52" text-anchor="middle" class="dg-label">yes</text>
+            <!-- "does the tool raise?" 20 => 168 -->
+            <rect x="440" y="30" width="190" height="60" rx="8" class="dg-nodeB"/>
+            <text x="535" y="56" text-anchor="middle" class="dg-label" fill="#0B7A5C">tool runs</text>
+            <text x="535" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">does it raise?</text>
+            <line x1="630" y1="60" x2="696" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#l5g)"/>
+            <text x="663" y="52" text-anchor="middle" class="dg-label">no</text>
+            <!-- "status: success" 15 => 132 -->
+            <rect x="700" y="30" width="210" height="60" rx="8" class="dg-node"/>
+            <text x="805" y="56" text-anchor="middle" class="dg-label">success message</text>
+            <text x="805" y="74" text-anchor="middle" class="dg-label">status: success</text>
+            <line x1="275" y1="90" x2="275" y2="146" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#l5i)"/>
+            <text x="290" y="123" class="dg-label" fill="#2F4BD8">no</text>
+            <line x1="535" y1="90" x2="535" y2="146" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#l5n)"/>
+            <text x="550" y="123" class="dg-label" fill="#0B7A5C">yes</text>
+            <!-- "id, not server_id" 17 => 146.4 -->
+            <rect x="180" y="150" width="190" height="60" rx="8" class="dg-nodeA"/>
+            <text x="275" y="176" text-anchor="middle" class="dg-label" fill="#2F4BD8">validation error</text>
+            <text x="275" y="194" text-anchor="middle" class="dg-label" fill="#2F4BD8">id, not server_id</text>
+            <!-- "execution error" 15 => 132 -->
+            <rect x="440" y="150" width="190" height="60" rx="8" class="dg-nodeB"/>
+            <text x="535" y="176" text-anchor="middle" class="dg-label" fill="#0B7A5C">execution error</text>
+            <text x="535" y="194" text-anchor="middle" class="dg-label" fill="#0B7A5C">unknown web-9</text>
+            <line x1="275" y1="210" x2="275" y2="246" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#l5g)"/>
+            <line x1="535" y1="210" x2="535" y2="246" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#l5g)"/>
+            <text x="10" y="284" class="dg-label">handle_tool_errors</text>
+            <text x="10" y="302" class="dg-label">decides:</text>
+            <!-- "default: message" 16 / "False: re-raised" 16 => 139.2 -->
+            <rect x="180" y="250" width="190" height="78" rx="8" class="dg-node"/>
+            <text x="275" y="273" text-anchor="middle" class="dg-label">default: message</text>
+            <text x="275" y="291" text-anchor="middle" class="dg-label">True: message</text>
+            <text x="275" y="309" text-anchor="middle" class="dg-label">False: re-raised</text>
+            <!-- "default: re-raised" 18 => 153.6 -->
+            <rect x="440" y="250" width="190" height="78" rx="8" class="dg-node"/>
+            <text x="535" y="273" text-anchor="middle" class="dg-label">default: re-raised</text>
+            <text x="535" y="291" text-anchor="middle" class="dg-label">True: message</text>
+            <text x="535" y="309" text-anchor="middle" class="dg-label">False: re-raised</text>
+            <!-- note: "only True returns both" 22 => 182.4 -->
+            <rect x="700" y="250" width="210" height="78" rx="8" class="dg-node"/>
+            <text x="805" y="282" text-anchor="middle" class="dg-label">only True returns</text>
+            <text x="805" y="300" text-anchor="middle" class="dg-label">both as messages</text>
+          </svg>
+          <figcaption>The two failure points, and what each value of <code>handle_tool_errors</code> turns them into (langgraph 1.2.18).</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The model asks for web-9</h4>
+            <p>Message 1 is an AI message that calls the status tool for web-9. The arguments pass the schema, so the tool runs and raises.</p>
+          </div>
+          <div class="step">
+            <h4>Under <code>True</code>, the error becomes a tool message</h4>
+            <p>Message 2 is a tool message with status <em>error</em>: the unknown-server error listing db-1 and web-1, then “Please fix your mistakes.” This text is LangGraph’s real output.</p>
+          </div>
+          <div class="step">
+            <h4>The model reads it and chooses a next step</h4>
+            <p>In the scripted message 3 the model asks for clarification: <em>I can’t find a server called web-9 on your account. Your servers are db-1 and web-1. Which one did you mean?</em> A live model could choose another action, including an unhelpful retry.</p>
+          </div>
+        </div>
+        <p class="muted small">Under the default or <code>False</code>, the same run raises after message 1, before another model turn. An error message lets the model recover; it does not make it recover.</p>
+
+        <h3>Deciding where each error is handled</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Approach</th><th>How it works</th><th>Use it when</th><th>Message status</th></tr></thead>
+          <tbody>
+            <tr><td><strong>The tool returns the error</strong></td><td>A divide tool checks for zero and returns “Error: Division by zero” as its result</td><td>The tool knows the failure in advance: an unknown id, an empty result, an input out of range</td><td><em>success</em></td></tr>
+            <tr><td><strong>The tool raises and the tool node catches it</strong></td><td><code>True</code>, or a custom handler that catches selected exception types</td><td>Failures you cannot list in advance, such as a client library’s errors</td><td><em>error</em></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The setting also accepts a custom message, an exception type or a group of types (catch only those), or a function that formats the message. Either way, write error messages the model can act on, as the web-9 message lists the valid servers, and return only what the customer may see.</p>
+        <div class="callout">
+          <span class="lbl">Letting it escape is a choice too</span>
+          <p>If an exception escapes the graph, your application code must log the failed run and give the user a fallback reply.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Scoring tool calls from the trace</h2></div>
+        <p>A run can finish and still be wrong. The refund question answers correctly under the default setting, yet its first call was malformed and cost an extra round trip. An agent that picks the wrong tool, passes the wrong server id or ignores what the tool returned can also produce a fluent answer. Each is a different failure, so score them separately, from the same trace.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 356" role="img" aria-label="Scoring from one message trace. The trace, holding tool calls, results and the final answer, feeds three scores: tool selection, comparing called names with the golden set, correct on both lab runs; tool input, checking required and pinned arguments, which flags the refund run's q instead of query; and synthesis, judged by a different model on a 1 to 5 scale. The same trace also feeds three per-run counts: rounds per run, error tool messages per tool and crashed runs.">
+            <defs>
+              <marker id="l5g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="l5n2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- "tool calls, results" 19 => 160.8 -->
+            <rect x="10" y="110" width="200" height="90" rx="8" class="dg-node"/>
+            <text x="110" y="139" text-anchor="middle" class="dg-label">message trace</text>
+            <text x="110" y="157" text-anchor="middle" class="dg-label">tool calls, results</text>
+            <text x="110" y="175" text-anchor="middle" class="dg-label">final answer</text>
+            <path d="M 210 140 L 250 140 L 250 52 L 296 52" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#l5n2)"/>
+            <line x1="210" y1="155" x2="296" y2="142" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#l5n2)"/>
+            <path d="M 210 170 L 250 170 L 250 232 L 296 232" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#l5n2)"/>
+            <!-- "names vs golden set" 19 => 160.8 -->
+            <rect x="300" y="20" width="230" height="64" rx="8" class="dg-nodeB"/>
+            <text x="415" y="46" text-anchor="middle" class="dg-label" fill="#0B7A5C">tool selection</text>
+            <text x="415" y="64" text-anchor="middle" class="dg-label" fill="#0B7A5C">names vs golden set</text>
+            <!-- "required + pinned args" 22 => 182.4 -->
+            <rect x="300" y="110" width="230" height="64" rx="8" class="dg-nodeB"/>
+            <text x="415" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">tool input</text>
+            <text x="415" y="154" text-anchor="middle" class="dg-label" fill="#0B7A5C">required + pinned args</text>
+            <!-- "LLM judge, 1 to 5" 17 => 146.4 -->
+            <rect x="300" y="200" width="230" height="64" rx="8" class="dg-nodeB"/>
+            <text x="415" y="226" text-anchor="middle" class="dg-label" fill="#0B7A5C">synthesis</text>
+            <text x="415" y="244" text-anchor="middle" class="dg-label" fill="#0B7A5C">LLM judge, 1 to 5</text>
+            <line x1="530" y1="52" x2="616" y2="52" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#l5g2)"/>
+            <line x1="530" y1="142" x2="616" y2="142" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#l5g2)"/>
+            <line x1="530" y1="232" x2="616" y2="232" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#l5g2)"/>
+            <!-- "both lab runs: correct" 22 => 182.4 -->
+            <rect x="620" y="20" width="290" height="64" rx="8" class="dg-node"/>
+            <text x="765" y="46" text-anchor="middle" class="dg-label">both lab runs: correct</text>
+            <text x="765" y="64" text-anchor="middle" class="dg-label">no model needed</text>
+            <!-- "refund run: q, not query" 24 => 196.8 -->
+            <rect x="620" y="110" width="290" height="64" rx="8" class="dg-node"/>
+            <text x="765" y="136" text-anchor="middle" class="dg-label">refund run: q, not query</text>
+            <text x="765" y="154" text-anchor="middle" class="dg-label">no model needed</text>
+            <!-- "a different, stronger model" 27 => 218.4 -->
+            <rect x="620" y="200" width="290" height="64" rx="8" class="dg-node"/>
+            <text x="765" y="226" text-anchor="middle" class="dg-label">judge with a different,</text>
+            <text x="765" y="244" text-anchor="middle" class="dg-label">ideally stronger, model</text>
+            <line x1="110" y1="200" x2="110" y2="286" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#l5g2)"/>
+            <!-- counts: 72 chars => 542.4 -->
+            <rect x="10" y="290" width="900" height="56" rx="8" class="dg-node"/>
+            <text x="460" y="314" text-anchor="middle" class="dg-label">per-run counts: rounds per run, error tool messages per tool,</text>
+            <text x="460" y="332" text-anchor="middle" class="dg-label">crashed runs (the runs no per-call score can see)</text>
+          </svg>
+          <figcaption>Three scores and three counts from the same trace. Only synthesis needs a model.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Dimension</th><th>Question</th><th>How to score it</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tool selection</strong></td><td>Did it pick the right tool or tools?</td><td>Compare called names with the golden set’s expected calls</td></tr>
+            <tr><td><strong>Tool input</strong></td><td>Were the arguments well formed and relevant?</td><td>Check required arguments are present and pinned values match</td></tr>
+            <tr><td><strong>Synthesis</strong></td><td>Did the answer use what the tools returned, and nothing else?</td><td>An LLM judge or a reference answer</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Separate scores tell you what to fix: a selection drop after a description change points at the description, an input drop at the schema. Confirm the cause from the failing calls first.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Give each golden question its expected calls</h4>
+            <p>The web-1 status and reboot question expects the status tool with server web-1, and the handbook search with any query. <em>How long does a refund take?</em> expects the handbook search alone.</p>
+          </div>
+          <div class="step">
+            <h4>Score selection and input in code</h4>
+            <p>A small scorer reads every tool call from the model’s replies, compares the set of called names with the expected set, and flags any call missing a required argument or carrying the wrong value for a pinned one.</p>
+          </div>
+          <div class="step">
+            <h4>Judge synthesis with another model</h4>
+            <p>Give an <strong>LLM judge</strong> the question, the tool requests, the tool results and the final answer, and ask for a score from 1 to 5 on each of the three dimensions plus a short justification.</p>
+          </div>
+        </div>
+
+        <h3>The trace scorer on two lab runs</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Run</th><th>Selection</th><th>Calls</th><th>Flagged for input</th></tr></thead>
+          <tbody>
+            <tr><td>web-1 status and reboot</td><td>Correct</td><td class="num">2</td><td>None</td></tr>
+            <tr><td>Refund (first call passed <code>q</code>)</td><td>Correct</td><td class="num">2</td><td>The handbook search</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Both runs chose the right tools. The refund run’s first call is flagged because it passed <code>q</code> instead of <code>query</code>; the lab’s trace marks the same call “right tool, missing query”. The scorer is deliberately small: it does not check types, query relevance, call order or duplicate calls, and it assumes it knows every tool name. A production scorer validates against the real tool schemas and flags unknown names.</p>
+
+        <div class="callout green">
+          <span class="lbl">One recorded judgement</span>
+          <p>The trace asks <em>Calculate 15% of 250 and check weather in Paris</em>. The agent calls a calculator (37.5) and a simulated weather tool (65°F, partly cloudy), and its answer includes both. The judge scored it 5, 5 and 5. That is one judgement on a practice trace, not a Larkspur result, and a new judge call may disagree.</p>
+        </div>
+        <p>Two more cautions. The score fields are plain whole numbers, and nothing rejects a 7 without a range check. And one trace scored 5 out of 5 proves little: scores mean something across a fixed golden set, before and after one change, as in the baseline-first method of T5.1.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Four golden questions, three settings, and the failure cases</h2></div>
+        <p>The interactive lab runs Larkspur’s four golden questions through the full loop under each setting. Its tool results and error texts match what LangGraph produces for the same calls byte for byte (12 runs, 0 mismatches); the model’s turns are scripted.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Default</th><th><code>True</code></th><th><code>False</code></th></tr></thead>
+          <tbody>
+            <tr><td><em>Can I export my data after I cancel my plan?</em></td><td>Answered, 4 messages</td><td>Answered, 4</td><td>Answered, 4</td></tr>
+            <tr><td><em>Is my server web-1 running, and does a reboot change its IP address?</em></td><td>Answered, 5</td><td>Answered, 5</td><td>Answered, 5</td></tr>
+            <tr><td><em>Is my server web-9 up?</em> (the tool raises)</td><td><strong>Crashed</strong></td><td>Answered, 4</td><td><strong>Crashed</strong></td></tr>
+            <tr><td><em>How long does a refund take?</em> (the model passes <code>q</code>, not <code>query</code>)</td><td>Answered, 6</td><td>Answered, 6</td><td><strong>Crashed</strong></td></tr>
+            <tr><td><strong>Answered</strong></td><td class="num"><strong>3 of 4</strong></td><td class="num"><strong>4 of 4</strong></td><td class="num"><strong>2 of 4</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <ul>
+          <li><strong>The unknown server is an execution error.</strong> Only <code>True</code> catches it, and the model can then name the customer’s real servers, because the error text lists them.</li>
+          <li><strong>The wrong argument name is a validation error.</strong> The default and <code>True</code> both return it as a message, the model retries with <code>query</code>, and the run costs one extra round trip (6 messages instead of 4). <code>False</code> re-raises it.</li>
+          <li><strong>The two questions with no failure behave the same under every setting.</strong></li>
+        </ul>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The happy-path blind spot</div>
+            <span class="k">Risk</span>
+            <p class="small">A test suite of questions that never fail cannot tell the three settings apart: the export and web-1 questions behave the same under all of them.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Put planted failures in the golden set: an unknown server and a wrong argument name.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">The suite answers a different number of questions under each setting.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The successful failure</div>
+            <span class="k">Risk</span>
+            <p class="small">A tool that returns an error string completes normally, so its tool message has status <em>success</em>. Monitoring that counts error statuses misses every failure a tool reports as text.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Count returned failures another way, or let the tool raise and have the tool node catch it.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Only a caught exception produces status <em>error</em>; check which path each tool uses.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The self-grading judge</div>
+            <span class="k">Risk</span>
+            <p class="small">In the recorded judgement the judge is the agent’s own model, which tends to be lenient on its own work.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Use a different, ideally stronger, model, and range-check its scores.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Check its scores against a few human-graded runs before you trust a trend.</p></div>
+          </div>
+        </div>
+
+        <h3>Counting what never finishes</h3>
+        <p>Per-call scores miss the runs that never produce an answer. Log three counts per run as well:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Count</th><th>What it catches in the lab</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Rounds per run</strong></td><td>The refund question’s extra round shows as 6 messages instead of 4</td></tr>
+            <tr><td><strong>Error tool messages per tool</strong></td><td>Which tool fails, and how often</td></tr>
+            <tr><td><strong>Crashed runs</strong></td><td>The web-9 question under the default has no answer to score at all</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A crashed web-9 run passes selection and input, because the model asked for exactly what the customer said; only the crashed-run count records it.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Choose error routing explicitly.</b> Do not rely on the default: in the tested version it returns validation errors but re-raises execution errors.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write errors the model can act on.</b> The web-9 message lists the valid servers, so the model can ask a useful question. Return only what the customer may see.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Return known failures, raise unknown ones.</b> A tool that can foresee a failure returns it; failures you cannot list are raised and caught by the tool node.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Isolate the tool node with a hand-written reply.</b> Feeding it one scripted call keeps every result deterministic while you test the error settings.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Score from the trace before you judge.</b> Selection and input need no model; save the LLM judge for synthesis, and use a different model for it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count rounds, error messages and crashes.</b> Cheap per-run counts catch both of the lab’s failures.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Two failure points</h4><p>Validation errors from the model’s arguments, execution errors from the tool itself.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Three settings</h4><p>Default returns validation errors and re-raises execution errors; <code>True</code> returns both; <code>False</code> re-raises both.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>The web-9 trace</h4><p>Under <code>True</code> the error lists db-1 and web-1, and the model can ask which one was meant.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Return or raise</h4><p>Return what the tool can foresee; raise the rest. A returned string has status success.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Three scores</h4><p>Selection and input from the trace in code; synthesis by a judge that is not the agent’s own model.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Count the rest</h4><p>Rounds per run, error messages per tool, crashed runs, across a fixed golden set.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Error routing</strong></td><td><code>handle_tool_errors</code> values, the default’s asymmetry, custom messages, exception types or a formatting function.</td></tr>
+            <tr><td><strong>Recovery</strong></td><td>An error message lets the model recover but does not make it; write messages it can act on.</td></tr>
+            <tr><td><strong>Monitoring</strong></td><td>The successful failure: returned error strings carry status success.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Selection, input and synthesis scored separately; a golden set with planted failures.</td></tr>
+            <tr><td><strong>Judges</strong></td><td>A different, ideally stronger, model; range checks; comparison with human-graded runs.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Every model reply in the web-9 run, the golden-question table and the scorer table is scripted; only the tool messages and error texts are LangGraph’s real output. The settings table is the behaviour of the pinned version (1.2.18), and the settings have changed between releases. The synthesis example is a single recorded score: it shows the method, not the judge’s reliability. A production scorer that validates against real schemas is something you would propose, not something the lesson builds.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Tool loop errors and evaluation</h4>
+            <p class="small muted">The agent loop, the three error settings on planted failures, the trace scorer and the LLM judge.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/05a_tool_loop_errors_and_evaluation.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/notebook/05a_tool_loop_errors_and_evaluation.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Interactive lab</span>
+            <h4>Tool-error routing lab</h4>
+            <p class="small muted">The four golden questions under each setting, 12 runs that match LangGraph byte for byte.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m22_agent_loop_and_tools/mandatory/theory/05_tool_errors_and_evaluating_tool_calls/interactive/tool-error-routing-lab.html" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live LLM calls against your API keys and quotas, and the judge step spends calls of its own.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Choose error routing explicitly. In the tested version, the default tool node returns the missing-argument error to the model but re-raises the tool’s own error; <code>True</code> returns both.</li>
+            <li>A tool that returns an error string produces a success-status message. Write error messages the model can act on, and remember that happy-path tests never show the difference between settings.</li>
+            <li>Score tool selection, tool input and synthesis separately. The first two come straight from the trace; judge synthesis with a different model, across a fixed golden set, and count crashed runs too.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>With the default tool node settings, why does the web-9 question crash while the wrong-argument refund question still gets answered?</summary>
+          <div class="a"><p>They fail in different places. The wrong argument name is a validation error, which the default turns into an error message the model can read and retry from. The unknown server is an exception raised inside the tool, which the default re-raises, so the run crashes before the model sees it.</p></div>
+        </details>
+        <details>
+          <summary>In the lab, how many of the four golden questions does each handle_tool_errors setting answer, and which questions make the difference?</summary>
+          <div class="a"><p>The default answers 3 of 4, <code>True</code> 4 of 4 and <code>False</code> 2 of 4. The web-9 question (the tool raises) crashes under the default and <code>False</code>, and the refund question (wrong argument name) crashes under <code>False</code>. The other two questions behave the same under every setting.</p></div>
+        </details>
+        <details>
+          <summary>Your error dashboard counts tool messages with status error and shows almost none, yet customers report failed lookups. What is the likely cause?</summary>
+          <div class="a"><p>The tools probably return their failures as strings, such as “Error: Division by zero”. A returned string completes the tool normally, so its message has status success. Count those failures another way, or let the tool raise and have the tool node catch it, which produces status error.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T7.1: lesson 6, hosted vs client-side tools, moves a tool to the provider’s side and looks at what you give up.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Tool errors and evaluating tool calls · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

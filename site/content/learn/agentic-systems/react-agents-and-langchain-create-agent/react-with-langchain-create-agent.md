@@ -13,6 +13,11 @@
 > - **Diagnose** an agent that searches until its call cap stops it, and rank the fixes.
 > - **Choose** a call cap from the call counts your golden questions need.
 
+```guide
+src: /guides/rag/agentic-systems/react-agents-and-langchain-create-agent/react-with-langchain-create-agent.html
+title: ReAct with LangChain create_agent
+```
+
 Lesson 1 of T7.2 wired the ReAct loop node by node. Every Larkspur agent would repeat that wiring: a model node, a tool node, a router and the edge back. LangChain 1.x packages the wiring as one function.
 
 **`create_agent`** takes a model, a list of tools and a system prompt, and returns the ReAct loop as a compiled LangGraph graph. Inspecting the graph it returns shows the loop from lesson 1 of T7.2, with the nodes renamed:

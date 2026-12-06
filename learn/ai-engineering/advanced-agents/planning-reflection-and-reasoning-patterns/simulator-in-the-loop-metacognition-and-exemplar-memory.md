@@ -13,6 +13,11 @@
 > - **Design** a self-model and ordered rules that decide whether to answer, use a tool or escalate.
 > - **Measure** what a memory of approved outputs changes, and what it cannot.
 
+```guide
+src: /guides/rag/advanced-agents/planning-reflection-and-reasoning-patterns/simulator-in-the-loop-metacognition-and-exemplar-memory.html
+title: Simulator-in-the-loop, metacognition and exemplar memory
+```
+
 Larkspur's operations team wants an agent that can act, not only answer. It might resize servers before a traffic spike, reply to customers about their servers, or draft incident notices. Each action has a failure that planning and verification do not cover. A resize restarts the server once, and customers feel a bad one immediately. A reply about a server missing from the tool's records can sound reassuring and be wrong. And every incident notice starts from zero, repeating the mistakes the last one fixed.
 
 Lesson 6 of T8.1 searched over reasoning steps. The three patterns here look at the consequences of an action, the agent's own competence, and what it learned on earlier tasks. In all three the model proposes or assesses, and code makes the decision.

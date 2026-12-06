@@ -17,6 +17,11 @@ An investor asks for Intel's P/E ratio. The provider has no trailing P/E for Int
 
 A second risk sits in the arithmetic. Hand the model a year of daily prices and ask for the six-month return, and it has to compute a figure that code would get right every time. This project removes both risks: the tools do the arithmetic, and a missing value says it is missing.
 
+```guide
+src: /guides/rag/advanced-agents/human-approval-and-applied-single-agent-builds/financial-analyst-agent.html
+title: Financial analyst agent
+```
+
 ## The project: a scoped financial analyst
 
 Lesson 2 of T8.3's agents answered from web pages, where a claim can only be traced to a URL. This agent answers from structured market data, where every number has a source to compare against. The machinery is unchanged: a `create_agent` agent from [T7.2](../../agentic-systems/react-agents-and-langchain-create-agent/react-agents-and-langchain-create-agent-overview.md), tools in the style of [T7.1](../../agentic-systems/the-agent-loop-and-tool-calling/the-agent-loop-and-tool-calling-overview.md) and an [T4.4](../../langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/langgraph-runtime-persistence-hitl-and-streaming-overview.md) checkpointer for follow-ups.

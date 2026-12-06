@@ -13,6 +13,11 @@
 > - **Diagnose** an old import from its exception class alone.
 > - **Choose** between moving an old class and replacing it.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-introduction-and-the-1-x-package-split.html
+title: LangChain introduction and the 1.x package split
+```
+
 [T2.2](/learn/ai-engineering-foundations/llm-provider-apis-and-model-selection/llm-provider-apis-and-model-selection-overview) called the provider SDKs directly, and [T3.1](/learn/prompt-and-context-engineering/prompt-engineering-patterns/prompt-engineering-patterns-overview) and [T3.2](/learn/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-overview) wrote the prompts those calls send. This module wraps both in LangChain, the framework most notebooks in this course are written in.
 
 The Larkspur Cloud support assistant has a script from an older LangChain tutorial. It imports `LLMChain` from `langchain.chains`, `HumanMessage` from `langchain.schema` and the prompt hub from `langchain`. On the course environment (`langchain` 1.4.7, `langchain-core` 1.7.0) the script stops on its first line. The old path has no shim that forwards it and no warning that names the new one.

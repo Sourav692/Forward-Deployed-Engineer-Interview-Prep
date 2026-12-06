@@ -13,6 +13,11 @@
 > - **Diagnose** absent context, a silent dead end from `goto` and double dispatch.
 > - **Choose** between a conditional edge and `Command` for a routing step.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-and-langgraph/nodes-runtime-context-and-command.html
+title: Nodes, runtime context and Command
+```
+
 Lesson 3 of T4.3 made the Larkspur state check its input. The nodes still take one argument, the state, and that leaves two jobs undone.
 
 The triage team wants each route logged with the reason for it, such as "matched *refund*". Lesson 2 of T4.3 showed that a router's writes are thrown away, so the reason has to be written by `classify`, while a separate router reads `route`: two pieces of code that must agree. And `classify` should check the customer's plan in the account database, but the database client is not something the graph computes. The first attempt put the client into the input state, where it came back out in every result.

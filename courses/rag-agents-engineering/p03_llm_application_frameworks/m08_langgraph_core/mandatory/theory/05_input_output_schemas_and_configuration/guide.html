@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Input/output schemas and configuration — Forward Deployed Prep</title>
+<meta name="description" content="How input and output schemas narrow what a LangGraph caller sends and receives, and which values belong in state, config or runtime context: an interview guide for lesson 5 of T4.3.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A: first mechanism */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B: second mechanism */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1200px){.crumbs .c-track{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:440px){.crumbs .c-narrow{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-track">LLM Application Frameworks</span><span class="c-wide c-track">/</span><span class="c-wide">T4.3</span><span class="c-wide c-track">LangGraph Core: Graphs, State &amp; Control Flow</span><span class="c-wide">/</span><span class="c-narrow">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.3 · Lesson 5</div>
+    <h1>Input/output schemas and configuration</h1>
+    <p class="standfirst">With one schema, a graph’s state is its public interface, and every internal key leaks to callers. This guide covers how input, private and output schemas narrow what crosses the boundary, which values belong in state, config or runtime context, and how to explain the contract in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.3 LangGraph Core: Graphs, State &amp; Control Flow</b></span>
+      <span>Measured on <b>LangGraph 1.2.18</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Callers send the question and get the answer; everything else stays private. Data goes in state, <em>settings in config, clients in runtime context</em>, and never a secret in state.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Boundary and placement</a>
+      <a href="#s3"><span class="n">03</span> Split schemas</a>
+      <a href="#s4"><span class="n">04</span> Config, context or state</a>
+      <a href="#s5"><span class="n">05</span> Planted failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: every caller sees the counter</h2></div>
+        <p>Lesson 4 of T4.3 gave <code>classify</code> a route reason in state and a database client in runtime context. Every key in state still goes back to whoever called the graph.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>The Larkspur widget receives the whole final state: the messages, <code>route</code>, the route reason and a counter of model calls. A widget developer starts reading <code>route</code> to choose an icon. Months later the graph team renames <code>route</code> during a refactor, no test in the graph fails, and the widget breaks in production. The key was never meant for callers, and nothing said so.</p>
+        </div>
+        <p>The one-line reason: with one schema, the state is the graph’s public interface.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A graph’s internal keys change often, and its callers must not depend on them. How do you define what a caller may send and receive, and where do settings, clients and secrets go so they never leak or get stored?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two jobs: draw the boundary, place each value</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Mechanism A</span>
+            <h3>Input, private and output schemas</h3>
+            <ul>
+              <li>The caller may send only the input schema’s keys.</li>
+              <li>The caller receives only the output schema’s keys.</li>
+              <li>Private keys are for nodes only.</li>
+              <li>Nodes still read and write the whole overall state.</li>
+            </ul>
+            <p class="fitline">Decides: <b>what crosses the boundary</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Mechanism B</span>
+            <h3>State, config or runtime context</h3>
+            <ul>
+              <li>State: data the graph reads and changes.</li>
+              <li><code>config["configurable"]</code>: per-call settings such as language and <code>thread_id</code>.</li>
+              <li>Runtime context: dependencies such as clients and the caller’s identity.</li>
+              <li>Only state is returned.</li>
+            </ul>
+            <p class="fitline">Decides: <b>where each value travels</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule for any value</h3>
+        <ol>
+          <li><strong>Does the graph change it?</strong> State.</li>
+          <li><strong>Otherwise, is it a client or an identity?</strong> Runtime context.</li>
+          <li><strong>Otherwise</strong>, config.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Place</th><th>Holds</th><th>Returned?</th></tr></thead>
+          <tbody>
+            <tr><td><strong>State</strong></td><td>data the graph reads and changes</td><td>yes, through the output schema</td></tr>
+            <tr><td><strong><code>config["configurable"]</code></strong></td><td>per-call settings: language, <code>thread_id</code></td><td>no</td></tr>
+            <tr><td><strong>Runtime context</strong></td><td>dependencies: clients, the caller’s identity</td><td>no</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Mechanism A: input, private and output schemas</h2></div>
+        <p><strong>An input schema and an output schema are narrower views of the state: the caller may send only the input schema’s keys and receives only the output schema’s keys, while nodes keep reading and writing the whole state.</strong> The advanced state notebook starts from one schema with <code>question</code>, <code>answer</code> and <code>llm_calls</code>, a counter the node bumps on each model call, then splits it into four:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Schema</th><th>Keys</th><th>Who sees it</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Input</strong></td><td><code>question</code></td><td>the caller, on the way in</td></tr>
+            <tr><td><strong>Private</strong></td><td><code>llm_calls</code></td><td>nodes only</td></tr>
+            <tr><td><strong>Output</strong></td><td><code>answer</code></td><td>the caller, on the way out</td></tr>
+            <tr><td><strong>Overall</strong></td><td>all three, by inheriting from the other three</td><td>every node</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The graph is built on the overall schema and given the input and output schemas as well.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 172" role="img" aria-label="The caller sends question and a forged llm_calls of 7. The input schema keeps question and drops llm_calls. Nodes read and write question, llm_calls and answer. The output schema keeps only answer and checks no types. The caller gets answer. llm_calls is private and never leaves the graph; a node that writes 5 as answer returns 5 to the caller with no error.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- caller sends: "caller sends" 12 => 110.4 -->
+            <rect x="6" y="40" width="150" height="80" rx="8" class="dg-node"/>
+            <text x="81" y="64" text-anchor="middle" class="dg-label">caller sends</text>
+            <text x="81" y="84" text-anchor="middle" class="dg-label">question,</text>
+            <text x="81" y="102" text-anchor="middle" class="dg-label">llm_calls 7</text>
+            <line x1="156" y1="80" x2="186" y2="80" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- input schema: "drops llm_calls" 15 => 132 -->
+            <rect x="190" y="40" width="150" height="80" rx="8" class="dg-nodeA"/>
+            <text x="265" y="64" text-anchor="middle" class="dg-label" fill="#2F4BD8">input schema</text>
+            <text x="265" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">keeps question</text>
+            <text x="265" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">drops llm_calls</text>
+            <line x1="340" y1="80" x2="370" y2="80" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- nodes: "nodes read and write" 20 => 168 -->
+            <rect x="374" y="40" width="210" height="80" rx="8" class="dg-node"/>
+            <text x="479" y="64" text-anchor="middle" class="dg-label">nodes read and write</text>
+            <text x="479" y="84" text-anchor="middle" class="dg-label">question,</text>
+            <text x="479" y="102" text-anchor="middle" class="dg-label">llm_calls, answer</text>
+            <line x1="584" y1="80" x2="614" y2="80" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- output schema: "types unchecked" 15 => 132 -->
+            <rect x="618" y="40" width="150" height="80" rx="8" class="dg-nodeA"/>
+            <text x="693" y="64" text-anchor="middle" class="dg-label" fill="#2F4BD8">output schema</text>
+            <text x="693" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">keeps answer</text>
+            <text x="693" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">types unchecked</text>
+            <line x1="768" y1="80" x2="798" y2="80" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- caller gets: 11 => 103.2 -->
+            <rect x="802" y="40" width="112" height="80" rx="8" class="dg-node"/>
+            <text x="858" y="74" text-anchor="middle" class="dg-label">caller gets</text>
+            <text x="858" y="94" text-anchor="middle" class="dg-label">answer</text>
+            <!-- annotations -->
+            <line x1="374" y1="140" x2="584" y2="140" stroke="#8A90A0" stroke-width="1"/>
+            <text x="479" y="160" text-anchor="middle" class="dg-label">llm_calls stays private</text>
+            <line x1="618" y1="140" x2="914" y2="140" stroke="#2F4BD8" stroke-width="1"/>
+            <text x="766" y="160" text-anchor="middle" class="dg-label" fill="#2F4BD8">a node writes 5: the caller gets 5</text>
+          </svg>
+          <figcaption>The caller’s view of the split graph. The nodes in the middle still see every key.</figcaption>
+        </figure>
+
+        <h3>The same node, two builds</h3>
+        <p class="muted small">Rerun on LangGraph 1.2.18 with a stub in place of the model that answers the notebook’s mountain question with a fixed string.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Build</th><th>Sent</th><th>Returned</th></tr></thead>
+          <tbody>
+            <tr><td><strong>One schema</strong></td><td><code>question</code></td><td><code>question</code>, <code>answer</code>, <code>llm_calls</code> (1)</td></tr>
+            <tr><td><strong>Split schemas</strong></td><td><code>question</code></td><td><code>answer</code> only</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The node did not change. In the notebook it even sets the counter and the answer on the state it received and returns that whole state. The output schema still lets only <code>answer</code> out.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The input schema drops what it does not name</h4>
+            <p>A caller that also sends <code>llm_calls</code> as 7 changes nothing: the node sees no <code>llm_calls</code> at all. A caller cannot set private keys.</p>
+          </div>
+          <div class="step">
+            <h4>Nodes work on the full state</h4>
+            <p>Splitting schemas changes only what crosses the boundary, so no node needs rewriting.</p>
+          </div>
+          <div class="step">
+            <h4>The output schema filters keys, not types</h4>
+            <p>A <code>TypedDict</code> output schema checks no types. Type checks come from a Pydantic state schema, and they cover the input only (lesson 3 of T4.3).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Mechanism B: config, context or state</h2></div>
+        <p><strong>Config holds per-call settings; runtime context holds dependencies; state holds the data the graph reads and changes.</strong> In the advanced state notebook, the model node reads a <code>language</code> setting from <code>config["configurable"]</code>, falling back to English, and puts it in a system message. The notebook asks the same mountain question in Spanish, then in German, from one compiled graph. A stub confirmed the plumbing: <code>language</code> reaches the node, defaults to English when the config has none, and never appears in the returned state.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Where a value belongs. If the graph changes it, it goes in state, which is returned through the output schema; a secret there is returned and, once T4.4 adds a checkpointer, saved every step. Otherwise, a client or an identity goes in runtime context, never returned; anything else, such as the reply language and thread_id, goes in config, never returned.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- q1: "does the graph" 14 => 124.8 -->
+            <rect x="6" y="96" width="170" height="60" rx="8" class="dg-node"/>
+            <text x="91" y="121" text-anchor="middle" class="dg-label">does the graph</text>
+            <text x="91" y="139" text-anchor="middle" class="dg-label">change it?</text>
+            <path d="M 176 110 L 212 110 L 212 43 L 246 43" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <text x="229" y="33" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes</text>
+            <path d="M 176 142 L 212 142 L 212 180 L 246 180" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <text x="229" y="200" text-anchor="middle" class="dg-label">no</text>
+            <!-- state: "returned via output schema" 26 => 211.2 -->
+            <rect x="250" y="10" width="250" height="66" rx="8" class="dg-nodeA"/>
+            <text x="375" y="37" text-anchor="middle" class="dg-label" fill="#2F4BD8">state</text>
+            <text x="375" y="57" text-anchor="middle" class="dg-label" fill="#2F4BD8">returned via output schema</text>
+            <!-- junk drawer note: "saved every step in T4.4" 24 => 196.8 ; "a secret here is returned," 26 -->
+            <line x1="500" y1="43" x2="536" y2="43" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="540" y="10" width="374" height="66" rx="8" class="dg-node"/>
+            <text x="727" y="37" text-anchor="middle" class="dg-label">a secret here is returned, and</text>
+            <text x="727" y="57" text-anchor="middle" class="dg-label">saved every step once T4.4 adds a checkpointer</text>
+            <!-- q2: "an identity?" 12 -->
+            <rect x="250" y="150" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="345" y="175" text-anchor="middle" class="dg-label">a client or</text>
+            <text x="345" y="193" text-anchor="middle" class="dg-label">an identity?</text>
+            <path d="M 440 164 L 476 164 L 476 128 L 516 128" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="496" y="118" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <path d="M 440 196 L 476 196 L 476 218 L 516 218" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <text x="496" y="240" text-anchor="middle" class="dg-label">no</text>
+            <!-- context: "runtime context: customer id, client" 36 => 283.2 -->
+            <rect x="520" y="100" width="394" height="56" rx="8" class="dg-nodeB"/>
+            <text x="717" y="123" text-anchor="middle" class="dg-label" fill="#0B7A5C">runtime context: customer id, client</text>
+            <text x="717" y="141" text-anchor="middle" class="dg-label" fill="#0B7A5C">never returned</text>
+            <!-- config: "config: reply language, thread_id" 33 => 261.6 -->
+            <rect x="520" y="190" width="394" height="56" rx="8" class="dg-nodeB"/>
+            <text x="717" y="213" text-anchor="middle" class="dg-label" fill="#0B7A5C">config: reply language, thread_id</text>
+            <text x="717" y="231" text-anchor="middle" class="dg-label" fill="#0B7A5C">never returned</text>
+          </svg>
+          <figcaption>Two questions sort any value. Only state leaves the graph.</figcaption>
+        </figure>
+
+        <div class="callout green">
+          <span class="lbl">State as a junk drawer</span>
+          <p>Putting a client or a secret in state is the usual mistake. State is returned to the caller. Once T4.4 adds a checkpointer, state is also saved after every step, and a secret in it is written to storage on every turn. The <code>thread_id</code> in config is what that checkpointer uses to find a conversation’s saved state.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Planted failures and the widget contract</h2></div>
+        <p>Two planted cases on the split graph, LangGraph 1.2.18:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Planted case</th><th>What happened</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr><td>Caller also sends <code>llm_calls</code> as 7</td><td>the node sees no <code>llm_calls</code> at all</td><td>the input schema drops keys it does not name</td></tr>
+            <tr><td>Node writes the number 5 as <code>answer</code></td><td>the caller receives 5, no error</td><td><strong>unchecked output</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Leaked key</div>
+            <span class="k">Risk</span>
+            <p class="small">With one schema, every internal key reaches callers. The widget reads <code>route</code>, a refactor renames it, and the widget breaks in production.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">An output schema that returns only the structured answer.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Invoke the graph and assert the returned keys are exactly the output schema’s.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Unchecked output</div>
+            <span class="k">Risk</span>
+            <p class="small">The output schema filters keys and checks no types: a node that writes 5 as <code>answer</code> hands 5 to the caller.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Validate the answer inside the node that builds it.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">A malformed answer fails in that node, not in the widget.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">State as a junk drawer</div>
+            <span class="k">Risk</span>
+            <p class="small">A client or secret in state leaves the graph with the answer, and with a checkpointer it is stored every step.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Clients and identity in runtime context; settings in config.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Neither place is returned; check the result holds neither.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: the widget contract</h3>
+        <p class="muted">The Larkspur support graph with every value in its place. The input is the question; the output is the structured answer (<code>route</code>, <code>source</code>, <code>text</code>). This applies the notebook’s pattern to the running example; no notebook builds it.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>What travels</th><th>Who can see it</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Widget sends</strong></td><td>State: the question, the only key the input schema admits. Config: the reply language and the conversation’s <code>thread_id</code>.</td><td>Any other key the widget sends, such as a forged <code>llm_calls</code>, is dropped.</td></tr>
+            <tr><td><strong>2. Server adds</strong></td><td>Context: the customer id and the database client.</td><td>Not the widget; they never enter the state.</td></tr>
+            <tr><td><strong>3. Nodes run</strong></td><td>Messages, <code>route</code>, the route reason and the answer, read and written on the full state.</td><td>Nodes only. Types nodes write are unchecked; validate the answer in the node that builds it.</td></tr>
+            <tr><td><strong>4. Widget receives</strong></td><td>Only the structured answer: route, source and text.</td><td>Every private key held back, so renaming <code>route</code> changes nothing the widget sees.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>That completes the boundary of one run. T4.4 makes runs remember each other, using the <code>thread_id</code> this design placed in config.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Give every graph a contract.</b> An input schema for what callers send, an output schema for what they get, and private keys for the rest.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Build on an overall schema that inherits the others.</b> Nodes keep seeing every key, so splitting needs no node changes.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep bookkeeping private.</b> Counters such as <code>llm_calls</code> stay where no caller can depend on them or set them.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read settings from config with a fallback.</b> The notebook’s <code>language</code> falls back to English when the config has none.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Never put a client or secret in state.</b> It leaves with the answer and, with a checkpointer, is stored every step.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Validate output in the node.</b> The output schema filters keys only.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the leak</h4><p>With one schema, state is the public interface; the widget breaks when <code>route</code> is renamed.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Split the schema</h4><p>Input, private, output, and an overall schema that inherits all three.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Show the filter</h4><p>A forged <code>llm_calls</code> is dropped on the way in; only <code>answer</code> comes out.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Admit the limit</h4><p>Filtering, not type checks and not security: a node can still return 5 as the answer.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Sort the values</h4><p>Changed by the graph: state. Client or identity: context. Otherwise: config.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Look ahead</h4><p>With a checkpointer, state is saved every step, keyed by the <code>thread_id</code> in config.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>API contract</strong></td><td>Input and output schemas as the graph’s public interface; private keys free to change.</td></tr>
+            <tr><td><strong>Validation</strong></td><td>Output schemas filter keys, not types; validate the answer in its node.</td></tr>
+            <tr><td><strong>Configuration</strong></td><td><code>config["configurable"]</code> for language and <code>thread_id</code>, with a default.</td></tr>
+            <tr><td><strong>Dependencies</strong></td><td>Runtime context for clients and identity, never returned.</td></tr>
+            <tr><td><strong>Security</strong></td><td>No secrets in state; schemas neither authenticate a caller nor encrypt a checkpoint.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The build comparison and the planted cases come from the notebook’s graph rerun on LangGraph 1.2.18 with a fixed-string stub in place of <code>gpt-4o-mini</code>. The Spanish and German replies are the notebook’s description; only the arrival of <code>language</code> at the node was checked. The Larkspur schemas and the widget contract are a design. Authentication and checkpoint encryption are extensions you would propose, not something schemas provide.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API key it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Advanced state</h4>
+            <p class="small muted">One schema split into input, private, output and overall, and the <code>language</code> setting read from config.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/05a_Advanced_State.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/05a_Advanced_State.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook calls <code>gpt-4o-mini</code> against your API key, and its replies change from run to run.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Give a graph separate input, private and output schemas, so callers send only the question and receive only the answer. Internal keys can then change without breaking callers.</li>
+            <li>A <code>TypedDict</code> output schema filters keys but checks no types. Type checks come from a Pydantic state schema and cover input only.</li>
+            <li>Put data the graph changes in state, per-call settings such as language and <code>thread_id</code> in config, and clients and identity in runtime context. Never put a client or secret in state.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why split a graph’s state into input, private and output schemas when the nodes still read and write every key?</summary>
+          <div class="a"><p>Because only what crosses the boundary changes. The caller sends the question and gets the answer, and bookkeeping such as <code>llm_calls</code> stays private, where no caller can depend on it or set it. For Larkspur, that leaves room to rename or add internal keys without breaking the web widget.</p></div>
+        </details>
+        <details>
+          <summary>The Larkspur graph needs a reply language, a thread id, a customer id and a database client. Where does each one go?</summary>
+          <div class="a"><p>The reply language and the <code>thread_id</code> go in <code>config["configurable"]</code>, as per-call settings. The customer id and the database client go in runtime context, as dependencies. Neither place is returned; state holds only the question, the route and the answer the graph works on.</p></div>
+        </details>
+        <details>
+          <summary>A teammate puts the database client and a secret in state. Why is that a mistake, and why does it get worse once a checkpointer is added?</summary>
+          <div class="a"><p>State is returned to the caller, and the client and the secret leave the graph with the answer. Once T4.4 adds a checkpointer, state is also saved after every step, and the secret is written to storage on every turn. Dependencies and secrets belong in runtime context, which is never returned.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next: T4.4, LangGraph runtime, adds persistence with a checkpointer keyed by <code>thread_id</code>, human-in-the-loop pauses and streaming.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Input/output schemas and configuration · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

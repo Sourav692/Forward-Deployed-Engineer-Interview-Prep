@@ -13,6 +13,11 @@
 > - **Diagnose** a late failure and an unchecked node write.
 > - **Choose** a schema for a graph whose input comes from outside.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-and-langgraph/state-schemas-and-validation.html
+title: State schemas and validation
+```
+
 Lesson 2 of T4.3 ended with a router that trusts whatever is in the state. Every node so far has done the same.
 
 Here is that trust failing. Larkspur's support graph sits behind a web widget, and a client bug sends the question as a ticket number, 123, instead of text. The state schema says the question is a string. The run starts anyway, `classify` tries to split the number into words, and the graph fails inside the first node with an error about an `int`. With a model call in that node, the failure would also have cost a request.

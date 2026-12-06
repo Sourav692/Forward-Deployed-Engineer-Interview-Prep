@@ -13,6 +13,11 @@
 > - **Diagnose** a padded plan, a decorative plan and an empty plan from what ran.
 > - **Compare** LangGraph's `Send` with LCEL's map for failures and durability.
 
+```guide
+src: /guides/rag/agentic-systems/agentic-workflow-patterns/orchestrator-worker-with-the-send-api.html
+title: Orchestrator–worker with the Send API
+```
+
 Lesson 3 of T7.3 ran branches you wrote into the graph. Larkspur questions do not all have the same number of parts. *Can I export my data after I cancel my plan?* needs two answers: how to export, and how long data stays after cancellation. *How long does a refund take?* needs one. A fixed set of branches either wastes calls on the second question or misses half of the first.
 
 **Orchestrator-worker** lets an orchestrator LLM decide, per input, how many subtasks there are and what each one covers. A worker runs once per subtask, and a final step merges the results.

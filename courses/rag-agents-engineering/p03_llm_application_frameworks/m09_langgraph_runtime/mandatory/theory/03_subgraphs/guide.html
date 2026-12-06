@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subgraphs — Forward Deployed Prep</title>
+<meta name="description" content="How a compiled LangGraph graph becomes a node of another, what state crosses the boundary and what re-runs on resume: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* first mechanism */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* second mechanism */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.mark{white-space:nowrap}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1200px){.crumbs .c-track{display:none}}
+@media(max-width:960px){.crumbs .c-mod{display:none}}
+@media(max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:600px){.crumbs .c-wide{display:none}.crumbs{gap:6px}.topbar .wrap{gap:10px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-track">LLM Application Frameworks</span><span class="c-track">/</span><span>T4.4<span class="c-mod"> LangGraph Runtime: Persistence, HITL &amp; Streaming</span></span><span class="c-wide">/</span><span class="c-wide">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.4 · Lesson 3</div>
+    <h1>Subgraphs</h1>
+    <p class="standfirst">How a compiled graph becomes one node of another, what state crosses the boundary, and what checkpoints, interrupts and streams do inside it, with the two places where nesting surprises a team: the echoed log and the wrapper that runs twice.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.4 LangGraph Runtime: Persistence, HITL &amp; Streaming</b></span>
+      <span>Measured on <b>LangGraph 1.2.18</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Only keys the <em>parent declares</em> come back out of a subgraph. Add it directly when the keys are shared, wrap it when they are not, and remember that the <em>wrapper re-runs</em> on resume.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two ways to nest</a>
+      <a href="#s3"><span class="n">03</span> Crossing the boundary</a>
+      <a href="#s4"><span class="n">04</span> Runtime inside a subgraph</a>
+      <a href="#s5"><span class="n">05</span> Choosing and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: one agent that belongs inside another</h2></div>
+        <p>Lesson 2 of T4.4 paused the refund graph at a gate and resumed it. The gate was one node of one graph. Real teams split the work further.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur’s eligibility rules (annual or monthly plan, days since purchase, outbound traffic under 100 GB) grow into a small agent of their own: it looks up the account, checks the rules, loops on a tool when data is missing, and keeps working notes. The refund graph needs its <strong>verdict</strong>, not its notes.</p>
+        </div>
+        <p>Copying its nodes into the refund graph would mix two teams’ state into one schema and make every eligibility change a refund-graph change. The desk wants to build, test and own that agent separately, then drop it in as one step.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you compose an agent out of independently owned graphs, decide what state crosses each boundary, and keep pauses, checkpoints and progress streams behaving the same once one graph sits inside another?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to nest a subgraph</h2></div>
+        <p><strong>A subgraph is an ordinary compiled graph used as a node of another graph, the parent.</strong> The subgraphs notebook builds a weather agent with an <code>agent</code> node, a <code>ToolNode</code> and a loop between them. It invokes that agent on its own first, to check its input and output, and then nests it two ways. The two differ in how state crosses the boundary.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Shared keys</span>
+            <h3>Add it directly</h3>
+            <ul>
+              <li>Parent and child both use <code>MessagesState</code>, so <code>add_node(subgraph)</code> is enough.</li>
+              <li>The parent’s <code>messages</code> channel is the child’s; the child’s reply lands on it with the same reducer.</li>
+              <li>The child returns its whole final state, filtered to the keys the parent declares.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>parent and child share a schema</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Different keys</span>
+            <h3>Call it from a wrapper node</h3>
+            <ul>
+              <li>The notebook’s second parent stores the transcript under <code>parent_messages</code>.</li>
+              <li>A wrapper node calls the subgraph with <code>{"messages": ...}</code> built from <code>parent_messages</code>, then writes the result back.</li>
+              <li>The child does not change. Only the parent knows the mapping.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>the two states share almost nothing</b>.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Added directly</th><th>Behind a wrapper</th></tr></thead>
+          <tbody>
+            <tr><td><strong>While paused at the child’s gate</strong></td><td>the parent’s <code>next</code> names the subgraph node, <code>approval</code>; with <code>subgraphs=True</code> the child’s own <code>next</code> is <code>gate</code></td><td>the same picture: the parent waits at <code>approval</code>, the child at <code>gate</code></td></tr>
+            <tr><td><strong>On resume</strong></td><td><code>check</code> keeps its saved result (1 run), <code>gate</code> runs again (2 runs); no parent code repeats</td><td><code>check</code> 1 run, <code>gate</code> 2, and the wrapper function also runs again from its first line (2 runs)</td></tr>
+            <tr><td><strong>Out of the child</strong></td><td>its whole final state, filtered to declared keys; a shared add-reducer list echoes</td><td>only what the wrapper copies back, such as <code>decision</code>; no echoed log</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted">The wrapper buys control over what comes out of the child, and pays for it with one more place where code runs twice.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>What crosses the boundary</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 232" role="img" aria-label="Two nesting forms. Shared keys: parent state goes into a compiled subgraph added with add_node, which returns its whole final state, and the parent keeps only its declared keys. Different keys: parent_messages goes to a wrapper node that maps keys in, calls subgraph.invoke, and writes back only what it copies">
+            <defs>
+              <marker id="c1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="c1n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="20" y="24" class="dg-label" fill="#2F4BD8">shared keys: add it directly</text>
+            <rect x="20" y="36" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="100" y="68" text-anchor="middle" class="dg-label">parent state</text>
+            <line x1="180" y1="64" x2="216" y2="64" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <rect x="220" y="36" width="200" height="56" rx="8" class="dg-nodeA"/>
+            <text x="320" y="59" text-anchor="middle" class="dg-label" fill="#2F4BD8">compiled subgraph</text>
+            <text x="320" y="77" text-anchor="middle" class="dg-label" fill="#2F4BD8">add_node(subgraph)</text>
+            <line x1="420" y1="64" x2="456" y2="64" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <rect x="460" y="36" width="180" height="56" rx="8" class="dg-node"/>
+            <text x="550" y="59" text-anchor="middle" class="dg-label">whole final</text>
+            <text x="550" y="77" text-anchor="middle" class="dg-label">state returned</text>
+            <line x1="640" y1="64" x2="676" y2="64" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <rect x="680" y="36" width="210" height="56" rx="8" class="dg-node"/>
+            <text x="785" y="59" text-anchor="middle" class="dg-label">parent keeps only</text>
+            <text x="785" y="77" text-anchor="middle" class="dg-label">its declared keys</text>
+            <text x="20" y="140" class="dg-label" fill="#0B7A5C">different keys: call it from a wrapper</text>
+            <rect x="20" y="152" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="100" y="184" text-anchor="middle" class="dg-label">parent_messages</text>
+            <line x1="180" y1="180" x2="216" y2="180" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1n)"/>
+            <rect x="220" y="152" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="320" y="175" text-anchor="middle" class="dg-label" fill="#0B7A5C">wrapper node</text>
+            <text x="320" y="193" text-anchor="middle" class="dg-label" fill="#0B7A5C">maps to messages</text>
+            <line x1="420" y1="180" x2="456" y2="180" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1n)"/>
+            <rect x="460" y="152" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="550" y="184" text-anchor="middle" class="dg-label" fill="#0B7A5C">subgraph.invoke()</text>
+            <line x1="640" y1="180" x2="676" y2="180" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1n)"/>
+            <rect x="680" y="152" width="210" height="56" rx="8" class="dg-nodeB"/>
+            <text x="785" y="175" text-anchor="middle" class="dg-label" fill="#0B7A5C">wrapper writes back</text>
+            <text x="785" y="193" text-anchor="middle" class="dg-label" fill="#0B7A5C">only what it copies</text>
+          </svg>
+          <figcaption>Nesting with shared keys (add the compiled graph as a node) and with different keys (call it from a wrapper that maps state).</figcaption>
+        </figure>
+
+        <p>A directly added subgraph returns its whole final state, and the parent keeps only the keys it declares. The lesson built a two-node eligibility child (<code>check</code>, then <code>decide</code>) whose state has a private <code>scratch</code> key, a shared <code>decision</code> key and a shared <code>log</code> list with an <code>operator.add</code> reducer, and ran it inside a parent whose first node writes <code>intake</code> to the log:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Key</th><th>Child wrote</th><th>Parent received</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><code>scratch</code></td><td>“notes”</td><td>nothing</td><td>the parent’s schema has no <code>scratch</code></td></tr>
+            <tr><td><code>decision</code></td><td>“eligible”</td><td>“eligible”</td><td>shared, no reducer: the value is replaced</td></tr>
+            <tr><td><code>log</code></td><td><code>check</code>, <code>decide</code></td><td><code>intake</code>, <code>intake</code>, <code>check</code>, <code>decide</code></td><td>shared with a reducer: the child’s whole list is added again</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Offline run with stub nodes, LangGraph 1.2.18.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Private keys stay inside</h4>
+            <p>The first row is a feature. The child keeps working notes the parent never sees, and a key you expect in the parent has to be in the parent’s schema.</p>
+          </div>
+          <div class="step">
+            <h4>Plain shared keys are replaced</h4>
+            <p><code>decision</code> has no reducer, so the child’s “eligible” simply overwrites the parent’s value.</p>
+          </div>
+          <div class="step">
+            <h4>Shared add-reducer lists echo</h4>
+            <p>The child received the parent’s <code>["intake"]</code>, appended its own two entries, and returned all three. The parent’s reducer then added those three to the <code>["intake"]</code> it already had. Any list key with an add reducer on both sides <strong>doubles everything the parent wrote before the subgraph ran</strong>. The lesson calls this the <strong>echoed log</strong>.</p>
+            <p class="small muted"><strong>Two fixes:</strong> give the child its own log key that the parent does not declare, or call the child from a wrapper that returns only what the child added. Both keep an audit trail honest, which lesson 6 of T4.4 relies on.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Checkpoints, interrupts and streams inside a subgraph</h2></div>
+        <p>The runtime features from lessons 1 and 2 of T4.4 reach inside subgraphs:</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Checkpoints</h4>
+            <p>A subgraph compiled without its own checkpointer uses the parent’s. A parent thread parked inside a subgraph reports the subgraph’s node name in <code>next</code>. Asking <code>get_state</code> with <code>subgraphs=True</code> also shows the child’s own state and its own <code>next</code>. In the lesson’s run the parent showed <code>approval</code> and the child showed <code>gate</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Interrupts</h4>
+            <p>An <code>interrupt()</code> inside the child pauses the whole run, in both nesting forms, and one <code>Command(resume=...)</code> on the parent thread continues it.</p>
+          </div>
+          <div class="step">
+            <h4>Streams</h4>
+            <p>Streaming with <code>subgraphs=True</code> yields pairs of a namespace and a chunk. The namespace names the subgraph node and its task (<code>approval:&lt;task id&gt;</code> in the lesson’s run), and the parent’s own events carry the empty namespace.</p>
+          </div>
+        </div>
+
+        <h3>Where code runs twice</h3>
+        <p>Nesting adds one more place where code runs twice. The lesson moved the refund gate into a two-node child (<code>check</code>, then a <code>gate</code> that calls <code>interrupt()</code>), paused it, resumed it, and counted runs:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 226" role="img" aria-label="The approval child behind a wrapper: inside the parent graph, the wrapper node calls the approval child; inside the child, check runs once and keeps its saved result, and gate calls interrupt and runs twice; on resume the wrapper also runs twice">
+            <defs>
+              <marker id="c2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="c2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="8" y="8" width="904" height="210" rx="10" fill="none" stroke="#DCE0E8" stroke-width="1.5"/>
+            <text x="24" y="32" class="dg-label">parent graph</text>
+            <rect x="30" y="74" width="200" height="82" rx="8" class="dg-nodeB"/>
+            <text x="130" y="98" text-anchor="middle" class="dg-label" fill="#0B7A5C">wrapper</text>
+            <text x="130" y="116" text-anchor="middle" class="dg-label" fill="#0B7A5C">parent node</text>
+            <text x="130" y="138" text-anchor="middle" class="dg-label" fill="#0B7A5C">runs 2 times</text>
+            <line x1="230" y1="115" x2="276" y2="115" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c2n)"/>
+            <rect x="280" y="44" width="616" height="154" rx="10" fill="none" stroke="#8A90A0" stroke-width="1.2" stroke-dasharray="5 4"/>
+            <text x="296" y="66" class="dg-label">approval child (subgraph)</text>
+            <rect x="310" y="82" width="230" height="86" rx="8" class="dg-node"/>
+            <text x="425" y="106" text-anchor="middle" class="dg-label">check</text>
+            <text x="425" y="124" text-anchor="middle" class="dg-label">keeps saved result</text>
+            <text x="425" y="146" text-anchor="middle" class="dg-label">runs 1 time</text>
+            <line x1="540" y1="125" x2="616" y2="125" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <rect x="620" y="82" width="250" height="86" rx="8" class="dg-nodeB"/>
+            <text x="745" y="106" text-anchor="middle" class="dg-label" fill="#0B7A5C">gate: interrupt()</text>
+            <text x="745" y="124" text-anchor="middle" class="dg-label" fill="#0B7A5C">restarts on resume</text>
+            <text x="745" y="146" text-anchor="middle" class="dg-label" fill="#0B7A5C">runs 2 times</text>
+          </svg>
+          <figcaption>The approval child behind a wrapper. A resume restarts the interrupted child node and the parent node around it.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Node</th><th>Added directly</th><th>Behind a wrapper</th></tr></thead>
+          <tbody>
+            <tr><td><code>check</code></td><td class="num">1</td><td class="num">1</td></tr>
+            <tr><td><code>gate</code></td><td class="num">2</td><td class="num">2</td></tr>
+            <tr><td>wrapper</td><td>(none)</td><td class="num">2</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Runs per node for one pause and one resume; offline run, LangGraph 1.2.18.</p>
+        <div class="callout green">
+          <span class="lbl">The double-run gate, one level up</span>
+          <p>Resuming re-runs only the interrupted child node: <code>check</code> kept its saved result in both forms. The wrapper is the parent’s node, and the parent’s node is the one that was interrupted, so the wrapper function runs again from its first line. Any parent-side code before the call into the child repeats.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Choosing a subgraph, nesting eligibility, and the failures</h2></div>
+
+        <h3>When a subgraph earns its boundary</h3>
+        <p>A subgraph costs a boundary: a schema to keep in step, a mapping or a shared reducer to reason about, and one more level in streams and state. It pays for that boundary in these situations:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Situation</th><th>Subgraph</th><th>Plain nodes</th></tr></thead>
+          <tbody>
+            <tr><td>The piece has its own loop (a tool-calling agent)</td><td>✓ keeps the loop inside</td><td>✗ the loop’s edges clutter the parent</td></tr>
+            <tr><td>The piece keeps private state (working notes)</td><td>✓ undeclared keys stay inside</td><td>✗ every key joins the parent schema</td></tr>
+            <tr><td>Another team owns it, or several parents reuse it</td><td>✓ build and test it alone</td><td>✗ copies drift apart</td></tr>
+            <tr><td>A straight sequence on the same state</td><td>✗ boundary for nothing</td><td>✓ simpler</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>T11.1 and the multi-agent modules after it build systems out of exactly these pieces: each agent is a compiled graph, and a supervisor or a handoff decides which one runs.</p>
+
+        <h3>Nesting the eligibility agent</h3>
+        <ol>
+          <li><strong>Build it alone.</strong> Give the agent its own graph and state (account, plan, days since purchase, traffic, <code>scratch</code>) and test it alone on refund-17 and refund-99.</li>
+          <li><strong>Choose the wrapper form.</strong> The refund graph’s state and the agent’s state share almost nothing. The wrapper passes the request in and copies only <code>decision</code> back.</li>
+          <li><strong>Keep the wrapper clean above the call.</strong> A pause inside the agent re-runs the wrapper, so no side effects go before the call into the child.</li>
+          <li><strong>Stream by namespace.</strong> Stream with <code>subgraphs=True</code> and show progress only for the parent’s namespace. Customers then see “checking eligibility” once and not every tool step inside it.</li>
+        </ol>
+
+        <h3>Failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The echoed log</div>
+            <span class="k">Risk</span>
+            <p class="small">Agent and refund graph both declare <code>events</code> with an add reducer and the agent is added directly: every event written before eligibility appears twice in the audit trail.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Give the child its own log key, or wrap it and return only new entries.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Write <code>intake</code>, run the child, expect one <code>intake</code> in the parent’s list.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The wrapper that runs twice</div>
+            <span class="k">Risk</span>
+            <p class="small">An interrupt inside the child re-runs the whole wrapper function on resume.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep side effects out of the wrapper above the call into the child.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Count runs across one pause and resume: wrapper 2, gate 2, check 1.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The missing key</div>
+            <span class="k">Risk</span>
+            <p class="small">A key the child writes never reaches the parent because the parent’s schema does not declare it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Declare every key the parent must read; leave working notes undeclared on purpose.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Assert the parent’s final state after a direct nesting, key by key.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Invoke the child alone first.</b> The notebook runs the weather agent on its own to check its input and output before nesting it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Let the parent own the mapping.</b> Behind a wrapper the child does not change; only the parent knows how <code>parent_messages</code> becomes <code>messages</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep notes private by not declaring them.</b> <code>scratch</code> stays inside the child because the parent’s schema has no such key.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Never share an add-reducer list across a direct boundary.</b> Separate keys or a wrapper that returns only new entries.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read nested state with <code>subgraphs=True</code>.</b> The parent shows <code>approval</code>; the child shows <code>gate</code>. A dashboard needs both to say where a refund waits.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Filter streams by namespace.</b> The parent’s events carry the empty namespace, so customer-facing progress shows only those.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Justify the boundary</h4><p>Own loop, private state, separate owner or reuse; otherwise plain nodes are simpler.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Pick the nesting form</h4><p>Directly for shared keys; a wrapper that maps keys when the schemas differ.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Say what comes out</h4><p>Only declared keys; plain keys are replaced, add-reducer lists echo.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Cover the runtime</h4><p>Shared checkpointer, one resume on the parent thread, namespaced streams.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Count the re-runs</h4><p>The interrupted child node runs twice; a wrapper runs twice too.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Test the boundary</h4><p>Assert the parent’s keys after nesting and the run counts after one pause and resume.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Modularity</strong></td><td>Each team builds and tests its graph alone; the parent drops it in as one step.</td></tr>
+            <tr><td><strong>State contract</strong></td><td>Declared keys cross, undeclared keys stay private, reducers decide how shared keys merge.</td></tr>
+            <tr><td><strong>Audit integrity</strong></td><td>The echoed log and its two fixes.</td></tr>
+            <tr><td><strong>Pauses</strong></td><td>An interrupt in the child pauses the whole run; resume on the parent thread; what re-runs.</td></tr>
+            <tr><td><strong>Observability</strong></td><td><code>get_state(..., subgraphs=True)</code>; stream namespaces such as <code>approval:&lt;task id&gt;</code>.</td></tr>
+            <tr><td><strong>Multi-agent design</strong></td><td>Each agent a compiled graph; a supervisor or a handoff picks which one runs (T11.1).</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The key-crossing and run-count tables, the paused <code>next</code> values and the <code>approval:&lt;task id&gt;</code> namespace come from offline runs with stub nodes on LangGraph 1.2.18, rerun on 14 November 2026. The notebook’s weather agent needs a model key and was not run. The Larkspur eligibility subgraph is the module’s design example; the notebook nests a weather agent. Every run nests one child in one parent: deeper nesting and subgraphs with their own checkpointer were not tested, so treat claims about them as proposals.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>The lesson is backed by one hands-on notebook from the course repository:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Subgraphs</h4>
+            <p class="small muted">A weather agent with an <code>agent</code> node and a <code>ToolNode</code>, invoked alone, then nested directly and through a wrapper over <code>parent_messages</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/03a_Subgraphs.ipynb" target="_blank" rel="noopener">Open in GitHub</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/03a_Subgraphs.ipynb" target="_blank" rel="noopener">Open in Colab</a>
+            </div>
+          </div>
+        </div>
+        <p>To run it as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages the notebook imports and set the API keys it requires. The weather agent calls a model, so it needs a key.</p>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Add a compiled subgraph directly when it shares keys with the parent, and wrap it in a node that maps keys when it does not. Only keys the parent declares come back out.</li>
+            <li>A shared list key with an add reducer on both sides doubles whatever the parent wrote before the subgraph ran. Give the child its own key or return only its new entries.</li>
+            <li>Checkpoints, interrupts and streams reach inside subgraphs. A resume re-runs only the interrupted child node, but a wrapper also runs again from its first line.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>When can you add a compiled subgraph directly as a node, and when do you need a wrapper node?</summary>
+          <div class="a"><p>Add it directly when parent and child share keys, as with <code>MessagesState</code> on both sides: the parent’s <code>messages</code> channel is the child’s. When the keys differ, as with the notebook’s <code>parent_messages</code>, a wrapper calls the subgraph with the child’s keys and writes the result back. The child does not change, and only the parent knows the mapping.</p></div>
+        </details>
+        <details>
+          <summary>A parent writes intake to an events list, then runs a directly added child that appends check and decide to the same list. Both declare the list with an add reducer. What does the parent end up with?</summary>
+          <div class="a"><p>Four entries: intake, intake, check, decide. The child receives the parent’s list, appends its two entries and returns its whole state. The parent’s reducer then adds all three to the intake it already had. Give the child its own key or wrap it so only new entries come back.</p></div>
+        </details>
+        <details>
+          <summary>A two-node approval child (a check, then a gate) runs through a wrapper, pauses at the gate and resumes. What runs twice?</summary>
+          <div class="a"><p>The gate and the wrapper. Resuming re-runs only the interrupted child node: the check runs once and the gate twice. The wrapper is the parent’s interrupted node, so it also runs again from its first line, and any parent-side code before the call into the child repeats.</p></div>
+        </details>
+        <details>
+          <summary>The refund thread is parked inside the approval child. What do get_state and a subgraph stream show?</summary>
+          <div class="a"><p>The parent’s <code>next</code> names the subgraph node, <code>approval</code>. With <code>subgraphs=True</code>, <code>get_state</code> also shows the child’s own state and its <code>next</code>, <code>gate</code>. A stream with <code>subgraphs=True</code> yields namespace and chunk pairs: <code>approval:&lt;task id&gt;</code> for the child, the empty namespace for the parent’s own events.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Subgraphs · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

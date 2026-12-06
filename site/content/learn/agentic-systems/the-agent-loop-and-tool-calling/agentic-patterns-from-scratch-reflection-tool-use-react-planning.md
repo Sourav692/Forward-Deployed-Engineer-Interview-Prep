@@ -13,6 +13,11 @@
 > - **Compare** one-round tool use, ReAct and reflection by what repeats and what ends the loop.
 > - **Diagnose** the planted failures: bad JSON, an unknown tool, a missing argument, a runaway loop, a lenient critic.
 
+```guide
+src: /guides/rag/agentic-systems/the-agent-loop-and-tool-calling/agentic-patterns-from-scratch-reflection-tool-use-react-planning.html
+title: Agentic patterns from scratch: reflection, tool use, ReAct planning
+```
+
 An **agent** is a model inside a loop that can act on the world. This lesson builds the loop's three classic shapes by hand.
 
 A Larkspur customer asks support *How long does a refund take?* The model does not know Larkspur's policy; the answer sits in the support handbook. So the model replies with a request, *search the handbook for "refund timeline"*, and then nothing happens. The model only writes text.
