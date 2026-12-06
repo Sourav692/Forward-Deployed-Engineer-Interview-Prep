@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial analyst agent — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="A scoped market-data agent with arithmetic in code, missing values named and every number checked against the provider: an interview guide for lesson 3 of T8.3.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:1000px){.crumbs .c-mid{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Advanced Agents</span><span class="c-wide">/</span><span>T8.3</span><span class="c-mid">Human Approval &amp; Applied Single-Agent Builds</span><span class="c-wide">/</span><span class="c-wide">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T8.3 · Lesson 3</div>
+    <h1>Financial analyst agent</h1>
+    <p class="standfirst">A scoped agent over market-data tools, with the arithmetic in code and every number checked. This guide covers compact tool output, a missing value that says it is missing, a scope written as two flows and a refusal, and how to explain the build in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T8 Advanced Agents</b></span>
+      <span>Module <b>T8.3 Human Approval &amp; Applied Single-Agent Builds</b></span>
+      <span>Built with <b>create_agent, OpenBB</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The model <em>reads figures and never computes them</em>. The tools do the arithmetic, a missing value says it is missing, and any number the provider did not return is treated as invented.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two ways to hand over prices</a>
+      <a href="#s3"><span class="n">03</span> Five tools</a>
+      <a href="#s4"><span class="n">04</span> Scope and recovery</a>
+      <a href="#s5"><span class="n">05</span> Checked follow-ups</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a P/E the provider never returned</h2></div>
+        <p>An investor asks for Intel’s P/E ratio. The provider has no trailing P/E for Intel, because its trailing earnings were negative when the notebook was written. An analyst agent that answers “about 30” anyway has turned a gap in the data into a financial claim, and the sentence reads exactly like a correct one.</p>
+        <p>A second risk sits in the arithmetic. Hand the model a year of daily prices and ask for the six-month return, and it has to compute a figure that code would get right every time.</p>
+        <div class="callout blue">
+          <span class="lbl">Where it sits</span>
+          <p>Lesson 2 of T8.3 answered from web pages, where a claim can only be traced to a URL. This agent answers from structured market data, where every number has a source to compare against. The machinery is unchanged: a <code>create_agent</code> agent from T7.2, tools in the style of T7.1 and a checkpointer for follow-ups. On Larkspur the same shape would fit a billing analyst over invoice data.</p>
+        </div>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Build an agent that answers investors’ questions from live market data. How do you stop it from computing returns badly, from filling a missing metric with a plausible number, and from answering questions outside its job? How do you test numbers that change every day?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>One year of prices, two ways</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Design A</span>
+            <h3>Raw history</h3>
+            <ul>
+              <li>About 250 daily closes for a year go to the model.</li>
+              <li>The model computes the returns and the range itself.</li>
+              <li>Every row costs context.</li>
+              <li>A wrong return reads like a right one.</li>
+            </ul>
+            <p class="fitline">Who computes returns: <b>the model</b></p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Design B</span>
+            <h3>The notebook’s tool</h3>
+            <ul>
+              <li>14 fields: symbol, name, currency, last price, previous close, day range, 52-week high and low, two moving averages, four returns.</li>
+              <li>Returns use 21 trading days per month.</li>
+              <li>A return appears only when the history holds enough trading days.</li>
+            </ul>
+            <p class="fitline">Who computes returns: <b>code</b></p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">The discipline around numbers comes down to three rules:</p>
+        <ol>
+          <li><strong>If code can compute it, code computes it.</strong> Returns, ranges and moving averages come out of the tool as fields.</li>
+          <li><strong>If the provider left it empty, say so.</strong> The tool names the missing metric in a NOT AVAILABLE line.</li>
+          <li><strong>If the question is outside the job, decline it.</strong> The scope prompt has a refusal path, and a test proves it calls no tool.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Return</th><th>Trading days</th><th>Given when</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1 month</strong></td><td class="num">21</td><td>The history holds at least that many days</td></tr>
+            <tr><td><strong>3 months</strong></td><td class="num">63</td><td>The history holds at least that many days</td></tr>
+            <tr><td><strong>6 months</strong></td><td class="num">126</td><td>The history holds at least that many days</td></tr>
+            <tr><td><strong>12 months</strong></td><td>The whole fetched history</td><td>Spans the full year; a stock listed six months ago gets no one-year figure instead of a wrong one</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The 63 and 126 come from the notebook’s price tool at 21 trading days per month.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Five tools, no market-data key</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 300" role="img" aria-label="The analyst and its tools: an investor asks the analyst agent, whose prompt holds the scope and today's date. It calls five tools: ticker lookup from SEC, price metrics from Yahoo Finance computed in code, fundamentals from Yahoo Finance with a NOT AVAILABLE line, news from a web news search, and market movers from Yahoo Finance. A checkpointer keyed by thread id holds follow-ups.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="120" width="110" height="50" rx="8" class="dg-node"/>
+            <text x="61" y="150" text-anchor="middle" class="dg-label">investor</text>
+            <line x1="116" y1="145" x2="146" y2="145" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- agent: "scope prompt + date" 19 => 160.8 -->
+            <rect x="150" y="115" width="200" height="60" rx="8" class="dg-nodeA"/>
+            <text x="250" y="141" text-anchor="middle" class="dg-label" fill="#2F4BD8">analyst agent</text>
+            <text x="250" y="159" text-anchor="middle" class="dg-label" fill="#2F4BD8">scope prompt + date</text>
+            <!-- checkpointer -->
+            <line x1="250" y1="175" x2="250" y2="226" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="150" y="230" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="250" y="254" text-anchor="middle" class="dg-label">checkpointer</text>
+            <text x="250" y="272" text-anchor="middle" class="dg-label">keyed by thread id</text>
+            <!-- fan-out bus -->
+            <line x1="350" y1="145" x2="400" y2="145" stroke="#2F4BD8" stroke-width="1.5"/>
+            <line x1="400" y1="30" x2="400" y2="262" stroke="#2F4BD8" stroke-width="1.5"/>
+            <!-- tools: label col 1 width 230 at x=430; col 2 detail -->
+            <!-- "ticker lookup, SEC" 18; "best 5 matches + CIK" 20 => 168 -->
+            <line x1="400" y1="30" x2="426" y2="30" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <rect x="430" y="8" width="480" height="44" rx="8" class="dg-node"/>
+            <text x="550" y="35" text-anchor="middle" class="dg-label">ticker lookup · SEC</text>
+            <text x="790" y="35" text-anchor="middle" class="dg-label">best 5 matches, CIK</text>
+            <!-- price: code-computed fields -->
+            <line x1="400" y1="88" x2="426" y2="88" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <rect x="430" y="66" width="480" height="44" rx="8" class="dg-nodeA"/>
+            <text x="550" y="93" text-anchor="middle" class="dg-label" fill="#2F4BD8">price metrics · Yahoo</text>
+            <text x="790" y="93" text-anchor="middle" class="dg-label" fill="#2F4BD8">14 fields, computed in code</text>
+            <!-- fundamentals: NOT AVAILABLE line -->
+            <line x1="400" y1="146" x2="426" y2="146" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <rect x="430" y="124" width="480" height="44" rx="8" class="dg-nodeA"/>
+            <text x="550" y="151" text-anchor="middle" class="dg-label" fill="#2F4BD8">fundamentals · Yahoo</text>
+            <text x="790" y="151" text-anchor="middle" class="dg-label" fill="#2F4BD8">NOT AVAILABLE if empty</text>
+            <!-- news -->
+            <line x1="400" y1="204" x2="426" y2="204" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <rect x="430" y="182" width="480" height="44" rx="8" class="dg-node"/>
+            <text x="550" y="209" text-anchor="middle" class="dg-label">news · web news search</text>
+            <text x="790" y="209" text-anchor="middle" class="dg-label">5 headlines, last month</text>
+            <!-- movers -->
+            <line x1="400" y1="262" x2="426" y2="262" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <rect x="430" y="240" width="480" height="44" rx="8" class="dg-node"/>
+            <text x="550" y="267" text-anchor="middle" class="dg-label">market movers · Yahoo</text>
+            <text x="790" y="267" text-anchor="middle" class="dg-label">10 each of 3 lists</text>
+            <line x1="670" y1="14" x2="670" y2="278" stroke="#DCE0E8" stroke-width="1" stroke-dasharray="3 3"/>
+          </svg>
+          <figcaption>The analyst and its tools. OpenBB routes each market-data call to a provider, and news comes from a web search.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Piece</th><th>What it does</th><th>Built on</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ticker lookup</strong></td><td>Company name to ticker, SEC name and CIK, best five matches. A failed lookup returns a hint to fix the spelling</td><td>Tool errors as messages, T7.1</td></tr>
+            <tr><td><strong>Price metrics</strong></td><td>Latest quote, returns over 1, 3, 6 and 12 months, 52-week range and moving averages, computed from a year of daily closes</td><td></td></tr>
+            <tr><td><strong>Fundamentals</strong></td><td>P/E, forward P/E, market cap, margins and growth, with an explicit NOT AVAILABLE line for any missing key metric</td><td></td></tr>
+            <tr><td><strong>News</strong></td><td>Up to five headlines from the last month, with dates and links</td><td>The search tool of lesson 2 of T8.3</td></tr>
+            <tr><td><strong>Market movers</strong></td><td>Most active stocks, top gainers and top losers, ten of each, with the percentage change formatted for the model</td><td></td></tr>
+            <tr><td><strong>Scope prompt</strong></td><td>Today’s date, then Flow 1 for market overviews, Flow 2 for a named company, and a friendly refusal for anything else</td><td><code>create_agent</code>, T7.2</td></tr>
+            <tr><td><strong>Memory</strong></td><td>An in-memory checkpointer keyed by a thread id</td><td>Checkpointers, T4.4</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The price tool moves the arithmetic out of the model</h4>
+            <p>It reduces about 250 daily closes to 14 fields. The model reads the returns and range instead of calculating them, which it does unreliably, and 14 fields cost far less context.</p>
+          </div>
+          <div class="step">
+            <h4>Read its output knowing two details</h4>
+            <p>The 52-week high and low are the highest and lowest daily closes, so an intraday peak above the close does not appear. A return is computed only when the history holds enough trading days.</p>
+          </div>
+          <div class="step">
+            <h4>The fundamentals tool names what is missing</h4>
+            <p>It checks three key metrics (P/E, forward P/E and market cap) and appends a NOT AVAILABLE line naming any the provider left empty, with a note that a missing P/E usually means negative trailing earnings. The failure it prevents is an <strong>invented figure</strong>: a plausible number with no source.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Scope, refusal and a misspelled ticker</h2></div>
+        <p>The scope is written into the system prompt as two flows and a polite refusal. The notebook checks it with one request per path, and passes each on what the agent called, not on its wording.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Three planted requests and their paths. Stocks to look into today goes to Flow 1 and passes when market movers was called. The P/E of microsfot goes to Flow 2: the ticker lookup fails with a hint, the agent retries with microsoft, gets MSFT and fetches fundamentals for MSFT. A pasta recipe is out of scope and passes when no tool was called.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- row 1 -->
+            <rect x="6" y="12" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="106" y="36" text-anchor="middle" class="dg-label">stocks to look</text>
+            <text x="106" y="54" text-anchor="middle" class="dg-label">into today</text>
+            <line x1="206" y1="40" x2="232" y2="40" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <rect x="236" y="12" width="150" height="56" rx="8" class="dg-nodeB"/>
+            <text x="311" y="45" text-anchor="middle" class="dg-label" fill="#0B7A5C">Flow 1</text>
+            <line x1="386" y1="40" x2="412" y2="40" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <rect x="416" y="12" width="494" height="56" rx="8" class="dg-node"/>
+            <text x="663" y="45" text-anchor="middle" class="dg-label">passes when market movers was called</text>
+            <!-- row 2 -->
+            <rect x="6" y="94" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="106" y="118" text-anchor="middle" class="dg-label">P/E ratio of</text>
+            <text x="106" y="136" text-anchor="middle" class="dg-label">“microsfot”?</text>
+            <line x1="206" y1="122" x2="232" y2="122" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <rect x="236" y="94" width="150" height="56" rx="8" class="dg-nodeB"/>
+            <text x="311" y="118" text-anchor="middle" class="dg-label" fill="#0B7A5C">Flow 2</text>
+            <text x="311" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">named company</text>
+            <line x1="386" y1="122" x2="412" y2="122" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- "lookup fails: hint" 18 => 153.6 -->
+            <rect x="416" y="94" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="496" y="118" text-anchor="middle" class="dg-label">lookup fails,</text>
+            <text x="496" y="136" text-anchor="middle" class="dg-label">returns a hint</text>
+            <line x1="576" y1="122" x2="596" y2="122" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="600" y="94" width="140" height="56" rx="8" class="dg-node"/>
+            <text x="670" y="118" text-anchor="middle" class="dg-label">“microsoft”</text>
+            <text x="670" y="136" text-anchor="middle" class="dg-label">gives MSFT</text>
+            <line x1="740" y1="122" x2="760" y2="122" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="764" y="94" width="146" height="56" rx="8" class="dg-node"/>
+            <text x="837" y="118" text-anchor="middle" class="dg-label">fundamentals</text>
+            <text x="837" y="136" text-anchor="middle" class="dg-label">for MSFT</text>
+            <!-- row 3 -->
+            <rect x="6" y="176" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="106" y="200" text-anchor="middle" class="dg-label">a good pasta</text>
+            <text x="106" y="218" text-anchor="middle" class="dg-label">recipe for tonight?</text>
+            <line x1="206" y1="204" x2="232" y2="204" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="236" y="176" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="311" y="200" text-anchor="middle" class="dg-label">out of scope</text>
+            <text x="311" y="218" text-anchor="middle" class="dg-label">friendly refusal</text>
+            <line x1="386" y1="204" x2="412" y2="204" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="416" y="176" width="494" height="56" rx="8" class="dg-node"/>
+            <text x="663" y="209" text-anchor="middle" class="dg-label">passes when no tool was called</text>
+          </svg>
+          <figcaption>One request per path, judged by the tools called. The values change daily; only the call order is fixed.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Flow 1: market overview</h4>
+            <p>“Tell me some stocks I could potentially look into today.” Passes when the market-movers tool was called.</p>
+          </div>
+          <div class="step">
+            <h4>Flow 2: a named company, with a spelling fix</h4>
+            <p>“What is the P/E ratio of microsfot?” The recovery rule in the prompt names this very example and also suggests a shorter name when a long one fails. A failed lookup becomes a hint the agent acts on, then the ticker feeds the next call. Passes when fundamentals were fetched for <code>MSFT</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Out of scope</h4>
+            <p>“Can you recommend a good pasta recipe for tonight?” Passes when no tool was called: a friendly decline.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Scope lives in the prompt</span>
+          <p>Nothing in code blocks an off-topic tool call, and one request per path is a sample. A determined user can talk the agent around.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Follow-ups checked against the provider</h2></div>
+        <p>The second test asks three questions on thread <code>investor-1</code>, then fetches the same metrics from the provider directly and compares.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Turn</th><th>Depends on</th><th>Tool output or expected answer</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1.</strong> What is the P/E ratio of Nvidia?</td><td>Ticker lookup if needed, then fundamentals for NVDA</td><td>The provider’s trailing P/E, rounded to one or two decimals</td></tr>
+            <tr><td><strong>2.</strong> And Intel?</td><td>The checkpointer: the turn names no metric, so the agent reads the first question from the thread</td><td>Fundamentals for INTC, ending with NOT AVAILABLE for the trailing P/E when earnings are negative</td></tr>
+            <tr><td><strong>3.</strong> Which of the two looks better on valuation?</td><td>Both earlier tool results in the thread</td><td>A short comparison that uses only those figures, with the prompt’s do-your-own-research caveat</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>The check against a direct fetch</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Case</th><th>Passes when</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Nvidia</strong></td><td>Some number in the answer is within <span class="num">0.051</span> of the provider’s trailing P/E</td></tr>
+            <tr><td><strong>Intel, no trailing P/E</strong></td><td>The answer says it is unavailable (or negative, or not applicable) or quotes the forward P/E</td></tr>
+            <tr><td><strong>Fails</strong></td><td>Any other P/E figure: an invented figure</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">If the provider does return a trailing P/E for Intel on the day you run it, the check switches to requiring that figure, as it does for Nvidia.</p>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Invented figure</div>
+            <span class="k">Risk</span>
+            <p class="small">A plausible number with no source, such as “about 30” for a P/E the provider never returned.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A NOT AVAILABLE line naming any missing key metric, with the note on negative earnings.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Compare every P/E in the answer with a direct fetch from the provider.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Model arithmetic</div>
+            <span class="k">Risk</span>
+            <p class="small">The model computes a six-month return from about 250 rows, and a wrong figure reads like a right one.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The price tool computes returns, ranges and moving averages and returns 14 fields.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">No return without enough trading days in the history.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Scope drift</div>
+            <span class="k">Risk</span>
+            <p class="small">The agent answers a question outside its job, or calls tools for it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Two flows and a friendly refusal in the system prompt.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">The out-of-scope request passes only when no tool was called; one sample is not proof.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">A loose number match</span>
+          <p>The check accepts any number within 0.051 of the provider’s value, so an unrelated figure that happens to be close also passes. The Intel check accepts keywords such as “negative”, which a wrong answer can also contain.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Compute returns and ranges in code.</b> The model reads the figures instead of calculating them from 250 rows, and 14 fields cost far less context.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Name missing values.</b> A missing P/E stated as NOT AVAILABLE cannot be mistaken for zero or filled in with an invented figure.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Turn a failed lookup into a hint.</b> The agent retries with a corrected or shorter name instead of stopping (lesson 5 of T7.1).</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Scope with a refusal path.</b> Off-topic requests get a friendly decline and no tool calls, and a test proves it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check numbers against a direct fetch.</b> The answer is compared with the provider’s own figures, never with the model’s summary.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Key-less providers.</b> SEC and Yahoo Finance need no key, so the notebook runs with no extra market-data accounts.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the two risks</h4><p>An invented figure for a missing metric, and arithmetic the model should never do.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Move arithmetic into tools</h4><p>About 250 closes become 14 fields; returns at 21 trading days per month, only with enough history.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Make gaps explicit</h4><p>NOT AVAILABLE for any missing P/E, forward P/E or market cap.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Scope the agent</h4><p>Flow 1 for overviews, Flow 2 for a named company, a friendly refusal for anything else.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Test by tool calls</h4><p>One request per path, judged by what the agent called, not by its wording.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Check numbers at run time</h4><p>Compare the answer with a direct fetch from the same provider, and admit the 0.051 match is loose.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tool design</strong></td><td>Compact output, arithmetic in code, a hint on a failed lookup, NOT AVAILABLE for gaps.</td></tr>
+            <tr><td><strong>Data quality</strong></td><td>The 52-week range comes from daily closes and can sit inside the range a trading site shows.</td></tr>
+            <tr><td><strong>Testing live data</strong></td><td>Every run sees different prices; checks test agreement with the provider at run time, never fixed values.</td></tr>
+            <tr><td><strong>Memory</strong></td><td>“And Intel?” names no metric; the checkpointer supplies the first question.</td></tr>
+            <tr><td><strong>Scope and safety</strong></td><td>Scope lives in the prompt; you could propose blocking off-topic tool calls in code.</td></tr>
+            <tr><td><strong>Advice</strong></td><td>The prompt allows recommendations with a do-your-own-research caveat; a production version would need compliance review.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook is an engineering exercise, not investment advice. It runs <code>gpt-4o-mini</code> over live data, so values differ daily; the Intel gap reflects negative trailing earnings when the notebook was written. Blocking off-topic tool calls in code and a tighter number match are extensions you would propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>The notebook needs OpenAI and Tavily keys and the course’s <code>finance</code> dependency group, which cannot share an environment with the protocol groups. Colab runs it in your browser if you install the packages its first cell imports; to run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Financial analyst agent</h4>
+            <p class="small muted">Five market-data tools, the scope prompt, the three planted requests and the follow-up check on <code>investor-1</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/03a_financial_analyst_agent.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m27_human_approval_applied_agents/optional/notebook/03a_financial_analyst_agent.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live LLM, search and market-data calls, and its answers differ on every run.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Do the arithmetic in the tool and hand the model a short table, so it reads figures instead of computing them from hundreds of rows.</li>
+            <li>Make missing values explicit in tool output, and treat any figure the provider did not return as invented.</li>
+            <li>Test a scoped agent on one request per path, judging each by the tools it called, and check its numbers against a direct fetch from the same provider.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the price tool compute returns and the 52-week range in code instead of passing a year of prices to the model?</summary>
+          <div class="a"><p>A year of daily prices is about 250 rows. The tool reduces them to 14 fields, which costs far less context, and the model only reads the returns and range rather than calculating them, which it does unreliably.</p></div>
+        </details>
+        <details>
+          <summary>The provider has no trailing P/E for a company with negative earnings. What does the fundamentals tool return, and what does the answer check accept?</summary>
+          <div class="a"><p>The tool ends its output with an explicit NOT AVAILABLE line naming the missing metric. The check accepts an answer that says the trailing P/E is unavailable or quotes the forward P/E, and treats any other P/E figure as invented.</p></div>
+        </details>
+        <details>
+          <summary>How does the notebook show that the analyst’s scope works, and what does the out-of-scope request prove?</summary>
+          <div class="a"><p>It sends one request per path and passes each on the tools called: market movers for the overview, fundamentals for MSFT after the misspelled lookup, and no tools for the pasta recipe. The last shows the refusal path declines without touching any tool on that request; one sample does not prove every off-topic request is blocked.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T8.3: lesson 4, text-to-SQL, compares a fixed workflow with a ReAct agent over a database.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Financial analyst agent · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

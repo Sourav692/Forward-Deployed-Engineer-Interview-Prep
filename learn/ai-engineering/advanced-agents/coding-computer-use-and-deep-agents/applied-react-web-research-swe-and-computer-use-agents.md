@@ -13,6 +13,11 @@
 > - **Explain** what changes when the loop moves to files, a browser and a screen.
 > - **Diagnose** a coding, browser or vision agent from what the environment shows, not what the agent says.
 
+```guide
+src: /guides/rag/advanced-agents/coding-computer-use-and-deep-agents/applied-react-web-research-swe-and-computer-use-agents.html
+title: Applied ReAct: web research, SWE and computer-use agents
+```
+
 Larkspur Cloud's support team wants a researcher that drafts a weekly outage summary. The first version plans three searches up front. One week the status page moved, the first search returns nothing, and the summary goes out with an empty "Root cause" section. Nothing in the run noticed, because the plan was fixed before any result came back.
 
 [T7.2](../../agentic-systems/react-agents-and-langchain-create-agent/react-agents-and-langchain-create-agent-overview.md) built the ReAct loop with `create_agent`, and [T8.1](../planning-reflection-and-reasoning-patterns/planning-reflection-and-reasoning-patterns-overview.md) weighed plan-and-execute against it. This lesson puts both to work on research, then moves the loop into three environments where the agent's actions change things. The notebook builds both research designs on one topic, *Artificial Intelligence in Healthcare*:

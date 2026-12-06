@@ -13,6 +13,11 @@
 > - **Choose** where to attach an output schema: on a model or on an agent.
 > - **Diagnose** schema styles that drop a field's description or force the model to invent a value.
 
+```guide
+src: /guides/rag/agentic-systems/react-agents-and-langchain-create-agent/models-messages-and-structured-output-in-langchain-1-x.html
+title: Models, messages and structured output in LangChain 1.x
+```
+
 Lesson 2 of T7.2 handed the loop to a factory that takes message lists in and gives message lists out. This lesson looks at both sides of that boundary: the messages that go into a model, and the shape of what comes back.
 
 Larkspur's ticket queue needs three fields from every support conversation: a category, a priority and a refund amount when there is one. The agent's last message is a paragraph. Getting the fields out of it with string matching breaks the first time the model adds a preamble, and a refund question with no amount invites the model to write one anyway.

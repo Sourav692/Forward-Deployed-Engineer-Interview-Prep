@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-consistency, tree of thoughts and LATS — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Majority votes, beam search over reasoning states and Monte Carlo tree search, and when a selector makes more paths worth it: an interview guide for lesson 6 of T8.1.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1100px){.crumbs .c-mid{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Advanced Agents</span><span class="c-wide">/</span><span class="c-wide">T8.1</span><span class="c-mid">Planning, Reflection &amp; Reasoning Patterns</span><span class="c-wide">/</span><span>Lesson 6</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T8.1 · Lesson 6</div>
+    <h1>Self-consistency, tree of thoughts and LATS</h1>
+    <p class="standfirst">More reasoning paths help only when something can tell a good path from a bad one. This guide compares a majority vote, a beam search over reasoning states and Monte Carlo tree search, shows where each spends its calls, and asks whether a support assistant needs any of them.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T8 Advanced Agents</b></span>
+      <span>Module <b>T8.1 Planning, Reflection &amp; Reasoning Patterns</b></span>
+      <span>Based on <b>Wang 2022, Yao 2023, Zhou 2024</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Extra paths are only as good as <em>what picks among them</em>. Consistent is not the same as correct, and without an evaluator more branches only multiply the calls.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Three ways to search</a>
+      <a href="#s3"><span class="n">03</span> Self-consistency</a>
+      <a href="#s4"><span class="n">04</span> Tree of thoughts</a>
+      <a href="#s5"><span class="n">05</span> LATS, UCB1 and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: five samples that agree on the wrong answer</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The opening case</span>
+          <p>Ask <code>gpt-4o-mini</code> how many three-digit numbers have digits that add up to 10. The right answer, counted in code, is <strong>54</strong>. In the notebook’s prototyping runs the model was right about 40% of the time, and most wrong answers were the same number, <strong>55</strong>. Ask five times and take a majority, and you get 55 more reliably than from a single sample.</p>
+        </div>
+        <p>Lesson 5 of T8.1 spent extra calls on one better path. This lesson spends them on several paths at once and keeps the best, which helps only if something can pick the better path. The notebooks test three patterns on arithmetic, where code checks every answer.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>When is it worth paying for several reasoning paths, what selects among them, and do Larkspur’s support questions have anything like the check that arithmetic gets for free?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Three ways to spend calls on more paths</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Self-consistency: vote over whole answers</h3>
+            <ul>
+              <li>The same prompt N times at temperature 0.7, no sample seeing another.</li>
+              <li>Code extracts each answer and counts them.</li>
+              <li>The agreement share is a free confidence signal.</li>
+              <li>Needs short, comparable final answers.</li>
+            </ul>
+            <p class="fitline">Spend: <b>5 whole answers</b> per vote.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Tree search: ToT and LATS</h3>
+            <ul>
+              <li>Search over intermediate reasoning states, not whole answers.</li>
+              <li>Tree of thoughts expands level by level and keeps the best <code>BEAM</code>.</li>
+              <li>LATS selects one leaf at a time by UCB1 and learns from dead ends.</li>
+              <li>Needs something that can score a partial answer.</li>
+            </ul>
+            <p class="fitline">Spend: <b>roughly 10 to 15 calls</b> per Game of 24 puzzle for ToT.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Pattern</th><th>Where the extra calls go</th><th>What picks the answer</th><th>Fails when</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Self-consistency</strong> (Wang et al., 2022)</td><td>N whole answers to the same prompt at temperature above 0</td><td>A majority vote over the final answers</td><td>The error is systematic: the samples agree on the same wrong answer</td></tr>
+            <tr><td><strong>Tree of thoughts</strong> (Yao et al., 2023)</td><td>Several proposed next steps from every state, level by level</td><td>An evaluator scores each state, and the best <code>BEAM</code> survive</td><td>The evaluator prunes the state that leads to the solution</td></tr>
+            <tr><td><strong>LATS</strong> (Zhou et al., 2024)</td><td>One leaf at a time, chosen by Monte Carlo tree search</td><td>Rewards passed back up to the root, plus lessons from dead ends</td><td>The value estimate misleads selection</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Does one path fail often?</strong> If not, stay with one path: plan-and-execute (lesson 1 of T8.1) or chain-of-verification (lesson 4).</li>
+          <li><strong>Can anything score a partial answer?</strong> A code check, a test suite or a judge you have measured: then tree of thoughts or LATS.</li>
+          <li><strong>If not, are the final answers short and comparable?</strong> Then a self-consistency vote. Otherwise, one path.</li>
+        </ol>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: self-consistency</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Self-consistency: the same prompt is sent five times at temperature 0.7, giving five independent reasoning paths. Code extracts each final answer from a Final Answer line, then takes a majority vote with the agreement share. Agreement of at least 0.8 returns the answer; lower agreement escalates.">
+            <defs>
+              <marker id="aG6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="aI6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- prompt: "sent N = 5 times" 16 => 139.2 -->
+            <rect x="6" y="50" width="164" height="76" rx="8" class="dg-node"/>
+            <text x="88" y="84" text-anchor="middle" class="dg-label">same prompt</text>
+            <text x="88" y="102" text-anchor="middle" class="dg-label">sent N = 5 times</text>
+            <line x1="170" y1="88" x2="196" y2="88" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG6)"/>
+            <!-- paths: "paths, temp 0.7" 15 => 132 -->
+            <rect x="216" y="30" width="190" height="76" rx="8" class="dg-nodeA" opacity=".45"/>
+            <rect x="208" y="40" width="190" height="76" rx="8" class="dg-nodeA" opacity=".7"/>
+            <rect x="200" y="50" width="190" height="76" rx="8" class="dg-nodeA"/>
+            <text x="295" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">5 independent</text>
+            <text x="295" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">paths, temp 0.7</text>
+            <line x1="406" y1="88" x2="428" y2="88" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aI6)"/>
+            <!-- extract: "Final Answer: line" 18 => 153.6 -->
+            <rect x="432" y="50" width="200" height="76" rx="8" class="dg-node"/>
+            <text x="532" y="84" text-anchor="middle" class="dg-label">extract, in code</text>
+            <text x="532" y="102" text-anchor="middle" class="dg-label">Final Answer: line</text>
+            <line x1="632" y1="88" x2="658" y2="88" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG6)"/>
+            <!-- vote: "+ agreement share" 17 => 146.4 -->
+            <rect x="662" y="50" width="200" height="76" rx="8" class="dg-nodeA"/>
+            <text x="762" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">majority vote</text>
+            <text x="762" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">+ agreement share</text>
+            <line x1="762" y1="126" x2="762" y2="150" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG6)"/>
+            <!-- decision: "at least 0.8?" 13 => 117.6 -->
+            <rect x="682" y="154" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="762" y="178" text-anchor="middle" class="dg-label">agreement</text>
+            <text x="762" y="195" text-anchor="middle" class="dg-label">at least 0.8?</text>
+            <line x1="842" y1="182" x2="862" y2="182" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG6)"/>
+            <rect x="866" y="160" width="48" height="44" rx="8" class="dg-node"/>
+            <text x="890" y="186" text-anchor="middle" class="dg-label">act</text>
+            <line x1="682" y1="182" x2="604" y2="182" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG6)"/>
+            <text x="643" y="174" text-anchor="middle" class="dg-label">no</text>
+            <!-- escalate: "low agreement" 13 => 117.6 -->
+            <rect x="440" y="154" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="520" y="178" text-anchor="middle" class="dg-label">escalate</text>
+            <text x="520" y="195" text-anchor="middle" class="dg-label">a guessing model</text>
+          </svg>
+          <figcaption>Pattern A: the vote needs short, comparable answers. Agreement flags a guessing model, never a shared error.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Sample independently</h4>
+            <p>The same chain-of-thought prompt goes out N times at temperature 0.7. No sample sees another.</p>
+          </div>
+          <div class="step">
+            <h4>Extract in code, then vote</h4>
+            <p>Code reads each final answer from a fixed <code>Final Answer:</code> line and counts them. The notebook samples 5 answers, three times per question.</p>
+          </div>
+          <div class="step">
+            <h4>Act on agreement, escalate the rest</h4>
+            <p>High agreement is acted on and low agreement escalated, with a threshold of 0.8. That flags a guessing model.</p>
+          </div>
+        </div>
+
+        <h3>Three cases a vote can meet</h3>
+        <p class="muted small">From the notebook’s prototyping runs, 20 samples per question. Right answers computed in code.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Right answer</th><th>Single samples</th><th>What the vote does</th></tr></thead>
+          <tbody>
+            <tr><td>A bakery word problem</td><td class="num">2</td><td>Right every time</td><td>Nothing but add cost</td></tr>
+            <tr><td>Sum of all the digits from 1 to 100</td><td class="num">901</td><td>Right about 80% of the time; the wrong answers scattered</td><td>Washes the scattered errors out</td></tr>
+            <tr><td>Three-digit numbers whose digits add up to 10</td><td class="num">54</td><td>Right about 40% of the time; most wrong answers were 55</td><td><strong>Locks the shared error in</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The third row is the <strong>confident wrong majority</strong>: the samples agree, and they agree on the wrong answer. The 0.8 threshold cannot flag it, because consistent is not the same as correct.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: tree of thoughts on the Game of 24</h2></div>
+        <p>Tree of thoughts spends its calls on intermediate steps instead of whole answers. The notebook uses the Game of 24, the benchmark from the ToT paper: combine four numbers with addition, subtraction, multiplication and division, each number once, to make 24. A <strong>state</strong> is the numbers still in play, and a <strong>thought</strong> is one move.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="Tree of thoughts beam search: from four starting numbers, the model proposes up to 8 moves per state at temperature 0.7. Code applies each move with exact fractions, drops illegal ones and merges duplicate states. The evaluate step scores three-number states with an LLM verdict and two-number states exactly in code. A router in code keeps the best 5 states and loops to the next level, or stops at a solution, an empty frontier or depth 2.">
+            <defs>
+              <marker id="aG7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="aN7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="aW7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- start: "four numbers" 12 => 110.4 -->
+            <rect x="6" y="30" width="130" height="80" rx="8" class="dg-node"/>
+            <text x="71" y="66" text-anchor="middle" class="dg-label">start</text>
+            <text x="71" y="84" text-anchor="middle" class="dg-label">four numbers</text>
+            <line x1="136" y1="70" x2="162" y2="70" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG7)"/>
+            <!-- expand: "PROPOSALS = 8" 13 => 117.6 ; "temperature 0.7" 15 => 132 -->
+            <rect x="166" y="30" width="180" height="80" rx="8" class="dg-nodeB"/>
+            <text x="256" y="58" text-anchor="middle" class="dg-label" fill="#0B7A5C">expand, LLM</text>
+            <text x="256" y="76" text-anchor="middle" class="dg-label" fill="#0B7A5C">up to 8 moves</text>
+            <text x="256" y="94" text-anchor="middle" class="dg-label" fill="#0B7A5C">temperature 0.7</text>
+            <line x1="346" y1="70" x2="372" y2="70" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN7)"/>
+            <!-- rules: "drop illegal, dedupe" 20 => 168 -->
+            <rect x="376" y="30" width="200" height="80" rx="8" class="dg-node"/>
+            <text x="476" y="58" text-anchor="middle" class="dg-label">apply in code</text>
+            <text x="476" y="76" text-anchor="middle" class="dg-label">exact fractions</text>
+            <text x="476" y="94" text-anchor="middle" class="dg-label">drop illegal, dedupe</text>
+            <line x1="576" y1="70" x2="602" y2="70" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG7)"/>
+            <!-- evaluate: "3 left: LLM verdict" 19 => 160.8 -->
+            <rect x="606" y="30" width="200" height="80" rx="8" class="dg-nodeB"/>
+            <text x="706" y="58" text-anchor="middle" class="dg-label" fill="#0B7A5C">evaluate</text>
+            <text x="706" y="76" text-anchor="middle" class="dg-label" fill="#0B7A5C">3 left: LLM verdict</text>
+            <text x="706" y="94" text-anchor="middle" class="dg-label" fill="#0B7A5C">2 left: exact code</text>
+            <line x1="706" y1="110" x2="706" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG7)"/>
+            <!-- router: "stop: solved, empty" 19 => 160.8 -->
+            <rect x="596" y="150" width="220" height="80" rx="8" class="dg-warn"/>
+            <text x="706" y="174" text-anchor="middle" class="dg-label" fill="#9A4A0A">router, in code</text>
+            <text x="706" y="192" text-anchor="middle" class="dg-label" fill="#9A4A0A">keep best BEAM = 5</text>
+            <text x="706" y="210" text-anchor="middle" class="dg-label" fill="#9A4A0A">depth limit 2</text>
+            <line x1="816" y1="190" x2="842" y2="190" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#aW7)"/>
+            <rect x="846" y="162" width="68" height="56" rx="8" class="dg-node"/>
+            <text x="880" y="194" text-anchor="middle" class="dg-label">end</text>
+            <path d="M 596 190 L 256 190 L 256 114" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aN7)"/>
+            <text x="426" y="182" text-anchor="middle" class="dg-label" fill="#0B7A5C">next level: expand the survivors</text>
+            <text x="396" y="216" text-anchor="middle" class="dg-label">stop at a solution, an empty frontier or depth 2</text>
+          </svg>
+          <figcaption>Pattern B: the model proposes and judges three-number states; code applies every move and judges every state it can decide.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Rules in code</h4>
+            <p>Moves are applied with exact fractions. An illegal or mis-computed proposal is dropped, and two paths to the same numbers count as one state, so the tree holds only distinct legal states.</p>
+          </div>
+          <div class="step">
+            <h4>A proposer</h4>
+            <p>The model, at temperature 0.7, suggests up to <code>PROPOSALS = 8</code> moves per state.</p>
+          </div>
+          <div class="step">
+            <h4>An evaluator, split by what code can decide</h4>
+            <p>With three numbers left, the model at temperature 0 judges <code>sure</code>, <code>likely</code> or <code>impossible</code> (scores 3, 1 and 0). With two left, code checks the six possible operations exactly.</p>
+          </div>
+          <div class="step">
+            <h4>Beam search</h4>
+            <p>An expand and evaluate loop in LangGraph keeps the best <code>BEAM = 5</code> states per level, and a pure router stops at a solution, an empty frontier or the depth limit.</p>
+          </div>
+        </div>
+
+        <h3>The lucky-looking state</h3>
+        <p>While prototyping, the model judged the state with 4 and 24 left as <code>sure</code>, because 24 was in the list. Exact arithmetic says otherwise:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Operation</th><th>4 + 24</th><th>4 − 24</th><th>24 − 4</th><th>4 × 24</th><th>4 ÷ 24</th><th>24 ÷ 4</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Result</strong></td><td class="num">28</td><td class="num">minus 20</td><td class="num">20</td><td class="num">96</td><td class="num">1/6</td><td class="num">6</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>None gives 24, so the state is a dead end. Both remaining numbers must be used in one legal operation, and the target appearing among the inputs is not enough. A model saying a state is promising cannot override arithmetic.</p>
+
+        <div class="callout">
+          <span class="lbl">Recorded results</span>
+          <p>On eight solvable puzzles, single-pass chain of thought solved between a twentieth and a quarter of the samples; its expressions often used a number twice or skipped one. ToT solved <strong>about half of the puzzles</strong> at roughly <strong>10 to 15 LLM calls per puzzle</strong>, and every returned solution is valid by construction because code applied each step.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>LATS, the UCB1 rule and failure cases</h2></div>
+        <p><strong>LATS</strong> (language agent tree search) replaces the level-by-level beam with Monte Carlo tree search, one leaf per iteration: select a leaf by UCB1, expand it with up to K moves, evaluate each child in code or with the LLM, backpropagate the reward to the root, and reflect on any dead end before the next selection.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Select</h4>
+            <p>Walk down from the root, at each level taking the child with the best UCB1 score. A node whose children all died is retried once, then marked dead.</p>
+          </div>
+          <div class="step">
+            <h4>Expand and evaluate</h4>
+            <p>Ask for up to 4 moves, keep the legal ones whose state is new to that node. Two numbers left: code returns 1 and solved, or 0 and dead. Three left: one LLM verdict, 1, 0.33 or 0.</p>
+          </div>
+          <div class="step">
+            <h4>Backpropagate, then reflect</h4>
+            <p>Add one visit and the reward to the child and every ancestor up to the root; stop the whole search at the first solved child. Each two-number dead end becomes a one-sentence lesson, and every later expansion prompt carries the latest three: Reflexion from lesson 3 of T8.1, used inside a search.</p>
+          </div>
+        </div>
+
+        <h3>UCB1 at the root</h3>
+        <p>A child’s score is its average value (total value divided by visits) plus an exploration bonus of <em>c</em> times the square root of ln(parent visits) divided by the child’s visits. An unvisited child scores infinity, which tries every child once. In the lesson’s illustrative case, the root was expanded into A, B, C and D, rated <code>likely</code>, <code>sure</code>, <code>impossible</code> and <code>likely</code>. Selection picked B (UCB1 2.65 against 1.98 for A and D), and all four of B’s two-number children were dead ends. The root now has 8 visits:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Child</th><th>Visits</th><th>Average value</th><th>Bonus</th><th>UCB1</th></tr></thead>
+          <tbody>
+            <tr><td><strong>A</strong></td><td class="num">1</td><td class="num">0.33</td><td class="num">2.02</td><td class="num">2.35</td></tr>
+            <tr><td><strong>B</strong></td><td class="num">5</td><td class="num">0.20</td><td class="num">0.90</td><td class="num">1.10</td></tr>
+            <tr><td><strong>C</strong></td><td class="num">1</td><td class="num">0.00</td><td class="num">2.02</td><td class="num">2.02</td></tr>
+            <tr><td><strong>D</strong></td><td class="num">1</td><td class="num">0.33</td><td class="num">2.02</td><td class="num">2.35</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <!-- ===== signature: UCB1 calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Score a child with UCB1</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old">Child B (5 visits)</button>
+              <button type="button" id="p-new" class="on">Child A (1 visit)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-v">Average value of the child <output id="o-v">0.33</output></label>
+                <input type="range" id="c-v" min="0" max="1" value="0.33" step="0.01">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-n">Child visits <output id="o-n">1</output></label>
+                <input type="range" id="c-n" min="1" max="20" value="1" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-p">Parent visits <output id="o-p">8</output></label>
+                <input type="range" id="c-p" min="2" max="40" value="8" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-c">Exploration constant c <output id="o-c">1.4</output></label>
+                <input type="range" id="c-c" min="0" max="3" value="1.4" step="0.1">
+              </div>
+              <div class="fine">The notebook uses c = 1.4 and rewards of 1, 0.33 and 0 for sure, likely and impossible. An unvisited child scores infinity, so every child is tried once.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-ucb">2.35</span> <small>UCB1 SCORE</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Average value</div><div class="v" id="o-avg">0.33</div></div>
+                <div class="out-cell"><div class="k">Exploration bonus</div><div class="v" id="o-b">2.02</div></div>
+                <div class="out-cell"><div class="k">ln(parent visits)</div><div class="v" id="o-ln">2.08</div></div>
+                <div class="out-cell"><div class="k">Bonus share</div><div class="v" id="o-sh">86%</div></div>
+              </div>
+              <div class="bench" id="o-bench">UCB1 = average + c × √(ln parent visits ÷ child visits).</div>
+            </div>
+          </div>
+        </div>
+        <p>B’s average fell and its bonus shrank, and the next selection moves to A. A child visited often earns a smaller bonus, which is what stops the search from only ever deepening its current favourite.</p>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>Value</th><th>What it controls</th></tr></thead>
+          <tbody>
+            <tr><td>Exploration constant <em>c</em></td><td class="num">1.4</td><td>How much the bonus favours rarely visited children</td></tr>
+            <tr><td>Candidates per expansion</td><td class="num">4</td><td>Moves proposed from a selected leaf</td></tr>
+            <tr><td>Iterations</td><td class="num">10</td><td>Leaves selected before the search gives up</td></tr>
+            <tr><td>Rewards</td><td class="num">1, 0.33, 0</td><td>Values for <code>sure</code>, <code>likely</code> and <code>impossible</code></td></tr>
+            <tr><td>Expansions per node</td><td class="num">2</td><td>A node whose children all died gets one more try, then is pruned for good</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>What the three patterns measured</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Pattern</th><th>Spends</th><th>Selects with</th><th>Measured</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Self-consistency</strong></td><td>5 whole answers per vote</td><td>A majority vote; agreement below 0.8 escalates</td><td>Scattered errors washed out; 55 locked in for a right answer of 54</td></tr>
+            <tr><td><strong>Tree of thoughts</strong></td><td>Up to 8 proposals per state, two levels deep</td><td>LLM verdicts at three numbers, exact code at two; best 5 kept</td><td>About half of 8 puzzles at roughly 10 to 15 calls each</td></tr>
+            <tr><td><strong>LATS</strong></td><td>One leaf per iteration, up to 10 iterations</td><td>UCB1 over backpropagated rewards, plus lessons from dead ends</td><td>2 to 4 of 8 puzzles, more calls than the beam</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">LATS’s solved runs finished in two or three iterations, because it stops at the first success; unsolved ones used the whole budget or ran out of live branches. LATS was designed for problems with a larger branching factor and a better value estimate than eight small puzzles offer.</p>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The confident wrong majority</div>
+            <span class="k">Risk</span>
+            <p class="small">The samples agree on the wrong answer: 55 for a right answer of 54. A vote locks it in.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Treat agreement as confidence only; check answers in code where you can.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Compare the voted answer with a ground truth computed in code.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The lucky-looking state</div>
+            <span class="k">Risk</span>
+            <p class="small">The model scores 4 and 24 as <code>sure</code> because the target is in the list, and none of the six operations makes 24.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Let code judge every state it can decide exactly: all two-number states.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Every returned solution is replayed with exact fractions.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The pruned path</div>
+            <span class="k">Risk</span>
+            <p class="small">A solvable state is scored <code>impossible</code> and pruned, or the proposer never generates the move the solution needs.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Search only where the evaluator is reliable: a code check, a test suite or a judge you have measured.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Count solved puzzles and calls per puzzle across repeated runs.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Extract answers from a fixed line.</b> A <code>Final Answer:</code> line makes votes countable in code.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Escalate low agreement.</b> A 0.8 threshold turns the vote into a free confidence signal for a guessing model.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Enforce the rules in code.</b> Exact fractions, illegal moves dropped and duplicate states merged keep the tree to distinct legal states.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Let code judge what it can decide.</b> Two-number states are checked exactly; the model only judges three-number states.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cap every dimension.</b> <code>PROPOSALS = 8</code>, <code>BEAM = 5</code> and depth 2 for ToT; 4 candidates, 10 iterations and 2 expansions per node for LATS.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Turn dead ends into lessons.</b> One sentence per two-number dead end, the latest three in every later expansion prompt.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the selector first</h4><p>More paths help only if something can pick the better one.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Vote, and say its limit</h4><p>Self-consistency washes out scattered errors and locks in systematic ones: 55 against 54.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Search over states</h4><p>ToT proposes up to 8 moves, keeps the best 5 per level, stops at depth 2.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Put arithmetic in code</h4><p>The lucky-looking state: 4 and 24 judged <code>sure</code>, and no operation makes 24.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Explain UCB1</h4><p>Average value plus c times √(ln N ÷ n): B falls to 1.10, A rises to 2.35.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Decide whether to search</h4><p>LATS did not win on eight puzzles; most support questions need one good path.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Selection</strong></td><td>Majority vote, evaluator scores with <code>BEAM</code>, UCB1 over backpropagated rewards.</td></tr>
+            <tr><td><strong>Confidence</strong></td><td>Agreement share and the 0.8 threshold; why it cannot flag the confident wrong majority.</td></tr>
+            <tr><td><strong>Correctness</strong></td><td>Exact fractions, deduplicated states, two-number states judged in code, solutions valid by construction.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>5 answers per vote; roughly 10 to 15 calls per puzzle for ToT; LATS spent more than the beam.</td></tr>
+            <tr><td><strong>Fit</strong></td><td>A sizing calculation with a checkable result could qualify; a refund question answered from one handbook chunk does not.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Accuracy rates and call counts come from the notebooks’ recorded <code>gpt-4o-mini</code> runs, and sampled runs vary. The right answers 2, 901 and 54, the six results for 4 and 24 and the UCB1 values were recomputed in code; the rewards in the UCB1 table are illustrative. Eight puzzles show how ToT and LATS spend a budget, not which one is better in general. Present search for a Larkspur sizing check as a proposal that depends on a measured evaluator.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Self-consistency</h4>
+            <p class="small muted">Five samples, a majority vote and the agreement threshold on three arithmetic questions.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/06a_self_consistency.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/06a_self_consistency.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Tree of thoughts</h4>
+            <p class="small muted">Beam search on the Game of 24 with rules and two-number states in code.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/06b_tree_of_thoughts.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/06b_tree_of_thoughts.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>LATS</h4>
+            <p class="small muted">Monte Carlo tree search with UCB1, backpropagation and lessons from dead ends.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/06c_lats.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/06c_lats.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live LLM calls against your API keys and quotas, and the searches multiply them: budget for many calls per puzzle.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Self-consistency votes over N sampled answers and needs short, comparable answers. It washes out scattered errors but locks in systematic ones. High agreement signals confidence and says nothing about correctness.</li>
+            <li>Tree of thoughts proposes several moves per state, scores them and keeps the best <code>BEAM</code> per level. Enforce the rules in code and let code judge whatever it can decide exactly.</li>
+            <li>LATS picks one leaf at a time by UCB1 and learns from dead ends, yet on the Game of 24 it did not win. Use these searches only when something reliable can score a partial answer.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>When does a majority vote over sampled answers fail to fix a wrong answer?</summary>
+          <div class="a"><p>When the error is systematic and the samples agree on the same wrong answer. On three-digit numbers whose digits add up to 10, most wrong answers were 55, which a vote locks in. On the sum of the digits from 1 to 100 the wrong answers were scattered and the vote washed them out. Consistent is not the same as correct.</p></div>
+        </details>
+        <details>
+          <summary>In the Game of 24 search, an LLM evaluator judged the state with 4 and 24 left as sure. What should judge two-number states instead?</summary>
+          <div class="a"><p>Code. With two numbers left, the implementation checks the six operations exactly, because where code can decide, it should. The six results are 28, minus 20, 20, 96, 1/6 and 6. The state is a dead end, and the LLM said <code>sure</code> only because 24 was in the list.</p></div>
+        </details>
+        <details>
+          <summary>Should Larkspur’s support assistant answer handbook questions with tree of thoughts or LATS?</summary>
+          <div class="a"><p>Usually not. Most of its questions have one good path, and plan-and-execute or chain-of-verification fit them. Reach for these search patterns only when one path is not reliable enough and something can score a partial answer: a code check, a test suite or a judge you have measured. Without that, more branches only multiply the calls.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T8.1: lesson 7, simulator-in-the-loop, metacognition and exemplar memory, looks at the consequences of an action, the agent’s own competence and what it learned on earlier tasks.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Self-consistency, tree of thoughts and LATS · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+<script>
+(function(){
+  var v=document.getElementById('c-v'),n=document.getElementById('c-n'),p=document.getElementById('c-p'),c=document.getElementById('c-c');
+  var oV=document.getElementById('o-v'),oN=document.getElementById('o-n'),oP=document.getElementById('o-p'),oC=document.getElementById('o-c'),
+      oU=document.getElementById('o-ucb'),oAvg=document.getElementById('o-avg'),oB=document.getElementById('o-b'),
+      oLn=document.getElementById('o-ln'),oSh=document.getElementById('o-sh'),oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  function render(){
+    var V=+v.value,N=+n.value,P=+p.value,C=+c.value;
+    oV.textContent=V.toFixed(2);oN.textContent=N;oP.textContent=P;oC.textContent=C.toFixed(1);
+    var ln=Math.log(P), bonus=C*Math.sqrt(ln/N), u=V+bonus;
+    oU.textContent=u.toFixed(2);oAvg.textContent=V.toFixed(2);oB.textContent=bonus.toFixed(2);
+    oLn.textContent=ln.toFixed(2);oSh.textContent=u>0?Math.round(100*bonus/u)+'%':'0%';
+    oBench.innerHTML='UCB1 = average + c × √(ln parent visits ÷ child visits) = '+V.toFixed(2)+' + '+C.toFixed(1)+' × √('+ln.toFixed(2)+' ÷ '+N+') = <b>'+u.toFixed(2)+'</b>. '
+      +'At the root with 8 visits, A and D score 2.35 and B 1.10, so <b>the next selection moves to A</b>.';
+    pOld.classList.toggle('on',Math.abs(V-0.2)<0.001&&N===5&&P===8&&Math.abs(C-1.4)<0.001);
+    pNew.classList.toggle('on',Math.abs(V-0.33)<0.001&&N===1&&P===8&&Math.abs(C-1.4)<0.001);
+  }
+  [v,n,p,c].forEach(function(el){el.addEventListener('input',render);});
+  pOld.addEventListener('click',function(){v.value=0.2;n.value=5;p.value=8;c.value=1.4;render();});
+  pNew.addEventListener('click',function(){v.value=0.33;n.value=1;p.value=8;c.value=1.4;render();});
+  render();
+})();
+</script>
+</body>
+</html>

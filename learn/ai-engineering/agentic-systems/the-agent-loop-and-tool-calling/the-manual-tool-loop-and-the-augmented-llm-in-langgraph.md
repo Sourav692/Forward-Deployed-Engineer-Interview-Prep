@@ -13,6 +13,11 @@
 > - **Diagnose** the broken history that a dropped tool result leaves behind.
 > - **Compare** an augmented LLM with an agent loop, and name the one edge between them.
 
+```guide
+src: /guides/rag/agentic-systems/the-agent-loop-and-tool-calling/the-manual-tool-loop-and-the-augmented-llm-in-langgraph.html
+title: The manual tool loop and the augmented LLM in LangGraph
+```
+
 Lesson 3 of T7.1 turned each tool into a schema. This lesson sends those schemas with a real request and follows what comes back.
 
 A Larkspur customer asks *Is my server web-1 running, and does a reboot change its IP address?* Answering needs two lookups, a server status and a handbook search, and neither depends on the other. The model can ask for both in one reply, which means your code has to keep track of which result answers which request.

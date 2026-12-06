@@ -13,6 +13,11 @@
 > - **Diagnose** a router from its confusion matrix, and say which of its two errors costs more.
 > - **Choose** the direction a router should err, and when a cheap-first fallback is safe.
 
+```guide
+src: /guides/rag/agentic-systems/agentic-workflow-patterns/routing-by-handler-and-by-model-tier.html
+title: Routing by handler and by model tier
+```
+
 Lesson 1 of T7.3 sent every request down one chain. Larkspur's tickets are not all the same kind: *I want my money back* belongs in billing, *my server will not boot* in technical support. **Routing** classifies the input once and sends it down exactly one specialist path.
 
 This lesson routes on two axes. The first picks a handler. The second, in the next section, picks a model.

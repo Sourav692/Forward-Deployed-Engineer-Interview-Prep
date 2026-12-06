@@ -17,6 +17,11 @@ The user types one word, a city such as *Kolkata*, and gets back the top attract
 
 The project adds no new pattern: lesson 2 of T7.2's agent factory and call cap, on two tools that reach the live web. What changes is that tools now fail in ordinary ways (an unknown city, a slow page, a site that refuses to be read) and return far more text than a stub.
 
+```guide
+src: /guides/rag/agentic-systems/react-agents-and-langchain-create-agent/exercise-intelligent-travel-assistant-agent-with-solution.html
+title: Exercise: intelligent travel assistant agent (with solution)
+```
+
 ## Architecture
 
 ```mermaid

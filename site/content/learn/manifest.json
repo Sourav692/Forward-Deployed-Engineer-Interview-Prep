@@ -2170,7 +2170,7 @@
       "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/agentic-patterns-from-scratch-reflection-tool-use-react-planning.md",
       "estMinutes": 14,
       "href": "/learn/agentic-systems/the-agent-loop-and-tool-calling/agentic-patterns-from-scratch-reflection-tool-use-react-planning",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "a-real-world-agent-on-raw-api-calls-hacker-news-chatbot",
@@ -2182,7 +2182,7 @@
       "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/a-real-world-agent-on-raw-api-calls-hacker-news-chatbot.md",
       "estMinutes": 8,
       "href": "/learn/agentic-systems/the-agent-loop-and-tool-calling/a-real-world-agent-on-raw-api-calls-hacker-news-chatbot",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "defining-tools-and-binding-them-to-a-model",
@@ -2194,7 +2194,7 @@
       "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/defining-tools-and-binding-them-to-a-model.md",
       "estMinutes": 9,
       "href": "/learn/agentic-systems/the-agent-loop-and-tool-calling/defining-tools-and-binding-them-to-a-model",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "the-manual-tool-loop-and-the-augmented-llm-in-langgraph",
@@ -2206,7 +2206,7 @@
       "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/the-manual-tool-loop-and-the-augmented-llm-in-langgraph.md",
       "estMinutes": 10,
       "href": "/learn/agentic-systems/the-agent-loop-and-tool-calling/the-manual-tool-loop-and-the-augmented-llm-in-langgraph",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "tool-errors-and-evaluating-tool-calls",
@@ -2218,7 +2218,7 @@
       "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/tool-errors-and-evaluating-tool-calls.md",
       "estMinutes": 14,
       "href": "/learn/agentic-systems/the-agent-loop-and-tool-calling/tool-errors-and-evaluating-tool-calls",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "hosted-vs-client-side-tools-code-execution-and-image-generation",
@@ -2230,7 +2230,7 @@
       "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/hosted-vs-client-side-tools-code-execution-and-image-generation.md",
       "estMinutes": 9,
       "href": "/learn/agentic-systems/the-agent-loop-and-tool-calling/hosted-vs-client-side-tools-code-execution-and-image-generation",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "the-agent-loop-and-tool-calling-interview-questions",
@@ -2266,7 +2266,7 @@
       "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/the-react-loop-in-langgraph-tool-calling-vs-react.md",
       "estMinutes": 14,
       "href": "/learn/agentic-systems/react-agents-and-langchain-create-agent/the-react-loop-in-langgraph-tool-calling-vs-react",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "react-with-langchain-create-agent",
@@ -2278,7 +2278,7 @@
       "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/react-with-langchain-create-agent.md",
       "estMinutes": 12,
       "href": "/learn/agentic-systems/react-agents-and-langchain-create-agent/react-with-langchain-create-agent",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "models-messages-and-structured-output-in-langchain-1-x",
@@ -2290,7 +2290,7 @@
       "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/models-messages-and-structured-output-in-langchain-1-x.md",
       "estMinutes": 11,
       "href": "/learn/agentic-systems/react-agents-and-langchain-create-agent/models-messages-and-structured-output-in-langchain-1-x",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "middleware-including-human-in-the-loop",
@@ -2302,7 +2302,7 @@
       "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/middleware-including-human-in-the-loop.md",
       "estMinutes": 12,
       "href": "/learn/agentic-systems/react-agents-and-langchain-create-agent/middleware-including-human-in-the-loop",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "exercise-intelligent-travel-assistant-agent-with-solution",
@@ -2314,7 +2314,7 @@
       "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/exercise-intelligent-travel-assistant-agent-with-solution.md",
       "estMinutes": 7,
       "href": "/learn/agentic-systems/react-agents-and-langchain-create-agent/exercise-intelligent-travel-assistant-agent-with-solution",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "react-agents-and-langchain-create-agent-interview-questions",
@@ -2350,7 +2350,7 @@
       "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/prompt-chaining-with-quality-gates.md",
       "estMinutes": 13,
       "href": "/learn/agentic-systems/agentic-workflow-patterns/prompt-chaining-with-quality-gates",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "routing-by-handler-and-by-model-tier",
@@ -2362,7 +2362,7 @@
       "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/routing-by-handler-and-by-model-tier.md",
       "estMinutes": 10,
       "href": "/learn/agentic-systems/agentic-workflow-patterns/routing-by-handler-and-by-model-tier",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "parallelization-sectioning-and-voting",
@@ -2374,7 +2374,7 @@
       "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/parallelization-sectioning-and-voting.md",
       "estMinutes": 11,
       "href": "/learn/agentic-systems/agentic-workflow-patterns/parallelization-sectioning-and-voting",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "orchestrator-worker-with-the-send-api",
@@ -2386,7 +2386,7 @@
       "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/orchestrator-worker-with-the-send-api.md",
       "estMinutes": 10,
       "href": "/learn/agentic-systems/agentic-workflow-patterns/orchestrator-worker-with-the-send-api",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "evaluator-optimizer-loops-always-bounded-langgraph-vs-lcel",
@@ -2398,7 +2398,7 @@
       "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/evaluator-optimizer-loops-always-bounded-langgraph-vs-lcel.md",
       "estMinutes": 12,
       "href": "/learn/agentic-systems/agentic-workflow-patterns/evaluator-optimizer-loops-always-bounded-langgraph-vs-lcel",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "agentic-workflow-patterns-interview-questions",
@@ -2434,7 +2434,7 @@
       "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/plan-and-execute-vs-react-decompose-execute-replan.md",
       "estMinutes": 13,
       "href": "/learn/advanced-agents/planning-reflection-and-reasoning-patterns/plan-and-execute-vs-react-decompose-execute-replan",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "deep-research-and-reflective-dynamic-planners",
@@ -2470,7 +2470,7 @@
       "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/chain-of-verification-and-constitutional-critique.md",
       "estMinutes": 13,
       "href": "/learn/advanced-agents/planning-reflection-and-reasoning-patterns/chain-of-verification-and-constitutional-critique",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "self-discover-and-reflective-code-generation",
@@ -2482,7 +2482,7 @@
       "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/self-discover-and-reflective-code-generation.md",
       "estMinutes": 13,
       "href": "/learn/advanced-agents/planning-reflection-and-reasoning-patterns/self-discover-and-reflective-code-generation",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "self-consistency-tree-of-thoughts-and-lats",
@@ -2494,7 +2494,7 @@
       "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/self-consistency-tree-of-thoughts-and-lats.md",
       "estMinutes": 14,
       "href": "/learn/advanced-agents/planning-reflection-and-reasoning-patterns/self-consistency-tree-of-thoughts-and-lats",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "simulator-in-the-loop-metacognition-and-exemplar-memory",
@@ -2506,7 +2506,7 @@
       "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/simulator-in-the-loop-metacognition-and-exemplar-memory.md",
       "estMinutes": 13,
       "href": "/learn/advanced-agents/planning-reflection-and-reasoning-patterns/simulator-in-the-loop-metacognition-and-exemplar-memory",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "planning-reflection-and-reasoning-patterns-interview-questions",
@@ -2542,7 +2542,7 @@
       "source": "learn/ai-engineering/advanced-agents/coding-computer-use-and-deep-agents/applied-react-web-research-swe-and-computer-use-agents.md",
       "estMinutes": 14,
       "href": "/learn/advanced-agents/coding-computer-use-and-deep-agents/applied-react-web-research-swe-and-computer-use-agents",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "developer-vs-tester-agents",
@@ -2554,7 +2554,7 @@
       "source": "learn/ai-engineering/advanced-agents/coding-computer-use-and-deep-agents/developer-vs-tester-agents.md",
       "estMinutes": 10,
       "href": "/learn/advanced-agents/coding-computer-use-and-deep-agents/developer-vs-tester-agents",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "deep-agents-orchestrator-sub-agents-skills-and-long-term-memory",
@@ -2566,7 +2566,7 @@
       "source": "learn/ai-engineering/advanced-agents/coding-computer-use-and-deep-agents/deep-agents-orchestrator-sub-agents-skills-and-long-term-memory.md",
       "estMinutes": 12,
       "href": "/learn/advanced-agents/coding-computer-use-and-deep-agents/deep-agents-orchestrator-sub-agents-skills-and-long-term-memory",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "coding-computer-use-and-deep-agents-interview-questions",
@@ -2602,7 +2602,7 @@
       "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/dry-run-harness-and-human-approval.md",
       "estMinutes": 13,
       "href": "/learn/advanced-agents/human-approval-and-applied-single-agent-builds/dry-run-harness-and-human-approval",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "research-and-competitive-intelligence-agents",
@@ -2614,7 +2614,7 @@
       "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/research-and-competitive-intelligence-agents.md",
       "estMinutes": 10,
       "href": "/learn/advanced-agents/human-approval-and-applied-single-agent-builds/research-and-competitive-intelligence-agents",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "financial-analyst-agent",
@@ -2626,7 +2626,7 @@
       "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/financial-analyst-agent.md",
       "estMinutes": 11,
       "href": "/learn/advanced-agents/human-approval-and-applied-single-agent-builds/financial-analyst-agent",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "text-to-sql-workflow-vs-react-agent",
@@ -2638,7 +2638,7 @@
       "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/text-to-sql-workflow-vs-react-agent.md",
       "estMinutes": 14,
       "href": "/learn/advanced-agents/human-approval-and-applied-single-agent-builds/text-to-sql-workflow-vs-react-agent",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "llm-workflow-apps-review-analyst-it-support-desk-tailored-writer-quiz-generator",
@@ -2650,7 +2650,7 @@
       "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/llm-workflow-apps-review-analyst-it-support-desk-tailored-writer-quiz-generator.md",
       "estMinutes": 12,
       "href": "/learn/advanced-agents/human-approval-and-applied-single-agent-builds/llm-workflow-apps-review-analyst-it-support-desk-tailored-writer-quiz-generator",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "human-approval-and-applied-single-agent-builds-interview-questions",
