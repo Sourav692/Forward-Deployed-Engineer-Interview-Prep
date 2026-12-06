@@ -13,11 +13,10 @@ Folders are grouped by the kind of material they hold, numbered in study order.
 
 | Folder | What it holds |
 |---|---|
-| `learn/` | Learn lessons by topic group, track and module, in site order (`start-here/` and `production-ai-engineering/` so far); each folder has a generated README index |
+| `learn/` | Learn lessons by topic group, track and module, in site order (`start-here/`, `production-ai-engineering/` and `ai-system-design/` so far); each folder has a generated README index |
 | `00_Start_Here/` | Companion-course pointer |
 | `01_Concept_Tutorials/` | Explanatory tutorials: the FDE Handbook, GenAI engineering modules, RAG and agent topic guides, the agentic system design book, system design fundamentals, production judgment, cost and latency |
 | `casebook/` | The 33 five-section casebooks shown at /design, one folder per case, with its interview view in `interview-view/` |
-| `02_System_Design_Case_Studies/` | The classic design walkthroughs |
 | `practice/` | Fill-in worksheets with answer keys: customer discovery (`discovery/`), system design (`system-design/`), and the behavioural worksheets and story bank (`behavioural/`) |
 | `03_Practice_Worksheets_and_Keys/` | Problem decomposition bank |
 | `interview/` | Mock interviews with scorecards and client simulations (`mock-interviews/`), and the final-week review: eighteen rapid-review modules, memory cards and the interview execution framework (`final-week/`) |
@@ -47,7 +46,7 @@ npm run check:content
 npm run dev
 ```
 
-The site syncs its source material from `casebook/`, `practice/`, `02_System_Design_Case_Studies/`,
+The site syncs its source material from `casebook/`, `practice/`, `learn/`,
 `interview/`, `03_Practice_Worksheets_and_Keys/` and, when present locally, `company-prep/blitzy/`. Generated content under `site/content/` is committed because the
 Vercel project is rooted at `site/`.
 

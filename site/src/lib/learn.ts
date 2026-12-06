@@ -20,7 +20,7 @@ import type {
 import { parseReading, type ReadingDocument } from './reading'
 import { parseExercise, type Exercise } from './exercise'
 import { studyTime, type StudyTime } from './study-time'
-import { CASEBOOK, CASE_STUDIES, CONCEPT_TUTORIALS, DELIVERY, INTERVIEW, LEARN, PRACTICE, START_HERE } from './repo-paths'
+import { CASEBOOK, CONCEPT_TUTORIALS, DELIVERY, INTERVIEW, LEARN, PRACTICE, START_HERE } from './repo-paths'
 import type { ModuleInput } from '@/components/learn/progress-model'
 
 /**
@@ -387,8 +387,6 @@ const SOURCE_NOTES: [prefix: string, note: string][] = [
   [`${CONCEPT_TUTORIALS}/RAG_Agents_Engineering/`, 'From the RAG & Agents Engineering course'],
   [`${CONCEPT_TUTORIALS}/AI_System_Design_Course/`, 'From the Staff AI System Design course'],
   [`${CONCEPT_TUTORIALS}/`, 'From the Concept Tutorials'],
-  [`${CASE_STUDIES}/Classic_Design_Walkthroughs/`, 'From the Classic Design Walkthroughs'],
-  [`${CASE_STUDIES}/`, 'From the System Design Case Studies'],
   [`${CASEBOOK}/`, 'From the System Design Case Studies'],
   // Consolidated lessons that moved to interview/: no source note, as before the move.
   [`${INTERVIEW}/mock-interviews/`, ''],

@@ -19,7 +19,7 @@ tags: [interview, integration, system design, inventory, trade-offs, worked case
 
 Aled, a candidate for a forward deployed role, was given a one-line prompt: "A retailer wants its stock levels on an online marketplace. Design it." Within three minutes he had drawn a message queue, a stream processor, a cache and a sync service, with arrows in both directions. Then the interviewer asked which system owned the number being sent, and Aled did not know. Everything he drew was reasonable, and none of it could be judged without an owner, the only question that decides whether the marketplace oversells. Call this **the diagram with no owner**.
 
-This lesson replays the round properly, using Stanway Outdoor from [designing a retailer marketplace integration](01_Designing_a_Retailer_Marketplace_Integration.md). The order of the answer matters as much as its content. The general shape of a design round is in [the twelve-part design framework](../../../../01_Concept_Tutorials/Consolidated_Lessons/T5.1_The_Design_Framework/01_The_Twelve_Part_Design_Framework.md); an integration round compresses it around ownership and one flow.
+This lesson replays the round properly, using Stanway Outdoor from [designing a retailer marketplace integration](01_Designing_a_Retailer_Marketplace_Integration.md). The order of the answer matters as much as its content. The general shape of a design round is in [the twelve-part design framework](../../../../learn/ai-system-design/ai-systems-design/design-framework/the-twelve-part-design-framework.md); an integration round compresses it around ownership and one flow.
 
 > **What you'll learn**
 >

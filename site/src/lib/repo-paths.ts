@@ -23,7 +23,6 @@
 
 export const START_HERE = '00_Start_Here'
 export const CONCEPT_TUTORIALS = '01_Concept_Tutorials'
-export const CASE_STUDIES = '02_System_Design_Case_Studies'
 export const PRACTICE = '03_Practice_Worksheets_and_Keys'
 export const PRACTICE_AREA = 'practice'
 export const DELIVERY = '05_FDE_Delivery_and_Scoping'
@@ -61,7 +60,6 @@ export const ALLOWED_ROOTS = [
   `${LEARN}/`,
   `${START_HERE}/`,
   `${CONCEPT_TUTORIALS}/`,
-  `${CASE_STUDIES}/`,
   `${CASEBOOK}/`,
   `${PRACTICE}/`,
   `${PRACTICE_AREA}/`,

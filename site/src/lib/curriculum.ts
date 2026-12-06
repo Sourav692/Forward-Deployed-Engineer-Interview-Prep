@@ -5322,7 +5322,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-twelve-part-design-framework',
     title: 'The Twelve-Part Design Framework',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.1_The_Design_Framework/01_The_Twelve_Part_Design_Framework.md',
+    source: 'learn/ai-system-design/ai-systems-design/design-framework/the-twelve-part-design-framework.md',
     home: 'design-framework',
     kind: 'sync',
     publish: 'own',
@@ -5330,7 +5330,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'architecture-data-and-request-flow',
     title: 'Architecture, Data, and Request Flow',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.1_The_Design_Framework/02_Architecture_Data_and_Request_Flow.md',
+    source: 'learn/ai-system-design/ai-systems-design/design-framework/architecture-data-and-request-flow.md',
     home: 'design-framework',
     kind: 'sync',
     publish: 'own',
@@ -5338,7 +5338,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scale-reliability-and-security',
     title: 'Scale, Reliability, and Security',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.1_The_Design_Framework/03_Scale_Reliability_and_Security.md',
+    source: 'learn/ai-system-design/ai-systems-design/design-framework/scale-reliability-and-security.md',
     home: 'design-framework',
     kind: 'sync',
     publish: 'own',
@@ -5346,7 +5346,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'design-principles-as-tie-breakers',
     title: 'Design Principles as Tie-Breakers',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.1_The_Design_Framework/04_Design_Principles_as_Tie_Breakers.md',
+    source: 'learn/ai-system-design/ai-systems-design/design-framework/design-principles-as-tie-breakers.md',
     home: 'design-framework',
     kind: 'sync',
     publish: 'own',
@@ -5354,7 +5354,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'reviewing-an-agent-architecture',
     title: 'Reviewing an Agent Architecture',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.1_The_Design_Framework/05_Reviewing_an_Agent_Architecture.md',
+    source: 'learn/ai-system-design/ai-systems-design/design-framework/reviewing-an-agent-architecture.md',
     home: 'design-framework',
     kind: 'sync',
     publish: 'own',
@@ -5362,7 +5362,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-six-step-whiteboard-clock',
     title: 'The Six-Step Whiteboard Clock',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.2_The_60_Minute_Whiteboard_Method/01_The_Six_Step_Whiteboard_Clock.md',
+    source: 'learn/ai-system-design/ai-systems-design/sixty-minute-whiteboard/the-six-step-whiteboard-clock.md',
     home: 'sixty-minute-whiteboard',
     kind: 'sync',
     publish: 'own',
@@ -5370,7 +5370,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'deep-dive-failure-modes-and-the-close',
     title: 'Deep Dive, Failure Modes, and the Close',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.2_The_60_Minute_Whiteboard_Method/02_Deep_Dive_Failure_Modes_and_the_Close.md',
+    source: 'learn/ai-system-design/ai-systems-design/sixty-minute-whiteboard/deep-dive-failure-modes-and-the-close.md',
     home: 'sixty-minute-whiteboard',
     kind: 'sync',
     publish: 'own',
@@ -5378,7 +5378,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'monoliths-microservices-and-the-evolution-model',
     title: 'Monoliths, Microservices, and the Evolution Model',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.3_Architecture_Patterns_and_Trade_Offs/01_Monoliths_Microservices_and_the_Evolution_Model.md',
+    source: 'learn/ai-system-design/ai-systems-design/architecture-patterns/monoliths-microservices-and-the-evolution-model.md',
     home: 'architecture-patterns',
     kind: 'sync',
     publish: 'own',
@@ -5386,7 +5386,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'orchestration-patterns-for-agents',
     title: 'Orchestration Patterns for Agents',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.3_Architecture_Patterns_and_Trade_Offs/02_Orchestration_Patterns_for_Agents.md',
+    source: 'learn/ai-system-design/ai-systems-design/architecture-patterns/orchestration-patterns-for-agents.md',
     home: 'architecture-patterns',
     kind: 'sync',
     publish: 'credited',
@@ -5396,7 +5396,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'context-memory-and-tool-patterns',
     title: 'Context, Memory, and Tool Patterns',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.3_Architecture_Patterns_and_Trade_Offs/03_Context_Memory_and_Tool_Patterns.md',
+    source: 'learn/ai-system-design/ai-systems-design/architecture-patterns/context-memory-and-tool-patterns.md',
     home: 'architecture-patterns',
     kind: 'sync',
     publish: 'credited',
@@ -5406,7 +5406,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'reliability-and-safety-patterns',
     title: 'Reliability and Safety Patterns',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.3_Architecture_Patterns_and_Trade_Offs/04_Reliability_and_Safety_Patterns.md',
+    source: 'learn/ai-system-design/ai-systems-design/architecture-patterns/reliability-and-safety-patterns.md',
     home: 'architecture-patterns',
     kind: 'sync',
     publish: 'credited',
@@ -5416,7 +5416,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'cost-patterns-and-the-pattern-audit',
     title: 'Cost Patterns and the Pattern Audit',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.3_Architecture_Patterns_and_Trade_Offs/05_Cost_Patterns_and_the_Pattern_Audit.md',
+    source: 'learn/ai-system-design/ai-systems-design/architecture-patterns/cost-patterns-and-the-pattern-audit.md',
     home: 'architecture-patterns',
     kind: 'sync',
     publish: 'credited',
@@ -5426,7 +5426,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'enterprise-ai-assistant-integration-layers-at-scale',
     title: 'Enterprise AI Assistant: Integration Layers at Scale',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/01_Enterprise_AI_Assistant_Integration_Layers_at_Scale.md',
+    source: 'learn/ai-system-design/ai-systems-design/classic-ai-designs/enterprise-ai-assistant-integration-layers-at-scale.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'own',
@@ -5434,7 +5434,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'customer-support-assistant-knowledge-actions-and-approval',
     title: 'Customer Support Assistant: Knowledge, Actions, and Approval',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/02_Customer_Support_Assistant_Knowledge_Actions_and_Approval.md',
+    source: 'learn/ai-system-design/ai-systems-design/classic-ai-designs/customer-support-assistant-knowledge-actions-and-approval.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'own',
@@ -5442,7 +5442,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'coding-assistant-context-engineering-under-300-ms',
     title: 'Coding Assistant: Context Engineering Under 300 ms',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/03_Coding_Assistant_Context_Engineering_Under_300_ms.md',
+    source: 'learn/ai-system-design/ai-systems-design/classic-ai-designs/coding-assistant-context-engineering-under-300-ms.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'own',
@@ -5450,7 +5450,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'recruiting-platform-explainable-ranking-human-decisions',
     title: 'Recruiting Platform: Explainable Ranking, Human Decisions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/04_Recruiting_Platform_Explainable_Ranking_Human_Decisions.md',
+    source: 'learn/ai-system-design/ai-systems-design/classic-ai-designs/recruiting-platform-explainable-ranking-human-decisions.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'own',
@@ -5458,7 +5458,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'logistics-exceptions-designing-around-a-policy-gate',
     title: 'Logistics Exceptions: Designing Around a Policy Gate',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/05_Logistics_Exceptions_Designing_Around_a_Policy_Gate.md',
+    source: 'learn/ai-system-design/ai-systems-design/classic-ai-designs/logistics-exceptions-designing-around-a-policy-gate.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'own',
@@ -5466,7 +5466,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'access-controlled-enterprise-rag',
     title: 'Access-Controlled Enterprise RAG',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/06_Access_Controlled_Enterprise_RAG.md',
+    source: 'learn/ai-system-design/ai-systems-design/classic-ai-designs/access-controlled-enterprise-rag.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'own',
@@ -5476,7 +5476,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'access-controlled-enterprise-rag-retrieval-and-release',
     title: 'Access-Controlled Enterprise RAG: Retrieval and Release',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/06_Access_Controlled_Enterprise_RAG.md',
+    source: 'learn/ai-system-design/ai-systems-design/classic-ai-designs/access-controlled-enterprise-rag.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'own',
@@ -5485,7 +5485,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'access-controlled-rag-on-databricks',
     title: 'Access-Controlled RAG on Databricks',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/07_Access_Controlled_RAG_on_Databricks.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/07_Access_Controlled_RAG_on_Databricks.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     // Databricks-specific: off the site until the platform track (production plan, future additions).
@@ -5496,7 +5496,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'access-controlled-rag-on-databricks-testing-and-operations',
     title: 'Access-Controlled RAG on Databricks: Testing and Operations',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/07_Access_Controlled_RAG_on_Databricks.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/07_Access_Controlled_RAG_on_Databricks.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     // Databricks-specific: off the site until the platform track (production plan, future additions).
@@ -5506,7 +5506,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'safe-workflow-automation-for-non-technical-users',
     title: 'Safe Workflow Automation for Non-Technical Users',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/08_Safe_Workflow_Automation_for_Non_Technical_Users.md',
+    source: 'learn/ai-system-design/ai-systems-design/classic-ai-designs/safe-workflow-automation-for-non-technical-users.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'own',
@@ -5514,7 +5514,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'delivering-an-agent-in-two-weeks-with-enforced-gates',
     title: 'Delivering an Agent in Two Weeks with Enforced Gates',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/09_Delivering_an_Agent_in_Two_Weeks_with_Enforced_Gates.md',
+    source: 'learn/ai-system-design/ai-systems-design/classic-ai-designs/delivering-an-agent-in-two-weeks-with-enforced-gates.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'own',
@@ -5522,7 +5522,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-12-part-framework',
     title: 'The 12-Part Framework',
-    source: '01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/01_The_12_Part_Framework.md',
     home: 'design-framework',
     kind: 'sync',
     publish: 'excluded',
@@ -5530,7 +5530,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-15-principles',
     title: 'The 15 Principles',
-    source: '01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/02_The_15_Principles.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/02_The_15_Principles.md',
     home: 'design-framework',
     kind: 'sync',
     publish: 'excluded',
@@ -5538,7 +5538,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'worked-example-travel-agent',
     title: 'Worked Example — The Travel Agent',
-    source: '01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/04_Worked_Example_Travel_Agent.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/04_Worked_Example_Travel_Agent.md',
     home: 'design-framework',
     kind: 'sync',
     publish: 'excluded',
@@ -5546,7 +5546,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-60-minute-whiteboard-method',
     title: 'The 60-Minute Whiteboard Method',
-    source: '01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/05_The_60_Minute_Whiteboard_Method.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/05_The_60_Minute_Whiteboard_Method.md',
     home: 'sixty-minute-whiteboard',
     kind: 'sync',
     publish: 'excluded',
@@ -5554,7 +5554,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'monolith-vs-microservices',
     title: 'Monolith vs Microservices',
-    source: '01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/03_Monolith_vs_Microservices.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/03_Monolith_vs_Microservices.md',
     home: 'architecture-patterns',
     kind: 'sync',
     publish: 'excluded',
@@ -5562,7 +5562,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ch23-system-design-patterns',
     title: 'Chapter 23 — System Design Patterns for Agents',
-    source: '01_Concept_Tutorials/Agentic_System_Design_Book/ch23_system_design_patterns.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Agentic_System_Design_Book/ch23_system_design_patterns.md',
     home: 'architecture-patterns',
     kind: 'sync',
     publish: 'excluded',
@@ -5572,7 +5572,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'enterprise-ai-assistant',
     title: 'Case 1 — Enterprise AI Assistant over 100+ Applications',
-    source: '02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/01_Enterprise_AI_Assistant.md',
+    source: 'archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/01_Enterprise_AI_Assistant.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'excluded',
@@ -5580,7 +5580,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'customer-support-assistant',
     title: 'Case 2 — Customer Support AI Assistant',
-    source: '02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/02_Customer_Support_Assistant.md',
+    source: 'archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/02_Customer_Support_Assistant.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'excluded',
@@ -5588,7 +5588,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'coding-assistant',
     title: 'Case 3 — AI-Powered Coding Assistant',
-    source: '02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/03_Coding_Assistant.md',
+    source: 'archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/03_Coding_Assistant.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'excluded',
@@ -5596,7 +5596,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'recruiting-platform',
     title: 'Case 4 — AI-Powered Recruiting Platform',
-    source: '02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/04_Recruiting_Platform.md',
+    source: 'archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/04_Recruiting_Platform.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'excluded',
@@ -5604,7 +5604,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'logistics-exception-handling',
     title: 'Case 5 — AI Logistics Exception-Handling Assistant (the FDE round)',
-    source: '02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/05_Logistics_Exception_Handling.md',
+    source: 'archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/05_Logistics_Exception_Handling.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'excluded',
@@ -5612,7 +5612,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'enterprise-rag-with-access-control',
     title: 'Whiteboard Script — Enterprise RAG with Access Control',
-    source: '02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/01_Enterprise_RAG_With_Access_Control.md',
+    source: 'archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/01_Enterprise_RAG_With_Access_Control.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'excluded',
@@ -5620,7 +5620,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'whiteboard-scripts-enterprise-rag-on-databricks',
     title: 'Whiteboard Script — Enterprise RAG with Access Control, on Databricks',
-    source: '02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/02_Enterprise_RAG_On_Databricks.md',
+    source: 'archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/02_Enterprise_RAG_On_Databricks.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'excluded',
@@ -5628,7 +5628,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'agent-platform-for-non-technical-users',
     title: 'Whiteboard Script — AI Agent Platform for Non-Technical Users',
-    source: '02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/03_Agent_Platform_For_Non_Technical_Users.md',
+    source: 'archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/03_Agent_Platform_For_Non_Technical_Users.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'excluded',
@@ -5636,7 +5636,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scoping-doc-to-deployed-agent-in-two-weeks',
     title: 'Whiteboard Script — Scoping Doc to Deployed Agent in Under Two Weeks',
-    source: '02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/04_Scoping_Doc_To_Deployed_Agent_In_Two_Weeks.md',
+    source: 'archive/retired-sources/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/04_Scoping_Doc_To_Deployed_Agent_In_Two_Weeks.md',
     home: 'classic-ai-designs',
     kind: 'sync',
     publish: 'excluded',

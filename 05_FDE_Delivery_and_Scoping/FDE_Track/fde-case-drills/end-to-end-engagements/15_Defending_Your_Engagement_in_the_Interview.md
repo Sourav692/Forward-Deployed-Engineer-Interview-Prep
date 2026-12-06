@@ -145,7 +145,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. Michael Nygard, [Documenting architecture decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions), accessed 17 November 2026. Recording each decision with its context and consequences, the basis for naming what you gave up.
 2. Malte Ubl, [Design docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/), accessed 17 November 2026. The alternatives-considered section that prepares you for "why not X?".
 3. Barbara Minto, [The Pyramid Principle](https://www.barbaraminto.com/), accessed 17 November 2026. Leading with the conclusion in the presentation and the close.
-4. The site's [decision records and design reviews](../../forward-deployed/requirements-and-solution-design/05_Decision_Records_and_Design_Reviews.md) and [deep dive, failure modes and the close](../../../../01_Concept_Tutorials/Consolidated_Lessons/T5.2_The_60_Minute_Whiteboard_Method/02_Deep_Dive_Failure_Modes_and_the_Close.md) lessons.
+4. The site's [decision records and design reviews](../../forward-deployed/requirements-and-solution-design/05_Decision_Records_and_Design_Reviews.md) and [deep dive, failure modes and the close](../../../../learn/ai-system-design/ai-systems-design/sixty-minute-whiteboard/deep-dive-failure-modes-and-the-close.md) lessons.
 5. The author's own interviewing experience on both sides of the table, the basis for the four kinds of challenge.
 
 ## Key takeaways
