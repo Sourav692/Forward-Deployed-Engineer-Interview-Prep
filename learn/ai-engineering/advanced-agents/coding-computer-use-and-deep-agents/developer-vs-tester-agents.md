@@ -17,6 +17,11 @@ Lesson 1 of T8.2 graded a coding agent on a test suite someone had already writt
 
 It is the critique-and-revise (reflection) pattern from [T8.1](../planning-reflection-and-reasoning-patterns/planning-reflection-and-reasoning-patterns-overview.md), with a **generator** (the developer) and a **reflector** (the tester) taking turns on one shared conversation. The project adds no new pattern. It shows what two agents in one loop need: a stop rule no model can talk its way past, a safe-enough way to run model-written code, and a line between a test that ran and a test the tester only imagined.
 
+```guide
+src: /guides/rag/advanced-agents/coding-computer-use-and-deep-agents/developer-vs-tester-agents.html
+title: Developer vs tester agents
+```
+
 ## Architecture
 
 The graph has two nodes and one decision:

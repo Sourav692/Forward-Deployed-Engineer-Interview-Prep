@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluator–optimiser loops, always bounded: LangGraph vs LCEL — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Criteria an evaluator can pass, a verdict computed in code, a cap that bounds the loop and its cost, and where the loop lives when LCEL has no cycle: an interview guide for lesson 5 of T7.3.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+.thesis code,.takeaways code{background:#2A2F3A;border-color:#4A5060;color:#F0F1F4}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+select{font-family:var(--mono);font-size:12.5px;width:100%;padding:6px 8px;border:1px solid var(--hairline);border-radius:6px;background:var(--card);color:var(--ink)}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.f-grid.two{grid-template-columns:repeat(2,1fr)}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.f-grid.two,.nb-grid{grid-template-columns:1fr}
+  .calc-presets{margin-left:0;flex-wrap:wrap}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Agent Foundations</span><span class="c-wide">/</span><span class="c-wide">T7.3 Agentic Workflow Patterns</span><span class="c-wide">/</span><span class="c-wide">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T7.3 · Lesson 5</div>
+    <h1>Evaluator–optimiser loops, always bounded: LangGraph vs LCEL</h1>
+    <p class="standfirst">Feed a critique into the next draft until it passes, and prove the loop stops when it never does. This guide covers criteria an evaluator can pass, a verdict computed in code, the cap that bounds both the loop and its cost, and where the loop can live when LCEL has no block for a cycle.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T7 Agent Foundations</b></span>
+      <span>Module <b>T7.3 Agentic Workflow Patterns</b></span>
+      <span>Based on <b>Building Effective Agents</b> (Anthropic) and <b>Self-Refine</b> (2023)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Grade with <em>one yes-or-no per criterion</em>, compute the verdict in code, and cap every loop in your own router. A run that hits the cap is a failure, not a success.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Where the loop lives</a>
+      <a href="#s3"><span class="n">03</span> The bounded loop</a>
+      <a href="#s4"><span class="n">04</span> Where LCEL stops</a>
+      <a href="#s5"><span class="n">05</span> Cost and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a reviewer that never says yes</h2></div>
+        <p>Lessons 1 to 4 of T7.3 all run forward: every step happens once, or a fixed number of times. The lesson 1 gate could retry, but it only re-ran extraction blind. This pattern sends the reason for a rejection back to the step that can fix it.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur answer can cite the handbook and still promise a refund the policy does not allow. A reviewer that names that problem, and a generator that revises with the review in hand, can catch it. The risk is a reviewer that never says yes.</p>
+        </div>
+        <p><strong>Evaluator-optimiser</strong> generates a draft, grades it against explicit criteria and feeds the critique into the next draft, until the grade passes or a cap is reached. It pays off when two things hold: the criteria are clear, and feedback measurably improves the next attempt.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you write criteria an evaluator can actually pass, prove the loop ends when it never approves, count its worst-case calls, and build it in a framework whose composition language has no cycles?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Where the loop lives: LangGraph or LangChain without a graph</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>LangGraph: a conditional edge back</h3>
+            <ul>
+              <li>The loop is a conditional edge back to the generator.</li>
+              <li>The bound is the iteration cap checked in the router.</li>
+              <li>Checkpoints, interrupts and a human in the loop are available.</li>
+            </ul>
+            <p class="fitline">Fits: <b>loops that need persistence or interrupts</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>LangChain: a Python loop or middleware</h3>
+            <ul>
+              <li>A <code>for</code> loop around two stateless chains, bounded by its range.</li>
+              <li>Or an agent hook after each model call that jumps back to the model, bounded by a model-call limit of 5.</li>
+              <li>LCEL itself cannot express the cycle.</li>
+            </ul>
+            <p class="fitline">Fits: <b>a loop with no checkpoint or human in it</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Are the criteria clear and does feedback improve the next draft?</strong> If not, the loop buys nothing.</li>
+          <li><strong>Does the loop need checkpoints, interrupts or a human?</strong> Build it in LangGraph.</li>
+          <li><strong>Otherwise</strong>, a plain Python loop around LCEL, or agent middleware if you want one traced run with streaming and persistence from the agent runtime.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Implementation</th><th>The loop is</th><th>The bound is</th></tr></thead>
+          <tbody>
+            <tr><td><strong>LangGraph</strong></td><td>a conditional edge back to the generator</td><td>the iteration cap checked in the router</td></tr>
+            <tr><td><strong>LCEL plus Python</strong></td><td>a <code>for</code> loop around two chains</td><td>the loop’s range, 1 to the cap</td></tr>
+            <tr><td><strong>Agent middleware</strong></td><td>a hook after each model call that jumps back to the model</td><td>a model-call limit of 5 that ends the run</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: the bounded loop in LangGraph</h2></div>
+        <p>The lesson’s loop writes a short joke about agentic AI. From the second pass on, the generator receives the previous draft and the feedback. It revises instead of starting over.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 244" role="img" aria-label="The bounded loop: a topic goes to generate or revise at temperature 0.7, then evaluate at temperature 0 against 4 yes-or-no criteria plus a length check in code of at most 40 words. A router in code checks approval first, then MAX_ITERATIONS = 5. Needs work under 5 drafts goes back to the generator; approved ends with the final draft; 5 drafts ends with the last draft marked needs_improvement.">
+            <defs>
+              <marker id="a5G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a5I" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="a5W" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <path d="M 705 60 L 705 30 L 215 30 L 215 56" fill="none" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a5I)"/>
+            <text x="460" y="22" text-anchor="middle" class="dg-label" fill="#2F4BD8">needs work, under 5 drafts: draft + feedback</text>
+            <rect x="6" y="70" width="90" height="56" rx="8" class="dg-node"/>
+            <text x="51" y="102" text-anchor="middle" class="dg-label">topic</text>
+            <line x1="96" y1="98" x2="116" y2="98" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a5I)"/>
+            <!-- "generate or revise" 18 => 153.6 -->
+            <rect x="120" y="60" width="190" height="76" rx="8" class="dg-nodeA"/>
+            <text x="215" y="92" text-anchor="middle" class="dg-label" fill="#2F4BD8">generate or revise</text>
+            <text x="215" y="110" text-anchor="middle" class="dg-label" fill="#2F4BD8">temp 0.7</text>
+            <line x1="310" y1="98" x2="336" y2="98" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a5I)"/>
+            <!-- "4 yes-or-no criteria" 20 => 168 ; "length <= 40, in code" 21 => 175.2 -->
+            <rect x="340" y="60" width="220" height="76" rx="8" class="dg-nodeA"/>
+            <text x="450" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">evaluate, temp 0</text>
+            <text x="450" y="100" text-anchor="middle" class="dg-label" fill="#2F4BD8">4 yes-or-no criteria</text>
+            <text x="450" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">length &lt;= 40, in code</text>
+            <line x1="560" y1="98" x2="586" y2="98" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a5G)"/>
+            <!-- "approval checked first" 22 => 182.4 -->
+            <rect x="590" y="60" width="230" height="76" rx="8" class="dg-warn"/>
+            <text x="705" y="82" text-anchor="middle" class="dg-label" fill="#9A4A0A">router, in code</text>
+            <text x="705" y="100" text-anchor="middle" class="dg-label" fill="#9A4A0A">approval checked first</text>
+            <text x="705" y="118" text-anchor="middle" class="dg-label" fill="#9A4A0A">MAX_ITERATIONS = 5</text>
+            <line x1="650" y1="136" x2="560" y2="180" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#a5W)"/>
+            <text x="570" y="160" text-anchor="end" class="dg-label" fill="#9A4A0A">5 drafts</text>
+            <line x1="770" y1="136" x2="800" y2="180" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a5G)"/>
+            <text x="800" y="160" class="dg-label">approved</text>
+            <!-- "needs_improvement" 17 => 146.4 -->
+            <rect x="400" y="184" width="250" height="54" rx="8" class="dg-node"/>
+            <text x="525" y="206" text-anchor="middle" class="dg-label">last draft, marked</text>
+            <text x="525" y="224" text-anchor="middle" class="dg-label">needs_improvement</text>
+            <rect x="700" y="184" width="210" height="54" rx="8" class="dg-node"/>
+            <text x="805" y="215" text-anchor="middle" class="dg-label">final draft</text>
+          </svg>
+          <figcaption>Pattern A: approval ends the loop, and so does the fifth draft. The cap is checked in the router.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Generate, then revise with the feedback</h4>
+            <p>The generator runs at temperature 0.7, so a revision can differ from the draft before it. From the second pass on it gets the previous draft and the feedback.</p>
+          </div>
+          <div class="step">
+            <h4>Evaluate against yes-or-no criteria</h4>
+            <p>The evaluator runs at 0 to keep grading as consistent as possible, though the same draft can still get a different grade on another call.</p>
+          </div>
+          <div class="step">
+            <h4>Compute the verdict and route</h4>
+            <p>The router checks approval first, then the iteration count against <code>MAX_ITERATIONS = 5</code>. No state starts a sixth draft.</p>
+          </div>
+        </div>
+
+        <h3>Criteria an evaluator can pass</h3>
+        <p>A first version of the notebook asked for one holistic grade against loose criteria such as “is it genuinely funny?”, and with <code>gpt-4o-mini</code> the loop almost never converged: the evaluator kept finding something that could be better. The lesson calls this the <strong>moving bar</strong>. The bounded version changes three things:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Change</th><th>In the reference loop</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><strong>One yes-or-no per criterion</strong></td><td>clear punchline; a punchline that depends on agentic AI specifically; no stock template; appropriate</td><td>A met criterion passes even when the joke could be better</td></tr>
+            <tr><td><strong>Code checks what code can check</strong></td><td>Length is a word count of at most 40, computed in code</td><td>A model should not be asked to count</td></tr>
+            <tr><td><strong>The verdict is computed</strong></td><td><em>approved</em> only when every criterion and the length check pass; otherwise <em>needs improvement</em>, with one fix named per failed criterion</td><td>The model never asserts the grade itself</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Proving the loop stops</h3>
+        <p class="muted small">The reference stopping rule run on four hand-set states.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Grade</th><th>Iteration</th><th>Router returns</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td>needs improvement</td><td class="num">1</td><td>refine</td><td>the generator revises with the feedback</td></tr>
+            <tr><td>needs improvement</td><td class="num">5</td><td>cap reached</td><td>the run ends with the last draft, marked <em>needs improvement</em></td></tr>
+            <tr><td>approved</td><td class="num">5</td><td>approved</td><td>the run ends with the draft</td></tr>
+            <tr><td>approved</td><td class="num">2</td><td>approved</td><td>the run ends early</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">The cap, proven live</span>
+          <p>The notebook proves the cap on a live generator with a stub reviewer that rejects every draft and makes no LLM call. Without the cap branch, that cell would never finish. With it, the run ends after five drafts.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: where LCEL stops</h2></div>
+        <p><strong>LCEL</strong>, the LangChain Expression Language, composes runnable steps into a flow. Every earlier T7.3 pattern is a flow without cycles, and each maps onto an LCEL building block. This one has a cycle, and LCEL has no block for “go back and try again until a check passes”.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Pattern</th><th>LangChain 1.x building block</th><th>Full coverage</th></tr></thead>
+          <tbody>
+            <tr><td>Prompt chaining</td><td>the pipe, plus retry and fallback wrappers</td><td>yes</td></tr>
+            <tr><td>Routing</td><td>a branch runnable</td><td>yes</td></tr>
+            <tr><td>Parallelisation</td><td>a parallel runnable</td><td>yes</td></tr>
+            <tr><td>Orchestrator-worker</td><td>mapping a runnable over a list</td><td>the fan-out; shared state and per-worker durability need <code>Send</code></td></tr>
+            <tr><td><strong>Evaluator-optimiser</strong></td><td>a Python loop, or a middleware hook that jumps back to the model</td><td>yes, outside LCEL itself</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Two tempting shortcuts that fail</h3>
+        <ul>
+          <li><strong>Piping generator, evaluator, generator</strong> builds a three-step chain that runs the generator twice. It never loops.</li>
+          <li><strong>A retry wrapper</strong> re-runs a step blind, with no memory of why the last attempt failed. Feeding the critique forward is the point of the pattern.</li>
+        </ul>
+
+        <h3>The middleware loop</h3>
+        <p>In the Python version, plain Python owns the cycle and calls two stateless chains on each pass, and the loop’s range is the bound. In the middleware version, the cycle lives inside one agent run:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 830 210" role="img" aria-label="The middleware loop: the topic goes to a model call. An after_model hook grades the reply. If it needs work, the critique is appended and the run jumps back to the model call. If approved, the final reply is returned. A model-call limit of 5 ends the run if the hook never approves.">
+            <defs>
+              <marker id="b5G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b5N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="b5W" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- "model-call limit: 5" 19 => 160.8 -->
+            <rect x="120" y="6" width="190" height="50" rx="8" class="dg-warn"/>
+            <text x="215" y="27" text-anchor="middle" class="dg-label" fill="#9A4A0A">model-call limit: 5</text>
+            <text x="215" y="44" text-anchor="middle" class="dg-label" fill="#9A4A0A">ends the run</text>
+            <line x1="215" y1="56" x2="215" y2="76" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#b5W)"/>
+            <rect x="6" y="80" width="90" height="56" rx="8" class="dg-node"/>
+            <text x="51" y="112" text-anchor="middle" class="dg-label">topic</text>
+            <line x1="96" y1="108" x2="126" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b5N)"/>
+            <rect x="130" y="80" width="170" height="56" rx="8" class="dg-nodeB"/>
+            <text x="215" y="112" text-anchor="middle" class="dg-label" fill="#0B7A5C">model call</text>
+            <line x1="300" y1="108" x2="356" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b5N)"/>
+            <!-- "after_model hook" 16 => 139.2 -->
+            <rect x="360" y="80" width="210" height="56" rx="8" class="dg-nodeB"/>
+            <text x="465" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">after_model hook</text>
+            <text x="465" y="122" text-anchor="middle" class="dg-label" fill="#0B7A5C">grades the reply</text>
+            <path d="M 465 136 L 465 166 L 215 166 L 215 140" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#b5N)"/>
+            <text x="340" y="186" text-anchor="middle" class="dg-label" fill="#0B7A5C">needs work: critique appended</text>
+            <line x1="570" y1="108" x2="636" y2="108" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b5G)"/>
+            <text x="603" y="100" text-anchor="middle" class="dg-label">approved</text>
+            <rect x="640" y="80" width="180" height="56" rx="8" class="dg-node"/>
+            <text x="730" y="112" text-anchor="middle" class="dg-label">final reply</text>
+          </svg>
+          <figcaption>Pattern B, middleware: the hook must declare that it may jump back to the model; that declaration creates the conditional edge.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Python loop around LCEL</th><th>Agent middleware</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Reads as</strong></td><td>a plain <code>for</code> loop</td><td>one agent run with every pass nested</td></tr>
+            <tr><td><strong>State</strong></td><td>a dict you shape</td><td>the full message history</td></tr>
+            <tr><td><strong>Tracing</strong></td><td>each pass as separate chain runs</td><td>one run</td></tr>
+            <tr><td><strong>Streaming, persistence</strong></td><td>none</td><td>inherited from the agent runtime</td></tr>
+            <tr><td><strong>How the critique arrives</strong></td><td>passed into the next prompt</td><td>appended to the conversation as a user message</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The question to answer is where the cycle and its bound live, more than which framework. When the loop needs checkpoints, interrupts or a human in it, move it to LangGraph.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Cost, failure cases and the capped success</h2></div>
+
+        <h3>Calls per run under a cap of 5</h3>
+        <p class="muted small">Each pass is one generator call and one evaluator call.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Outcome</th><th>Passes</th><th>LLM calls</th></tr></thead>
+          <tbody>
+            <tr><td>Approved on the first draft</td><td class="num">1</td><td class="num">2</td></tr>
+            <tr><td>Approved on the third draft</td><td class="num">3</td><td class="num">6</td></tr>
+            <tr><td><strong>Never approved</strong></td><td class="num">5</td><td class="num"><strong>10, the worst case</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Planted failures</h3>
+        <div class="f-grid two">
+          <div class="fcard">
+            <div class="fh">The moving bar</div>
+            <span class="k">Risk</span>
+            <p class="small">One holistic grade against loose criteria: the loop almost never converges.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Yes-or-no criteria, verdict computed in code.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The reviewer that rejects everything</div>
+            <span class="k">Risk</span>
+            <p class="small">Without a cap, the loop never ends.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The router’s iteration cap, proven with a stub reviewer.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The model asked to count</div>
+            <span class="k">Risk</span>
+            <p class="small">Length checks drift when a model counts words.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A word count in code.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The framework’s default cap</div>
+            <span class="k">Risk</span>
+            <p class="small">The pinned LangGraph’s default recursion limit is 10,007 steps, about 5,000 passes.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The cap in the router; an explicit recursion limit as a second net, as lesson 1 sets.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Pitfall: the capped success</span>
+          <p>A run that ends at the cap returns a draft that did not pass. Count it as a failure, and watch the share of runs that end there: it rises when criteria drift or a new evaluator model is stricter than the old one.</p>
+        </div>
+
+        <h3>In practice: Larkspur’s answer-quality evaluator</h3>
+        <p class="muted">The yes-or-no criteria: does the reply cite a handbook chunk, does it state the refund window the chunk states, does it avoid promising anything the handbook does not say, and is it under a length limit counted in code. An illustrative trace for an annual-plan customer on day 12; the handbook allows a full refund within 30 days only under 100 GB of outbound traffic.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>First draft: “You will get a full refund.”</th><th>Revision: full refund if outbound traffic stayed under 100 GB</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Criteria</strong></td><td>cites the refunds chunk: yes; states the 30-day window: yes; promises nothing unsupported: no, it skips the traffic condition; length in code: passes</td><td>all four pass</td></tr>
+            <tr><td><strong>Computed verdict</strong></td><td>needs improvement, with one fix: state the 100 GB condition</td><td>approved, on pass 2: four LLM calls in all</td></tr>
+            <tr><td><strong>Next step</strong></td><td>the router sends the draft and the fix back to the generator</td><td>the router ends the run with this draft</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">CRAG (T9.2) applies the same loop to retrieval: grade the documents, rewrite the query, try again, within a bound.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One yes-or-no per criterion.</b> A met criterion passes even when the draft could be better, so the bar stops moving.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Compute the verdict in code.</b> Approved only when every criterion and the length check pass; the model never asserts the grade.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Name one fix per failed criterion.</b> The generator revises against specific feedback instead of starting over.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check approval first, then the cap.</b> A draft approved on pass 5 still ends as approved.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Prove the cap with a stub reviewer.</b> A reviewer that rejects everything and makes no LLM call shows the run ends after five drafts.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Generate warm, judge cold.</b> Temperature 0.7 so a revision can differ; 0 for grading.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Say when it pays</h4><p>Clear criteria, and feedback that measurably improves the next attempt. Otherwise skip the loop.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Contrast it with a gate</h4><p>A gate decides whether a result may proceed; this loop sends the reason back to the generator.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Design the criteria</h4><p>Yes-or-no per criterion, length counted in code, verdict computed: no moving bar.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Prove it stops</h4><p>Approval first, then <code>MAX_ITERATIONS = 5</code>; a stub reviewer that rejects everything ends after five drafts.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Count the worst case</h4><p>Two calls per pass, 10 at the cap; a capped run is a failure, and its share is a metric.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Place the loop</h4><p>LCEL has no cycle: a Python loop, middleware with a model-call limit, or LangGraph for checkpoints and interrupts.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Criteria</strong></td><td>Four yes-or-no checks, a word count of at most 40 in code, one fix per failed criterion.</td></tr>
+            <tr><td><strong>Termination</strong></td><td>The router’s order of checks, the cap of 5, the default recursion limit of 10,007 steps as a reason not to rely on the framework.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>2 calls per pass; 2, 6 or 10 calls for first-draft, third-draft or never approved.</td></tr>
+            <tr><td><strong>Runtime choice</strong></td><td>Why piping and retries fail; Python loop against middleware on state, tracing and streaming.</td></tr>
+            <tr><td><strong>Monitoring</strong></td><td>The share of runs that end at the cap, re-read when criteria or the evaluator model change.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebooks ship without outputs, so how many passes a real joke needed is not measured; the “almost never converged” result is the notebook’s own report on its first version. The router table runs the reference stopping rule on hand-set states, not a live loop. Jokes are a cheap stand-in, and the Larkspur evaluator is an illustrative trace, not a run. Tracking the share of capped runs in production is a practice you would propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Evaluator-optimiser in LangGraph</h4>
+            <p class="small muted">The bounded joke loop, computed criteria and the stub reviewer that proves the cap.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05a_evaluator_optimizer_langgraph.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05a_evaluator_optimizer_langgraph.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Evaluator-optimiser without a graph</h4>
+            <p class="small muted">A Python loop around LCEL chains and the middleware version with a model-call limit.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05b_evaluator_optimizer_lcel.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/notebook/05b_evaluator_optimizer_lcel.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live LLM calls against your API keys and quotas: up to 10 per run at the cap.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Evaluator-optimiser feeds a critique into the next draft until the grade passes. Use it only when the criteria are clear and feedback measurably improves the next attempt.</li>
+            <li>Grade with one yes-or-no per criterion, check length in code and compute the verdict from the checks. A single holistic grade becomes a moving bar the loop rarely clears.</li>
+            <li>Cap every loop in your own code, count a run that hits the cap as a failure, and do not rely on the framework’s default limit. LCEL cannot express the cycle, so use a Python loop or middleware, and LangGraph when you need checkpoints or interrupts.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why did replacing one holistic grade with one yes-or-no per criterion make the joke loop converge?</summary>
+          <div class="a"><p>Against a loose holistic grade the evaluator kept finding something that could be better, a moving bar. With yes-or-no criteria, a met criterion passes even if the joke could improve, length is counted in code, and approval is computed only when every check passes, so the model never asserts the grade itself.</p></div>
+        </details>
+        <details>
+          <summary>With a cap of 5 iterations, how many LLM calls can one run make at most, and how should you count a run that hits the cap?</summary>
+          <div class="a"><p>Ten, because each pass makes one generator call and one evaluator call. A run that ends at the cap returns its last draft marked needs improvement, so count it as a failure and watch the share of runs that end there.</p></div>
+        </details>
+        <details>
+          <summary>A teammate builds the loop in LCEL by piping generator, evaluator and generator again, or by adding a retry. Why does neither work?</summary>
+          <div class="a"><p>Piping builds a three-step chain that runs the generator twice; it never loops. A retry re-runs a step blind, with no memory of why the last attempt failed, while feeding the critique forward is the point of the pattern. Use a Python loop or a middleware hook that jumps back to the model, and move to LangGraph when the loop needs checkpoints or interrupts.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">This is the last lesson of T7.3. The next module, T8.1, covers planning, reflection and reasoning patterns.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Evaluator–optimiser loops, always bounded · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

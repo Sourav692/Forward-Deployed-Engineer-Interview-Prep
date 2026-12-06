@@ -13,6 +13,11 @@
 > - **Prove** that a loop ends when the evaluator never approves, and count its worst-case calls.
 > - **Choose** where the loop lives: LangGraph, a Python loop around LCEL, or agent middleware.
 
+```guide
+src: /guides/rag/agentic-systems/agentic-workflow-patterns/evaluator-optimizer-loops-always-bounded-langgraph-vs-lcel.html
+title: Evaluator–optimiser loops, always bounded: LangGraph vs LCEL
+```
+
 Lessons 1 to 4 of T7.3 all run forward: every step happens once, or a fixed number of times. The 24.1 gate could retry, but it only re-ran extraction blind. This lesson's pattern sends the reason for a rejection back to the step that can fix it.
 
 A Larkspur answer can cite the handbook and still promise a refund the policy does not allow. A reviewer that names that problem, and a generator that revises with the review in hand, can catch it. The risk is a reviewer that never says yes.

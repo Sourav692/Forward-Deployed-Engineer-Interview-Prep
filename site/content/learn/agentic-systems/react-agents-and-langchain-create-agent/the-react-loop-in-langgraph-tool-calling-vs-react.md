@@ -13,6 +13,11 @@
 > - **Measure** what the loop buys on the Larkspur golden questions, and what every extra round costs.
 > - **Compare** native tool calls with text-based ReAct, and diagnose a failure in the transport between them.
 
+```guide
+src: /guides/rag/agentic-systems/react-agents-and-langchain-create-agent/the-react-loop-in-langgraph-tool-calling-vs-react.html
+title: The ReAct loop in LangGraph; tool calling vs ReAct
+```
+
 Module [T7.1](/learn/agentic-systems/the-agent-loop-and-tool-calling/the-agent-loop-and-tool-calling-overview) built the agent loop by hand: a model that requests tools, a node that runs them, and an edge back to the model. This lesson gives that loop its name, ReAct, and measures what it buys over a single tool call.
 
 Larkspur's support agent gets *How long does a refund take?* Its first handbook search returns the refund-window passage and misses the one that says how many days a refund takes. A single tool call ends there, with half the evidence; finding the rest means reading the result and searching again.

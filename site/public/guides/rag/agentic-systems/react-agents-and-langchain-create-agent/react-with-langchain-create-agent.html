@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReAct with LangChain create_agent — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="What create_agent builds, how many model calls a task costs, thread memory, and how to stop and size a runaway loop: an interview guide for lesson 2 of T7.2.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.mark{white-space:nowrap}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Agent Foundations</span><span class="c-wide">/</span><span class="c-wide">T7.2 ReAct Agents &amp; LangChain create_agent</span><span class="c-wide">/</span><span class="c-wide">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T7.2 · Lesson 2</div>
+    <h1>ReAct with LangChain create_agent</h1>
+    <p class="standfirst">The loop from lesson 1 of T7.2, prepackaged as one function. This guide covers what the factory builds, how many model calls a task costs, how memory works on a thread, and how to stop a loop that searches without ever finding an answer.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T7 Agent Foundations</b></span>
+      <span>Module <b>T7.2 ReAct Agents &amp; LangChain create_agent</b></span>
+      <span>Built on <b>LangChain 1.x</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A call cap bounds the bill, not the outcome. <em>Fix what the model sees before raising the cap</em>, and size the cap from the call counts your golden questions need.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Dependent vs independent calls</a>
+      <a href="#s3"><span class="n">03</span> What the factory builds</a>
+      <a href="#s4"><span class="n">04</span> Call limits and runaway loops</a>
+      <a href="#s5"><span class="n">05</span> Sizing the cap and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: the same wiring in every agent</h2></div>
+        <p>Lesson 1 of T7.2 wired the ReAct loop node by node. Every Larkspur agent would repeat that wiring: a model node, a tool node, a router and the edge back. LangChain 1.x packages the wiring as one function.</p>
+        <p><strong><code>create_agent</code></strong> takes a model, a list of tools and a system prompt, and returns the ReAct loop as a compiled LangGraph graph. Inspecting the graph shows the loop from lesson 1, with the nodes renamed.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A restaurant FAQ is indexed badly: ten entries stored as questions only, with the answers lost. Asked <em>When does the restaurant open?</em>, every search returns four FAQ questions and no opening hours. An agent told never to admit failure keeps rewording its search until something stops it.</p>
+        </div>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A loop that decides its own length can run long. How do you predict what a task costs in model calls, bound a run that finds nothing, and set the bound so it does not cut off the call that writes the answer?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Dependent vs independent calls</h2></div>
+        <p>The loop is fixed, but the model decides how much to do in each turn. Two recorded runs with stub tools show the difference.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Dependent</span>
+            <h3>One call waits for another</h3>
+            <ul>
+              <li><em>What’s the stock price of Google? Once you get it, send an email to an analyst.</em></li>
+              <li>The email body quotes the price, so the email call cannot be written until the price comes back.</li>
+              <li>Turn 1: stock price. Turn 2: email. Turn 3: answer.</li>
+            </ul>
+            <p class="fitline">Cost: <b>3 model calls</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Independent</span>
+            <h3>All calls in one reply</h3>
+            <ul>
+              <li><em>Weather in Bangalore and Mumbai, and 25 times 4</em></li>
+              <li>None of the three lookups needs another’s result.</li>
+              <li>Turn 1: three tool calls at once. Turn 2: answer.</li>
+            </ul>
+            <p class="fitline">Cost: <b>2 model calls</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">Predict the cost of a task from the dependencies between its tool calls:</p>
+        <ol>
+          <li><strong>Does a call need another call’s result?</strong> Each such call waits for its own model turn.</li>
+          <li><strong>Are the calls independent?</strong> The model can request them in one reply, and the tool node runs them before the next model call.</li>
+          <li><strong>Can the model answer without a tool?</strong> One call. Given only a restaurant search tool, the agent answered <em>Who are the members of the A-Team?</em> from its own knowledge, because the tool’s description said it covers the restaurant.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Request</th><th>Model turn 1</th><th>Model turn 2</th><th>Model turn 3</th><th>Model calls</th></tr></thead>
+          <tbody>
+            <tr><td>Stock price, then email it to an analyst</td><td>Stock-price call</td><td>Email call, body quoting the price</td><td>Answer</td><td class="num">3</td></tr>
+            <tr><td>Weather in Bangalore and Mumbai, and 25 times 4</td><td>Three tool calls at once</td><td>Answer</td><td></td><td class="num">2</td></tr>
+            <tr><td>Who are the members of the A-Team?</td><td>Answer, no search</td><td></td><td></td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>What create_agent builds</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="The compiled graph create_agent returns: __start__ to model, model to tools on a tool call, tools back to model, model to __end__ when there is no tool call. Because it is a graph, streaming, a checkpointer with a thread id, and message lists in and out all work as usual.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- "__start__" 9 => 89 -->
+            <rect x="6" y="70" width="104" height="44" rx="8" class="dg-node"/>
+            <text x="58" y="96" text-anchor="middle" class="dg-label">__start__</text>
+            <line x1="110" y1="92" x2="146" y2="92" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <text x="128" y="62" text-anchor="middle" class="dg-label">fixed</text>
+            <rect x="150" y="70" width="110" height="44" rx="8" class="dg-nodeA"/>
+            <text x="205" y="96" text-anchor="middle" class="dg-label" fill="#2F4BD8">model</text>
+            <line x1="260" y1="82" x2="406" y2="82" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="333" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">tool call</text>
+            <line x1="410" y1="104" x2="264" y2="104" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="333" y="128" text-anchor="middle" class="dg-label" fill="#2F4BD8">always after tools</text>
+            <rect x="410" y="70" width="110" height="44" rx="8" class="dg-nodeA"/>
+            <text x="465" y="96" text-anchor="middle" class="dg-label" fill="#2F4BD8">tools</text>
+            <line x1="205" y1="114" x2="205" y2="176" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <text x="197" y="160" text-anchor="end" class="dg-label">no tool call</text>
+            <rect x="150" y="180" width="110" height="44" rx="8" class="dg-node"/>
+            <text x="205" y="206" text-anchor="middle" class="dg-label">__end__</text>
+            <!-- right column: "checkpointer + thread id" 24 => 197 -->
+            <line x1="572" y1="20" x2="572" y2="236" stroke="#DCE0E8" stroke-width="1"/>
+            <text x="746" y="30" text-anchor="middle" class="dg-label">it is a graph, so</text>
+            <rect x="620" y="46" width="252" height="44" rx="8" class="dg-node"/>
+            <text x="746" y="72" text-anchor="middle" class="dg-label">streaming shows each message</text>
+            <rect x="620" y="106" width="252" height="44" rx="8" class="dg-node"/>
+            <text x="746" y="132" text-anchor="middle" class="dg-label">checkpointer + thread id</text>
+            <rect x="620" y="166" width="252" height="44" rx="8" class="dg-node"/>
+            <text x="746" y="192" text-anchor="middle" class="dg-label">messages in, messages out</text>
+          </svg>
+          <figcaption>The compiled graph: four nodes and the same feedback edge as lesson 1. Everything from LangGraph still applies.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Edge</th><th>Kind</th><th>Taken when</th></tr></thead>
+          <tbody>
+            <tr><td><strong>start to model</strong></td><td>Fixed</td><td>Every run begins with a model call</td></tr>
+            <tr><td><strong>model to tools</strong></td><td>Conditional</td><td>The model’s reply contains tool calls</td></tr>
+            <tr><td><strong>tools to model</strong></td><td>Conditional</td><td>Always after the tools run: the feedback loop</td></tr>
+            <tr><td><strong>model to end</strong></td><td>Conditional</td><td>The model’s reply contains no tool calls</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The result is a graph, so T4.3 and T4.4 still apply</h4>
+            <p>Streaming shows each new message as it arrives, a checkpointer plus a thread id gives the agent memory, and the input and output are both message lists. The answer is the last message of the returned list; the rest is the trace.</p>
+          </div>
+          <div class="step">
+            <h4>Memory is a thread</h4>
+            <p>The factory has no memory class. A checkpointer stores the message list after every step, and runs that pass the same thread id continue the same conversation.</p>
+          </div>
+          <div class="step">
+            <h4>Tools are chosen by name and description</h4>
+            <p>Tools come in three weights: ready-made ones from the community package (an LLM-backed calculator, for example), a decorated function, and a tool class that carries configuration such as which vector store to search. In every case the description is prompt text.</p>
+          </div>
+        </div>
+
+        <h3>The same words on two threads</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Thread</th><th>Question</th><th>Messages on the thread</th><th>How the question was read</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td><em>What is the capital of France?</em></td><td class="num">2</td><td>Paris</td></tr>
+            <tr><td>A</td><td><em>Any suggestions what to visit there?</em></td><td class="num">4</td><td>“There” resolved to Paris</td></tr>
+            <tr><td>A</td><td><em>What about China?</em></td><td class="num">6</td><td>What to visit in China</td></tr>
+            <tr><td>B (new)</td><td><em>What about China?</em></td><td class="num">4</td><td>As a question about the restaurant, the only context the agent had</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Migrating from LangChain 0.x</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>LangChain 0.x</th><th>LangChain 1.x</th></tr></thead>
+          <tbody>
+            <tr><td>Agent executor, or the prebuilt ReAct agent with a prompt argument</td><td><code>create_agent</code> with a system prompt</td></tr>
+            <tr><td>A maximum iteration count</td><td>A model-call limit middleware</td></tr>
+            <tr><td>Verbose printing</td><td>Streaming the message list</td></tr>
+            <tr><td>A conversation memory class</td><td>A checkpointer plus a thread id</td></tr>
+            <tr><td>Input and output strings</td><td>Message lists in, message lists out</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">Renaming the function is not enough</span>
+          <p>The factory has no prompt argument. Old code that passes one fails with a type error until it is renamed to the system prompt. LangGraph’s prebuilt ReAct agent is deprecated since LangGraph v1.0.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Call limits and runaway loops</h2></div>
+        <p>The recorded failure runs three agents against the answerless restaurant index, each under a cap of 3 model calls.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Agent</th><th>Searches</th><th>Model calls</th><th>What the user got</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Plain prompt</strong></td><td class="num">1</td><td class="num">2</td><td>“I couldn’t find the specific opening hours”, with a suggestion to check the website</td></tr>
+            <tr><td><strong>Told to keep searching and never admit failure</strong></td><td>3, each reworded</td><td>3, cap reached</td><td>The cap’s own notice: “Model call limits exceeded: run limit (3/3)”</td></tr>
+            <tr><td><strong>Fixed tool over the complete FAQ, same cap</strong></td><td class="num">1</td><td class="num">2</td><td>“Opens at 11:30 AM and closes at 10:00 PM, Tuesday to Sunday”</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The second row is a <strong>runaway loop</strong>: the agent rewords its search and gets the same answerless questions back each time. The cap bounded the bill, but the user still has no opening hours, and the message they see was written by the middleware, not the model.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="How the cap decides: before each model call, the model-call limit middleware checks whether the calls made are below the limit. If yes, the model is called. If not, the exit behaviour decides: end appends a limit message and stops, error raises an error.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- "before each" 11 / "model call" -->
+            <rect x="6" y="86" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="81" y="109" text-anchor="middle" class="dg-label">before each</text>
+            <text x="81" y="127" text-anchor="middle" class="dg-label">model call</text>
+            <line x1="156" y1="114" x2="196" y2="114" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- "below the limit?" 16 => 139 -->
+            <rect x="200" y="86" width="180" height="56" rx="8" class="dg-warn"/>
+            <text x="290" y="109" text-anchor="middle" class="dg-label" fill="#9A4A0A">calls made</text>
+            <text x="290" y="127" text-anchor="middle" class="dg-label" fill="#9A4A0A">below the limit?</text>
+            <!-- yes -->
+            <path d="M 380 100 L 420 100 L 420 46 L 456 46" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="432" y="80" text-anchor="start" class="dg-label" fill="#0B7A5C">yes</text>
+            <rect x="460" y="20" width="180" height="52" rx="8" class="dg-nodeB"/>
+            <text x="550" y="51" text-anchor="middle" class="dg-label" fill="#0B7A5C">call the model</text>
+            <!-- no -->
+            <path d="M 380 128 L 420 128 L 420 176 L 456 176" fill="none" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#arrW)"/>
+            <text x="432" y="156" text-anchor="start" class="dg-label" fill="#9A4A0A">no</text>
+            <rect x="460" y="150" width="180" height="52" rx="8" class="dg-warn"/>
+            <text x="550" y="181" text-anchor="middle" class="dg-label" fill="#9A4A0A">exit behaviour</text>
+            <!-- "append limit message," 21 => 175 -->
+            <path d="M 640 168 L 668 168 L 668 140 L 696 140" fill="none" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#arrW)"/>
+            <rect x="700" y="112" width="210" height="56" rx="8" class="dg-warn"/>
+            <text x="805" y="135" text-anchor="middle" class="dg-label" fill="#9A4A0A">end: append limit</text>
+            <text x="805" y="153" text-anchor="middle" class="dg-label" fill="#9A4A0A">message, stop</text>
+            <path d="M 640 186 L 668 186 L 668 202 L 696 202" fill="none" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#arrW)"/>
+            <rect x="700" y="182" width="210" height="40" rx="8" class="dg-warn"/>
+            <text x="805" y="207" text-anchor="middle" class="dg-label" fill="#9A4A0A">error: raise</text>
+          </svg>
+          <figcaption>The cap is checked before the model runs. In the runaway run the user received “Model call limits exceeded: run limit (3/3)”.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Model call 1 of 3: search</h4>
+            <p>The agent asks the FAQ tool when the restaurant opens and gets four FAQ questions, no answers, no opening hours.</p>
+          </div>
+          <div class="step">
+            <h4>Model calls 2 and 3: reword, reword again</h4>
+            <p>The prompt forbids admitting failure, so it searches with other words and gets answerless questions again. Nothing in the index can answer.</p>
+          </div>
+          <div class="step">
+            <h4>Before call 4: the cap</h4>
+            <p>The middleware counts 3 calls against a limit of 3 and does not call the model. It appends its own limit message, and that is what the user receives.</p>
+          </div>
+        </div>
+
+        <h3>Fix what the model sees before raising the cap</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Fix, most effective first</th><th>Where it lives</th></tr></thead>
+          <tbody>
+            <tr><td>1. Store each question with its answer</td><td>Ingestion</td></tr>
+            <tr><td>2. Retrieve more entries (six instead of four)</td><td>The retriever</td></tr>
+            <tr><td>3. Format results under a clear heading</td><td>The tool’s return value</td></tr>
+            <tr><td>4. Say in the description what the tool returns</td><td>The tool’s description</td></tr>
+            <tr><td>5. Raise the call cap</td><td>The agent’s middleware</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>Fix 5 is the weakest: it buys more attempts at a retrieval problem. With fixes 1 to 4 applied, the third agent needed one search and one answer under the same cap of 3.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Sizing the cap, and three failure cases</h2></div>
+        <p>The model-call limit middleware counts model calls per run and, optionally, per thread across runs. The check runs before the call, so a run that needs four model calls is cut off at a cap of 3 even when its evidence is already in the message list. In the lesson 1 lab the three golden questions need 2, 3 and 4 calls:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Cap</th><th>Export (needs 2)</th><th>Refund (needs 3)</th><th>Outage (needs 4)</th><th>Answered</th></tr></thead>
+          <tbody>
+            <tr><td class="num">2</td><td>Answered</td><td>Stopped, evidence 1.00</td><td>Stopped, evidence 0.00</td><td class="num">1 of 3</td></tr>
+            <tr><td class="num">3</td><td>Answered</td><td>Answered</td><td>Stopped, evidence 1.00</td><td class="num">2 of 3</td></tr>
+            <tr><td class="num">4</td><td>Answered</td><td>Answered</td><td>Answered</td><td class="num">3 of 3</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Set the cap from the largest call count your golden questions need, add headroom for rewording, and alert when the share of runs that hit it rises. A rising share points at retrieval, not at the cap.</p>
+
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The runaway loop</div>
+            <span class="k">Risk</span>
+            <p class="small">The agent rewords its search against an index that cannot answer, until the cap ends the run with the middleware’s notice instead of an answer.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Fix ingestion, retrieval depth, result format and the tool description before touching the cap.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Track the share of runs that hit the cap; a rise points at retrieval.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The starved final call</div>
+            <span class="k">Risk</span>
+            <p class="small">The cap spends its budget on searches and blocks the one call that would write the answer: the refund run at a cap of 2 and the outage run at 3 hold full evidence when stopped.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Size the cap from the largest call count the golden set needs, plus headroom.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Rerun the golden questions at the chosen cap and count answered runs.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Thread amnesia</div>
+            <span class="k">Risk</span>
+            <p class="small">On a new thread a follow-up such as <em>What about China?</em> loses its referent, and the agent fills the gap from its restaurant tool.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A checkpointer plus a stable thread id for every conversation.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Count the messages on the thread: 2, 4, 6 on thread A as the conversation grows.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Let the factory build the loop.</b> <code>create_agent</code> returns a compiled graph, so streaming, checkpointers and thread-id memory work without extra wiring.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pass a system prompt.</b> The old prompt argument fails with a type error; rename it when migrating.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write tool descriptions as prompt text.</b> The model chooses tools by name and description, and the description decided that the A-Team question needed no search.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read the answer from the last message.</b> The returned list is the trace; the final message is the reply.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Rank fixes by what reaches the model.</b> Ingestion, retriever, result format and description come before a higher cap.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Size the cap from the golden set and alert on hits.</b> The cap should never starve the call that writes the answer.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Say what the factory returns</h4><p>A compiled LangGraph graph: start, model, tools, end, with the feedback edge from tools to model.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Predict the cost</h4><p>Dependent calls take a turn each (3 calls for stock then email); independent ones share a turn (2 calls).</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Explain memory</h4><p>No memory class: a checkpointer plus a thread id. A new thread forgets the referent.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the runaway loop</h4><p>An answerless index, a prompt that forbids giving up, and a cap message as the only reply.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Rank the fixes</h4><p>Data, retrieval depth, result format, tool description; raising the cap last.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Size and monitor the cap</h4><p>Largest golden-question count plus headroom, and an alert on the share of runs that hit it.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Abstraction</strong></td><td>The four edges of the compiled graph, and why LangGraph features still apply.</td></tr>
+            <tr><td><strong>Cost model</strong></td><td>Model calls follow the dependency chain between tool calls, not the number of tools.</td></tr>
+            <tr><td><strong>State</strong></td><td>Checkpointer and thread id; thread amnesia on a new thread.</td></tr>
+            <tr><td><strong>Guardrails</strong></td><td>The model-call limit middleware, checked before each call, per run and optionally per thread, with end or error as the exit behaviour.</td></tr>
+            <tr><td><strong>Migration</strong></td><td>Agent executor to <code>create_agent</code>, maximum iterations to the call limit, memory class to checkpointer.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The stock, email, weather and restaurant tools return fixed data, so the call counts show the loop’s shape rather than a production workload. Each run is recorded once, and a live model may search a different number of times. The cap table comes from the lesson 1 lab’s scripted model. Present the alert on cap hits as a monitoring step you would add.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>ReAct with create_agent</h4>
+            <p class="small muted">The compiled graph, dependent and independent calls, thread memory and the runaway loop under a cap of 3.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/02a_react_with_create_agent.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/02a_react_with_create_agent.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live LLM calls against your API key and quota.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li><code>create_agent</code> returns the ReAct loop as a compiled LangGraph graph: streaming, checkpointers and thread-id memory work as usual. Pass a system prompt; the old prompt argument fails with a type error.</li>
+            <li>Dependent tool calls take one model turn each and independent ones share a turn. The same loop costs 2 or 3 model calls depending on the task.</li>
+            <li>When an agent loops without an answer, fix the data, the retrieval depth, the result format and the tool description first. A higher cap buys more attempts; a cap below what your golden questions need starves the final answering call.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the weather-and-arithmetic request finish in two model calls, while fetching a stock price and emailing it needs three?</summary>
+          <div class="a"><p>The three weather and arithmetic lookups are independent, so the model requested all of them in one reply and the tool node ran them before the model’s second and last call. The email body needs the price, so the stock-price call must return its observation before the model can write the email call, which costs a turn of its own.</p></div>
+        </details>
+        <details>
+          <summary>Your golden questions need 2, 3 and 4 model calls. What happens at a cap of 2, and how should you set the cap?</summary>
+          <div class="a"><p>Only the export question is answered. The refund run already holds both evidence chunks when the cap stops it, and the outage run has found neither. Set the cap from the largest count the golden set needs, with headroom, and alert when runs hit it.</p></div>
+        </details>
+        <details>
+          <summary>The restaurant FAQ agent rewords its search until the call cap ends the run, and the user never gets the opening hours. Why is raising the cap the weakest fix?</summary>
+          <div class="a"><p>The fault is in retrieval: the index stored the questions without their answers, so every search returns answerless questions. A higher cap only buys more attempts at the same problem. Storing each answer, retrieving more, formatting the results and describing what the tool returns got the answer in one search under the same cap.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T7.2: lesson 3, models, messages and structured output in LangChain 1.x, looks at both sides of the message-list boundary.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>ReAct with LangChain create_agent · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

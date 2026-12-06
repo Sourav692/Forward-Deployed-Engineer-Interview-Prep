@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The ReAct loop in LangGraph; tool calling vs ReAct — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="What one graph edge buys, what each ReAct round costs in context, and why native tool calls replaced text parsing: an interview guide for lesson 1 of T7.2.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.mark{white-space:nowrap}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Agent Foundations</span><span class="c-wide">/</span><span class="c-wide">T7.2 ReAct Agents &amp; LangChain create_agent</span><span class="c-wide">/</span><span class="c-wide">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T7.2 · Lesson 1</div>
+    <h1>The ReAct loop in LangGraph; tool calling vs ReAct</h1>
+    <p class="standfirst">One edge from the tool node back to the model turns a single tool call into an agent. This guide covers what that loop buys on the Larkspur golden questions, what every extra round costs in context, and why native tool calls replaced text-parsed actions as the transport.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T7 Agent Foundations</b></span>
+      <span>Module <b>T7.2 ReAct Agents &amp; LangChain create_agent</b></span>
+      <span>Based on <b>ReAct</b> (Yao et al., ICLR 2023)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The loop earns its extra calls when <em>the next search depends on what the last one found</em>. Every round rereads the whole message list, so context grows faster than the call count.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Single shot vs ReAct</a>
+      <a href="#s3"><span class="n">03</span> One edge makes the loop</a>
+      <a href="#s4"><span class="n">04</span> Native vs text transport</a>
+      <a href="#s5"><span class="n">05</span> Measured runs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: half the evidence after one search</h2></div>
+        <p>T7.1 built the agent loop by hand: a model that requests tools, a node that runs them, and an edge back to the model. This lesson gives that loop its name, ReAct, and measures what it buys over a single tool call.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur’s support agent gets <em>How long does a refund take?</em> Its first handbook search returns the refund-window passage and misses the one that says how many days a refund takes. A single tool call ends there, with half the evidence. Finding the rest means reading the result and searching again.</p>
+        </div>
+        <p><strong>ReAct</strong> (reason plus act) is an agent that plans one step at a time: it reasons about the next step, calls a tool, observes the result and reasons again, until it replies without asking for a tool. The pattern comes from the ReAct paper by Yao and colleagues (ICLR 2023).</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A support agent must answer questions whose second search can only be written after the first comes back. How do you let it search again without paying for extra rounds on questions that need none, and how does the tool call travel from the model to the tool without breaking?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Single shot vs ReAct: same nodes, one edge apart</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Single shot</h3>
+            <ul>
+              <li>Agent node, tool node, and an edge from the tools to the end.</li>
+              <li>The user receives the tool message itself: raw search results.</li>
+              <li>No search can build on another.</li>
+              <li>On the three golden questions: mean evidence recall 0.50, 0 of 3 answered.</li>
+            </ul>
+            <p class="fitline">Cost: <b>1 model call</b> per question, 3 in total.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>ReAct loop</h3>
+            <ul>
+              <li>The same nodes, with the tool result sent back to the model.</li>
+              <li>A router returns the run to the model after every observation.</li>
+              <li>The run ends when the model stops calling tools.</li>
+              <li>On the three golden questions: mean evidence recall 1.00, 3 of 3 answered.</li>
+            </ul>
+            <p class="fitline">Cost: <b>9 model calls</b> for the three questions.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">ReAct earns its extra calls when the path depends on what the tools return. Two questions settle which loop to build:</p>
+        <ol>
+          <li><strong>Are the steps known in advance?</strong> Build a fixed workflow (T7.3).</li>
+          <li><strong>Does the model have a tool-calling API?</strong> Build native ReAct with <code>create_agent</code> (lesson 2 of T7.2).</li>
+          <li>Otherwise, text-based ReAct, and clean every input before the tool uses it.</li>
+        </ol>
+
+        <h3>The loop on the Larkspur golden questions</h3>
+        <p class="muted small">The lesson’s interactive lab runs over the twelve Larkspur handbook chunks from the T5.1 lab, with real TF-IDF retrieval (top two per search) and a scripted model that answers once the evidence is in the message list.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Single shot</th><th>ReAct</th><th>ReAct, call cap 3</th></tr></thead>
+          <tbody>
+            <tr><td><em>Can I export my data after I cancel my plan?</em></td><td>evidence 1.00, raw tool output</td><td>1.00, 2 calls, answered</td><td>answered</td></tr>
+            <tr><td><em>How long does a refund take?</em></td><td>0.50, raw tool output</td><td>1.00, 3 calls, answered</td><td>answered</td></tr>
+            <tr><td><em>What happens if my server goes down?</em></td><td>0.00, raw tool output</td><td>1.00, 4 calls, answered</td><td>stopped at the cap, evidence 1.00</td></tr>
+            <tr><td><strong>Mean, total</strong></td><td>0.50, 3 calls, 0 of 3 answered</td><td><strong>1.00, 9 calls, 3 of 3 answered</strong></td><td>8 calls, 2 of 3 answered</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Read the evidence and completion columns separately. Single shot matches the T5.1 baseline of 0.50 and still hands the user chunks instead of an answer.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>One edge makes the loop</h2></div>
+        <p>In LangGraph the whole run lives in one state key: a list of messages that only ever grows. Every model call sees everything that came before. A single-shot graph and a ReAct graph have the same nodes and differ only in where the tool node sends its result.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Two graphs with the same nodes. Single shot: start, agent, tools, end, so the user receives raw tool output. ReAct: start, agent, tools, and an edge from tools back to the agent; the run ends when the agent replies without a tool call.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="215" y="34" text-anchor="middle" class="dg-label" fill="#2F4BD8">single shot</text>
+            <text x="690" y="34" text-anchor="middle" class="dg-label" fill="#0B7A5C">ReAct</text>
+            <line x1="452" y1="20" x2="452" y2="236" stroke="#DCE0E8" stroke-width="1"/>
+            <!-- single shot row -->
+            <rect x="6" y="80" width="64" height="44" rx="8" class="dg-node"/>
+            <text x="38" y="106" text-anchor="middle" class="dg-label">START</text>
+            <line x1="70" y1="102" x2="96" y2="102" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="100" y="80" width="84" height="44" rx="8" class="dg-nodeA"/>
+            <text x="142" y="106" text-anchor="middle" class="dg-label" fill="#2F4BD8">agent</text>
+            <line x1="184" y1="102" x2="246" y2="102" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="215" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">tool call</text>
+            <rect x="250" y="80" width="84" height="44" rx="8" class="dg-nodeA"/>
+            <text x="292" y="106" text-anchor="middle" class="dg-label" fill="#2F4BD8">tools</text>
+            <line x1="334" y1="102" x2="366" y2="102" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="370" y="80" width="64" height="44" rx="8" class="dg-node"/>
+            <text x="402" y="106" text-anchor="middle" class="dg-label">END</text>
+            <!-- "user receives raw results" 25 chars => 204 -->
+            <rect x="200" y="170" width="234" height="44" rx="8" class="dg-node"/>
+            <text x="317" y="196" text-anchor="middle" class="dg-label">user receives raw results</text>
+            <line x1="402" y1="124" x2="402" y2="166" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
+            <!-- ReAct -->
+            <rect x="476" y="80" width="64" height="44" rx="8" class="dg-node"/>
+            <text x="508" y="106" text-anchor="middle" class="dg-label">START</text>
+            <line x1="540" y1="102" x2="566" y2="102" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="570" y="80" width="100" height="44" rx="8" class="dg-nodeB"/>
+            <text x="620" y="106" text-anchor="middle" class="dg-label" fill="#0B7A5C">agent</text>
+            <line x1="670" y1="92" x2="776" y2="92" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="725" y="82" text-anchor="middle" class="dg-label" fill="#0B7A5C">tool call</text>
+            <line x1="780" y1="114" x2="674" y2="114" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="725" y="138" text-anchor="middle" class="dg-label" fill="#0B7A5C">observation</text>
+            <rect x="780" y="80" width="100" height="44" rx="8" class="dg-nodeB"/>
+            <text x="830" y="106" text-anchor="middle" class="dg-label" fill="#0B7A5C">tools</text>
+            <line x1="620" y1="124" x2="620" y2="166" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <text x="612" y="152" text-anchor="end" class="dg-label">no tool call</text>
+            <rect x="588" y="170" width="64" height="44" rx="8" class="dg-node"/>
+            <text x="620" y="196" text-anchor="middle" class="dg-label">END</text>
+          </svg>
+          <figcaption>Single shot sends the tool result to the end. ReAct sends it back to the model.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The model returns a request, never a result</h4>
+            <p>The reasoning step becomes an AI message with a tool call: which tool, with which arguments. The model never runs a tool itself.</p>
+          </div>
+          <div class="step">
+            <h4>The tool node executes it and appends an observation</h4>
+            <p>The tool message holds what the tool returned. One ReAct round leaves an AI message and a tool message on the list.</p>
+          </div>
+          <div class="step">
+            <h4>A router sends the run back to the model</h4>
+            <p>After every observation the model reads the whole list and decides again. With the edge to the end instead, the user receives the tool message itself: the <strong>raw-result handoff</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>An AI message without a tool call ends the run</h4>
+            <p>The loop costs nothing when no tool is needed: <em>Explain AI in 2 bullets</em> went straight to the end in one model call.</p>
+          </div>
+        </div>
+
+        <h3>The message list is the trace</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Message</th><th>Written by</th><th>What it holds</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Human message</strong></td><td>The user</td><td>The question</td></tr>
+            <tr><td><strong>AI message with a tool call</strong></td><td>The model</td><td>The reasoning step turned into an action: which tool, with which arguments</td></tr>
+            <tr><td><strong>Tool message</strong></td><td>The tool node</td><td>The observation: what the tool returned</td></tr>
+            <tr><td><strong>AI message without a tool call</strong></td><td>The model</td><td>The final answer, which ends the run</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>A question that needs two dependent searches</h3>
+        <p>The recorded comparison asks both graphs: <em>Who is the current CEO of the company that created the sci-fi movie Dune, and what was the budget for that company’s most recent film?</em> Both use the same live web-search tool and the same small model.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Graph</th><th>Round</th><th>Search the model wrote</th><th>What came back to the user</th></tr></thead>
+          <tbody>
+            <tr><td>Single shot</td><td class="num">1</td><td>current CEO of Legendary Entertainment 2023</td><td>The tool message: search results naming the CEO, no budget</td></tr>
+            <tr><td>ReAct</td><td class="num">1</td><td>current CEO of Legendary Entertainment 2023</td><td>(observation, back to the model)</td></tr>
+            <tr><td>ReAct</td><td class="num">2</td><td>budget of Legendary Entertainment’s most recent film 2023</td><td>(observation, back to the model)</td></tr>
+            <tr><td>ReAct</td><td class="num">3</td><td>No tool call</td><td>An answer naming the CEO and the latest film with its budget</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Native tool calls vs text-based ReAct</h2></div>
+        <p>The ReAct paper predates tool-calling APIs. It drove the loop with text: the prompt listed the tools and asked the model to write <em>Thought</em>, <em>Action</em> and <em>Action Input</em> lines. The framework stopped generation at <em>Observation</em>, parsed the action out of the text, ran the tool and pasted the result back. <strong>Native tool calling</strong> moves the same loop onto structured tool calls returned by the provider, so nothing is parsed from prose.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 270" role="img" aria-label="Two transports. Text ReAct: the model writes Thought, Action and Action Input text, a parser pattern-matches it, the tool receives the quoted string, and the observation is pasted into the prompt; a step limit of 6 stopped the run after 5 identical calls. Native: an AI message with tool calls goes to the tool node, which writes one tool message per call id; both tools ran in one turn and the run took 2 model calls.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrN2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="10" y="26" class="dg-label" fill="#2F4BD8">text-based ReAct</text>
+            <!-- "Thought, Action," 16 => 139 -->
+            <rect x="10" y="36" width="160" height="72" rx="8" class="dg-nodeA"/>
+            <text x="90" y="58" text-anchor="middle" class="dg-label" fill="#2F4BD8">model writes text</text>
+            <text x="90" y="76" text-anchor="middle" class="dg-label" fill="#2F4BD8">Thought, Action,</text>
+            <text x="90" y="94" text-anchor="middle" class="dg-label" fill="#2F4BD8">Action Input</text>
+            <line x1="170" y1="72" x2="196" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <!-- "pattern match" 13 => 118 -->
+            <rect x="200" y="46" width="140" height="52" rx="8" class="dg-nodeA"/>
+            <text x="270" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">parser</text>
+            <text x="270" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">pattern match</text>
+            <line x1="340" y1="72" x2="366" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <!-- "receives 'Tokyo'" 16 => 139 -->
+            <rect x="370" y="46" width="160" height="52" rx="8" class="dg-nodeA"/>
+            <text x="450" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">tool</text>
+            <text x="450" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">receives 'Tokyo'</text>
+            <line x1="530" y1="72" x2="556" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <!-- "pasted in prompt" 16 => 139 -->
+            <rect x="560" y="46" width="160" height="52" rx="8" class="dg-nodeA"/>
+            <text x="640" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">observation</text>
+            <text x="640" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">pasted in prompt</text>
+            <path d="M 640 98 L 640 124 L 90 124 L 90 112" fill="none" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrI2)"/>
+            <!-- "5 identical calls" 17 => 146 -->
+            <rect x="744" y="46" width="170" height="52" rx="8" class="dg-warn"/>
+            <text x="829" y="68" text-anchor="middle" class="dg-label" fill="#9A4A0A">step limit of 6</text>
+            <text x="829" y="86" text-anchor="middle" class="dg-label" fill="#9A4A0A">5 identical calls</text>
+            <line x1="720" y1="72" x2="740" y2="72" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG2)"/>
+
+            <text x="10" y="162" class="dg-label" fill="#0B7A5C">native tool calls</text>
+            <!-- "with tool calls" 15 => 132 -->
+            <rect x="10" y="172" width="160" height="52" rx="8" class="dg-nodeB"/>
+            <text x="90" y="194" text-anchor="middle" class="dg-label" fill="#0B7A5C">AI message</text>
+            <text x="90" y="212" text-anchor="middle" class="dg-label" fill="#0B7A5C">with tool calls</text>
+            <line x1="170" y1="198" x2="196" y2="198" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <!-- "runs each call" 14 => 125 -->
+            <rect x="200" y="172" width="140" height="52" rx="8" class="dg-nodeB"/>
+            <text x="270" y="194" text-anchor="middle" class="dg-label" fill="#0B7A5C">tool node</text>
+            <text x="270" y="212" text-anchor="middle" class="dg-label" fill="#0B7A5C">runs each call</text>
+            <line x1="340" y1="198" x2="366" y2="198" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <!-- "one per call id" 15 => 132 -->
+            <rect x="370" y="172" width="160" height="52" rx="8" class="dg-nodeB"/>
+            <text x="450" y="194" text-anchor="middle" class="dg-label" fill="#0B7A5C">tool messages</text>
+            <text x="450" y="212" text-anchor="middle" class="dg-label" fill="#0B7A5C">one per call id</text>
+            <path d="M 450 224 L 450 250 L 90 250 L 90 228" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrN2)"/>
+            <line x1="530" y1="198" x2="556" y2="198" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- "both tools, 1 turn" 18 => 154 -->
+            <rect x="560" y="172" width="180" height="52" rx="8" class="dg-node"/>
+            <text x="650" y="194" text-anchor="middle" class="dg-label">2 model calls</text>
+            <text x="650" y="212" text-anchor="middle" class="dg-label">both tools, 1 turn</text>
+          </svg>
+          <figcaption>The parser is the transport in text ReAct. Native calls skip it, and several calls can travel in one reply.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>In text ReAct the action exists only as characters</h4>
+            <p>A parser reads them back out, and whatever it extracts is what the tool receives, including quotes and stray whitespace.</p>
+          </div>
+          <div class="step">
+            <h4>With native calls the provider returns a structured field</h4>
+            <p>The tool node reads the name and arguments directly, and writes one tool message per call id.</p>
+          </div>
+          <div class="step">
+            <h4>Independent calls share a turn</h4>
+            <p>The native run asked for both tools in one turn and answered in 2 model calls, one fewer than the cleaned text run. LangChain 1.x builds its agents on native calls (lesson 2 of T7.2); the ReAct idea is unchanged.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Native tool calling</th><th>Text-based ReAct</th></tr></thead>
+          <tbody>
+            <tr><td><strong>How the call travels</strong></td><td>Structured tool calls from the provider API</td><td>Free text, parsed with a pattern</td></tr>
+            <tr><td><strong>Needs a tool-calling model</strong></td><td>Yes</td><td>No, any instruction-following model</td></tr>
+            <tr><td><strong>Parallel calls in one turn</strong></td><td>Yes</td><td>No, one action per turn</td></tr>
+            <tr><td><strong>Visible reasoning</strong></td><td>Optional</td><td>Always, the <em>Thought</em> lines</td></tr>
+            <tr><td><strong>Typical failure</strong></td><td>Wrong tool or bad arguments</td><td>Format drift, or arguments polluted by quotes and whitespace</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>ReAct is the loop: reason, act, observe, repeat. Native tool calling and text parsing are two transports for that loop. A failure can sit in the transport while the model’s choice of tool was right.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Measured runs, cost and failure cases</h2></div>
+
+        <h3>One run, round by round: the refund question</h3>
+        <p class="muted small">The ReAct run for <em>How long does a refund take?</em> in the lab, with its scripted searches and computed scores.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Round</th><th>What happens</th><th>Evidence recall</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Ask</strong></td><td>One human message. Model call 1 has no evidence and searches with the question’s own words.</td><td></td></tr>
+            <tr><td><strong>2. First search</strong></td><td>Observation: <code>refund-window</code> (0.227) and <code>reboot</code> (0.194). The single-shot graph would end here.</td><td class="num">0.50</td></tr>
+            <tr><td><strong>3. Reword</strong></td><td>Model call 2 reads the observation and searches for “how many days until refunds reach my payment method”: <code>refund-timing</code> (0.656) and <code>retention</code> (0.100).</td><td class="num">1.00</td></tr>
+            <tr><td><strong>4. Answer</strong></td><td>Model call 3 sees both evidence chunks and replies without a tool call; the router ends the run.</td><td class="num">1.00</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The refund-timing chunk says “Refunds” where the question says “refund”, so the first search misses it. The outage question needs three searches: its own words and “server outage” both rank the reboot and sizing chunks first, and “what happens during an outage incident” returns the incidents and SLA chunks.</p>
+
+        <h3>What each round costs</h3>
+        <p>Every model call rereads the whole message list, so each round costs more than the one before it. The lab estimates the context each run reads as characters divided by four:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Single shot: calls, tokens read</th><th>ReAct: calls, tokens read</th></tr></thead>
+          <tbody>
+            <tr><td>Export</td><td class="num">1, about 11</td><td class="num">2, about 99</td></tr>
+            <tr><td>Refund</td><td class="num">1, about 7</td><td class="num">3, about 243</td></tr>
+            <tr><td>Outage</td><td class="num">1, about 9</td><td class="num">4, about 451</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The outage run reads about 50 times the context of its single search to go from 0.00 to 1.00 evidence. Context grows faster than the call count because each round carries every earlier observation: the context creep from lesson 1 of T7.1, measured.</p>
+
+        <h3>The quoted argument, one question on four runs</h3>
+        <p class="muted small">Both transports on the same two deterministic stubs: a weather lookup that knows New York, London and Tokyo, and a calculator. The question is <em>What’s the weather in Tokyo and calculate 25% of 80?</em></p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Run</th><th>What the model wrote</th><th>What the tool received</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr><td>Text ReAct</td><td>Action Input: 'Tokyo', with the quotes</td><td>The six characters 'Tokyo', an unknown city</td><td>“Weather data not available”</td></tr>
+            <tr><td>Text ReAct</td><td>Action Input: '0.25 * 80', with the quotes</td><td>A quoted string, returned unchanged by the calculator</td><td>Five identical calculator calls, then the run stopped at its limit of 6 steps with no answer</td></tr>
+            <tr><td>Text ReAct, inputs cleaned</td><td>The same quoted inputs</td><td>Quotes and whitespace stripped first</td><td>Answered in 2 tool steps and 3 model calls</td></tr>
+            <tr><td>Native tool calls</td><td>Structured arguments</td><td>Tokyo and 0.25 * 80</td><td>Both tools requested in one turn; answered in 2 model calls</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three named failures</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The raw-result handoff</div>
+            <span class="k">Risk</span>
+            <p class="small">The tool node routes to the end, so the user receives search results instead of an answer, and no search can build on another. Single shot answered 0 of 3 golden questions.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Route the tool result back to the model and end only when it replies without a tool call.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Score completion separately from evidence recall on the golden questions.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The lenient judge</div>
+            <span class="k">Risk</span>
+            <p class="small">An LLM judge, the agent’s own model, gave the raw-result handoff 7 out of 10 for task completion, though the user received only search results. The ReAct run got 10.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Treat a score that rewards an answer nobody wrote as a measure of the judge.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Check the judge’s scores against a few runs you grade yourself (lesson 5 of T7.1).</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The quoted argument</div>
+            <span class="k">Risk</span>
+            <p class="small">The model knew which tool it wanted, but text ReAct passed 'Tokyo' with its quotes. The failure is in the transport.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Use native tool calls; with text ReAct, clean inputs and turn a format break into an observation.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Log what the tool received, not only what the model wrote.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">A cap set too low</span>
+          <p>At a call cap of 3 the outage run holds both evidence chunks when it stops: the cap cuts off the answer, not the search. Lesson 2 of T7.2 sizes the cap from the call counts the golden questions need.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the message list as the trace.</b> One growing list holds the question, every tool request, every observation and the answer, so the run can be read back step by step.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>End on the model’s own signal.</b> The run stops when the model replies without a tool call, so a question that needs no tool costs one call.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Measure evidence and completion apart.</b> A single shot can retrieve all the evidence and still hand the user chunks; a capped loop can hold the evidence and never write the answer.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count context, not only calls.</b> The outage run took 4 calls and read about 451 tokens against 9 for one search.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Prefer native tool calls.</b> No parsing, parallel calls in one turn and no quoted-argument failures.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Grade the judge.</b> Compare an LLM judge’s scores with a few runs graded by hand before trusting it.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Define the loop</h4><p>Reason, act, observe, repeat until the model replies without a tool call. The message list is the state and the trace.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the one edge</h4><p>Tools back to the model instead of to the end. Without it you get the raw-result handoff.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Say when it pays</h4><p>When the next search depends on the last result, as in the refund rewording. Known steps get a fixed workflow.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Count the cost</h4><p>Recall 0.50 to 1.00 for 9 calls instead of 3; context grows faster than calls, about 451 tokens on the outage run.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Separate loop from transport</h4><p>Text ReAct parses Thought and Action lines; native calls return structured arguments and allow parallel calls.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Show how you would check it</h4><p>Golden questions scored for evidence and completion, a cap sized from them, and a judge graded against hand-scored runs.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Control flow</strong></td><td>Agent node, tool node, a router after every observation, the end when no tool is called.</td></tr>
+            <tr><td><strong>State</strong></td><td>One message list that only grows; four message types; every model call rereads all of it.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Calls per question (2, 3 and 4 on the golden set) and context read per run, characters divided by four.</td></tr>
+            <tr><td><strong>Transport</strong></td><td>Text parsing versus structured tool calls; the quoted argument; parallel calls in one turn.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Evidence recall against completion; the lenient judge and how to calibrate it.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The golden-question numbers come from a lab with a scripted model: the retrieval and counts are computed, but a live model may reword differently or stop earlier. The multi-hop run, the judge scores and the quoted-argument failure are single recorded runs with one small model, and the quoted argument is frequent with that model, not certain. Present cap sizing and judge calibration as steps you would add, sized on your own golden set.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>The ReAct agent in LangGraph</h4>
+            <p class="small muted">Single shot and ReAct on the multi-hop Dune question, and the LLM judge’s scores.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/01a_react_agent_langgraph.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/01a_react_agent_langgraph.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Tool calling vs ReAct</h4>
+            <p class="small muted">Text-based and native transports on the weather and calculator stubs, with the quoted argument.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/01b_tool_calling_vs_react.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/notebook/01b_tool_calling_vs_react.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Lab</span>
+            <h4>ReAct loop lab</h4>
+            <p class="small muted">The golden questions with TF-IDF retrieval, call caps and context read per run.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p06_agent_foundations/m23_react_agents/mandatory/theory/01_the_react_loop_in_langgraph_tool_calling_vs_react/interactive/react-loop-lab.html" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The first notebook makes live LLM and web-search calls against your API keys and quotas, and search results change between runs.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A ReAct agent reasons about one step, calls a tool, reads the result and repeats until it replies without a tool call. The edge from the tool node back to the model turns a single-shot graph into that loop.</li>
+            <li>On the Larkspur golden questions the loop lifts mean evidence recall from 0.50 to 1.00, for 9 model calls instead of 3. Every round rereads the whole message list: the outage run reads about 451 tokens against 9 for one search.</li>
+            <li>Prefer native tool calls to text-based ReAct: no parsing, parallel calls in one turn and no quoted-argument failures. Use a fixed workflow when the steps are known.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does adding one edge from the tools node back to the agent turn a single-shot graph into a ReAct agent?</summary>
+          <div class="a"><p>With the edge from tools to the end, the last message is the tool message. The user gets raw search results and no search can build on another. With the edge back to the agent, the run returns to the model after every observation, so each search can use what earlier results found. The run ends when the model replies without a tool call.</p></div>
+        </details>
+        <details>
+          <summary>In the lab, the first search for the refund question misses the refund-timing chunk. What does the loop do next, what does the run cost, and what does it gain?</summary>
+          <div class="a"><p>The model reads the first result and rewords its search, and the second search finds the refund-timing chunk, which says “Refunds” where the question says “refund”. The run takes 3 model calls and reads about 243 tokens of context, against 1 call and about 7 tokens for the single shot, and lifts evidence recall from 0.50 to 1.00.</p></div>
+        </details>
+        <details>
+          <summary>A text-based ReAct agent picks the weather tool for Tokyo but the tool finds no such city. What failed, and how do you fix it?</summary>
+          <div class="a"><p>The transport failed, not the choice: the model wrote the city with quotes around it, and the tool looked up the quoted string. Clean text inputs before the tool uses them, and turn format breaks into observations the model can read. Native tool calls, which the LangChain 1.x agent uses, remove the parsing step altogether.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T7.2: lesson 2, ReAct with LangChain <code>create_agent</code>, packages this loop as one function and sizes the call cap.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>The ReAct loop in LangGraph; tool calling vs ReAct · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

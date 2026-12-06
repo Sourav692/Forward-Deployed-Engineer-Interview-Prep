@@ -13,6 +13,11 @@
 > - **Diagnose** where a policy check can sit, and why a hosted tool has no place for it.
 > - **Choose** where each of Larkspur's tools should run.
 
+```guide
+src: /guides/rag/agentic-systems/the-agent-loop-and-tool-calling/hosted-vs-client-side-tools-code-execution-and-image-generation.html
+title: Hosted vs client-side tools: code execution and image generation
+```
+
 Every tool in lessons 1 to 5 of T7.1 ran in your process. This lesson moves a tool to the provider's side and looks at what you give up.
 
 Larkspur has to confirm that a customer owns a server before showing its status. That check has to happen before the lookup runs, in code Larkspur controls. A public web search has nothing comparable to enforce. Where a tool runs decides whether such a check is even possible.

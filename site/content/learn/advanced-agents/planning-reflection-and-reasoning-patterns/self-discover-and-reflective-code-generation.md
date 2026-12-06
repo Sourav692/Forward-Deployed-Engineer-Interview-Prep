@@ -13,6 +13,11 @@
 > - **Explain** how running generated code turns critique from opinion into evidence.
 > - **Choose** between spending calls before an answer and spending them after it.
 
+```guide
+src: /guides/rag/advanced-agents/planning-reflection-and-reasoning-patterns/self-discover-and-reflective-code-generation.html
+title: Self-Discover and reflective code generation
+```
+
 Larkspur's sales assistant gets the same kind of question every day: *which plan and server sizes fit this workload?* The answer depends on several constraints at once (server count, peak memory, backup needs). A customer runs five servers, and the assistant recommends Starter, which allows three. The reply reads well and is still invalid, because one constraint fell out of the reasoning.
 
 Lessons 3 and 4 of T8.1 spent their extra calls after a draft existed, on critique and verification. This lesson spends them in two other places. **Before** the answer, the model works out how to reason about this kind of problem. **After** the answer, a critic runs the output instead of reading it.

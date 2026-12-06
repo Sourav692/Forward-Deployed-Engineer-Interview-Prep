@@ -13,6 +13,11 @@
 > - **Trace** an approval through approve, edit and reject, and what each leaves in the message list.
 > - **Diagnose** the provider error that a new message on a paused thread causes.
 
+```guide
+src: /guides/rag/agentic-systems/react-agents-and-langchain-create-agent/middleware-including-human-in-the-loop.html
+title: Middleware, including human-in-the-loop
+```
+
 Lesson 2 of T7.2 capped the loop with one middleware. This lesson opens the mechanism up and adds the guard every agent with a write tool needs: a person who can stop the call.
 
 Larkspur's support agent may look up an account on its own, but sending the customer an email or issuing a refund must wait for a support engineer. The loop from lesson 2 of T7.2 has no place to wait. Rebuilding it as hand-wired graph nodes for every guard would mean rewriting the agent each time a rule is added.

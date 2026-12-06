@@ -13,6 +13,11 @@
 > - **Compare** a fixed SQL workflow with a ReAct agent on cost, recovery and risk.
 > - **Choose** between SQL and vector retrieval by the shape of the question.
 
+```guide
+src: /guides/rag/advanced-agents/human-approval-and-applied-single-agent-builds/text-to-sql-workflow-vs-react-agent.html
+title: Text-to-SQL: workflow vs ReAct agent
+```
+
 Lesson 3 of T8.3's analyst got its numbers from tools that did the arithmetic in code. Text-to-SQL goes one step further. The model writes the code, and the database does the arithmetic over every row.
 
 Both notebooks ask questions of a small comic-store database, kept because its numbers come from that data. Ask *Which customer has purchased the most comics?* and a typical generated query returns Natasha Romanoff, with a confident sentence around the name. The right answer is Tony Stark. The query ran without an error, and nothing in the reply hints at the mistake. This page builds what catches it.
