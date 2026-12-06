@@ -21,7 +21,6 @@
  *   `../01_Concept_Tutorials/RAG_Agents_Engineering` (RAG_THEORY).
  */
 
-export const START_HERE = '00_Start_Here'
 export const CONCEPT_TUTORIALS = '01_Concept_Tutorials'
 export const PRACTICE_AREA = 'practice'
 export const INTERVIEW = 'interview'
@@ -56,7 +55,6 @@ export const SD_COURSE_LESSONS = `${CONCEPT_TUTORIALS}/AI_System_Design_Course`
  */
 export const ALLOWED_ROOTS = [
   `${LEARN}/`,
-  `${START_HERE}/`,
   `${CONCEPT_TUTORIALS}/`,
   `${CASEBOOK}/`,
   `${PRACTICE_AREA}/`,
