@@ -941,7 +941,7 @@ function makeQCard(id, q, a, src, url, role){
   el.className = 'qcard';
   el.id = id;
   el.dataset.role = role;
-  const srcLine = src ? `<div class="qsrc">Source: <a href="../../../01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/${url}" target="_blank" rel="noopener">${src}</a></div>` : '';
+  const srcLine = src ? `<div class="qsrc">Source: <a href="${url}" target="_blank" rel="noopener">${src}</a></div>` : '';
   el.innerHTML = `
     <div class="qhead" onclick="toggleQ('${id}')">
       <span class="qnum">?</span>

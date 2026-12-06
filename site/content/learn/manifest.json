@@ -5896,7 +5896,7 @@
       "module": "enterprise-overview",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/00_enterprise_overview/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-overview/enterprise-overview-understand-the-problem.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/enterprise-overview/enterprise-overview-understand-the-problem",
       "updated": "2026-11-08"
@@ -5908,7 +5908,7 @@
       "module": "enterprise-overview",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/00_enterprise_overview/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-overview/enterprise-overview-learn-and-design.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/enterprise-overview/enterprise-overview-learn-and-design",
       "updated": "2026-11-04"
@@ -5920,7 +5920,7 @@
       "module": "enterprise-overview",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/00_enterprise_overview/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-overview/enterprise-overview-observe-and-experiment.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/enterprise-overview/enterprise-overview-observe-and-experiment",
       "updated": "2026-11-08"
@@ -5932,7 +5932,7 @@
       "module": "enterprise-overview",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/00_enterprise_overview/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-overview/enterprise-overview-think-like-a-staff-engineer.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/enterprise-overview/enterprise-overview-think-like-a-staff-engineer",
       "updated": "2026-11-04"
@@ -5944,7 +5944,7 @@
       "module": "enterprise-overview",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/00_enterprise_overview/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-overview/enterprise-overview-validate-and-carry-forward.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/enterprise-overview/enterprise-overview-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -5956,7 +5956,7 @@
       "module": "mvp",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/01_mvp/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-understand-the-problem.md",
       "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/mvp/mvp-understand-the-problem",
       "updated": "2026-11-08"
@@ -5968,7 +5968,7 @@
       "module": "mvp",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/01_mvp/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-learn-and-design.md",
       "estMinutes": 10,
       "href": "/learn/staff-ai-system-design/mvp/mvp-learn-and-design",
       "updated": "2026-11-08"
@@ -5980,7 +5980,7 @@
       "module": "mvp",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/01_mvp/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-observe-and-experiment.md",
       "estMinutes": 10,
       "href": "/learn/staff-ai-system-design/mvp/mvp-observe-and-experiment",
       "updated": "2026-11-08"
@@ -5992,7 +5992,7 @@
       "module": "mvp",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/01_mvp/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-think-like-a-staff-engineer.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/mvp/mvp-think-like-a-staff-engineer",
       "updated": "2026-11-04"
@@ -6004,7 +6004,7 @@
       "module": "mvp",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/01_mvp/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/mvp/mvp-validate-and-carry-forward.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/mvp/mvp-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -6016,7 +6016,7 @@
       "module": "distributed-execution",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/02_distributed_execution/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/distributed-execution/distributed-execution-understand-the-problem",
       "updated": "2026-11-08"
@@ -6028,7 +6028,7 @@
       "module": "distributed-execution",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/02_distributed_execution/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/distributed-execution/distributed-execution-learn-and-design.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/distributed-execution/distributed-execution-learn-and-design",
       "updated": "2026-11-08"
@@ -6040,7 +6040,7 @@
       "module": "distributed-execution",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/02_distributed_execution/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/distributed-execution/distributed-execution-observe-and-experiment.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/distributed-execution/distributed-execution-observe-and-experiment",
       "updated": "2026-11-04"
@@ -6052,7 +6052,7 @@
       "module": "distributed-execution",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/02_distributed_execution/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/distributed-execution/distributed-execution-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/distributed-execution/distributed-execution-think-like-a-staff-engineer",
       "updated": "2026-11-08"
@@ -6064,7 +6064,7 @@
       "module": "distributed-execution",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/02_distributed_execution/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/distributed-execution/distributed-execution-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/distributed-execution/distributed-execution-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -6076,7 +6076,7 @@
       "module": "enterprise-knowledge",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/03_enterprise_knowledge/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-understand-the-problem.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-understand-the-problem",
       "updated": "2026-11-08"
@@ -6088,7 +6088,7 @@
       "module": "enterprise-knowledge",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/03_enterprise_knowledge/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-learn-and-design.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-learn-and-design",
       "updated": "2026-11-08"
@@ -6100,7 +6100,7 @@
       "module": "enterprise-knowledge",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/03_enterprise_knowledge/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-observe-and-experiment.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-observe-and-experiment",
       "updated": "2026-11-08"
@@ -6112,7 +6112,7 @@
       "module": "enterprise-knowledge",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/03_enterprise_knowledge/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-think-like-a-staff-engineer",
       "updated": "2026-11-08"
@@ -6124,7 +6124,7 @@
       "module": "enterprise-knowledge",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/03_enterprise_knowledge/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/enterprise-knowledge/enterprise-knowledge-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -6136,7 +6136,7 @@
       "module": "application-scaling",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/04_application_scaling/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/application-scaling/application-scaling-understand-the-problem.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/application-scaling/application-scaling-understand-the-problem",
       "updated": "2026-11-08"
@@ -6148,7 +6148,7 @@
       "module": "application-scaling",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/04_application_scaling/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/application-scaling/application-scaling-learn-and-design.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/application-scaling/application-scaling-learn-and-design",
       "updated": "2026-11-04"
@@ -6160,7 +6160,7 @@
       "module": "application-scaling",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/04_application_scaling/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/application-scaling/application-scaling-observe-and-experiment.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/application-scaling/application-scaling-observe-and-experiment",
       "updated": "2026-11-08"
@@ -6172,7 +6172,7 @@
       "module": "application-scaling",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/04_application_scaling/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/application-scaling/application-scaling-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/application-scaling/application-scaling-think-like-a-staff-engineer",
       "updated": "2026-11-04"
@@ -6184,7 +6184,7 @@
       "module": "application-scaling",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/04_application_scaling/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/application-scaling/application-scaling-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/application-scaling/application-scaling-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -6196,7 +6196,7 @@
       "module": "overload-fairness",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/05_overload_fairness/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/overload-fairness/overload-fairness-understand-the-problem.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/overload-fairness/overload-fairness-understand-the-problem",
       "updated": "2026-11-08"
@@ -6208,7 +6208,7 @@
       "module": "overload-fairness",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/05_overload_fairness/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/overload-fairness/overload-fairness-learn-and-design.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/overload-fairness/overload-fairness-learn-and-design",
       "updated": "2026-11-08"
@@ -6220,7 +6220,7 @@
       "module": "overload-fairness",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/05_overload_fairness/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/overload-fairness/overload-fairness-observe-and-experiment.md",
       "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/overload-fairness/overload-fairness-observe-and-experiment",
       "updated": "2026-11-08"
@@ -6232,7 +6232,7 @@
       "module": "overload-fairness",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/05_overload_fairness/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/overload-fairness/overload-fairness-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/overload-fairness/overload-fairness-think-like-a-staff-engineer",
       "updated": "2026-11-04"
@@ -6244,7 +6244,7 @@
       "module": "overload-fairness",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/05_overload_fairness/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/overload-fairness/overload-fairness-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/overload-fairness/overload-fairness-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -6256,7 +6256,7 @@
       "module": "enterprise-security",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/06_enterprise_security/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/enterprise-security/enterprise-security-understand-the-problem",
       "updated": "2026-11-08"
@@ -6268,7 +6268,7 @@
       "module": "enterprise-security",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/06_enterprise_security/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-security/enterprise-security-learn-and-design.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/enterprise-security/enterprise-security-learn-and-design",
       "updated": "2026-11-08"
@@ -6280,7 +6280,7 @@
       "module": "enterprise-security",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/06_enterprise_security/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-security/enterprise-security-observe-and-experiment.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/enterprise-security/enterprise-security-observe-and-experiment",
       "updated": "2026-11-08"
@@ -6292,7 +6292,7 @@
       "module": "enterprise-security",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/06_enterprise_security/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-security/enterprise-security-think-like-a-staff-engineer.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/enterprise-security/enterprise-security-think-like-a-staff-engineer",
       "updated": "2026-11-08"
@@ -6304,7 +6304,7 @@
       "module": "enterprise-security",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/06_enterprise_security/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/enterprise-security/enterprise-security-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/enterprise-security/enterprise-security-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -6316,7 +6316,7 @@
       "module": "reliability-consistency",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/07_reliability_consistency/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-understand-the-problem",
       "updated": "2026-11-08"
@@ -6328,7 +6328,7 @@
       "module": "reliability-consistency",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/07_reliability_consistency/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-learn-and-design.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-learn-and-design",
       "updated": "2026-11-08"
@@ -6340,7 +6340,7 @@
       "module": "reliability-consistency",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/07_reliability_consistency/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-observe-and-experiment.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-observe-and-experiment",
       "updated": "2026-11-08"
@@ -6352,7 +6352,7 @@
       "module": "reliability-consistency",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/07_reliability_consistency/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-think-like-a-staff-engineer",
       "updated": "2026-11-04"
@@ -6364,7 +6364,7 @@
       "module": "reliability-consistency",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/07_reliability_consistency/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/reliability-consistency/reliability-consistency-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -6376,7 +6376,7 @@
       "module": "evaluation-releases",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/08_evaluation_releases/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/evaluation-releases/evaluation-releases-understand-the-problem.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-understand-the-problem",
       "updated": "2026-11-08"
@@ -6388,7 +6388,7 @@
       "module": "evaluation-releases",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/08_evaluation_releases/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/evaluation-releases/evaluation-releases-learn-and-design.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-learn-and-design",
       "updated": "2026-11-08"
@@ -6400,7 +6400,7 @@
       "module": "evaluation-releases",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/08_evaluation_releases/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/evaluation-releases/evaluation-releases-observe-and-experiment.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-observe-and-experiment",
       "updated": "2026-11-08"
@@ -6412,7 +6412,7 @@
       "module": "evaluation-releases",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/08_evaluation_releases/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/evaluation-releases/evaluation-releases-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-think-like-a-staff-engineer",
       "updated": "2026-11-08"
@@ -6424,7 +6424,7 @@
       "module": "evaluation-releases",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/08_evaluation_releases/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/evaluation-releases/evaluation-releases-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/evaluation-releases/evaluation-releases-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -6436,7 +6436,7 @@
       "module": "inference-gpu",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/09_inference_gpu/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/inference-gpu/inference-gpu-understand-the-problem",
       "updated": "2026-11-08"
@@ -6448,7 +6448,7 @@
       "module": "inference-gpu",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/09_inference_gpu/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/inference-gpu/inference-gpu-learn-and-design.md",
       "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/inference-gpu/inference-gpu-learn-and-design",
       "updated": "2026-11-08"
@@ -6460,7 +6460,7 @@
       "module": "inference-gpu",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/09_inference_gpu/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/inference-gpu/inference-gpu-observe-and-experiment.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/inference-gpu/inference-gpu-observe-and-experiment",
       "updated": "2026-11-04"
@@ -6472,7 +6472,7 @@
       "module": "inference-gpu",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/09_inference_gpu/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/inference-gpu/inference-gpu-think-like-a-staff-engineer.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/inference-gpu/inference-gpu-think-like-a-staff-engineer",
       "updated": "2026-11-08"
@@ -6484,7 +6484,7 @@
       "module": "inference-gpu",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/09_inference_gpu/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/inference-gpu/inference-gpu-validate-and-carry-forward.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/inference-gpu/inference-gpu-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -6496,7 +6496,7 @@
       "module": "fine-tuning",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/10_fine_tuning/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/fine-tuning/fine-tuning-understand-the-problem.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/fine-tuning/fine-tuning-understand-the-problem",
       "updated": "2026-11-08"
@@ -6508,7 +6508,7 @@
       "module": "fine-tuning",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/10_fine_tuning/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/fine-tuning/fine-tuning-learn-and-design.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/fine-tuning/fine-tuning-learn-and-design",
       "updated": "2026-11-04"
@@ -6520,7 +6520,7 @@
       "module": "fine-tuning",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/10_fine_tuning/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/fine-tuning/fine-tuning-observe-and-experiment.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/fine-tuning/fine-tuning-observe-and-experiment",
       "updated": "2026-11-08"
@@ -6532,7 +6532,7 @@
       "module": "fine-tuning",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/10_fine_tuning/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/fine-tuning/fine-tuning-think-like-a-staff-engineer.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/fine-tuning/fine-tuning-think-like-a-staff-engineer",
       "updated": "2026-11-04"
@@ -6544,7 +6544,7 @@
       "module": "fine-tuning",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/10_fine_tuning/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/fine-tuning/fine-tuning-validate-and-carry-forward.md",
       "estMinutes": 2,
       "href": "/learn/staff-ai-system-design/fine-tuning/fine-tuning-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -6556,7 +6556,7 @@
       "module": "multi-region",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/11_multi_region/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/multi-region/multi-region-understand-the-problem.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/multi-region/multi-region-understand-the-problem",
       "updated": "2026-11-08"
@@ -6568,7 +6568,7 @@
       "module": "multi-region",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/11_multi_region/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/multi-region/multi-region-learn-and-design.md",
       "estMinutes": 13,
       "href": "/learn/staff-ai-system-design/multi-region/multi-region-learn-and-design",
       "updated": "2026-11-08"
@@ -6580,7 +6580,7 @@
       "module": "multi-region",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/11_multi_region/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/multi-region/multi-region-observe-and-experiment.md",
       "estMinutes": 11,
       "href": "/learn/staff-ai-system-design/multi-region/multi-region-observe-and-experiment",
       "updated": "2026-11-08"
@@ -6592,7 +6592,7 @@
       "module": "multi-region",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/11_multi_region/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/multi-region/multi-region-think-like-a-staff-engineer.md",
       "estMinutes": 8,
       "href": "/learn/staff-ai-system-design/multi-region/multi-region-think-like-a-staff-engineer",
       "updated": "2026-11-04"
@@ -6604,7 +6604,7 @@
       "module": "multi-region",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/11_multi_region/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/multi-region/multi-region-validate-and-carry-forward.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/multi-region/multi-region-validate-and-carry-forward",
       "updated": "2026-11-08"
@@ -6616,7 +6616,7 @@
       "module": "staff-platform",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/12_staff_platform/01_understand_the_problem.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-understand-the-problem.md",
       "estMinutes": 6,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-understand-the-problem",
       "updated": "2026-11-08"
@@ -6628,7 +6628,7 @@
       "module": "staff-platform",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/12_staff_platform/02_learn_and_design.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-learn-and-design.md",
       "estMinutes": 11,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-learn-and-design",
       "updated": "2026-11-08"
@@ -6640,7 +6640,7 @@
       "module": "staff-platform",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/12_staff_platform/03_observe_and_experiment.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-observe-and-experiment.md",
       "estMinutes": 11,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-observe-and-experiment",
       "updated": "2026-11-08"
@@ -6652,7 +6652,7 @@
       "module": "staff-platform",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/12_staff_platform/04_think_like_a_staff_engineer.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-think-like-a-staff-engineer.md",
       "estMinutes": 11,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-think-like-a-staff-engineer",
       "updated": "2026-11-08"
@@ -6664,7 +6664,7 @@
       "module": "staff-platform",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/12_staff_platform/04b_staff_interview_practice.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-staff-interview-practice.md",
       "estMinutes": 9,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-staff-interview-practice",
       "updated": "2026-11-08"
@@ -6676,7 +6676,7 @@
       "module": "staff-platform",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/12_staff_platform/05_validate_and_carry_forward.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/staff-platform/staff-platform-validate-and-carry-forward.md",
       "estMinutes": 5,
       "href": "/learn/staff-ai-system-design/staff-platform/staff-platform-validate-and-carry-forward",
       "updated": "2026-11-04"
@@ -6688,7 +6688,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_001_synchronous_mvp.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-001-synchronous-mvp.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-001-synchronous-mvp",
       "updated": "2026-11-08"
@@ -6700,7 +6700,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_002_durable_execution.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-002-durable-execution.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-002-durable-execution",
       "updated": "2026-11-08"
@@ -6712,7 +6712,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_003_versioned_retrieval.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-003-versioned-retrieval.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-003-versioned-retrieval",
       "updated": "2026-11-08"
@@ -6724,7 +6724,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_004_stateless_scale_and_cache.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-004-stateless-scale-and-cache.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-004-stateless-scale-and-cache",
       "updated": "2026-11-08"
@@ -6736,7 +6736,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_005_bounded_fair_dispatch.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-005-bounded-fair-dispatch.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-005-bounded-fair-dispatch",
       "updated": "2026-11-08"
@@ -6748,7 +6748,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_006_trusted_enterprise_boundaries.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-006-trusted-enterprise-boundaries.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-006-trusted-enterprise-boundaries",
       "updated": "2026-11-08"
@@ -6760,7 +6760,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_007_consistency_and_recovery.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-007-consistency-and-recovery.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-007-consistency-and-recovery",
       "updated": "2026-11-08"
@@ -6772,7 +6772,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_008_versioned_quality_releases.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-008-versioned-quality-releases.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-008-versioned-quality-releases",
       "updated": "2026-11-08"
@@ -6784,7 +6784,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_009_approved_inference_boundaries.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-009-approved-inference-boundaries.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-009-approved-inference-boundaries",
       "updated": "2026-11-08"
@@ -6796,7 +6796,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_010_governed_model_customisation.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-010-governed-model-customisation.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-010-governed-model-customisation",
       "updated": "2026-11-08"
@@ -6808,7 +6808,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_011_residency_aware_regional_cells.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-011-residency-aware-regional-cells.md",
       "estMinutes": 3,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-011-residency-aware-regional-cells",
       "updated": "2026-11-08"
@@ -6820,7 +6820,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_012_versioned_regional_platform_contracts.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-012-versioned-regional-platform-contracts.md",
       "estMinutes": 4,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-012-versioned-regional-platform-contracts",
       "updated": "2026-11-08"
@@ -6832,7 +6832,7 @@
       "module": "architecture-decisions",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/AI_System_Design_Course/architecture_decisions/adr_013_regional_authority_and_route_generations.md",
+      "source": "learn/ai-system-design/staff-ai-system-design/architecture-decisions/adr-013-regional-authority-and-route-generations.md",
       "estMinutes": 7,
       "href": "/learn/staff-ai-system-design/architecture-decisions/adr-013-regional-authority-and-route-generations",
       "updated": "2026-11-08"

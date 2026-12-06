@@ -5,4 +5,4 @@
 Turn a vague brief into an architecture you can defend in an interview.
 
 - [T17 AI System Design](ai-systems-design/)
-- T18 Staff AI System Design: Building an Enterprise AI Platform
+- [T18 Staff AI System Design: Building an Enterprise AI Platform](staff-ai-system-design/)

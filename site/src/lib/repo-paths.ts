@@ -21,13 +21,12 @@
  *   `../learn` (LEARN, which holds RAG_THEORY).
  */
 
-export const CONCEPT_TUTORIALS = '01_Concept_Tutorials'
 export const PRACTICE_AREA = 'practice'
 export const INTERVIEW = 'interview'
 export const LEARN = 'learn'
 export const COMPANY_PREP = 'company-prep'
 export const STUDY_PLANS = '09_Study_Plans'
-export const SD_COURSE = '10_AI_System_Design'
+export const SD_COURSE = 'courses/staff-ai-system-design'
 export const REFERENCE_LIBRARY = '99_Reference_Library'
 export const RAG_COURSE = 'courses/rag-agents-engineering'
 export const CASEBOOK = 'casebook'
@@ -45,10 +44,12 @@ export const INTERVIEW_VIEW = `${CASEBOOK}/interview-view`
 /** A case's interview view lives in this subfolder of its case folder. */
 export const INTERVIEW_VIEW_DIR = 'interview-view'
 export const BLITZY = `${COMPANY_PREP}/blitzy`
-export const CONSOLIDATED_LESSONS = `${CONCEPT_TUTORIALS}/Consolidated_Lessons`
+/** The classic AI design lessons, with each case's explorer JSON and standalone HTML beside them. */
+export const CLASSIC_AI_DESIGNS = `${LEARN}/ai-system-design/ai-systems-design/classic-ai-designs`
 /** The AI Engineering group: the course's vendored theory pages, written by rag-theory-import.mjs. */
 export const RAG_THEORY = `${LEARN}/ai-engineering`
-export const SD_COURSE_LESSONS = `${CONCEPT_TUTORIALS}/AI_System_Design_Course`
+/** The Staff course's lessons, written by sd-course-import.mjs. */
+export const SD_COURSE_LESSONS = `${LEARN}/ai-system-design/staff-ai-system-design`
 
 /**
  * The only root folders the Learn sync may read (SEC-01). An allow-list, not a deny-list:
@@ -56,7 +57,6 @@ export const SD_COURSE_LESSONS = `${CONCEPT_TUTORIALS}/AI_System_Design_Course`
  */
 export const ALLOWED_ROOTS = [
   `${LEARN}/`,
-  `${CONCEPT_TUTORIALS}/`,
   `${CASEBOOK}/`,
   `${PRACTICE_AREA}/`,
   `${INTERVIEW}/`,
@@ -64,4 +64,4 @@ export const ALLOWED_ROOTS = [
 ]
 
 /** Folders whose presence means the Learn sources are available. */
-export const PRESENCE_ROOTS = [CONCEPT_TUTORIALS, LEARN]
+export const PRESENCE_ROOTS = [LEARN]

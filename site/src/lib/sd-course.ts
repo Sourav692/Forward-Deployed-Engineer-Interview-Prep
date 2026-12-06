@@ -289,11 +289,23 @@ export const SD_MODULES: CurriculumModule[] = [
   },
 ]
 
+/**
+ * Each lesson's file as sd-course-import.mjs builds it (`<NN_stage>/<NN_part>.md`,
+ * `architecture_decisions/<adr>.md`), by its `source`, `<ROOT>/<module>/<lesson slug>.md`. The
+ * import names, links and checks the files by the first and writes them to the second.
+ */
+export const SD_COURSE_PAGES: Record<string, string> = {}
+const copy = (home: string, slug: string, built: string) => {
+  const source = `${ROOT}/${home}/${slug}.md`
+  SD_COURSE_PAGES[source] = built
+  return source
+}
+
 const STAGE_LESSONS: CurriculumLesson[] = STAGES.flatMap((stage) =>
   lessonsOf(stage).map(([part, title, file]) => ({
     slug: `${moduleSlug(stage)}-${part}`,
     title: `${stage.title}: ${title}`,
-    source: `${ROOT}/${outDir(stage)}/${file}`,
+    source: copy(moduleSlug(stage), `${moduleSlug(stage)}-${part}`, `${outDir(stage)}/${file}`),
     home: moduleSlug(stage),
     kind: 'sync' as const,
     publish: 'own' as const,
@@ -305,7 +317,7 @@ export const SD_LESSONS: CurriculumLesson[] = [
   ...ADRS.map(([slug, title]) => ({
     slug,
     title,
-    source: `${ROOT}/architecture_decisions/${slug.replaceAll('-', '_')}.md`,
+    source: copy(ADR_MODULE, slug, `architecture_decisions/${slug.replaceAll('-', '_')}.md`),
     home: ADR_MODULE,
     kind: 'sync' as const,
     publish: 'own' as const,

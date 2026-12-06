@@ -1348,7 +1348,7 @@ function qCardsHTML(tid){
     </button>
     <div class="q-body">
       <div class="ans">${q.a}</div>
-      ${q.s?`<div class="srcs">${q.s.map(([n,u])=>`<a href="../../../01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/${u}" target="_blank" rel="noopener">${n} &#8599;</a>`).join("")}</div>`:""}
+      ${q.s?`<div class="srcs">${q.s.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n} &#8599;</a>`).join("")}</div>`:""}
       <div class="score"><span>Rate yourself</span>
         <button class="sbtn" data-v="got">Got it</button>
         <button class="sbtn" data-v="shaky">Shaky</button>

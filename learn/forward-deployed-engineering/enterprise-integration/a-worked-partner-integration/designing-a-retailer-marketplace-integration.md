@@ -80,7 +80,7 @@ There is no transaction spanning five systems. Each boundary is crossed at least
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-If step 3 fails for good, because the buyer cancelled on the marketplace first, the integration runs a **compensating step**: it cancels SO-118734 in OMS, which releases the allocation and pushes the stock back up. The [saga pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) names this approach. Writing the mapping and the outbound message in one local transaction is the outbox, taught in [reliability and consistency](../../../../01_Concept_Tutorials/AI_System_Design_Course/07_reliability_consistency/02_learn_and_design.md).
+If step 3 fails for good, because the buyer cancelled on the marketplace first, the integration runs a **compensating step**: it cancels SO-118734 in OMS, which releases the allocation and pushes the stock back up. The [saga pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga) names this approach. Writing the mapping and the outbound message in one local transaction is the outbox, taught in [reliability and consistency](../../../ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-learn-and-design.md).
 
 ## One repair loop for every flow
 
