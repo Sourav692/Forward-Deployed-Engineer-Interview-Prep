@@ -11,7 +11,7 @@ design, delivery planning, production trade-offs, leadership, and interview exec
 
 Folders mirror the site's areas: Learn, the casebook, practice, the interview area and company prep, plus the courses and an archive.
 
-Moved in December 2026: the numbered `00_` to `10_` and `99_` folders were reorganised into this layout. Each old folder keeps a stub README pointing to its new home for now. [`MOVED_PATHS.md`](MOVED_PATHS.md) lists every old path and its new one, and `git log --follow <new path>` shows a file's history from before the move.
+Moved in December 2026: the numbered `00_` to `10_` and `99_` folders were reorganised into this layout and then deleted. [`MOVED_PATHS.md`](MOVED_PATHS.md) lists every old path and its new one, and `git log --follow <new path>` shows a file's history from before the move.
 
 | Folder | What it holds |
 |---|---|
