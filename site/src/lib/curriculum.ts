@@ -667,7 +667,7 @@ export const MODULES: CurriculumModule[] = [
     interviewProbe: 'Live coding, refactor under tests',
     commonMistakes: ['No tests', 'blocking I/O in async code'],
     lessons: [],
-    holdNote: 'Company-specific prep is on hold. The only source is the Blitzy code-review drills in 08_Company_Specific_Prep; build later or mark Coming soon.',
+    holdNote: 'Company-specific prep is on hold. The only source is the Blitzy code-review drills in company-prep/blitzy; build later or mark Coming soon.',
     seeAlso: ['code-review-bug-drills'],
   },
   {

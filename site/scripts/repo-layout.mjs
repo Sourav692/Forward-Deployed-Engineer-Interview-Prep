@@ -37,9 +37,7 @@ import { LESSONS, MODULES, RETIRED_MODULES, TRACKS } from '../src/lib/curriculum
 import { LEARN_STAGES, groupOfTrack } from '../src/lib/learn-stages.ts'
 import { AREA_TRACKS } from '../src/lib/curriculum-href.ts'
 import {
-  BLITZY,
   CASEBOOK_REWRITES,
-  COMPANY_PREP,
   INTERVIEW_VIEW,
   PRACTICE,
   RAG_THEORY,
@@ -51,6 +49,7 @@ import {
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 /** Folders this script moved and no other script reads any more. */
 const OLD_BEHAVIOURAL = '04_Behavioral_and_Leadership'
+const OLD_COMPANY_PREP = '08_Company_Specific_Prep'
 
 /** The content folders the move empties (plan Facts). */
 const CONTENT_ROOTS = [
@@ -234,8 +233,8 @@ export function buildTable(files = trackedFiles()) {
   claimTree(`${OLD_BEHAVIOURAL}/fde_competencies`, 'practice/behavioural', 'practice', 'worksheet')
   claimTree(`${OLD_BEHAVIOURAL}/story_bank.md`, 'practice/behavioural/story_bank.md', 'practice', 'story bank')
   // Company prep, then the archive list of decision 5.
-  claimTree(BLITZY, 'company-prep/blitzy', 'company-prep', 'company pack')
-  for (const dir of [REFERENCE_LIBRARY, '06_Coding_Round_Prep', `${COMPANY_PREP}/OpenAI_Applied`, `${COMPANY_PREP}/OpenAI_Anthropic_Pack`, 'ai-system-design', 'test.md']) {
+  claimTree(`${OLD_COMPANY_PREP}/Blitzy`, 'company-prep/blitzy', 'company-prep', 'company pack')
+  for (const dir of [REFERENCE_LIBRARY, '06_Coding_Round_Prep', `${OLD_COMPANY_PREP}/OpenAI_Applied`, `${OLD_COMPANY_PREP}/OpenAI_Anthropic_Pack`, 'ai-system-design', 'test.md']) {
     claimTree(dir, `archive/${dir}`, 'company-prep', 'archive (decision 5)')
   }
 
