@@ -13,6 +13,11 @@
 > - **Compare** reflection with Reflexion, which turns the critique into searches and cites what it finds.
 > - **Choose** the critic for a task by asking what evidence it can reach.
 
+```guide
+src: /guides/rag/advanced-agents/planning-reflection-and-reasoning-patterns/reflection-and-reflexion-agents.html
+title: Reflection and Reflexion agents
+```
+
 Lessons 1 and 2 of T8.1 checked whether a search result answered its step. This lesson turns the check on the model's own output: draft, critique, revise.
 
 Larkspur's status team wants an agent that drafts a short post after an incident, under 180 words. A reflection loop sounds ideal: a writer drafts, a critic says what is weak, the writer revises. In practice the critic asks for "a statistic to build trust", the writer adds "99.99% uptime", and the post grows past its limit. The handbook guarantees 99.95%, and nothing in the loop ever looked.

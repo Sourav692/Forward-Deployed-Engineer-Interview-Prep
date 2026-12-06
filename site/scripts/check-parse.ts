@@ -619,8 +619,9 @@ for (const file of [...learnOnDisk].filter((f) => expectedFiles.has(f)).sort()) 
         continue
       }
       // A lab card (FE-05) opens a static file the theory import copied into public/.
-      if (chunk.kind === 'lab') {
-        if (!existsSync(join(SITE_ROOT, 'public', chunk.src))) failures.push(`${label}: lab ${chunk.src} is not in public/`)
+      // So does an interview guide card; the guide is a standalone page in public/guides/.
+      if (chunk.kind === 'lab' || chunk.kind === 'guide') {
+        if (!existsSync(join(SITE_ROOT, 'public', chunk.src))) failures.push(`${label}: ${chunk.kind} ${chunk.src} is not in public/`)
         continue
       }
       if (chunk.kind === 'animated') {
