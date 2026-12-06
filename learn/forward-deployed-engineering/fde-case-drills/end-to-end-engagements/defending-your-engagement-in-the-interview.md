@@ -136,7 +136,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Ask, or work out, what kind of challenge it is: a new fact, a different priority, a probe of depth or pressure with no new information. Then name your move. Hold with the reason and what would change your mind, concede a real gap and say how you would close it, or adapt and trace the change through the design. Finish with your final position, what changed and the remaining risks.
 - **Trade-off:** Asking what the challenge is about takes a few seconds and can feel defensive. Guessing wrong leads to folding or digging in.
 - **Follow-up to expect:** "You still have not convinced me." Restate the trade-off once and ask which factor they weigh more.
-- **Go deeper:** [The timed deep dive](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/04_The_Timed_Deep_Dive.md).
+- **Go deeper:** [The timed deep dive](../../../career/communication-and-behavioural/telling-the-build-story/the-timed-deep-dive.md).
 
 </details>
 

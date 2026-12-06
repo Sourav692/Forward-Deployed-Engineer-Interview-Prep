@@ -18,7 +18,7 @@ If you have not picked a path yet, start at [Choose your path](/start); this les
 
 The material is written for a reader with Python and a little experience of an LLM API. It aims to take that reader from "what is RAG?" to designing, building, securing and explaining an enterprise agentic system. Three principles shape it.
 
-**Grounded in implementations.** Concepts point to working code. The retrieval and agent tracks come from the RAG & Agents Engineering course, and each lesson links to its notebooks on GitHub. The capstone builds from one fixed revision of that code, and the [Build From a Pinned Revision](../../../../01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/02_Build_From_a_Pinned_Revision.md) lesson explains how that revision is recorded.
+**Grounded in implementations.** Concepts point to working code. The retrieval and agent tracks come from the RAG & Agents Engineering course, and each lesson links to its notebooks on GitHub. The capstone builds from one fixed revision of that code, and the [Build From a Pinned Revision](../../../career/capstone-and-portfolio/capstone-build/build-from-a-pinned-revision.md) lesson explains how that revision is recorded.
 
 **Problem before solution.** Every lesson opens with the failure the concept prevents. A reader who understands the failure can rebuild the solution under pressure. A reader who memorised the solution cannot.
 

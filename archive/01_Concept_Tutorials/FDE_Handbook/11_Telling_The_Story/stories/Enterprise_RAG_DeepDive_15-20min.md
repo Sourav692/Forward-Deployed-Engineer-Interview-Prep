@@ -1,5 +1,5 @@
 > **Level** 🔴 Telling the Story · **Module** 11 · **stories/** · **Format:** 15–20 minute deep-dive
-> **Source material:** the owner's private story notes (Meridian Assist reference build) — kept as a worked example of the format described in [Deep-Dive and Conversational Formats](../../../../../01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/01_Deep_Dive_And_Conversational_Formats.md). It is one engineer's own engagement narrative; use it as a template for the shape, not a script to repeat.
+> **Source material:** the owner's private story notes (Meridian Assist reference build) — kept as a worked example of the format described in [Deep-Dive and Conversational Formats](../../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/01_Deep_Dive_And_Conversational_Formats.md). It is one engineer's own engagement narrative; use it as a template for the shape, not a script to repeat.
 
 ---
 

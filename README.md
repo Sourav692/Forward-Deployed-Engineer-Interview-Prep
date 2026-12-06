@@ -33,7 +33,7 @@ case studies, and the delivery website. It does not duplicate notebooks,
 application source trees, or project implementations from the AI Engineering course.
 
 Hands-on implementations remain in the companion AI Engineering course and are
-referenced at an immutable source revision in [`COMPANION_COURSE.md`](00_Start_Here/COMPANION_COURSE.md).
+referenced at an immutable source revision in [`COMPANION_COURSE.md`](archive/retired-sources/00_Start_Here/COMPANION_COURSE.md).
 
 ## Run the course site
 

@@ -155,7 +155,7 @@ Each answer is an outline to say in about a minute. Open each question and try i
 
 1. Google Engineering Practices, [What to look for in a code review](https://google.github.io/eng-practices/review/reviewer/looking-for.html), accessed 17 November 2026. Design, functionality, complexity and tests as review criteria, and the warning against over-engineering.
 2. Hamel Husain, [Your AI product needs evals](https://hamel.dev/blog/posts/evals/), accessed 17 November 2026. Why an AI feature needs measured evidence, not impressions.
-3. The site's [proof versus knowledge](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/02_Proof_versus_Knowledge.md) lesson, on showing evidence for what you built, and the [capstone build](../../../../01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/01_Choose_a_Capstone_Project.md) module, which applies the same signals to a longer project.
+3. The site's [proof versus knowledge](../../../career/communication-and-behavioural/telling-the-build-story/proof-versus-knowledge.md) lesson, on showing evidence for what you built, and the [capstone build](../../../career/capstone-and-portfolio/capstone-build/choose-a-capstone-project.md) module, which applies the same signals to a longer project.
 4. The author's own experience writing and reviewing take-homes, the basis for the six signals and the reading path.
 
 ## Key takeaways

@@ -94,7 +94,7 @@ Three recurring sections appear throughout:
 ## Companion implementations
 
 This repository intentionally ships no labs. When you need to inspect code, use the
-project mapping and immutable revision recorded in [`../COMPANION_COURSE.md`](../../../00_Start_Here/COMPANION_COURSE.md).
+project mapping and immutable revision recorded in [`../COMPANION_COURSE.md`](../../retired-sources/00_Start_Here/COMPANION_COURSE.md).
 
 ## Where this came from
 

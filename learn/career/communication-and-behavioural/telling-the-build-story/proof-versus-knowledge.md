@@ -4,7 +4,7 @@
 
 ◷ 7 min
 
-Honesty about a project is not modesty. It is a set of written habits. They separate what has been shown running from what is merely known, and they put the limits first. Build them before scripting anything, so every format in [Three Formats for One Project](01_Three_Formats_for_One_Project.md) carries claims that survive one hard question.
+Honesty about a project is not modesty. It is a set of written habits. They separate what has been shown running from what is merely known, and they put the limits first. Build them before scripting anything, so every format in [Three Formats for One Project](three-formats-for-one-project.md) carries claims that survive one hard question.
 
 > **What you'll learn**
 >
@@ -62,7 +62,7 @@ Offering the limit changes the rest of the interview in three ways.
 2. **The follow-up questions get better.** Instead of probing for the edge, the listener asks what you would do at scale, which is the conversation you wanted.
 3. **You demonstrate the job.** An FDE tells a customer exactly where a guarantee holds and where it has to be verified on their stack. One narrative closes with: "I'd rather tell you exactly where the edges of what I've proven are than let you find them later." That line is the job description.
 
-Every format has a slot for it: segment 6 of [The Timed Deep-Dive](04_The_Timed_Deep_Dive.md) and beat E of the [story kit](03_Building_the_Story_Kit.md).
+Every format has a slot for it: segment 6 of [The Timed Deep-Dive](the-timed-deep-dive.md) and beat E of the [story kit](building-the-story-kit.md).
 
 ## Treat War Stories as Proof
 

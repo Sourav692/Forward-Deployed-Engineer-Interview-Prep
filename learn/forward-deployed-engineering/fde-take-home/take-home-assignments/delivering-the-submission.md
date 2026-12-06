@@ -176,7 +176,7 @@ Each answer is an outline to say in about a minute. Open each question and try i
 1. Make a README, [Make a README](https://www.makeareadme.com/), accessed 17 November 2026. The sections a README needs, including installation and usage.
 2. GitHub Docs, [About secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning), accessed 17 November 2026. Why secrets in a repository's history need finding and removing.
 3. scikit-learn, [Metrics and scoring](https://scikit-learn.org/stable/modules/model_evaluation.html), accessed 17 November 2026. Standard measures and the confusion matrix for reporting results.
-4. The site's [three formats for one project](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/01_Three_Formats_for_One_Project.md) lesson, on writing up a build for different readers, and the [capstone build](../../../../01_Concept_Tutorials/Consolidated_Lessons/T9.1_Capstone_Build/02_Build_From_a_Pinned_Revision.md) module, which asks for the same package at portfolio scale.
+4. The site's [three formats for one project](../../../career/communication-and-behavioural/telling-the-build-story/three-formats-for-one-project.md) lesson, on writing up a build for different readers, and the [capstone build](../../../career/capstone-and-portfolio/capstone-build/build-from-a-pinned-revision.md) module, which asks for the same package at portfolio scale.
 
 ## Key takeaways
 

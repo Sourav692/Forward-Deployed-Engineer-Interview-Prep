@@ -18,7 +18,7 @@ A project story is not one speech. Prepare the material once, then pick the shap
 
 The substance of a project does not change between rooms. Only the order and the depth do. So prepare the substance once, as a kit of short pieces, and assemble it for whichever room comes next.
 
-This module follows that order. [Proof versus Knowledge](02_Proof_versus_Knowledge.md) settles what can honestly be claimed. [Building the Story Kit](03_Building_the_Story_Kit.md) writes the reusable pieces: the cold open, five beats, a follow-up map and closing lines. The last three lessons assemble the kit into each format.
+This module follows that order. [Proof versus Knowledge](proof-versus-knowledge.md) settles what can honestly be claimed. [Building the Story Kit](building-the-story-kit.md) writes the reusable pieces: the cold open, five beats, a follow-up map and closing lines. The last three lessons assemble the kit into each format.
 
 ## Match the Format to the Room
 
@@ -26,9 +26,9 @@ The same substance has to land in three very different shapes.
 
 | Format | What it is | Where it is taught |
 |---|---|---|
-| Timed deep-dive | A speakable script delivered top to bottom, with timing per segment | [The Timed Deep-Dive](04_The_Timed_Deep_Dive.md) |
-| Open-ended conversation | A toolkit of short story beats deployed in whatever order the listener steers | [The Open-Ended Conversation](05_The_Open_Ended_Conversation.md) |
-| Technical implementation flow | The architecture's evolution, the pivots and the reasoning behind each tool | [The Technical Implementation Flow](06_The_Technical_Implementation_Flow.md) |
+| Timed deep-dive | A speakable script delivered top to bottom, with timing per segment | [The Timed Deep-Dive](the-timed-deep-dive.md) |
+| Open-ended conversation | A toolkit of short story beats deployed in whatever order the listener steers | [The Open-Ended Conversation](the-open-ended-conversation.md) |
+| Technical implementation flow | The architecture's evolution, the pivots and the reasoning behind each tool | [The Technical Implementation Flow](the-technical-implementation-flow.md) |
 
 The formats differ on one axis: who controls the order. In the deep-dive the speaker does. In the conversation the listener does. In the implementation flow the history of the build does.
 

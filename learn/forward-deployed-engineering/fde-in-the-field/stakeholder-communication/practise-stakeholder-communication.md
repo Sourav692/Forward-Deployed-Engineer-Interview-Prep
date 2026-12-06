@@ -23,7 +23,7 @@ These questions come up in behavioural and customer rounds. The interviewer want
 2. Answer aloud, as you would to an interviewer, from one of your own engagements.
 3. Open the outline and compare. Check that you named what you did yourself, gave a result with a number or a decision, and said what you would change.
 
-How to build and rehearse the stories themselves is taught in the Career lesson [three formats for one project](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/01_Three_Formats_for_One_Project.md). Saltcote Housing and Brackley Media are composites, not real customers, and every figure below is illustrative.
+How to build and rehearse the stories themselves is taught in the Career lesson [three formats for one project](../../../career/communication-and-behavioural/telling-the-build-story/three-formats-for-one-project.md). Saltcote Housing and Brackley Media are composites, not real customers, and every figure below is illustrative.
 
 > **What you'll practise**
 >
@@ -115,7 +115,7 @@ Taught in [negotiating scope and deadlines](negotiating-scope-and-deadlines.md).
 ## References
 
 1. The lessons linked under each heading in this module.
-2. The Career lesson [three formats for one project](../../../../01_Concept_Tutorials/Consolidated_Lessons/T7.1_Telling_the_Build_Story/01_Three_Formats_for_One_Project.md), for preparing the stories behind these answers.
+2. The Career lesson [three formats for one project](../../../career/communication-and-behavioural/telling-the-build-story/three-formats-for-one-project.md), for preparing the stories behind these answers.
 
 ## Key takeaways
 

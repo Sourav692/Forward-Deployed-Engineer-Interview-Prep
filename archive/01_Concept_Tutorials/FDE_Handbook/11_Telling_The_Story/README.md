@@ -9,8 +9,8 @@ You have built the systems. This module is how to talk about them — in a timed
 
 | # | Doc | What you get | Time |
 |---|---|---|---|
-| 1 | [Deep-Dive and Conversational Formats](../../../../01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/01_Deep_Dive_And_Conversational_Formats.md) | The 15–20 minute deep-dive with its timing budget and two-pass Action; the conversational toolkit of beats, bridges and a go-deeper menu; the implementation-flow structure; how to build your own | 35 min |
-| 2 | [Proof vs Cheat-Sheet — the Honesty Discipline](../../../../01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/02_Proof_vs_Cheat_Sheet_Honesty.md) | The coverage-map habit; reading your own numbers honestly; naming what a system does not do; why war stories are proof; the sentence that carries it | 25 min |
+| 1 | [Deep-Dive and Conversational Formats](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/01_Deep_Dive_And_Conversational_Formats.md) | The 15–20 minute deep-dive with its timing budget and two-pass Action; the conversational toolkit of beats, bridges and a go-deeper menu; the implementation-flow structure; how to build your own | 35 min |
+| 2 | [Proof vs Cheat-Sheet — the Honesty Discipline](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/02_Proof_vs_Cheat_Sheet_Honesty.md) | The coverage-map habit; reading your own numbers honestly; naming what a system does not do; why war stories are proof; the sentence that carries it | 25 min |
 
 ## The worked narratives
 

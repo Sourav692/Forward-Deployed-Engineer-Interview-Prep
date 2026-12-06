@@ -4,7 +4,7 @@
 
 ◷ 5 min
 
-A deep-dive is not a lecture with questions at the end. It is the [story kit](03_Building_the_Story_Kit.md) laid out against a timing budget, with two passes at the hard part and appendices that are never read aloud. Read [Three Formats for One Project](01_Three_Formats_for_One_Project.md) first for when to choose it.
+A deep-dive is not a lecture with questions at the end. It is the [story kit](building-the-story-kit.md) laid out against a timing budget, with two passes at the hard part and appendices that are never read aloud. Read [Three Formats for One Project](three-formats-for-one-project.md) first for when to choose it.
 
 > **What you'll learn**
 >
@@ -26,7 +26,7 @@ Plan roughly fifteen minutes of talking with room to be interrupted. The last th
 | 3 · Technical development | 2:30–3:30 | The "if they want more" branch. Business framing for each sub-point, then depth only as far as the conversation wants |
 | 4 · Governance and security | 3:00–3:30 | Weighted heaviest for a senior or enterprise audience |
 | 5 · Deployment and platform reality | 1:30–2:00 | What the platform taught that generalises, and the bridge to the listener's world, said out loud |
-| 6 · Honest limitations | 0:45 | Before they ask, as in [Proof versus Knowledge](02_Proof_versus_Knowledge.md) |
+| 6 · Honest limitations | 0:45 | Before they ask, as in [Proof versus Knowledge](proof-versus-knowledge.md) |
 | 7 · Close and the role | 0:45 | Why this project, for this role, in one breath |
 | Q&A buffer | 5:00 | |
 
@@ -34,7 +34,7 @@ Governance carries the most weight for a senior audience because it is where "I 
 
 The scoping row belongs in every FDE deep-dive, between the hook and STAR. Discovery before the code is the part of the job an FDE interviewer is actually hiring for. The handbook sets no fixed time for it.
 
-The trust story, the mistakes the project's own testing caught, is the strongest segment of any deep-dive. Prepare it as described in [Proof versus Knowledge](02_Proof_versus_Knowledge.md).
+The trust story, the mistakes the project's own testing caught, is the strongest segment of any deep-dive. Prepare it as described in [Proof versus Knowledge](proof-versus-knowledge.md).
 
 ## Deliver the Action Twice
 
@@ -42,13 +42,13 @@ The Action beat is told in two passes, so one script serves both a business-heav
 
 **Pass 1 is the analogy pass,** with no architecture terms. "Permission-checking happens before the AI ever sees a document — built into the shape of the pipeline so it's structurally impossible to skip. Think of a venue with two checkpoints."
 
-**Pass 2 is the technical layer:** "In system terms, that's attribute-based access control enforced in two layers." Deliver it only on a sign of engagement, such as a nod, a question, or the listener leaning in. If the room says "got it, what's the result", skip straight to Result. The full list of signals is in [The Open-Ended Conversation](05_The_Open_Ended_Conversation.md).
+**Pass 2 is the technical layer:** "In system terms, that's attribute-based access control enforced in two layers." Deliver it only on a sign of engagement, such as a nod, a question, or the listener leaning in. If the room says "got it, what's the result", skip straight to Result. The full list of signals is in [The Open-Ended Conversation](the-open-ended-conversation.md).
 
 ## Carry Two Appendices You Never Read Aloud
 
 Every deep-dive carries two appendices.
 
-The first is the follow-up map from the [story kit](03_Building_the_Story_Kit.md): five to eight likely questions, each with a business lead and technical depth if pushed.
+The first is the follow-up map from the [story kit](building-the-story-kit.md): five to eight likely questions, each with a business lead and technical depth if pushed.
 
 The second is a short set of delivery notes. Pause after the hook. Watch for the "go deeper" signal before launching Pass 2 or segment 3. Never apologise for the limitations segment; state it like a fact worth being proud of. If time runs short, compress technical development and Pass 2 first. The business framing and the governance segment are what a senior listener remembers, and they must never be rushed.
 

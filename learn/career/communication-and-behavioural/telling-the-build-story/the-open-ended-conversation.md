@@ -4,7 +4,7 @@
 
 ◷ 4 min
 
-An open-ended conversation is not a deep-dive delivered in pieces. It is the [story kit](03_Building_the_Story_Kit.md) deployed in whatever order the listener steers, so the kit's beats, bridges, follow-up map and closing lines all come from there.
+An open-ended conversation is not a deep-dive delivered in pieces. It is the [story kit](building-the-story-kit.md) deployed in whatever order the listener steers, so the kit's beats, bridges, follow-up map and closing lines all come from there.
 
 > **What you'll learn**
 >

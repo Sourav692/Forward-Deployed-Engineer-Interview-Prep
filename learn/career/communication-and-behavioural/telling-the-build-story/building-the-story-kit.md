@@ -4,7 +4,7 @@
 
 ◷ 6 min
 
-The unit of preparation is not the speech. It is a small kit of pieces written once per project and reused in every format. Build it after [Proof versus Knowledge](02_Proof_versus_Knowledge.md), because the kit's honesty pieces come from there.
+The unit of preparation is not the speech. It is a small kit of pieces written once per project and reused in every format. Build it after [Proof versus Knowledge](proof-versus-knowledge.md), because the kit's honesty pieces come from there.
 
 > **What you'll learn**
 >
@@ -35,7 +35,7 @@ The cold open is one sentence, said when someone asks "tell me about something y
 
 > "I built an enterprise AI search system where the hardest part wasn't finding the right answer — it was that the same question needed a different correct answer depending on who was asking, and I wanted to prove that boundary never breaks, not just hope it doesn't."
 
-Write it before anything else. If it will not come, the hard part of the project has not been found yet. How to deliver it, and when to stop talking, is in [The Open-Ended Conversation](05_The_Open_Ended_Conversation.md).
+Write it before anything else. If it will not come, the hard part of the project has not been found yet. How to deliver it, and when to stop talking, is in [The Open-Ended Conversation](the-open-ended-conversation.md).
 
 ## Prepare Five Beats That Stand Alone
 
@@ -45,7 +45,7 @@ Each beat runs 30 to 60 seconds spoken and makes sense on its own. Each carries 
 |---|---|---|
 | A · The business problem | Relatability: the scenario a non-engineer recognises | "That's an access-control problem before it's an AI problem — so that's where I spent most of my design effort." |
 | B · The core technical idea, business-first | The one mechanism, as an analogy | "In system terms, that's a pre-filter compiled into the vector search, and a live re-check right before generation." |
-| C · The trust story | The bugs your testing caught, told as in [Proof versus Knowledge](02_Proof_versus_Knowledge.md) | It naturally invites "how did you catch that?" |
+| C · The trust story | The bugs your testing caught, told as in [Proof versus Knowledge](proof-versus-knowledge.md) | It naturally invites "how did you catch that?" |
 | D · The platform-reality insight | What you learned that generalises beyond the platform | The bridge to the listener's stack, only if the moment allows; do not force it |
 | E · Honest limitations | The limitation, offered before it is asked for | "What it does prove, independent of scale, is…" |
 
@@ -71,7 +71,7 @@ The map is never read aloud. It exists so that no likely question finds the spea
 
 A conversation can end on any thread, so prepare one closing line per likely final thread: security and trust, platform and deployment, limitations and what comes next. Keep a generic fallback too: "Happy to go deeper on any piece of this — whichever's most useful to you."
 
-For a limitations thread, the closing sentence in [Proof versus Knowledge](02_Proof_versus_Knowledge.md) is the strongest choice.
+For a limitations thread, the closing sentence in [Proof versus Knowledge](proof-versus-knowledge.md) is the strongest choice.
 
 ## Worked Example: One Kit, Built in Order
 
@@ -79,7 +79,7 @@ Start from one project and write the pieces in this order.
 
 Write the cold-open sentence first, because it finds the hard part. Write the five beats, each 30 to 60 seconds spoken, each with a bridge. Write the trust story: three things the project's own testing or review caught. If there are none, the testing was not strong enough to be a story. Write the honest limitation to offer before being asked. Write the follow-up map: five rows, business lead then technical depth.
 
-The kit is now complete, and no format has been chosen yet. [The Timed Deep-Dive](04_The_Timed_Deep_Dive.md) assembles these beats against a timing budget. [The Technical Implementation Flow](06_The_Technical_Implementation_Flow.md) assembles the project's pivots instead. One preparation pass serves every room.
+The kit is now complete, and no format has been chosen yet. [The Timed Deep-Dive](the-timed-deep-dive.md) assembles these beats against a timing budget. [The Technical Implementation Flow](the-technical-implementation-flow.md) assembles the project's pivots instead. One preparation pass serves every room.
 
 > **Warning: a term explained three sentences later is not explained.** The listener spends those three sentences lost. Put the translation in the breath that introduces the term, inside every beat and every follow-up answer.
 

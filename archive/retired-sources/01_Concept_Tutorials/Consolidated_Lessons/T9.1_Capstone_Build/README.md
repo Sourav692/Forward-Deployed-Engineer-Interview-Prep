@@ -4,8 +4,8 @@ These two lessons are the site's teaching copy of module T27.1 "Capstone build".
 
 | # | Lesson | Site slug |
 |---|---|---|
-| 1 | [Choose a Capstone Project](01_Choose_a_Capstone_Project.md) | `choose-a-capstone-project` |
-| 2 | [Build From a Pinned Revision](02_Build_From_a_Pinned_Revision.md) | `build-from-a-pinned-revision` |
+| 1 | [Choose a Capstone Project](../../../../../learn/career/capstone-and-portfolio/capstone-build/choose-a-capstone-project.md) | `choose-a-capstone-project` |
+| 2 | [Build From a Pinned Revision](../../../../../learn/career/capstone-and-portfolio/capstone-build/build-from-a-pinned-revision.md) | `build-from-a-pinned-revision` |
 
 ## Sources
 

@@ -6,12 +6,12 @@ The lessons run in the order a candidate prepares: orient, then prepare the mate
 
 | # | Part | Lesson | Site slug |
 |---|---|---|---|
-| 1 | Orient | [Three Formats for One Project](01_Three_Formats_for_One_Project.md) | `three-formats-for-one-project` |
-| 2 | Prepare | [Proof versus Knowledge](02_Proof_versus_Knowledge.md) | `proof-versus-knowledge` |
-| 3 | Prepare | [Building the Story Kit](03_Building_the_Story_Kit.md) | `building-the-story-kit` |
-| 4 | Assemble | [The Timed Deep-Dive](04_The_Timed_Deep_Dive.md) | `the-timed-deep-dive` |
-| 5 | Assemble | [The Open-Ended Conversation](05_The_Open_Ended_Conversation.md) | `the-open-ended-conversation` |
-| 6 | Assemble | [The Technical Implementation Flow](06_The_Technical_Implementation_Flow.md) | `the-technical-implementation-flow` |
+| 1 | Orient | [Three Formats for One Project](../../../../../learn/career/communication-and-behavioural/telling-the-build-story/three-formats-for-one-project.md) | `three-formats-for-one-project` |
+| 2 | Prepare | [Proof versus Knowledge](../../../../../learn/career/communication-and-behavioural/telling-the-build-story/proof-versus-knowledge.md) | `proof-versus-knowledge` |
+| 3 | Prepare | [Building the Story Kit](../../../../../learn/career/communication-and-behavioural/telling-the-build-story/building-the-story-kit.md) | `building-the-story-kit` |
+| 4 | Assemble | [The Timed Deep-Dive](../../../../../learn/career/communication-and-behavioural/telling-the-build-story/the-timed-deep-dive.md) | `the-timed-deep-dive` |
+| 5 | Assemble | [The Open-Ended Conversation](../../../../../learn/career/communication-and-behavioural/telling-the-build-story/the-open-ended-conversation.md) | `the-open-ended-conversation` |
+| 6 | Assemble | [The Technical Implementation Flow](../../../../../learn/career/communication-and-behavioural/telling-the-build-story/the-technical-implementation-flow.md) | `the-technical-implementation-flow` |
 
 On 2026-10-08 the module was reordered so preparation comes before the formats. "Offered Honesty and War Stories" was merged into Proof versus Knowledge (its old URL redirects there), and Building the Story Kit gathers the reusable pieces that the format lessons used to teach separately.
 
