@@ -66,4 +66,4 @@ They check the provenance table: that legacy path maps to tool-calling foundatio
 
 ## References
 
-**Sources:** `00_Start_Here/COMPANION_COURSE.md`: the introduction, "Current canonical project mappings" and "Frozen source provenance". `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md`: "Grounded in implementations".
+**Sources:** `archive/retired-sources/00_Start_Here/COMPANION_COURSE.md`: the introduction, "Current canonical project mappings" and "Frozen source provenance". `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md`: "Grounded in implementations".
