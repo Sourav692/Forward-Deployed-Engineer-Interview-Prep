@@ -1,0 +1,402 @@
+{
+  "course": "courses/staff-ai-system-design",
+  "commit": "e5b94b2e34ff4053a87d3b0f12034e2c89786221",
+  "stages": [
+    {
+      "dir": "00-enterprise-overview",
+      "title": "Enterprise use case and target architecture",
+      "lessons": [
+        {
+          "file": "enterprise-overview/enterprise-overview-understand-the-problem.md",
+          "title": "Enterprise use case and target architecture: understand the problem"
+        },
+        {
+          "file": "enterprise-overview/enterprise-overview-learn-and-design.md",
+          "title": "Enterprise use case and target architecture: learn and design"
+        },
+        {
+          "file": "enterprise-overview/enterprise-overview-observe-and-experiment.md",
+          "title": "Enterprise use case and target architecture: observe and experiment"
+        },
+        {
+          "file": "enterprise-overview/enterprise-overview-think-like-a-staff-engineer.md",
+          "title": "Enterprise use case and target architecture: think like a staff engineer"
+        },
+        {
+          "file": "enterprise-overview/enterprise-overview-validate-and-carry-forward.md",
+          "title": "Enterprise use case and target architecture: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "01-mvp",
+      "title": "Build the MVP",
+      "lessons": [
+        {
+          "file": "mvp/mvp-understand-the-problem.md",
+          "title": "Build the MVP: understand the problem"
+        },
+        {
+          "file": "mvp/mvp-learn-and-design.md",
+          "title": "Build the MVP: learn and design"
+        },
+        {
+          "file": "mvp/mvp-observe-and-experiment.md",
+          "title": "Build the MVP: observe and experiment"
+        },
+        {
+          "file": "mvp/mvp-think-like-a-staff-engineer.md",
+          "title": "Build the MVP: think like a staff engineer"
+        },
+        {
+          "file": "mvp/mvp-validate-and-carry-forward.md",
+          "title": "Build the MVP: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "02-distributed-execution",
+      "title": "Distributed execution",
+      "lessons": [
+        {
+          "file": "distributed-execution/distributed-execution-understand-the-problem.md",
+          "title": "Distributed execution: understand the problem"
+        },
+        {
+          "file": "distributed-execution/distributed-execution-learn-and-design.md",
+          "title": "Distributed execution: learn and design"
+        },
+        {
+          "file": "distributed-execution/distributed-execution-observe-and-experiment.md",
+          "title": "Distributed execution: observe and experiment"
+        },
+        {
+          "file": "distributed-execution/distributed-execution-think-like-a-staff-engineer.md",
+          "title": "Distributed execution: think like a staff engineer"
+        },
+        {
+          "file": "distributed-execution/distributed-execution-validate-and-carry-forward.md",
+          "title": "Distributed execution: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "03-enterprise-knowledge",
+      "title": "Enterprise knowledge",
+      "lessons": [
+        {
+          "file": "enterprise-knowledge/enterprise-knowledge-understand-the-problem.md",
+          "title": "Enterprise knowledge: understand the problem"
+        },
+        {
+          "file": "enterprise-knowledge/enterprise-knowledge-learn-and-design.md",
+          "title": "Enterprise knowledge: learn and design"
+        },
+        {
+          "file": "enterprise-knowledge/enterprise-knowledge-observe-and-experiment.md",
+          "title": "Enterprise knowledge: observe and experiment"
+        },
+        {
+          "file": "enterprise-knowledge/enterprise-knowledge-think-like-a-staff-engineer.md",
+          "title": "Enterprise knowledge: think like a staff engineer"
+        },
+        {
+          "file": "enterprise-knowledge/enterprise-knowledge-validate-and-carry-forward.md",
+          "title": "Enterprise knowledge: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "04-application-scaling",
+      "title": "Scale the application",
+      "lessons": [
+        {
+          "file": "application-scaling/application-scaling-understand-the-problem.md",
+          "title": "Scale the application: understand the problem"
+        },
+        {
+          "file": "application-scaling/application-scaling-learn-and-design.md",
+          "title": "Scale the application: learn and design"
+        },
+        {
+          "file": "application-scaling/application-scaling-observe-and-experiment.md",
+          "title": "Scale the application: observe and experiment"
+        },
+        {
+          "file": "application-scaling/application-scaling-think-like-a-staff-engineer.md",
+          "title": "Scale the application: think like a staff engineer"
+        },
+        {
+          "file": "application-scaling/application-scaling-validate-and-carry-forward.md",
+          "title": "Scale the application: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "05-overload-fairness",
+      "title": "Handle overload and fair scheduling",
+      "lessons": [
+        {
+          "file": "overload-fairness/overload-fairness-understand-the-problem.md",
+          "title": "Handle overload and fair scheduling: understand the problem"
+        },
+        {
+          "file": "overload-fairness/overload-fairness-learn-and-design.md",
+          "title": "Handle overload and fair scheduling: learn and design"
+        },
+        {
+          "file": "overload-fairness/overload-fairness-observe-and-experiment.md",
+          "title": "Handle overload and fair scheduling: observe and experiment"
+        },
+        {
+          "file": "overload-fairness/overload-fairness-think-like-a-staff-engineer.md",
+          "title": "Handle overload and fair scheduling: think like a staff engineer"
+        },
+        {
+          "file": "overload-fairness/overload-fairness-validate-and-carry-forward.md",
+          "title": "Handle overload and fair scheduling: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "06-enterprise-security",
+      "title": "Enterprise security",
+      "lessons": [
+        {
+          "file": "enterprise-security/enterprise-security-understand-the-problem.md",
+          "title": "Enterprise security: understand the problem"
+        },
+        {
+          "file": "enterprise-security/enterprise-security-learn-and-design.md",
+          "title": "Enterprise security: learn and design"
+        },
+        {
+          "file": "enterprise-security/enterprise-security-observe-and-experiment.md",
+          "title": "Enterprise security: observe and experiment"
+        },
+        {
+          "file": "enterprise-security/enterprise-security-think-like-a-staff-engineer.md",
+          "title": "Enterprise security: think like a staff engineer"
+        },
+        {
+          "file": "enterprise-security/enterprise-security-validate-and-carry-forward.md",
+          "title": "Enterprise security: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "07-reliability-consistency",
+      "title": "Reliability and consistency",
+      "lessons": [
+        {
+          "file": "reliability-consistency/reliability-consistency-understand-the-problem.md",
+          "title": "Reliability and consistency: understand the problem"
+        },
+        {
+          "file": "reliability-consistency/reliability-consistency-learn-and-design.md",
+          "title": "Reliability and consistency: learn and design"
+        },
+        {
+          "file": "reliability-consistency/reliability-consistency-observe-and-experiment.md",
+          "title": "Reliability and consistency: observe and experiment"
+        },
+        {
+          "file": "reliability-consistency/reliability-consistency-think-like-a-staff-engineer.md",
+          "title": "Reliability and consistency: think like a staff engineer"
+        },
+        {
+          "file": "reliability-consistency/reliability-consistency-validate-and-carry-forward.md",
+          "title": "Reliability and consistency: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "08-evaluation-releases",
+      "title": "Production AI quality and releases",
+      "lessons": [
+        {
+          "file": "evaluation-releases/evaluation-releases-understand-the-problem.md",
+          "title": "Production AI quality and releases: understand the problem"
+        },
+        {
+          "file": "evaluation-releases/evaluation-releases-learn-and-design.md",
+          "title": "Production AI quality and releases: learn and design"
+        },
+        {
+          "file": "evaluation-releases/evaluation-releases-observe-and-experiment.md",
+          "title": "Production AI quality and releases: observe and experiment"
+        },
+        {
+          "file": "evaluation-releases/evaluation-releases-think-like-a-staff-engineer.md",
+          "title": "Production AI quality and releases: think like a staff engineer"
+        },
+        {
+          "file": "evaluation-releases/evaluation-releases-validate-and-carry-forward.md",
+          "title": "Production AI quality and releases: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "09-inference-gpu",
+      "title": "Inference and GPU infrastructure",
+      "lessons": [
+        {
+          "file": "inference-gpu/inference-gpu-understand-the-problem.md",
+          "title": "Inference and GPU infrastructure: understand the problem"
+        },
+        {
+          "file": "inference-gpu/inference-gpu-learn-and-design.md",
+          "title": "Inference and GPU infrastructure: learn and design"
+        },
+        {
+          "file": "inference-gpu/inference-gpu-observe-and-experiment.md",
+          "title": "Inference and GPU infrastructure: observe and experiment"
+        },
+        {
+          "file": "inference-gpu/inference-gpu-think-like-a-staff-engineer.md",
+          "title": "Inference and GPU infrastructure: think like a staff engineer"
+        },
+        {
+          "file": "inference-gpu/inference-gpu-validate-and-carry-forward.md",
+          "title": "Inference and GPU infrastructure: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "10-fine-tuning",
+      "title": "Fine-tuning and model customisation",
+      "lessons": [
+        {
+          "file": "fine-tuning/fine-tuning-understand-the-problem.md",
+          "title": "Fine-tuning and model customisation: understand the problem"
+        },
+        {
+          "file": "fine-tuning/fine-tuning-learn-and-design.md",
+          "title": "Fine-tuning and model customisation: learn and design"
+        },
+        {
+          "file": "fine-tuning/fine-tuning-observe-and-experiment.md",
+          "title": "Fine-tuning and model customisation: observe and experiment"
+        },
+        {
+          "file": "fine-tuning/fine-tuning-think-like-a-staff-engineer.md",
+          "title": "Fine-tuning and model customisation: think like a staff engineer"
+        },
+        {
+          "file": "fine-tuning/fine-tuning-validate-and-carry-forward.md",
+          "title": "Fine-tuning and model customisation: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "11-multi-region",
+      "title": "Global multi-region platform",
+      "lessons": [
+        {
+          "file": "multi-region/multi-region-understand-the-problem.md",
+          "title": "Global multi-region platform: understand the problem"
+        },
+        {
+          "file": "multi-region/multi-region-learn-and-design.md",
+          "title": "Global multi-region platform: learn and design"
+        },
+        {
+          "file": "multi-region/multi-region-observe-and-experiment.md",
+          "title": "Global multi-region platform: observe and experiment"
+        },
+        {
+          "file": "multi-region/multi-region-think-like-a-staff-engineer.md",
+          "title": "Global multi-region platform: think like a staff engineer"
+        },
+        {
+          "file": "multi-region/multi-region-validate-and-carry-forward.md",
+          "title": "Global multi-region platform: validate and carry forward"
+        }
+      ]
+    },
+    {
+      "dir": "12-staff-platform",
+      "title": "Staff-level platform architecture",
+      "lessons": [
+        {
+          "file": "staff-platform/staff-platform-understand-the-problem.md",
+          "title": "Staff-level platform architecture: understand the problem"
+        },
+        {
+          "file": "staff-platform/staff-platform-learn-and-design.md",
+          "title": "Staff-level platform architecture: learn and design"
+        },
+        {
+          "file": "staff-platform/staff-platform-observe-and-experiment.md",
+          "title": "Staff-level platform architecture: observe and experiment"
+        },
+        {
+          "file": "staff-platform/staff-platform-think-like-a-staff-engineer.md",
+          "title": "Staff-level platform architecture: think like a staff engineer"
+        },
+        {
+          "file": "staff-platform/staff-platform-staff-interview-practice.md",
+          "title": "Staff-level platform architecture: staff interview practice"
+        },
+        {
+          "file": "staff-platform/staff-platform-validate-and-carry-forward.md",
+          "title": "Staff-level platform architecture: validate and carry forward"
+        }
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "file": "architecture-decisions/adr-001-synchronous-mvp.md",
+      "title": "ADR-001: Synchronous MVP with durable history"
+    },
+    {
+      "file": "architecture-decisions/adr-002-durable-execution.md",
+      "title": "ADR-002: Durable jobs with guarded worker ownership"
+    },
+    {
+      "file": "architecture-decisions/adr-003-versioned-retrieval.md",
+      "title": "ADR-003: Versioned, permission-filtered retrieval"
+    },
+    {
+      "file": "architecture-decisions/adr-004-stateless-scale-and-cache.md",
+      "title": "ADR-004: Stateless app replicas and immutable passage reuse"
+    },
+    {
+      "file": "architecture-decisions/adr-005-bounded-fair-dispatch.md",
+      "title": "ADR-005: Bounded fair dispatch under fixed provider budgets"
+    },
+    {
+      "file": "architecture-decisions/adr-006-trusted-enterprise-boundaries.md",
+      "title": "ADR-006: Verified enterprise identity and audited disclosure"
+    },
+    {
+      "file": "architecture-decisions/adr-007-consistency-and-recovery.md",
+      "title": "ADR-007: Data-class consistency and evidence-based recovery"
+    },
+    {
+      "file": "architecture-decisions/adr-008-versioned-quality-releases.md",
+      "title": "ADR-008: Versioned quality evidence and controlled release pointers"
+    },
+    {
+      "file": "architecture-decisions/adr-009-approved-inference-boundaries.md",
+      "title": "ADR-009: Approved inference routes with explicit memory and outcome limits"
+    },
+    {
+      "file": "architecture-decisions/adr-010-governed-model-customisation.md",
+      "title": "ADR-010: Governed model customisation"
+    },
+    {
+      "file": "architecture-decisions/adr-011-residency-aware-regional-cells.md",
+      "title": "ADR-011: Residency-aware regional cells"
+    },
+    {
+      "file": "architecture-decisions/adr-012-versioned-regional-platform-contracts.md",
+      "title": "ADR-012: Versioned regional platform contracts and controlled adoption"
+    },
+    {
+      "file": "architecture-decisions/adr-013-regional-authority-and-route-generations.md",
+      "title": "ADR-013: Regional authority quorum, cell route generations and dual-run economics"
+    }
+  ]
+}
