@@ -684,7 +684,7 @@ export const PATHS: LearningPath[] = [
     startModule: 'first-ten-minutes',
   },
   {
-    // Grounded in 08_Company_Specific_Prep/OpenAI_Anthropic_Pack/INTERVIEW_CENTRIC_GUIDE.md:
+    // Grounded in archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/INTERVIEW_CENTRIC_GUIDE.md:
     // the loop map runs a coding round and then a build or take-home, about 5 hours on
     // model APIs with a recorded video walkthrough, or a 3 to 4 hour build against a brief.
     // A Big-Tech Loop variant was removed on 5 October 2026: no repository pack backs it,

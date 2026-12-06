@@ -21,12 +21,11 @@ Folders are grouped by the kind of material they hold, numbered in study order.
 | `03_Practice_Worksheets_and_Keys/` | Problem decomposition bank |
 | `interview/` | Mock interviews with scorecards and client simulations (`mock-interviews/`), and the final-week review: eighteen rapid-review modules, memory cards and the interview execution framework (`final-week/`) |
 | `05_FDE_Delivery_and_Scoping/` | How the job runs: scoping a project, delivery framework, cross-team delivery, day-to-day |
-| `06_Coding_Round_Prep/` | AI-assisted coding-round kit with tests |
-| `08_Company_Specific_Prep/` | Company loops: Blitzy, OpenAI Applied, OpenAI/Anthropic |
+| `company-prep/` | Company loops: the Blitzy pack in `blitzy/` |
 | `09_Study_Plans/` | Study-plan spreadsheets and coverage maps (local only, gitignored) |
 | `courses/rag-agents-engineering/` | RAG & Agents Engineering course: 14 parts, 46 modules and their notebooks; published on the site as the AI Engineering topic |
 | `10_AI_System_Design/` | Staff AI System Design course: one enterprise AI platform grown from an MVP to a multi-region, staff-level architecture in 13 stages, with guides, browser labs, Python labs and ADRs (site track T18) |
-| `99_Reference_Library/` | Third-party PDFs, sketchnotes and external references |
+| `archive/` | Files no site page uses, under their old paths: the AI-assisted coding-round kit, the OpenAI packs, the reference library (third-party PDFs and sketchnotes) and retired lesson sources |
 | `site/` | The deployable interactive course experience |
 
 ## Scope boundary
@@ -48,7 +47,7 @@ npm run dev
 ```
 
 The site syncs its source material from `casebook/`, `practice/`, `02_System_Design_Case_Studies/`,
-`interview/`, `03_Practice_Worksheets_and_Keys/` and, when present locally, `08_Company_Specific_Prep/Blitzy/`. Generated content under `site/content/` is committed because the
+`interview/`, `03_Practice_Worksheets_and_Keys/` and, when present locally, `company-prep/blitzy/`. Generated content under `site/content/` is committed because the
 Vercel project is rooted at `site/`.
 
 ## Versioning

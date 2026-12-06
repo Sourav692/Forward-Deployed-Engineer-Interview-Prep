@@ -174,4 +174,4 @@ When asked "why LangGraph?" the weak answer is "it's what people use". The stron
 - How do the two versions differ in handling `ConfirmationRequired`, and which shape is better for production?
 - Name three things the framework provides and three it does not.
 
-**Next →** [Module 02 · System Design Fundamentals](../02_System_Design_Fundamentals/README.md) — or, to go deeper on the safety layer you just used as a black box, jump ahead to [Module 03 · Robust Agents](../03_Robust_Agents/README.md).
+**Next →** [Module 02 · System Design Fundamentals](../../../archive/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/README.md) — or, to go deeper on the safety layer you just used as a black box, jump ahead to [Module 03 · Robust Agents](../../../archive/01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/README.md).

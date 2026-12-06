@@ -16,7 +16,7 @@
  *   BLITZY, not root folders.
  * - `RAG_COURSE_URL` in editorial.ts, a GitHub URL ending in RAG_COURSE: editorial.ts must
  *   stay free of runtime imports because the .mjs sync scripts import it.
- * - A provenance comment in paths.ts naming the unsynced OpenAI and Anthropic pack.
+ * - A provenance comment in paths.ts naming the archived OpenAI and Anthropic pack.
  * - .github/workflows/ci.yml, which YAML cannot import: its "Verify site" drift check lists
  *   `../01_Concept_Tutorials/RAG_Agents_Engineering` (RAG_THEORY).
  */
@@ -28,7 +28,7 @@ export const PRACTICE = '03_Practice_Worksheets_and_Keys'
 export const PRACTICE_AREA = 'practice'
 export const DELIVERY = '05_FDE_Delivery_and_Scoping'
 export const INTERVIEW = 'interview'
-export const COMPANY_PREP = '08_Company_Specific_Prep'
+export const COMPANY_PREP = 'company-prep'
 export const STUDY_PLANS = '09_Study_Plans'
 export const SD_COURSE = '10_AI_System_Design'
 export const REFERENCE_LIBRARY = '99_Reference_Library'
@@ -47,7 +47,7 @@ export const CASEBOOK_REWRITES = CASEBOOK
 export const INTERVIEW_VIEW = `${CASEBOOK}/interview-view`
 /** A case's interview view lives in this subfolder of its case folder. */
 export const INTERVIEW_VIEW_DIR = 'interview-view'
-export const BLITZY = `${COMPANY_PREP}/Blitzy`
+export const BLITZY = `${COMPANY_PREP}/blitzy`
 export const CONSOLIDATED_LESSONS = `${CONCEPT_TUTORIALS}/Consolidated_Lessons`
 export const RAG_THEORY = `${CONCEPT_TUTORIALS}/RAG_Agents_Engineering`
 export const SD_COURSE_LESSONS = `${CONCEPT_TUTORIALS}/AI_System_Design_Course`
@@ -65,7 +65,7 @@ export const ALLOWED_ROOTS = [
   `${PRACTICE_AREA}/`,
   `${DELIVERY}/`,
   `${INTERVIEW}/`,
-  `${BLITZY}/`,
+  `${COMPANY_PREP}/`,
 ]
 
 /** Folders whose presence means the Learn sources are available. */

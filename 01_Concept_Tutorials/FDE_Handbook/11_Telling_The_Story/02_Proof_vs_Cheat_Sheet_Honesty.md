@@ -80,4 +80,4 @@ Then, in the room, the sentence that carries it:
 - Name one war story from each of the three platform projects and its lesson.
 - Why does offered honesty strengthen every other claim?
 
-**Next →** [Appendices](../99_Appendices/README.md)
+**Next →** [Appendices](../../../archive/01_Concept_Tutorials/FDE_Handbook/99_Appendices/README.md)

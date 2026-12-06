@@ -107,4 +107,4 @@ When you draw an agentic assistant in a design round, walk the spine top to bott
 - Why does "the application, never the LLM, is the source of truth" appear in both cases, and where else in the handbook is it stated?
 - Draw the combined spine from memory and tag each stage.
 
-**Next →** [whiteboard_scripts/](whiteboard_scripts/) — the four full 60-minute scripts — then [Module 10 · FDE Delivery and Operating Model](../../../01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/README.md)
+**Next →** [whiteboard_scripts/](whiteboard_scripts/) — the four full 60-minute scripts — then [Module 10 · FDE Delivery and Operating Model](../../../archive/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/README.md)
