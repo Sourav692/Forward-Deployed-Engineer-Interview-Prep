@@ -34,7 +34,7 @@ Three terms do the work, and they are easy to mix up.
 - A **service level objective (SLO)** is the target for that ratio over a window. For example, 99.5% of orders confirmed within 30 minutes, over a rolling 30 days.
 - A **service level agreement (SLA)** is a contract with consequences, such as service credits. It is usually looser than the SLO. The team then acts before the contract is at risk.
 
-Write the SLO with the customer's operations lead, not for them. They know what a late order costs and which delays their staff can absorb. The site's [define working with SLIs and SLOs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/07_Define_Working_With_SLIs_and_SLOs.md) lesson covers the layers of an AI system's indicators. This lesson takes the field view: turning one customer's journey into targets and alerts.
+Write the SLO with the customer's operations lead, not for them. They know what a late order costs and which delays their staff can absorb. The site's [define working with SLIs and SLOs](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos.md) lesson covers the layers of an AI system's indicators. This lesson takes the field view: turning one customer's journey into targets and alerts.
 
 ## Choosing indicators from the journey
 
@@ -128,7 +128,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** An SLI is a ratio of good events to valid events that users would recognise, such as orders confirmed within 30 minutes over orders accepted. An SLO is the target for it over a window, such as 99.5% over 30 days. The gap is the error budget. Alerts fire on how fast that budget burns, so a page means customers are hurt now. Agree the SLIs and targets with the customer's operations lead.
 - **Trade-off:** Outcome SLIs need data from several systems. Simple uptime checks are easy and miss silent failures.
 - **Follow-up to expect:** "Who owns the SLO after handover?" The customer's operations lead, written into the runbook.
-- **Go deeper:** [Define working with SLIs and SLOs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/07_Define_Working_With_SLIs_and_SLOs.md).
+- **Go deeper:** [Define working with SLIs and SLOs](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos.md).
 
 </details>
 

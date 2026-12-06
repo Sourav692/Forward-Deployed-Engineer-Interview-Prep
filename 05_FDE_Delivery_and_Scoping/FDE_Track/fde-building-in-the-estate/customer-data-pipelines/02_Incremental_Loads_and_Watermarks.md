@@ -90,7 +90,7 @@ The walkthrough follows one Lowther run that crashes in the gap.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Checkpoint storage, replay and reconciliation are taught in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md), which feeds incremental reads, events and reconciliation into one idempotent processor, and idempotent writes in [durability and idempotency](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md).
+The walkthrough is a scripted illustration. Checkpoint storage, replay and reconciliation are taught in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md), which feeds incremental reads, events and reconciliation into one idempotent processor, and idempotent writes in [durability and idempotency](../../../../learn/production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md).
 
 ## What incremental tracking cannot see
 

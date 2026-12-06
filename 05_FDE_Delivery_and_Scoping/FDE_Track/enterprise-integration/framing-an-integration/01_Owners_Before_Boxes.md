@@ -121,7 +121,7 @@ Before you draw an architecture, settle five questions with the system owners. T
 
 The walkthrough is a scripted illustration. Step 1 alone would have caught the snow-week failure, because payroll would have been named as a participant.
 
-The fifth question is where retries, timeouts and queues come in. This lesson does not re-teach them. Go deeper: [queues, topics and acknowledgements](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements.md) and [retries, circuit breakers and bulkheads](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md). How the integration hears about the change is the subject of the next lesson, [choosing the transport](02_Choosing_the_Transport.md).
+The fifth question is where retries, timeouts and queues come in. This lesson does not re-teach them. Go deeper: [queues, topics and acknowledgements](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements.md) and [retries, circuit breakers and bulkheads](../../../../learn/production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md). How the integration hears about the change is the subject of the next lesson, [choosing the transport](02_Choosing_the_Transport.md).
 
 ## Limits of this lesson
 

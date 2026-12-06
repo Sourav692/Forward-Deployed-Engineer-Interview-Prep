@@ -382,9 +382,7 @@ const SOURCE_NOTES: [prefix: string, note: string][] = [
   [`${CONCEPT_TUTORIALS}/FDE_Handbook/`, 'From the FDE Handbook'],
   [`${CONCEPT_TUTORIALS}/RAG_and_Agent_Topic_Guides/`, 'From the RAG and Agent Topic Guides'],
   [`${CONCEPT_TUTORIALS}/Agentic_System_Design_Book/`, 'From the Agentic System Design Book'],
-  [`${CONCEPT_TUTORIALS}/Production_and_Platform_Judgment/`, 'From the Production and Platform Judgement Guides'],
   [`${CONCEPT_TUTORIALS}/GenAI_Engineering_Modules/`, 'From the GenAI Engineering Modules'],
-  [`${CONCEPT_TUTORIALS}/Cost_and_Latency_Optimization/`, 'From the Cost and Latency Optimisation Playbook'],
   [`${CONCEPT_TUTORIALS}/Consolidated_Lessons/`, ''],
   [`${CONCEPT_TUTORIALS}/RAG_Agents_Engineering/`, 'From the RAG & Agents Engineering course'],
   [`${CONCEPT_TUTORIALS}/AI_System_Design_Course/`, 'From the Staff AI System Design course'],
@@ -394,9 +392,10 @@ const SOURCE_NOTES: [prefix: string, note: string][] = [
   [`${CASEBOOK}/`, 'From the System Design Case Studies'],
   // Consolidated lessons that moved to interview/: no source note, as before the move.
   [`${INTERVIEW}/mock-interviews/`, ''],
-  // Start Here lessons, all consolidated before the move. A later Learn move that brings in a
-  // source with a note (FDE Handbook, topic guides…) needs a more specific prefix here.
-  [`${LEARN}/start-here/`, ''],
+  // Moved Learn groups (Start Here, Production AI Engineering): every lesson was consolidated
+  // before its move, so no note. A later move that brings in a source with a note (FDE
+  // Handbook, topic guides…) needs a more specific prefix here; the longest prefix wins.
+  [`${LEARN}/`, ''],
   [`${PRACTICE}/Problem_Decomposition_Bank/`, 'From the Problem Decomposition Bank'],
   [`${PRACTICE}/`, 'From the Practice Worksheets'],
   [`${DELIVERY}/Delivery_Framework/`, 'From the FDE Delivery Framework'],

@@ -72,7 +72,7 @@ Three controls keep retries safe:
 
 *Table 1: Retry controls and the values Mossgiel chose.*
 
-**Retry at one layer.** Mossgiel's web app, gateway and order service each made 4 attempts. One click could become 4 × 4 × 4 = 64 calls to a database that was already struggling. This is a **retry storm**. Retry at the layer closest to the failing call, and have the others fail fast. The T16.11 lesson on [retries, circuit breakers and bulkheads](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md) covers the mechanics in depth.
+**Retry at one layer.** Mossgiel's web app, gateway and order service each made 4 attempts. One click could become 4 × 4 × 4 = 64 calls to a database that was already struggling. This is a **retry storm**. Retry at the layer closest to the failing call, and have the others fail fast. The T16.11 lesson on [retries, circuit breakers and bulkheads](../../../../learn/production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md) covers the mechanics in depth.
 
 ## Circuit breakers and dead-letter queues
 
@@ -102,7 +102,7 @@ The walkthrough recovers Mossgiel's 312 stuck orders.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-Run every repair through the same idempotent code paths as live traffic. A repair script that writes to tables directly skips the checks that keep the data consistent. For durable workflow engines that record each step, see [durability and idempotency](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md).
+Run every repair through the same idempotent code paths as live traffic. A repair script that writes to tables directly skips the checks that keep the data consistent. For durable workflow engines that record each step, see [durability and idempotency](../../../../learn/production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md).
 
 ## Limits of this lesson
 
@@ -138,7 +138,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Retry only transient failures: timeouts, connection errors, 429 and 503. Never retry a decline or a 400. Send an idempotency key so a repeat cannot charge twice. Use exponential backoff with full jitter, capped, and stop after three or four attempts. Cap retries at about 10 per cent of traffic. Retry in one layer only, and honour any Retry-After header.
 - **Trade-off:** Fewer retries surface more errors to users. More retries load a provider that may already be struggling.
 - **Follow-up to expect:** "The provider has no idempotency key." Look up by your order reference before retrying.
-- **Go deeper:** [Retries, circuit breakers and bulkheads](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md).
+- **Go deeper:** [Retries, circuit breakers and bulkheads](../../../../learn/production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md).
 
 </details>
 

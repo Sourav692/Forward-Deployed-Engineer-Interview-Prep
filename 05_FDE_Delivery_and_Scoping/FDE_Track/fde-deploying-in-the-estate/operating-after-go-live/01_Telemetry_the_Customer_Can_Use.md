@@ -41,7 +41,7 @@ Telemetry is the data a running system emits about itself. It comes in three kin
 
 Metrics are cheap to keep and good for alerts and trends, but they lose the individual case. Logs keep the detail and cost more to store and search. A **trace** is a tree of timed steps, called spans, that share one trace ID. It shows the path of one request through several services.
 
-In the field, the customer's engineers will use what you leave behind. Write logs as structured records with named fields, not free text. Use the customer's existing platform where you can, through an open standard such as OpenTelemetry, so their team can read your telemetry in tools they already know. The site's [logs, metrics and traces](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/01_Logs_Metrics_and_Traces.md) lesson covers the signals in depth, and [standard tracing and customer-facing dashboards](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/03_Standard_Tracing_and_Customer_Facing_Dashboards.md) covers exporting spans into the customer's tools.
+In the field, the customer's engineers will use what you leave behind. Write logs as structured records with named fields, not free text. Use the customer's existing platform where you can, through an open standard such as OpenTelemetry, so their team can read your telemetry in tools they already know. The site's [logs, metrics and traces](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/logs-metrics-and-traces.md) lesson covers the signals in depth, and [standard tracing and customer-facing dashboards](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/standard-tracing-and-customer-facing-dashboards.md) covers exporting spans into the customer's tools.
 
 ## Following one order across queues and workers
 
@@ -118,7 +118,7 @@ When sensitive data is found in logs anyway, contain it in order. Stop the sourc
 ## Limits of this lesson
 
 - **Tools differ.** Log platforms, tracing back ends and queue products each handle context and deletion differently. Learn the customer's before go-live.
-- **AI-specific telemetry.** Model prompts, token counts and evaluation scores belong to [the run trace](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/02_The_Run_Trace.md), not here.
+- **AI-specific telemetry.** Model prompts, token counts and evaluation scores belong to [the run trace](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/the-run-trace.md), not here.
 - **Composite engagement.** Pennick Logistics, Gwen, its systems and figures are illustrative, not a real customer.
 
 ## Interview angle
@@ -131,7 +131,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Metrics first, to see whether something is wrong and how widely: rates, latency, queue age and business counts. They feed alerts and trends. Then a trace, to find where one slow or failed request spent its time across services. Then logs, for the detail of that one event, such as the error message or the record's state. In the field, emit all three into the customer's existing platform through an open standard, so their team can use them after you leave.
 - **Trade-off:** Metrics are cheap and lose individual cases. Logs keep detail and cost the most to store.
 - **Follow-up to expect:** "Budget allows only one." Structured logs with IDs, from which you can derive counts.
-- **Go deeper:** [Logs, metrics and traces](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/01_Logs_Metrics_and_Traces.md).
+- **Go deeper:** [Logs, metrics and traces](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/logs-metrics-and-traces.md).
 
 </details>
 

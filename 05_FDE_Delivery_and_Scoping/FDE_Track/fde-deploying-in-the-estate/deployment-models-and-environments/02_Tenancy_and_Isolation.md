@@ -45,7 +45,7 @@ Multi-tenancy wins on cost and on operations. One fleet is cheaper per customer,
 
 Single-tenancy wins on blast radius and on customer control. A bug or a heavy import affects one tenant. The tenant can hold its own encryption keys, pick its upgrade date and pass its auditors with a simpler diagram. It costs more, and it multiplies operating work.
 
-The site's [tenant isolation levels](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/04_Tenant_Isolation_Levels.md) lesson covers the security design of each level in depth. This lesson takes the field view: what to isolate in a real deployment, and how to answer the customer who asks.
+The site's [tenant isolation levels](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels.md) lesson covers the security design of each level in depth. This lesson takes the field view: what to isolate in a real deployment, and how to answer the customer who asks.
 
 ## Isolation is a property of each component
 
@@ -110,7 +110,7 @@ Teams that offer dedicated environments well automate them heavily: one template
 
 ## Limits of this lesson
 
-- **Security depth lives elsewhere.** Row-level security and per-tenant keys are taught in [tenant isolation levels](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/04_Tenant_Isolation_Levels.md), and cross-tenant threats in [threat modelling a deployment](../security-reviews-and-compliance/01_Threat_Modelling_a_Deployment.md).
+- **Security depth lives elsewhere.** Row-level security and per-tenant keys are taught in [tenant isolation levels](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels.md), and cross-tenant threats in [threat modelling a deployment](../security-reviews-and-compliance/01_Threat_Modelling_a_Deployment.md).
 - **Prices are illustrative.** Real costs depend on the provider, region and component sizes.
 - **Composite engagement.** Yarrow Health, Imogen, Tariq, the letters and every figure above are illustrative, not a real customer.
 
@@ -124,7 +124,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Multi-tenant shares infrastructure across customers, which is cheaper per tenant and needs one upgrade for all. Its risks are noisy neighbours and data crossing tenants through a missed filter, so isolation must be enforced in every component. Single-tenant gives each customer its own stack, which shrinks the blast radius and gives the customer control over keys and upgrade timing. It costs more, and operating work grows with every stack. Most systems sit between, such as a database per tenant behind a shared application.
 - **Trade-off:** Cost and operating simplicity against blast radius and customer control.
 - **Follow-up to expect:** "Which components are hardest to isolate?" Caches, queues and admin tools, because teams forget them.
-- **Go deeper:** [Tenant isolation levels](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/04_Tenant_Isolation_Levels.md).
+- **Go deeper:** [Tenant isolation levels](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels.md).
 
 </details>
 
@@ -140,7 +140,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 ## References
 
 1. Amazon Web Services, [SaaS tenant isolation strategies](https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/saas-tenant-isolation-strategies.html), accessed 17 November 2026. Silo, pool and bridge models and enforcing isolation at each layer.
-2. The site's [tenant isolation levels](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/04_Tenant_Isolation_Levels.md) lesson, the deep dive on isolation design.
+2. The site's [tenant isolation levels](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels.md) lesson, the deep dive on isolation design.
 3. The site's [SaaS, customer cloud or on-premises](01_SaaS_Customer_Cloud_or_On_Prem.md) lesson, for who operates each environment.
 4. The author's own field experience, the basis for the dedicated-environment walkthrough and the cost of many stacks.
 

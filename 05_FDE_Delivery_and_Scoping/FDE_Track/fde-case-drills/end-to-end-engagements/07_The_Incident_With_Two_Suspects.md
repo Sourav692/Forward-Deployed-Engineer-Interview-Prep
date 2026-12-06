@@ -121,7 +121,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** One person runs the incident, usually from the customer's on-call process because it is their service. Everyone else takes a named role: technical lead per component, a scribe, a communications owner. In the first minutes, set severity, open one channel, start a timeline and give the first update with what is known and when the next update comes.
 - **Trade-off:** Formal roles feel slow for a small team. Without them, two people make conflicting changes.
 - **Follow-up to expect:** "The customer has no incident process." Propose one for this incident and agree it afterwards.
-- **Go deeper:** [Diagnosing production incidents](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/05_Diagnosing_Production_Incidents.md).
+- **Go deeper:** [Diagnosing production incidents](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md).
 
 </details>
 
@@ -167,7 +167,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. Google, [Site Reliability Engineering: Managing Incidents](https://sre.google/sre-book/managing-incidents/), accessed 17 November 2026. Incident command, roles and a single channel for decisions.
 2. Amazon Web Services, [Timeouts, retries and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/), accessed 17 November 2026. How retries amplify load on a struggling dependency.
 3. Google, [Site Reliability Engineering Workbook: Postmortem Culture](https://sre.google/workbook/postmortem-culture/), accessed 17 November 2026. Blameless postmortems with owned actions.
-4. The site's [observability and production diagnosis](../../../../casebook/observability-and-production-diagnosis/casebook.md) case and [retries, circuit breakers and bulkheads](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md) lesson.
+4. The site's [observability and production diagnosis](../../../../casebook/observability-and-production-diagnosis/casebook.md) case and [retries, circuit breakers and bulkheads](../../../../learn/production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md) lesson.
 5. The site's [incidents with a customer watching](../../fde-deploying-in-the-estate/operating-after-go-live/03_Incidents_With_a_Customer_Watching.md) and [isolate the failing boundary](../../forward-deployed/debugging-customer-environment/03_Isolate_the_Failing_Boundary.md) lessons, for running the incident and separating the suspects.
 
 ## Key takeaways

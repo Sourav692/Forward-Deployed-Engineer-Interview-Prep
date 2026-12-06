@@ -117,7 +117,7 @@ Backfill, events, incremental reads, replay and reconciliation repairs all end i
 - **Record the path.** Store which path made each write, so you can count what each one contributes.
 - **Separate the rates.** Live events go first. Backfill, replay and repairs run at capped rates, so recovery never starves live traffic.
 
-One processor means one set of rules to test. Two code paths drift apart, and the backfill then writes differently from the live sync. Go deeper on idempotent steps in [durability and idempotency](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md), on reading through rate limits with bounded retries in [retries and fallbacks](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/02_Retries_and_Fallbacks.md), and on parking records that keep failing in [reliability and failure handling](../../../../interview/final-week/module-12-reliability-and-failure-handling.md).
+One processor means one set of rules to test. Two code paths drift apart, and the backfill then writes differently from the live sync. Go deeper on idempotent steps in [durability and idempotency](../../../production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md), on reading through rate limits with bounded retries in [retries and fallbacks](../../../production-ai-engineering/production-ai/robust-agents/retries-and-fallbacks.md), and on parking records that keep failing in [reliability and failure handling](../../../../interview/final-week/module-12-reliability-and-failure-handling.md).
 
 ## Limits of this lesson
 

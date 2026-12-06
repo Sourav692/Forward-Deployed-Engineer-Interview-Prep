@@ -155,7 +155,7 @@ flowchart LR
 
 > **Pitfall:** An AI demo with no test set is a project with no definition of good. It can look excellent on the day and still have no way to show it is improving or regressing.
 
-Which measures belong in that test set is covered in [success metrics and evaluation data](../T6.1_Customer_Discovery_and_Problem_Decomposition/03_Success_Metrics_and_Evaluation_Data.md). For how big it must be, see [golden sets and sample size](../T4.2_Evaluation_and_Release_Gates/03_Golden_Sets_and_Sample_Size.md).
+Which measures belong in that test set is covered in [success metrics and evaluation data](../T6.1_Customer_Discovery_and_Problem_Decomposition/03_Success_Metrics_and_Evaluation_Data.md). For how big it must be, see [golden sets and sample size](../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md).
 
 ## Worked example: the resume-feedback page
 
@@ -247,7 +247,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 
 1. The repository's scoping guide, *Scoping an FDE Project: Complete Guide*, Module 2 "Figure Out What You Are Really Building" (Topics 2.1 to 2.3) and Module 3 Topic 3.1 "Estimate AI as a product, not a single API call", summarised in our own words. The guide is itself based on the fdehandbook.com "Scope a Project" course.
 2. The site's [stakeholder and workflow maps](../T6.1_Customer_Discovery_and_Problem_Decomposition/07_Stakeholder_and_Workflow_Maps.md) lesson, for tracing real workflows and their exceptions.
-3. The site's [golden sets and sample size](../T4.2_Evaluation_and_Release_Gates/03_Golden_Sets_and_Sample_Size.md) lesson, for building the test set.
+3. The site's [golden sets and sample size](../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md) lesson, for building the test set.
 4. The site's [evaluating retrieval and generation separately](../T2.2_RAG_from_First_Principles/05_Evaluating_Retrieval_and_Generation_Separately.md) lesson, for testing document lookup.
 
 ## Key takeaways

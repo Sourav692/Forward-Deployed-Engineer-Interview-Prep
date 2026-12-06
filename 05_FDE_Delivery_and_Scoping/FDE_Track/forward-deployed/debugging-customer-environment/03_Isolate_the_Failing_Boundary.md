@@ -117,7 +117,7 @@ When you cannot reproduce a fault in your own environment, you have learned some
 - **Their data.** With permission, use one real failing input, or a synthetic one with the same size, encoding and fields.
 - **Their versions and scale.** Match runtime, SDK and concurrency.
 
-Each gap you close either reproduces the fault or rules out that gap. Either result moves you forward. At Brancaster, the fault would not reproduce on your laptop because your laptop did not go through their proxy. It reproduced at once from worker 4. The site's [diagnosing production incidents](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/05_Diagnosing_Production_Incidents.md) lesson covers reading traces once you can see the failing request. When the gap turns out to be the customer's configuration or data inside your own product, [reproduce, isolate, fix](../../fde-building-in-the-estate/working-in-customer-code/03_Reproduce_Isolate_Fix.md) shrinks it to a minimal reproduction.
+Each gap you close either reproduces the fault or rules out that gap. Either result moves you forward. At Brancaster, the fault would not reproduce on your laptop because your laptop did not go through their proxy. It reproduced at once from worker 4. The site's [diagnosing production incidents](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md) lesson covers reading traces once you can see the failing request. When the gap turns out to be the customer's configuration or data inside your own product, [reproduce, isolate, fix](../../fde-building-in-the-estate/working-in-customer-code/03_Reproduce_Isolate_Fix.md) shrinks it to a minimal reproduction.
 
 ## Limits of this lesson
 
@@ -144,7 +144,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Pull both by request ID and line them up field by field: instance, versions, headers, token claims and expiry, payload size and shape, the address the name resolved to, and time spent in each stage. Ignore fields that always differ, such as IDs and timestamps. Then replay each: the failing input on a healthy path and the healthy input on the failing path. The swap that moves the failure shows whether the input or the path is at fault.
 - **Trade-off:** Replaying real requests may need customer data. Use a redacted copy, with permission.
 - **Follow-up to expect:** "They look identical." Then compare what they passed through: instance, proxy and resolved address.
-- **Go deeper:** [Diagnosing production incidents](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/05_Diagnosing_Production_Incidents.md).
+- **Go deeper:** [Diagnosing production incidents](../../../../learn/production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md).
 
 </details>
 

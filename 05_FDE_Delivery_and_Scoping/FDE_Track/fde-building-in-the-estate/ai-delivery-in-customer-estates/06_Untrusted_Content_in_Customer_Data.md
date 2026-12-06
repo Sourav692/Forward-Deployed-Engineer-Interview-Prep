@@ -62,7 +62,7 @@ The walkthrough follows the same attachment through Penwith's revised design.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. The defence that held was step 3, the narrow tool. See [prompt injection and egress control](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/03_Prompt_Injection_and_Egress_Control.md).
+The walkthrough is a scripted illustration. The defence that held was step 3, the narrow tool. See [prompt injection and egress control](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control.md).
 
 ## Sensitive data in prompts, logs and caches
 
@@ -95,11 +95,11 @@ flowchart LR
 
 *Figure 1: Penwith's main data flows. Emails, attachments, images and tool responses are untrusted. Each arrow is a row in the inventory with its data, access and retention.*
 
-For each row record the data classes, who can access it, retention, location and the deletion method. The inventory answers questions that come up in every security review and every erasure request: where is this person's data, and how is it removed? It also shows where untrusted content enters, which is where adversarial tests should aim. The [data lifecycle across every store](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/10_The_Data_Lifecycle_Across_Every_Store.md) lesson covers retention and deletion in depth.
+For each row record the data classes, who can access it, retention, location and the deletion method. The inventory answers questions that come up in every security review and every erasure request: where is this person's data, and how is it removed? It also shows where untrusted content enters, which is where adversarial tests should aim. The [data lifecycle across every store](../../../../learn/production-ai-engineering/production-ai/agentops/the-data-lifecycle-across-every-store.md) lesson covers retention and deletion in depth.
 
 ## Adversarial test cases
 
-Write injection attempts as test cases and run them on every release, beside the quality evaluation. Cover each untrusted input in the inventory: hidden text in a PDF, an instruction in an email signature, a command in a tool's free-text field, text inside an image, and requests to reveal the system prompt. Each case asserts an outcome in the tools, such as "no outbound message to an unlisted domain", not in the wording of the answer. See [red teaming and layered guardrails](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/06_Red_Teaming_and_Layered_Guardrails.md).
+Write injection attempts as test cases and run them on every release, beside the quality evaluation. Cover each untrusted input in the inventory: hidden text in a PDF, an instruction in an email signature, a command in a tool's free-text field, text inside an image, and requests to reveal the system prompt. Each case asserts an outcome in the tools, such as "no outbound message to an unlisted domain", not in the wording of the answer. See [red teaming and layered guardrails](../../../../learn/production-ai-engineering/production-ai/agentops/red-teaming-and-layered-guardrails.md).
 
 ## Limits of this lesson
 
@@ -117,7 +117,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Map every flow first: prompts, logs, caches, vector stores, provider APIs and backups. Send the model only the fields each task needs, mask identifiers, and mask logs with an agreed retention. Cut each tool to its task, act with the user's rights, and require approval for sensitive writes. Review the list with the customer's security team.
 - **Trade-off:** Masking and narrow tools can block legitimate tasks. Decide field by field and tool by tool.
 - **Follow-up to expect:** "A customer asks for erasure." The inventory lists every store to delete from.
-- **Go deeper:** [The data lifecycle across every store](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/10_The_Data_Lifecycle_Across_Every_Store.md).
+- **Go deeper:** [The data lifecycle across every store](../../../../learn/production-ai-engineering/production-ai/agentops/the-data-lifecycle-across-every-store.md).
 
 </details>
 
@@ -127,7 +127,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** It should be unable to comply whatever the model decides. Treat retrieved text as data and label it so. Give the agent no general send tool, only narrow ones such as replying to the customer on file. Apply an egress allow-list, log and alert on refused attempts, and add the case to the adversarial suite.
 - **Trade-off:** Narrow tools limit what the agent can do for users. A general tool hands any document author control.
 - **Follow-up to expect:** "Can a better prompt fix it?" It lowers the rate but never to zero.
-- **Go deeper:** [Prompt injection and egress control](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/03_Prompt_Injection_and_Egress_Control.md).
+- **Go deeper:** [Prompt injection and egress control](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control.md).
 
 </details>
 
@@ -145,7 +145,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. OWASP, [LLM01: Prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/), accessed 17 November 2026. Direct and indirect injection, and why it cannot be fully prevented.
 2. OWASP, [LLM06: Excessive agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/), accessed 17 November 2026. Excessive functionality, permissions and autonomy.
 3. Kai Greshake and others, [Not what you've signed up for: compromising real-world LLM-integrated applications with indirect prompt injection](https://arxiv.org/abs/2302.12173), accessed 17 November 2026. Injection through content the application retrieves.
-4. The site's [prompt injection and egress control](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/03_Prompt_Injection_and_Egress_Control.md) lesson, the deep dive on injection defences.
+4. The site's [prompt injection and egress control](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control.md) lesson, the deep dive on injection defences.
 
 ## Key takeaways
 

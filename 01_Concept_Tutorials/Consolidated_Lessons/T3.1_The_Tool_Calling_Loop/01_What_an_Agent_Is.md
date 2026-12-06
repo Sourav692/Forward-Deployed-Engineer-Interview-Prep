@@ -74,7 +74,7 @@ The companion project's registry holds four tools over an in-memory ticket store
 | `create_ticket` | Create a new ticket | No |
 | `close_ticket` | Close (resolve) a ticket | **Yes** |
 
-The store also defines two failure types. A `TransientError` is a temporary failure, such as a network blip or a 503, and is safe to retry. A `NotFoundError` is a permanent "no such record" and must not be retried. A tool's failures are part of its contract. [Typed Tool Results and Teachable Errors](../T3.2_Tool_Design_MCP_and_A2A/03_Typed_Tool_Results_and_Teachable_Errors.md) builds on that distinction.
+The store also defines two failure types. A `TransientError` is a temporary failure, such as a network blip or a 503, and is safe to retry. A `NotFoundError` is a permanent "no such record" and must not be retried. A tool's failures are part of its contract. [Typed Tool Results and Teachable Errors](../../../learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md) builds on that distinction.
 
 ## Let One-Step Decisions Produce Multi-Step Plans
 
@@ -122,7 +122,7 @@ Not every task needs an agent. Below an agent on the autonomy spectrum sit fixed
 | Workflow | Cannot handle cases outside the wired paths | Predictable, cheap to trace and test | The set of paths is small and known |
 | Agent | Unpredictable step count, harder to bound cost and latency, needs guards | Handles open-ended tasks a workflow cannot anticipate | The model must decide *what to do next*, not fill a template |
 
-Every bit of autonomy that is not needed is unpredictability bought for nothing. Escalate to a tool-calling loop only when the next step genuinely depends on what the last tool returned. [Control Placement](../T3.3_Context_Engineering_and_Orchestration/01_Control_Placement.md) extends this into a habit for every decision in a system.
+Every bit of autonomy that is not needed is unpredictability bought for nothing. Escalate to a tool-calling loop only when the next step genuinely depends on what the last tool returned. [Control Placement](../../../learn/production-ai-engineering/production-ai/context-engineering/control-placement.md) extends this into a habit for every decision in a system.
 
 > **Warning: a chain is not an agent.** A fixed sequence of model calls, however long, has no brain choosing the next step. Calling it an agent in an interview signals that the mechanism was never understood. Name the loop, the brain's choice and the guard, or call it a workflow.
 

@@ -48,7 +48,7 @@ The tail matters more than its share suggests. A page that makes 10 backend call
 - If the payment call slows by 0.5 s, each request takes 0.75 s. Now 300 must be in flight. With 200 workers, it can finish at most 200 ÷ 0.75 ≈ 267 a second, and the rest queue.
 - The stock consumers run 10 at a time, and each waits 0.4 s on the warehouse system. They can finish at most 10 ÷ 0.4 = 25 messages a second. Messages arrive at 30. The queue grows by 5 a second, 18,000 an hour, while the CPU idles.
 
-That last line explains the low CPU. The consumers were waiting, not working. Their limit was concurrency against a slow dependency. The T16.11 lesson on [capacity, latency and cost at scale](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/03_Capacity_Latency_and_Cost_at_Scale.md) applies the same law to sizing model serving. During the sale's first five minutes, 120 updates arrived each second against 25 handled, which built the 28,500 backlog: 95 × 300.
+That last line explains the low CPU. The consumers were waiting, not working. Their limit was concurrency against a slow dependency. The T16.11 lesson on [capacity, latency and cost at scale](../../../../learn/production-ai-engineering/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale.md) applies the same law to sizing model serving. During the sale's first five minutes, 120 updates arrived each second against 25 handled, which built the 28,500 backlog: 95 × 300.
 
 ## How long the queue takes to drain
 

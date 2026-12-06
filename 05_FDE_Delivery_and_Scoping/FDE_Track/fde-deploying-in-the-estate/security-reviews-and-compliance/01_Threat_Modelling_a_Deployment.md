@@ -98,7 +98,7 @@ An upload service has its own threats, because the input is a whole file chosen 
 
 The support console row is an access design question as much as a threat. Time-limited, approved access is set out in [service accounts and least privilege](../networks-and-identity/03_Service_Accounts_and_Least_Privilege.md#when-someone-asks-for-admin-rights).
 
-Prompt injection through documents is canonical in [threat model each request path](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/07_Threat_Model_Each_Request_Path.md). This lesson takes the deployment's view of it: a boundary on the diagram with a control outside the model.
+Prompt injection through documents is canonical in [threat model each request path](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/threat-model-each-request-path.md). This lesson takes the deployment's view of it: a boundary on the diagram with a control outside the model.
 
 ## The cache that crosses tenants
 
@@ -152,7 +152,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Draw the data flow for one request: entry point, stores, queues, caches, logs, third parties and admin tools. Mark the trust boundaries, including the boundary between tenants in every shared store. Walk each element with STRIDE as a prompt, rate each threat, and record a response, owner and evidence. For isolation, show where the tenant comes from, the authenticated session, and how each store enforces it: row policies, key prefixes, per-tenant encryption keys. Back it with a test that tries to cross tenants.
 - **Trade-off:** A deep model takes days. A diagram and a ranked table of the top risks usually satisfies a first review.
 - **Follow-up to expect:** "Which component is hardest to isolate?" Caches and admin tools.
-- **Go deeper:** [Tenant isolation levels](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/04_Tenant_Isolation_Levels.md).
+- **Go deeper:** [Tenant isolation levels](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels.md).
 
 </details>
 

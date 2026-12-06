@@ -37,7 +37,7 @@ Pass the user's identity through instead. The MCP specification describes OAuth-
 - **The system enforces its own rules.** A new starter's refund limit applies to the agent's calls as it does to their clicks.
 - **The audit log names the person.** Every refund records the user, the agent session and the tool call.
 
-When the business system has no per-user API access, enforce the user's rights inside the server, log both identities, and record the gap as a risk with the customer's security team. The site's [delegated authority and zero ambient authority](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/08_Delegated_Authority_and_Zero_Ambient_Authority.md) lesson covers the model in depth, and [service accounts and least privilege](../../fde-deploying-in-the-estate/networks-and-identity/03_Service_Accounts_and_Least_Privilege.md) covers the same choice for any integration.
+When the business system has no per-user API access, enforce the user's rights inside the server, log both identities, and record the gap as a risk with the customer's security team. The site's [delegated authority and zero ambient authority](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority.md) lesson covers the model in depth, and [service accounts and least privilege](../../fde-deploying-in-the-estate/networks-and-identity/03_Service_Accounts_and_Least_Privilege.md) covers the same choice for any integration.
 
 ## Approvals bound to the exact action
 
@@ -47,7 +47,7 @@ An approval must cover one exact action. At Tarrow the fix had three parts:
 - **Show it whole.** The supervisor sees the customer, order, amount, method, the policy rule that applies and the agent's reason, with anything unusual highlighted.
 - **Check at execution.** The approval stores a hash of the frozen call. The executor recomputes the hash and refuses any call that differs. A changed amount needs a new approval.
 
-Approvals also expire, after 30 minutes at Tarrow, because prices and order states move. See [the confirmation gate lesson](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/01_The_Confirmation_Gate_and_Memoization.md). The same rule for a person approving a record, rather than an agent's call, is in [human review and approval](../building-for-operators/03_Human_Review_and_Approval.md).
+Approvals also expire, after 30 minutes at Tarrow, because prices and order states move. See [the confirmation gate lesson](../../../../learn/production-ai-engineering/production-ai/robust-agents/the-confirmation-gate-and-memoization.md). The same rule for a person approving a record, rather than an agent's call, is in [human review and approval](../building-for-operators/03_Human_Review_and_Approval.md).
 
 ## Crashes and timeouts with unknown outcomes
 
@@ -62,13 +62,13 @@ The walkthrough follows a refund through a crash.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. A **timeout** is the same problem without a crash: the request left, no answer came back, and the outcome is unknown. Never treat a timeout as a failure. Query the system by key or by order to learn what happened, then retry with the same key only if nothing was done. If the system offers neither keys nor a status query, stop and send the case to a person. Workflow engines such as Temporal provide durable state, and [durability and idempotency](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md) covers the pattern.
+The walkthrough is a scripted illustration. A **timeout** is the same problem without a crash: the request left, no answer came back, and the outcome is unknown. Never treat a timeout as a failure. Query the system by key or by order to learn what happened, then retry with the same key only if nothing was done. If the system offers neither keys nor a status query, stop and send the case to a person. Workflow engines such as Temporal provide durable state, and [durability and idempotency](../../../../learn/production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md) covers the pattern.
 
 ## Tools that change meaning
 
 In March, Tarrow's order team changed the refund API's `amount` field from pounds to pence. The field name and type stayed the same. Every schema check passed. The agent's first refund under the new version sent 64, which became 64p.
 
-Shape checks do not catch meaning. Add **contract tests** that assert behaviour: refund 64.00 pounds on a test order and check the ledger shows £64.00. Run them against the business system on a schedule and before each release. Pin the tool version the agent uses, and switch only after the tests pass on the new one. Ask the system owner to announce changes, and log the version of every call. See [typed tool results and teachable errors](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/03_Typed_Tool_Results_and_Teachable_Errors.md).
+Shape checks do not catch meaning. Add **contract tests** that assert behaviour: refund 64.00 pounds on a test order and check the ledger shows £64.00. Run them against the business system on a schedule and before each release. Pin the tool version the agent uses, and switch only after the tests pass on the new one. Ask the system owner to announce changes, and log the version of every call. See [typed tool results and teachable errors](../../../../learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md).
 
 ## Loops and budgets
 
@@ -104,7 +104,7 @@ flowchart LR
 
 *Figure 1: Tarrow's agent after the incident. Policy decides amounts, approvals cover the frozen call, and the MCP server acts as the signed-in user.*
 
-The site's [policy lives outside the prompt](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/10_Policy_Lives_Outside_the_Prompt.md) lesson goes further.
+The site's [policy lives outside the prompt](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/policy-lives-outside-the-prompt.md) lesson goes further.
 
 ## Limits of this lesson
 
@@ -122,7 +122,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Every user gains the account's rights, and the audit log cannot say who acted. Pass the user's identity through with delegated tokens so the business system applies its own permissions and logs the real person. If it lacks per-user access, enforce the user's rights in the server, log both identities and record the gap as a risk.
 - **Trade-off:** Delegated tokens need identity work and refresh handling. A shared account is quicker and turns every user into an administrator.
 - **Follow-up to expect:** "Background jobs have no user." Give them a narrow account of their own, scoped to that job.
-- **Go deeper:** [Delegated authority and zero ambient authority](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/08_Delegated_Authority_and_Zero_Ambient_Authority.md).
+- **Go deeper:** [Delegated authority and zero ambient authority](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority.md).
 
 </details>
 
@@ -132,7 +132,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Freeze the full tool call with every argument before asking. Show the approver the exact action, amount and reason. Store a hash of the frozen call with the approval, and have the executor refuse any call whose hash differs. Any change needs a new approval. Approvals expire after a set time.
 - **Trade-off:** Strict binding means more re-approvals when facts change. Loose binding means approvals mean nothing.
 - **Follow-up to expect:** "The approver is slow." Batch similar low-risk approvals, but never loosen the binding.
-- **Go deeper:** [The confirmation gate](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/01_The_Confirmation_Gate_and_Memoization.md).
+- **Go deeper:** [The confirmation gate](../../../../learn/production-ai-engineering/production-ai/robust-agents/the-confirmation-gate-and-memoization.md).
 
 </details>
 
@@ -142,7 +142,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Save a checkpoint after every step, and before each external action record an idempotency key. Send the key with the payment. On restart, load the checkpoint and repeat the call with the same key, which returns the original result, or query the payment system by key. Mark the step done and continue.
 - **Trade-off:** Checkpointing adds writes and a durable store. Without it, a crash means lost work or a double payment.
 - **Follow-up to expect:** "The payment system has no keys." Query by order before retrying, or keep that step manual.
-- **Go deeper:** [Durability and idempotency](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md).
+- **Go deeper:** [Durability and idempotency](../../../../learn/production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md).
 
 </details>
 
@@ -152,7 +152,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Schema checks cannot. Write contract tests that check behaviour, such as refunding a known amount on a test order and reading the ledger. Run them on a schedule and before upgrades. Pin the tool version, log it with every call, and switch only after tests pass. Ask the owner to announce changes.
 - **Trade-off:** Behaviour tests need a test environment and maintenance. Without them, the first sign is a wrong refund.
 - **Follow-up to expect:** "There is no test environment." Use read-only checks in production and keep writes manual until one exists.
-- **Go deeper:** [Typed tool results and teachable errors](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/03_Typed_Tool_Results_and_Teachable_Errors.md).
+- **Go deeper:** [Typed tool results and teachable errors](../../../../learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md).
 
 </details>
 
@@ -162,7 +162,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Move the decision out of the prompt into a policy service that returns what is allowed for this order. The model explains the decision and never states an amount the service did not return. Check outgoing messages for amounts and promises against that decision before sending. Honour or correct the promise already made, with the business owner.
 - **Trade-off:** A policy service is extra work to build and keep current. Prose policy in a prompt gets interpreted.
 - **Follow-up to expect:** "Policy has grey areas." Route those to a person with the facts gathered.
-- **Go deeper:** [Policy lives outside the prompt](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/10_Policy_Lives_Outside_the_Prompt.md).
+- **Go deeper:** [Policy lives outside the prompt](../../../../learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/policy-lives-outside-the-prompt.md).
 
 </details>
 

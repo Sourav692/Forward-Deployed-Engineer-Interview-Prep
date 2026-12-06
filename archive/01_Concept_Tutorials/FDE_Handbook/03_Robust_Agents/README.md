@@ -10,11 +10,11 @@ Module 01 built the loop and used a safe executor as a black box. This module op
 
 | # | Doc | What you get | Time |
 |---|---|---|---|
-| 1 | [Retry, Fallback, Memoization and the Confirmation Gate](../../../../01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/01_Retry_Fallback_Memo_Confirm.md) | `execute_tool` line by line; why gate → cache → retry is the order; transient vs permanent failures; fallbacks that go through the same gate | 35 min |
+| 1 | [Retry, Fallback, Memoization and the Confirmation Gate](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/01_Retry_Fallback_Memo_Confirm.md) | `execute_tool` line by line; why gate → cache → retry is the order; transient vs permanent failures; fallbacks that go through the same gate | 35 min |
 | 2 | [State, Memory and Sessions](../../../../01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/02_State_Memory_Sessions.md) | Run / session / user scopes; checkpointers; the three layers of memory and why enterprise knowledge is not memory | 25 min |
-| 3 | [Parallel vs Sequential Tool Calls](../../../../01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/03_Parallel_vs_Sequential.md) | Latency as max vs sum; the five rules; who decides | 15 min |
-| 4 | [Observability for Tool Calls](../../../../01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/04_Observability_For_Tool_Calls.md) | The five statuses; the trace as debugging, cost and audit artefact; from in-memory log to spans | 20 min |
-| 5 | [The Eight Guard Checks](../../../../01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/05_The_Eight_Guard_Checks.md) | All eight checks in one pipeline; argument validation and disambiguation; why none substitutes for another | 30 min |
+| 3 | [Parallel vs Sequential Tool Calls](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/03_Parallel_vs_Sequential.md) | Latency as max vs sum; the five rules; who decides | 15 min |
+| 4 | [Observability for Tool Calls](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/04_Observability_For_Tool_Calls.md) | The five statuses; the trace as debugging, cost and audit artefact; from in-memory log to spans | 20 min |
+| 5 | [The Eight Guard Checks](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/05_The_Eight_Guard_Checks.md) | All eight checks in one pipeline; argument validation and disambiguation; why none substitutes for another | 30 min |
 
 ## Interview practice
 

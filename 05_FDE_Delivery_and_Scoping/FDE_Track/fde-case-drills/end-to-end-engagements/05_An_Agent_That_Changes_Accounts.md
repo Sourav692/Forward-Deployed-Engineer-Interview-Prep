@@ -157,7 +157,7 @@ Each answer is an outline to say in about two minutes. The last question is time
 - **Answer:** The workflow must tell "not sent" from "sent, result unknown". Save a "sending" state with an idempotency key before each external call. On restart, query the external system by that key. If the update exists, record it and continue. If not, resend with the same key. Add a test that crashes between the call and the save.
 - **Trade-off:** The extra state write and lookup add a little latency. Guessing after a crash means duplicates or lost work.
 - **Follow-up to expect:** "The system has no keys or lookup." Keep that step manual, or reconcile before any retry.
-- **Go deeper:** [The confirmation gate and memoization](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/01_The_Confirmation_Gate_and_Memoization.md).
+- **Go deeper:** [The confirmation gate and memoization](../../../../learn/production-ai-engineering/production-ai/robust-agents/the-confirmation-gate-and-memoization.md).
 
 </details>
 

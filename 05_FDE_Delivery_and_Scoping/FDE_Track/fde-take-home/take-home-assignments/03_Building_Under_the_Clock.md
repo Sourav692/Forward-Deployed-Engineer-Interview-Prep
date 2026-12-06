@@ -82,7 +82,7 @@ Split the checks by what can judge them.
 - **Code can check:** that a cited section exists in the policy, that a hand-off email was flagged, that the output has the fields you expect.
 - **You judge by hand:** whether the draft is correct and polite. Use a short rule, such as "acceptable if an agent would send it with at most one small edit".
 
-Record results in a table every time you change the prompt. If a change lifts one email and breaks two, you see it at once. The full method for building and sizing such a set is in [golden sets and sample size](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/03_Golden_Sets_and_Sample_Size.md). In four hours, 30 well-chosen cases are enough to show the method and its first results.
+Record results in a table every time you change the prompt. If a change lifts one email and breaks two, you see it at once. The full method for building and sizing such a set is in [golden sets and sample size](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md). In four hours, 30 well-chosen cases are enough to show the method and its first results.
 
 ## Test the deterministic parts
 

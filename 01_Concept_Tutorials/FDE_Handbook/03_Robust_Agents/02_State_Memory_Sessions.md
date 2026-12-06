@@ -1,7 +1,7 @@
 # State, Memory and Sessions
 
 > **Level** 🟡 Building Production Systems · **Module** 03 · **Doc** 2 of 5 · **Time** ~25 min
-> **Prerequisites:** [Retry, Fallback, Memoization and the Confirmation Gate](01_Retry_Fallback_Memo_Confirm.md)
+> **Prerequisites:** [Retry, Fallback, Memoization and the Confirmation Gate](../../../archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/01_Retry_Fallback_Memo_Confirm.md)
 > **Source material:** `1. Company_Wise_Preparation/2. DevRev/Coding_Round/agent_tool_calling_demo/docs/DESIGN.md` §1, `src/scratch_agent.py`; `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/6. Customer Support AI Assistant Design.md` §6 *(source not in this repo — the DevRev coding-round material was removed; kept as provenance)*
 
 ## Why this matters
@@ -99,4 +99,4 @@ One more distinction that saves a lot of pain. A refund investigation, a warrant
 - What are the two reasons memory reads must be scoped per user?
 - How should a two-hour refund investigation interact with a conversation turn?
 
-**Next →** [Parallel vs Sequential Tool Calls](03_Parallel_vs_Sequential.md)
+**Next →** [Parallel vs Sequential Tool Calls](../../../archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/03_Parallel_vs_Sequential.md)

@@ -94,7 +94,7 @@ Four rules make up the boundary:
 - **Write once.** Every write carries an idempotency key, so a retry after a timeout cannot credit twice. That one rule would have stopped Arden's duplicate credits.
 - **Checkpoint every step.** Save state after each step. A crash then resumes where it stopped instead of repeating a write.
 
-The site's [confirmation gate and memoization](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/01_The_Confirmation_Gate_and_Memoization.md) lesson builds these in code. Once the agent writes to a customer's systems, [agents that touch business systems](../ai-delivery-in-customer-estates/04_Agents_That_Touch_Business_Systems.md) covers acting as the user, approvals bound to the exact action and timeouts with an unknown outcome.
+The site's [confirmation gate and memoization](../../../../learn/production-ai-engineering/production-ai/robust-agents/the-confirmation-gate-and-memoization.md) lesson builds these in code. Once the agent writes to a customer's systems, [agents that touch business systems](../ai-delivery-in-customer-estates/04_Agents_That_Touch_Business_Systems.md) covers acting as the user, approvals bound to the exact action and timeouts with an unknown outcome.
 
 ## Budgets and stopping
 
@@ -105,7 +105,7 @@ An agent loop needs limits that code enforces, because the model will not reliab
 - **Time limit.** A wall-clock timeout for the step.
 - **Repeat detection.** The same tool with the same arguments twice in a row ends the loop.
 
-When a limit trips, the agent stops, saves its state and hands the case to a person with a summary of what it found. Set the limits from the measured distribution on real tasks, and review the escalations each week. The site's [budgets and spend guardrails](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/07_Budgets_and_Spend_Guardrails.md) lesson covers spend controls.
+When a limit trips, the agent stops, saves its state and hands the case to a person with a summary of what it found. Set the limits from the measured distribution on real tasks, and review the escalations each week. The site's [budgets and spend guardrails](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/budgets-and-spend-guardrails.md) lesson covers spend controls.
 
 The switcher compares the pilot's open agent with the redesigned workflow on the same 500 disputes.
 
@@ -158,7 +158,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Give it least privilege: the user's permissions and only the tools the step needs. Require approval of the exact action with its arguments before any write. Give every write an idempotency key so retries cannot repeat it. Checkpoint state after each step so a crash resumes without repeating work.
 - **Trade-off:** Each approval costs a person's time and adds delay. Keep them for writes, payments and messages that leave the company.
 - **Follow-up to expect:** "Approvers click yes without reading." Show the exact change, measure the rejection rate, and sample approved actions.
-- **Go deeper:** [The confirmation gate and memoization](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/01_The_Confirmation_Gate_and_Memoization.md).
+- **Go deeper:** [The confirmation gate and memoization](../../../../learn/production-ai-engineering/production-ai/robust-agents/the-confirmation-gate-and-memoization.md).
 
 </details>
 
@@ -168,7 +168,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Enforce limits in code: a step count, a spend budget per task and a timeout, plus a check for the same tool called with the same arguments. Set them from the measured distribution on real tasks. When one trips, stop, save state and hand the task to a person with a summary.
 - **Trade-off:** Tight limits stop some tasks that would have succeeded. Loose limits let a loop run up cost before anyone sees it.
 - **Follow-up to expect:** "Spend tripled last week." Break spend down by task type and step to find the loop or the new long input.
-- **Go deeper:** [Budgets and spend guardrails](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/07_Budgets_and_Spend_Guardrails.md).
+- **Go deeper:** [Budgets and spend guardrails](../../../../learn/production-ai-engineering/production-ai/cost-and-latency/budgets-and-spend-guardrails.md).
 
 </details>
 
@@ -177,7 +177,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), accessed 17 November 2026. Workflows against agents, and starting with the simplest design.
 2. OWASP GenAI Security Project, [LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/), accessed 17 November 2026. Excessive functionality, permissions and autonomy.
 3. LangChain, [Human-in-the-loop](https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/), LangGraph documentation, accessed 17 November 2026. Pausing for approval and resuming from saved state.
-4. The site's [confirmation gate and memoization](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/01_The_Confirmation_Gate_and_Memoization.md) lesson.
+4. The site's [confirmation gate and memoization](../../../../learn/production-ai-engineering/production-ai/robust-agents/the-confirmation-gate-and-memoization.md) lesson.
 
 ## Key takeaways
 

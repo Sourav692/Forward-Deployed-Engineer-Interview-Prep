@@ -37,7 +37,7 @@ An evaluation set should look like the work the system will do. Build it from th
 - **Have experts label.** Brisco's team leaders wrote the expected answer and the source passage for each case. A smaller set with expert labels beats a larger one with guessed labels.
 - **Freeze a test split.** Keep a set you never tune against, and a separate development set you look at freely.
 
-For a policy assistant the same steps apply, with two additions: include questions whose answer changed when a policy was updated, and questions the policies do not answer, where the right response is to decline. The site's [golden sets and sample size](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/03_Golden_Sets_and_Sample_Size.md) lesson covers how many cases a given confidence needs. The same set can pick the model, as in [picking a model for a customer](../choosing-the-ai-approach/02_Picking_a_Model_for_a_Customer.md).
+For a policy assistant the same steps apply, with two additions: include questions whose answer changed when a policy was updated, and questions the policies do not answer, where the right response is to decline. The site's [golden sets and sample size](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md) lesson covers how many cases a given confidence needs. The same set can pick the model, as in [picking a model for a customer](../choosing-the-ai-approach/02_Picking_a_Model_for_a_Customer.md).
 
 ## Three levels of success
 
@@ -82,7 +82,7 @@ flowchart TD
 
 *Figure 1: Attributing a failure stage by stage. Each answer sends the fix to the stage that broke.*
 
-This needs the trace of every stage stored with each case. See [component and trajectory metrics](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/02_Component_and_Trajectory_Metrics.md).
+This needs the trace of every stage stored with each case. See [component and trajectory metrics](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md).
 
 ## Judges that prefer long answers
 
@@ -97,7 +97,7 @@ Calibrate before trusting a judge:
 - **Measure agreement** with human labels, and set the bar in advance. Brisco required 85%.
 - **Re-check** after any change to the judge's model or prompt.
 
-After a rubric and swapped positions, agreement reached 87%. People also need a rubric: score an operations agent on correctness, completeness, the action taken and tone, with an example of each grade. See [validating LLM judges](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/04_Validating_LLM_Judges.md).
+After a rubric and swapped positions, agreement reached 87%. People also need a rubric: score an operations agent on correctness, completeness, the action taken and tone, with an example of each grade. See [validating LLM judges](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/validating-llm-judges.md).
 
 ## Rare, costly regressions
 
@@ -114,7 +114,7 @@ An average can rise while the cases that matter most get worse. Brisco tagged 25
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Make the rule explicit: a release gate checks each tagged slice on its own, with a threshold set by the business owner, such as no drop at all for high-impact cases. Run each release several times, because model outputs vary, and compare the range rather than one score. See [release gates](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/05_Release_Gates_Safety_Quality_and_Cost.md).
+Make the rule explicit: a release gate checks each tagged slice on its own, with a threshold set by the business owner, such as no drop at all for high-impact cases. Run each release several times, because model outputs vary, and compare the range rather than one score. See [release gates](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost.md).
 
 ## Limits of this lesson
 
@@ -132,7 +132,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Assume the set does not match the work. Sample 200 real requests from logs or tickets, have the customer's experts label them, and score the system. Compare categories with the set to find what is missing, such as multi-part or account-specific questions. Rebuild the set by stratified sampling from real work, and add every complaint as a case.
 - **Trade-off:** Expert labelling is slow. A set nobody trusts is slower.
 - **Follow-up to expect:** "Users never complain, they stop using it." Track usage and abandonment per category.
-- **Go deeper:** [Golden sets and sample size](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/03_Golden_Sets_and_Sample_Size.md).
+- **Go deeper:** [Golden sets and sample size](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md).
 
 </details>
 
@@ -142,7 +142,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Tag the high-impact cases and report them as their own slice. Set a gate per slice with the business owner, such as no drop at all. Over-sample those cases so the slice has at least 25. Run each release several times and compare ranges, because outputs vary. Block the release when the slice falls in every run.
 - **Trade-off:** Strict slice gates block some releases that help most users. That is the right cost for cases where an error harms someone.
 - **Follow-up to expect:** "The slice is too small to be significant." Add cases, and treat a consistent drop across runs as a stop.
-- **Go deeper:** [Release gates](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/05_Release_Gates_Safety_Quality_and_Cost.md).
+- **Go deeper:** [Release gates](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost.md).
 
 </details>
 
@@ -152,7 +152,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Replace the overall score with a rubric of specific checks, such as correct amount and correct citation. In pairwise comparisons, swap positions and keep only consistent verdicts. Label 150 cases with people, measure the judge's agreement, and require a threshold agreed in advance before using it. Re-check after any change to the judge.
 - **Trade-off:** A calibrated rubric costs labelling time. An uncalibrated judge rewards padding.
 - **Follow-up to expect:** "What agreement is good enough?" Close to the agreement between two human labellers on the same cases.
-- **Go deeper:** [Validating LLM judges](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/04_Validating_LLM_Judges.md).
+- **Go deeper:** [Validating LLM judges](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/validating-llm-judges.md).
 
 </details>
 
@@ -160,7 +160,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 
 1. Lianmin Zheng and others, [Judging LLM-as-a-judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685), accessed 17 November 2026. Position, verbosity and self-enhancement biases in LLM judges.
 2. Google, [Monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/), accessed 17 November 2026. Why an average hides the tail of a distribution, from the Site Reliability Engineering book.
-3. The site's [component and trajectory metrics](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/02_Component_and_Trajectory_Metrics.md) lesson, the deep dive on stage-level metrics.
+3. The site's [component and trajectory metrics](../../../../learn/production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md) lesson, the deep dive on stage-level metrics.
 4. The author's own field experience, the basis for the three-level measurement table.
 
 ## Key takeaways
