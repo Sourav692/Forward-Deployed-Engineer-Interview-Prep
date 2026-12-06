@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Context enrichment windows — Forward Deployed Prep</title>
+<meta name="description" content="Retrieve with small chunks, answer with the passage around them: window length, the overlap-aware join and the demo shortcuts that break in production. An interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.3</span><span class="c-mid">Post-Retrieval Optimisation &amp; Reranking</span><span class="c-mid">/</span><span class="c-sm">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.3 · Lesson 5</div>
+    <h1>Context enrichment windows</h1>
+    <p class="standfirst">Retrieve with small chunks, answer with the passage around them. This guide covers the boundary cut that a window repairs, how to compute a window’s length, the join that must drop exactly the split’s overlap, the four demo shortcuts that break in production, and how to explain the trade in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.3 Post-Retrieval Optimisation &amp; Reranking</b></span>
+      <span>Notebook <b>05a context enrichment window</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Index small chunks for precision, then send each hit with its neighbours so a rule cut across a boundary arrives whole. A window covers <em>2 × (chunk_size − chunk_overlap) + chunk_size</em> characters, and that growth comes out of the context budget.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The boundary cut</a>
+      <a href="#s2"><span class="n">02</span> Two units of text</a>
+      <a href="#s3"><span class="n">03</span> Building a window</a>
+      <a href="#s4"><span class="n">04</span> How long a window is</a>
+      <a href="#s5"><span class="n">05</span> Where the demo breaks</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: the ranking is right, the unit is too small</h2></div>
+        <p>Lesson 4 of T6.3 shrank chunks to save budget. Sometimes the chunk is already too small: the answer starts in one chunk and ends in the next.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>The 300-character split from T5.3 ends chunk 2 of Larkspur’s refund section at “used less than” and starts chunk 3 with the 100 GB condition. A question about refunds on annual plans retrieves chunk 2, the reranker rightly puts it first, and the model reads a rule with its condition missing.</p>
+        </div>
+        <p>This is the <strong>boundary cut</strong>: the ranking is right and the unit of context is too small. No reranker can fix it, because the missing words are in a chunk that was never the best match.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Small chunks retrieve precisely and large chunks answer completely. How do you keep both, without paying for large chunks on every hit or letting a rule arrive without its condition?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two units: what you index and what you send</h2></div>
+        <p>An <strong>enrichment window</strong> separates the unit you search from the unit you send. Index small chunks; when one is retrieved, send it to the model together with the chunks on either side of it.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Unit A</span>
+            <h3>The small chunk, for retrieval</h3>
+            <ul>
+              <li>Fixed-size character chunks, each with its position stored in metadata.</li>
+              <li>Embedded and searched as usual; the retriever returns one chunk.</li>
+              <li>Precise, because each vector stands for a short span of text.</li>
+            </ul>
+            <p class="fitline">Decides <b>which</b> part of the document matters.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Unit B</span>
+            <h3>The window, for the answer</h3>
+            <ul>
+              <li>The hit plus the chunks one position before and after it.</li>
+              <li>Sorted by position and joined, with the overlap dropped at each join.</li>
+              <li>Complete enough to carry a condition across a boundary.</li>
+            </ul>
+            <p class="fitline">Decides <b>how much</b> of it the model reads.</p>
+          </div>
+        </div>
+        <h3>The same question, with and without the window</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Context sent</th><th>Contains the 100 GB condition?</th><th>Answer to a customer who used 400 GB</th></tr></thead>
+          <tbody>
+            <tr><td>Chunk 2 alone</td><td>✗</td><td>Yes, a full refund within 30 days</td></tr>
+            <tr><td>Window, chunks 1 to 3</td><td>✓</td><td>No: the account went over 100 GB</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Illustrative answers: no model call produced them.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Building a window, in the order <code>05a</code> runs</h2></div>
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Enrichment window on Larkspur's refund section: chunk 2 is retrieved and ends at used less than; its neighbours chunk 1 and chunk 3 are fetched by index; the three are sorted and joined into one window in which the 100 GB condition follows the rule it limits">
+            <defs>
+              <marker id="wG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="wGr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="40" y="16" width="260" height="76" rx="8" class="dg-node"/>
+            <text x="170" y="42" text-anchor="middle" class="dg-label">chunk 1, index 1</text>
+            <text x="170" y="60" text-anchor="middle" class="dg-label">neighbour before</text>
+            <text x="170" y="78" text-anchor="middle" class="dg-label">fetched by index</text>
+            <rect x="330" y="16" width="260" height="76" rx="8" class="dg-nodeA"/>
+            <text x="460" y="42" text-anchor="middle" class="dg-label" fill="#2F4BD8">chunk 2, index 2</text>
+            <text x="460" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">retrieved, ranked first</text>
+            <text x="460" y="78" text-anchor="middle" class="dg-label" fill="#2F4BD8">ends at “used less than”</text>
+            <rect x="620" y="16" width="260" height="76" rx="8" class="dg-node"/>
+            <text x="750" y="42" text-anchor="middle" class="dg-label">chunk 3, index 3</text>
+            <text x="750" y="60" text-anchor="middle" class="dg-label">neighbour after</text>
+            <text x="750" y="78" text-anchor="middle" class="dg-label">starts: 100 GB condition</text>
+            <line x1="170" y1="92" x2="200" y2="156" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#wG)"/>
+            <line x1="460" y1="92" x2="460" y2="156" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#wGr)"/>
+            <line x1="750" y1="92" x2="720" y2="156" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#wG)"/>
+            <text x="490" y="128" class="dg-label" fill="#8A90A0">sort by index, join</text>
+            <rect x="40" y="160" width="840" height="76" rx="8" class="dg-nodeB"/>
+            <text x="460" y="186" text-anchor="middle" class="dg-label" fill="#0B7A5C">enrichment window: chunks 1 to 3</text>
+            <text x="460" y="204" text-anchor="middle" class="dg-label" fill="#0B7A5C">overlap trimmed at each join, so repeated text appears once</text>
+            <text x="460" y="222" text-anchor="middle" class="dg-label" fill="#0B7A5C">the 100 GB condition follows the rule it limits</text>
+          </svg>
+          <figcaption>One retrieved chunk and its two neighbours, joined into a window.</figcaption>
+        </figure>
+        <div class="steps">
+          <div class="step">
+            <h4>Retrieve one chunk</h4>
+            <p>The annual-plan refund question returns chunk 2, ending at “used less than”. Its metadata carries index 2.</p>
+          </div>
+          <div class="step">
+            <h4>Find the neighbours</h4>
+            <p>Indexes 1 to 3, one each side, clamped at 0 for the first chunk. In <code>05a</code> each lookup is a scan of the store; in production it is a key-value lookup.</p>
+          </div>
+          <div class="step">
+            <h4>Put them in order</h4>
+            <p>Sort by index, so the text reads 1, 2, 3 whatever order the lookups returned. A neighbour past the end of the document is skipped and the window is shorter.</p>
+          </div>
+          <div class="step">
+            <h4>Join, dropping the overlap</h4>
+            <p>Trim the overlap from the end of the text so far, then append the next chunk. What is sent is one passage in which the 100 GB condition follows the rule it limits.</p>
+            <p class="small muted"><strong>Trade-off:</strong> every hit grows by the same amount, whether the answer needs one neighbour, none or five.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>How long a window is</h2></div>
+        <p>Neighbouring chunks start <code>chunk_size - chunk_overlap</code> characters apart. A window of three chunks covers:</p>
+        <div class="formula"><span class="res">window</span> <span class="op">=</span> 2 <span class="op">×</span> (<span class="v">chunk_size</span> <span class="op">−</span> <span class="v">chunk_overlap</span>) <span class="op">+</span> <span class="v">chunk_size</span></div>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Window length and what it costs</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-a" class="on">Climate PDF (400 / 200)</button>
+              <button type="button" id="p-b">AI history (250 / 20)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-size">chunk_size (characters) <output id="o-size">400</output></label>
+                <input type="range" id="c-size" min="100" max="1000" value="400" step="10">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-ov">chunk_overlap (characters) <output id="o-ov">200</output></label>
+                <input type="range" id="c-ov" min="0" max="390" value="200" step="10">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-bud">Context budget (characters) <output id="o-bud">4,000</output></label>
+                <input type="range" id="c-bud" min="1000" max="10000" value="4000" step="500">
+              </div>
+              <div class="fine">One neighbour each side, as in 05a. The overlap stays below the chunk size. The 4,000-character budget is lesson 4’s illustrative example.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-win">800</span> <small>CHARACTERS PER WINDOW</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Growth over a chunk</div><div class="v" id="o-g">2×</div></div>
+                <div class="out-cell"><div class="k">Step between chunks</div><div class="v" id="o-step">200</div></div>
+                <div class="out-cell"><div class="k">Windows in budget</div><div class="v" id="o-hw">5</div></div>
+                <div class="out-cell"><div class="k">Plain chunks in budget</div><div class="v" id="o-hc">10</div></div>
+              </div>
+              <div class="bench" id="o-bench">Window = 2 × (400 − 200) + 400 = <b>800 characters</b>.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>The two runs in <code>05a</code></h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Example in <code>05a</code></th><th>Split (size / overlap)</th><th>Retrieved chunk</th><th>Window</th><th>Growth</th></tr></thead>
+          <tbody>
+            <tr><td>Climate change PDF</td><td class="num">400 / 200</td><td class="num">400 characters</td><td class="num">800 characters</td><td class="num">2×</td></tr>
+            <tr><td>AI-history passage, <em>When did deep learning become prominent in AI?</em></td><td class="num">250 / 20</td><td class="num">250 characters</td><td class="num">710 characters</td><td class="num">2.84×</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The more the chunks already overlap, the less a neighbour adds. Either way the growth comes out of the context budget from lesson 4. A pipeline that widens each hit usually keeps fewer hits.</p>
+
+        <h3>The join must drop exactly the split’s overlap</h3>
+        <p>The lesson replayed <code>05a</code>’s split and join on its AI-history passage (250 / 20, the window around chunk 3) with three overlap values passed to the join:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Overlap passed to the join</th><th>Window</th><th>Against the source</th></tr></thead>
+          <tbody>
+            <tr><td><strong>20</strong>, the split’s</td><td class="num">710 characters</td><td>Identical to the source passage</td></tr>
+            <tr><td><strong>0</strong></td><td class="num">750 characters</td><td>40 characters repeated, 20 at each join: “funding and interest” appears twice</td></tr>
+            <tr><td><strong>100</strong></td><td class="num">550 characters</td><td>160 characters deleted, 80 at each join, with no error</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">Silent failure</span>
+          <p>A wrong overlap raises no error. Too small repeats text; too large deletes it. Read the overlap from the split instead of passing it twice.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Where the demo breaks</h2></div>
+        <p><code>05a</code>’s helpers are written for a demo, and four of their shortcuts break in production:</p>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The overlap is passed twice</div>
+            <span class="k">Risk</span>
+            <p class="small">The join takes the overlap as its own argument. If it differs from the split’s, joins repeat or delete text; the AI-history call relies on a default that happens to match.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Read the overlap from the split, never pass it twice.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Every lookup scans the store</div>
+            <span class="k">Risk</span>
+            <p class="small">Fetching a neighbour runs an empty search over every chunk and loops; the notebook calls it a simplified version.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep chunk text in a key-value store keyed by document id and chunk index.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The document is copied into every chunk</div>
+            <span class="k">Risk</span>
+            <p class="small">Every chunk’s metadata carries the full document text, so the index holds one copy of the document per chunk.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Store the text once, by document id.</p></div>
+          </div>
+        </div>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Indexes restart per document</div>
+            <span class="k">Risk</span>
+            <p class="small">A window can join the end of one file to the start of another.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Key every chunk by document id and index together.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Window overlap</div>
+            <span class="k">Risk</span>
+            <p class="small">Two hits next to each other produce overlapping windows, and the model reads the shared chunks twice.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Merge adjacent windows into one passage before building the prompt.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The splitter changes</div>
+            <span class="k">Risk</span>
+            <p class="small">The cut after “used less than” belongs to one 300-character split. Another splitter moves it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A boundary-cut golden question (the 100 GB condition) catches the move.</p></div>
+          </div>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 280" role="img" aria-label="Window overlap: hits on chunks 3 and 4 produce windows over chunks 2 to 4 and 3 to 5, which share chunks 3 and 4; merging them gives one passage over chunks 2 to 5 in which each chunk is read once">
+            <rect x="40" y="16" width="120" height="44" rx="6" class="dg-node"/>
+            <text x="100" y="43" text-anchor="middle" class="dg-label">chunk 1</text>
+            <rect x="180" y="16" width="120" height="44" rx="6" class="dg-node"/>
+            <text x="240" y="43" text-anchor="middle" class="dg-label">chunk 2</text>
+            <rect x="320" y="16" width="120" height="44" rx="6" class="dg-nodeA"/>
+            <text x="380" y="43" text-anchor="middle" class="dg-label" fill="#2F4BD8">chunk 3: hit</text>
+            <rect x="460" y="16" width="120" height="44" rx="6" class="dg-nodeA"/>
+            <text x="520" y="43" text-anchor="middle" class="dg-label" fill="#2F4BD8">chunk 4: hit</text>
+            <rect x="600" y="16" width="120" height="44" rx="6" class="dg-node"/>
+            <text x="660" y="43" text-anchor="middle" class="dg-label">chunk 5</text>
+            <rect x="740" y="16" width="120" height="44" rx="6" class="dg-node"/>
+            <text x="800" y="43" text-anchor="middle" class="dg-label">chunk 6</text>
+            <rect x="180" y="84" width="400" height="40" rx="6" class="dg-node"/>
+            <text x="380" y="109" text-anchor="middle" class="dg-label">window around hit 3: chunks 2 to 4</text>
+            <rect x="320" y="140" width="400" height="40" rx="6" class="dg-node"/>
+            <text x="520" y="165" text-anchor="middle" class="dg-label">window around hit 4: chunks 3 to 5</text>
+            <text x="760" y="134" class="dg-label" fill="#8A90A0">chunks 3 and 4</text>
+            <text x="760" y="150" class="dg-label" fill="#8A90A0">sent twice</text>
+            <rect x="180" y="214" width="540" height="44" rx="6" class="dg-nodeB"/>
+            <text x="450" y="241" text-anchor="middle" class="dg-label" fill="#0B7A5C">merged passage: chunks 2 to 5, each read once</text>
+          </svg>
+          <figcaption>Window overlap from two adjacent hits, and the merge that removes it (illustrative positions).</figcaption>
+        </figure>
+        <p>Merging adjacent windows is the fix for two hits. Lesson 6 of T6.3 solves the problem in general by choosing contiguous segments directly.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <p>The lesson’s plan for windows on the Larkspur handbook:</p>
+        <div class="choice"><span class="tick">✓</span><p><b>Key chunks by document id and index at ingestion.</b> Keep them in a key-value store beside the vector index, so a neighbour is one lookup.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Window the top 3 hits.</b> One neighbour each side, and keep fewer hits to pay for them.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Merge adjacent windows before building the prompt.</b> The model then reads each chunk once.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Add a boundary-cut golden question.</b> Use the 100 GB condition, so a change of splitter that moves the cut is caught.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Take the join’s overlap from the split.</b> One setting, read in one place.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failure</h4><p>The boundary cut: the reranker ranks the right chunk first, and the condition sits in the next chunk.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Split the units</h4><p>Search small chunks for precision; send a window for completeness.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Walk the build</h4><p>Retrieve one chunk, fetch its neighbours by index, sort, join with the overlap dropped.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Do the arithmetic</h4><p>2 × (size − overlap) + size: 800 at 400 / 200, 710 at 250 / 20. Keep fewer hits to pay for it.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Fix the demo shortcuts</h4><p>Key-value store by document id and index, text stored once, overlap read from the split.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Name the limit</h4><p>A fixed-size answer to a variable-size problem. Merge adjacent windows, and consider segments sized by scores.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Data model</strong></td><td>Chunk position in metadata; document id and chunk index as the key; text stored once.</td></tr>
+            <tr><td><strong>Retrieval path</strong></td><td>Vector search for the hit, key-value lookups for neighbours, sort, join, merge adjacent windows.</td></tr>
+            <tr><td><strong>Budget</strong></td><td>Window length from the formula; fewer hits per prompt; top 3 hits on the handbook.</td></tr>
+            <tr><td><strong>Correctness</strong></td><td>Overlap mismatch repeats or deletes text without an error; windows across document boundaries.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>A golden question whose answer spans a chunk boundary, re-run when the splitter changes.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Interview tip</span>
+          <p>An enrichment window is a fixed-size answer to a variable-size problem. It grows every hit by the same amount, whether the answer needs one neighbour, none or five.</p>
+        </div>
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The 710, 750 and 550 figures were replayed from <code>05a</code>’s own split and join code on its passage, without the embedding retriever. The 800-character window is the formula; the climate PDF was not re-run. The Larkspur boundary belongs to one 300-character split from T5.3, and the answers in section 02 are illustrative. Key-value lookups, stored-once text and window merging are production changes you would propose; the notebook does not implement them.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Context enrichment window</h4>
+            <p class="small muted">Fixed-size character chunks with their index in metadata, a neighbour lookup and the overlap-aware join, on a climate PDF and an AI-history passage.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/05a_context_enrichment_window.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/05a_context_enrichment_window.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook embeds its documents with a hosted embedding model, so runs use your API key.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Index small chunks for precise retrieval, then send each hit with its neighbours so a rule cut across a boundary arrives whole.</li>
+            <li>A three-chunk window covers <code>2 × (chunk_size - chunk_overlap) + chunk_size</code> characters: 800 at a 400 / 200 split, 710 at 250 / 20. The growth comes out of the context budget.</li>
+            <li>Join with the split’s own overlap, key chunks by document id and chunk index, and merge windows from adjacent hits.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The reranker puts Larkspur’s refund chunk 2 first, yet the answer omits the 100 GB condition. What is wrong, and what fixes it?</summary>
+          <div class="a"><p>The boundary cut: the 300-character split ends chunk 2 at “used less than” and puts the condition in chunk 3. The ranking is right and the unit of context is too small. An enrichment window sends chunk 2 with its neighbours, chunks 1 and 3, so the rule arrives whole.</p></div>
+        </details>
+        <details>
+          <summary>How long is a one-neighbour window at a split of 400 characters with 200 overlap, and at 250 with 20?</summary>
+          <div class="a"><p><code>2 × (chunk_size - chunk_overlap) + chunk_size</code>: 800 characters at 400 / 200 (twice the chunk) and 710 at 250 / 20 (2.84 times). The more the chunks already overlap, the less each neighbour adds.</p></div>
+        </details>
+        <details>
+          <summary>A multi-document index sometimes returns windows that join the end of one file to the start of another. Why?</summary>
+          <div class="a"><p>Chunk indexes restart per document, and the window looks neighbours up by index alone, so index 0 of the next file sits beside the last index of this one. Key every chunk by document id and index together, in a key-value store, and look neighbours up within the same document.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T6.3: lesson 6, relevant segment extraction, replaces the fixed window with a segment whose length the reranker’s scores decide.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Context enrichment windows · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var size=document.getElementById('c-size'),ov=document.getElementById('c-ov'),bud=document.getElementById('c-bud');
+  var oSize=document.getElementById('o-size'),oOv=document.getElementById('o-ov'),oBud=document.getElementById('o-bud'),
+      oWin=document.getElementById('o-win'),oG=document.getElementById('o-g'),oStep=document.getElementById('o-step'),
+      oHw=document.getElementById('o-hw'),oHc=document.getElementById('o-hc'),oBench=document.getElementById('o-bench');
+  var pA=document.getElementById('p-a'),pB=document.getElementById('p-b');
+  var fmt=function(n){return n.toLocaleString('en-GB');};
+  function render(){
+    var C=+size.value;
+    ov.max=C-10;
+    if(+ov.value>C-10)ov.value=C-10;
+    var O=+ov.value,B=+bud.value;
+    var step=C-O,win=2*step+C;
+    oSize.textContent=fmt(C);oOv.textContent=fmt(O);oBud.textContent=fmt(B);
+    oWin.textContent=fmt(win);
+    oG.textContent=parseFloat((win/C).toFixed(2))+'×';
+    oStep.textContent=fmt(step);
+    oHw.textContent=Math.floor(B/win);
+    oHc.textContent=Math.floor(B/C);
+    oBench.innerHTML='Window = 2 × ('+fmt(C)+' − '+fmt(O)+') + '+fmt(C)+' = <b>'+fmt(win)+' characters</b>. A '+fmt(B)+'-character budget holds '+Math.floor(B/win)+' windows or '+Math.floor(B/C)+' plain chunks.';
+    pA.classList.toggle('on',C===400&&O===200);
+    pB.classList.toggle('on',C===250&&O===20);
+  }
+  [size,ov,bud].forEach(function(el){el.addEventListener('input',render);});
+  pA.addEventListener('click',function(){size.value=400;render();ov.value=200;render();});
+  pB.addEventListener('click',function(){size.value=250;render();ov.value=20;render();});
+  render();
+})();
+</script>
+</body>
+</html>

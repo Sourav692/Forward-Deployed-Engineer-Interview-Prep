@@ -13,6 +13,11 @@
 > - **Trace** a Larkspur rule cut across a chunk boundary, and the window that rejoins it.
 > - **Diagnose** four demo shortcuts that break in production.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/context-enrichment-windows.html
+title: Context enrichment windows
+```
+
 Lesson 4 of T6.3 shrank chunks to save budget. Sometimes the chunk is already too small: the answer starts in one chunk and ends in the next.
 
 Larkspur's refund rule shows it. [T5.3](../../llm-and-retrieval/chunking-and-indexing/chunking-and-indexing-overview.md)'s 300-character split ends chunk 2 of the refund section at "used less than" and starts chunk 3 with the 100 GB condition. A question about refunds on annual plans retrieves chunk 2, the reranker rightly puts it first, and the model reads a rule with its condition missing. We call this the **boundary cut**: the ranking is right and the unit of context is too small.

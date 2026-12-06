@@ -13,6 +13,11 @@
 > - **Diagnose** a test question that never reaches a caption, and a caption that is found but cannot answer.
 > - **Write** a caption prompt that holds every value a question needs.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/multimodal-rag/caption-then-index-with-a-vision-llm.html
+title: Caption-then-index with a vision LLM
+```
+
 Lesson 1 of T6.5 found the right Larkspur chart and then ranked it behind every paragraph, because CLIP scores images and text on different scales. Captioning removes the second scale.
 
 **Captioning** moves the vision work to index time. A vision model looks at each figure once and writes text about it, and from then on the figure is a text chunk: the same embedder, the same vector store and the same retriever as the paragraphs around it:

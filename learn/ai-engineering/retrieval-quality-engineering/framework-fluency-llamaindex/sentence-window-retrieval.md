@@ -13,6 +13,11 @@
 > - **Diagnose** a window that cannot fix a retrieval miss, and two windows that send the same sentences.
 > - **Count** what stored windows cost in metadata.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/framework-fluency-llamaindex/sentence-window-retrieval.html
+title: Sentence-window retrieval
+```
+
 Lesson 3 of T6.6 ended with a reranker that judges single sentences. Single sentences match a question precisely and answer it badly: the 45-day question retrieves the 30-day rule, and the prorated rule that answers it is the next sentence.
 
 Small chunks match a question precisely and large chunks answer it completely ([T5.3](../../llm-and-retrieval/chunking-and-indexing/chunking-and-indexing-overview.md)). A **sentence window** does both: it embeds single sentences and, once one is retrieved, sends the model the sentences around it. LlamaIndex builds it from two pieces, a node parser at indexing time and a postprocessor at query time:

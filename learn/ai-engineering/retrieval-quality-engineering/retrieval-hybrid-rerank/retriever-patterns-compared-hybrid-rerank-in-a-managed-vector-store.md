@@ -13,6 +13,11 @@
 > - **Compare** hybrid search inside the vector store with an ensemble in the application.
 > - **Judge** a vendor's quality claim for a reranker before paying its latency.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/retrieval-hybrid-rerank/retriever-patterns-compared-hybrid-rerank-in-a-managed-vector-store.html
+title: Retriever patterns compared; hybrid + rerank in a managed vector store
+```
+
 Lessons 1 to 5 of T6.1 each fixed one retrieval failure: forced top-k, the dense miss on exact codes, the merge of two lists, redundant chunks, chunks that should never be allowed. This lesson puts the fixes side by side as patterns a team can pick from.
 
 Larkspur's team wants better answers and adds every pattern they have heard of: multi-query in front, compression behind, an ensemble underneath. Answers improve a little, and the cost per question rises several times over. Nobody counted the calls before stacking them.

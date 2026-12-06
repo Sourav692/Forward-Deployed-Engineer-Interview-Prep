@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fusion retrieval with QueryFusionRetriever — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="LlamaIndex's query fusion retriever against a LangChain hybrid ensemble: the defaults that change a port, the four fusion modes worked on one question, and the flipped score from an L2 index: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.6</span><span class="c-mid">Framework Fluency: LlamaIndex</span><span class="c-sm">/</span><span class="c-sm">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.6 · Lesson 2</div>
+    <h1>Fusion retrieval with QueryFusionRetriever</h1>
+    <p class="standfirst">LlamaIndex's fusion retriever is the same idea as the hybrid ensemble from T6.1, with different defaults and four fusion modes that do not mean what their names suggest. On one handbook question, three of the four modes drop the only sentence that answers it. This guide covers the defaults, the mode arithmetic, the flipped score and how to defend a hybrid port in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.6 Framework Fluency: LlamaIndex</b></span>
+      <span>Measured on <b>llama-index-core 0.14.25</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Fusion only works if you <em>set every argument</em> and <em>know which way each score points</em>. With two hits per list the score modes erase the gap, the weights decide the order, and an L2 index hands the full weight to the farthest sentence.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Settings and defaults</a>
+      <a href="#s3"><span class="n">03</span> Four fusion modes</a>
+      <a href="#s4"><span class="n">04</span> Score direction</a>
+      <a href="#s5"><span class="n">05</span> One question, four ways</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: the merge has knobs, and the defaults differ</h2></div>
+        <p>Lesson 1 of T6.6 mapped LangChain's pieces onto LlamaIndex. Hybrid retrieval from T6.1 is where a faithful port most often behaves differently, because merging two ranked lists has several settings and LlamaIndex sets them differently.</p>
+        <div class="callout blue">
+          <span class="lbl">The test question</span>
+          <p>On the Larkspur handbook, split into one node per sentence: <em>Can I get a refund on an annual plan after 45 days?</em> The answer is the prorated rule. The 30-day full-refund rule is the closest match by words and meaning, and does not answer it.</p>
+        </div>
+        <p>The vector retriever returns the 30-day rule and "Monthly plans are not refundable". BM25 returns the 30-day rule and the prorated rule. Whether the answer survives depends entirely on how the two lists are merged and cut.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You port a hybrid retriever to a new framework and recall drops on some questions. How do you find out whether the merge, the cut or the score scales are to blame, and what do you set explicitly so it cannot happen again?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>The fusion retriever and its three defaults</h2></div>
+        <p>The <strong>query fusion retriever</strong> is LlamaIndex's ensemble retriever: it runs several retrievers and merges their lists. Notebook <code>02a</code> gives it a vector retriever and a BM25 retriever, both returning 2 nodes.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th><code>02a</code>'s value</th><th>Default</th></tr></thead>
+          <tbody>
+            <tr><td>Retrievers</td><td>Vector, BM25</td><td></td></tr>
+            <tr><td>Retriever weights</td><td class="num">0.6, 0.4</td><td>Equal</td></tr>
+            <tr><td>Number of queries</td><td class="num">1</td><td class="num">4</td></tr>
+            <tr><td>Mode</td><td>Distance-based score</td><td>Simple</td></tr>
+            <tr><td>Final <code>similarity_top_k</code></td><td>Not set</td><td class="num">2</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Default 1</span>
+            <h3>Four queries, one LLM call</h3>
+            <ul>
+              <li>The retriever keeps your question and asks the configured LLM to write <strong>3 more</strong>.</li>
+              <li>Every query runs on every retriever: with two retrievers, <strong>8 retrievals</strong> and one LLM call per question.</li>
+              <li><code>02a</code> sets the number of queries to 1, which turns query generation off. T6.2 covers what the extra queries buy.</li>
+            </ul>
+            <p class="fitline">Cost hides here: <b>an LLM call inside the retriever</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Defaults 2 and 3</span>
+            <h3>A cut of 2, and the simple mode</h3>
+            <ul>
+              <li>The final cut defaults to <strong>2</strong>. <code>02a</code> does not set it, so two retrievers with two hits each still return two nodes.</li>
+              <li>The mode defaults to <strong>simple</strong>: the highest raw score per node, compared across retrievers.</li>
+              <li>Weights are divided by their sum: 0.6 and 0.4 stay as they are, and 3 and 2 become the same thing.</li>
+            </ul>
+            <p class="fitline">Recall hides here: <b>the cut decides what survives</b>.</p>
+          </div>
+        </div>
+        <p class="muted small">In the two score modes, scores are also divided by the number of queries.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Four fusion modes, as the release implements them</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="The question goes to a vector retriever, top 2 with weight 0.6, and a BM25 retriever, top 2 with weight 0.4. Each list is scaled and multiplied by its weight, scores are summed per node and sorted, and the final cut keeps 2.">
+            <defs>
+              <marker id="b1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="b1n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="76" width="110" height="48" rx="8" class="dg-node"/>
+            <text x="61" y="104" text-anchor="middle" class="dg-label">question</text>
+            <line x1="116" y1="92" x2="156" y2="54" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <line x1="116" y1="108" x2="156" y2="146" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <rect x="160" y="20" width="184" height="56" rx="8" class="dg-nodeA"/>
+            <text x="252" y="44" text-anchor="middle" class="dg-label" fill="#2F4BD8">Vector retriever</text>
+            <text x="252" y="62" text-anchor="middle" class="dg-label" fill="#2F4BD8">top 2, weight 0.6</text>
+            <rect x="160" y="124" width="184" height="56" rx="8" class="dg-nodeA"/>
+            <text x="252" y="148" text-anchor="middle" class="dg-label" fill="#2F4BD8">BM25Retriever</text>
+            <text x="252" y="166" text-anchor="middle" class="dg-label" fill="#2F4BD8">top 2, weight 0.4</text>
+            <line x1="344" y1="48" x2="380" y2="88" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1n)"/>
+            <line x1="344" y1="152" x2="380" y2="112" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1n)"/>
+            <rect x="384" y="72" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="484" y="96" text-anchor="middle" class="dg-label" fill="#0B7A5C">scale each list</text>
+            <text x="484" y="114" text-anchor="middle" class="dg-label" fill="#0B7A5C">times its weight</text>
+            <line x1="584" y1="100" x2="616" y2="100" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1n)"/>
+            <rect x="620" y="72" width="134" height="56" rx="8" class="dg-nodeB"/>
+            <text x="687" y="96" text-anchor="middle" class="dg-label" fill="#0B7A5C">sum per node</text>
+            <text x="687" y="114" text-anchor="middle" class="dg-label" fill="#0B7A5C">then sort</text>
+            <line x1="754" y1="100" x2="776" y2="100" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <rect x="780" y="72" width="134" height="56" rx="8" class="dg-node"/>
+            <text x="847" y="96" text-anchor="middle" class="dg-label">keep top 2</text>
+            <text x="847" y="114" text-anchor="middle" class="dg-label">default cut</text>
+          </svg>
+          <figcaption>Fusion in <code>02a</code>: distance-based score mode, weights 0.6 and 0.4, and the final cut left at its default.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Mode</th><th>Scaling inside each list</th><th>How lists combine</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Relative score</strong></td><td>Min-max: best 1, worst 0</td><td>Times weight, summed per node</td></tr>
+            <tr><td><strong>Distance-based score</strong></td><td>Min-max between mean ± 3 standard deviations</td><td>Times weight, summed per node</td></tr>
+            <tr><td><strong>Reciprocal rerank</strong></td><td><code>1 / (60 + rank)</code>, rank from 0</td><td>Summed per node; weights ignored</td></tr>
+            <tr><td><strong>Simple</strong></td><td>None</td><td>Highest raw score per node</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The four modes in <code>llama-index-core</code> 0.14.25.</p>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Fuse the 45-day question yourself</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-nb" class="on">02a weights (0.6 / 0.4)</button>
+              <button type="button" id="p-flip">Flipped (0.4 / 0.6)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-w">Vector weight (BM25 gets the rest) <output id="o-w">0.6</output></label>
+                <input type="range" id="c-w" min="0" max="1" value="0.6" step="0.1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-mode">Fusion mode</label>
+                <select id="c-mode" style="width:100%;font-family:var(--mono);font-size:13px;padding:7px 10px;border:1px solid var(--hairline);border-radius:7px;background:var(--card);color:var(--ink)">
+                  <option value="dist" selected>Distance-based score (02a)</option>
+                  <option value="rel">Relative score</option>
+                  <option value="rrf">Reciprocal rerank</option>
+                  <option value="simple">Simple (default)</option>
+                </select>
+              </div>
+              <div class="fine">Inputs are the lesson's local run: vector (cosine) 30-day rule 0.6922, monthly rule 0.5373; BM25 30-day rule 2.3898, prorated rule 1.9076. Final cut 2, one query. Ties keep list order.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-rank">3rd</span> <small>PLACE FOR THE PRORATED RULE</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">30-day rule</div><div class="v" id="o-a">0.6667</div></div>
+                <div class="out-cell"><div class="k">Monthly rule</div><div class="v" id="o-b">0.2000</div></div>
+                <div class="out-cell"><div class="k">Prorated rule</div><div class="v" id="o-c">0.1333</div></div>
+                <div class="out-cell"><div class="k">Answer kept?</div><div class="v" id="o-k">No</div></div>
+              </div>
+              <div class="bench" id="o-bench">Kept: 30-day rule, monthly rule.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Three behaviours behind the table</h3>
+        <div class="steps">
+          <div class="step">
+            <h4>With two hits per list, distance-based scaling ignores the gap</h4>
+            <p>Two scores have a mean halfway between them and a standard deviation of half their difference, so mean ± 3 standard deviations always maps the better one to <strong>2/3</strong> and the worse to <strong>1/3</strong>. In a check with fixed scores, dropping the vector runner-up from 0.80 to 0.10 left every fused score unchanged. The weights then decide the order: 0.6 × 1/3 = 0.2 for the vector runner-up beats 0.4 × 1/3 = 0.1333 for the BM25 runner-up. Flip the weights to 0.4 and 0.6 and the prorated rule takes second place at 0.2.</p>
+          </div>
+          <div class="step">
+            <h4>Relative score with two hits sends every runner-up to 0</h4>
+            <p>Min-max over two points gives 1 and 0. Both second places score 0 here, and the cut falls between equal scores.</p>
+          </div>
+          <div class="step">
+            <h4>Reciprocal rerank drops the weights</h4>
+            <p>The constant is 60 and ranks start at 0, so a node first in one list scores 1/60. The T6.1 ensemble multiplies each term by its weight and counts ranks from 1, so the two "RRF" scores are not interchangeable.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: same name, different formula</span>
+          <p><code>02a</code>'s note says reciprocal rerank is unsuitable "since there is no normalization". Rank fusion never looks at the scores, and their scales cannot hurt it; the mode where scales collide is simple, the default. Lesson 3 of T6.1 works through score and rank fusion in general; in LlamaIndex the same mode names carry different constants.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Score direction: the flipped score</h2></div>
+        <p>Every fusion mode assumes a higher score is better. <code>02a</code>'s vector retriever comes from the default in-memory store, which returns cosine similarity, so the assumption holds. Wire the notebook's FAISS store in properly (lesson 1 of T6.6) and it stops holding: a flat L2 index returns squared L2 distances as the score, where <strong>lower is better</strong>.</p>
+        <p>The same three handbook sentences, retrieved for the 45-day question through two FAISS indexes:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Sentence</th><th>Inner-product score</th><th>Scaled (relative)</th><th>L2 score</th><th>Scaled (relative)</th></tr></thead>
+          <tbody>
+            <tr><td>30-day full-refund rule</td><td class="num">0.6922</td><td class="num">1.0</td><td class="num">0.6155</td><td class="num">0.0</td></tr>
+            <tr><td>Monthly plans are not refundable</td><td class="num">0.5373</td><td class="num">0.0640</td><td class="num">0.9254</td><td class="num">0.9363</td></tr>
+            <tr><td>Prorated rule</td><td class="num">0.5267</td><td class="num">0.0</td><td class="num">0.9465</td><td class="num">1.0</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The order is the same; the scale runs the other way. On unit-length vectors the squared distance is 2 minus twice the cosine (2 − 2 × 0.6922 = 0.6156). Feed the L2 list to relative score and the nearest sentence scales to 0 while the farthest gets the full weight. The lesson calls this the <strong>flipped score</strong>, the fusion cousin of the flipped threshold in lesson 1 of T6.1.</p>
+        <div class="callout green">
+          <span class="lbl">Fix</span>
+          <p>Use an inner-product index on normalised vectors, which returns cosine similarity, and print each retriever's raw scores once before trusting the fused list.</p>
+        </div>
+
+        <h3>The BM25 side differs too</h3>
+        <p>LlamaIndex's BM25 retriever uses an English stemmer, English stop words and a word pattern of two or more characters, so "refund" in the question matches "refunds" in the prorated rule. LangChain's splits on whitespace and would not match them: the token mismatch from lesson 2 of T6.1, already fixed here.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The 45-day question, four ways</h2></div>
+        <p>The vector side (<code>all-MiniLM-L6-v2</code>, run locally in place of the notebook's OpenAI model) returns the 30-day rule at 0.6922 and the monthly rule at 0.5373. BM25 returns the 30-day rule at 2.3898 and the prorated rule at 1.9076. Fused by the real fusion retriever with <code>02a</code>'s settings:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Mode</th><th>Fused top 2</th><th>Prorated rule</th></tr></thead>
+          <tbody>
+            <tr><td>Distance-based score</td><td>30-day rule 0.6667, monthly 0.2000</td><td class="num">3rd, 0.1333</td></tr>
+            <tr><td>Relative score</td><td>30-day rule 1.0, monthly 0.0</td><td class="num">3rd, 0.0</td></tr>
+            <tr><td>Reciprocal rerank</td><td>30-day rule 0.0333, monthly 0.0164</td><td class="num">3rd, tied at 0.0164</td></tr>
+            <tr><td>Simple</td><td>30-day rule 2.3898, prorated 1.9076</td><td class="num">2nd</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Distance-based fusion, stage by stage</h3>
+        <ol>
+          <li><strong>Two lists.</strong> Vector: 30-day rule 0.6922, monthly rule 0.5373. BM25: 30-day rule 2.3898, prorated rule 1.9076.</li>
+          <li><strong>Scale each list on its own.</strong> Both lists become 2/3 for the first hit and 1/3 for the second, whatever the gap.</li>
+          <li><strong>Weight and sum.</strong> 30-day rule 0.6 × 2/3 + 0.4 × 2/3 = 0.6667; monthly rule 0.6 × 1/3 = 0.2000; prorated rule 0.4 × 1/3 = 0.1333.</li>
+          <li><strong>Cut to 2.</strong> Kept: the 30-day rule and the monthly rule. Dropped: the prorated rule, the only sentence that answers the question.</li>
+        </ol>
+        <p>Only simple keeps the answer, and for the wrong reason: it compares a BM25 score with a cosine similarity, and BM25 scores run higher. The lesson calls that <strong>scale collision</strong>.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Scale collision</div>
+            <span class="k">Risk</span>
+            <p class="small">The default simple mode compares raw BM25 scores with cosine similarities; BM25 wins by scale, not relevance.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Set the mode explicitly; use reciprocal rerank when the lists' scales differ.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Print each retriever's raw scores once and look at their ranges.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The flattened gap</div>
+            <span class="k">Risk</span>
+            <p class="small">With two hits per list, both score modes map every list to fixed values and the weights alone decide the order.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Retrieve deeper than 2 per list so min-max has more than two points to scale.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check the answer's fused rank on golden questions, not only the top hit.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The flipped score</div>
+            <span class="k">Risk</span>
+            <p class="small">A flat L2 FAISS index returns distances; fusion scales the nearest sentence to 0.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Inner-product index on normalised vectors.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Confirm the top raw score is the largest number in the list before fusing.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <p>The lesson's checklist for Larkspur's hybrid port:</p>
+        <div class="choice"><span class="tick">✓</span><p><b>Set every argument.</b> Number of queries, final <code>similarity_top_k</code>, mode and weights; never rely on the defaults. A port that sets only the retrievers and weights generates 3 extra queries, runs 8 retrievals, cuts to 2 and uses simple mode.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Retrieve deeper than 2 per list.</b> Min-max modes need more than two points to scale.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use reciprocal rerank when the lists' scales differ</b>, knowing it ignores weights.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use an inner-product index on normalised vectors</b> for FAISS, and print each retriever's raw scores once before trusting the fused list.</p></div>
+        <p class="muted small" style="margin-top:14px">Fusion decides which nodes come back. Lesson 3 of T6.6 reorders and trims them before the model reads them.</p>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain a hybrid port in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the retrievers</h4><p>Dense for meaning, BM25 for exact terms; say what each catches that the other misses.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Pick the merge</h4><p>Score fusion needs comparable scales; rank fusion ignores scores. Say which you chose and why.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Set the depth and cut</h4><p>Retrieve deep enough per list for scaling to mean something; set the final cut explicitly.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Check score direction</h4><p>Similarity or distance? Every fusion mode assumes higher is better.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Account for query generation</h4><p>Extra generated queries add an LLM call and multiply retrievals; turn them on deliberately.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Measure the answer's rank</h4><p>Track where the answering chunk lands after fusion on golden questions, not only hit rate at the top.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Fusion choice</strong></td><td>Relative, distance-based, reciprocal rerank or simple; what each does with scores and weights.</td></tr>
+            <tr><td><strong>Defaults</strong></td><td>Four queries, a cut of 2, simple mode; why a port should set all of them.</td></tr>
+            <tr><td><strong>Score hygiene</strong></td><td>Direction (similarity or distance), scale per retriever, normalised vectors.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Retrievals per question = queries × retrievers; one LLM call when generation is on.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Recall of the answering chunk after fusion, on a golden set, per mode.</td></tr>
+            <tr><td><strong>Portability</strong></td><td>The same mode name ("RRF") can use a different constant, rank origin and weighting across frameworks.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson's numbers come from one question, a local embedding model and one release; <code>02a</code>'s OpenAI model scores differently, and other questions can rank the modes in another order. Two hits per list is the worst case for the score modes. Measuring the answer's fused rank across a golden set is an extension to <em>propose</em>, not something the notebook runs.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment. Try each fusion mode and print both retrievers' raw scores before fusing.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Fusion retrieval with LlamaIndex</h4>
+            <p class="small muted">A vector retriever and a BM25 retriever merged by the query fusion retriever, weights 0.6 and 0.4, distance-based score mode.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/mandatory/notebook/02a_fusion_retrieval_with_llamaindex.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/mandatory/notebook/02a_fusion_retrieval_with_llamaindex.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook embeds with an OpenAI model, so its scores differ from the local <code>all-MiniLM-L6-v2</code> run quoted on this page. Leaving the number of queries at its default would add an LLM call per question.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Check the defaults before porting: four queries add an LLM call and multiply retrievals, a final cut of 2 trims the fused list, and the default simple mode compares raw scores across retrievers (scale collision).</li>
+            <li>With two hits per list the score modes flatten the gap and the weights decide the order; reciprocal rerank ignores the weights and counts ranks from 0. On the 45-day question three of four modes drop the answer.</li>
+            <li>Every fusion mode assumes higher is better. Use inner product on normalised vectors rather than L2 distance (the flipped score), and print each retriever's raw scores once.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>A port of the T6.1 hybrid retriever to LlamaIndex sets only the retrievers and weights. What does it do differently from the original?</summary>
+          <div class="a"><p>It generates 3 extra queries with an LLM and runs all four on both retrievers, 8 retrievals per question; it cuts the fused list to 2; and it uses the simple mode, which takes the highest raw score per node and so compares BM25 scores with cosine similarities.</p></div>
+        </details>
+        <details>
+          <summary>In distance-based mode with two hits per list, why does dropping the vector runner-up's score from 0.80 to 0.10 change nothing?</summary>
+          <div class="a"><p>Two scores have a mean halfway between them and a standard deviation of half their difference, so scaling between mean ± 3 standard deviations always maps the better to 2/3 and the worse to 1/3. The gap disappears, and the weights decide the order: 0.6 × 1/3 beats 0.4 × 1/3.</p></div>
+        </details>
+        <details>
+          <summary>A teammate wires FAISS with an L2 index into the fusion retriever in relative-score mode, and the worst sentence starts winning. Why?</summary>
+          <div class="a"><p>The L2 index returns squared distances, where lower is better, but every fusion mode assumes higher is better. Min-max then scales the nearest sentence to 0 and the farthest to 1. Use an inner-product index on normalised vectors, which returns cosine similarity.</p></div>
+        </details>
+        <details>
+          <summary><code>02a</code>'s note calls reciprocal rerank unsuitable because there is no normalisation. Is that right?</summary>
+          <div class="a"><p>No. Rank fusion never looks at the scores, so their scales cannot hurt it. The mode where scales collide is simple, the default. Reciprocal rerank's real catch in LlamaIndex is that it ignores the weights.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Fusion retrieval with QueryFusionRetriever · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var w=document.getElementById('c-w'),mode=document.getElementById('c-mode');
+  var oW=document.getElementById('o-w'),oRank=document.getElementById('o-rank'),
+      oA=document.getElementById('o-a'),oB=document.getElementById('o-b'),
+      oC=document.getElementById('o-c'),oK=document.getElementById('o-k'),
+      oBench=document.getElementById('o-bench');
+  var pNb=document.getElementById('p-nb'),pFlip=document.getElementById('p-flip');
+  var NAMES={a:'30-day rule',b:'monthly rule',c:'prorated rule'};
+  var VEC=[['a',0.6922],['b',0.5373]], BM=[['a',2.3898],['c',1.9076]];
+  function scale(list,m){
+    var s=list.map(function(x){return x[1];});
+    var lo=Math.min.apply(null,s),hi=Math.max.apply(null,s);
+    if(m==='dist'){
+      var mean=s.reduce(function(p,v){return p+v;},0)/s.length;
+      var sd=Math.sqrt(s.reduce(function(p,v){return p+(v-mean)*(v-mean);},0)/s.length);
+      lo=mean-3*sd;hi=mean+3*sd;
+    }
+    return list.map(function(x){return [x[0],hi>lo?(x[1]-lo)/(hi-lo):0];});
+  }
+  function render(){
+    var wv=Math.round(+w.value*10)/10, wb=Math.round((1-wv)*10)/10, m=mode.value;
+    oW.textContent=wv.toFixed(1)+' / '+wb.toFixed(1);
+    var f={a:0,b:0,c:0};
+    if(m==='simple'){
+      VEC.concat(BM).forEach(function(x){f[x[0]]=Math.max(f[x[0]],x[1]);});
+    }else if(m==='rrf'){
+      [VEC,BM].forEach(function(l){l.forEach(function(x,i){f[x[0]]+=1/(60+i);});});
+    }else{
+      scale(VEC,m).forEach(function(x){f[x[0]]+=wv*x[1];});
+      scale(BM,m).forEach(function(x){f[x[0]]+=wb*x[1];});
+    }
+    var order=['a','b','c'].sort(function(x,y){return Math.round(f[y]*1e4)-Math.round(f[x]*1e4);});
+    var r=order.indexOf('c')+1, kept=r<=2;
+    var tie=Math.round(f[order[1]]*1e4)===Math.round(f[order[2]]*1e4);
+    oA.textContent=f.a.toFixed(4);oB.textContent=f.b.toFixed(4);oC.textContent=f.c.toFixed(4);
+    oRank.textContent=['1st','2nd','3rd'][r-1];
+    oK.textContent=kept?'Yes':'No';
+    oBench.innerHTML='Kept by the cut of 2: <b>'+NAMES[order[0]]+', '+NAMES[order[1]]+'</b>.'
+      +(tie?' Second and third tie; the earlier list wins.':'')
+      +(m==='rrf'?' Reciprocal rerank ignores the weights.':'')
+      +(m==='simple'?' Simple compares raw BM25 scores with cosine similarities: scale collision.':'');
+    pNb.classList.toggle('on',wv===0.6);
+    pFlip.classList.toggle('on',wv===0.4);
+  }
+  w.addEventListener('input',render);mode.addEventListener('change',render);
+  pNb.addEventListener('click',function(){w.value=0.6;render();});
+  pFlip.addEventListener('click',function(){w.value=0.4;render();});
+  render();
+})();
+</script>
+</body>
+</html>

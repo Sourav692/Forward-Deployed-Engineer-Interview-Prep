@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relevant segment extraction — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Let reranker scores decide how much contiguous text to send: the penalty, the best-segment search, the gapped cluster and a reported benchmark. An interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.3</span><span class="c-mid">Post-Retrieval Optimisation &amp; Reranking</span><span class="c-mid">/</span><span class="c-sm">Lesson 6</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.3 · Lesson 6 · Optional</div>
+    <h1>Relevant segment extraction</h1>
+    <p class="standfirst">Let the reranker’s scores decide how much contiguous text to send, instead of a fixed window. This guide covers why relevant chunks cluster, how a penalty turns chunk scores into a best-segment search, the gapped cluster that top-k misses, how to read a benchmark you did not run, and how to explain it in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.3 Post-Retrieval Optimisation &amp; Reranking</b></span>
+      <span>Notebook <b>06a relevant segment extraction</b> (optional)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Relevant chunks <em>cluster</em> within their documents. Subtract a penalty from each chunk’s reranker value and send the contiguous runs with the highest sums, low-scored chunks inside a cluster included.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Three ways to fill the prompt</a>
+      <a href="#s3"><span class="n">03</span> The RSE pipeline</a>
+      <a href="#s4"><span class="n">04</span> The best segment, by hand</a>
+      <a href="#s5"><span class="n">05</span> The annual report and the gain</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: one window size for every question</h2></div>
+        <p>Lesson 5 of T6.3’s window grows every hit by the same amount. A factoid answer needs no neighbours; a financial statement spread over a dozen chunks needs all of them. A fixed window serves neither well.</p>
+        <p><strong>Relevant segment extraction</strong> (RSE) lets the reranker’s scores decide how much to send. It rests on one observation from notebook <code>06a</code>:</p>
+        <div class="callout blue">
+          <span class="lbl">The observation</span>
+          <p>“Relevant chunks tend to be clustered within their original documents.” RSE finds those clusters and sends each as one contiguous segment, in document order, including chunks between two relevant ones that the reranker scored low.</p>
+        </div>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Answers come in different sizes: one sentence for a factoid, a dozen chunks for a set of statements. How do you send as much contiguous text as each question needs, without fixing the chunk size or the window in advance?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Three ways to fill the prompt</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Top-k chunks, or a fixed window</h3>
+            <ul>
+              <li>Send the chunks scored relevant, ranked by score.</li>
+              <li>Or grow each hit by one neighbour each side (lesson 5).</li>
+              <li>The amount of text per hit is fixed before the question arrives.</li>
+            </ul>
+            <p class="fitline">Fits when answers are <b>one chunk long</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Relevant segment extraction</h3>
+            <ul>
+              <li>Score every chunk of the document, then subtract a penalty.</li>
+              <li>Send the contiguous runs whose values sum highest, in document order.</li>
+              <li>The scores decide the length of each segment.</li>
+            </ul>
+            <p class="fitline">Fits when answers <b>span many chunks</b>, and still returns one chunk for a factoid.</p>
+          </div>
+        </div>
+        <h3>The same stretch of document, three ways</h3>
+        <p>The annual report’s consolidated financial statements question, chunks 320 to 339:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Method</th><th>Sends</th><th>Order</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Top-k chunks</strong></td><td>The chunks scored relevant, ranked by score: 7 of the 20 in this stretch</td><td>By score, not by page</td><td>The statements arrive in pieces, with the low-scored chunks between them missing</td></tr>
+            <tr><td><strong>Fixed window</strong> (lesson 5)</td><td>Each hit with one neighbour each side</td><td>By page inside each window; adjacent windows overlap</td><td>Gaps of one chunk close; longer gaps stay open, and shared chunks repeat until windows are merged</td></tr>
+            <tr><td><strong>RSE</strong></td><td>Chunks 323 to 336 as one segment, plus shorter segments from elsewhere</td><td>Document order</td><td>The whole run of statements, gaps included, with three bonus chunks past 333</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The top-k and window rows describe what those methods do to this stretch; <code>06a</code> runs only RSE on it.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The RSE pipeline in <code>06a</code></h2></div>
+        <p><code>06a</code> runs RSE on Nike’s 2023 annual report, with the query <em>Nike consolidated financial statements</em>, in four steps:</p>
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 210" role="img" aria-label="The RSE pipeline: chunk with no overlap at 800 characters, rerank every chunk with a beta transform and a rank decay, subtract a penalty of 0.2, and find the best contiguous segments under caps enforced in code of 20 chunks per segment, 30 in total and a minimum value of 0.7">
+            <defs>
+              <marker id="rG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="rA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <rect x="8" y="20" width="200" height="64" rx="8" class="dg-nodeB"/>
+            <text x="108" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">chunk, overlap 0</text>
+            <text x="108" y="65" text-anchor="middle" class="dg-label" fill="#0B7A5C">800 characters</text>
+            <line x1="208" y1="52" x2="234" y2="52" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#rG)"/>
+            <rect x="238" y="20" width="204" height="64" rx="8" class="dg-nodeB"/>
+            <text x="340" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">rerank every chunk</text>
+            <text x="340" y="65" text-anchor="middle" class="dg-label" fill="#0B7A5C">beta 0.4, decay 30</text>
+            <line x1="442" y1="52" x2="468" y2="52" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#rG)"/>
+            <rect x="472" y="20" width="200" height="64" rx="8" class="dg-nodeB"/>
+            <text x="572" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">subtract a penalty</text>
+            <text x="572" y="65" text-anchor="middle" class="dg-label" fill="#0B7A5C">0.2 per chunk</text>
+            <line x1="672" y1="52" x2="698" y2="52" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#rG)"/>
+            <rect x="702" y="20" width="210" height="64" rx="8" class="dg-nodeB"/>
+            <text x="807" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">best contiguous runs</text>
+            <text x="807" y="65" text-anchor="middle" class="dg-label" fill="#0B7A5C">sum of chunk values</text>
+            <rect x="532" y="130" width="380" height="64" rx="8" class="dg-warn"/>
+            <text x="722" y="157" text-anchor="middle" class="dg-label" fill="#9A4A0A">caps in code: 20 chunks per segment</text>
+            <text x="722" y="175" text-anchor="middle" class="dg-label" fill="#9A4A0A">30 chunks in total, minimum value 0.7</text>
+            <line x1="807" y1="128" x2="807" y2="88" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#rA)"/>
+            <text x="20" y="157" class="dg-label" fill="#8A90A0">repeat until no segment</text>
+            <text x="20" y="175" class="dg-label" fill="#8A90A0">clears the minimum value</text>
+          </svg>
+          <figcaption>The RSE pipeline in 06a. Amber marks the limits the search enforces in code.</figcaption>
+        </figure>
+        <div class="steps">
+          <div class="step">
+            <h4>Chunk with no overlap</h4>
+            <p>800-character chunks, overlap 0. Without overlap, joining neighbouring chunks rebuilds the original text exactly.</p>
+          </div>
+          <div class="step">
+            <h4>Score every chunk</h4>
+            <p>Cohere’s hosted reranker (<code>rerank-english-v3.0</code> in the notebook) scores each chunk against the query. The scores bunch near 0 and 1. A beta transform with both shape parameters at 0.4 spreads them out, and each is multiplied by a decay on its rank, e to the minus rank over 30: rank counts as well as score.</p>
+            <p class="small muted"><strong>Trade-off:</strong> every chunk of the document goes through the reranker, not only the top few.</p>
+          </div>
+          <div class="step">
+            <h4>Subtract a penalty</h4>
+            <p>0.2 per chunk, which makes irrelevant chunks negative and relevant ones positive.</p>
+          </div>
+          <div class="step">
+            <h4>Find the best segments</h4>
+            <p>A segment’s value is the sum of its chunk values. Finding the best one is a constrained maximum-sum run: the maximum subarray problem with limits on length.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>The best segment, by hand</h2></div>
+        <p><code>06a</code>’s worked example has five chunk values after the penalty, with chunks numbered from 0:</p>
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="Five chunk values after the penalty: minus 0.2, minus 0.2, 0.4, 0.8 and minus 0.1. The best segment is chunks 2 to 3 with a value of 1.2">
+            <rect x="420" y="34" width="260" height="128" rx="8" class="dg-nodeB" stroke-dasharray="5 3"/>
+            <text x="550" y="22" text-anchor="middle" class="dg-label" fill="#0B7A5C">best segment: chunks 2 to 3, value 1.2</text>
+            <line x1="150" y1="150" x2="840" y2="150" stroke="#8A90A0" stroke-width="1"/>
+            <text x="140" y="154" text-anchor="end" class="dg-label" fill="#8A90A0">0</text>
+            <rect x="180" y="150" width="100" height="20" rx="3" class="dg-node"/>
+            <rect x="310" y="150" width="100" height="20" rx="3" class="dg-node"/>
+            <rect x="440" y="110" width="100" height="40" rx="3" class="dg-nodeB"/>
+            <rect x="570" y="70" width="100" height="80" rx="3" class="dg-nodeB"/>
+            <rect x="700" y="150" width="100" height="10" rx="3" class="dg-node"/>
+            <text x="230" y="186" text-anchor="middle" class="dg-label">−0.2</text>
+            <text x="360" y="186" text-anchor="middle" class="dg-label">−0.2</text>
+            <text x="490" y="102" text-anchor="middle" class="dg-label" fill="#0B7A5C">0.4</text>
+            <text x="620" y="62" text-anchor="middle" class="dg-label" fill="#0B7A5C">0.8</text>
+            <text x="750" y="176" text-anchor="middle" class="dg-label">−0.1</text>
+            <text x="230" y="214" text-anchor="middle" class="dg-label" fill="#8A90A0">chunk 0</text>
+            <text x="360" y="214" text-anchor="middle" class="dg-label" fill="#8A90A0">chunk 1</text>
+            <text x="490" y="214" text-anchor="middle" class="dg-label" fill="#8A90A0">chunk 2</text>
+            <text x="620" y="214" text-anchor="middle" class="dg-label" fill="#8A90A0">chunk 3</text>
+            <text x="750" y="214" text-anchor="middle" class="dg-label" fill="#8A90A0">chunk 4</text>
+          </svg>
+          <figcaption>Five chunk values and the best segment.</figcaption>
+        </figure>
+        <p>Checking each candidate run is quick arithmetic:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Segment (chunks)</th><th>Sum</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>2 to 3</td><td class="num">0.4 + 0.8 = 1.2</td><td><strong>Best</strong></td></tr>
+            <tr><td>2 to 4</td><td class="num">1.2 − 0.1 = 1.1</td><td>Adding chunk 4 subtracts</td></tr>
+            <tr><td>1 to 3</td><td class="num">−0.2 + 1.2 = 1.0</td><td>Adding chunk 1 subtracts</td></tr>
+            <tr><td>3 alone</td><td class="num">0.8</td><td></td></tr>
+            <tr><td>0 to 4</td><td class="num">0.7</td><td>The whole list</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The search returns chunks 2 to 3 with a value of 1.2. No other run of chunks outside it has a positive sum, and the search stops after one segment.</p>
+        <div class="callout green">
+          <span class="lbl">Why the penalty matters</span>
+          <p>Without it every value is positive, so adding a chunk never lowers a sum and segments grow until a cap stops them. The penalty makes an irrelevant chunk cost something, so a segment grows only while its neighbours pay their way.</p>
+        </div>
+        <h3>On the full report</h3>
+        <p>The search runs by brute force under three limits, and repeats until no segment clears the minimum:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting in <code>06a</code></th><th>Value</th><th>What it bounds</th></tr></thead>
+          <tbody>
+            <tr><td><code>max_length</code></td><td class="num">20 chunks</td><td>One segment</td></tr>
+            <tr><td><code>overall_max_length</code></td><td class="num">30 chunks</td><td>All segments together: 24,000 characters at 800 per chunk</td></tr>
+            <tr><td><code>minimum_value</code></td><td class="num">0.7</td><td>The sum a segment needs to be returned</td></tr>
+            <tr><td>Penalty</td><td class="num">0.2</td><td>Subtracted from every chunk’s value</td></tr>
+            <tr><td>Rank decay</td><td class="num">30</td><td>e to the minus rank over 30</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The annual report, the reported gain and the failures</h2></div>
+        <h3>The gapped cluster</h3>
+        <p>Only 7 of chunks 320 to 339 were marked relevant, yet chunks 323 to 333 all hold the consolidated financial statements. The first segment is 323 to 336. The authors judged 323 to 333 the ideal segment: the search added three bonus chunks at the end.</p>
+        <p>Top-k retrieval would have left out the low-scored chunks inside the cluster. This is the <strong>gapped cluster</strong>: relevant text interrupted by chunks a reranker scores low on their own. A segment’s value is a sum, so a strong cluster carries them.</p>
+        <p>When only one chunk is relevant, there is no cluster to join, and RSE returns that chunk on its own. It behaves like top-k retrieval on factoid questions and like a large chunk on broad ones, without fixing the chunk size in advance.</p>
+
+        <h3>The reported gain</h3>
+        <p><code>06a</code> reports its authors’ evaluation on their KITE benchmark: 50 questions across four document collections (AI papers, cloud-company 10-Ks, a company handbook and Supreme Court opinions), each answer graded 0 to 10 by an LLM. RSE is compared with top-k retrieval at <code>k = 20</code>, with the same Cohere reranker and the same generation model in both.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Configuration</th><th>Average score (0 to 10)</th><th>Context length</th></tr></thead>
+          <tbody>
+            <tr><td>Top-k, <code>k = 20</code></td><td class="num">4.72</td><td>Roughly equal, as the notebook reports</td></tr>
+            <tr><td>RSE</td><td class="num">6.73</td><td>Roughly equal, as the notebook reports</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The gain does not come from sending more text.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Quoting a benchmark you did not run</div>
+            <span class="k">Risk</span>
+            <p class="small">The KITE scores are the authors’, graded by an LLM. The per-dataset table does not add up to its averages (two cells read 45.5 and 45.4 on a 0 to 10 scale).</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Quote only the averages, and label them as reported.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Measure RSE on your own golden set before relying on it.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Segments longer than the topic</div>
+            <span class="k">Risk</span>
+            <p class="small">On a corpus of short sections, 20 chunks per segment would span several topics; the annual report run already added three bonus chunks.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Cap segment length at a section’s chunk count.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Inspect returned segments against section boundaries.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Overlap breaks the rebuild</div>
+            <span class="k">Risk</span>
+            <p class="small">With overlapping chunks, joining neighbours repeats text, as lesson 5’s join showed.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Chunk with overlap 0, so segments rebuild the text exactly.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">A joined segment equals the source span.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Budget</span>
+          <p>RSE spends the context budget from lesson 4 in a bounded way: at <code>06a</code>’s settings, at most 30 chunks of 800 characters, 24,000 characters in all. Cap the total to what the generation prompt holds after the instructions.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <p>The lesson’s plan for RSE on the Larkspur handbook:</p>
+        <div class="choice"><span class="tick">✓</span><p><b>Chunk each handbook section with no overlap.</b> Segments then rebuild the text exactly.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cap segment length at a section’s chunk count.</b> Larkspur’s sections are short, and 20 chunks per segment would span several topics.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cap the total.</b> Size it to what the generation prompt holds after the instructions.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Compare with lesson 5’s windows on the golden set.</b> On a handbook of one-sentence rules, the two may send the same text.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Send segments in document order.</b> The model reads the statements as the report prints them, not ranked by score.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the mismatch</h4><p>Answers vary in length; a fixed chunk or window does not.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>State the observation</h4><p>Relevant chunks cluster within their documents, with low-scored chunks inside the cluster.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Walk the pipeline</h4><p>No-overlap chunks, rerank every chunk, subtract a penalty, find the best contiguous runs.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Do one by hand</h4><p>−0.2, −0.2, 0.4, 0.8, −0.1 gives chunks 2 to 3 at 1.2; extending either way subtracts.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Bound it</h4><p>20 chunks per segment, 30 in total, minimum value 0.7: at most 24,000 characters.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Treat the gain as a claim</h4><p>4.72 to 6.73 on KITE is reported, not reproduced. Measure on your own golden set.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Chunking</strong></td><td>Overlap 0 so segments rebuild text exactly; chunk size chosen once, segment length left to the scores.</td></tr>
+            <tr><td><strong>Scoring</strong></td><td>Rerank every chunk; beta transform to spread scores; rank decay; penalty to make irrelevant chunks negative.</td></tr>
+            <tr><td><strong>Search</strong></td><td>Constrained maximum-sum run, repeated until no segment clears the minimum value.</td></tr>
+            <tr><td><strong>Cost and latency</strong></td><td>A reranker pass over every chunk of the document; a bounded total of 30 chunks.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Reported KITE averages against your own golden set; compare with windows on short sections.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The cluster evidence is one document and one question, <code>06a</code>’s annual-report query: it shows the mechanism, not how often relevant text clusters in other corpora. The KITE scores are the authors’; the notebook ships without outputs and needs a hosted reranker key to run. The 0.2 penalty, the decay of 30 and the segment caps come from the notebook’s tuning, which it describes as working well empirically. Present RSE for Larkspur as something you would measure first.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Relevant segment extraction</h4>
+            <p class="small muted">No-overlap chunking, reranker scores with a beta transform and rank decay, the penalty and the constrained best-segment search on an annual report.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/optional/notebook/06a_relevant_segment_extraction.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/optional/notebook/06a_relevant_segment_extraction.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook calls a hosted reranker on every chunk of the document and needs that provider’s API key.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Relevant chunks cluster within their documents. RSE subtracts a penalty from each chunk’s reranker value and sends the contiguous runs with the highest sums, including low-scored chunks inside a cluster.</li>
+            <li>Chunk with no overlap, so joined neighbours rebuild the original text exactly. RSE then acts like top-k on factoid questions and like a large chunk on broad ones.</li>
+            <li>The KITE gain (average 4.72 to 6.73) is the authors’ number, not a course measurement. Cap segment length and total chunks to fit your prompt.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Chunk values after the penalty are −0.2, −0.2, 0.4, 0.8 and −0.1. Which segment does RSE return, and why does it not extend to chunk 4?</summary>
+          <div class="a"><p>Chunks 2 to 3, with a value of 0.4 + 0.8 = 1.2. Extending to chunk 4 adds −0.1 and lowers the sum to 1.1, and extending back to chunk 1 adds −0.2. No other run outside the segment has a positive sum, so the search stops after one segment.</p></div>
+        </details>
+        <details>
+          <summary>Only 7 of the annual report’s chunks 320 to 339 were marked relevant, yet RSE returns 323 to 336. Why include chunks the reranker scored low?</summary>
+          <div class="a"><p>Relevant chunks cluster, and the consolidated financial statements run through chunks 323 to 333. Some chunks inside that run score low on their own, but a segment’s value is the sum of its chunks, so a strong cluster carries them. Top-k would have dropped them and sent the statements with gaps.</p></div>
+        </details>
+        <details>
+          <summary>Should Larkspur adopt RSE because KITE’s average rose from 4.72 to 6.73?</summary>
+          <div class="a"><p>Not on that basis. The scores are the authors’ own, on their benchmark, graded by an LLM, and the notebook’s per-dataset table does not even add up to its averages. Run RSE against the current pipeline on Larkspur’s golden set, with segment caps sized to the handbook’s short sections.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Relevant segment extraction · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

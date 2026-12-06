@@ -14,6 +14,11 @@
 > - **Explain** the modality gap, and why one shared ranking hides the right figure.
 > - **Choose** between separate quotas, one modality and a text model for text.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/multimodal-rag/shared-text-image-embedding-space-with-clip.html
+title: Shared text–image embedding space with CLIP
+```
+
 [T6.4](../end-to-end-rag-systems/end-to-end-rag-systems-overview.md) built a system over text and tables. Larkspur's status reports also carry charts: monthly availability as bars, refund times by month, a server table as an image. A text-only pipeline drops them at load time, so *Which month missed the 99.95% availability target?* has no evidence in the index at all.
 
 **CLIP** has two encoders, one for text and one for images, trained together so that an image and a caption describing it land close in the same vector space (Radford et al., *Learning Transferable Visual Models From Natural Language Supervision*, 2021). That shared space is a **joint embedding space**: a text question can retrieve an image directly. With `openai/clip-vit-base-patch32`, notebook `01a`'s model, both encoders end in a 512-dimension vector. The notebook normalises each to unit length, so a dot product is a cosine.

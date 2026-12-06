@@ -13,6 +13,11 @@
 > - **Explain** which embedding calls run the LLM and which pass straight through.
 > - **Decide** whether HyDE suits a private corpus, with a test rather than an assumption.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/query-transformation-and-routing/hyde-embed-a-hypothetical-answer.html
+title: HyDE: embed a hypothetical answer
+```
+
 Lessons 2 to 4 of T6.2 changed the question's words or its scope. The result was still a question: short, interrogative, unlike the passage that answers it. Lesson 1 of T6.2 called that the shape half of the [query–document asymmetry](query-rewriting-and-expansion.md#lesson-query-document-asymmetry).
 
 **HyDE** (Hypothetical Document Embeddings, Gao et al., [arXiv:2212.10496](https://arxiv.org/abs/2212.10496)) attacks the shape. Instead of embedding the question, it asks an LLM to write an answer, embeds that answer, and searches with its vector. An invented answer is declarative, long and full of the vocabulary documentation uses, so it lands nearer the real passage than the question does:

@@ -13,6 +13,11 @@
 > - **Do** the arithmetic on calls and ties for a candidate list of 15.
 > - **Choose** a reranker for Larkspur by traffic and stakes.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/llm-reranking-vs-cross-encoder-reranking.html
+title: LLM reranking vs cross-encoder reranking
+```
+
 Lesson 2 of T6.3 showed a cross-encoder demoting a near miss by reading question and chunk together. An LLM reads them together too, and it can also follow an instruction. Larkspur's handbook holds an archived refund policy alongside the current one; "prefer the current policy" is an instruction no cross-encoder can take.
 
 An LLM can rerank in two ways, and this module shows both:

@@ -13,6 +13,11 @@
 > - **Diagnose** three things the schema does not guarantee: support, per-claim links and verbatim quotes.
 > - **Verify** citations in code, and track the failure rate.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/end-to-end-rag-systems/answers-with-sources-and-per-claim-citations.html
+title: Answers with sources and per-claim citations
+```
+
 Lesson 1 of T6.4's chain answered from five chunks and then threw them away. A Larkspur agent reading *Yes, annual plans are refundable within 30 days* has no way to see which handbook passage said so, or whether one did.
 
 Both lesson 2 of T6.4 notebooks first run the [T5.6](/learn/llm-and-retrieval/advanced-indexing-strategies/advanced-indexing-strategies-overview) contextual retrieval notebook ([lesson 5 of T5.6](/learn/llm-and-retrieval/advanced-indexing-strategies/context-aware-chunks-contextual-headers-and-contextual-retrieval#lesson-contextual-retrieval)). That run builds the index the citations depend on, and writes four metadata fields on every chunk:

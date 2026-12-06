@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maximal Marginal Relevance for diversity — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How MMR trades relevance for diversity one pick at a time, how lambda and fetch_k steer it, and the failures diversity cannot fix: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.1</span><span class="c-mid">Retrievers &amp; Hybrid Search</span><span class="c-sm">/</span><span class="c-sm">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.1 · Lesson 4</div>
+    <h1>Maximal Marginal Relevance for diversity</h1>
+    <p class="standfirst">Plain top-k fills the context with chunks that are close to the question and to each other. MMR charges every pick for what is already picked. This guide covers the loop, the two knobs that steer it, the two failures diversity cannot fix, and how to explain the tuning in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.1 Retrievers &amp; Hybrid Search</b></span>
+      <span>Based on <b>Carbonell and Goldstein</b> (SIGIR 1998)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>MMR buys diversity by spending relevance, one pick at a time. Tune <em>λ and the candidate pool</em> on golden questions, and remove stale versions before it runs: MMR measures similarity, <em>never freshness</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Top-k or MMR</a>
+      <a href="#s3"><span class="n">03</span> The MMR loop</a>
+      <a href="#s4"><span class="n">04</span> The two knobs</a>
+      <a href="#s5"><span class="n">05</span> One trace + failure cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> Explaining it in an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways &amp; self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: redundant top-k</h2></div>
+        <p>Lesson 3 of T6.1 merged two ranked lists into one. Whatever the merge, the top of a ranked list tends to hold chunks that are near each other as well as near the question.</p>
+        <p>Larkspur's handbook index holds the current refund policy and, left over from a migration, last year's. The old text reads "full refund within 14 days … less than 50 GB"; today's reads "30 days … less than 100 GB". A customer asks:</p>
+        <div class="callout blue">
+          <span class="lbl">The example question</span>
+          <p>“Can I get my money back on an annual plan and how long does it take?”</p>
+        </div>
+        <p>Plain top-3 returns both refund-window versions and the refund-timing chunk. Two of three slots say nearly the same thing, and one of them is wrong.</p>
+        <p>The lesson calls this <strong>redundant top-k</strong>: the nearest chunks are near each other too, so the model gets fewer distinct facts for the same tokens. Overlapping chunks from the splitter in T5.3 cause it, and so does one rule repeated in two documents.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you stop near-copies from filling a fixed number of context slots, <strong>without throwing away evidence the question needs</strong>?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to choose k chunks</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Plain top-k</span>
+            <h3>Score each chunk against the question, once</h3>
+            <ul>
+              <li>Every chunk gets one similarity score against the question.</li>
+              <li>The <code>k</code> highest scores are kept: for the refund question, 0.655, 0.654 and so on.</li>
+              <li>No chunk is compared with another, so <strong>near-copies never cost anything</strong>.</li>
+            </ul>
+            <p class="fitline">Result here: <b>both refund-window versions kept</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Maximal Marginal Relevance</span>
+            <h3>Pick one at a time, charging for redundancy</h3>
+            <ul>
+              <li>The first pick is the candidate most similar to the question.</li>
+              <li>Every later pick maximises relevance minus its highest similarity to <strong>any chunk already picked</strong>.</li>
+              <li>The penalty term grows with every pick.</li>
+            </ul>
+            <p class="fitline">Result at λ = 0.7: <b>the near-copy is dropped, the timing chunk stays</b>.</p>
+          </div>
+        </div>
+        <h3>The scoring rule</h3>
+        <div class="formula"><span class="res">next pick</span> <span class="op">=</span> argmax <span class="op">[</span> <span class="v">λ</span> <span class="op">×</span> similarity to the question <span class="op">−</span> <span class="op">(</span>1 <span class="op">−</span> <span class="v">λ</span><span class="op">)</span> <span class="op">×</span> highest similarity to any chunk already picked <span class="op">]</span></div>
+        <p>λ is <code>lambda_mult</code> in LangChain, 0.5 by default. Reading the formula at its ends and middle:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th><code>lambda_mult</code></th><th>What MMR does after the first pick</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1.0</td><td>With no penalty it returns the <code>k</code> most similar candidates: plain similarity search.</td></tr>
+            <tr><td class="num">0.5 (default)</td><td>Relevance and redundancy count equally.</td></tr>
+            <tr><td class="num">0.0</td><td>Relevance drops out; each pick is the candidate least like anything already picked.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted">The first pick is the same at every λ, because nothing is picked yet to be redundant with.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The MMR loop, step by step</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 236" role="img" aria-label="The MMR loop: take the fetch_k nearest candidates, pick the most similar first, score the rest by lambda times relevance minus one minus lambda times redundancy, add the top scorer, and repeat until k chunks are picked">
+            <defs>
+              <marker id="m4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="m4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="82" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="81" y="106" text-anchor="middle" class="dg-label">fetch_k nearest</text>
+            <text x="81" y="124" text-anchor="middle" class="dg-label">candidates</text>
+            <line x1="156" y1="110" x2="186" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#m4a)"/>
+            <rect x="190" y="82" width="150" height="56" rx="8" class="dg-nodeB"/>
+            <text x="265" y="106" text-anchor="middle" class="dg-label" fill="#0B7A5C">pick the most</text>
+            <text x="265" y="124" text-anchor="middle" class="dg-label" fill="#0B7A5C">similar first</text>
+            <line x1="340" y1="110" x2="370" y2="110" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m4b)"/>
+            <rect x="374" y="82" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="474" y="106" text-anchor="middle" class="dg-label" fill="#0B7A5C">score the rest</text>
+            <text x="474" y="124" text-anchor="middle" class="dg-label" fill="#0B7A5C">λ·rel − (1−λ)·red</text>
+            <line x1="574" y1="110" x2="604" y2="110" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m4b)"/>
+            <rect x="608" y="82" width="110" height="56" rx="8" class="dg-nodeB"/>
+            <text x="663" y="106" text-anchor="middle" class="dg-label" fill="#0B7A5C">add the</text>
+            <text x="663" y="124" text-anchor="middle" class="dg-label" fill="#0B7A5C">top scorer</text>
+            <line x1="718" y1="110" x2="728" y2="110" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m4b)"/>
+            <polygon points="800,62 870,110 800,158 730,110" class="dg-node"/>
+            <text x="800" y="114" text-anchor="middle" class="dg-label">k picked?</text>
+            <path d="M 800 62 C 770 14, 520 14, 480 78" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#m4b)"/>
+            <text x="640" y="56" text-anchor="middle" class="dg-label" fill="#0B7A5C">no: the penalty grows</text>
+            <line x1="800" y1="158" x2="800" y2="188" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#m4a)"/>
+            <text x="812" y="178" class="dg-label">yes</text>
+            <rect x="740" y="192" width="120" height="36" rx="8" class="dg-node"/>
+            <text x="800" y="214" text-anchor="middle" class="dg-label">k chunks</text>
+          </svg>
+          <figcaption>The MMR loop. Every pick after the first is charged for its closest match among the chunks already picked.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Take a candidate pool, not the whole index</h4>
+            <p>MMR never searches the whole index. It chooses among the <code>fetch_k</code> nearest chunks, 20 by default. The pool is fixed before any diversity scoring starts, so a chunk outside it can never be picked.</p>
+          </div>
+          <div class="step">
+            <h4>Make the first pick on relevance alone</h4>
+            <p>The candidate most similar to the question goes in first. Nothing is picked yet, so there is no redundancy to charge, and this pick is identical at every λ.</p>
+            <p class="small muted"><strong>Why it matters later:</strong> the first pick decides what everything else is compared against. If it is the wrong one of two near-copies, the right one is penalised.</p>
+          </div>
+          <div class="step">
+            <h4>Score the rest: relevance minus redundancy</h4>
+            <p>For each remaining candidate, take λ times its similarity to the question and subtract (1 − λ) times its highest similarity to any chunk already in the result. A near-copy of a picked chunk carries a large penalty.</p>
+          </div>
+          <div class="step">
+            <h4>Add the top scorer and repeat until k</h4>
+            <p>The winner joins the result and the loop runs again. Each new pick adds one more chunk that later candidates can be redundant with, so the penalty term grows with every pick.</p>
+            <p class="small muted"><strong>Interview phrasing:</strong> “MMR is a greedy re-ranking of a candidate pool: relevance to the question, minus the closest match to what I already kept.”</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Where MMR fits</span>
+          <p><code>04a</code> shows why MMR suits small, overlapping chunks. It splits a LangChain text into 300-character chunks with 50 of overlap, so neighbouring chunks share up to 50 characters, and plain top-k can return two windows onto the same passage.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>The two knobs: λ and the candidate pool</h2></div>
+        <p>Here is the Larkspur question traced through LangChain's own MMR function, with the 19 handbook chunks of this module's lab plus the planted old policy, embedded with <code>all-MiniLM-L6-v2</code>. The two refund-window versions have a cosine similarity of <strong>0.992</strong> with each other, and the question scores them <strong>0.655</strong> and <strong>0.654</strong>.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 262" role="img" aria-label="MMR picks for the refund question with k equals 3 from all 20 chunks: at lambda 1.0 the picks are refund-window, refund-window-old and refund-timing; at 0.7 refund-window, refund-timing and retention; at 0.5 refund-window, incidents and retention; at 0.0 refund-window, err-4102 and incidents">
+            <text x="46" y="24" text-anchor="middle" class="dg-label" fill="#8A90A0">λ</text>
+            <text x="222" y="24" text-anchor="middle" class="dg-label" fill="#8A90A0">pick 1</text>
+            <text x="412" y="24" text-anchor="middle" class="dg-label" fill="#8A90A0">pick 2</text>
+            <text x="602" y="24" text-anchor="middle" class="dg-label" fill="#8A90A0">pick 3</text>
+            <text x="806" y="24" text-anchor="middle" class="dg-label" fill="#8A90A0">evidence kept</text>
+            <!-- row 1.0 -->
+            <text x="46" y="65" text-anchor="middle" class="dg-label">1.0</text>
+            <rect x="132" y="42" width="180" height="36" rx="8" class="dg-nodeB"/>
+            <text x="222" y="65" text-anchor="middle" class="dg-label" fill="#0B7A5C">refund-window</text>
+            <rect x="322" y="42" width="180" height="36" rx="8" class="dg-node"/>
+            <text x="412" y="65" text-anchor="middle" class="dg-label">refund-window-old</text>
+            <rect x="512" y="42" width="180" height="36" rx="8" class="dg-nodeB"/>
+            <text x="602" y="65" text-anchor="middle" class="dg-label" fill="#0B7A5C">refund-timing</text>
+            <text x="806" y="65" text-anchor="middle" class="dg-label">both + stale copy</text>
+            <!-- row 0.7 -->
+            <text x="46" y="117" text-anchor="middle" class="dg-label">0.7</text>
+            <rect x="132" y="94" width="180" height="36" rx="8" class="dg-nodeB"/>
+            <text x="222" y="117" text-anchor="middle" class="dg-label" fill="#0B7A5C">refund-window</text>
+            <rect x="322" y="94" width="180" height="36" rx="8" class="dg-nodeB"/>
+            <text x="412" y="117" text-anchor="middle" class="dg-label" fill="#0B7A5C">refund-timing</text>
+            <rect x="512" y="94" width="180" height="36" rx="8" class="dg-node"/>
+            <text x="602" y="117" text-anchor="middle" class="dg-label">retention</text>
+            <text x="806" y="117" text-anchor="middle" class="dg-label" fill="#0B7A5C">both, no duplicate</text>
+            <!-- row 0.5 -->
+            <text x="46" y="169" text-anchor="middle" class="dg-label">0.5</text>
+            <rect x="132" y="146" width="180" height="36" rx="8" class="dg-nodeB"/>
+            <text x="222" y="169" text-anchor="middle" class="dg-label" fill="#0B7A5C">refund-window</text>
+            <rect x="322" y="146" width="180" height="36" rx="8" class="dg-node"/>
+            <text x="412" y="169" text-anchor="middle" class="dg-label">incidents</text>
+            <rect x="512" y="146" width="180" height="36" rx="8" class="dg-node"/>
+            <text x="602" y="169" text-anchor="middle" class="dg-label">retention</text>
+            <text x="806" y="169" text-anchor="middle" class="dg-label">refund-timing lost</text>
+            <!-- row 0.0 -->
+            <text x="46" y="221" text-anchor="middle" class="dg-label">0.0</text>
+            <rect x="132" y="198" width="180" height="36" rx="8" class="dg-nodeB"/>
+            <text x="222" y="221" text-anchor="middle" class="dg-label" fill="#0B7A5C">refund-window</text>
+            <rect x="322" y="198" width="180" height="36" rx="8" class="dg-node"/>
+            <text x="412" y="221" text-anchor="middle" class="dg-label">err-4102</text>
+            <rect x="512" y="198" width="180" height="36" rx="8" class="dg-node"/>
+            <text x="602" y="221" text-anchor="middle" class="dg-label">incidents</text>
+            <text x="806" y="221" text-anchor="middle" class="dg-label">refund-timing lost</text>
+            <text x="460" y="254" text-anchor="middle" class="dg-label" fill="#8A90A0">green = a chunk the question needs; k = 3, all 20 chunks as the pool</text>
+          </svg>
+          <figcaption>MMR picks for the refund question at four values of λ (LangChain's MMR, all-MiniLM-L6-v2, old policy chunk planted).</figcaption>
+        </figure>
+
+        <h3>Knob one: λ (<code>lambda_mult</code>)</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>λ</th><th>Picks (<code>k = 3</code>, all 20 chunks as the pool)</th><th>Evidence kept</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1.0</td><td><code>refund-window</code>, <code>refund-window-old</code>, <code>refund-timing</code></td><td>Both, plus the stale copy</td></tr>
+            <tr><td class="num">0.9</td><td><code>refund-window</code>, <code>refund-window-old</code>, <code>refund-timing</code></td><td>Both, plus the stale copy</td></tr>
+            <tr><td class="num">0.7</td><td><code>refund-window</code>, <code>refund-timing</code>, <code>retention</code></td><td>Both, no duplicate</td></tr>
+            <tr><td class="num">0.5</td><td><code>refund-window</code>, <code>incidents</code>, <code>retention</code></td><td><code>refund-timing</code> lost</td></tr>
+            <tr><td class="num">0.0</td><td><code>refund-window</code>, <code>err-4102</code>, <code>incidents</code></td><td><code>refund-timing</code> lost</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>At 0.7 MMR does exactly what it is for: the near-copy is dropped and the timing chunk stays. At the default of 0.5 the redundancy penalty also lands on <code>refund-timing</code>, which shares the word "refund" and much of its meaning with the first pick, and an incident-report chunk takes its slot. The lesson calls that <strong>over-diversification</strong>: diversity bought by throwing away evidence the question needed.</p>
+
+        <h3>Knob two: the pool (<code>fetch_k</code>)</h3>
+        <p>MMR chooses among the <code>fetch_k</code> nearest chunks, 20 by default. Notebook <code>01a</code> uses <code>k = 3</code> from 10, and <code>04a</code> uses <code>k = 3</code> with the default pool. The same question at three pool sizes:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>λ</th><th><code>fetch_k</code> 5</th><th><code>fetch_k</code> 10</th><th><code>fetch_k</code> 20</th></tr></thead>
+          <tbody>
+            <tr><td class="num">0.5</td><td><code>refund-window</code>, <code>retention</code>, <code>refund-timing</code></td><td><code>refund-window</code>, <code>retention</code>, <code>err-5011</code></td><td><code>refund-window</code>, <code>incidents</code>, <code>retention</code></td></tr>
+            <tr><td class="num">0.0</td><td><code>refund-window</code>, <code>retention</code>, <code>cancel</code></td><td><code>refund-window</code>, <code>err-5011</code>, <code>sla</code></td><td><code>refund-window</code>, <code>err-4102</code>, <code>incidents</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A small pool keeps every pick on topic, because only on-topic chunks are in it. A pool much larger than <code>k</code> gives MMR room to find another topic, and room to reach chunks that are barely relevant: an expired-card error and an incident chunk for a refund question.</p>
+        <div class="callout blue">
+          <span class="lbl">How the knobs interact</span>
+          <p>λ sets how hard MMR pushes away from what it has picked; <code>fetch_k</code> sets how far it can go when it pushes. A low λ over a large pool wanders furthest.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>One trace, and its failure cases</h2></div>
+        <h3>The refund question at λ = 0.7, pool of 20</h3>
+        <ol>
+          <li><strong>Build the pool</strong>: the 20 nearest chunks, which here is every chunk in the lab index.</li>
+          <li><strong>First pick</strong>: <code>refund-window</code>, scored 0.655 against the question, one thousandth ahead of the old version at 0.654.</li>
+          <li><strong>Second pick</strong>: <code>refund-window-old</code> is 0.992 similar to the first pick, so its penalty outweighs its relevance. <code>refund-timing</code> wins the slot.</li>
+          <li><strong>Third pick</strong>: <code>retention</code>. The context now holds the current window and how long a refund takes.</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>What the model reads</th><th>Failure</th></tr></thead>
+          <tbody>
+            <tr><td class="num">λ = 1.0</td><td>Two refund windows, 30 days and 100 GB against 14 days and 50 GB</td><td>Redundant top-k, with one copy wrong</td></tr>
+            <tr><td class="num">λ = 0.7</td><td>The current window and how long a refund takes</td><td>None for this question</td></tr>
+            <tr><td class="num">λ = 0.5</td><td>The window, but nothing on how long a refund takes</td><td>Over-diversification: half the question has no evidence</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Over-diversification</div>
+            <span class="k">Risk</span>
+            <p class="small">At λ = 0.5 the penalty lands on <code>refund-timing</code>, which the question needs, because it is about refunds too.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Start from λ = 0.7, not 0.5, and keep the pool near 2 to 4 times <code>k</code>.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">A golden question with two related evidence chunks must keep both.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The stale first pick</div>
+            <span class="k">Risk</span>
+            <p class="small">The current policy won the first pick by 0.001. With a slightly different question or embedding model the old version wins, and MMR then drops the current one as redundant.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Filter on <code>version</code> or <code>date</code> metadata before MMR runs (lesson 5 of T6.1), or remove superseded chunks at index time.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Ask the refund question and check the context holds only the current window.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A pool that wanders</div>
+            <span class="k">Risk</span>
+            <p class="small">A pool much larger than <code>k</code> lets MMR reach barely relevant chunks, such as <code>err-4102</code> for a refund question.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep <code>fetch_k</code> near 2 to 4 times <code>k</code> unless a question needs a distant topic.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Trace golden questions at several pool sizes and check which chunks survive.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: diversity is not versioning</span>
+          <p>MMR measures similarity, never correctness or freshness. It treats two policy versions as near-copies and keeps whichever it saw first.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Remove stale versions first.</b> Use a metadata filter or clean up at index time, so MMR handles only genuine overlap.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Start from λ = 0.7, not 0.5.</b> Check it on traces like the one above: a golden question with two related evidence chunks must keep both.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep <code>fetch_k</code> near 2 to 4 times <code>k</code></b> unless a question needs a distant topic. The pool bounds how far MMR can wander.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Tune on two kinds of golden question.</b> Ones that need several distinct chunks, and single-fact ones that must not lose their second supporting chunk.</p></div>
+              </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failure</h4><p>Redundant top-k: the nearest chunks are near each other too, so the context carries fewer distinct facts.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>State the rule</h4><p>Greedy picks; λ × relevance minus (1 − λ) × highest similarity to anything already picked.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Give both knobs</h4><p>λ trades relevance for diversity; <code>fetch_k</code> bounds the pool. 1.0 is plain similarity search.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Show the cost</h4><p>Over-diversification: at the 0.5 default the refund-timing chunk was lost.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Say what it cannot do</h4><p>MMR cannot tell a current policy from a stale one. Filter on version before it runs.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Say how you would tune it</h4><p>Golden questions of two kinds, traced at several λ and pool sizes, checking which chunks survive.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Mechanism</strong></td><td>Candidate pool, first pick on relevance, redundancy penalty against the picked set, greedy loop to <code>k</code>.</td></tr>
+            <tr><td><strong>Settings</strong></td><td><code>lambda_mult</code> 0.5 by default; <code>fetch_k</code> 20 by default; λ = 1.0 equals similarity search.</td></tr>
+            <tr><td><strong>Tuning</strong></td><td>λ = 0.7 as a starting point to test; pool near 2 to 4 times <code>k</code>; two kinds of golden question.</td></tr>
+            <tr><td><strong>Failure modes</strong></td><td>Over-diversification, the stale first pick, a pool that wanders to barely relevant chunks.</td></tr>
+            <tr><td><strong>Ordering</strong></td><td>Version and date filters before MMR; MMR on the survivors.</td></tr>
+            <tr><td><strong>Fit</strong></td><td>Small, overlapping chunks and questions with several parts, like the <code>04a</code> question on agents and memory.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson's evidence is one question over 20 chunks with one small model. The λ that keeps both refund chunks here is a starting point to test, not a setting to copy. The old policy chunk was planted to show the stale first pick, and the 0.001 gap belongs to that pair of texts. <code>04a</code> was not rerun for the lesson page, so quote its setup, not its picks.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Maximal marginal relevance</h4>
+            <p class="small muted">300-character chunks with 50 of overlap in FAISS, an MMR retriever with <code>k = 3</code>, and the question “How does LangChain support agents and memory?”</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/04a_maximal_marginal_relevance.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/04a_maximal_marginal_relevance.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Try this</span>
+          <p>Change <code>lambda_mult</code> and <code>fetch_k</code> in the retriever settings and compare the chunks returned for the same question. Look for the point where a chunk the question needs drops out.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>MMR picks one chunk at a time, scoring relevance to the question minus similarity to chunks already picked. Near-copies stop filling the context.</li>
+            <li>λ = 1.0 is plain similarity search. Lower values drop duplicates, but on the Larkspur refund question λ = 0.5 also drops the needed timing chunk (over-diversification); 0.7 keeps it. <code>fetch_k</code> bounds the pool MMR chooses from.</li>
+            <li>MMR sees similarity, not freshness. Filter out old policy versions before it runs, or the stale first pick can keep the wrong one.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What does MMR return at lambda_mult 1.0, and why is its first pick the same at every value of λ?</summary>
+          <div class="a"><p>At 1.0 the redundancy penalty is 0, so MMR returns the <code>k</code> most similar candidates, which is plain similarity search. The first pick is always the candidate most similar to the question, because nothing is picked yet for it to be redundant with.</p></div>
+        </details>
+        <details>
+          <summary>On the refund question, λ 0.7 keeps refund-window and refund-timing but λ 0.5 replaces refund-timing with an incident chunk. Why?</summary>
+          <div class="a"><p>At 0.5 redundancy weighs as much as relevance, and <code>refund-timing</code> is similar to the first pick, <code>refund-window</code>, because both are about refunds. Its penalty outweighs its relevance, so a less similar, less relevant chunk wins the slot. That is over-diversification; 0.7 keeps enough weight on relevance to hold the timing chunk.</p></div>
+        </details>
+        <details>
+          <summary>The index holds this year's and last year's refund policy, and answers sometimes quote last year's. Why does MMR not prevent this, and what should run first?</summary>
+          <div class="a"><p>MMR measures similarity, not freshness. The two versions score 0.655 and 0.654 against the question, so either can be the first pick, and MMR then drops the other as redundant (the stale first pick). Filter on <code>version</code> or <code>date</code> metadata before MMR, or remove superseded chunks at index time.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Maximal Marginal Relevance for diversity · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

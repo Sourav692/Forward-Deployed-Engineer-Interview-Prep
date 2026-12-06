@@ -13,6 +13,11 @@
 > - **Diagnose** a filter that empties the result because it ran after the search.
 > - **Choose** which facets to write at ingestion so later filters have something to test.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/retrieval-hybrid-rerank/multi-faceted-filtering.html
+title: Multi-faceted filtering
+```
+
 Lesson 4 of T6.1 ended on a failure MMR cannot fix: last year's refund policy competing with this year's. Similarity cannot tell the two apart, and diversity keeps whichever came first. A rule that can tell them apart has to look at something other than the text's meaning.
 
 That is a **filter**: a yes-or-no test on a chunk. Ranking decides the order of chunks; filtering decides which chunks are allowed at all. A Larkspur question about refunds on annual plans should never see the superseded policy, however well it scores.

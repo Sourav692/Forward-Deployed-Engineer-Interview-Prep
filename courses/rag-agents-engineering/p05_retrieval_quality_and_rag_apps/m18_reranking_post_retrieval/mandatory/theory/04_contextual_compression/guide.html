@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contextual compression — Forward Deployed Prep</title>
+<meta name="description" content="How contextual compression saves the context budget, the compressor slot rerankers, extractors and filters share, and the dropped qualifier: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.3</span><span class="c-mid">Post-Retrieval Optimisation &amp; Reranking</span><span class="c-mid">/</span><span class="c-sm">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.3 · Lesson 4</div>
+    <h1>Contextual compression</h1>
+    <p class="standfirst">Every step after retrieval saves or spends one context budget. Compression saves it by letting an LLM cut each chunk down to the part that answers the question. This guide covers the budget, the compressor slot that rerankers, extractors and filters share, the two ways an LLM compressor fails, and how to explain the trade in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.3 Post-Retrieval Optimisation &amp; Reranking</b></span>
+      <span>Notebook <b>04a contextual compression</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Compression saves budget by <em>trusting an LLM with the source</em>. Plan saving and spending together, keep chunk ids so citations point at the full text, and test compressed context on questions whose answers carry a condition.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The context budget</a>
+      <a href="#s2"><span class="n">02</span> Two LLM compressors</a>
+      <a href="#s3"><span class="n">03</span> Extraction</a>
+      <a href="#s4"><span class="n">04</span> Filtering</a>
+      <a href="#s5"><span class="n">05</span> Where compression lies</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: one budget, many steps</h2></div>
+        <p>Lessons 1 to 3 of T6.3 decided which chunks reach the prompt. Each one still arrives whole, and most of a chunk is usually not about the question.</p>
+        <p>The <strong>context budget</strong> is the share of each prompt that retrieved text may take. Four things set it:</p>
+        <ul>
+          <li>the model’s context window;</li>
+          <li>the cost of input tokens;</li>
+          <li>the latency of reading them;</li>
+          <li>the position effect from lesson 1 of T6.3, which makes a long context less reliable than a short one.</li>
+        </ul>
+        <p>Every step after retrieval either saves from that budget or spends it:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>Where</th><th>Effect on the budget</th><th>What it costs</th></tr></thead>
+          <tbody>
+            <tr><td>Cut to the top few after reranking</td><td>Lessons 1 to 3</td><td>Saves: fewer chunks</td><td>Rerank latency</td></tr>
+            <tr><td>Drop chunks that do not answer</td><td><code>02b</code> (optional)</td><td>Saves: whole chunks</td><td>One LLM call per chunk</td></tr>
+            <tr><td>Extract the relevant sentences</td><td>This lesson</td><td>Saves: shorter chunks</td><td>One LLM call per chunk</td></tr>
+            <tr><td>Add the neighbouring chunks</td><td>Lesson 5</td><td>Spends: 800 characters per hit at <code>05a</code>’s settings, twice the chunk</td><td>A lookup per neighbour</td></tr>
+            <tr><td>Rebuild contiguous segments</td><td>Lesson 6</td><td>Spends: up to 30 chunks of 800 characters, 24,000 characters, at <code>06a</code>’s settings</td><td>A reranker pass over the document’s chunks</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>One budget, three shapes</h3>
+        <p>Saving and spending go together. Take one budget of 4,000 characters of retrieved text, using <code>05a</code>’s split of 400-character chunks with 200 of overlap (illustrative arithmetic):</p>
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="One 4,000-character budget spent three ways: ten plain chunks of 400 characters, five windows of 800 characters, or about thirty compressed sentences of about 130 characters">
+            <text x="580" y="20" text-anchor="middle" class="dg-label" fill="#8A90A0">4,000 characters of retrieved text</text>
+            <line x1="270" y1="30" x2="890" y2="30" stroke="#8A90A0" stroke-width="1"/>
+            <line x1="270" y1="26" x2="270" y2="34" stroke="#8A90A0" stroke-width="1"/>
+            <line x1="890" y1="26" x2="890" y2="34" stroke="#8A90A0" stroke-width="1"/>
+            <text x="255" y="66" text-anchor="end" class="dg-label">plain chunks</text>
+            <text x="255" y="82" text-anchor="end" class="dg-label" fill="#8A90A0">10 hits × 400</text>
+            <g class="dg-node">
+              <rect x="270" y="50" width="60" height="40" rx="4"/><rect x="332" y="50" width="60" height="40" rx="4"/><rect x="394" y="50" width="60" height="40" rx="4"/><rect x="456" y="50" width="60" height="40" rx="4"/><rect x="518" y="50" width="60" height="40" rx="4"/><rect x="580" y="50" width="60" height="40" rx="4"/><rect x="642" y="50" width="60" height="40" rx="4"/><rect x="704" y="50" width="60" height="40" rx="4"/><rect x="766" y="50" width="60" height="40" rx="4"/><rect x="828" y="50" width="60" height="40" rx="4"/>
+            </g>
+            <text x="300" y="74" text-anchor="middle" class="dg-label">400</text>
+            <text x="255" y="121" text-anchor="end" class="dg-label">hit + both neighbours</text>
+            <text x="255" y="137" text-anchor="end" class="dg-label" fill="#8A90A0">5 hits × 800 (lesson 5)</text>
+            <g class="dg-node">
+              <rect x="270" y="105" width="122" height="40" rx="4"/><rect x="394" y="105" width="122" height="40" rx="4"/><rect x="518" y="105" width="122" height="40" rx="4"/><rect x="642" y="105" width="122" height="40" rx="4"/><rect x="766" y="105" width="122" height="40" rx="4"/>
+            </g>
+            <text x="331" y="129" text-anchor="middle" class="dg-label">800</text>
+            <text x="255" y="176" text-anchor="end" class="dg-label" fill="#2F4BD8">compressed sentences</text>
+            <text x="255" y="192" text-anchor="end" class="dg-label" fill="#8A90A0">about 30 × about 130</text>
+            <g class="dg-nodeA">
+              <rect x="270.0" y="160" width="18.6" height="40" rx="3"/><rect x="290.7" y="160" width="18.6" height="40" rx="3"/><rect x="311.4" y="160" width="18.6" height="40" rx="3"/><rect x="332.1" y="160" width="18.6" height="40" rx="3"/><rect x="352.8" y="160" width="18.6" height="40" rx="3"/><rect x="373.5" y="160" width="18.6" height="40" rx="3"/><rect x="394.2" y="160" width="18.6" height="40" rx="3"/><rect x="414.9" y="160" width="18.6" height="40" rx="3"/><rect x="435.6" y="160" width="18.6" height="40" rx="3"/><rect x="456.3" y="160" width="18.6" height="40" rx="3"/><rect x="477.0" y="160" width="18.6" height="40" rx="3"/><rect x="497.7" y="160" width="18.6" height="40" rx="3"/><rect x="518.4" y="160" width="18.6" height="40" rx="3"/><rect x="539.1" y="160" width="18.6" height="40" rx="3"/><rect x="559.8" y="160" width="18.6" height="40" rx="3"/><rect x="580.5" y="160" width="18.6" height="40" rx="3"/><rect x="601.2" y="160" width="18.6" height="40" rx="3"/><rect x="621.9" y="160" width="18.6" height="40" rx="3"/><rect x="642.6" y="160" width="18.6" height="40" rx="3"/><rect x="663.3" y="160" width="18.6" height="40" rx="3"/><rect x="684.0" y="160" width="18.6" height="40" rx="3"/><rect x="704.7" y="160" width="18.6" height="40" rx="3"/><rect x="725.4" y="160" width="18.6" height="40" rx="3"/><rect x="746.1" y="160" width="18.6" height="40" rx="3"/><rect x="766.8" y="160" width="18.6" height="40" rx="3"/><rect x="787.5" y="160" width="18.6" height="40" rx="3"/><rect x="808.2" y="160" width="18.6" height="40" rx="3"/><rect x="828.9" y="160" width="18.6" height="40" rx="3"/><rect x="849.6" y="160" width="18.6" height="40" rx="3"/><rect x="870.3" y="160" width="18.6" height="40" rx="3"/>
+            </g>
+          </svg>
+          <figcaption>One budget, three shapes (illustrative arithmetic at 400-character chunks with 200 of overlap).</figcaption>
+        </figure>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Plan</th><th>Hits kept</th><th>Characters per hit</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td>Plain chunks</td><td class="num">10</td><td class="num">400</td><td class="num">4,000</td></tr>
+            <tr><td>Each hit with both neighbours (lesson 5)</td><td class="num">5</td><td class="num">800</td><td class="num">4,000</td></tr>
+            <tr><td>Each hit compressed to its relevant sentence</td><td class="num">about 30</td><td class="num">about 130</td><td class="num">about 4,000</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A pipeline that expands each hit to its neighbours can afford it by keeping five hits instead of ten. One that compresses each chunk can keep many more, if it trusts the compressor.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Retrieved chunks are mostly text the question does not need, and every character costs window space, money, latency and reliability. How do you shrink what reaches the prompt without changing what the source says?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two LLM compressors, one slot</h2></div>
+        <p>A reranker reorders and cuts; it never touches the text. Two other post-retrieval moves put an LLM call on every chunk, and they save budget in different units.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Extract: shorter chunks</h3>
+            <ul>
+              <li>The LLM chain extractor asks the model to copy out only the parts of each chunk that bear on the question.</li>
+              <li>A chunk with nothing relevant comes back empty and is dropped.</li>
+              <li>One LLM call per chunk; notebook <code>04a</code> runs it at temperature 0.</li>
+            </ul>
+            <p class="fitline">Pays on <b>long chunks</b>, such as policy pages.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Filter: whole chunks kept or dropped</h3>
+            <ul>
+              <li>The model judges whether each chunk suits the question.</li>
+              <li>Keep or drop, nothing in between; the text that survives is untouched.</li>
+              <li>One LLM call per chunk; the optional <code>02b</code> notebook asks <code>gpt-4o-mini</code>.</li>
+            </ul>
+            <p class="fitline">Pays when <b>whole chunks</b> are off-topic.</p>
+          </div>
+        </div>
+        <h3>The same chunk through three compressors</h3>
+        <p>The <code>refund-window</code> chunk for <em>Can I get a full refund on my annual plan?</em> (illustrative outputs):</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Compressor</th><th>Decides</th><th>Reaches the prompt</th><th>Budget</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Rerank</strong></td><td>The chunk’s place in the list</td><td>All 121 characters, condition included</td><td>Saved only by the cut after ranking</td></tr>
+            <tr><td><strong>Extract</strong></td><td>Which words of the chunk to copy out</td><td>A shorter span; faithful if it keeps “less than 100 GB”, lossy if not</td><td>Saved per chunk, at one LLM call per chunk</td></tr>
+            <tr><td><strong>Filter</strong></td><td>Keep or drop, nothing in between</td><td>All 121 characters, or nothing if the reply is not exactly “True”</td><td>Saved by whole chunks, at one LLM call per chunk</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Only the extractor rewrites text the model will read. That is where the worst failure in section 05 lives.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: extraction in the compressor slot</h2></div>
+        <p><strong>Contextual compression</strong> cuts each retrieved chunk down to the parts that bear on the question. Notebook <code>04a</code> puts an LLM chain extractor, wrapping a chat model at temperature 0, inside the contextual compression retriever: the same wrapper lesson 2 of T6.3 used for the cross-encoder.</p>
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="The compressor slot: a base retriever returns the top k chunks into a compressor slot; a cross-encoder reranker, an LLM chain extractor or a yes-or-no filter fills the slot, and the same question-answering chain answers from what is left">
+            <defs>
+              <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="aGr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="8" y="95" width="160" height="60" rx="8" class="dg-node"/>
+            <text x="88" y="120" text-anchor="middle" class="dg-label">base retriever</text>
+            <text x="88" y="138" text-anchor="middle" class="dg-label">top k chunks</text>
+            <line x1="168" y1="125" x2="204" y2="125" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <rect x="208" y="95" width="160" height="60" rx="8" class="dg-node" stroke-dasharray="5 3"/>
+            <text x="288" y="120" text-anchor="middle" class="dg-label">compressor slot</text>
+            <text x="288" y="138" text-anchor="middle" class="dg-label">one fills it</text>
+            <line x1="368" y1="110" x2="452" y2="40" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <line x1="368" y1="125" x2="452" y2="125" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aB)"/>
+            <line x1="368" y1="140" x2="452" y2="210" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aGr)"/>
+            <text x="398" y="62" text-anchor="middle" class="dg-label" fill="#8A90A0">rerank</text>
+            <text x="410" y="116" text-anchor="middle" class="dg-label" fill="#2F4BD8">extract</text>
+            <text x="398" y="200" text-anchor="middle" class="dg-label" fill="#0B7A5C">filter</text>
+            <rect x="456" y="12" width="262" height="56" rx="8" class="dg-node"/>
+            <text x="587" y="36" text-anchor="middle" class="dg-label">CrossEncoderReranker</text>
+            <text x="587" y="54" text-anchor="middle" class="dg-label">fewer chunks, reordered</text>
+            <rect x="456" y="97" width="262" height="56" rx="8" class="dg-nodeA"/>
+            <text x="587" y="121" text-anchor="middle" class="dg-label" fill="#2F4BD8">LLMChainExtractor</text>
+            <text x="587" y="139" text-anchor="middle" class="dg-label" fill="#2F4BD8">shorter chunks</text>
+            <rect x="456" y="182" width="262" height="56" rx="8" class="dg-nodeB"/>
+            <text x="587" y="206" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes or no per chunk</text>
+            <text x="587" y="224" text-anchor="middle" class="dg-label" fill="#0B7A5C">whole chunks dropped</text>
+            <line x1="718" y1="40" x2="764" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <line x1="718" y1="125" x2="764" y2="125" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <line x1="718" y1="210" x2="764" y2="140" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <rect x="768" y="95" width="144" height="60" rx="8" class="dg-node"/>
+            <text x="840" y="120" text-anchor="middle" class="dg-label">QA chain</text>
+            <text x="840" y="138" text-anchor="middle" class="dg-label">answers</text>
+          </svg>
+          <figcaption>The compressor slot. The retriever and the chain stay the same whichever compressor fills it.</figcaption>
+        </figure>
+        <div class="steps">
+          <div class="step">
+            <h4>The base retriever returns the top k chunks</h4>
+            <p>Nothing changes upstream. The contextual compression retriever wraps the base retriever and the compressor into one retriever object.</p>
+          </div>
+          <div class="step">
+            <h4>The extractor runs once per chunk</h4>
+            <p>For each retrieved chunk the extractor asks the LLM to copy out only the relevant parts. A chunk with nothing relevant comes back empty and is dropped.</p>
+            <p class="small muted"><strong>Trade-off:</strong> one LLM call per chunk. Ten chunks means ten calls before the answer starts.</p>
+          </div>
+          <div class="step">
+            <h4>The question-answering chain answers from what is left</h4>
+            <p>The chain never sees the original chunk, only the extract. Whatever the extractor dropped, the answer cannot use.</p>
+          </div>
+        </div>
+        <h3>What extraction does to one chunk</h3>
+        <p>Larkspur’s handbook, for <em>How long does a refund take?</em> (illustrative extraction):</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Text</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Retrieved chunk</strong> (<code>refund-timing</code>)</td><td>Refunds go back to the original payment method and take 5 to 10 business days to appear on your statement.</td></tr>
+            <tr><td><strong>Extracted</strong></td><td>take 5 to 10 business days to appear on your statement</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The extract keeps the answer and drops the rest. On a one-sentence chunk like this, the saving is small.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: filtering whole chunks</h2></div>
+        <p>The optional <code>02b</code> notebook builds the other LLM compressor. It asks <code>gpt-4o-mini</code> whether each chunk suits the question and keeps the chunk only if the reply equals the string “True” exactly.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Ask the model to judge each chunk</h4>
+            <p>The prompt asks the model to assess relevance, completeness and accuracy before concluding.</p>
+          </div>
+          <div class="step">
+            <h4>Compare the reply with a string</h4>
+            <p>Only an exact “True” keeps the chunk. A reply of “True.” with a full stop drops it. So does a reply that opens with a sentence of reasoning, which the prompt itself invites.</p>
+            <p class="small muted"><strong>Trade-off:</strong> the text that survives is the source, word for word, but the keep decision depends on how the model punctuates.</p>
+          </div>
+          <div class="step">
+            <h4>Pass the survivors on whole</h4>
+            <p>Every kept chunk reaches the prompt at full length, condition included. Budget is saved only in whole chunks.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">The fix</span>
+          <p>Ask for structured output, a boolean or a score in a schema, as lesson 3 of T6.3’s pointwise reranker does, instead of matching text.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Where compression lies</h2></div>
+        <p>Compression has the same risk as proposition chunking in T5.3: an LLM sits between the source and the prompt. Ask <em>Can I get a full refund on my annual plan?</em> and the <code>refund-window</code> chunk comes back. Two extractions are plausible:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Extraction</th><th>Kept</th><th>Answer the model gives</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Faithful</strong></td><td>“An annual plan can get a full refund within 30 days of purchase if the account used less than 100 GB of outbound traffic.”</td><td>Yes, within 30 days and under 100 GB</td></tr>
+            <tr><td><strong>Lossy</strong></td><td>“An annual plan can get a full refund within 30 days of purchase”</td><td>Yes, within 30 days</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">A planted lossy extraction (illustrative).</p>
+        <p>The lossy version reads as more relevant: the traffic condition looks like detail. This is the <strong>dropped qualifier</strong>. The extractor keeps the rule and removes the condition that limits it, and the model gives a confident wrong answer to a customer who used 400 GB.</p>
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The dropped qualifier</div>
+            <span class="k">Risk</span>
+            <p class="small">The extract keeps “full refund within 30 days” and loses “less than 100 GB”, so an over-limit customer gets a wrong yes.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep each chunk’s id through compression and cite the full chunk, not the extract.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Golden questions whose answers carry conditions, checked for faithfulness.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">String-match judging</div>
+            <span class="k">Risk</span>
+            <p class="small">The filter drops a good chunk because the reply was “True.” or began with reasoning.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Structured output for the verdict, never an exact string comparison.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Count how many chunks the filter drops on questions with known relevant chunks.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">An LLM call on every candidate</div>
+            <span class="k">Risk</span>
+            <p class="small">Compressing 50 candidates pays 50 LLM calls before the answer starts.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Rerank and cut to 5 before any compression.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Count compressor calls per request.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Pitfall: the dropped qualifier</span>
+          <p>Check compressed context for faithfulness on golden questions whose answers carry conditions, and keep each chunk’s id so the citation points at the full source text, not the extract.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <p>The lesson’s plan for spending Larkspur’s budget:</p>
+        <div class="choice"><span class="tick">✓</span><p><b>Rerank and cut to 5 before any compression.</b> Never pay an LLM call per chunk on 50 candidates.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Compress only long chunks.</b> Larkspur’s handbook chunks are one or two sentences. Extraction saves little there and risks the dropped qualifier; it pays on long policy pages.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep chunk ids through compression.</b> Cite the full chunk, so a reader checks the source and not the extract.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Add a golden question with a condition.</b> Use the 100 GB limit and check the answer states it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Plan saving and spending together.</b> Expanding each hit to its neighbours in lesson 5 means keeping fewer hits; compressing each chunk lets you keep more.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the budget</h4><p>Context window, input cost, read latency and the position effect all limit how much retrieved text a prompt should carry.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Sort the steps</h4><p>Reranking cuts, filtering and extraction save; neighbour windows and segments spend. Plan them together.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Place the compressor</h4><p>One slot between the base retriever and the chain; a reranker, an extractor or a filter fills it.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the cost</h4><p>Extraction and filtering are one LLM call per chunk, so cut to a few chunks first.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Name the lie</h4><p>The dropped qualifier: the extract keeps the rule and loses its condition. Cite the full chunk by id.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Test it</h4><p>Golden questions with conditions for the extractor; structured output, not string matches, for the filter.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Budget</strong></td><td>The four things that set it; 4,000 characters as ten chunks, five windows or about thirty extracts.</td></tr>
+            <tr><td><strong>Control flow</strong></td><td>Contextual compression retriever wrapping a base retriever and one compressor; the QA chain unchanged.</td></tr>
+            <tr><td><strong>Cost and latency</strong></td><td>One LLM call per chunk for extraction or filtering; rerank and cut to 5 first.</td></tr>
+            <tr><td><strong>Faithfulness</strong></td><td>The dropped qualifier; chunk ids kept for citations; golden questions with conditions.</td></tr>
+            <tr><td><strong>Judging</strong></td><td>String-match judging fails on “True.”; structured output instead.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The extractions on this page are illustrative: plausible outputs on the lab’s handbook text, not recorded model replies. Notebook <code>04a</code> runs on its own sample document and ships without outputs. The budget figures are arithmetic; token counts and prices vary by model. How often an extractor drops a qualifier depends on the model and prompt, and the lesson shows the failure, not its rate. Present a faithfulness check on compressed context as something you would build and measure.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Contextual compression</h4>
+            <p class="small muted">An LLM chain extractor at temperature 0 inside the contextual compression retriever, answering from a sample document.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/04a_contextual_compression.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/04a_contextual_compression.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Reranking walkthrough with a relevance filter</h4>
+            <p class="small muted">The yes-or-no filter that keeps a chunk only when the reply is exactly “True”.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/optional/notebook/02b_reranking_cross_encoder_walkthrough.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/optional/notebook/02b_reranking_cross_encoder_walkthrough.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Both notebooks make live LLM calls against your API key, one per retrieved chunk for the compressor.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Every step after retrieval saves or spends one context budget. Plan them together: expanding each hit means keeping fewer hits, and compressing each chunk lets you keep more.</li>
+            <li>An extractor copies out only the relevant parts of each chunk at one LLM call per chunk, and drops chunks with nothing relevant; rerankers, extractors and filters all fill the same compressor slot.</li>
+            <li>An extractor can drop the condition that limits a rule. Check compressed context for faithfulness, keep chunk ids for citations, and judge filters with structured output, not string matches.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>A pipeline expands every hit to its two neighbours. What must change elsewhere to stay within the same context budget?</summary>
+          <div class="a"><p>It must keep fewer hits. At <code>05a</code>’s split of 400 characters with 200 of overlap, each window is 800 characters, twice a chunk, so a budget that held ten plain chunks holds five windows. Cut harder after reranking, or compress, to pay for the expansion.</p></div>
+        </details>
+        <details>
+          <summary>An extractor turns the refund-window chunk into “An annual plan can get a full refund within 30 days of purchase”. What went wrong, and how would you catch it?</summary>
+          <div class="a"><p>The dropped qualifier: the extract kept the rule and removed its condition, “if the account used less than 100 GB of outbound traffic”, so a customer over the limit gets a confident wrong yes. Catch it with golden questions whose answers carry conditions, checked for faithfulness, and cite the full chunk by id.</p></div>
+        </details>
+        <details>
+          <summary>A relevance filter keeps a chunk only when the model replies “True”, and good chunks keep vanishing. Why, and what is the fix?</summary>
+          <div class="a"><p>String-match judging: a reply of “True.” or “true” fails the exact comparison and the chunk is dropped. Ask the model for structured output, a boolean or a score in a schema, so the judgement does not depend on how the model punctuates.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T6.3: lesson 5, context enrichment windows, does the opposite of compression, for answers that run past a chunk’s edge.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Contextual compression · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>
