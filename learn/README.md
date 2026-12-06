@@ -5,7 +5,7 @@
 Topic groups in site order.
 
 - [Start here](start-here/)
-- AI Engineering
+- [AI Engineering](ai-engineering/)
 - [Production AI Engineering](production-ai-engineering/)
 - [AI System Design](ai-system-design/)
 - [Forward Deployed Engineering](forward-deployed-engineering/)
