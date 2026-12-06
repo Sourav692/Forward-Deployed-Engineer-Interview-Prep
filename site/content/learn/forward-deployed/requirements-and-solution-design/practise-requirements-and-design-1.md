@@ -3,7 +3,8 @@
 
 ## How to use this practice
 
-These questions ask you to produce something: a requirement, a log entry, a readiness check, an architecture or a calculation. Several come up when an interviewer plays a customer whose environment is messier than the brief. Answer aloud as if at a whiteboard, in about two minutes, writing the key items down. Then compare with the outline. The sections follow the order of the module's lessons.
+- These questions ask you to produce something: a requirement, a log entry, a readiness check, an architecture or a calculation. Several come up when an interviewer plays a customer whose environment is messier than the brief.
+- Answer aloud as if at a whiteboard, in about two minutes, writing the key items down. Then compare with the outline. The sections follow the order of the module's lessons.
 
 Every customer and figure below is fictional.
 

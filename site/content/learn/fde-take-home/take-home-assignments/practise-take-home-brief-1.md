@@ -19,7 +19,9 @@ Open each outline only after you have written your own. They are one sound answe
 
 ## The brief
 
-Lynmouth Housing is a housing association that manages 9,000 homes. Tenants report repairs through a web form or by email, in their own words. A triage team of six reads each report and sets two things: the trade (plumbing, heating, electrical, roofing, damp and mould, joinery or other) and the priority. Priorities come from the repairs policy: emergency means attend within 24 hours, urgent within 5 working days, routine within 28 days. About 1,200 reports arrive each month.
+- Lynmouth Housing is a housing association that manages 9,000 homes. Tenants report repairs through a web form or by email, in their own words.
+- A triage team of six reads each report and sets two things: the trade (plumbing, heating, electrical, roofing, damp and mould, joinery or other) and the priority.
+- Priorities come from the repairs policy: emergency means attend within 24 hours, urgent within 5 working days, routine within 28 days. About 1,200 reports arrive each month.
 
 The head of repairs writes:
 
@@ -98,7 +100,7 @@ Taught in [delivering the submission](/learn/fde-take-home/take-home-assignments
 
 ## Defend the submission
 
-Taught in [defending your take-home](/learn/fde-take-home/take-home-assignments/defending-your-take-home). Answer each question aloud before opening it.
+- Taught in [defending your take-home](/learn/fde-take-home/take-home-assignments/defending-your-take-home). Answer each question aloud before opening it.
 
 <details>
 <summary>Practice question 1. Why can the rules step raise a priority but never lower it?</summary>

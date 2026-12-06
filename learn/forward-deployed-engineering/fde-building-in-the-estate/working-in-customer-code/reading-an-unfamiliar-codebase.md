@@ -17,7 +17,10 @@ tags: [codebase navigation, debugging, tracing, Python, TypeScript, field engine
 
 ## Start with the cover-to-cover read
 
-Garrow Software's finance team reported that the October revenue dashboard showed £48,200 while the finance ledger said £51,700. Tomasz, the forward deployed engineer on the account, had never seen the code: a Python backend and a TypeScript frontend, about 180,000 lines in one repository. He started with the README and read the backend package by package, making notes on each module. Two days later he knew the folder layout well and still had not found the bug. Bea, Garrow's backend developer, found it the next morning in forty minutes, by a different route. Call this **the cover-to-cover read**: studying a codebase in general when the task needs one path through it.
+- Garrow Software's finance team reported that the October revenue dashboard showed £48,200 while the finance ledger said £51,700.
+- Tomasz, the forward deployed engineer on the account, had never seen the code: a Python backend and a TypeScript frontend, about 180,000 lines in one repository.
+- He started with the README and read the backend package by package, making notes on each module. Two days later he knew the folder layout well and still had not found the bug.
+- Bea, Garrow's backend developer, found it the next morning in forty minutes, by a different route. Call this **the cover-to-cover read**: studying a codebase in general when the task needs one path through it.
 
 > **What you'll learn**
 >
@@ -28,7 +31,7 @@ Garrow Software's finance team reported that the October revenue dashboard showe
 
 ## Start from the symptom, not the README
 
-A codebase is too large to read before acting. The task gives you something smaller: a wrong number, an error message, a slow page. That symptom belongs to one request, and one request touches a thin slice of the code.
+- A codebase is too large to read before acting. The task gives you something smaller: a wrong number, an error message, a slow page. That symptom belongs to one request, and one request touches a thin slice of the code.
 
 Turn the task into a question you can answer by following data:
 
@@ -41,7 +44,7 @@ The README and architecture notes still help, but as a map you consult while tra
 
 ## Find the entry points
 
-Every request enters code at a place the framework defines. Knowing the conventions tells you where to search before you read anything.
+- Every request enters code at a place the framework defines. Knowing the conventions tells you where to search before you read anything.
 
 | Stack | Where requests enter | What to search for |
 | --- | --- | --- |
@@ -53,13 +56,15 @@ Every request enters code at a place the framework defines. Knowing the conventi
 
 *Table 1: Where requests enter common stacks. Search for the path or label, not for a concept.*
 
-Dependency files tell you the stack before you open any code. `pyproject.toml` or `requirements.txt` names the Python framework and database driver. `package.json` names the frontend framework and its API client. The continuous integration (CI) configuration shows how tests run, which is often the fastest way to learn how to start the system locally.
+- Dependency files tell you the stack before you open any code. `pyproject.toml` or `requirements.txt` names the Python framework and database driver. `package.json` names the frontend framework and its API client.
+- The continuous integration (CI) configuration shows how tests run, which is often the fastest way to learn how to start the system locally.
 
-Search for concrete strings: the URL path, a label on the screen, an error message, a column name. Text that a user or a database sees has to exist somewhere in the code, and a search finds it in seconds.
+- Search for concrete strings: the URL path, a label on the screen, an error message, a column name.
+- Text that a user or a database sees has to exist somewhere in the code, and a search finds it in seconds.
 
 ## Trace one request to the data
 
-Follow the request through each layer and confirm what you see at every hop, instead of assuming what the code does. The walkthrough shows Bea's forty minutes.
+- Follow the request through each layer and confirm what you see at every hop, instead of assuming what the code does. The walkthrough shows Bea's forty minutes.
 
 <div class="walkthrough learning-widget" id="trace-walkthrough">
 <p class="widget-intro">Follow Garrow's October total from the screen to the database. Each step shows where to look, what it showed and the next question.</p>
@@ -68,7 +73,7 @@ Follow the request through each layer and confirm what you see at every hop, ins
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Notice that each step ends with a narrower question, and that step 1 ruled out half the stack in a minute.
+- The walkthrough is a scripted illustration. Notice that each step ends with a narrower question, and that step 1 ruled out half the stack in a minute.
 
 ```mermaid
 sequenceDiagram
@@ -86,7 +91,8 @@ sequenceDiagram
 
 *Figure 1: The traced request. The two sides disagreed on whether the end date is included, and the 14 invoices of 31 October fell between them.*
 
-Version history finishes the trace. `git log` on the file shows when the behaviour changed, and `git blame` on the changed line shows the commit and its message. Read the message and the pull request before deciding the fix: the change may have been deliberate for another screen.
+- Version history finishes the trace. `git log` on the file shows when the behaviour changed, and `git blame` on the changed line shows the commit and its message.
+- Read the message and the pull request before deciding the fix: the change may have been deliberate for another screen.
 
 ## A stack you only half know
 

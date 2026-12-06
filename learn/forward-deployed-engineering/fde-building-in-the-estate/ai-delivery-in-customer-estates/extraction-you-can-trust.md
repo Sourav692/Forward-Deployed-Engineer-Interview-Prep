@@ -17,7 +17,10 @@ tags: [extraction, structured output, validation, business rules, human review, 
 
 ## Start with the total that added up to nothing
 
-Penwith Insurance, a motor insurer, receives about 6,000 repair invoices a month from garages. Chloe, the forward deployed engineer, built the extractor: a model reads each invoice and returns garage, claim number, line items and total, and invoices under £2,000 with a valid claim number are paid without review. The output always matched the schema. In its third month, an auditor found an invoice whose line items summed to £1,480 while the extracted total read £1,840, two digits swapped from a smudged scan. It had been paid, and a search found 37 more like it. The schema checked that a total existed and was a number, not that it was the right number. Call this **the well-formed wrong number**.
+- Penwith Insurance, a motor insurer, receives about 6,000 repair invoices a month from garages.
+- Chloe, the forward deployed engineer, built the extractor: a model reads each invoice and returns garage, claim number, line items and total, and invoices under £2,000 with a valid claim number are paid without review.
+- The output always matched the schema. In its third month, an auditor found an invoice whose line items summed to £1,480 while the extracted total read £1,840, two digits swapped from a smudged scan. It had been paid, and a search found 37 more like it.
+- The schema checked that a total existed and was a number, not that it was the right number. Call this **the well-formed wrong number**.
 
 > **What you'll learn**
 >
@@ -31,7 +34,8 @@ Penwith Insurance, a motor insurer, receives about 6,000 repair invoices a month
 
 **Structured output** constrains a model to return data in a declared format, usually a JSON Schema. It removes a whole class of failures: missing brackets, wrong types, invented field names. Use it.
 
-It cannot tell you whether the values are true. A schema can require that `total` is a number above zero. It cannot know that this invoice's total is £1,480. Treat a schema-valid response as parsed, not as correct.
+- It cannot tell you whether the values are true. A schema can require that `total` is a number above zero. It cannot know that this invoice's total is £1,480.
+- Treat a schema-valid response as parsed, not as correct.
 
 Design the schema for the decisions downstream, not for the document:
 
@@ -56,7 +60,8 @@ Business checks run in code after extraction. Each check compares the output wit
 
 *Table 1: Penwith's checks beyond the schema. Each one has an action and an owner who maintains it.*
 
-The arithmetic check alone would have caught all 38 invoices. Checks are cheap to run and easy to test, because they are ordinary code. Each needs an owner, because rules change: a VAT rate, a labour-hour limit, a new claim-number format.
+- The arithmetic check alone would have caught all 38 invoices. Checks are cheap to run and easy to test, because they are ordinary code.
+- Each needs an owner, because rules change: a VAT rate, a labour-hour limit, a new claim-number format.
 
 Figure 1 shows where the checks sit.
 
@@ -84,7 +89,7 @@ Real documents leave things out. A model asked for a field it cannot find will o
 
 The same applies to **classification**. Give every label set a value for "none of these" and one for "unclear". A model forced to choose among five repair types will choose one, even for a windscreen invoice that belongs to none.
 
-Never let the model resolve a conflict that moves money or affects compliance. It has no authority to decide which system is right, and it leaves no record of why it chose.
+- Never let the model resolve a conflict that moves money or affects compliance. It has no authority to decide which system is right, and it leaves no record of why it chose.
 
 ## Prompting an extractor that reads untrusted text
 
@@ -100,7 +105,7 @@ Prompt wording reduces mistakes but does not stop a determined injection. The ch
 
 ## Review thresholds from measured error
 
-How many records should a person see? Answer it with numbers. Penwith's team labelled 500 invoices by hand and measured the extraction against them. Counting an invoice as wrong when any field was wrong, the error rate was 3.2%. Two reviewers can each check about 40 invoices a day, which over 21 working days is 1,680 a month. What those reviewers see, and how their corrections feed back, is the subject of the site's [human review and approval](../building-for-operators/human-review-and-approval.md) lesson.
+- How many records should a person see? Answer it with numbers. Penwith's team labelled 500 invoices by hand and measured the extraction against them. Counting an invoice as wrong when any field was wrong, the error rate was 3.2%. Two reviewers can each check about 40 invoices a day, which over 21 working days is 1,680 a month. What those reviewers see, and how their corrections feed back, is the subject of the site's [human review and approval](../building-for-operators/human-review-and-approval.md) lesson.
 
 The switcher compares three review policies on 6,000 invoices a month.
 
@@ -117,7 +122,8 @@ The switcher compares three review policies on 6,000 invoices a month.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The rule behind the choice: measure error per field on a labelled sample, list the review policies, compute review volume and escaped errors for each, and let the business owner pick against capacity and cost. Re-measure every quarter and after any model or prompt change, because both rates move.
+- The rule behind the choice: measure error per field on a labelled sample, list the review policies, compute review volume and escaped errors for each, and let the business owner pick against capacity and cost.
+- Re-measure every quarter and after any model or prompt change, because both rates move.
 
 ## Limits of this lesson
 

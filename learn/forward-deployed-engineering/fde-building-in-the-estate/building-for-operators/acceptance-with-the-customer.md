@@ -17,7 +17,11 @@ tags: [user acceptance testing, UAT, release checklist, sign-off, test data]
 
 ## Start with the demo sign-off
 
-Orwell Housing, the housing association from the first lesson in this module, commissioned a new repairs scheduling screen, and Kofi, the forward deployed engineer, demonstrated it to the repairs manager, Gareth, on 50 tidy test jobs. Every search worked and every assignment saved, and Gareth replied: "Looks good, happy to go live." On Monday the schedulers used it on real work. A search for a tenant called O'Neill returned nothing, because the apostrophe broke the search, the migrated job history held 1,100 duplicate jobs, and nobody had written down how to go back to the old screen. Orwell scheduled from spreadsheets for three days. Gareth had accepted a demonstration, not the system: no scheduler had tried it, no real data had passed through it and nothing on the release list had evidence behind it. Call this **the demo sign-off**.
+- Orwell Housing, the housing association from the first lesson in this module, commissioned a new repairs scheduling screen, and Kofi, the forward deployed engineer, demonstrated it to the repairs manager, Gareth, on 50 tidy test jobs.
+- Every search worked and every assignment saved, and Gareth replied: "Looks good, happy to go live." On Monday the schedulers used it on real work.
+- A search for a tenant called O'Neill returned nothing, because the apostrophe broke the search, the migrated job history held 1,100 duplicate jobs, and nobody had written down how to go back to the old screen.
+- Orwell scheduled from spreadsheets for three days.
+- Gareth had accepted a demonstration, not the system: no scheduler had tried it, no real data had passed through it and nothing on the release list had evidence behind it. Call this **the demo sign-off**.
 
 > **What you'll learn**
 >
@@ -54,7 +58,7 @@ A UAT plan fits on one page. It answers five questions.
 
 **Representative data** is the line most often cut. Clean test data hides exactly the problems real data has: apostrophes, duplicates, missing fields, odd dates. Use a copy of real data, anonymised under the customer's rules, and include whatever the migration produces. The fixtures in [testing what the customer will break](testing-what-the-customer-will-break.md) catch known messes early. UAT on real data finds the ones nobody has seen yet.
 
-Set **entry criteria** too: your own tests pass, known issues are listed, and testers have had a short training session. Starting UAT on a build that crashes wastes the customer's people.
+- Set **entry criteria** too: your own tests pass, known issues are listed, and testers have had a short training session. Starting UAT on a build that crashes wastes the customer's people.
 
 ## Running it: triage and severity
 
@@ -92,11 +96,12 @@ The walkthrough replays Orwell's UAT as it should have run.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Both Monday failures appear on day one, when they cost a fix instead of three days of spreadsheets.
+- The walkthrough is a scripted illustration. Both Monday failures appear on day one, when they cost a fix instead of three days of spreadsheets.
 
 ## The release checklist, with evidence
 
-A release checklist is only as good as the evidence behind each line. "Tested: yes" is an opinion. "Tested: run 418, 512 tests passed, link" is evidence. Google's SRE book describes launch checklists in the same spirit: each item is a question with an answer someone can check.
+- A release checklist is only as good as the evidence behind each line. "Tested: yes" is an opinion. "Tested: run 418, 512 tests passed, link" is evidence.
+- Google's SRE book describes launch checklists in the same spirit: each item is a question with an answer someone can check.
 
 | Item | Evidence | Owner |
 | --- | --- | --- |
@@ -112,7 +117,7 @@ A release checklist is only as good as the evidence behind each line. "Tested: y
 
 *Table 2: Orwell's release checklist. Each line names its evidence and an owner.*
 
-The site's [run a readiness review](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/run-a-readiness-review.md) lesson covers the same discipline for AI systems, where evaluation results join the evidence.
+- The site's [run a readiness review](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/run-a-readiness-review.md) lesson covers the same discipline for AI systems, where evaluation results join the evidence.
 
 ## A sign-off that means something
 

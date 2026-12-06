@@ -3,7 +3,8 @@
 
 ## How to use this practice
 
-These are the questions a senior or staff FDE loop asks about your own work. Each outline shows the structure of a strong spoken answer, then a worked example from a composite staff FDE at Dunholme Systems. The example shows the shape. Your answer must use your own story.
+- These are the questions a senior or staff FDE loop asks about your own work.
+- Each outline shows the structure of a strong spoken answer, then a worked example from a composite staff FDE at Dunholme Systems. The example shows the shape. Your answer must use your own story.
 
 Work through them in order:
 
@@ -35,7 +36,7 @@ Taught in [proof versus knowledge](/learn/communication-and-behavioural/telling-
 
 ## Ownership and failure
 
-Taught in the Career worksheet [ownership, standards and failure](/practice/ownership-standards-and-failure) and the [story bank](/practice/story-bank).
+- Taught in the Career worksheet [ownership, standards and failure](/practice/ownership-standards-and-failure) and the [story bank](/practice/story-bank).
 
 <details>
 <summary>Practice question 2. Tell me about a project you owned from start to finish.</summary>
@@ -57,7 +58,7 @@ Taught in the Career worksheet [ownership, standards and failure](/practice/owne
 
 ## Pressure and influence
 
-Taught in the Career worksheets [delivery under pressure](/practice/delivery-under-pressure) and [communication and influence](/practice/communication-and-influence), and in [platform investment from field evidence](/learn/fde-in-the-field/staff-fde-leadership/platform-investment-from-field-evidence).
+- Taught in the Career worksheets [delivery under pressure](/practice/delivery-under-pressure) and [communication and influence](/practice/communication-and-influence), and in [platform investment from field evidence](/learn/fde-in-the-field/staff-fde-leadership/platform-investment-from-field-evidence).
 
 <details>
 <summary>Practice question 4. Describe a trade-off you made under time pressure.</summary>

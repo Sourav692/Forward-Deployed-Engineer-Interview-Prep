@@ -21,9 +21,12 @@ Hesketh Retail, a fictional homeware chain, runs your order-support assistant. I
 
 > "Chats are timing out and customers are complaining on social media. Your team shipped something this afternoon. Is this you?"
 
-Your team had released version 2.8 at 14:05. By 14:25 the share of failed chats had risen from 0.4% to 6.1%, and the 95th percentile (p95) response time from 3.1 to 9.8 seconds. At 14:22 the model provider's status page had posted "elevated error rates".
+- Your team had released version 2.8 at 14:05. By 14:25 the share of failed chats had risen from 0.4% to 6.1%, and the 95th percentile (p95) response time from 3.1 to 9.8 seconds.
+- At 14:22 the model provider's status page had posted "elevated error rates".
 
-For twenty minutes the call went round in circles. Half the team blamed the provider and waited for its fix. The other half blamed the release but did not want to roll back something the provider might explain. Nobody had taken charge, so nobody chose. Call this **the two-suspect stall**: an incident where a plausible second cause becomes a reason not to act on the first.
+- For twenty minutes the call went round in circles. Half the team blamed the provider and waited for its fix.
+- The other half blamed the release but did not want to roll back something the provider might explain. Nobody had taken charge, so nobody chose.
+- Call this **the two-suspect stall**: an incident where a plausible second cause becomes a reason not to act on the first.
 
 > **What you'll learn**
 >
@@ -34,15 +37,18 @@ For twenty minutes the call went round in circles. Half the team blamed the prov
 
 ## Discover: who owns this, and what is known
 
-Three parties had a stake. Hesketh's platform team ran the cluster and gateway. Your team owned the assistant service and its release. The provider owned the model API. Hesketh's incident process names an incident commander from their on-call rota. That was the first call. You took the role of technical lead for the assistant, and one engineer wrote the timeline.
+- Three parties had a stake. Hesketh's platform team ran the cluster and gateway. Your team owned the assistant service and its release. The provider owned the model API.
+- Hesketh's incident process names an incident commander from their on-call rota. That was the first call. You took the role of technical lead for the assistant, and one engineer wrote the timeline.
 
-The incident commander set three things in the first ten minutes: severity two, an update to the customer-service lead every 30 minutes, and one channel for decisions. You owned the next question: which layer is failing?
+- The incident commander set three things in the first ten minutes: severity two, an update to the customer-service lead every 30 minutes, and one channel for decisions. You owned the next question: which layer is failing?
 
-The first update said what you knew and what you did not. Chats were failing at about 6%, two causes were under test, and the next update would come at 15:00. Promising a cause before you have one costs trust you need later.
+- The first update said what you knew and what you did not. Chats were failing at about 6%, two causes were under test, and the next update would come at 15:00.
+- Promising a cause before you have one costs trust you need later.
 
 ## Design the diagnosis: measure each hop
 
-A chat crosses the gateway, the assistant, the order system and the model API. Each hop records its own latency and errors in the traces. Read them by hop before you form a theory. Table 1 shows the numbers from 14:30, set against the same hour a week earlier.
+- A chat crosses the gateway, the assistant, the order system and the model API. Each hop records its own latency and errors in the traces. Read them by hop before you form a theory.
+- Table 1 shows the numbers from 14:30, set against the same hour a week earlier.
 
 | Measure | Last week | 14:30 today |
 | --- | --- | --- |
@@ -54,9 +60,11 @@ A chat crosses the gateway, the assistant, the order system and the model API. E
 
 *Table 1: Per-hop measurements at Hesketh. The order system is clean. The model calls are worse, and there are almost three times as many of them.*
 
-The table holds both suspects. The provider was degraded: errors per call rose almost sevenfold. The release had changed the shape of the work: version 2.8 added an order-history tool, and the assistant now made 3.4 model calls per turn. Each failed call was retried three times at once, with no backoff. More calls per chat meant more chances to fail, and the retries added load to a provider already struggling.
+- The table holds both suspects. The provider was degraded: errors per call rose almost sevenfold.
+- The release had changed the shape of the work: version 2.8 added an order-history tool, and the assistant now made 3.4 model calls per turn.
+- Each failed call was retried three times at once, with no backoff. More calls per chat meant more chances to fail, and the retries added load to a provider already struggling.
 
-Figure 1 shows how the evidence pointed to a test rather than a verdict.
+- Figure 1 shows how the evidence pointed to a test rather than a verdict.
 
 ```mermaid
 flowchart TD
@@ -74,29 +82,33 @@ flowchart TD
 
 ## A constraint changes: a restart that forgot
 
-At 14:40, before the rollback decision, a Hesketh engineer restarted the assistant's workers to "clear the backlog". The workers held their queue in memory. The gateway had already accepted 312 chats and told each customer, "We'll reply within five minutes." Those requests disappeared. No error was logged, because from the workers' view the work had never existed.
+- At 14:40, before the rollback decision, a Hesketh engineer restarted the assistant's workers to "clear the backlog". The workers held their queue in memory.
+- The gateway had already accepted 312 chats and told each customer, "We'll reply within five minutes." Those requests disappeared. No error was logged, because from the workers' view the work had never existed.
 
-The restart also emptied the caches. For ten minutes latency got worse, not better. The incident now had a third problem: accepted work with no owner and no record of how far it had gone.
+- The restart also emptied the caches. For ten minutes latency got worse, not better. The incident now had a third problem: accepted work with no owner and no record of how far it had gone.
 
 ## Recover: roll back, then account for every accepted request
 
-The incident commander asked for one decision. You recommended rolling back to 2.7 at once. The rollback was reversible, in your control and took eight minutes. Waiting for the provider was neither. At 14:58 version 2.7 was live. By 15:10 failed chats were 1.1%, and p95 was 4.0 seconds. The release had caused most of the impact. The rest matched the provider's degradation, which cleared at 16:05.
+- The incident commander asked for one decision. You recommended rolling back to 2.7 at once. The rollback was reversible, in your control and took eight minutes. Waiting for the provider was neither.
+- At 14:58 version 2.7 was live. By 15:10 failed chats were 1.1%, and p95 was 4.0 seconds. The release had caused most of the impact. The rest matched the provider's degradation, which cleared at 16:05.
 
-You also cut retries to one with exponential backoff and jitter, so a struggling provider did not get extra load.
+- You also cut retries to one with exponential backoff and jitter, so a struggling provider did not get extra load.
 
-The 312 lost chats needed care, because some might have issued a credit before the restart. Every request carried an ID from the gateway. You listed the 312 IDs that had no completion record. You then checked the order system for credits tagged with those IDs. Nineteen had been issued. Those chats got only their reply. The other 293 were replayed, each with its request ID as the idempotency key on the credit call. A replay could not credit twice. Customers received a reply with an apology for the delay.
+- The 312 lost chats needed care, because some might have issued a credit before the restart. Every request carried an ID from the gateway. You listed the 312 IDs that had no completion record.
+- You then checked the order system for credits tagged with those IDs. Nineteen had been issued. Those chats got only their reply.
+- The other 293 were replayed, each with its request ID as the idempotency key on the credit call. A replay could not credit twice. Customers received a reply with an apology for the delay.
 
-The lasting fixes went on the action list: a durable queue that acknowledges a message only after the work completes, and a shutdown that drains in-flight work before a worker stops.
+- The lasting fixes went on the action list: a durable queue that acknowledges a message only after the work completes, and a shutdown that drains in-flight work before a worker stops.
 
 ## Defend: one timeline, two causes, no blame
 
-The provider's account manager argued that the incident was your release. Hesketh's head of customer service asked whether the provider could be trusted. Your postmortem answered both with the timeline and Table 1.
+- The provider's account manager argued that the incident was your release. Hesketh's head of customer service asked whether the provider could be trusted. Your postmortem answered both with the timeline and Table 1.
 
-It said the release raised model calls per chat almost threefold and retried without backoff. That turned a moderate provider fault into a visible outage. It said the provider's degradation was real and explained the residual 1.1%. It named the restart as a process gap, not a person's mistake: nothing told the engineer that a restart lost queued work.
+- It said the release raised model calls per chat almost threefold and retried without backoff. That turned a moderate provider fault into a visible outage. It said the provider's degradation was real and explained the residual 1.1%. It named the restart as a process gap, not a person's mistake: nothing told the engineer that a restart lost queued work.
 
-Each action had an owner and a date: the durable queue, a canary for releases that change call patterns, an alert on model calls per chat, and a runbook line on restarts.
+- Each action had an owner and a date: the durable queue, a canary for releases that change call patterns, an alert on model calls per chat, and a runbook line on restarts.
 
-The walkthrough replays the engagement as you would tell it in an interview, one phase per step.
+- The walkthrough replays the engagement as you would tell it in an interview, one phase per step.
 
 <div class="walkthrough learning-widget" id="hesketh-walkthrough">
 <p class="widget-intro">Step through the Hesketh incident. Each step shows what you knew, what you decided and what you can show for it.</p>

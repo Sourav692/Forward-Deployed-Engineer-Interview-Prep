@@ -3,7 +3,13 @@
 
 ## Start with the half file that counted as whole
 
-Morvah Freight, a parcel carrier, asked for a customer-service assistant that answers "where is my parcel?". Delivery confirmations came from a partner courier as one comma-separated values (CSV) file each night, dropped on Morvah's secure file transfer server, and Hamid, the forward deployed engineer, wrote a loader that checked the drop folder every five minutes, loaded any file it had not seen and recorded the file name as done. One night the partner's link was slow and the upload ran from 02:12 to 02:31. At 02:15 the loader read the 3,100 rows that had arrived, dropped the last one because it was cut off mid-line, and marked the name as done. When the upload finished, it skipped the file it had already processed. In the morning, 5,300 delivered parcels still showed "in transit", and over the next two days 600 customers opened missing-parcel claims for parcels sitting on their doorsteps. Nothing in the folder said the file was finished, and the loader assumed it was. Call this **the half file that counted as whole**.
+- Morvah Freight, a parcel carrier, asked for a customer-service assistant that answers "where is my parcel?".
+- Delivery confirmations came from a partner courier as one comma-separated values (CSV) file each night, dropped on Morvah's secure file transfer server, and Hamid, the forward deployed engineer, wrote a loader that checked the drop folder every five minutes, loaded any file it had not seen and recorded the file name as done.
+- One night the partner's link was slow and the upload ran from 02:12 to 02:31.
+- At 02:15 the loader read the 3,100 rows that had arrived, dropped the last one because it was cut off mid-line, and marked the name as done.
+- When the upload finished, it skipped the file it had already processed.
+- In the morning, 5,300 delivered parcels still showed "in transit", and over the next two days 600 customers opened missing-parcel claims for parcels sitting on their doorsteps.
+- Nothing in the folder said the file was finished, and the loader assumed it was. Call this **the half file that counted as whole**.
 
 > **What you'll learn**
 >
@@ -14,9 +20,10 @@ Morvah Freight, a parcel carrier, asked for a customer-service assistant that an
 
 ## SOAP: a contract written in XML
 
-Many enterprise systems built before about 2010 expose SOAP services, and they are still in daily use. SOAP (originally Simple Object Access Protocol) sends messages written in XML (Extensible Markup Language), usually over HTTP. Each message is an **envelope** holding an optional **header**, for things like security tokens, and a **body** with the request or response.
+- Many enterprise systems built before about 2010 expose SOAP services, and they are still in daily use. SOAP (originally Simple Object Access Protocol) sends messages written in XML (Extensible Markup Language), usually over HTTP.
+- Each message is an **envelope** holding an optional **header**, for things like security tokens, and a **body** with the request or response.
 
-A SOAP service is described by a WSDL (Web Services Description Language) document. It lists the operations, the exact structure of each message and the address to call. Most languages can generate a client from it.
+- A SOAP service is described by a WSDL (Web Services Description Language) document. It lists the operations, the exact structure of each message and the address to call. Most languages can generate a client from it.
 
 What to check when you connect:
 
@@ -28,11 +35,11 @@ What to check when you connect:
 
 ## SFTP drops: files with no handshake
 
-SFTP (SSH File Transfer Protocol) moves files over an encrypted Secure Shell connection. It is the common way for two organisations to swap files on a schedule. The sender uploads, the receiver polls a folder.
+- SFTP (SSH File Transfer Protocol) moves files over an encrypted Secure Shell connection. It is the common way for two organisations to swap files on a schedule. The sender uploads, the receiver polls a folder.
 
-The protocol tells the reader nothing about whether an upload has finished. A file usually appears in the folder listing when the upload starts and grows until it ends. That gap is how Morvah loaded 3,100 rows of 8,400.
+- The protocol tells the reader nothing about whether an upload has finished. A file usually appears in the folder listing when the upload starts and grows until it ends. That gap is how Morvah loaded 3,100 rows of 8,400.
 
-Agree a completion signal with the sender. Table 1 lists the common ones, strongest first.
+- Agree a completion signal with the sender. Table 1 lists the common ones, strongest first.
 
 | Signal | How it works | Weakness |
 |---|---|---|
@@ -43,7 +50,7 @@ Agree a completion signal with the sender. Table 1 lists the common ones, strong
 
 *Table 1: Ways to know a file is complete. A rename on the same server is usually a single step. The reader never sees a half-written file under the final name.*
 
-If the sender can do nothing, use the size check and verify the row count against another source, such as a daily total the partner reports by email or through its own service.
+- If the sender can do nothing, use the size check and verify the row count against another source, such as a daily total the partner reports by email or through its own service.
 
 ## CSV is not one format
 
@@ -83,7 +90,7 @@ The walkthrough follows one night's file through the routine Morvah adopted.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Two habits matter most. The ledger keys on the checksum, not the name, so a corrected file with the same name is loaded and a duplicate is skipped. And an alarm fires when no file has arrived by an agreed time, because a feed that stops sends no error. Staging and replacing data in one step is covered in more depth in [backfills while live](/learn/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live).
+- The walkthrough is a scripted illustration. Two habits matter most. The ledger keys on the checksum, not the name, so a corrected file with the same name is loaded and a duplicate is skipped. And an alarm fires when no file has arrived by an agreed time, because a feed that stops sends no error. Staging and replacing data in one step is covered in more depth in [backfills while live](/learn/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live).
 
 ## Limits of this lesson
 

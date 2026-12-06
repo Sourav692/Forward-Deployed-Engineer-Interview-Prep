@@ -17,7 +17,9 @@ tags: [RACI, ownership, cadence, stakeholders, data contracts, cross-team delive
 
 ## Start with the fourth weekly sync
 
-An FDE joined a retailer's forecasting platform in month two, when five teams were meeting four times a week. Each meeting opened with every team reading out its status. The ingestion team's schema change came up in the third meeting, after the forecasting team the FDE worked with had already trained on the old schema. Nobody owned the decision to change the schema. Everyone had been told, in a meeting, after the fact, and the forecast release slipped three weeks. Call this **the status-meeting spiral**: adding meetings to fix a problem that comes from unclear ownership.
+- An FDE joined a retailer's forecasting platform in month two, when five teams were meeting four times a week. Each meeting opened with every team reading out its status.
+- The ingestion team's schema change came up in the third meeting, after the forecasting team the FDE worked with had already trained on the old schema. Nobody owned the decision to change the schema.
+- Everyone had been told, in a meeting, after the fact, and the forecast release slipped three weeks. Call this **the status-meeting spiral**: adding meetings to fix a problem that comes from unclear ownership.
 
 > **What you'll learn**
 >
@@ -28,7 +30,8 @@ An FDE joined a retailer's forecasting platform in month two, when five teams we
 
 ## Map the stakeholders and their definitions of done
 
-The hard part of a cross-team AI platform is rarely the technology. It is aligning teams with different priorities and tightly coupled dependencies. Naming that first, then showing three mechanisms that address it, is what separates a senior answer from "we had a lot of syncs".
+- The hard part of a cross-team AI platform is rarely the technology. It is aligning teams with different priorities and tightly coupled dependencies.
+- Naming that first, then showing three mechanisms that address it, is what separates a senior answer from "we had a lot of syncs".
 
 The example is a global data and AI platform producing seller and executive insights. Five groups were tightly coupled:
 
@@ -42,7 +45,7 @@ Each group had a different stake and a different meaning of "done". Their depend
 
 ## Give every workstream one accountable owner
 
-A RACI removes ownership ambiguity. For each workstream it names who is Responsible for doing the work, who is Accountable for the outcome, who is Consulted before decisions and who is Informed after them.
+- A RACI removes ownership ambiguity. For each workstream it names who is Responsible for doing the work, who is Accountable for the outcome, who is Consulted before decisions and who is Informed after them.
 
 | Workstream | Responsible | Accountable | Consulted | Informed |
 |---|---|---|---|---|
@@ -55,11 +58,11 @@ A RACI removes ownership ambiguity. For each workstream it names who is Responsi
 
 *Table 1: The RACI for the platform. DE is data engineering, PM the project manager and BI business intelligence.*
 
-A workstream with an unclear owner is where cross-team projects quietly stall. Exactly one accountable owner per deliverable sped up decisions and put accountability at every stage. The delivery gates in [role-gated stage gates](role-gated-stage-gates.md) are the same idea with harder edges: a named role may sign, and no one else.
+- A workstream with an unclear owner is where cross-team projects quietly stall. Exactly one accountable owner per deliverable sped up decisions and put accountability at every stage. The delivery gates in [role-gated stage gates](role-gated-stage-gates.md) are the same idea with harder edges: a named role may sign, and no one else.
 
 ## Match meeting frequency to altitude
 
-The cadence had three tiers, each answering a different question. Higher frequency carried more detail. Lower frequency carried more altitude. Figure 1 shows the tiers.
+- The cadence had three tiers, each answering a different question. Higher frequency carried more detail. Lower frequency carried more altitude. Figure 1 shows the tiers.
 
 ```mermaid
 flowchart TB
@@ -85,7 +88,7 @@ Bridging technical and business language mattered too. "Data delay affects forec
 
 ## Resolve conflict with an interface
 
-The conflict was real. Software teams prioritised fast feature delivery. Data engineering and AI teams needed stable, high-quality data. Neither was wrong. They were optimising for different stages of the same pipeline.
+- The conflict was real. Software teams prioritised fast feature delivery. Data engineering and AI teams needed stable, high-quality data. Neither was wrong. They were optimising for different stages of the same pipeline.
 
 Two mechanisms resolved it without a loser:
 

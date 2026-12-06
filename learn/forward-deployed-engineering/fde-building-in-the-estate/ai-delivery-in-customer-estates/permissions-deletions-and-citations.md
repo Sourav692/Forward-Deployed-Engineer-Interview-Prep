@@ -17,7 +17,10 @@ tags: [RAG, permissions, caching, deletion, hybrid search, citations, abstention
 
 ## Start with the answer that stayed
 
-Hallam Clinic, a group of private clinics, gave its staff an assistant over 9,000 documents: clinical protocols, rotas, HR policies and management papers. Dev, the forward deployed engineer, filtered retrieval by the user's groups and tested that filter carefully, then cached answers for 24 hours, keyed by the question text, to save cost. On a Tuesday a clinic manager asked about a restructuring proposal and got a summary drawn from a confidential board paper she could read. That afternoon a receptionist asked the same question in the same words, and the cache returned the stored answer without running retrieval. The filter worked every time it ran; the cache meant it did not run. Call this **the answer that outlived its permission**.
+- Hallam Clinic, a group of private clinics, gave its staff an assistant over 9,000 documents: clinical protocols, rotas, HR policies and management papers.
+- Dev, the forward deployed engineer, filtered retrieval by the user's groups and tested that filter carefully, then cached answers for 24 hours, keyed by the question text, to save cost.
+- On a Tuesday a clinic manager asked about a restructuring proposal and got a summary drawn from a confidential board paper she could read. That afternoon a receptionist asked the same question in the same words, and the cache returned the stored answer without running retrieval.
+- The filter worked every time it ran; the cache meant it did not run. Call this **the answer that outlived its permission**.
 
 > **What you'll learn**
 >
@@ -40,7 +43,8 @@ The site's [permission-aware ingestion](../../../production-ai-engineering/produ
 
 ## Caches that leak
 
-Every cache between the user and the source is a place where a permission check can be skipped. Hallam had three: the answer cache, a cache of retrieved passages, and the user's chat history, which was shown when a colleague opened a shared screen.
+- Every cache between the user and the source is a place where a permission check can be skipped.
+- Hallam had three: the answer cache, a cache of retrieved passages, and the user's chat history, which was shown when a colleague opened a shared screen.
 
 The switcher compares three ways to key Hallam's answer cache.
 
@@ -57,11 +61,12 @@ The switcher compares three ways to key Hallam's answer cache.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Hallam moved to the third design and cut the expiry to one hour. Apply the same thinking to every derived copy: summaries, embeddings, evaluation sets built from production questions, and logs.
+- Hallam moved to the third design and cut the expiry to one hour. Apply the same thinking to every derived copy: summaries, embeddings, evaluation sets built from production questions, and logs.
 
 ## Revocations and deletions travel
 
-A permission change or deletion in the source system must reach every store that holds a copy, within a time the customer agrees. Hallam agreed 15 minutes for revocations and 24 hours for deletions. Figure 1 shows the path.
+- A permission change or deletion in the source system must reach every store that holds a copy, within a time the customer agrees. Hallam agreed 15 minutes for revocations and 24 hours for deletions.
+- Figure 1 shows the path.
 
 ```mermaid
 flowchart LR
@@ -86,7 +91,8 @@ Deletion has legal weight when it follows a person's request to erase their data
 
 ## Exact codes and natural language
 
-Hallam's staff search for procedure codes such as `HC-4471` and drug names as often as they ask questions in sentences. Vector search turns text into meaning, and codes carry little meaning. A search for `HC-4471` returned protocols for `HC-4417` and `HC-4472`, close in embedding space and wrong.
+- Hallam's staff search for procedure codes such as `HC-4471` and drug names as often as they ask questions in sentences. Vector search turns text into meaning, and codes carry little meaning.
+- A search for `HC-4471` returned protocols for `HC-4417` and `HC-4472`, close in embedding space and wrong.
 
 **Keyword search**, such as the BM25 ranking function or PostgreSQL full-text search, matches exact tokens. **Hybrid search** runs both and merges the result lists. Add three field fixes:
 

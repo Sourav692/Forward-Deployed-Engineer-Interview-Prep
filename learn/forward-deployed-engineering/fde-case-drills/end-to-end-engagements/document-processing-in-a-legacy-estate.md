@@ -17,11 +17,13 @@ tags: [document processing, OCR, extraction, legacy ERP, evaluation, restricted 
 
 ## Start with the average that hid the money
 
-Selsey Water, a fictional water company, receives about 9,000 supplier invoices a month. Most arrive on paper and are scanned in the post room. Clerks type twelve fields from each into a legacy enterprise resource planning (ERP) system that pays suppliers. Selsey asks you to automate the typing.
+- Selsey Water, a fictional water company, receives about 9,000 supplier invoices a month. Most arrive on paper and are scanned in the post room.
+- Clerks type twelve fields from each into a legacy enterprise resource planning (ERP) system that pays suppliers. Selsey asks you to automate the typing.
 
-After six weeks the pilot reports 97% field accuracy on a test set of 500 invoices. The finance director is ready to switch off manual entry. Then a clerk notices that an invoice from a Belgian supplier for €1.284,50 was prepared for payment as €128,450.00. She checks a few more and finds two other wrong amounts in one morning.
+- After six weeks the pilot reports 97% field accuracy on a test set of 500 invoices. The finance director is ready to switch off manual entry.
+- Then a clerk notices that an invoice from a Belgian supplier for €1.284,50 was prepared for payment as €128,450.00. She checks a few more and finds two other wrong amounts in one morning.
 
-The 97% was true. It averaged twelve fields, and the errors were not spread evenly. Call this **the average that hid the money**: one accuracy figure across all fields that conceals where the costly errors sit.
+- The 97% was true. It averaged twelve fields, and the errors were not spread evenly. Call this **the average that hid the money**: one accuracy figure across all fields that conceals where the costly errors sit.
 
 > **What you'll learn**
 >
@@ -43,7 +45,7 @@ Ask the finance team one more question: which errors cost most? Their answer: a 
 
 ## Design: extract inside, import through the front door
 
-Figure 1 shows the pipeline you agree with Selsey's IT and finance teams.
+- Figure 1 shows the pipeline you agree with Selsey's IT and finance teams.
 
 ```mermaid
 flowchart LR
@@ -68,7 +70,7 @@ Four decisions carry the design:
 
 ## A constraint changes: errors cluster in payment amounts
 
-The clerk's discovery leads you to break the 500-invoice evaluation down by field.
+- The clerk's discovery leads you to break the 500-invoice evaluation down by field.
 
 | Field group | Fields checked | Errors | Accuracy |
 | --- | --- | --- | --- |

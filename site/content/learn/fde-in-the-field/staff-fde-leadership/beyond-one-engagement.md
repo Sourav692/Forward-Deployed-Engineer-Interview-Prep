@@ -3,9 +3,14 @@
 
 ## Start with the fix that stayed at one customer
 
-Dunholme Systems, an AI platform company, had nine customer deployments live, each built by a different FDE team. In March, Imran, the FDE lead at Sedbergh Health, a hospital group, found a service account key stored in a plain configuration file. He moved it into the hospital's secrets vault, added a rotation job and closed the ticket. Nobody asked where the pattern came from: an internal starter repository that five of the other eight deployments had copied. In September, a support engineer at Wigton Ports, a port operator, attached that configuration file to a ticket in a shared tracker. The key was valid and had write access to the port's scheduling data, and the incident took two weeks to close and a letter to the port's board. Every team had done good work inside its own engagement, and the fix stayed at the customer where it was found.
+- Dunholme Systems, an AI platform company, had nine customer deployments live, each built by a different FDE team.
+- In March, Imran, the FDE lead at Sedbergh Health, a hospital group, found a service account key stored in a plain configuration file.
+- He moved it into the hospital's secrets vault, added a rotation job and closed the ticket. Nobody asked where the pattern came from: an internal starter repository that five of the other eight deployments had copied.
+- In September, a support engineer at Wigton Ports, a port operator, attached that configuration file to a ticket in a shared tracker.
+- The key was valid and had write access to the port's scheduling data, and the incident took two weeks to close and a letter to the port's board.
+- Every team had done good work inside its own engagement, and the fix stayed at the customer where it was found.
 
-Call this **the fix that stayed home**: a problem solved once and left unsolved everywhere else, because nobody's job covered the gap between deployments.
+- Call this **the fix that stayed home**: a problem solved once and left unsolved everywhere else, because nobody's job covered the gap between deployments.
 
 > **What you'll learn**
 >
@@ -16,9 +21,11 @@ Call this **the fix that stayed home**: a problem solved once and left unsolved 
 
 ## What changes at staff level
 
-A senior FDE owns one engagement and its outcome. A staff FDE owns problems that span engagements: the patterns every team copies, the risks every deployment shares and the people who will lead the next engagements. The work moves from building one system well to making many systems better without building them yourself.
+- A senior FDE owns one engagement and its outcome. A staff FDE owns problems that span engagements: the patterns every team copies, the risks every deployment shares and the people who will lead the next engagements.
+- The work moves from building one system well to making many systems better without building them yourself.
 
-Will Larson describes four common shapes of staff-plus roles: the tech lead who guides one team, the architect who owns direction in an area, the solver who goes from hotspot to hotspot, and the right hand who extends an executive's reach. A staff FDE is often a blend of architect and solver. You set direction for how deployments are built, and you go where the field is struggling.
+- Will Larson describes four common shapes of staff-plus roles: the tech lead who guides one team, the architect who owns direction in an area, the solver who goes from hotspot to hotspot, and the right hand who extends an executive's reach.
+- A staff FDE is often a blend of architect and solver. You set direction for how deployments are built, and you go where the field is struggling.
 
 | Dimension | Senior FDE | Staff FDE |
 |---|---|---|
@@ -34,7 +41,8 @@ Will Larson describes four common shapes of staff-plus roles: the tech lead who 
 
 ## Standards that travel
 
-A **standard** is a short written rule that every deployment follows unless it holds a recorded exception. Too few standards and each team relearns the same lessons at a customer's expense. Too many and FDE teams cannot adapt to estates that differ, which is the reason the role exists.
+- A **standard** is a short written rule that every deployment follows unless it holds a recorded exception. Too few standards and each team relearns the same lessons at a customer's expense.
+- Too many and FDE teams cannot adapt to estates that differ, which is the reason the role exists.
 
 Standardise a decision when it meets at least one of these tests:
 
@@ -55,7 +63,8 @@ Each standard states the rule, why it exists and how to check it. Write the reas
 
 ## Exceptions with a reason
 
-Some estates cannot meet a standard. Wigton Ports runs its scheduling systems on a network with no route to a vault service. Forcing S1 there would block the deployment. Ignoring S1 there silently would repeat the incident.
+- Some estates cannot meet a standard. Wigton Ports runs its scheduling systems on a network with no route to a vault service. Forcing S1 there would block the deployment.
+- Ignoring S1 there silently would repeat the incident.
 
 An **exception** is a recorded, time-limited permission to depart from a standard. Each one names:
 
@@ -82,15 +91,18 @@ flowchart TD
 
 *Figure 1: The exception path. A recorded exception lets the deployment go ahead, and the log tells you when a standard itself is wrong.*
 
-The log matters as much as each record. At Dunholme, the rule of thumb was that if three of the nine deployments hold the same exception, the staff FDE reviews the standard, not the deployments. A standard most estates cannot meet is a wish, and it teaches teams to ignore standards in general.
+- The log matters as much as each record. At Dunholme, the rule of thumb was that if three of the nine deployments hold the same exception, the staff FDE reviews the standard, not the deployments.
+- A standard most estates cannot meet is a wish, and it teaches teams to ignore standards in general.
 
 > **Pitfall:** Granting exceptions verbally in a design review. Six months later nobody remembers the reason, the control or who accepted the risk, and the exception has become the pattern.
 
 ## Running a portfolio architecture review
 
-Standards and exceptions need a place where someone looks across all deployments at once. A **portfolio architecture review** is that place: a regular meeting, quarterly at Dunholme, where each deployment is compared with the standards and with each other.
+- Standards and exceptions need a place where someone looks across all deployments at once.
+- A **portfolio architecture review** is that place: a regular meeting, quarterly at Dunholme, where each deployment is compared with the standards and with each other.
 
-Andrew Harmel-Law's advice process shapes how the review works. Anyone may make an architecture decision, but they must first seek advice from the people it affects and the people with relevant expertise. The review is where that advice happens at portfolio scale. It does not approve every decision. It finds patterns, shares fixes and records the decisions that cross deployments.
+- Andrew Harmel-Law's advice process shapes how the review works. Anyone may make an architecture decision, but they must first seek advice from the people it affects and the people with relevant expertise.
+- The review is where that advice happens at portfolio scale. It does not approve every decision. It finds patterns, shares fixes and records the decisions that cross deployments.
 
 <div class="walkthrough learning-widget" id="portfolio-review-walkthrough">
 <p class="widget-intro">Follow Dunholme's quarterly review of its nine deployments. Each step shows the action, who is involved and what it produces.</p>
@@ -99,7 +111,7 @@ Andrew Harmel-Law's advice process shapes how the review works. Anyone may make 
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-Table 2 is part of the matrix from the first review after the incident.
+- Table 2 is part of the matrix from the first review after the incident.
 
 | Deployment | S1 secrets | S2 call logging | S3 release evaluation | S4 no forks |
 |---|---|---|---|---|
@@ -109,7 +121,7 @@ Table 2 is part of the matrix from the first review after the incident.
 
 *Table 2: Three of nine rows. Two deployments skip the release evaluation, which points to a shared cause worth one fix, not two separate reminders.*
 
-Michael Nygard's decision records keep the review honest over time. Writing one for a single engagement is taught in [decision records and design reviews](/learn/forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews); here the same format records a change to a standard. Each changed standard gets a short record of its context, the decision and its consequences, so a new FDE can see why a rule exists before arguing to drop it.
+- Michael Nygard's decision records keep the review honest over time. Writing one for a single engagement is taught in [decision records and design reviews](/learn/forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews); here the same format records a change to a standard. Each changed standard gets a short record of its context, the decision and its consequences, so a new FDE can see why a rule exists before arguing to drop it.
 
 ## Limits of this lesson
 

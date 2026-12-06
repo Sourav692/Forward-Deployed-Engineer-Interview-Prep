@@ -3,9 +3,11 @@
 
 ## How to use this practice
 
-The other pages in this module are full cases you design over 45 minutes. This page drills the step those cases end on: a decision written down so that a sponsor can act on it. Interviewers ask for it as "send me your recommendation" or "what would you tell the customer?", and a take-home often ends with the same request.
+- The other pages in this module are full cases you design over 45 minutes. This page drills the step those cases end on: a decision written down so that a sponsor can act on it.
+- Interviewers ask for it as "send me your recommendation" or "what would you tell the customer?", and a take-home often ends with the same request.
 
-Pick one case. Give yourself 20 minutes and write the recommendation in the five parts below, on one page. Score it against the rubric before you open the outline. Then try a second case of a different type.
+- Pick one case. Give yourself 20 minutes and write the recommendation in the five parts below, on one page. Score it against the rubric before you open the outline.
+- Then try a second case of a different type.
 
 Every customer and figure below is fictional.
 
@@ -28,7 +30,7 @@ Write it in five parts, in this order. A sponsor who reads only the first line s
 
 ## The rubric
 
-Score each row 0, 1 or 2. Ten is a strong answer. Below six, rewrite before you read the outline.
+- Score each row 0, 1 or 2. Ten is a strong answer. Below six, rewrite before you read the outline.
 
 | Criterion | 0 | 1 | 2 |
 |---|---|---|---|
@@ -40,11 +42,11 @@ Score each row 0, 1 or 2. Ten is a strong answer. Below six, rewrite before you 
 
 *Table 1: The rubric. The same five rows score every case on this page.*
 
-The rubric scores judgement, not prose. A plain list that hits every row beats an elegant page with no kill criteria.
+- The rubric scores judgement, not prose. A plain list that hits every row beats an elegant page with no kill criteria.
 
 ## Which use case first
 
-Method: [choosing the first use case](/learn/forward-deployed/customer-discovery/choosing-the-first-use-case) and the full case prioritise AI use cases.
+- Method: [choosing the first use case](/learn/forward-deployed/customer-discovery/choosing-the-first-use-case) and the full case prioritise AI use cases.
 
 <details>
 <summary>Case 1. A housing association has three ideas: a tenant chatbot for repair requests (14,000 a month), an AI that drafts responses to formal complaints (300 a month, each taking an officer 3 hours), and rent-arrears risk scoring. The chief executive wants the chatbot. Which do you recommend first?</summary>
@@ -167,7 +169,7 @@ Full case: scale a prototype to production.
 >
 > **Next step.** Head of complaints to name two officers to label 40 past responses, by 5 December.
 
-Scored against Table 1: decision first (2), each reason carries a number (2), trade-off named with its cost (2), kill criteria with a measure and a date (2), one owner and one date (2). Ten.
+- Scored against Table 1: decision first (2), each reason carries a number (2), trade-off named with its cost (2), kill criteria with a measure and a date (2), one owner and one date (2). Ten.
 
 ## References
 

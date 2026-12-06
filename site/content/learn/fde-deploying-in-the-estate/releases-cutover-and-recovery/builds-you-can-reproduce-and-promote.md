@@ -3,7 +3,10 @@
 
 ## Start with the build nobody tested
 
-Lanark Bank runs a document service that reads loan applicants' payslips and bank statements and extracts the figures its loan officers need. Owain, the forward deployed engineer on the account, shipped a release that passed every test in staging on a Tuesday. The bank's change board approved it on Wednesday, and on Thursday the pipeline deployed it to production, where about one upload in five failed to parse. Staging and production ran the same commit. They did not run the same build: the pipeline rebuilt the image for each environment, the dependency file allowed any minor version of the PDF library, and a new minor version shipped between Tuesday and Thursday. The change board had approved one thing and the bank received another. Call this **the build nobody tested**: an artefact assembled after the tests ran, from inputs nobody pinned, carrying an approval it never earned.
+- Lanark Bank runs a document service that reads loan applicants' payslips and bank statements and extracts the figures its loan officers need.
+- Owain, the forward deployed engineer on the account, shipped a release that passed every test in staging on a Tuesday.
+- The bank's change board approved it on Wednesday, and on Thursday the pipeline deployed it to production, where about one upload in five failed to parse. Staging and production ran the same commit. They did not run the same build: the pipeline rebuilt the image for each environment, the dependency file allowed any minor version of the PDF library, and a new minor version shipped between Tuesday and Thursday.
+- The change board had approved one thing and the bank received another. Call this **the build nobody tested**: an artefact assembled after the tests ran, from inputs nobody pinned, carrying an approval it never earned.
 
 > **What you'll learn**
 >
@@ -15,7 +18,8 @@ Lanark Bank runs a document service that reads loan applicants' payslips and ban
 
 ## What makes a build reproducible
 
-A build is **reproducible** when the same source and the same declared inputs give the same artefact, byte for byte or close enough that any difference is explained. The commit is only one input. Table 1 lists the others and how each drifts.
+- A build is **reproducible** when the same source and the same declared inputs give the same artefact, byte for byte or close enough that any difference is explained. The commit is only one input.
+- Table 1 lists the others and how each drifts.
 
 | Input | How it drifts | How to pin it |
 | --- | --- | --- |
@@ -27,13 +31,16 @@ A build is **reproducible** when the same source and the same declared inputs gi
 
 *Table 1: Build inputs beyond the commit, and how to stop each one moving.*
 
-Pinning also needs a record. **Provenance** is signed metadata that states what was built, from which commit, by which builder, with which inputs. Supply-chain frameworks such as SLSA describe levels of provenance. For an FDE the field use is simple: when a customer's auditor asks "what is running in production and where did it come from?", you answer with the artefact's digest and its provenance record, not with a branch name.
+- Pinning also needs a record. **Provenance** is signed metadata that states what was built, from which commit, by which builder, with which inputs. Supply-chain frameworks such as SLSA describe levels of provenance.
+- For an FDE the field use is simple: when a customer's auditor asks "what is running in production and where did it come from?", you answer with the artefact's digest and its provenance record, not with a branch name.
 
-Lanark's PDF library was a version range in the dependency file with no lockfile. A lockfile would have produced the tested version on Thursday too.
+- Lanark's PDF library was a version range in the dependency file with no lockfile. A lockfile would have produced the tested version on Thursday too.
 
 ## Build once, promote the artefact
 
-The second fix is structural. Build the artefact once, test it, then move that same artefact through each environment. The artefact is identified by its **digest**, a hash of its contents, which cannot be reused for different contents. Environments differ only in the configuration they supply at deploy time: hostnames, sizes, feature flags and references to secrets. The Twelve-Factor App calls this the separation of build, release and run.
+- The second fix is structural. Build the artefact once, test it, then move that same artefact through each environment.
+- The artefact is identified by its **digest**, a hash of its contents, which cannot be reused for different contents.
+- Environments differ only in the configuration they supply at deploy time: hostnames, sizes, feature flags and references to secrets. The Twelve-Factor App calls this the separation of build, release and run.
 
 ```mermaid
 flowchart LR
@@ -47,7 +54,7 @@ flowchart LR
 
 *Figure 1: One artefact moves through every environment. The gate approves a digest, and production can only deploy a digest that passed it.*
 
-The switcher compares Lanark's original pipeline with the promoted one, for the same Tuesday commit.
+- The switcher compares Lanark's original pipeline with the promoted one, for the same Tuesday commit.
 
 <div class="learning-widget evidence-switcher" id="promotion-switcher">
 <p class="widget-intro">The same commit is tested on Tuesday and deployed to production on Thursday. A new minor version of the PDF library ships on Wednesday.</p>
@@ -76,7 +83,8 @@ Automate the checks and keep the human decision for the risk call. A gate that a
 
 ## Infrastructure as code: state and drift
 
-The servers, networks, databases and permissions your service runs on are infrastructure. Defining them as code means the environment is reviewed and versioned like the application. Tools such as Terraform keep a **state** file: a record that maps each resource in the code to the real resource it created. The tool compares code, state and reality to decide what to change.
+- The servers, networks, databases and permissions your service runs on are infrastructure. Defining them as code means the environment is reviewed and versioned like the application.
+- Tools such as Terraform keep a **state** file: a record that maps each resource in the code to the real resource it created. The tool compares code, state and reality to decide what to change.
 
 Three rules keep state trustworthy:
 
@@ -88,7 +96,8 @@ Drift appears in an FDE engagement more often than in your own systems, because 
 
 ## Why one commit still behaves differently
 
-Promotion removes the build as a cause. When staging and production still disagree on the same digest, the cause is in what surrounds the artefact. Work through Table 2 from the top, because the cheaper checks come first.
+- Promotion removes the build as a cause. When staging and production still disagree on the same digest, the cause is in what surrounds the artefact.
+- Work through Table 2 from the top, because the cheaper checks come first.
 
 | Check | Question to answer | Lanark example |
 | --- | --- | --- |
@@ -102,7 +111,7 @@ Promotion removes the build as a cause. When staging and production still disagr
 
 *Table 2: Differences between environments that run the same artefact, checked in order of cost.*
 
-Make the comparison cheap before you need it. Have the service log its digest and a hash of its effective configuration at startup, with secret values excluded. Then the first two rows take a minute. [Validate configuration at startup](/learn/fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices#validate-configuration-at-startup) makes the service refuse to start on a bad setting.
+- Make the comparison cheap before you need it. Have the service log its digest and a hash of its effective configuration at startup, with secret values excluded. Then the first two rows take a minute. [Validate configuration at startup](/learn/fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices#validate-configuration-at-startup) makes the service refuse to start on a bad setting.
 
 ## Limits of this lesson
 

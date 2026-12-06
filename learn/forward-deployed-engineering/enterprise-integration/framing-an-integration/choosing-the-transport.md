@@ -17,7 +17,12 @@ tags: [integration, transport, webhooks, polling, REST, WebSockets, asynchronous
 
 ## Start with the webhook that never came
 
-Kwame, a forward deployed engineer, built the booking feed for Lamorna Holidays, a tour operator that sells packages with rooms at partner hotels. When a hotel confirms a room, its booking system sends Lamorna a webhook, an HTTP call saying "booking confirmed", and Lamorna emails the customer. One Friday a failed deployment took the receiver down for 40 minutes. The hotel group retried each webhook three times over 15 minutes and then gave up, as its documentation said it would, so 212 confirmations were never delivered. Nothing alerted, because the receiver had no record of events it never received. Over the weekend 31 customers booked elsewhere, and on Monday a hotel asked why Lamorna had not collected payment for rooms it was holding. The design trusted one push channel to deliver every event. Call this **the webhook that never came**.
+- Kwame, a forward deployed engineer, built the booking feed for Lamorna Holidays, a tour operator that sells packages with rooms at partner hotels.
+- When a hotel confirms a room, its booking system sends Lamorna a webhook, an HTTP call saying "booking confirmed", and Lamorna emails the customer. One Friday a failed deployment took the receiver down for 40 minutes.
+- The hotel group retried each webhook three times over 15 minutes and then gave up, as its documentation said it would, so 212 confirmations were never delivered.
+- Nothing alerted, because the receiver had no record of events it never received.
+- Over the weekend 31 customers booked elsewhere, and on Monday a hotel asked why Lamorna had not collected payment for rooms it was holding. The design trusted one push channel to deliver every event.
+- Call this **the webhook that never came**.
 
 > **What you'll learn**
 >
@@ -47,15 +52,17 @@ Neither is better in general. Pull puts control with the receiver. Push puts it 
 
 *Table 1: Four transports. Two companies' systems mostly use the first three. WebSockets suit a user's screen.*
 
-Two lessons elsewhere cover the parts of this choice inside your own service. [Keep the request path free](../../../start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md) explains when to answer synchronously and when to hand work to a queue. [Build a streaming chat endpoint](../../../start-here/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint.md) compares streaming responses and WebSockets by direction of traffic. This lesson stays at the boundary between organisations.
+- Two lessons elsewhere cover the parts of this choice inside your own service. [Keep the request path free](../../../start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md) explains when to answer synchronously and when to hand work to a queue. [Build a streaming chat endpoint](../../../start-here/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint.md) compares streaming responses and WebSockets by direction of traffic. This lesson stays at the boundary between organisations.
 
-Polling is the oldest of the four and the easiest to dismiss. Hohpe and Woolf call it a polling consumer: the receiver asks when it is ready and never gets more than it can handle. For a partner with no events, it is the only option. For a partner with events, it is still useful, as the next section shows.
+- Polling is the oldest of the four and the easiest to dismiss. Hohpe and Woolf call it a polling consumer: the receiver asks when it is ready and never gets more than it can handle.
+- For a partner with no events, it is the only option. For a partner with events, it is still useful, as the next section shows.
 
 ## Polling as the backstop
 
-Webhooks get lost. The receiver is down longer than the sender's retry window. A sender bug skips an event. Someone rotates a secret and every signature fails for an hour. In each case the receiver cannot tell that anything is missing, because the missing event is the evidence.
+- Webhooks get lost. The receiver is down longer than the sender's retry window. A sender bug skips an event. Someone rotates a secret and every signature fails for an hour.
+- In each case the receiver cannot tell that anything is missing, because the missing event is the evidence.
 
-A **backstop poll** catches these. On a schedule, ask the partner for everything changed since your last checkpoint, with a small overlap. Process anything you have not seen. The switcher compares three designs for Lamorna's Friday.
+- A **backstop poll** catches these. On a schedule, ask the partner for everything changed since your last checkpoint, with a small overlap. Process anything you have not seen. The switcher compares three designs for Lamorna's Friday.
 
 <div class="learning-widget evidence-switcher" data-comparison id="transport-switcher">
 <p class="widget-intro">Friday, 17:00 to 17:40. Lamorna's receiver is down. The hotel group retries each webhook for 15 minutes, so the 212 confirmations sent before 17:25 run out of retries.</p>
@@ -70,9 +77,9 @@ A **backstop poll** catches these. On a schedule, ask the partner for everything
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The alert in the third design matters. If the backstop poll keeps finding events the webhooks missed, the push channel is broken, and someone should know before customers do.
+- The alert in the third design matters. If the backstop poll keeps finding events the webhooks missed, the push channel is broken, and someone should know before customers do.
 
-Set the poll interval from how late a missed event may be, not from how fresh normal events must be. The webhook handles freshness. The poll handles completeness. Overlap each poll with the previous window by a minute or two, because the partner's "changed since" timestamps can lag. Duplicates from the overlap are harmless when processing skips what it has seen. Go deeper: [duplicates in both directions](../../../start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md).
+- Set the poll interval from how late a missed event may be, not from how fresh normal events must be. The webhook handles freshness. The poll handles completeness. Overlap each poll with the previous window by a minute or two, because the partner's "changed since" timestamps can lag. Duplicates from the overlap are harmless when processing skips what it has seen. Go deeper: [duplicates in both directions](../../../start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md).
 
 ## The usual combination
 
@@ -86,11 +93,14 @@ Fetching after the signal costs one call per event. It removes two hard problems
 
 ## Acknowledge fast, work later
 
-A webhook sender waits for your response, often for 10 seconds or less. Lamorna's reservation system took 20 to 40 seconds to place a hold on a room, and the first receiver called it before replying. The hotel's system timed out, assumed failure and sent the webhook again, so Lamorna placed the hold twice.
+- A webhook sender waits for your response, often for 10 seconds or less. Lamorna's reservation system took 20 to 40 seconds to place a hold on a room, and the first receiver called it before replying.
+- The hotel's system timed out, assumed failure and sent the webhook again, so Lamorna placed the hold twice.
 
-The transport choice is a **hybrid**: synchronous at the edge, asynchronous behind it. The receiver checks the request, stores it in a durable queue and replies straight away. A worker takes it from the queue, fetches the current booking and calls the slow system at its own pace. The same shape works for an inbound REST call that starts slow work: return `202 Accepted` with a status link, and let a worker finish.
+- The transport choice is a **hybrid**: synchronous at the edge, asynchronous behind it. The receiver checks the request, stores it in a durable queue and replies straight away.
+- A worker takes it from the queue, fetches the current booking and calls the slow system at its own pace.
+- The same shape works for an inbound REST call that starts slow work: return `202 Accepted` with a status link, and let a worker finish.
 
-What the receiver checks, why it replies only after the queue confirms the write, and how the worker stays safe to repeat are taught in [the webhook receiver](../receiving-webhooks-safely/the-webhook-receiver.md). Idempotent workers and status links for long jobs are in [idempotent writes and long-running jobs](../../../start-here/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs.md).
+- What the receiver checks, why it replies only after the queue confirms the write, and how the worker stays safe to repeat are taught in [the webhook receiver](../receiving-webhooks-safely/the-webhook-receiver.md). Idempotent workers and status links for long jobs are in [idempotent writes and long-running jobs](../../../start-here/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs.md).
 
 ## Limits of this lesson
 

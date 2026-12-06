@@ -17,9 +17,13 @@ tags: [stakeholders, communication, executives, explaining design]
 
 ## Start with the deck everyone sat through
 
-Saltcote Housing, a housing association with 14,000 homes, asked an FDE team for a repairs triage assistant: it reads each repair report, whether it arrives by phone, email or the online portal, suggests the trade, the priority and the contractor, and drafts a job for a repairs planner to approve. After four weeks Ruth, the FDE lead, presented one 30-slide deck to the whole steering group: the director of finance, the head of repairs operations, the IT manager and the head of tenant services. The finance director asked what the assistant would cost each year, which no slide said. The head of tenant services asked what happens when it misses an emergency, and the answer was a confidence threshold on slide 27. The IT manager had stopped listening by slide 10, because the first slides described the planners' screens. The group deferred the decision by a month.
+- Saltcote Housing, a housing association with 14,000 homes, asked an FDE team for a repairs triage assistant: it reads each repair report, whether it arrives by phone, email or the online portal, suggests the trade, the priority and the contractor, and drafts a job for a repairs planner to approve.
+- After four weeks Ruth, the FDE lead, presented one 30-slide deck to the whole steering group: the director of finance, the head of repairs operations, the IT manager and the head of tenant services.
+- The finance director asked what the assistant would cost each year, which no slide said.
+- The head of tenant services asked what happens when it misses an emergency, and the answer was a confidence threshold on slide 27.
+- The IT manager had stopped listening by slide 10, because the first slides described the planners' screens. The group deferred the decision by a month.
 
-Call this **the everyone deck**: one presentation built for all audiences, which answers nobody's question first.
+- Call this **the everyone deck**: one presentation built for all audiences, which answers nobody's question first.
 
 > **What you'll learn**
 >
@@ -30,7 +34,8 @@ Call this **the everyone deck**: one presentation built for all audiences, which
 
 ## Each audience owns a different decision
 
-People listen for the part of a design that affects their own decision. A finance director decides whether the spend is justified. An engineer decides whether the system can be built, secured and run. The people who will use it decide, in practice, whether to trust it. If a briefing does not answer the listener's decision early, they stop listening or they ask for another meeting.
+- People listen for the part of a design that affects their own decision. A finance director decides whether the spend is justified. An engineer decides whether the system can be built, secured and run.
+- The people who will use it decide, in practice, whether to trust it. If a briefing does not answer the listener's decision early, they stop listening or they ask for another meeting.
 
 Table 1 maps Saltcote's four groups.
 
@@ -43,7 +48,8 @@ Table 1 maps Saltcote's four groups.
 
 *Table 1: Four stakeholder groups at Saltcote. The same assistant means a different decision to each.*
 
-The classic three audiences, an executive, an engineer and an end user, are a shorthand for the same idea. An executive owns the money and the risk. An engineer owns feasibility and operation. An end user owns adoption. Most customers have more than three groups, and each still fits one of these roles.
+- The classic three audiences, an executive, an engineer and an end user, are a shorthand for the same idea. An executive owns the money and the risk. An engineer owns feasibility and operation.
+- An end user owns adoption. Most customers have more than three groups, and each still fits one of these roles.
 
 > **Key distinction:** Tailoring a message changes the order, depth and units. It never changes the facts. If two groups would hear different numbers, the message is broken.
 
@@ -73,7 +79,8 @@ flowchart LR
 
 *Figure 1: One fact sheet feeds every briefing. When a number changes, it changes once, and every group hears the same figure.*
 
-The fact sheet also protects you. When the finance director quotes "92 per cent" back to the head of tenant services, both heard it from the same page, with the same caveat about the 8 in 100.
+- The fact sheet also protects you.
+- When the finance director quotes "92 per cent" back to the head of tenant services, both heard it from the same page, with the same caveat about the 8 in 100.
 
 ## Translate into their units
 
@@ -90,7 +97,7 @@ Each line is true and comes from the fact sheet. None of them repeats the model'
 
 ## Four briefings in order
 
-The order of briefings matters too. Saltcote's FDE lead reran the steering meeting as four short briefings before a joint decision meeting. The walkthrough shows the order she chose and why.
+- The order of briefings matters too. Saltcote's FDE lead reran the steering meeting as four short briefings before a joint decision meeting. The walkthrough shows the order she chose and why.
 
 <div class="walkthrough learning-widget" id="briefings-walkthrough">
 <p class="widget-intro">Saltcote's four briefings, in the order the FDE lead held them. Each step shows what the group decides, what she led with and what she kept for questions.</p>
@@ -99,13 +106,15 @@ The order of briefings matters too. Saltcote's FDE lead reran the steering meeti
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The order follows dependency. IT's answer decides whether the design is possible, and tenant services' answer decides whether it is acceptable. Finance went last because it needed both answers before the money question meant anything. In the joint meeting, each lead could say what their group had already agreed, and the decision took twenty minutes.
+- The order follows dependency. IT's answer decides whether the design is possible, and tenant services' answer decides whether it is acceptable. Finance went last because it needed both answers before the money question meant anything.
+- In the joint meeting, each lead could say what their group had already agreed, and the decision took twenty minutes.
 
 ## When the groups disagree
 
-Separate briefings surface conflicts early. At Saltcote, operations wanted routine jobs booked automatically once the assistant was confident, to save the 2-minute check. Tenant services wanted a person to approve every job for the first three months. Both positions came from the same fact sheet, so the disagreement was about risk, not about the facts.
+- Separate briefings surface conflicts early. At Saltcote, operations wanted routine jobs booked automatically once the assistant was confident, to save the 2-minute check.
+- Tenant services wanted a person to approve every job for the first three months. Both positions came from the same fact sheet, so the disagreement was about risk, not about the facts.
 
-Do not settle it by telling each group what it wants to hear. Bring both views, with their costs, to the person who owns the decision, usually the sponsor. The method for tracing each requirement to its reason is taught in [stakeholder and workflow maps](../../forward-deployed/customer-discovery/stakeholder-and-workflow-maps.md). For a single design decision explained to sponsors, engineers and operations, the [decision records and design reviews](../../forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews.md) lesson shows the record that holds all three views.
+- Do not settle it by telling each group what it wants to hear. Bring both views, with their costs, to the person who owns the decision, usually the sponsor. The method for tracing each requirement to its reason is taught in [stakeholder and workflow maps](../../forward-deployed/customer-discovery/stakeholder-and-workflow-maps.md). For a single design decision explained to sponsors, engineers and operations, the [decision records and design reviews](../../forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews.md) lesson shows the record that holds all three views.
 
 ## Limits of this lesson
 

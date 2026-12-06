@@ -17,7 +17,11 @@ tags: [debugging, minimal reproduction, configuration, git bisect, regression te
 
 ## Start with the default-config blind spot
 
-Islay Bank runs a statement-export product that a software vendor installs at several banks. Each night the export writes 210,000 account balances for the bank's reconciliation system. One October morning reconciliation flagged 37 accounts with impossible balances, and the next night 41 different ones. The vendor's support team ran the export on their test environment with the product's default settings, saw every row come out right and closed the ticket as "cannot reproduce". Nadia, the vendor's forward deployed engineer for Islay, asked for the bank's configuration file instead. It differed from the default in 14 settings, and two of them, set years earlier for an old mainframe reader, turned quoting off and changed the separator to a comma. Every broken row had an account name containing a comma. Call this **the default-config blind spot**: testing the product as you ship it, when the customer runs it as they configured it.
+- Islay Bank runs a statement-export product that a software vendor installs at several banks. Each night the export writes 210,000 account balances for the bank's reconciliation system.
+- One October morning reconciliation flagged 37 accounts with impossible balances, and the next night 41 different ones.
+- The vendor's support team ran the export on their test environment with the product's default settings, saw every row come out right and closed the ticket as "cannot reproduce".
+- Nadia, the vendor's forward deployed engineer for Islay, asked for the bank's configuration file instead. It differed from the default in 14 settings, and two of them, set years earlier for an old mainframe reader, turned quoting off and changed the separator to a comma.
+- Every broken row had an account name containing a comma. Call this **the default-config blind spot**: testing the product as you ship it, when the customer runs it as they configured it.
 
 > **What you'll learn**
 >
@@ -28,7 +32,8 @@ Islay Bank runs a statement-export product that a software vendor installs at se
 
 ## Reproduce before you reason
 
-Theories are cheap, and without a reproduction you cannot tell which one is right. A reproduction is the first piece of evidence that you are looking at the same failure as the customer. Until you have one, every fix is a guess.
+- Theories are cheap, and without a reproduction you cannot tell which one is right. A reproduction is the first piece of evidence that you are looking at the same failure as the customer.
+- Until you have one, every fix is a guess.
 
 A failure depends on four inputs. Capture all four before trying anything:
 
@@ -41,7 +46,9 @@ A failure depends on four inputs. Capture all four before trying anything:
 
 *Table 1: The four inputs behind a failure. Support had matched the version and environment, and missed the other two.*
 
-Sensitive data needs care. A bank cannot send real account records to a vendor. Ask the customer to run a small script in their environment that copies one failing record with names and numbers replaced, keeping the characters that matter, such as the comma. Check that the anonymised record still fails before you use it.
+- Sensitive data needs care. A bank cannot send real account records to a vendor.
+- Ask the customer to run a small script in their environment that copies one failing record with names and numbers replaced, keeping the characters that matter, such as the comma.
+- Check that the anonymised record still fails before you use it.
 
 ## Isolate by halving
 
@@ -54,7 +61,7 @@ Once the failure reproduces, find which difference causes it. Changing one thing
 
 When a failure crosses the customer's network or identity layers instead of your code, change one variable per experiment and write the prediction first, as in [isolate the failing boundary](../../forward-deployed/debugging-customer-environment/isolate-the-failing-boundary.md).
 
-Halving assumes one cause. When two settings fail only together, as at Islay, resetting either one alone makes the failure disappear. That is a clue, not a dead end: test the pair.
+- Halving assumes one cause. When two settings fail only together, as at Islay, resetting either one alone makes the failure disappear. That is a clue, not a dead end: test the pair.
 
 ```mermaid
 flowchart LR
@@ -71,7 +78,8 @@ flowchart LR
 
 ## The minimal reproduction
 
-A **minimal reproduction** is the smallest setup that still shows the failure: fewest settings, fewest records, fewest steps. It does three jobs. It proves the cause, it lets someone else confirm the bug in minutes, and it becomes the regression test. The walkthrough shows how Nadia shrank Islay's failure.
+- A **minimal reproduction** is the smallest setup that still shows the failure: fewest settings, fewest records, fewest steps. It does three jobs. It proves the cause, it lets someone else confirm the bug in minutes, and it becomes the regression test.
+- The walkthrough shows how Nadia shrank Islay's failure.
 
 <div class="walkthrough learning-widget" id="repro-walkthrough">
 <p class="widget-intro">Shrink Islay's nightly export failure to something a developer can run in seconds. Each step shows what changed and what remained.</p>
@@ -80,7 +88,7 @@ A **minimal reproduction** is the smallest setup that still shows the failure: f
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Step 3 also explains why the count changed each night: the export only includes accounts with movements that day.
+- The walkthrough is a scripted illustration. Step 3 also explains why the count changed each night: the export only includes accounts with movements that day.
 
 ## Targeted fixes
 
@@ -93,7 +101,7 @@ With the cause proven, make the smallest change that removes it, at the place wh
 
 Resist the rewrite. Finding the bug in an old exporter makes it tempting to replace the exporter. A rewrite changes behaviour that other customers depend on, and it needs its own testing. Propose it separately, with the evidence, if the code deserves it.
 
-The site's [diagnosing production incidents](../../../production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md) lesson covers the same discipline when the system is live and the clock is running.
+- The site's [diagnosing production incidents](../../../production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md) lesson covers the same discipline when the system is live and the clock is running.
 
 ## Limits of this lesson
 

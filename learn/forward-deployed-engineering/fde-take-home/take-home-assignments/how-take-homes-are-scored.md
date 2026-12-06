@@ -17,11 +17,13 @@ tags: [take-home, interview, scoring, scope, evaluation]
 
 ## Start with the overtime showcase
 
-A candidate receives a take-home from an FDE team. The brief is for Whitby Outdoor, a retailer that sells walking and camping gear online. It asks for a tool that drafts replies to customer support emails using the retailer's returns, delivery and warranty policies. The brief includes 150 anonymised emails and six policy pages, and suggests four hours.
+- A candidate receives a take-home from an FDE team. The brief is for Whitby Outdoor, a retailer that sells walking and camping gear online. It asks for a tool that drafts replies to customer support emails using the retailer's returns, delivery and warranty policies.
+- The brief includes 150 anonymised emails and six policy pages, and suggests four hours.
 
-The candidate spends eleven hours. The submission has a login page, a streaming chat window, dark mode and a container set-up. The README explains how to install it. It does not say how good the drafts are, which emails the tool should not answer, or why any choice was made.
+- The candidate spends eleven hours. The submission has a login page, a streaming chat window, dark mode and a container set-up. The README explains how to install it. It does not say how good the drafts are, which emails the tool should not answer, or why any choice was made.
 
-The reviewer opens the app, pastes in an email about a broken tent pole and gets a confident reply that offers a refund the warranty policy does not allow. Nothing in the submission would have caught it. Call this **the overtime showcase**: spending extra hours on surface the reviewer does not score, while the evidence they do score is missing.
+- The reviewer opens the app, pastes in an email about a broken tent pole and gets a confident reply that offers a refund the warranty policy does not allow.
+- Nothing in the submission would have caught it. Call this **the overtime showcase**: spending extra hours on surface the reviewer does not score, while the evidence they do score is missing.
 
 > **What you'll learn**
 >
@@ -33,15 +35,19 @@ The reviewer opens the app, pastes in an email about a broken tent pole and gets
 
 ## What a take-home stands in for
 
-A take-home is a work sample. It replaces, or comes before, a live design or coding round. The team wants to see how you work when nobody is watching the clock for you: what you choose to build, how you check it and how you explain it.
+- A take-home is a work sample. It replaces, or comes before, a live design or coding round.
+- The team wants to see how you work when nobody is watching the clock for you: what you choose to build, how you check it and how you explain it.
 
-For an FDE role the brief is often written as a customer request, with gaps left in on purpose. The team is checking the same habits it needs on an engagement. Do you find the real problem, ship something that works inside a fixed time, show evidence and say plainly what it does not do?
+- For an FDE role the brief is often written as a customer request, with gaps left in on purpose. The team is checking the same habits it needs on an engagement.
+- Do you find the real problem, ship something that works inside a fixed time, show evidence and say plainly what it does not do?
 
-The submission is then read by one or more engineers, usually before a follow-up session in which you present it and answer questions. That session is the Demo or Take-Home round. The written work and the follow-up are scored together.
+- The submission is then read by one or more engineers, usually before a follow-up session in which you present it and answer questions. That session is the Demo or Take-Home round.
+- The written work and the follow-up are scored together.
 
 ## The signals reviewers score
 
-Teams write their own rubrics, and no two match. The signals below are the ones the author has seen recur across them, because they are what an engineering team needs from a colleague. Table 1 lists each signal with what strong and weak look like.
+- Teams write their own rubrics, and no two match. The signals below are the ones the author has seen recur across them, because they are what an engineering team needs from a colleague.
+- Table 1 lists each signal with what strong and weak look like.
 
 | Signal | Strong | Weak |
 | --- | --- | --- |
@@ -54,11 +60,12 @@ Teams write their own rubrics, and no two match. The signals below are the ones 
 
 *Table 1: Six signals a take-home reviewer looks for. The first five come from the submission, the sixth from the follow-up.*
 
-Look at what is missing. Visual polish, framework choice and extra features rarely appear on a rubric for an engineering role unless the brief asks for them. Google's published code review guidance points the same way: it asks reviewers to check design, functionality, complexity and tests, and warns against over-engineering.
+- Look at what is missing. Visual polish, framework choice and extra features rarely appear on a rubric for an engineering role unless the brief asks for them.
+- Google's published code review guidance points the same way: it asks reviewers to check design, functionality, complexity and tests, and warns against over-engineering.
 
 ## How a reviewer reads a submission
 
-Reviewers have limited time and several submissions to read. A common path is Figure 1, and each step can end the review early.
+- Reviewers have limited time and several submissions to read. A common path is Figure 1, and each step can end the review early.
 
 ```mermaid
 flowchart TD
@@ -81,7 +88,7 @@ Three things follow from this order.
 
 ## Three submissions for the same brief
 
-The comparison shows how a reviewer might score three submissions for the Whitby Outdoor brief against the signals in Table 1. The submissions and scores are illustrative.
+- The comparison shows how a reviewer might score three submissions for the Whitby Outdoor brief against the signals in Table 1. The submissions and scores are illustrative.
 
 <div class="learning-widget evidence-switcher" id="scoring-switcher">
 <p class="widget-intro">Three candidates submit work for the same four-hour Whitby Outdoor brief. Choose one to see how a reviewer would score it.</p>
@@ -96,7 +103,7 @@ The comparison shows how a reviewer might score three submissions for the Whitby
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The thin slice is the smallest of the three and the only one that shows judgement and evidence. Its six weak drafts are not a problem. Knowing about them, and saying so, is the signal.
+- The thin slice is the smallest of the three and the only one that shows judgement and evidence. Its six weak drafts are not a problem. Knowing about them, and saying so, is the signal.
 
 ## The time box is part of the test
 
@@ -110,9 +117,9 @@ If the brief has no time box, ask for one. If you get no answer, choose one, sta
 
 ## Rules on AI assistants and outside help
 
-Teams differ on whether you may use AI coding assistants, libraries or starter templates. Read the brief's rules and follow them exactly. If the rules are silent, ask.
+- Teams differ on whether you may use AI coding assistants, libraries or starter templates. Read the brief's rules and follow them exactly. If the rules are silent, ask.
 
-When assistants are allowed, say in the README what you used them for, for example "scaffolding and test cases, reviewed by me". The rule that matters in the follow-up is ownership: you must be able to explain every line you submit, why it is there and what would break without it. Lesson 5, [defending your take-home](defending-your-take-home.md), covers how that is tested.
+- When assistants are allowed, say in the README what you used them for, for example "scaffolding and test cases, reviewed by me". The rule that matters in the follow-up is ownership: you must be able to explain every line you submit, why it is there and what would break without it. Lesson 5, [defending your take-home](defending-your-take-home.md), covers how that is tested.
 
 ## Limits of this lesson
 

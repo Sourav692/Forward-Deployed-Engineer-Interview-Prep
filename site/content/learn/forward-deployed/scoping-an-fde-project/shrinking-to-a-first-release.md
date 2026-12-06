@@ -3,9 +3,11 @@
 
 ## Start with the release that had everything
 
-Northgate Engineering, an engineering firm, gave its FDE team six weeks to build a document assistant. The request listed chat, Slack, email, permissions, analytics, many languages, document editing and automatic actions. The FDE leading it accepted all of it, and every stakeholder left the kick-off happy.
+- Northgate Engineering, an engineering firm, gave its FDE team six weeks to build a document assistant. The request listed chat, Slack, email, permissions, analytics, many languages, document editing and automatic actions.
+- The FDE leading it accepted all of it, and every stakeholder left the kick-off happy.
 
-At week six, each feature was half built. Chat worked in English but leaked a restricted document in testing, because permissions had slipped behind the Slack integration. Nothing could go to users. Nobody had learned whether staff wanted the assistant at all. Call this **the whole-list release**: a first release sized by what people asked for instead of by what the outcome needs.
+- At week six, each feature was half built. Chat worked in English but leaked a restricted document in testing, because permissions had slipped behind the Slack integration. Nothing could go to users.
+- Nobody had learned whether staff wanted the assistant at all. Call this **the whole-list release**: a first release sized by what people asked for instead of by what the outcome needs.
 
 > **What you'll learn**
 >
@@ -13,13 +15,14 @@ At week six, each feature was half built. Chat worked in English but leaked a re
 > - Sort every request into must-have, should-have and later.
 > - Choose the first release around the assumption most likely to kill the project.
 
-A large number attached to a large wish list is not a plan. The lead's job is to find the narrowest release that delivers the core outcome safely, using the sizes from [Sizing the Work a Demo Hides](/learn/forward-deployed/scoping-an-fde-project/the-system-behind-the-screens) to show what each cut saves.
+- A large number attached to a large wish list is not a plan. The lead's job is to find the narrowest release that delivers the core outcome safely, using the sizes from [Sizing the Work a Demo Hides](/learn/forward-deployed/scoping-an-fde-project/the-system-behind-the-screens) to show what each cut saves.
 
 ## Make the MVP narrow, not sloppy
 
-An MVP serves a clearly defined group of users, is safe to run, and answers a real question about the product or about how it is being built. Narrow means fewer users, fewer workflows and fewer integrations. It never means skipping safety.
+- An MVP serves a clearly defined group of users, is safe to run, and answers a real question about the product or about how it is being built.
+- Narrow means fewer users, fewer workflows and fewer integrations. It never means skipping safety.
 
-The value of a first release rises with the core value users get and with how fast the team learns. It falls with what it costs to deliver. Compare options on those three terms.
+- The value of a first release rises with the core value users get and with how fast the team learns. It falls with what it costs to deliver. Compare options on those three terms.
 
 ## Sort every request into three buckets
 
@@ -56,17 +59,20 @@ The scoping guide's class-booking product shows the split.
 
 ## Keep manual steps that teach something
 
-Automate the core value, not every task around it. Early on, support staff can approve refunds, an operator can upload a spreadsheet, and a small script can produce the weekly report. Replace each manual step only when volume or error rates justify it. A manual step still needs an owner, a safe procedure and a way to measure its load.
+- Automate the core value, not every task around it. Early on, support staff can approve refunds, an operator can upload a spreadsheet, and a small script can produce the weekly report.
+- Replace each manual step only when volume or error rates justify it. A manual step still needs an owner, a safe procedure and a way to measure its load.
 
 ## Retire the riskiest assumption first
 
-Build the first release around the assumption most likely to sink the project. If nobody has shown that people want interview feedback, test that before building community features, complex billing or a content platform. A release that proves the wrong thing wastes the time it saved.
+- Build the first release around the assumption most likely to sink the project. If nobody has shown that people want interview feedback, test that before building community features, complex billing or a content platform.
+- A release that proves the wrong thing wastes the time it saved.
 
 > **Pitfall:** Owning a project includes saying "not yet". A lead who cannot move items to "later" has handed scope control to whoever asks loudest. The sequence is scope, prioritise, reduce, deliver.
 
 ## Worked example: a six-week document assistant
 
-The scoping guide's exercise is Northgate's request: six weeks for an enterprise document assistant with chat, Slack, email, permissions, analytics, many languages, document editing and automatic actions. The guide leaves the answer open, so the switcher shows one defensible sort using its buckets.
+- The scoping guide's exercise is Northgate's request: six weeks for an enterprise document assistant with chat, Slack, email, permissions, analytics, many languages, document editing and automatic actions.
+- The guide leaves the answer open, so the switcher shows one defensible sort using its buckets.
 
 <div class="learning-widget evidence-switcher" id="bucket-switcher">
 <p class="widget-intro">Choose a bucket to see which document-assistant requests land in it, and why.</p>
@@ -81,7 +87,7 @@ The scoping guide's exercise is Northgate's request: six weeks for an enterprise
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The six-week MVP is permission-aware chat over the documents, with enough analytics to show whether it is used and useful. Everything else waits for that evidence.
+- The six-week MVP is permission-aware chat over the documents, with enough analytics to show whether it is used and useful. Everything else waits for that evidence.
 
 ## Limits of this lesson
 

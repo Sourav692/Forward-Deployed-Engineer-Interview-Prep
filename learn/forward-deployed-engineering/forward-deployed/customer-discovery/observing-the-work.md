@@ -17,7 +17,11 @@ tags: [discovery, observation, workflow, exceptions, bottlenecks]
 
 ## Start with the invoices nobody was waiting on
 
-Redfern Health, a group of three hospitals, brought in an FDE to put AI on supplier invoices. The finance director's brief was clear: accounts payable keys 3,000 invoices a month by hand, and late payments are costing the group penalty fees. The FDE asked to sit with the team for a morning before agreeing anything. Keying an invoice took about two minutes, yet invoices were spending ten days in the system, and the penalties did not line up with the keying at all. Call this gap between the described work and the done work **the stated pain**.
+- Redfern Health, a group of three hospitals, brought in an FDE to put AI on supplier invoices.
+- The finance director's brief was clear: accounts payable keys 3,000 invoices a month by hand, and late payments are costing the group penalty fees.
+- The FDE asked to sit with the team for a morning before agreeing anything.
+- Keying an invoice took about two minutes, yet invoices were spending ten days in the system, and the penalties did not line up with the keying at all.
+- Call this gap between the described work and the done work **the stated pain**.
 
 > **What you'll learn**
 >
@@ -29,9 +33,11 @@ Redfern Health, a group of three hospitals, brought in an FDE to put AI on suppl
 
 ## What interviews miss
 
-An interview gives you the process as the speaker understands it. Managers describe the process as designed. Experienced staff describe it as they remember it, and they leave out the steps they no longer notice: the spreadsheet they keep on the side, the colleague they message for a missing code, the case they park until Friday.
+- An interview gives you the process as the speaker understands it. Managers describe the process as designed.
+- Experienced staff describe it as they remember it, and they leave out the steps they no longer notice: the spreadsheet they keep on the side, the colleague they message for a missing code, the case they park until Friday.
 
-Observation fills those gaps. **Contextual inquiry**, a method from user research, pairs the two: you watch someone do their real work in their own setting and ask about it as it happens. Nielsen Norman Group describes it as a way to learn about tasks and context that people cannot easily recall in an interview.
+- Observation fills those gaps. **Contextual inquiry**, a method from user research, pairs the two: you watch someone do their real work in their own setting and ask about it as it happens.
+- Nielsen Norman Group describes it as a way to learn about tasks and context that people cannot easily recall in an interview.
 
 Three things are almost always missing from interviews:
 
@@ -56,7 +62,8 @@ Afterwards, read the system's own records for the same cases. Timestamps in the 
 
 ## When you are only offered managers
 
-Many customers offer the FDE a meeting with managers and keep frontline staff away, out of worry about workload, union agreements or what staff might say. Push for access, because the people who do the work hold the facts you need.
+- Many customers offer the FDE a meeting with managers and keep frontline staff away, out of worry about workload, union agreements or what staff might say.
+- Push for access, because the people who do the work hold the facts you need.
 
 Ways to get access without a fight:
 
@@ -70,7 +77,7 @@ If access is still refused, say what the design will be missing and record the r
 
 ## Where the time goes
 
-Every minute a case spends in a process falls into one of four kinds. Keep them separate, because each one has a different fix.
+- Every minute a case spends in a process falls into one of four kinds. Keep them separate, because each one has a different fix.
 
 | Kind | What it looks like at Redfern | Usual fix |
 | --- | --- | --- |
@@ -81,7 +88,8 @@ Every minute a case spends in a process falls into one of four kinds. Keep them 
 
 *Table 1: The four kinds of elapsed time. AI mostly helps with active work, which is often the smallest share.*
 
-At Redfern, most of an invoice's ten days went on waiting for a budget holder to approve it. Figure 1 shows how the ten days split across the four kinds, averaged over a month of invoices. The figures are illustrative.
+- At Redfern, most of an invoice's ten days went on waiting for a budget holder to approve it. Figure 1 shows how the ten days split across the four kinds, averaged over a month of invoices.
+- The figures are illustrative.
 
 ```mermaid
 pie showData
@@ -98,11 +106,14 @@ pie showData
 
 ## The rare exceptions that cost the most
 
-Exceptions are easy to dismiss because they are rare. Count them by cost, not by frequency. A simple product does the work: how often an exception happens, multiplied by what each one costs in staff time, penalties or customer harm.
+- Exceptions are easy to dismiss because they are rare. Count them by cost, not by frequency.
+- A simple product does the work: how often an exception happens, multiplied by what each one costs in staff time, penalties or customer harm.
 
-At Redfern, about 6% of invoices did not match their purchase order on price or quantity, about 180 a month. Each took around 25 minutes of emails and calls to settle: 75 hours of staff time, close to the 100 hours spent on keying. Because they sat in inboxes past the due date, they also caused nearly all the penalty fees. A small group of cases held most of the loss.
+- At Redfern, about 6% of invoices did not match their purchase order on price or quantity, about 180 a month.
+- Each took around 25 minutes of emails and calls to settle: 75 hours of staff time, close to the 100 hours spent on keying.
+- Because they sat in inboxes past the due date, they also caused nearly all the penalty fees. A small group of cases held most of the loss.
 
-The switcher compares the problem as Redfern described it with the problem the FDE observed.
+- The switcher compares the problem as Redfern described it with the problem the FDE observed.
 
 <div class="learning-widget evidence-switcher" id="observation-switcher">
 <p class="widget-intro">Redfern asked for invoice-reading AI. Compare the problem as described in meetings with the problem seen at the desk.</p>
@@ -115,7 +126,7 @@ The switcher compares the problem as Redfern described it with the problem the F
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-AI may still earn a place later, for example in matching invoice lines to purchase orders. Observation decided the order.
+- AI may still earn a place later, for example in matching invoice lines to purchase orders. Observation decided the order.
 
 ## Choosing which bottleneck to solve
 

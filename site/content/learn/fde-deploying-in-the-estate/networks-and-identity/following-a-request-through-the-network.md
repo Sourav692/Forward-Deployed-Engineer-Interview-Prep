@@ -3,7 +3,9 @@
 
 ## Start with one error for three faults
 
-Dalby Freight, a logistics firm, asked for a route-planning service inside its own data centre, calling Dalby's order system at `erp.dalby.internal` and a hosted model API on the internet. On install day every call logged one line: "connection failed". Tomas, the forward deployed engineer, tested both calls from his laptop over the VPN, and both worked. It took him two days, with Mei from Dalby's network team, to find three faults in three layers: the container platform's DNS did not forward `dalby.internal` names, calls to the model API ignored Dalby's proxy and were dropped at the firewall, and once the proxy was set, its TLS inspection presented a certificate the container did not trust. The code reported all three the same way. Call this **the flattened error**: a failure message that hides which layer broke.
+- Dalby Freight, a logistics firm, asked for a route-planning service inside its own data centre, calling Dalby's order system at `erp.dalby.internal` and a hosted model API on the internet.
+- On install day every call logged one line: "connection failed". Tomas, the forward deployed engineer, tested both calls from his laptop over the VPN, and both worked. It took him two days, with Mei from Dalby's network team, to find three faults in three layers: the container platform's DNS did not forward `dalby.internal` names, calls to the model API ignored Dalby's proxy and were dropped at the firewall, and once the proxy was set, its TLS inspection presented a certificate the container did not trust.
+- The code reported all three the same way. Call this **the flattened error**: a failure message that hides which layer broke.
 
 > **What you'll learn**
 >
@@ -14,7 +16,7 @@ Dalby Freight, a logistics firm, asked for a route-planning service inside its o
 
 ## Four layers, four kinds of failure
 
-Every HTTPS call crosses four steps in order. A failure at one layer stops the call before the next starts. The first layer that fails tells you where to look.
+- Every HTTPS call crosses four steps in order. A failure at one layer stops the call before the next starts. The first layer that fails tells you where to look.
 
 | Layer | What it does | How a failure shows | A quick check |
 | --- | --- | --- | --- |
@@ -25,11 +27,12 @@ Every HTTPS call crosses four steps in order. A failure at one layer stops the c
 
 *Table 1: The four layers of an HTTPS call, what their failures look like and a command to test each one.*
 
-Tell the two TCP failures apart. **Refused** arrives at once: a host answered, but nothing listens on that port. **Timed out** takes seconds: a firewall dropped the packets or no route exists. Refused points at the server. A timeout points at the path.
+- Tell the two TCP failures apart. **Refused** arrives at once: a host answered, but nothing listens on that port. **Timed out** takes seconds: a firewall dropped the packets or no route exists.
+- Refused points at the server. A timeout points at the path.
 
-Run every check from where the code runs. Your laptop on the VPN has a different resolver, routes and trust store. During a live incident, [isolate the failing boundary](/learn/forward-deployed/debugging-customer-environment/isolate-the-failing-boundary) walks the same path to find which hop broke.
+- Run every check from where the code runs. Your laptop on the VPN has a different resolver, routes and trust store. During a live incident, [isolate the failing boundary](/learn/forward-deployed/debugging-customer-environment/isolate-the-failing-boundary) walks the same path to find which hop broke.
 
-The walkthrough traces one of Tomas's calls, from the container to Dalby's order system.
+- The walkthrough traces one of Tomas's calls, from the container to Dalby's order system.
 
 <div class="walkthrough learning-widget" id="request-walkthrough">
 <p class="widget-intro">Trace one call from the route-planning container to the order system. Each step shows the check, what failure looks like and what Dalby's network did.</p>
@@ -38,7 +41,7 @@ The walkthrough traces one of Tomas's calls, from the container to Dalby's order
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. The lasting fix was in the code: log which layer failed, with the address and the error, so the next fault takes minutes instead of days.
+- The walkthrough is a scripted illustration. The lasting fix was in the code: log which layer failed, with the address and the error, so the next fault takes minutes instead of days.
 
 ## When the hostname fails and the IP works
 
@@ -53,7 +56,7 @@ Do not "fix" it by putting the IP in configuration. HTTPS checks that the certif
 
 ## Proxies, egress and TLS inspection
 
-Many enterprises allow outbound traffic only through a **forward proxy**. The client connects to the proxy and asks it to open a tunnel to the destination with the HTTP `CONNECT` method. The firewall drops anything else. That is **controlled egress**: the customer decides which destinations its systems may reach.
+- Many enterprises allow outbound traffic only through a **forward proxy**. The client connects to the proxy and asks it to open a tunnel to the destination with the HTTP `CONNECT` method. The firewall drops anything else. That is **controlled egress**: the customer decides which destinations its systems may reach.
 
 Three things go wrong in the field:
 
@@ -65,7 +68,8 @@ Set `NO_PROXY` for internal names, or internal calls will try to leave through t
 
 ## Private endpoints
 
-A **private endpoint** gives a cloud service, such as a managed database or a storage account, an address inside the customer's own network. Traffic stays on the private network, and the customer can switch the public endpoint off.
+- A **private endpoint** gives a cloud service, such as a managed database or a storage account, an address inside the customer's own network.
+- Traffic stays on the private network, and the customer can switch the public endpoint off.
 
 ```mermaid
 flowchart LR
@@ -81,7 +85,8 @@ flowchart LR
 
 *Figure 1: Dalby's paths after the fix. Internal calls resolve to private addresses and stay inside the network. Internet calls leave only through the proxy, to listed hosts.*
 
-The usual failure is DNS again. The name must resolve to the private address from every network that uses it. A resolver that returns the public address sends the call to a closed endpoint, and it times out. Check the lookup first, then the route, then the endpoint's network rules.
+- The usual failure is DNS again. The name must resolve to the private address from every network that uses it.
+- A resolver that returns the public address sends the call to a closed endpoint, and it times out. Check the lookup first, then the route, then the endpoint's network rules.
 
 ## Certificates that expire
 

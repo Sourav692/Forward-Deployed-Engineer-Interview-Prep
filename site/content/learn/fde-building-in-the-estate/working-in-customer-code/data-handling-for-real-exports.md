@@ -3,7 +3,12 @@
 
 ## Start with the load-it-all import
 
-Hythe Shipping exports every shipment status event as one CSV file each night. During the pilot the file held one month of history, 300 MB, and Owen, the forward deployed engineer, wrote an import that read it all into memory, checked it and loaded it into the reporting database in four minutes. At go-live Hythe switched the export to twelve months: 9 GB and 38 million rows. The import ran in a container with a 4 GB memory limit, and the container was killed halfway through reading the file. Owen raised the limit. Forty minutes in, at row 6.2 million, one row held the date "31/02/2026", the parser raised an error and nothing was loaded. Call this **the load-it-all import**: code that assumes the whole file fits in memory and every row is clean.
+- Hythe Shipping exports every shipment status event as one CSV file each night.
+- During the pilot the file held one month of history, 300 MB, and Owen, the forward deployed engineer, wrote an import that read it all into memory, checked it and loaded it into the reporting database in four minutes.
+- At go-live Hythe switched the export to twelve months: 9 GB and 38 million rows.
+- The import ran in a container with a 4 GB memory limit, and the container was killed halfway through reading the file. Owen raised the limit.
+- Forty minutes in, at row 6.2 million, one row held the date "31/02/2026", the parser raised an error and nothing was loaded.
+- Call this **the load-it-all import**: code that assumes the whole file fits in memory and every row is clean.
 
 > **What you'll learn**
 >
@@ -17,7 +22,8 @@ Hythe Shipping exports every shipment status event as one CSV file each night. D
 
 **Streaming** means reading one record, handling it, and moving on, so only a small window of the file is in memory at a time. In Python, iterating over an open file reads one line at a time, and the standard `csv` reader turns each line into a row the same way. Wrapping the steps in generator functions keeps the whole pipeline lazy: nothing is read until the next step asks for it.
 
-Writes stream too. Inserting one row per database call is slow, and collecting all rows before writing defeats the point. Group valid rows into batches of a fixed size, such as 5,000, and write each batch in one call.
+- Writes stream too. Inserting one row per database call is slow, and collecting all rows before writing defeats the point.
+- Group valid rows into batches of a fixed size, such as 5,000, and write each batch in one call.
 
 ```mermaid
 flowchart LR
@@ -33,7 +39,7 @@ flowchart LR
 
 *Figure 1: A streaming import. Memory holds one batch and the counters, whatever the file's size.*
 
-The design also makes a run restartable. Record the last row number in each committed batch. If the import dies at row 6.2 million, the next run skips to that point instead of starting again.
+- The design also makes a run restartable. Record the last row number in each committed batch. If the import dies at row 6.2 million, the next run skips to that point instead of starting again.
 
 ## Validate each row as it passes
 
@@ -49,11 +55,12 @@ A parser that throws on bad input is not a validator. Write the checks explicitl
 
 *Table 1: Row checks for Hythe's export. Each failure produces a specific reason, not a stack trace.*
 
-Parse dates strictly, with the exact format the export promises, and treat anything else as a failure. A lenient parser that guesses "03/04" as March or April turns a visible error into a silent wrong value. The reference check needs the port list in memory, which is small: load it once into a set before the stream starts.
+- Parse dates strictly, with the exact format the export promises, and treat anything else as a failure. A lenient parser that guesses "03/04" as March or April turns a visible error into a silent wrong value.
+- The reference check needs the port list in memory, which is small: load it once into a set before the stream starts.
 
 ## Quarantine bad rows instead of stopping
 
-One bad row in 38 million should not throw away the other 37,999,999. It should not vanish either. The switcher compares three ways to handle Hythe's 1,900 bad rows.
+- One bad row in 38 million should not throw away the other 37,999,999. It should not vanish either. The switcher compares three ways to handle Hythe's 1,900 bad rows.
 
 <div class="learning-widget evidence-switcher" id="export-switcher">
 <p class="widget-intro">Hythe's export has 38 million rows. 1,900 of them, about 0.005%, fail a check.</p>
@@ -68,11 +75,15 @@ One bad row in 38 million should not throw away the other 37,999,999. It should 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Quarantine needs a stopping rule. If 1,900 rows fail, the export is mostly healthy. If 4 million fail, something upstream has changed, such as a renamed column, and loading the rest would mix good data with a broken feed. Agree a threshold with the customer, such as 0.1% of rows, and stop the run with a clear message above it. Then the counts must reconcile: rows read equals rows loaded plus rows quarantined. A gap means the code dropped rows somewhere.
+- Quarantine needs a stopping rule. If 1,900 rows fail, the export is mostly healthy.
+- If 4 million fail, something upstream has changed, such as a renamed column, and loading the rest would mix good data with a broken feed.
+- Agree a threshold with the customer, such as 0.1% of rows, and stop the run with a clear message above it. Then the counts must reconcile: rows read equals rows loaded plus rows quarantined.
+- A gap means the code dropped rows somewhere.
 
 ## Memory limits
 
-A container's memory limit is a hard ceiling. Exceed it and the operating system kills the process without a Python error, which is why Owen's first run ended with no message. Know the limit before you design, and measure the import's peak memory on a realistic file.
+- A container's memory limit is a hard ceiling. Exceed it and the operating system kills the process without a Python error, which is why Owen's first run ended with no message.
+- Know the limit before you design, and measure the import's peak memory on a realistic file.
 
 Things that quietly hold the whole file:
 
@@ -85,9 +96,11 @@ When work needs all rows at once, such as sorting or a large group-by, push it i
 
 ## Keep the latest record per key
 
-Hythe's file has many events per shipment: booked, loaded, departed, arrived, delivered. The reporting table needs one row per shipment, showing its latest status. This is **keeping the latest record per key**.
+- Hythe's file has many events per shipment: booked, loaded, departed, arrived, delivered. The reporting table needs one row per shipment, showing its latest status. This is **keeping the latest record per key**.
 
-Streaming handles it with a dictionary keyed by shipment ID. For each valid row, compare its event time with the stored one and keep the newer. Memory grows with the number of distinct shipments, not the number of rows: 38 million events cover 2.1 million shipments. At a few hundred bytes per entry, that is roughly 1 GB, which fits in 4 GB.
+- Streaming handles it with a dictionary keyed by shipment ID. For each valid row, compare its event time with the stored one and keep the newer.
+- Memory grows with the number of distinct shipments, not the number of rows: 38 million events cover 2.1 million shipments.
+- At a few hundred bytes per entry, that is roughly 1 GB, which fits in 4 GB.
 
 Two details decide whether the result is right:
 

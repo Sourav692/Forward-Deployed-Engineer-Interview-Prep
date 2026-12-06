@@ -17,7 +17,11 @@ tags: [architecture decision records, design review, trade-offs, stakeholders]
 
 ## Start with the design the sponsor approved
 
-Merrow Housing, a housing association, wanted tenant repair requests sent automatically to its contractors' job system. Its FDE proposed a small integration service on a virtual machine: quick to build, on familiar tools. The sponsor approved it in a steering meeting in week two. In week four, Merrow's platform engineering team rejected it at security review. Every integration at Merrow ran on a managed integration platform they supported, and a standalone virtual machine meant patching, monitoring and on-call duty nobody had agreed to take. The FDE rebuilt on the platform, and two weeks were lost. The design was sound and the approval was real, but the people who would run the system had not been asked. Call this **approval from the wrong room**.
+- Merrow Housing, a housing association, wanted tenant repair requests sent automatically to its contractors' job system. Its FDE proposed a small integration service on a virtual machine: quick to build, on familiar tools.
+- The sponsor approved it in a steering meeting in week two. In week four, Merrow's platform engineering team rejected it at security review.
+- Every integration at Merrow ran on a managed integration platform they supported, and a standalone virtual machine meant patching, monitoring and on-call duty nobody had agreed to take.
+- The FDE rebuilt on the platform, and two weeks were lost. The design was sound and the approval was real, but the people who would run the system had not been asked.
+- Call this **approval from the wrong room**.
 
 > **What you'll learn**
 >
@@ -41,7 +45,8 @@ An **architecture decision record**, or ADR, is a short document that captures o
 
 *Table 1: The parts of an ADR. Options and consequences are the parts readers need most a year later.*
 
-Write an ADR when a decision is hard to reverse, affects other teams, or will puzzle someone later. Keep it to a page. Never edit an accepted ADR to change its decision: write a new one that supersedes it, so the history stays readable. Figure 1 shows the lifecycle.
+- Write an ADR when a decision is hard to reverse, affects other teams, or will puzzle someone later. Keep it to a page.
+- Never edit an accepted ADR to change its decision: write a new one that supersedes it, so the history stays readable. Figure 1 shows the lifecycle.
 
 ```mermaid
 flowchart LR
@@ -53,11 +58,11 @@ flowchart LR
 
 *Figure 1: An ADR's lifecycle. A rejected or superseded record stays in place. The reasoning behind every change is kept.*
 
-For an FDE, ADRs serve a second purpose: they are part of the handover. When the engagement ends, the customer's engineers inherit the reasons, not only the system.
+- For an FDE, ADRs serve a second purpose: they are part of the handover. When the engagement ends, the customer's engineers inherit the reasons, not only the system.
 
 ## Lower build effort or lower running effort
 
-Many decisions trade effort now against effort later. Building fast on familiar tools is cheap this month. Running it can cost more every month after. Compare the total over the period the customer will run it.
+- Many decisions trade effort now against effort later. Building fast on familiar tools is cheap this month. Running it can cost more every month after. Compare the total over the period the customer will run it.
 
 | Option | Build effort | Running effort | Total over two years |
 | --- | --- | --- | --- |
@@ -66,13 +71,13 @@ Many decisions trade effort now against effort later. Building fast on familiar 
 
 *Table 2: Merrow's two options over two years. The figures are illustrative.*
 
-The cheaper build was the more expensive system. The running effort also lands on a different team: the FDE builds it, and the customer runs it. That is the reason to count it, and the reason the customer's engineers must be in the decision.
+- The cheaper build was the more expensive system. The running effort also lands on a different team: the FDE builds it, and the customer runs it. That is the reason to count it, and the reason the customer's engineers must be in the decision.
 
-Ask three questions about running effort: who will patch and monitor it, who is woken when it fails, and what skills does that need? If the answers are "nobody yet", the option is not finished.
+- Ask three questions about running effort: who will patch and monitor it, who is woken when it fails, and what skills does that need? If the answers are "nobody yet", the option is not finished.
 
 ## One decision, three audiences
 
-The same decision means different things to different readers. Explaining it the same way to everyone loses most of them. The switcher shows the Merrow decision explained three ways.
+- The same decision means different things to different readers. Explaining it the same way to everyone loses most of them. The switcher shows the Merrow decision explained three ways.
 
 <div class="learning-widget evidence-switcher" id="audience-switcher">
 <p class="widget-intro">One decision, the managed integration platform, explained to three audiences. The facts are the same. The emphasis changes.</p>
@@ -87,7 +92,7 @@ The same decision means different things to different readers. Explaining it the
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The ADR holds all three views in one record. In meetings, lead with the view the audience needs and keep the rest for questions. Briefing a whole steering group from one fact sheet, and choosing the order of the briefings, is taught in [one design, three audiences](../../fde-in-the-field/stakeholder-communication/one-design-three-audiences.md).
+- The ADR holds all three views in one record. In meetings, lead with the view the audience needs and keep the rest for questions. Briefing a whole steering group from one fact sheet, and choosing the order of the briefings, is taught in [one design, three audiences](../../fde-in-the-field/stakeholder-communication/one-design-three-audiences.md).
 
 ## Running a design review
 

@@ -3,7 +3,11 @@
 
 ## Start with the dead end of "nothing changed"
 
-Coniston Housing, a housing association with 18,000 homes, runs an assistant its FDE built to sort tenants' repair requests by trade and urgency. After two clean months it began, one Tuesday, sending every request to the "general" queue, and supervisors sorted requests by hand. The FDE asked Coniston's IT team what had changed. "Nothing," they said, and they believed it. The FDE's own release log showed no deployment that week either, so two days went on reading code that had worked for two months. On the third day the FDE noticed that a routine security rebuild of the container image had pulled a new minor version of an SDK, which parsed one field of the model's response differently. Nobody had released anything, and something had still changed. Call this **the dead end of "nothing changed"**: two honest teams, each sure of their side, and no timeline to test the claim against.
+- Coniston Housing, a housing association with 18,000 homes, runs an assistant its FDE built to sort tenants' repair requests by trade and urgency.
+- After two clean months it began, one Tuesday, sending every request to the "general" queue, and supervisors sorted requests by hand. The FDE asked Coniston's IT team what had changed.
+- "Nothing," they said, and they believed it. The FDE's own release log showed no deployment that week either, so two days went on reading code that had worked for two months.
+- On the third day the FDE noticed that a routine security rebuild of the container image had pulled a new minor version of an SDK, which parsed one field of the model's response differently.
+- Nobody had released anything, and something had still changed. Call this **the dead end of "nothing changed"**: two honest teams, each sure of their side, and no timeline to test the claim against.
 
 > **What you'll learn**
 >
@@ -15,15 +19,19 @@ Coniston Housing, a housing association with 18,000 homes, runs an assistant its
 
 ## Bracket the fault
 
-Every fault has a window: the last time the system worked and the first time it did not. The change that caused it almost always sits inside that window. Narrowing the window is the cheapest way to narrow the cause.
+- Every fault has a window: the last time the system worked and the first time it did not. The change that caused it almost always sits inside that window.
+- Narrowing the window is the cheapest way to narrow the cause.
 
-Find both edges from evidence, not memory. The last success is the timestamp of the last request that produced a correct result. The first failure is the timestamp of the first wrong one. At Coniston, the classifier's own output gave both: the last request sent to a trade queue was at 06:41 on Tuesday, and the next request, at 06:58, went to "general". The window was 17 minutes wide.
+- Find both edges from evidence, not memory. The last success is the timestamp of the last request that produced a correct result. The first failure is the timestamp of the first wrong one.
+- At Coniston, the classifier's own output gave both: the last request sent to a trade queue was at 06:41 on Tuesday, and the next request, at 06:58, went to "general". The window was 17 minutes wide.
 
-A user's report is a poor edge. "Since this morning" usually means "since I noticed". Use it to start the search, then find the real edges in logs or data. A wide window is still useful. A window of two days rules out every change made before it.
+- A user's report is a poor edge. "Since this morning" usually means "since I noticed". Use it to start the search, then find the real edges in logs or data. A wide window is still useful.
+- A window of two days rules out every change made before it.
 
 ## Line up the clocks
 
-A timeline mixes timestamps from many systems, and they rarely agree on the time zone. The customer's servers may log local time. Your service may log UTC. A vendor's support portal may show its own head office time. A one-hour gap between two clocks can put a change on the wrong side of the window.
+- A timeline mixes timestamps from many systems, and they rarely agree on the time zone. The customer's servers may log local time. Your service may log UTC.
+- A vendor's support portal may show its own head office time. A one-hour gap between two clocks can put a change on the wrong side of the window.
 
 | Source | What it recorded | Clock | In UTC |
 | --- | --- | --- | --- |
@@ -45,7 +53,7 @@ Converting Coniston's times cleared one suspect at once. The proxy certificate r
 
 ## Where changes hide
 
-Most changes that break a working system were not releases of that system. List candidates from every side, including the ones nobody thinks of as changes.
+- Most changes that break a working system were not releases of that system. List candidates from every side, including the ones nobody thinks of as changes.
 
 ```mermaid
 flowchart LR
@@ -74,7 +82,8 @@ flowchart LR
 
 *Figure 1: Change sources on three sides. Each candidate goes on the timeline, then in or out of the fault window.*
 
-For each candidate, ask one question: did it happen inside the window? Place it on the timeline with its UTC time and its source. Anything outside the window drops out. The walkthrough builds Coniston's timeline step by step.
+- For each candidate, ask one question: did it happen inside the window? Place it on the timeline with its UTC time and its source. Anything outside the window drops out.
+- The walkthrough builds Coniston's timeline step by step.
 
 <div class="walkthrough learning-widget" id="timeline-walkthrough">
 <p class="widget-intro">Coniston's assistant sends every repair request to "general" from Tuesday morning. Each step shows what to do and what it found.</p>
@@ -83,11 +92,12 @@ For each candidate, ask one question: did it happen inside the window? Place it 
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The rebuild sat outside the window, at 05:52. Its deployment, at 06:50, sat inside. Record when a change took effect, not only when someone made it.
+- The rebuild sat outside the window, at 05:52. Its deployment, at 06:50, sat inside. Record when a change took effect, not only when someone made it.
 
 ## "We changed nothing" is a hypothesis
 
-When the customer says nothing changed, they mean nothing they know of changed, through the processes they watch. Patches, policy pushes, other teams' work and automatic updates all happen outside those processes. The same is true of your own team.
+- When the customer says nothing changed, they mean nothing they know of changed, through the processes they watch. Patches, policy pushes, other teams' work and automatic updates all happen outside those processes.
+- The same is true of your own team.
 
 Treat the claim as a hypothesis and test it with evidence both sides can see:
 
@@ -99,13 +109,15 @@ Treat the claim as a hypothesis and test it with evidence both sides can see:
 
 Phrase the request so it does not accuse. "Could we look at your change calendar for Tuesday 05:00 to 07:00 UTC together? I'm doing the same on our side" gets a calendar. "Did you change something?" gets a defensive no.
 
-The same discipline applies to every explanation. Form one hypothesis, predict what you would see if it were true, test that prediction, then keep or drop it. At Coniston, "the certificate rotation broke it" predicted failures starting at 07:15 UTC. They started at 06:58. It dropped out without anyone touching the proxy.
+- The same discipline applies to every explanation. Form one hypothesis, predict what you would see if it were true, test that prediction, then keep or drop it.
+- At Coniston, "the certificate rotation broke it" predicted failures starting at 07:15 UTC. They started at 06:58. It dropped out without anyone touching the proxy.
 
 ## Drift: the change nobody released
 
 **Drift** is the gap that grows between what an environment should be and what it is. Nobody releases it. It arrives through rebuilds that pull newer packages, hotfixes made by hand on one host, settings changed in a console, and scheduled updates that skip one machine.
 
-Drift explains two kinds of fault. Over time, an environment drifts from the state it was tested in, as Coniston's did. Across environments, staging drifts from production, or one host drifts from the others. Then a fault appears in one place only.
+- Drift explains two kinds of fault. Over time, an environment drifts from the state it was tested in, as Coniston's did. Across environments, staging drifts from production, or one host drifts from the others.
+- Then a fault appears in one place only.
 
 Three habits keep drift visible:
 

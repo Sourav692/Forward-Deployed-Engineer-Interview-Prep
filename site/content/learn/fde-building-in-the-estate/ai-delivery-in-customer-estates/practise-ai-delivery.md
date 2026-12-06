@@ -3,7 +3,7 @@
 
 ## How to use this practice
 
-These questions ask you to design something: a prompt, a schema, a pipeline, an evaluation set or a recovery path. Answer aloud as if at a whiteboard, sketching the parts. Then compare with the outline.
+- These questions ask you to design something: a prompt, a schema, a pipeline, an evaluation set or a recovery path. Answer aloud as if at a whiteboard, sketching the parts. Then compare with the outline.
 
 Every customer and figure below is fictional.
 

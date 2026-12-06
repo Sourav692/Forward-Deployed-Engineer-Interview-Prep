@@ -17,7 +17,10 @@ tags: [FDE role, ownership, engagement lifecycle, outcomes]
 
 ## Start with a project that shipped and changed nothing
 
-Dana, a forward deployed engineer, joins Harlow Freight, a customs broker that files about 4,000 import declarations a month, each one read from a commercial invoice, given a tariff code and keyed into a government portal. A vendor team has already built an extraction tool in six weeks, and it passed every acceptance test in the statement of work. Three months on, the brokers still key most declarations by hand: the tool's output lands in a shared folder they never open, the tariff codes need a second check anyway, and nobody asked how the brokers' day runs. The contract was delivered in full and the customer's problem is untouched. Call this the **delivered-but-unused** failure: everyone did their job, and nobody owned the result.
+- Dana, a forward deployed engineer, joins Harlow Freight, a customs broker that files about 4,000 import declarations a month, each one read from a commercial invoice, given a tariff code and keyed into a government portal.
+- A vendor team has already built an extraction tool in six weeks, and it passed every acceptance test in the statement of work.
+- Three months on, the brokers still key most declarations by hand: the tool's output lands in a shared folder they never open, the tariff codes need a second check anyway, and nobody asked how the brokers' day runs.
+- The contract was delivered in full and the customer's problem is untouched. Call this the **delivered-but-unused** failure: everyone did their job, and nobody owned the result.
 
 > **What you'll learn**
 >
@@ -28,7 +31,7 @@ Dana, a forward deployed engineer, joins Harlow Freight, a customs broker that f
 
 ## The one-sentence definition
 
-A **forward deployed engineer (FDE)** is an engineer who works inside a customer's environment and owns getting a working system into use there, measured by the customer's outcome.
+- A **forward deployed engineer (FDE)** is an engineer who works inside a customer's environment and owns getting a working system into use there, measured by the customer's outcome.
 
 Three words in that sentence carry the weight:
 
@@ -40,7 +43,7 @@ An **output** is what you built. An **outcome** is what changed because of it. T
 
 ## Who owns what around the customer
 
-Customers meet several technical roles. Each one is real and useful. They differ in what they are accountable for, and that difference shows up in what each does when something goes wrong. Table 1 compares them.
+- Customers meet several technical roles. Each one is real and useful. They differ in what they are accountable for, and that difference shows up in what each does when something goes wrong. Table 1 compares them.
 
 | Role | Accountable for | Typical horizon | Writes production code? | Done when |
 | --- | --- | --- | --- | --- |
@@ -52,7 +55,8 @@ Customers meet several technical roles. Each one is real and useful. They differ
 
 *Table 1: Roles near the customer, compared by accountability. Titles vary by company, so compare duties rather than names.*
 
-The rows overlap in skills. An FDE demos like a solutions engineer, designs like an architect and writes code like a product engineer. The last column is where they part. Only the FDE is done when the customer's metric moves.
+- The rows overlap in skills. An FDE demos like a solutions engineer, designs like an architect and writes code like a product engineer. The last column is where they part.
+- Only the FDE is done when the customer's metric moves.
 
 Two further differences matter in interviews:
 
@@ -63,7 +67,7 @@ The site's [three roles lesson](../../../start-here/orientation/the-fde-role/thr
 
 ## The same week under two ways of working
 
-The switcher replays one week at Harlow under two ownership models. The inputs are identical: the tool passes its tests, and brokers ignore it.
+- The switcher replays one week at Harlow under two ownership models. The inputs are identical: the tool passes its tests, and brokers ignore it.
 
 <div class="learning-widget evidence-switcher" id="ownership-switcher">
 <p class="widget-intro">Compare what happens in the same week when the team owns the contract and when someone owns the outcome.</p>
@@ -76,13 +80,13 @@ The switcher replays one week at Harlow under two ownership models. The inputs a
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The numbers are illustrative. The point is the difference in what each team does once the tool is ignored. One closes the work. The other treats the work as unfinished.
+- The numbers are illustrative. The point is the difference in what each team does once the tool is ignored. One closes the work. The other treats the work as unfinished.
 
 > **Key distinction:** Outcome ownership changes the first move. An FDE who owns the result watches the work before building, because the build is worthless if it lands where nobody looks.
 
 ## The engagement at a glance
 
-An engagement is the full arc of one customer problem, from first request to a system the customer runs. Figure 1 shows the stages most engagements pass through. Real ones loop back, often more than once.
+- An engagement is the full arc of one customer problem, from first request to a system the customer runs. Figure 1 shows the stages most engagements pass through. Real ones loop back, often more than once.
 
 ```mermaid
 flowchart LR
@@ -98,7 +102,7 @@ flowchart LR
 
 *Figure 1: The stages of an engagement. A pilot that misses its agreed scorecard returns to scoping, and live use often uncovers the next problem.*
 
-Each stage has a different question, and the FDE carries the thread between them. The walkthrough follows Harlow through the stages.
+- Each stage has a different question, and the FDE carries the thread between them. The walkthrough follows Harlow through the stages.
 
 <div class="walkthrough learning-widget" id="engagement-walkthrough">
 <p class="widget-intro">Follow the Harlow engagement stage by stage. Each step shows the question, the FDE's work and what the customer has at the end.</p>
@@ -107,9 +111,9 @@ Each stage has a different question, and the FDE carries the thread between them
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration with fictional figures. Iteration, the seventh stage in Figure 1, starts when live use shows the next problem, such as the tariff codes Harlow left for later.
+- The walkthrough is a scripted illustration with fictional figures. Iteration, the seventh stage in Figure 1, starts when live use shows the next problem, such as the tariff codes Harlow left for later.
 
-Each stage has its own exit evidence. The [role-gated stage gates lesson](../../forward-deployed/delivery-stages-and-gates/role-gated-stage-gates.md) covers who signs each gate.
+- Each stage has its own exit evidence. The [role-gated stage gates lesson](../../forward-deployed/delivery-stages-and-gates/role-gated-stage-gates.md) covers who signs each gate.
 
 ## Limits of this definition
 

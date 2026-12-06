@@ -3,7 +3,12 @@
 
 ## Start with the average that hid a format
 
-Ravensworth Insurance triages about 3,000 claims a day with a hosted model that suggests a category for each claim; handlers fix wrong categories by hand. When the vendor announced the retirement of the model version in 60 days, Yusuf, the forward deployed engineer, ran the evaluation set against the new version. Correct categories rose from 91% to 93%, and the team switched the following week. Nine days later the largest broker complained. Its claims arrive as scanned schedules with several columns, about 8% of daily volume, and on those correct categories had fallen from 90% to 61% because the new model read the columns in a different order. About 630 claims had gone to the wrong team. The other formats had improved from about 91% to 96%, which lifted the average and hid the loss. Call this **the average that hid a format**: an upgrade judged on one overall number, while one group of users pays for everyone else's gain.
+- Ravensworth Insurance triages about 3,000 claims a day with a hosted model that suggests a category for each claim; handlers fix wrong categories by hand.
+- When the vendor announced the retirement of the model version in 60 days, Yusuf, the forward deployed engineer, ran the evaluation set against the new version.
+- Correct categories rose from 91% to 93%, and the team switched the following week. Nine days later the largest broker complained.
+- Its claims arrive as scanned schedules with several columns, about 8% of daily volume, and on those correct categories had fallen from 90% to 61% because the new model read the columns in a different order.
+- About 630 claims had gone to the wrong team. The other formats had improved from about 91% to 96%, which lifted the average and hid the loss.
+- Call this **the average that hid a format**: an upgrade judged on one overall number, while one group of users pays for everyone else's gain.
 
 > **What you'll learn**
 >
@@ -15,7 +20,7 @@ Ravensworth Insurance triages about 3,000 claims a day with a hosted model that 
 
 ## What changes underneath you
 
-A system that nobody touches still changes, because the things it depends on change. Plan for each kind.
+- A system that nobody touches still changes, because the things it depends on change. Plan for each kind.
 
 | Change | How you hear about it | How you test it |
 | --- | --- | --- |
@@ -35,9 +40,10 @@ Some habits make this routine instead of a scramble:
 
 ## Upgrading a model without losing a format
 
-A model upgrade is a change to behaviour, not only to code. The overall score can rise while one slice falls. A **slice** is a group of inputs that matters to the customer on its own: a broker, a document format, a claim type, a language.
+- A model upgrade is a change to behaviour, not only to code. The overall score can rise while one slice falls.
+- A **slice** is a group of inputs that matters to the customer on its own: a broker, a document format, a claim type, a language.
 
-The fix is to evaluate and release by slice. The switcher shows Ravensworth's upgrade results both ways.
+- The fix is to evaluate and release by slice. The switcher shows Ravensworth's upgrade results both ways.
 
 <div class="learning-widget evidence-switcher" id="slice-switcher">
 <p class="widget-intro">The same evaluation of the new model version, reported two ways.</p>
@@ -87,7 +93,7 @@ When a check fails, decide what the system does. For freshness and completeness,
 
 ## Runbooks someone else can follow
 
-A **runbook** is a written procedure for a known situation: an alert, a routine task or a recovery. It must work for someone who did not build the system, at 03:00.
+- A **runbook** is a written procedure for a known situation: an alert, a routine task or a recovery. It must work for someone who did not build the system, at 03:00.
 
 Each runbook holds:
 

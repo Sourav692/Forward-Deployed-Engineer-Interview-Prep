@@ -3,7 +3,10 @@
 
 ## Start with the better model
 
-Corrin Tools, a hardware distributor, had its FDE build its trade-counter staff an assistant that finds a part from a customer's description. Six weeks after launch, staff used it on fewer than one order in ten. The FDE spent the next month on a larger model and better search, and accuracy rose from 88% to 94%. Use did not move. When the FDE finally stood at the counter, the reason was plain: staff took orders standing at a till, and the assistant ran on a desktop in the back office. Call this **the model reflex**: answering an adoption problem with a quality fix.
+- Corrin Tools, a hardware distributor, had its FDE build its trade-counter staff an assistant that finds a part from a customer's description. Six weeks after launch, staff used it on fewer than one order in ten.
+- The FDE spent the next month on a larger model and better search, and accuracy rose from 88% to 94%. Use did not move.
+- When the FDE finally stood at the counter, the reason was plain: staff took orders standing at a till, and the assistant ran on a desktop in the back office.
+- Call this **the model reflex**: answering an adoption problem with a quality fix.
 
 > **What you'll learn**
 >
@@ -23,7 +26,8 @@ Corrin Tools, a hardware distributor, had its FDE build its trade-counter staff 
 
 *Table 1: The nine causes of low adoption, grouped by the question behind them. Investigate from the top row down.*
 
-Start at the top, as Figure 1 shows. A fast, accurate assistant for a problem nobody feels will not be adopted, and no amount of quality work changes that. Only once the first two rows check out is a quality or latency fix likely to move usage.
+- Start at the top, as Figure 1 shows. A fast, accurate assistant for a problem nobody feels will not be adopted, and no amount of quality work changes that.
+- Only once the first two rows check out is a quality or latency fix likely to move usage.
 
 ```mermaid
 flowchart TD
@@ -42,9 +46,11 @@ flowchart TD
 
 ## Plan adoption measurement from the start
 
-Adoption is easier to diagnose when it was planned for. The bank lists change management and adoption measurement among the things to cover when scaling a prototype from 100 to 100,000 users. Its rollout questions ask, before launch, how adoption and business impact will be measured.
+- Adoption is easier to diagnose when it was planned for. The bank lists change management and adoption measurement among the things to cover when scaling a prototype from 100 to 100,000 users.
+- Its rollout questions ask, before launch, how adoption and business impact will be measured.
 
-The account-research case shows what that looks like. Its success metrics include seller adoption and time saved alongside brief accuracy and citation coverage. Measuring adoption next to quality makes the gap visible early. High accuracy with low adoption points straight to fit or friction.
+- The account-research case shows what that looks like. Its success metrics include seller adoption and time saved alongside brief accuracy and citation coverage. Measuring adoption next to quality makes the gap visible early.
+- High accuracy with low adoption points straight to fit or friction.
 
 ## Worked example: the unused account-brief assistant
 

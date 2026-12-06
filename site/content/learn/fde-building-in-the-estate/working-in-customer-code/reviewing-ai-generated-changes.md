@@ -3,7 +3,11 @@
 
 ## Start with the plausible patch
 
-Islay Bank sends a payments file to its clearing provider every afternoon, and the upload sometimes failed on network blips. Callum, the forward deployed engineer, asked an AI coding assistant to add retries. The patch looked tidy: a retry library, a retry loop, every test passing. Three things in it went unread. A handler caught every exception, logged it at debug level and returned nothing. The default timeout dropped from 30 seconds to 5. A status field was renamed from `batchId` to `batch_id`, and the dashboard that read it had shown blanks since the release. Two weeks later the bank's client certificate expired, the handler swallowed the authentication error, the job reported success, and 312 supplier payments missed that day's clearing. Call this **the plausible patch**: a change that reads fluently, passes its tests and hides what it changed.
+- Islay Bank sends a payments file to its clearing provider every afternoon, and the upload sometimes failed on network blips. Callum, the forward deployed engineer, asked an AI coding assistant to add retries.
+- The patch looked tidy: a retry library, a retry loop, every test passing. Three things in it went unread. A handler caught every exception, logged it at debug level and returned nothing.
+- The default timeout dropped from 30 seconds to 5. A status field was renamed from `batchId` to `batch_id`, and the dashboard that read it had shown blanks since the release.
+- Two weeks later the bank's client certificate expired, the handler swallowed the authentication error, the job reported success, and 312 supplier payments missed that day's clearing.
+- Call this **the plausible patch**: a change that reads fluently, passes its tests and hides what it changed.
 
 > **What you'll learn**
 >
@@ -14,7 +18,8 @@ Islay Bank sends a payments file to its clearing provider every afternoon, and t
 
 ## Review it as a stranger's code
 
-An assistant writes code that looks like the code around it. That fluency makes review harder, because nothing looks out of place. Treat the patch as if an unknown contributor sent it, and remember that you, not the tool, are accountable for what you merge into a customer's system.
+- An assistant writes code that looks like the code around it. That fluency makes review harder, because nothing looks out of place.
+- Treat the patch as if an unknown contributor sent it, and remember that you, not the tool, are accountable for what you merge into a customer's system.
 
 Habits that help:
 
@@ -32,11 +37,11 @@ Google's engineering practices list what a reviewer looks for: design, behaviour
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Each pass looks for one kind of problem, which is easier than hunting for all of them in one read.
+- The walkthrough is a scripted illustration. Each pass looks for one kind of problem, which is easier than hunting for all of them in one read.
 
 ## Swallowed exceptions
 
-A **swallowed exception** is an error caught and then discarded, so the program carries on as if nothing failed. It is the most damaging pattern in generated code, because it turns a visible failure into wrong data or a false success.
+- A **swallowed exception** is an error caught and then discarded, so the program carries on as if nothing failed. It is the most damaging pattern in generated code, because it turns a visible failure into wrong data or a false success.
 
 ```mermaid
 flowchart LR
@@ -73,11 +78,12 @@ Every new package becomes part of the customer's software supply chain, along wi
 
 *Table 1: Five questions for a new dependency. One "no" to the first question ends the discussion.*
 
-If the dependency stays, pin its exact version in the lock file. A later release then cannot change behaviour without a reviewed change. NIST's Secure Software Development Framework and the OpenSSF Scorecard project both describe checks of this kind. The customer's own policy decides, and in a bank that often means a review you need to book in advance.
+- If the dependency stays, pin its exact version in the lock file. A later release then cannot change behaviour without a reviewed change.
+- NIST's Secure Software Development Framework and the OpenSSF Scorecard project both describe checks of this kind. The customer's own policy decides, and in a bank that often means a review you need to book in advance.
 
 ## Behaviour changes and backward compatibility
 
-A change is **backward compatible** when every existing caller and consumer keeps working without changes. Generated code breaks compatibility casually, because the assistant sees one file, not the systems that read its output.
+- A change is **backward compatible** when every existing caller and consumer keeps working without changes. Generated code breaks compatibility casually, because the assistant sees one file, not the systems that read its output.
 
 Changes that break callers you may not see:
 

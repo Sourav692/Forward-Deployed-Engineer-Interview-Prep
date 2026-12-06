@@ -26,7 +26,7 @@ Each drill is a short case of the kind a decomposition or case-study round opens
 
 The six drills come in three pairs, and one pair makes a 40-minute sitting: healthcare (drills 1 and 2), operations (drills 3 and 4), and platform and strategy (drills 5 and 6). Drill 6 has no system to draw at first. Its design stage is a decision method and a first build.
 
-Open the outlines only after you have answered. They are one sound answer, not the only one. Every customer and figure below is a composite.
+- Open the outlines only after you have answered. They are one sound answer, not the only one. Every customer and figure below is a composite.
 
 > **What you'll practise**
 >
@@ -38,9 +38,10 @@ Open the outlines only after you have answered. They are one sound answer, not t
 
 ## Drill 1. Billing codes from clinical notes
 
-Full case for after the drill: the [document review copilot](../../../../casebook/document-review-copilot/casebook.md) casebook and the [document processing in a legacy estate](../end-to-end-engagements/document-processing-in-a-legacy-estate.md) simulation.
+- Full case for after the drill: the [document review copilot](../../../../casebook/document-review-copilot/casebook.md) casebook and the [document processing in a legacy estate](../end-to-end-engagements/document-processing-in-a-legacy-estate.md) simulation.
 
-Uffington Clinics runs 14 outpatient clinics paid by private insurers. Six clinical coders read each consultation note and assign diagnosis and procedure codes before a claim goes out. The clinics produce about 9,000 notes a week, the coding backlog stands at 11 days, and insurers reject 7% of claims for coding errors. The finance director asks you for "AI that does the coding".
+- Uffington Clinics runs 14 outpatient clinics paid by private insurers. Six clinical coders read each consultation note and assign diagnosis and procedure codes before a claim goes out.
+- The clinics produce about 9,000 notes a week, the coding backlog stands at 11 days, and insurers reject 7% of claims for coding errors. The finance director asks you for "AI that does the coding".
 
 <details>
 <summary>Decompose: what are the parts, and what do you ask first?</summary>
@@ -110,9 +111,11 @@ flowchart LR
 
 ## Drill 2. A health-data hub across clinical systems
 
-Full case for after the drill: the [three systems, one customer](../end-to-end-engagements/three-systems-one-customer.md) simulation, and the [natural language over governed data](../../../../casebook/nl-over-governed-data/casebook.md) casebook for the question-answering layer.
+- Full case for after the drill: the [three systems, one customer](../end-to-end-engagements/three-systems-one-customer.md) simulation, and the [natural language over governed data](../../../../casebook/nl-over-governed-data/casebook.md) casebook for the question-answering layer.
 
-Vale of Wye Health Board runs a patient administration system, a laboratory system and a referrals system from three different suppliers. A clinician who wants a patient's full pathway opens all three and joins them in their head. The board wants a hub that joins the records and an assistant that answers questions such as "What happened to this patient since the referral?" About 4% of laboratory records have no national patient number, only a name and date of birth.
+- Vale of Wye Health Board runs a patient administration system, a laboratory system and a referrals system from three different suppliers.
+- A clinician who wants a patient's full pathway opens all three and joins them in their head.
+- The board wants a hub that joins the records and an assistant that answers questions such as "What happened to this patient since the referral?" About 4% of laboratory records have no national patient number, only a name and date of birth.
 
 <details>
 <summary>Decompose: what are the parts, and what do you ask first?</summary>
@@ -185,9 +188,11 @@ flowchart LR
 
 ## Drill 3. An order-to-cash sync with the ERP
 
-Full case for after the drill: the [reliable workflow orchestration](../../../../casebook/reliable-workflow-orchestration/casebook.md) casebook, the [three systems, one customer](../end-to-end-engagements/three-systems-one-customer.md) simulation and the worked [retailer and marketplace integration](../../enterprise-integration/a-worked-partner-integration/designing-a-retailer-marketplace-integration.md), which takes the same sync problem through a full design.
+- Full case for after the drill: the [reliable workflow orchestration](../../../../casebook/reliable-workflow-orchestration/casebook.md) casebook, the [three systems, one customer](../end-to-end-engagements/three-systems-one-customer.md) simulation and the worked [retailer and marketplace integration](../../enterprise-integration/a-worked-partner-integration/designing-a-retailer-marketplace-integration.md), which takes the same sync problem through a full design.
 
-Brampton Engineering sells industrial pumps. Sales staff close orders in a customer relationship management (CRM) system, and a nightly spreadsheet export copies them into the enterprise resource planning (ERP) system, which schedules the build and raises the invoice. About 600 orders close each month. Some orders arrive twice, amended orders keep their old price, and finance spends two days at every month-end matching invoices to bank payments by hand.
+- Brampton Engineering sells industrial pumps.
+- Sales staff close orders in a customer relationship management (CRM) system, and a nightly spreadsheet export copies them into the enterprise resource planning (ERP) system, which schedules the build and raises the invoice.
+- About 600 orders close each month. Some orders arrive twice, amended orders keep their old price, and finance spends two days at every month-end matching invoices to bank payments by hand.
 
 <details>
 <summary>Decompose: what are the parts, and what do you ask first?</summary>
@@ -260,7 +265,9 @@ flowchart LR
 
 Full case for after the drill: the [logistics exception handling](../../../../casebook/logistics-exception-handling/casebook.md) casebook.
 
-Saltash Freight moves about 40,000 parcels a day across 30 carriers. About 3% of shipments stall each day (a missed scan, a customs hold, a damaged label), which makes about 1,200 exceptions. A team of 25 operations agents reads carrier messages, decides what to do and writes to the customer or carrier. Agents reach about 900 exceptions a day, and the rest roll over. Saltash wants an assistant to help clear the queue.
+- Saltash Freight moves about 40,000 parcels a day across 30 carriers. About 3% of shipments stall each day (a missed scan, a customs hold, a damaged label), which makes about 1,200 exceptions.
+- A team of 25 operations agents reads carrier messages, decides what to do and writes to the customer or carrier. Agents reach about 900 exceptions a day, and the rest roll over.
+- Saltash wants an assistant to help clear the queue.
 
 <details>
 <summary>Decompose: what are the parts, and what do you ask first?</summary>
@@ -329,9 +336,10 @@ flowchart LR
 
 ## Drill 5. An assistant on a platform with many customers
 
-Full case for after the drill: the [secure multi-tenant AI platform](../../../../casebook/secure-multi-tenant-ai-platform/casebook.md) casebook and the [one platform, many customers](../end-to-end-engagements/one-platform-many-customers.md) simulation.
+- Full case for after the drill: the [secure multi-tenant AI platform](../../../../casebook/secure-multi-tenant-ai-platform/casebook.md) casebook and the [one platform, many customers](../end-to-end-engagements/one-platform-many-customers.md) simulation.
 
-Kirkwall Software sells contract management software to 220 business customers from one shared platform. It wants to add an assistant that answers questions over each customer's own contracts. One customer, a bank with 4,000 users, says it will sign only if its data can never reach another customer's answers. The smallest customers have fewer than ten users each.
+- Kirkwall Software sells contract management software to 220 business customers from one shared platform. It wants to add an assistant that answers questions over each customer's own contracts.
+- One customer, a bank with 4,000 users, says it will sign only if its data can never reach another customer's answers. The smallest customers have fewer than ten users each.
 
 <details>
 <summary>Decompose: what are the parts, and what do you ask first?</summary>
@@ -402,9 +410,11 @@ flowchart LR
 
 ## Drill 6. Thirty AI ideas, one first build
 
-Full case for after the drill: the [prioritise AI use cases](../../../../casebook/prioritize-ai-use-cases/casebook.md) casebook and the [vague AI for operations request](../end-to-end-engagements/the-vague-ai-for-operations-request.md) simulation.
+- Full case for after the drill: the [prioritise AI use cases](../../../../casebook/prioritize-ai-use-cases/casebook.md) casebook and the [vague AI for operations request](../end-to-end-engagements/the-vague-ai-for-operations-request.md) simulation.
 
-Tenby Insurance's chief operating officer hands you a list of 30 AI ideas gathered from every department and asks which to build first. The list includes claims triage, a chatbot for brokers, fraud scoring, call summaries and an AI that writes policy wording. The chief operating officer's favourite is the broker chatbot. You have six weeks and two engineers for the first build.
+- Tenby Insurance's chief operating officer hands you a list of 30 AI ideas gathered from every department and asks which to build first.
+- The list includes claims triage, a chatbot for brokers, fraud scoring, call summaries and an AI that writes policy wording. The chief operating officer's favourite is the broker chatbot.
+- You have six weeks and two engineers for the first build.
 
 <details>
 <summary>Decompose: what are the parts, and what do you ask first?</summary>
@@ -430,7 +440,7 @@ The first three questions to ask, in order: what result the board expects, which
 
 </details>
 
-Compare your method with Figure 6 after you have tried your own.
+- Compare your method with Figure 6 after you have tried your own.
 
 ```mermaid
 flowchart TD

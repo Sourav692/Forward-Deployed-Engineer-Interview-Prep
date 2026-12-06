@@ -17,9 +17,9 @@ tags: [workshops, design reviews, decision making, facilitation]
 
 ## Start with forty sticky notes
 
-Saltcote Housing, from the [previous lesson](one-design-three-audiences.md), needed to agree how planners would work with its new repairs triage assistant. Ruth, the FDE lead, booked a two-hour workshop with twelve people from repairs, tenant services, IT and finance, and the invitation said only "Workshop: triage workflow. Let's discuss." Nobody had read anything beforehand, because nothing had been sent, so the first hour went on explaining the assistant and the second produced forty sticky notes of concerns, ideas and questions. The meeting ended with a request for a follow-up workshop, which revisited half the same notes. Three weeks after the first invitation nothing had been decided, and the build team was waiting.
+- Saltcote Housing, from the [previous lesson](one-design-three-audiences.md), needed to agree how planners would work with its new repairs triage assistant. Ruth, the FDE lead, booked a two-hour workshop with twelve people from repairs, tenant services, IT and finance, and the invitation said only "Workshop: triage workflow. Let's discuss." Nobody had read anything beforehand, because nothing had been sent, so the first hour went on explaining the assistant and the second produced forty sticky notes of concerns, ideas and questions. The meeting ended with a request for a follow-up workshop, which revisited half the same notes. Three weeks after the first invitation nothing had been decided, and the build team was waiting.
 
-Call this **the sticky-note harvest**: a meeting that collects opinions well and decides nothing.
+- Call this **the sticky-note harvest**: a meeting that collects opinions well and decides nothing.
 
 > **What you'll learn**
 >
@@ -30,7 +30,8 @@ Call this **the sticky-note harvest**: a meeting that collects opinions well and
 
 ## Name the decision before you book the room
 
-Every meeting has one of three purposes. It **informs** people of something already decided, it **consults** them to gather views, or it **decides**. The sticky-note harvest was booked as a decision meeting and run as a consultation. Nobody knew which it was, so nobody felt able to decide.
+- Every meeting has one of three purposes. It **informs** people of something already decided, it **consults** them to gather views, or it **decides**.
+- The sticky-note harvest was booked as a decision meeting and run as a consultation. Nobody knew which it was, so nobody felt able to decide.
 
 Before booking a decision meeting, write each decision as a closed question with options. For Saltcote:
 
@@ -44,7 +45,8 @@ Each question names one **approver**, the single person whose decision it is. At
 
 ## Pre-reading people will read
 
-Pre-reading moves the explanation out of the meeting. The meeting then spends its time on disagreement, which is the part that needs people in a room. Keep it short enough to read in ten minutes and send it two working days ahead. Table 1 shows the shape the Saltcote lead used.
+- Pre-reading moves the explanation out of the meeting. The meeting then spends its time on disagreement, which is the part that needs people in a room.
+- Keep it short enough to read in ten minutes and send it two working days ahead. Table 1 shows the shape the Saltcote lead used.
 
 | Part | What it holds | Length |
 | --- | --- | --- |
@@ -56,11 +58,11 @@ Pre-reading moves the explanation out of the meeting. The meeting then spends it
 
 *Table 1: A decision pre-read. Two pages at most. The request for written comments is what gets it read.*
 
-Asking named contributors for written comments by a deadline does two things. It makes reading the pre-read part of someone's job, and it shows you the objections before the meeting, so you can check facts in advance. For a design choice with long-term consequences, attach the decision record taught in [decision records and design reviews](../../forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews.md).
+- Asking named contributors for written comments by a deadline does two things. It makes reading the pre-read part of someone's job, and it shows you the objections before the meeting, so you can check facts in advance. For a design choice with long-term consequences, attach the decision record taught in [decision records and design reviews](../../forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews.md).
 
 ## Running the session
 
-The session has one job: get each question to a decision, or to a named gap that blocks it. Figure 1 shows the flow for one question.
+- The session has one job: get each question to a decision, or to a named gap that blocks it. Figure 1 shows the flow for one question.
 
 ```mermaid
 flowchart TD
@@ -77,7 +79,9 @@ flowchart TD
 
 *Figure 1: One decision question in a workshop. Sorting objections is the step that stops a discussion from circling.*
 
-Sorting objections is the core skill. A **constraint** is a rule the design must meet, such as a published security standard or a legal duty. A **missing fact** is something nobody in the room knows yet, such as how many reports mention damp. A **preference** is a view about how things should be done, which the approver may weigh but nobody must satisfy. Saying aloud which kind an objection is often settles it.
+- Sorting objections is the core skill. A **constraint** is a rule the design must meet, such as a published security standard or a legal duty.
+- A **missing fact** is something nobody in the room knows yet, such as how many reports mention damp.
+- A **preference** is a view about how things should be done, which the approver may weigh but nobody must satisfy. Saying aloud which kind an objection is often settles it.
 
 The walkthrough replays Saltcote's rerun workshop.
 
@@ -88,11 +92,13 @@ The walkthrough replays Saltcote's rerun workshop.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Not every question closes in one meeting. A question deferred to a named date, with an owner for the missing fact, is still progress.
+- The walkthrough is a scripted illustration. Not every question closes in one meeting. A question deferred to a named date, with an owner for the missing fact, is still progress.
 
 ## When a review slides into implementation taste
 
-Design reviews have a common failure of their own. At Saltcote's technical review, the IT architect spent forty minutes arguing that the triage service should be written in C# instead of Python, because his team writes C#. The questions on the page, about data flows and access, were not reached.
+- Design reviews have a common failure of their own.
+- At Saltcote's technical review, the IT architect spent forty minutes arguing that the triage service should be written in C# instead of Python, because his team writes C#.
+- The questions on the page, about data flows and access, were not reached.
 
 Treat the objection the same way as any other: sort it. Ask one question, politely and in the room: **"Which requirement fails with the current choice?"**
 
@@ -102,13 +108,15 @@ Treat the objection the same way as any other: sort it. Ask one question, polite
 
 At Saltcote the answer was support. Saltcote's data team already ran Python jobs and agreed to own the service, with a runbook and two training sessions in the handover. The architect's concern went into the record with its answer, and the review moved on.
 
-Andrew Harmel-Law, writing on Martin Fowler's site, describes an **advice process** for architecture decisions: whoever takes a decision must seek advice from everyone meaningfully affected and from people with expertise, but need not follow it. The approver listens to the architect, and the decision is still theirs. That is what keeps a review from becoming a vote on taste.
+- Andrew Harmel-Law, writing on Martin Fowler's site, describes an **advice process** for architecture decisions: whoever takes a decision must seek advice from everyone meaningfully affected and from people with expertise, but need not follow it.
+- The approver listens to the architect, and the decision is still theirs. That is what keeps a review from becoming a vote on taste.
 
 > **Pitfall:** Winning the argument in the room. An engineer who loses a public argument about their own estate may say yes and block quietly later. Ask for the requirement, not for agreement.
 
 ## Close with a written record
 
-End every decision meeting by reading the decisions back aloud, then send them in writing the same day. Each entry holds the decision, the approver, the date, any recorded dissent, and open actions with an owner and a due date. Recording dissent matters. It shows people they were heard, and if a concern later proves right, the record shows it was raised.
+- End every decision meeting by reading the decisions back aloud, then send them in writing the same day.
+- Each entry holds the decision, the approver, the date, any recorded dissent, and open actions with an owner and a due date. Recording dissent matters. It shows people they were heard, and if a concern later proves right, the record shows it was raised.
 
 ## Limits of this lesson
 

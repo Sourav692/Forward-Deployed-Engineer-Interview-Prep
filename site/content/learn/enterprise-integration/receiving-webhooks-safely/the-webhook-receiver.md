@@ -3,7 +3,12 @@
 
 ## Start with the slow yes
 
-Zara, a forward deployed engineer, is called in by Felbrigg Lettings, a letting agency that collects rent through a payments provider. Its receiver checked each `payment.succeeded` webhook's signature, then wrote the payment to the rent ledger, cleared any arrears flag, rendered a PDF receipt and emailed it, and only then returned 200. On the first of the month, 6,200 tenants paid between 07:00 and 09:00, the ledger slowed to about 14 seconds a request, and the provider, which waits 10 seconds, retried every delivery that ran past that. The receiver kept no record of handled events, so each retry did the work again: by 09:30 the ledger showed 1,870 tenants as having paid twice, and some three times. Finance caught it an hour before the landlord payout run would have paid out on credits that did not exist. The receiver said yes only after doing everything, and could not recognise an event it had already handled. Call this **the slow yes**.
+- Zara, a forward deployed engineer, is called in by Felbrigg Lettings, a letting agency that collects rent through a payments provider.
+- Its receiver checked each `payment.succeeded` webhook's signature, then wrote the payment to the rent ledger, cleared any arrears flag, rendered a PDF receipt and emailed it, and only then returned 200.
+- On the first of the month, 6,200 tenants paid between 07:00 and 09:00, the ledger slowed to about 14 seconds a request, and the provider, which waits 10 seconds, retried every delivery that ran past that.
+- The receiver kept no record of handled events, so each retry did the work again: by 09:30 the ledger showed 1,870 tenants as having paid twice, and some three times.
+- Finance caught it an hour before the landlord payout run would have paid out on credits that did not exist.
+- The receiver said yes only after doing everything, and could not recognise an event it had already handled. Call this **the slow yes**.
 
 > **What you'll learn**
 >
@@ -15,7 +20,7 @@ Zara, a forward deployed engineer, is called in by Felbrigg Lettings, a letting 
 
 ## A public endpoint and its threats
 
-A webhook receiver is an HTTPS endpoint on the internet. Assume anyone can find it and send it anything. [Rate limits, backlogs and two-way sync](/learn/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync) shows how webhook events feed a sync, and [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs) shows why events alone are not enough. This lesson builds the receiver in front of them.
+- A webhook receiver is an HTTPS endpoint on the internet. Assume anyone can find it and send it anything. [Rate limits, backlogs and two-way sync](/learn/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync) shows how webhook events feed a sync, and [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs) shows why events alone are not enough. This lesson builds the receiver in front of them.
 
 | Threat | What the attacker or fault does | Defence |
 |---|---|---|
@@ -26,13 +31,14 @@ A webhook receiver is an HTTPS endpoint on the internet. Assume anyone can find 
 
 *Table 1: The receiver's threat model. The first three are about the message. The fourth is about whose message it is.*
 
-Replay needs no attacker. The provider's own retries are replays. Felbrigg's failure was a replay with no bad actor anywhere.
+- Replay needs no attacker. The provider's own retries are replays. Felbrigg's failure was a replay with no bad actor anywhere.
 
-The cross-tenant case appears when one receiver serves many customers. Give each tenant its own endpoint path or identifier, look up that tenant's secret from it, and reject an event whose account ID belongs to someone else. Never let the event body choose which secret verifies it. How tenant identity is carried through the rest of the system is taught in [tenant isolation levels](/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels).
+- The cross-tenant case appears when one receiver serves many customers. Give each tenant its own endpoint path or identifier, look up that tenant's secret from it, and reject an event whose account ID belongs to someone else. Never let the event body choose which secret verifies it. How tenant identity is carried through the rest of the system is taught in [tenant isolation levels](/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels).
 
 ## Verify, then parse, then act
 
-A generic signing scheme works like this. The provider and you share a secret. For each delivery, the provider builds a string from the event ID, the attempt timestamp and the raw body, joined by full stops. It computes an HMAC (hash-based message authentication code) over that string with SHA-256 and the secret, and sends the result in a header beside the ID and timestamp.
+- A generic signing scheme works like this. The provider and you share a secret.
+- For each delivery, the provider builds a string from the event ID, the attempt timestamp and the raw body, joined by full stops. It computes an HMAC (hash-based message authentication code) over that string with SHA-256 and the secret, and sends the result in a header beside the ID and timestamp.
 
 | Step | Receiver does | Why it matters |
 |---|---|---|
@@ -44,7 +50,8 @@ A generic signing scheme works like this. The provider and you share a secret. F
 
 *Table 2: The verification sequence. Nothing in the body is trusted, or even read as data, until step 4 passes.*
 
-The header can carry more than one signature, which is how secrets rotate without downtime. During a rotation the provider signs with both the old and the new secret, and the receiver accepts either. When every delivery verifies with the new one, remove the old secret.
+- The header can carry more than one signature, which is how secrets rotate without downtime. During a rotation the provider signs with both the old and the new secret, and the receiver accepts either.
+- When every delivery verifies with the new one, remove the old secret.
 
 ## Three checks against replay
 
@@ -60,7 +67,7 @@ Retries pass the timestamp check, because each attempt is signed with its own ti
 
 ## Acknowledge after the durable enqueue
 
-The reply is the acknowledgement that stops the provider retrying. Its timing decides what a crash or a slow database can do. The switcher compares three choices for Felbrigg's receiver on the first of the month.
+- The reply is the acknowledgement that stops the provider retrying. Its timing decides what a crash or a slow database can do. The switcher compares three choices for Felbrigg's receiver on the first of the month.
 
 <div class="learning-widget evidence-switcher" id="ack-timing-switcher">
 <p class="widget-intro">07:40 on the first of the month. The provider waits 10 seconds for a reply. A worker process crashes once during the hour.</p>
@@ -75,13 +82,13 @@ The reply is the acknowledgement that stops the provider retrying. Its timing de
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Replying after the enqueue changes what "received" means: stored where a crash cannot lose it, not done. The work happens afterwards, at a pace the downstream systems can bear. That is the idea behind [queue-based load levelling](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling): the queue absorbs the first-of-the-month peak.
+- Replying after the enqueue changes what "received" means: stored where a crash cannot lose it, not done. The work happens afterwards, at a pace the downstream systems can bear. That is the idea behind [queue-based load levelling](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling): the queue absorbs the first-of-the-month peak.
 
-The worker still has to be idempotent. It can crash after writing to the ledger and before marking the inbox row done, and then the row is processed again. Key the ledger write on the event ID, so the second attempt finds it already applied. Retry policy for the worker's own calls is taught in [retries, circuit breakers and bulkheads](/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads).
+- The worker still has to be idempotent. It can crash after writing to the ledger and before marking the inbox row done, and then the row is processed again. Key the ledger write on the event ID, so the second attempt finds it already applied. Retry policy for the worker's own calls is taught in [retries, circuit breakers and bulkheads](/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads).
 
 ## Status codes the provider reads
 
-Providers differ, so read yours. The Standard Webhooks specification treats any 2xx reply as success and anything else, including a timeout or a reset connection, as a failure to retry. It reserves 410 Gone to mean "stop sending to this endpoint".
+- Providers differ, so read yours. The Standard Webhooks specification treats any 2xx reply as success and anything else, including a timeout or a reset connection, as a failure to retry. It reserves 410 Gone to mean "stop sending to this endpoint".
 
 | Situation | Reply | What the provider does |
 |---|---|---|
@@ -94,11 +101,11 @@ Providers differ, so read yours. The Standard Webhooks specification treats any 
 
 *Table 3: Replies and their effect, using the Standard Webhooks behaviour as the reference.*
 
-Two rules follow. Never return 2xx for anything not stored durably. Never return an error for an event you have stored.
+- Two rules follow. Never return 2xx for anything not stored durably. Never return an error for an event you have stored.
 
 ## The full receiver
 
-Figure 1 shows the fast public path and the worker path that can fall behind safely.
+- Figure 1 shows the fast public path and the worker path that can fall behind safely.
 
 ```mermaid
 flowchart LR

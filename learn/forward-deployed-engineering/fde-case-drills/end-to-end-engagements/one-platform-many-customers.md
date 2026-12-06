@@ -17,11 +17,14 @@ tags: [multi-tenant, configuration, extensions, templates, upgrades, identity]
 
 ## Start with the fork that could not take a fix
 
-Ludlow Software, a fictional vendor, sells a case-management platform with an AI triage assistant. Two years ago a field engineer onboarded a large customer by copying the codebase into a customer branch and changing what it asked for. The customer went live in five weeks.
+- Ludlow Software, a fictional vendor, sells a case-management platform with an AI triage assistant.
+- Two years ago a field engineer onboarded a large customer by copying the codebase into a customer branch and changing what it asked for. The customer went live in five weeks.
 
-Last spring Ludlow shipped a security fix to its core. The fix reached every customer on the main line in two days. It reached the branch customer after eleven weeks, because the fix touched files the branch had changed and somebody had to merge them by hand. For those eleven weeks the customer ran a version Ludlow knew was unsafe.
+- Last spring Ludlow shipped a security fix to its core. The fix reached every customer on the main line in two days. It reached the branch customer after eleven weeks, because the fix touched files the branch had changed and somebody had to merge them by hand.
+- For those eleven weeks the customer ran a version Ludlow knew was unsafe.
 
-Ludlow now asks you to onboard three new customers, each with its own identity provider, policies and requests. Call the old shortcut **the friendly fork**: a copy made to help one customer that quietly removes them from every later fix.
+- Ludlow now asks you to onboard three new customers, each with its own identity provider, policies and requests.
+- Call the old shortcut **the friendly fork**: a copy made to help one customer that quietly removes them from every later fix.
 
 > **What you'll learn**
 >
@@ -33,9 +36,9 @@ Ludlow now asks you to onboard three new customers, each with its own identity p
 
 ## Discover: what each customer needs to be different
 
-The three customers are Morpeth Health, a hospital trust, Nairn Council, a local authority, and Otley Bank. All three use Ludlow's shared intake triage template, as do five other Ludlow customers.
+- The three customers are Morpeth Health, a hospital trust, Nairn Council, a local authority, and Otley Bank. All three use Ludlow's shared intake triage template, as do five other Ludlow customers.
 
-Spend the first week listing every difference each customer asks for, then ask why. A request often names a solution when the need is smaller.
+- Spend the first week listing every difference each customer asks for, then ask why. A request often names a solution when the need is smaller.
 
 | Customer | Request as stated | Need underneath | Class |
 | --- | --- | --- | --- |
@@ -96,7 +99,7 @@ In week four, three things go wrong.
 
 ## Recover: fix the core, never the copy
 
-Work in order of harm. Unseen cases come first, because a patient or applicant may be waiting.
+- Work in order of harm. Unseen cases come first, because a patient or applicant may be waiting.
 
 **The template defect.** Stop the rollout, then pin all eight tenants back to 3.1. Query each tenant for cases in the unmonitored queue and move them back to triage with their original arrival time, so they sort as overdue. Tell each customer their own count. Fix the rule in core as version 3.3, add the empty-priority case to the template's regression tests, and roll it out to one tenant, then two, then the rest.
 
