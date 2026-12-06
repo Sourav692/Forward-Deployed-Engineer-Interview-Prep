@@ -85,4 +85,4 @@ They fail one question. That is the signal to reread one section, not the whole 
 
 ## References
 
-**Sources:** `01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md`: "What this is", "Anatomy of a document" and "Checkpoint". `01_Concept_Tutorials/FDE_Handbook/00_Orientation/README.md`: the module checkpoint. The topic groups and areas follow the site's Learn, Interview, Practice and Casebook pages.
+**Sources:** `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md`: "What this is", "Anatomy of a document" and "Checkpoint". `01_Concept_Tutorials/FDE_Handbook/00_Orientation/README.md`: the module checkpoint. The topic groups and areas follow the site's Learn, Interview, Practice and Casebook pages.

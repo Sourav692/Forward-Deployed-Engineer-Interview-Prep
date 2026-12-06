@@ -85,4 +85,4 @@ None of the three questions replaces the others. Together they describe one syst
 
 ## References
 
-**Sources:** `01_Concept_Tutorials/FDE_Handbook/00_Orientation/02_The_Three_Roles.md`: "Why this matters", "The three roles", "How the roles relate", "One problem, three questions" and "Checkpoint".
+**Sources:** `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/02_The_Three_Roles.md`: "Why this matters", "The three roles", "How the roles relate", "One problem, three questions" and "Checkpoint".

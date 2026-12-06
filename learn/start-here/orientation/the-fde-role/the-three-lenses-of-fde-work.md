@@ -65,4 +65,4 @@ Now imagine one who drops technical depth. The team stops trusting their scoping
 
 ## References
 
-**Sources:** `05_FDE_Delivery_and_Scoping/Senior_FDE_Day_to_Day.md`: "The one-line framing", "The three lenses" and "How the three lenses reinforce each other". `01_Concept_Tutorials/FDE_Handbook/00_Orientation/02_The_Three_Roles.md`: the lens table under "Forward Deployed Engineer".
+**Sources:** `archive/retired-sources/05_FDE_Delivery_and_Scoping/Senior_FDE_Day_to_Day.md`: "The one-line framing", "The three lenses" and "How the three lenses reinforce each other". `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/02_The_Three_Roles.md`: the lens table under "Forward Deployed Engineer".

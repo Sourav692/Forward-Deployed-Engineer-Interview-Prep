@@ -73,4 +73,4 @@ At midday the FDE meets compliance and agrees the zero-leak gate. In the afterno
 
 ## References
 
-**Sources:** `05_FDE_Delivery_and_Scoping/Senior_FDE_Day_to_Day.md`: "Morning", "Mid-morning", "Midday", "Afternoon" and "Late afternoon / evening". The worked example combines details from those sections into one day.
+**Sources:** `archive/retired-sources/05_FDE_Delivery_and_Scoping/Senior_FDE_Day_to_Day.md`: "Morning", "Mid-morning", "Midday", "Afternoon" and "Late afternoon / evening". The worked example combines details from those sections into one day.
