@@ -13,6 +13,11 @@
 > - **Compare** the five T5.6 techniques as choices of search key and payload.
 > - **Diagnose** a summary key that matches topic questions and misses detail questions.
 
+```guide
+src: /guides/rag/llm-and-retrieval/advanced-indexing-strategies/multi-representation-indexing-search-summaries-return-documents.html
+title: Multi-representation indexing: search summaries, return documents
+```
+
 [T5.5](../vector-stores-and-index-operations/vector-stores-and-index-operations-overview.md) stored one vector per chunk and returned that same chunk. This module changes what gets indexed, starting with the simplest split: one text to search, another to return.
 
 Larkspur indexes each handbook page by an LLM summary and returns the full page. The summary of "Refunds and cancellations" covers monthly plans and cancelling. Asked *How long do I have to get a full refund on an annual plan?*, the index has nothing about annual refunds to match. The page it would have returned holds the answer.

@@ -13,6 +13,11 @@
 > - **Measure** a plain pipeline on a frozen golden set and record its baseline row.
 > - **Choose** whether to keep a change by comparing it with that row, question by question.
 
+```guide
+src: /guides/rag/llm-and-retrieval/rag-from-first-principles/the-rag-lifecycle-and-a-measured-baseline.html
+title: The RAG lifecycle and a measured baseline
+```
+
 Lessons 2 to 4 of T5.1 built the pieces one at a time: an index, a retriever, a vector store. This lesson joins them into one pipeline and gives it a number to beat.
 
 The refund question is still answered wrongly. A teammate spends an afternoon on the prompt: stricter wording, an instruction to quote the handbook, a worked example. The answer does not change, because in the baseline index the `refund-timing` chunk never reaches the top two. The model cannot quote a passage it never received.

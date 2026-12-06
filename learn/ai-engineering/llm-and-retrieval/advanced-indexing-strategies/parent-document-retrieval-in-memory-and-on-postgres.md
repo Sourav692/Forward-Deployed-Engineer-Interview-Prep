@@ -13,6 +13,11 @@
 > - **Measure** child and parent sizes by whole answers and tokens per question.
 > - **Choose** a child size near the evidence and a parent size near a section.
 
+```guide
+src: /guides/rag/llm-and-retrieval/advanced-indexing-strategies/parent-document-retrieval-in-memory-and-on-postgres.html
+title: Parent-document retrieval, in memory and on Postgres
+```
+
 Lesson 1 of T5.6 wrote a summary to serve as the search key. Parent-document retrieval gets a sharp key with no LLM call, by cutting the text into pieces of two sizes.
 
 At a child size of 150 characters, the best match for the Larkspur refund question is a child that ends at "…as long as the account has used less". Sent to the model alone, it gives the 30-day rule without the 100 GB condition. Parent-document retrieval keeps that sharp child as the key and sends its parent instead.

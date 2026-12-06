@@ -13,6 +13,11 @@
 > - **Diagnose** a model swap that re-embeds nothing and breaks retrieval.
 > - **Choose** batched calls over per-chunk calls for indexing.
 
+```guide
+src: /guides/rag/llm-and-retrieval/embeddings-and-model-selection/production-concerns-batching-caching-and-similarity-behaviour.html
+title: Production concerns: batching, caching and similarity behaviour
+```
+
 Lessons 1 to 3 of T5.4 chose a metric, a model and its dimensions. This lesson is about running that choice every day: re-indexing as the handbook changes, without paying for the same vectors twice or mixing two models' vectors in one index.
 
 The Larkspur team swaps embedding models and re-indexes the handbook. The job finishes in seconds, having sent none of the 12 chunks to the new model, and retrieval quality collapses. The cache answered every request with the old model's vectors, because both models wrote to the same cache keys.

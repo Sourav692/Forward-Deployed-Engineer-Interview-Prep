@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your first LangChain RAG with Chroma — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="What a LangChain vector store takes over from the hand-built index, three defaults that fail without an error, and why Chroma's default distance breaks relevance thresholds: an interview guide for lesson 4 of T5.1.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide">/</span><span>T5.1</span><span class="c-wide">Why RAG &amp; the RAG Lifecycle</span><span class="c-wide">/</span><span class="c-wide">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.1 · Lesson 4</div>
+    <h1>Your first LangChain RAG with Chroma</h1>
+    <p class="standfirst">A vector store hides the index loop, and three of its defaults change what you retrieve without raising an error. This guide maps the hand-built index onto LangChain calls, names the defaults that duplicate or lose an index, and shows why Chroma’s default distance turns a sensible threshold into an empty result.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.1 Why RAG &amp; the RAG Lifecycle</b></span>
+      <span>Replayed on <b>langchain-chroma 1.1.0, chromadb 1.5.9</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Decide <em>k, ids, persistence and the distance space</em> before the first run. Each default fails silently, and the metric cannot change after the collection exists.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> By hand vs vector store</a>
+      <a href="#s3"><span class="n">03</span> What the store runs</a>
+      <a href="#s4"><span class="n">04</span> Defaults and distance</a>
+      <a href="#s5"><span class="n">05</span> Score calculator and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a rerun that doubles the index</h2></div>
+        <p>Lessons 2 and 3 of T5.1 built the index by hand: embed each chunk, keep the vectors in an array, fit a nearest-neighbour search, embed the question, look up its neighbours. This lesson hands that work to a library.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A teammate reruns the indexing cell to pick up an edit to the handbook, then asks <em>How long does a refund take?</em> The top three comes back with <code>refund-timing</code> twice. Nothing raised an error, and the index now holds every chunk twice: 24 entries for 12 chunks.</p>
+        </div>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You move a hand-built index onto a vector store. Which library defaults change what gets retrieved, how would you spot each one from the results, and which decision cannot be undone after the collection exists?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>The hand-built index and its LangChain equivalent</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">By hand</span>
+            <h3>Notebook 03a’s index</h3>
+            <ul>
+              <li>One embedding call per chunk, in a loop.</li>
+              <li>An array, then a fitted <code>NearestNeighbors</code>.</li>
+              <li>You embed the question yourself, with the same function.</li>
+            </ul>
+            <p class="fitline">Risk: <b>a space mismatch by accident</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Vector store</span>
+            <h3>Chroma through LangChain</h3>
+            <ul>
+              <li><code>embed_documents</code>, batched.</li>
+              <li><code>Chroma.from_texts</code>, given the texts and the embedding model.</li>
+              <li>The store keeps the embedding object and embeds the question itself.</li>
+            </ul>
+            <p class="fitline">Risk: <b>defaults that fail without an error</b>.</p>
+          </div>
+        </div>
+        <p>LangChain splits the work between two interfaces, <code>Embeddings</code> and <code>VectorStore</code>. Each step maps onto one call:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>By hand (notebook 03a)</th><th>LangChain vector store</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Embed the chunks</strong></td><td>One API call per chunk, in a loop</td><td><code>embed_documents</code>, batched</td></tr>
+            <tr><td><strong>Store the vectors</strong></td><td>An array, then a fitted <code>NearestNeighbors</code></td><td><code>Chroma.from_texts</code>, given the texts and the embedding model</td></tr>
+            <tr><td><strong>Embed the question</strong></td><td>The same embedding function</td><td><code>embed_query</code>, called by the store</td></tr>
+            <tr><td><strong>Search</strong></td><td><code>kneighbors</code> on the question vector</td><td><code>similarity_search(question, k)</code></td></tr>
+            <tr><td><strong>Hand results to a chain</strong></td><td>Not covered</td><td><code>as_retriever</code>, with <code>k</code> in its search settings</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Notebook 04a covers the first two rows. The search rows belong to the same <code>VectorStore</code> interface, which lesson 5’s notebook calls on a FAISS store.</p>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Set k explicitly</strong>, from the golden set.</li>
+          <li><strong>Pass ids</strong>, or give each experiment its own collection.</li>
+          <li><strong>Set a persist directory</strong> if the index must survive a restart.</li>
+          <li><strong>Choose the distance space at creation</strong> if you will filter on scores.</li>
+        </ol>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>What the store runs for you</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 300" role="img" aria-label="Building: the notebook calls from_texts with texts and the embedding; Chroma calls embed_documents on the Embeddings object, which returns one vector per text. Querying: the notebook calls similarity_search with the question and k; Chroma calls embed_query, gets the query vector back, and returns k Documents, closest first.">
+            <defs>
+              <marker id="aN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <text x="10" y="18" class="dg-label">build</text>
+            <!-- "from_texts(texts, embedding)" 28 => 225.6 -->
+            <rect x="10" y="28" width="260" height="56" rx="8" class="dg-node"/>
+            <text x="140" y="61" text-anchor="middle" class="dg-label">from_texts(texts, embedding)</text>
+            <line x1="270" y1="56" x2="336" y2="56" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN)"/>
+            <!-- "keeps the embedding" 19 => 160.8 -->
+            <rect x="340" y="28" width="190" height="56" rx="8" class="dg-nodeB"/>
+            <text x="435" y="52" text-anchor="middle" class="dg-label" fill="#0B7A5C">Chroma store</text>
+            <text x="435" y="70" text-anchor="middle" class="dg-label" fill="#0B7A5C">keeps the embedding</text>
+            <line x1="530" y1="46" x2="596" y2="46" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN)"/>
+            <line x1="600" y1="68" x2="534" y2="68" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#aG)"/>
+            <!-- "embed_documents(texts)" 22 => 182.4 -->
+            <rect x="600" y="28" width="230" height="56" rx="8" class="dg-nodeB"/>
+            <text x="715" y="61" text-anchor="middle" class="dg-label" fill="#0B7A5C">embed_documents(texts)</text>
+            <text x="565" y="104" text-anchor="middle" class="dg-label">one vector per text</text>
+
+            <text x="10" y="138" class="dg-label">query</text>
+            <!-- "similarity_search(question, k)" 30 => 240 -->
+            <rect x="10" y="148" width="260" height="56" rx="8" class="dg-node"/>
+            <text x="140" y="181" text-anchor="middle" class="dg-label">similarity_search(question, k)</text>
+            <line x1="270" y1="176" x2="336" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN)"/>
+            <rect x="340" y="148" width="190" height="56" rx="8" class="dg-nodeB"/>
+            <text x="435" y="181" text-anchor="middle" class="dg-label" fill="#0B7A5C">Chroma store</text>
+            <line x1="530" y1="166" x2="596" y2="166" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN)"/>
+            <line x1="600" y1="188" x2="534" y2="188" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#aG)"/>
+            <!-- "embed_query(question)" 21 => 175.2 -->
+            <rect x="600" y="148" width="230" height="56" rx="8" class="dg-nodeB"/>
+            <text x="715" y="181" text-anchor="middle" class="dg-label" fill="#0B7A5C">embed_query(question)</text>
+            <text x="565" y="224" text-anchor="middle" class="dg-label">query vector</text>
+            <!-- output: "k Documents, closest first" 26 => 211.2 -->
+            <line x1="435" y1="204" x2="435" y2="240" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN)"/>
+            <rect x="305" y="244" width="260" height="46" rx="8" class="dg-node"/>
+            <text x="435" y="272" text-anchor="middle" class="dg-label">k Documents, closest first</text>
+          </svg>
+          <figcaption>Building and querying a Chroma store. The store holds the embedding object and calls it on both sides.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The store keeps the embedding object</h4>
+            <p>The question always goes through the same model as the chunks, so the space mismatch from lesson 3 of T5.1 cannot happen by accident.</p>
+          </div>
+          <div class="step">
+            <h4>Separate methods for documents and queries</h4>
+            <p>Some models encode questions and passages differently. For OpenAI’s models the two do the same thing: the query method embeds a one-item list of documents.</p>
+          </div>
+          <div class="step">
+            <h4>Search returns Documents, closest first</h4>
+            <p><code>similarity_search(question, k)</code> returns the k nearest; <code>as_retriever</code> wraps the same search for a chain, with k in its search settings.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Package note</span>
+          <p>The notebook imports <code>Chroma</code> from the community integrations package, which now warns that it is being sunset. This repo depends on <code>langchain-chroma</code>, which provides the same class.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Three defaults, and distance instead of similarity</h2></div>
+        <p>Notebook 04a’s <code>from_texts</code> call relies on all three defaults, and each one fails without an error:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Default</th><th>What you see</th><th>Why</th><th>Guard</th></tr></thead>
+          <tbody>
+            <tr><td><strong><code>k</code> left unset</strong></td><td>Four chunks per question, whatever lesson 2 measured</td><td><code>similarity_search</code> returns 4 when no <code>k</code> is given</td><td>Set <code>k</code> explicitly, from the golden set</td></tr>
+            <tr><td><strong>No collection name and no ids</strong></td><td>24 entries after two runs on 12 chunks; <code>refund-timing</code> twice in the refund top three</td><td><code>from_texts</code> adds to a default collection called <code>langchain</code>, on top of what is already there</td><td>Pass <code>ids=</code> so a rerun overwrites, or give each experiment its own collection</td></tr>
+            <tr><td><strong>No persist directory</strong></td><td>An empty index after the kernel restarts</td><td>The collection lives in memory</td><td>Set <code>persist_directory</code> when the index must survive a restart</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The second row is <strong>silent duplication</strong>: every chunk counted twice, crowding evidence out of the top k.</p>
+
+        <h3>Chroma ranks by distance</h3>
+        <p>Chroma’s default metric is squared Euclidean (L2) distance; lower numbers from <code>similarity_search_with_score</code> mean closer chunks. For vectors of length 1, distance = 2 − 2 × cosine, so L2 and cosine rank chunks in the same order. On the 12 Larkspur chunks with <code>all-MiniLM-L6-v2</code>:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Chunk</th><th>Cosine</th><th><code>…with_score</code></th><th><code>…with_relevance_scores</code></th></tr></thead>
+          <tbody>
+            <tr><td><em>How long does a refund take?</em></td><td><code>refund-timing</code> (1st)</td><td class="num">0.766</td><td class="num">0.469</td><td class="num">0.668</td></tr>
+            <tr><td><em>Can I export my data after I cancel my plan?</em></td><td><code>retention</code> (1st)</td><td class="num">0.817</td><td class="num">0.367</td><td class="num">0.741</td></tr>
+            <tr><td><em>What happens if my server goes down?</em></td><td><code>reboot</code> (1st)</td><td class="num">0.394</td><td class="num">1.212</td><td class="num">0.143</td></tr>
+            <tr><td><em>What happens if my server goes down?</em></td><td><code>sla</code> (3rd, evidence)</td><td class="num">0.257</td><td class="num">1.487</td><td class="num"><strong>-0.051</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The relevance-score method converts L2 distance with 1 − distance / √2, which assumes a range the distances do not keep to:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 180" role="img" aria-label="The relevance conversion on the outage question. reboot, L2 distance 1.212, through 1 minus d over root 2, gives relevance 0.143. sla, the evidence, L2 distance 1.487, gives relevance minus 0.051. A score threshold of 0.2 returns no chunks.">
+            <defs>
+              <marker id="bG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="bW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- "L2 distance 1.212" 17 => 146.4 -->
+            <rect x="10" y="20" width="220" height="56" rx="8" class="dg-node"/>
+            <text x="120" y="44" text-anchor="middle" class="dg-label">reboot</text>
+            <text x="120" y="62" text-anchor="middle" class="dg-label">L2 distance 1.212</text>
+            <line x1="230" y1="48" x2="286" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <rect x="290" y="20" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="380" y="53" text-anchor="middle" class="dg-label" fill="#0B7A5C">1 - d / √2</text>
+            <line x1="470" y1="48" x2="526" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <rect x="530" y="20" width="180" height="56" rx="8" class="dg-node"/>
+            <text x="620" y="53" text-anchor="middle" class="dg-label">relevance 0.143</text>
+            <rect x="10" y="104" width="220" height="56" rx="8" class="dg-node"/>
+            <text x="120" y="128" text-anchor="middle" class="dg-label">sla, the evidence</text>
+            <text x="120" y="146" text-anchor="middle" class="dg-label">L2 distance 1.487</text>
+            <line x1="230" y1="132" x2="286" y2="132" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <rect x="290" y="104" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="380" y="137" text-anchor="middle" class="dg-label" fill="#0B7A5C">1 - d / √2</text>
+            <line x1="470" y1="132" x2="526" y2="132" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <rect x="530" y="104" width="180" height="56" rx="8" class="dg-node"/>
+            <text x="620" y="137" text-anchor="middle" class="dg-label">relevance -0.051</text>
+            <!-- threshold: "threshold 0.2" 13 => 117.6 -->
+            <line x1="710" y1="48" x2="756" y2="80" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#bW)"/>
+            <line x1="710" y1="132" x2="756" y2="104" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#bW)"/>
+            <rect x="760" y="54" width="150" height="76" rx="8" class="dg-warn"/>
+            <text x="835" y="78" text-anchor="middle" class="dg-label" fill="#9A4A0A">threshold 0.2</text>
+            <text x="835" y="96" text-anchor="middle" class="dg-label" fill="#9A4A0A">returns</text>
+            <text x="835" y="114" text-anchor="middle" class="dg-label" fill="#9A4A0A">no chunks</text>
+          </svg>
+          <figcaption>Any distance above √2 becomes a negative relevance score, and LangChain warns that relevance scores must lie between 0 and 1.</figcaption>
+        </figure>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: metric mismatch</span>
+          <p>A threshold written for one scale applied to scores from another. A retriever with a similarity-score threshold of 0.2 returns no chunks for the outage question, although all three top chunks have a cosine above 0.25. Choose the metric when you create the collection, by setting its HNSW space to cosine in the collection metadata. Changing it later means building a new collection (T5.5).</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Score calculator and failure cases</h2></div>
+        <p>For unit-length vectors, every score Chroma reports follows from the cosine. Pick a chunk from the outage question, or drag the cosine, and see what a relevance threshold does in each space.</p>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>One cosine, two collection spaces</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old" class="on">reboot (0.394)</button>
+              <button type="button" id="p-new">sla (0.257)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-cos">Cosine similarity <output id="o-cos">0.394</output></label>
+                <input type="range" id="c-cos" min="-0.2" max="1" value="0.394" step="0.001">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-th">Relevance score threshold <output id="o-th">0.20</output></label>
+                <input type="range" id="c-th" min="0" max="0.9" value="0.2" step="0.05">
+              </div>
+              <div class="fine">Default space: distance = 2 - 2 × cosine, relevance = 1 - distance / √2. Cosine space: distance = 1 - cosine, relevance = cosine. Computed from the rounded cosines, so a third decimal can differ by 0.001 from the measured table.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-rl2">0.143</span> <small>RELEVANCE, DEFAULT L2 SPACE</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">L2 distance</div><div class="v" id="o-dl2">1.212</div></div>
+                <div class="out-cell"><div class="k">L2: passes?</div><div class="v" id="o-pl2">no</div></div>
+                <div class="out-cell"><div class="k">Cosine distance</div><div class="v" id="o-dcos">0.606</div></div>
+                <div class="out-cell"><div class="k">Cosine: passes?</div><div class="v" id="o-pcos">yes</div></div>
+              </div>
+              <div class="bench" id="o-bench">Same chunk, same ranking. Only the scale changes.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Outage top three</th><th>Default space (L2)</th><th>Cosine space, set at creation</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Distance</strong> (lower is closer)</td><td><code>reboot</code> 1.212, <code>incidents</code> 1.371, <code>sla</code> 1.487</td><td><code>reboot</code> 0.606, <code>incidents</code> 0.686, <code>sla</code> 0.743</td></tr>
+            <tr><td><strong>Relevance score</strong></td><td>0.143, 0.030 and -0.051</td><td>0.394, 0.314 and 0.257: the cosines from lesson 3</td></tr>
+            <tr><td><strong>Threshold 0.2 returns</strong></td><td>No chunks, with a warning</td><td><code>reboot</code>, <code>incidents</code> and <code>sla</code>, in the same order</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Failure cases worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Silent duplication</div>
+            <span class="k">Risk</span>
+            <p class="small">A rerun of <code>from_texts</code> without ids adds every chunk again: 24 entries for 12 chunks.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass <code>ids=</code> so a rerun overwrites, or one collection per experiment.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">The same chunk twice in one top three is the symptom.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Lost index</div>
+            <span class="k">Risk</span>
+            <p class="small">The default collection lives in memory and is empty after the kernel restarts.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Set <code>persist_directory</code> when the index must survive a restart.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Query after a restart before trusting an empty result.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Metric mismatch</div>
+            <span class="k">Risk</span>
+            <p class="small">L2 distances above √2 become negative relevance; a 0.2 threshold returns nothing.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Set the HNSW space to cosine at creation.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Check that the threshold still returns all three outage candidates.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: a Larkspur index that reruns safely</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Name the collection</b> <code>handbook</code> and pass each chunk’s id (<code>refund-timing</code>, <code>sla</code>, and so on), so a rerun overwrites instead of duplicating.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Set the space to cosine</b> at creation. Relevance scores are then cosines, and thresholds behave.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Set a persist directory</b> if the index must survive a kernel restart.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Set k = 2</b> from lesson 2, and check that a 0.2 threshold still returns all three outage candidates.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Let the store own the embedding object.</b> Questions and chunks then always share one model.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Give every chunk a stable id.</b> Reruns overwrite, and an edit to one page replaces that page’s chunks.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Name collections per experiment.</b> Nothing lands in the shared <code>langchain</code> default by accident.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pick the distance space before the first insert.</b> It is fixed at creation; changing it is a rebuild.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Re-check defaults after an upgrade.</b> The default k, the default collection name and the relevance formula are library choices.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Map the calls</h4><p><code>embed_documents</code>, <code>from_texts</code>, <code>embed_query</code>, <code>similarity_search</code>, <code>as_retriever</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Say what the store guarantees</h4><p>It keeps the embedding object, so both sides share one model.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the three defaults</h4><p>k of 4, the shared <code>langchain</code> collection without ids, an in-memory collection.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Explain distance vs similarity</h4><p>Squared L2 by default; distance = 2 − 2 × cosine for unit vectors, same order.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Show the broken threshold</h4><p>1 − d / √2 turns 1.487 into −0.051; a 0.2 threshold returns nothing.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Fix it at creation</h4><p>Cosine space in the collection metadata; the ranking does not change, the scores do.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Abstractions</strong></td><td><code>Embeddings</code> and <code>VectorStore</code>; separate document and query methods.</td></tr>
+            <tr><td><strong>Idempotent indexing</strong></td><td>Stable ids, named collections, a persist directory.</td></tr>
+            <tr><td><strong>Scoring</strong></td><td>L2 distance, the relevance conversion, why scores above √2 go negative.</td></tr>
+            <tr><td><strong>Thresholds</strong></td><td>Metric mismatch; cosine space makes relevance equal the cosine.</td></tr>
+            <tr><td><strong>Operations</strong></td><td>The metric is fixed at creation; changing it means a new collection (T5.5).</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Notebook 04a stops after building its store and prints no scores. The duplication, the score table and the cosine-space numbers come from rerunning the 12 Larkspur chunks through <code>langchain-chroma</code> 1.1.0 and <code>chromadb</code> 1.5.9 with <code>all-MiniLM-L6-v2</code>, the versions the course’s lock file pins. The tie between L2 and cosine order holds only for normalised vectors, and defaults move between releases.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the OpenAI API key it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>LangChain RAG quickstart</h4>
+            <p class="small muted">Embeds a list of sentences with <code>embed_documents</code>, then builds a Chroma store with <code>from_texts</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/04a_langchain_rag_quickstart.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook/04a_langchain_rag_quickstart.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live embedding calls against your OpenAI API key and quota. Rerunning its <code>from_texts</code> cell without ids duplicates the collection, as described above.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A LangChain vector store keeps the embedding object and embeds the question for you. Both sides always use the same model.</li>
+            <li>Set k explicitly, pass <code>ids=</code> so a rerun overwrites instead of duplicating, and set <code>persist_directory</code> if the index must survive a restart.</li>
+            <li>Chroma ranks by squared L2 distance by default, which breaks relevance-score thresholds. Create the collection with cosine space if you plan to filter on scores.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Chroma’s default metric is squared L2 distance. Why does it rank unit-length vectors in the same order as cosine?</summary>
+          <div class="a"><p>For vectors of length 1, distance = 2 − 2 × cosine, so a higher cosine always means a lower distance. The order is the same. Only the direction of the numbers flips: lower scores from <code>similarity_search_with_score</code> mean closer chunks.</p></div>
+        </details>
+        <details>
+          <summary>You run the from_texts cell twice on the 12 Larkspur chunks. What does the refund question’s top three look like, and how do you prevent it?</summary>
+          <div class="a"><p>The default <code>langchain</code> collection now holds 24 entries, and <code>refund-timing</code> comes back twice in the top three. Pass <code>ids=</code> so a rerun overwrites the same entries, or give each experiment its own collection.</p></div>
+        </details>
+        <details>
+          <summary>A retriever with score_threshold 0.2 returns nothing for the outage question, though its top three chunks have cosine above 0.25. Why, and what is the fix?</summary>
+          <div class="a"><p>The relevance score converts L2 distance with 1 − distance / √2, which assumes a range the distances do not keep to: <code>reboot</code> gets 0.143 and the <code>sla</code> evidence chunk −0.051. Create the collection with its HNSW space set to cosine, so the relevance score is the cosine itself and the same threshold returns <code>reboot</code>, <code>incidents</code> and <code>sla</code>. The metric is fixed at creation, so this means a new collection (T5.5).</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T5.1: lesson 5, the RAG lifecycle and a measured baseline, puts the store into the full pipeline, adds generation and records the baseline every later module must beat.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Your first LangChain RAG with Chroma · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+<script>
+(function(){
+  var cos=document.getElementById('c-cos'),th=document.getElementById('c-th');
+  var oCos=document.getElementById('o-cos'),oTh=document.getElementById('o-th'),
+      oRl2=document.getElementById('o-rl2'),oDl2=document.getElementById('o-dl2'),
+      oPl2=document.getElementById('o-pl2'),oDcos=document.getElementById('o-dcos'),
+      oPcos=document.getElementById('o-pcos'),oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  var f3=function(n){return (Math.abs(n)<0.0005?0:n).toFixed(3);};
+  function render(){
+    var C=+cos.value,T=+th.value;
+    var dl2=2-2*C, rl2=1-dl2/Math.SQRT2, dcos=1-C, rcos=C;
+    oCos.textContent=C.toFixed(3);oTh.textContent=T.toFixed(2);
+    oRl2.textContent=f3(rl2);oDl2.textContent=f3(dl2);oDcos.textContent=f3(dcos);
+    oPl2.textContent=rl2>=T?'yes':'no';oPcos.textContent=rcos>=T?'yes':'no';
+    oBench.innerHTML='L2 relevance = 1 - '+f3(dl2)+' / √2 = <b>'+f3(rl2)+'</b>'
+      +(rl2<0?' (negative: LangChain warns that relevance must lie between 0 and 1)':'')
+      +'. Cosine-space relevance = <b>'+f3(rcos)+'</b>. Same chunk, same ranking; only the scale changes.';
+    pOld.classList.toggle('on',C===0.394);
+    pNew.classList.toggle('on',C===0.257);
+  }
+  [cos,th].forEach(function(el){el.addEventListener('input',render);});
+  pOld.addEventListener('click',function(){cos.value=0.394;render();});
+  pNew.addEventListener('click',function(){cos.value=0.257;render();});
+  render();
+})();
+</script>
+</body>
+</html>

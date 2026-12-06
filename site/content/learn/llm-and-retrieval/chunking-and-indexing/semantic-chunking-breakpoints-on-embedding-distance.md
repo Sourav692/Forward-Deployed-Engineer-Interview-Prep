@@ -13,6 +13,11 @@
 > - **Diagnose** a section with several topic changes that gets cut only once, and a cut that lands beside the topic change instead of on it.
 > - **Choose** a threshold per corpus, with a size cap after the chunker.
 
+```guide
+src: /guides/rag/llm-and-retrieval/chunking-and-indexing/semantic-chunking-breakpoints-on-embedding-distance.html
+title: Semantic chunking: breakpoints on embedding distance
+```
+
 Lesson 1 of T5.3 cut text by length and used the document's markup where it had any. Semantic chunking cuts on meaning instead: a boundary goes where one sentence is about something different from the next.
 
 The refund section has 13 sentences and several topic changes: from cancelling to refundability, from refunds to credits, and from credits to how to request a refund. Run through the semantic chunker with its default settings, it comes back cut only once. Most of those topics share a chunk with their neighbours.

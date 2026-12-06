@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proposition chunking with LLM quality checks — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How an LLM rewrites chunks into atomic, self-contained propositions, the three grader checks that catch bad ones, and what propositions cost in calls and vectors: an interview guide for lesson 3 of T5.3.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1000px){.crumbs .c-wide{display:none}}
+@media(max-width:600px){.crumbs .c-ph{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide">/</span><span>T5.3</span><span class="c-wide">Chunking Strategies</span><span class="c-ph">/</span><span class="c-ph">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.3 · Lesson 3</div>
+    <h1>Proposition chunking with LLM quality checks</h1>
+    <p class="standfirst">Splitters cut the source and keep its words. Proposition chunking rewrites it: an LLM turns each chunk into short standalone facts, and those facts get embedded. This guide covers what makes a good proposition, the three checks a grader runs before indexing, and when the extra calls and vectors pay off.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.3 Chunking Strategies</b></span>
+      <span>Based on <b>Dense X Retrieval</b> (Chen and others, 2023)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>An LLM can merge facts or drop a qualifier, so <em>grade every proposition against its source</em> before indexing it, and keep the source chunk id so you can quote the original.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Cut or rewrite</a>
+      <a href="#s3"><span class="n">03</span> Generating propositions</a>
+      <a href="#s4"><span class="n">04</span> Grading them</a>
+      <a href="#s5"><span class="n">05</span> One chunk, costs, failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a sentence whose subject stayed behind</h2></div>
+        <p>Lessons 1 and 2 of T5.3 cut the source text and kept its words. Wherever the cut falls, a sentence can lose the words that say what it is about.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A chunk boundary leaves the sentence “It takes 5 to 10 business days to appear” at the top of a chunk. Retrieved alone, it says nothing about what “it” is. A question about refund timing may still match it, and the model then has to guess whether the 5 to 10 days refer to a refund, a credit or a server migration.</p>
+        </div>
+        <p>We call this a <strong>dangling reference</strong>: a sentence whose subject stayed in another chunk. The finer you split for precision, the more sentences lose their subject.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You want retrieval units that each make sense alone and hold one fact, for dense policy text where a missed condition is expensive. How do you produce them, how do you stop the rewrite from changing what the source says, and when is the cost worth it?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to make a retrieval unit: cut or rewrite</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Cut chunks with a splitter</h3>
+            <ul>
+              <li>Boundaries come from separators, size, markup or embedding distance.</li>
+              <li>The index holds the source’s own words, so citation is direct.</li>
+              <li>A cut can leave a dangling reference or split a fact from its condition.</li>
+              <li>No LLM call at index time.</li>
+            </ul>
+            <p class="fitline">Fit: <b>the rest of the handbook</b>, and any document lake.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Rewrite into propositions</h3>
+            <ul>
+              <li>An LLM turns each chunk into atomic, self-contained facts.</li>
+              <li>Each proposition names its own subject and condition.</li>
+              <li>A grader checks every proposition against its source before indexing.</li>
+              <li>One generation call per chunk, one grading call per proposition, several times the vectors.</li>
+            </ul>
+            <p class="fitline">Fit: <b>dense, high-value text</b>: policies, specs, medical or legal facts.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Is the problem only dangling references?</strong> Try the cheaper fix first: a contextual chunk header (T5.6) prepends context to the chunk and costs no LLM call per chunk.</li>
+          <li><strong>Is the text dense and high-stakes</strong>, where a missed qualifier is expensive? Propositions fit.</li>
+          <li><strong>Will you grade every proposition</strong> against its source and keep its source chunk id? If not, do not index them.</li>
+          <li>Otherwise, leave the text to the splitters from lessons 1 and 2.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Splitter chunks</th><th>Propositions</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Boundaries come from</strong></td><td>Separators, size, markup or embedding distance</td><td>An LLM</td></tr>
+            <tr><td><strong>Index-time cost</strong></td><td>None, or one embedding per sentence for semantic chunking</td><td>1 call per chunk + 1 per proposition</td></tr>
+            <tr><td><strong>Words in the index</strong></td><td>The source’s</td><td>The model’s paraphrase</td></tr>
+            <tr><td><strong>Retrieved text</strong></td><td>Complete, may carry other topics</td><td>Almost all signal (precision)</td></tr>
+            <tr><td><strong>A two-fact question needs</strong></td><td>One good chunk</td><td>Two correct vectors (completeness)</td></tr>
+            <tr><td><strong>Can index a falsehood</strong></td><td class="num">✗</td><td>✓, without grading</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Stage 1: generating propositions</h2></div>
+        <p>A <strong>proposition</strong> is one fact written so it stands alone. It has to be <strong>atomic</strong> (one claim) and <strong>self-contained</strong> (no unresolved references). The two requirements are separate: a sentence can be atomic and still dangle.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Proposition chunking with a grading pass: a source chunk goes to an LLM that rewrites it as atomic, self-contained facts at temperature 0; each proposition is graded against the source for support, self-containment and atomicity; passing propositions are indexed with the source chunk id, failing ones are dropped or regenerated.">
+            <defs>
+              <marker id="c1G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c1N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- source: "source chunk" 12 => 110.4 -->
+            <rect x="6" y="76" width="140" height="60" rx="8" class="dg-node"/>
+            <text x="76" y="101" text-anchor="middle" class="dg-label">source chunk</text>
+            <text x="76" y="119" text-anchor="middle" class="dg-label">from a splitter</text>
+            <line x1="146" y1="106" x2="168" y2="106" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1G)"/>
+            <!-- LLM: "self-contained facts" 20 => 168 -->
+            <rect x="172" y="60" width="196" height="92" rx="8" class="dg-nodeB"/>
+            <text x="270" y="82" text-anchor="middle" class="dg-label" fill="#0B7A5C">LLM: rewrite as</text>
+            <text x="270" y="100" text-anchor="middle" class="dg-label" fill="#0B7A5C">atomic,</text>
+            <text x="270" y="118" text-anchor="middle" class="dg-label" fill="#0B7A5C">self-contained facts</text>
+            <text x="270" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">temperature 0</text>
+            <line x1="368" y1="106" x2="390" y2="106" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1N)"/>
+            <!-- props: "temperature 0" 13 => 117.6 -->
+            <rect x="394" y="76" width="140" height="60" rx="8" class="dg-nodeB"/>
+            <text x="464" y="101" text-anchor="middle" class="dg-label" fill="#0B7A5C">propositions</text>
+            <text x="464" y="119" text-anchor="middle" class="dg-label" fill="#0B7A5C">validated list</text>
+            <line x1="534" y1="106" x2="556" y2="106" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1N)"/>
+            <!-- grade: "against the source" 18 => 153.6 -->
+            <rect x="560" y="68" width="176" height="76" rx="8" class="dg-node"/>
+            <text x="648" y="90" text-anchor="middle" class="dg-label">grade each one</text>
+            <text x="648" y="108" text-anchor="middle" class="dg-label">against the source</text>
+            <text x="648" y="126" text-anchor="middle" class="dg-label">3 yes-or-no checks</text>
+            <!-- outputs: "source chunk id" 15 => 132 -->
+            <line x1="736" y1="92" x2="760" y2="56" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1N)"/>
+            <text x="768" y="96" text-anchor="middle" class="dg-label">pass</text>
+            <line x1="736" y1="120" x2="760" y2="156" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1G)"/>
+            <text x="768" y="124" text-anchor="middle" class="dg-label">fail</text>
+            <rect x="764" y="14" width="150" height="60" rx="8" class="dg-nodeB"/>
+            <text x="839" y="39" text-anchor="middle" class="dg-label" fill="#0B7A5C">index with</text>
+            <text x="839" y="57" text-anchor="middle" class="dg-label" fill="#0B7A5C">source chunk id</text>
+            <rect x="764" y="138" width="150" height="60" rx="8" class="dg-node"/>
+            <text x="839" y="163" text-anchor="middle" class="dg-label">drop or</text>
+            <text x="839" y="181" text-anchor="middle" class="dg-label">regenerate</text>
+          </svg>
+          <figcaption>Proposition chunking with a grading pass. Only propositions that pass every check are indexed.</figcaption>
+        </figure>
+
+        <h3>The mandatory notebook’s generation prompt</h3>
+        <div class="steps">
+          <div class="step">
+            <h4>One fact per proposition</h4>
+            <p>Compound sentences are split, so each output carries one claim.</p>
+          </div>
+          <div class="step">
+            <h4>Every pronoun replaced by its noun</h4>
+            <p>This is what makes a proposition self-contained once it is retrieved alone.</p>
+          </div>
+          <div class="step">
+            <h4>Nothing added, numbers kept exactly</h4>
+            <p>Nothing the passage does not say; dates, numbers and names kept exactly.</p>
+          </div>
+          <div class="step">
+            <h4>Temperature 0, structured output</h4>
+            <p>This is extraction rather than writing, so the call runs at temperature 0 and returns a validated list through structured output.</p>
+          </div>
+        </div>
+
+        <h3>The refund sentence as three propositions</h3>
+        <p class="muted small">Written for the lesson, not generated by a model.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Proposition</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>Larkspur Cloud gives a full refund on an annual plan requested within 30 days of purchase.</td></tr>
+            <tr><td class="num">2</td><td>A full refund on a Larkspur Cloud annual plan requires the account to have used less than 100 GB of outbound traffic.</td></tr>
+            <tr><td class="num">3</td><td>After day 30, a Larkspur Cloud annual-plan refund is prorated to the unused whole months, minus a 15% early-termination fee.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Each proposition names its own subject and condition. The golden question can match proposition 1, and the retriever can return proposition 2 beside it: the condition the boundary cut in lesson 1 of T5.3 lost.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Stage 2: grading what the model changed</h2></div>
+        <p>A splitter can only cut text. An LLM can merge two facts, drop a qualifier or state something the source only implied. The mandatory notebook’s grader returns three yes-or-no checks through structured output, plus a short note on the issue, and keeps only propositions that pass all three.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="The scripted refund walkthrough: four candidate propositions go to a same-model grader that checks supported, self-contained and atomic; three pass and are indexed as three vectors with the chunk id; the fourth, which drops the 100 GB rule, fails supported and is dropped; at retrieval the annual-refund question needs propositions 1 and 2, so k must leave room for the condition.">
+            <defs>
+              <marker id="c2G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c2N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- candidates: "3: prorated after day 30" 24 => 196.8 -->
+            <rect x="6" y="12" width="212" height="40" rx="8" class="dg-nodeB"/>
+            <text x="112" y="37" text-anchor="middle" class="dg-label" fill="#0B7A5C">1: 30-day full refund</text>
+            <rect x="6" y="64" width="212" height="40" rx="8" class="dg-nodeB"/>
+            <text x="112" y="89" text-anchor="middle" class="dg-label" fill="#0B7A5C">2: under 100 GB rule</text>
+            <rect x="6" y="116" width="212" height="40" rx="8" class="dg-nodeB"/>
+            <text x="112" y="141" text-anchor="middle" class="dg-label" fill="#0B7A5C">3: prorated after day 30</text>
+            <rect x="6" y="168" width="212" height="40" rx="8" class="dg-node"/>
+            <text x="112" y="193" text-anchor="middle" class="dg-label">4: drops the 100 GB rule</text>
+            <line x1="218" y1="32" x2="252" y2="90" stroke="#8A90A0" stroke-width="1.2" marker-end="url(#c2G)"/>
+            <line x1="218" y1="84" x2="252" y2="102" stroke="#8A90A0" stroke-width="1.2" marker-end="url(#c2G)"/>
+            <line x1="218" y1="136" x2="252" y2="122" stroke="#8A90A0" stroke-width="1.2" marker-end="url(#c2G)"/>
+            <line x1="218" y1="188" x2="252" y2="136" stroke="#8A90A0" stroke-width="1.2" marker-end="url(#c2G)"/>
+            <!-- grader: "same-model grader" 17 => 146.4 -->
+            <rect x="256" y="52" width="180" height="120" rx="8" class="dg-node"/>
+            <text x="346" y="78" text-anchor="middle" class="dg-label">same-model grader</text>
+            <text x="346" y="104" text-anchor="middle" class="dg-label">supported?</text>
+            <text x="346" y="124" text-anchor="middle" class="dg-label">self-contained?</text>
+            <text x="346" y="144" text-anchor="middle" class="dg-label">atomic?</text>
+            <!-- pass: "3 vectors, chunk id" 19 => 160.8 -->
+            <line x1="436" y1="88" x2="474" y2="58" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c2N)"/>
+            <line x1="436" y1="138" x2="474" y2="168" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2G)"/>
+            <rect x="478" y="22" width="196" height="64" rx="8" class="dg-nodeB"/>
+            <text x="576" y="48" text-anchor="middle" class="dg-label" fill="#0B7A5C">3 pass: indexed as</text>
+            <text x="576" y="66" text-anchor="middle" class="dg-label" fill="#0B7A5C">3 vectors, chunk id</text>
+            <!-- fail: "fails: supported" 16 => 139.2 -->
+            <rect x="478" y="138" width="196" height="64" rx="8" class="dg-node"/>
+            <text x="576" y="164" text-anchor="middle" class="dg-label">4 fails: supported</text>
+            <text x="576" y="182" text-anchor="middle" class="dg-label">dropped</text>
+            <!-- retrieve: "k leaves room" ; "needs props 1 and 2" 19 => 160.8 -->
+            <line x1="674" y1="54" x2="708" y2="54" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c2N)"/>
+            <rect x="712" y="16" width="202" height="76" rx="8" class="dg-nodeB"/>
+            <text x="813" y="38" text-anchor="middle" class="dg-label" fill="#0B7A5C">annual-refund question</text>
+            <text x="813" y="56" text-anchor="middle" class="dg-label" fill="#0B7A5C">needs props 1 and 2</text>
+            <text x="813" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">k must leave room</text>
+          </svg>
+          <figcaption>The lesson’s scripted walkthrough on one refund chunk. No model produced these outputs.</figcaption>
+        </figure>
+
+        <h3>One planted failure per check</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Generated proposition</th><th>Check it fails</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>“Annual plans can be refunded within 30 days and refunds take 5 to 10 business days”</td><td><strong>Atomic</strong></td><td>Two claims in one sentence</td></tr>
+            <tr><td>“It takes 5 to 10 business days to appear”</td><td><strong>Self-contained</strong></td><td>“It” refers to a subject outside the proposition</td></tr>
+            <tr><td>“Annual plans can be fully refunded within 30 days of purchase”</td><td><strong>Supported by the source</strong></td><td>“Less than 100 GB of outbound traffic” is gone: the proposition states more than the source allows</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The third row is a <strong>dropped qualifier</strong>: the proposition reads well and is wrong for every account over 100 GB. It is the most expensive of the three, because nothing about its wording looks broken.</p>
+        <p class="muted small">The optional notebook grades differently. It scores accuracy, clarity, completeness and conciseness from 1 to 10 and drops anything under 7 on any of them.</p>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: the self-grading blind spot</span>
+          <p>In the notebook the grader is the same model as the generator. It shares its blind spots and can pass a proposition it should reject. Treat it as a filter for obvious damage; independent verification needs a different model or a human.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>One chunk through the pipeline, costs and failures</h2></div>
+        <h3>The walkthrough, stage by stage</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>LLM calls</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Source chunk</strong></td><td class="num">0</td><td>Chunk 3 of the refund section from lesson 1 (300/150), 297 characters: the annual-plan rule, its traffic condition and the proration rule</td></tr>
+            <tr><td><strong>Generate</strong></td><td class="num">1</td><td>Four candidates: the three propositions above, plus one that drops the traffic condition</td></tr>
+            <tr><td><strong>Grade</strong></td><td class="num">4</td><td>One call per proposition; three pass, the fourth fails “supported”</td></tr>
+            <tr><td><strong>Index</strong></td><td class="num">0</td><td>Three vectors in place of one chunk, each with the source chunk id in metadata</td></tr>
+            <tr><td><strong>Total for this chunk</strong></td><td class="num"><strong>5</strong></td><td>Before any embedding</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The call count follows from the pipeline: one generation call per source chunk, then one grading call per proposition. Each chunk yields several propositions, so grading costs more calls than generation.</p>
+
+        <div class="callout green">
+          <span class="lbl">Precision against completeness</span>
+          <p>At retrieval, <em>How long do I have to get a full refund on an annual plan?</em> matches proposition 1 best. The answer is complete only if proposition 2 also comes back, so <code>k</code> must leave room for the condition. Propositions buy precision and spend completeness.</p>
+        </div>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The dropped qualifier</div>
+            <span class="k">Risk</span>
+            <p class="small">“Annual plans can be fully refunded within 30 days of purchase” reads well and is wrong for every account over 100 GB.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Grade each proposition for support against its source chunk.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Check qualifiers by hand on high-stakes sections, or with a second model.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Invented text in the index</div>
+            <span class="k">Risk</span>
+            <p class="small">Every other method in this module only cuts text. This one can index a falsehood, which then looks like any other proposition at retrieval time.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Index only propositions that pass all three checks.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Follow the source chunk id back to the original sentence.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Lost phrasing</div>
+            <span class="k">Risk</span>
+            <p class="small">The index holds the model’s wording. A search for a distinctive phrase from the source may find nothing, and citation becomes indirect.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep the source chunk id in each proposition’s metadata.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Show the original text when citing, reached through the chunk id.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: propositions for the Larkspur refund policy</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Generate propositions</b> from the refund section’s chunks, each naming Larkspur Cloud and the plan type.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Grade each one</b> for support, self-containment and atomicity, and drop the failures.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Check the qualifiers by hand</b> on this section, or with a second model, since the same-model grader can miss a dropped “less than 100 GB”.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Store the source chunk id</b> with every proposition, so the assistant can cite the original sentence.</p></div>
+        <div class="choice"><span class="tick">5</span><p><b>Retrieve enough propositions</b> for a rule and its condition to arrive together.</p></div>
+        <div class="choice"><span class="tick">6</span><p><b>Leave the rest of the handbook</b> to the splitters from lessons 1 and 2.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write the rules into the prompt.</b> One fact each, pronouns replaced, compounds split, nothing added, numbers and names kept exactly.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat it as extraction.</b> Temperature 0 and a validated list through structured output.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Grade before indexing.</b> Three yes-or-no checks with a short note, and only all-pass propositions go in.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep a route back to the source.</b> The source chunk id is the only way to quote the original.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Size <code>k</code> for completeness.</b> A rule and its condition are now separate vectors.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Spend it where it pays.</b> Dense, high-value text only; try a contextual chunk header first for dangling references.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failure</h4><p>A dangling reference: “It takes 5 to 10 business days” retrieved without its subject.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Define a proposition</h4><p>Atomic and self-contained, naming its own subject and condition.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Describe generation</h4><p>Five prompt rules, temperature 0, a validated list through structured output.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Describe grading</h4><p>Supported, self-contained, atomic; drop any failure; watch for the dropped qualifier.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Count the cost</h4><p>1 call per chunk plus 1 per proposition: 5 calls for the refund chunk, three vectors for one.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Scope it</h4><p>Dense, high-stakes text only, a chunk id on every proposition, and a second grader for independence.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Retrieval unit</strong></td><td>Atomic and self-contained; precision bought, completeness spent.</td></tr>
+            <tr><td><strong>Quality control</strong></td><td>Three yes-or-no checks, or the optional notebook’s 1-to-10 scores with a cut at 7.</td></tr>
+            <tr><td><strong>Grader independence</strong></td><td>The same-model blind spot; a different model or a human for real verification.</td></tr>
+            <tr><td><strong>Provenance</strong></td><td>Source chunk id in metadata; lost phrasing and indirect citation.</td></tr>
+            <tr><td><strong>Alternatives</strong></td><td>A contextual chunk header (T5.6) fixes dangling references with no LLM call per chunk.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The three propositions, the planted failures and the walkthrough were written by hand to show each check; no model output appears in the lesson. The notebook generates and grades its own propositions on a short passage about the Hubble telescope, and its comparison counts how many characters each approach returns per question, not whether the right answer was retrieved. A second-model grader and the Larkspur pipeline are proposals.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Proposition chunking</h4>
+            <p class="small muted">The five-rule generation prompt at temperature 0, the three-check grader and the character comparison on the Hubble passage.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/mandatory/notebook/03a_proposition_chunking.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/mandatory/notebook/03a_proposition_chunking.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Proposition chunking, scored grading</h4>
+            <p class="small muted">Accuracy, clarity, completeness and conciseness scored 1 to 10, dropping anything under 7.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/03b_proposition_chunking_rag_techniques.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/03b_proposition_chunking_rag_techniques.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Both notebooks make live LLM calls to generate and grade propositions, against your API key and quota.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A proposition is one atomic, self-contained fact that names its own subject and condition. It still makes sense when retrieved alone.</li>
+            <li>Grade every generated proposition against its source before indexing, because an LLM can merge facts or drop a qualifier. Keep the source chunk id in metadata, since the proposition is a paraphrase.</li>
+            <li>A grader that is the same model shares its blind spots. With one generation call per chunk, one grading call per proposition and several times the vectors, keep propositions for dense, high-value text.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What two properties make a proposition, and why does each matter once it is retrieved alone?</summary>
+          <div class="a"><p>It is atomic, holding one claim, and self-contained, with no unresolved references. “It takes 5 to 10 business days” means nothing when retrieved alone, while “A Larkspur Cloud refund takes 5 to 10 business days to appear” does. Because each proposition names its own subject and condition, a question can match one and the retriever can return a related one beside it.</p></div>
+        </details>
+        <details>
+          <summary>A generated proposition reads: Annual plans can be refunded within 30 days and refunds take 5 to 10 business days. Which grader check fails, and what happens to it?</summary>
+          <div class="a"><p>The atomic check fails, because the sentence makes two claims. The mandatory notebook’s grader keeps only propositions that pass all three checks (supported by the source, self-contained, atomic). This one is dropped or regenerated.</p></div>
+        </details>
+        <details>
+          <summary>Your team plans to turn its whole document lake into propositions, graded by the same model that writes them. What two concerns do you raise?</summary>
+          <div class="a"><p>Cost: one LLM call per source chunk to generate, one more per proposition to grade, and several times as many vectors, so keep propositions for dense, high-value text such as policies and specs. Grading: a grader that is the same model shares the generator’s blind spots and can pass a proposition it should reject. Treat it as a filter for obvious damage, and use a different model or a human for independent verification.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T5.3: lesson 4 measures which strategy and setting retrieves best, instead of choosing by argument.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Proposition chunking with LLM quality checks · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

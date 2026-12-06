@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom loaders with lazy loading — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Return a list or yield from a generator: a custom ticket loader that streams Documents in the module's schema, batches downstream and resumes from a checkpoint. An interview guide for lesson 6 of T5.2.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.mark{white-space:nowrap}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}code{white-space:normal;overflow-wrap:anywhere}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways code,.thesis code{background:#2A2F3A;border-color:#4A5060;color:#fff}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1000px){.crumbs .c-wide{display:none}.crumbs{gap:6px}}
+@media(max-width:420px){.topbar .wrap{padding:0 16px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide">/</span><span>T5.2<span class="c-wide"> Document Ingestion &amp; Metadata Design</span></span><span class="c-wide">/</span><span class="c-wide">Lesson 6</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.2 · Lesson 6</div>
+    <h1>Custom loaders with lazy loading</h1>
+    <p class="standfirst">When no library loader covers a source, you write one. This guide covers the difference between returning a list and yielding from a generator, a ticket loader that streams Documents already in the module’s schema, the checkpoint that lets a crashed backfill resume, and how to explain all three in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.2 Document Ingestion &amp; Metadata Design</b></span>
+      <span>Notebook <b>06a</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A generator streams the corpus, so <em>memory stays flat and a crash loses one batch</em>. Implement lazy_load(), batch downstream, and record a checkpoint after every batch you store.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> List or generator</a>
+      <a href="#s3"><span class="n">03</span> Writing the loader</a>
+      <a href="#s4"><span class="n">04</span> Batches and checkpoints</a>
+      <a href="#s5"><span class="n">05</span> Backfill + failure cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> Explaining it in an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways &amp; self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a backfill that grows and indexes nothing</h2></div>
+        <p>Lesson 5 of T5.2 loaded files and web sources with loaders that already exist. Larkspur’s support tickets live behind its own paginated API. No library loader covers them, so the team writes one.</p>
+        <div class="callout blue">
+          <span class="lbl">The example incident</span>
+          <p>The first version builds a list of every ticket and returns it. On the million-ticket backfill, the job’s memory grows for hours, the machine kills it, and the index holds nothing, because no Document could be split or embedded until the whole list was complete.</p>
+        </div>
+        <p>The lesson calls this a <strong>load-all stall</strong>.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you ingest a source too large to hold in memory, from an API no library covers, so that vectors start reaching the index early, memory stays bounded and a crash part-way through does not mean starting over?</p>
+        </div>
+        <p>The answer sits in which of a loader’s two methods you implement, and in what you record after every batch.</p>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two methods: return a list, or yield</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3><code>load()</code>: return a list</h3>
+            <ul>
+              <li>The <strong>whole corpus sits in memory</strong> before anything else runs.</li>
+              <li>Splitting and embedding wait until the last record is read.</li>
+              <li>A crash loses everything read so far.</li>
+              <li><code>BaseLoader</code> builds it by draining <code>lazy_load()</code> into a list.</li>
+            </ul>
+            <p class="fitline">Fine for: <b>small sources</b> that fit in memory comfortably.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3><code>lazy_load()</code>: a generator</h3>
+            <ul>
+              <li>Yields <strong>one Document at a time</strong>.</li>
+              <li>The pipeline can split, embed and upsert in batches while the loader keeps reading.</li>
+              <li>With a checkpoint, a crash loses only the current batch.</li>
+              <li>Implementing it gives you both methods.</li>
+            </ul>
+            <p class="fitline">Needed for: <b>a million-record source</b> or any backfill.</p>
+          </div>
+        </div>
+
+        <h3>Load all against stream, for the backfill</h3>
+        <p class="muted">With an assumed average of 2 KB of text per ticket:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th><code>load()</code></th><th><code>lazy_load()</code>, batches of 100 chunks</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Held in memory at the peak</strong></td><td>All 1,000,000 tickets, about 2 GB of text before any Python overhead</td><td>One batch of 100 chunks, about 200 KB</td></tr>
+            <tr><td><strong>First vectors reach the index</strong></td><td>After the last ticket is read</td><td>After the first batch</td></tr>
+            <tr><td><strong>Lost on a crash at ticket 900,000</strong></td><td>Everything</td><td>The current batch, if a checkpoint was recorded</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Illustrative: 2 KB per ticket and per chunk are round figures chosen to show the scale. Python objects, embeddings and the HTTP client add memory that the table leaves out.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Writing the loader: implement <code>lazy_load()</code></h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="The ticket loader: a paginated ticket API read from a since date feeds lazy_load, which yields one Document per ticket with page_content, source, type, date and tenant_id. The indexer pulls Documents one at a time. BaseLoader derives load by draining lazy_load into a list">
+            <defs>
+              <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="80" width="150" height="60" rx="8" class="dg-node"/>
+            <text x="81" y="105" text-anchor="middle" class="dg-label">ticket API</text>
+            <text x="81" y="123" text-anchor="middle" class="dg-label">paged, since date</text>
+            <line x1="156" y1="110" x2="186" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arA)"/>
+            <rect x="190" y="80" width="190" height="60" rx="8" class="dg-nodeA"/>
+            <text x="285" y="105" text-anchor="middle" class="dg-label" fill="#2F4BD8">lazy_load()</text>
+            <text x="285" y="123" text-anchor="middle" class="dg-label" fill="#2F4BD8">yield per ticket</text>
+            <line x1="380" y1="110" x2="412" y2="110" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arB)"/>
+            <rect x="416" y="30" width="250" height="160" rx="8" class="dg-nodeA"/>
+            <text x="541" y="58" text-anchor="middle" class="dg-label" fill="#2F4BD8">Document</text>
+            <text x="541" y="82" text-anchor="middle" class="dg-label">page_content: body</text>
+            <text x="541" y="102" text-anchor="middle" class="dg-label">source: ticket: + id</text>
+            <text x="541" y="122" text-anchor="middle" class="dg-label">type: ticket</text>
+            <text x="541" y="142" text-anchor="middle" class="dg-label">date: updated_at</text>
+            <text x="541" y="162" text-anchor="middle" class="dg-label">tenant_id: organisation</text>
+            <line x1="666" y1="110" x2="700" y2="110" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arB)"/>
+            <rect x="704" y="80" width="210" height="60" rx="8" class="dg-node"/>
+            <text x="809" y="105" text-anchor="middle" class="dg-label">indexer</text>
+            <text x="809" y="123" text-anchor="middle" class="dg-label">pulls one at a time</text>
+            <line x1="285" y1="140" x2="285" y2="186" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arA)"/>
+            <rect x="190" y="190" width="190" height="52" rx="8" class="dg-node"/>
+            <text x="285" y="212" text-anchor="middle" class="dg-label">BaseLoader.load()</text>
+            <text x="285" y="230" text-anchor="middle" class="dg-label">drains to a list</text>
+          </svg>
+          <figcaption>The loader implements only <code>lazy_load()</code>. <code>load()</code> comes free, and calling it brings the load-all stall back.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Start from the smallest proof: notebook <code>06a</code></h4>
+            <p>The notebook shows the pattern on the smallest possible source: a loader that reads a text file line by line and yields one Document per line, with <code>source</code> and a <code>line_number</code> counted from 0. Its three-line test file gives three Documents.</p>
+          </div>
+          <div class="step">
+            <h4>Walk the API page by page from a <code>since</code> date</h4>
+            <p>The ticket loader applies the same pattern to Larkspur’s API. It implements only <code>lazy_load()</code>, walks the API page by page from a <code>since</code> date and yields one Document per ticket. The loader’s <code>since</code> argument goes straight to the API.</p>
+            <p class="small muted"><strong>Boundary:</strong> the ticket loader is a design for this lesson, not code from the notebook. The notebook proves only the generator pattern.</p>
+          </div>
+          <div class="step">
+            <h4>Yield Documents already in the module’s schema</h4>
+            <p>Every Document leaves the loader with the fields later stages expect, including <code>tenant_id</code> for access control (lesson 1 of T5.2). The table below is the design.</p>
+          </div>
+          <div class="step">
+            <h4>Let <code>BaseLoader</code> derive <code>load()</code></h4>
+            <p><code>BaseLoader</code> derives <code>load()</code> from <code>lazy_load()</code>, so implementing the generator gives you both methods. It builds <code>load()</code> by draining the generator into a list, so a caller who uses <code>load()</code> gets the load-all stall back.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Document field</th><th>Filled from</th></tr></thead>
+          <tbody>
+            <tr><td><code>page_content</code></td><td>The ticket body</td></tr>
+            <tr><td><code>source</code></td><td><code>ticket:</code> followed by the ticket id</td></tr>
+            <tr><td><code>type</code></td><td>The fixed value <code>ticket</code></td></tr>
+            <tr><td><code>date</code></td><td>The ticket’s <code>updated_at</code></td></tr>
+            <tr><td><code>tenant_id</code></td><td>The customer’s organisation, for access control</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">What the ticket loader puts in each Document (a design, illustrative).</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Streaming into the index, with a checkpoint</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="The indexer pulls the next Document from lazy_load, splits it and adds it to a batch. Each batch of 100 chunks is embedded and upserted, then a checkpoint records the last updated_at written. The loop repeats until the source is exhausted, and the next run passes the checkpoint as since">
+            <defs>
+              <marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="80" width="150" height="56" rx="8" class="dg-nodeB"/>
+            <text x="81" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">lazy_load()</text>
+            <text x="81" y="122" text-anchor="middle" class="dg-label" fill="#0B7A5C">next Document</text>
+            <line x1="156" y1="108" x2="186" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arD)"/>
+            <rect x="190" y="80" width="160" height="56" rx="8" class="dg-nodeB"/>
+            <text x="270" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">split</text>
+            <text x="270" y="122" text-anchor="middle" class="dg-label" fill="#0B7A5C">add to batch</text>
+            <line x1="350" y1="108" x2="380" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arD)"/>
+            <rect x="384" y="80" width="150" height="56" rx="8" class="dg-nodeB"/>
+            <text x="459" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">batch of 100</text>
+            <text x="459" y="122" text-anchor="middle" class="dg-label" fill="#0B7A5C">chunks</text>
+            <line x1="534" y1="108" x2="564" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arD)"/>
+            <rect x="568" y="80" width="160" height="56" rx="8" class="dg-nodeB"/>
+            <text x="648" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">embed + upsert</text>
+            <text x="648" y="122" text-anchor="middle" class="dg-label" fill="#0B7A5C">ids stored</text>
+            <line x1="728" y1="108" x2="758" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arD)"/>
+            <rect x="762" y="80" width="152" height="56" rx="8" class="dg-node"/>
+            <text x="838" y="104" text-anchor="middle" class="dg-label">checkpoint</text>
+            <text x="838" y="122" text-anchor="middle" class="dg-label">last updated_at</text>
+            <path d="M 648 80 C 600 14, 140 14, 81 76" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arD)"/>
+            <text x="365" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">next() until the source is exhausted</text>
+            <path d="M 838 136 C 820 214, 120 214, 81 140" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arC)"/>
+            <text x="460" y="222" text-anchor="middle" class="dg-label">next run: since = checkpoint</text>
+          </svg>
+          <figcaption>Embedding starts with the first batch while the loader is still reading. The checkpoint lets a restart skip what is already stored.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Pull, split, batch</h4>
+            <p>The indexer calls <code>next()</code> on the generator, splits each Document and adds it to a batch. Each batch of 100 chunks goes to be embedded and upserted while the loader keeps reading.</p>
+          </div>
+          <div class="step">
+            <h4>Record a checkpoint after each stored batch</h4>
+            <p>The checkpoint is the last id or <code>updated_at</code> written to the index. A failure part-way through then loses only the current batch.</p>
+          </div>
+          <div class="step">
+            <h4>Resume with <code>since</code></h4>
+            <p>Pass the checkpoint as <code>since</code> on the next run, so a restart begins from the checkpoint instead of the first ticket. The nightly job then reads only tickets changed since the last one.</p>
+            <p class="small muted"><strong>Catch:</strong> a checkpoint is not idempotence. Resuming from the last stored <code>updated_at</code> can resend the batch that was in flight when the job died. Stable ids such as <code>ticket:</code> plus the ticket id make that resend overwrite rather than duplicate.</p>
+          </div>
+        </div>
+
+        <!-- ===== signature: memory calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>What sits in memory at the peak</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-new" class="on">Lesson figures (1M × 2 KB, batch 100)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-n">Tickets in the backfill <output id="o-n">1,000,000</output></label>
+                <input type="range" id="c-n" min="100000" max="2000000" value="1000000" step="100000">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-kb">KB of text per ticket and per chunk <output id="o-kb">2</output></label>
+                <input type="range" id="c-kb" min="1" max="20" value="2" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-b">Chunks per batch <output id="o-b">100</output></label>
+                <input type="range" id="c-b" min="10" max="1000" value="100" step="10">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-c">Crash at ticket <output id="o-c">900,000</output></label>
+                <input type="range" id="c-c" min="100000" max="2000000" value="900000" step="100000">
+              </div>
+              <div class="fine">Text only, as in the lesson’s table: Python objects, embeddings and the HTTP client add memory this leaves out. 2 KB per ticket and per chunk are the lesson’s assumptions.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-all">2 GB</span> <small>HELD BY LOAD() AT THE PEAK</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">lazy_load() peak</div><div class="v" id="o-lazy">200 KB</div></div>
+                <div class="out-cell"><div class="k">Ratio</div><div class="v" id="o-x">10,000×</div></div>
+                <div class="out-cell"><div class="k">Lost on crash, load()</div><div class="v" id="o-la">everything</div></div>
+                <div class="out-cell"><div class="k">Lost on crash, lazy</div><div class="v" id="o-ll">1 batch</div></div>
+              </div>
+              <div class="bench" id="o-bench">Peak memory = tickets × KB per ticket for <code>load()</code>, and chunks per batch × KB per chunk for <code>lazy_load()</code>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout blue">
+          <span class="lbl">Memory model</span>
+          <p><code>load()</code> holds tickets × size; <code>lazy_load()</code> holds one batch × chunk size. The first number grows with the corpus, the second does not.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The ticket backfill, and its failure cases</h2></div>
+
+        <h3>Backfill and nightly updates, in four steps</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>What runs</th><th>What it buys</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td><strong>Implement <code>lazy_load()</code> only</strong>, yielding one Document per ticket in the module’s schema, with <code>tenant_id</code> filled</td><td>Flat memory; access control from the first Document</td></tr>
+            <tr><td class="num">2</td><td><strong>Batch downstream:</strong> split each Document, collect 100 chunks, embed and upsert them</td><td>First vectors after the first batch</td></tr>
+            <tr><td class="num">3</td><td><strong>Record a checkpoint</strong> after each batch is stored: the last <code>updated_at</code> written</td><td>A crash loses one batch</td></tr>
+            <tr><td class="num">4</td><td><strong>Pass the checkpoint as <code>since</code></strong> on the next run</td><td>Nightly runs read only changed tickets</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failures, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Load-all stall</div>
+            <span class="k">Risk</span>
+            <p class="small">A loader that builds a list of every record grows for hours, gets killed and leaves the index empty.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Implement <code>lazy_load()</code> as a generator; batch downstream.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">The first vectors reach the index after the first batch, not after the last ticket.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Duplicate after resume</div>
+            <span class="k">Risk</span>
+            <p class="small">Resuming from the last stored <code>updated_at</code> can resend the batch that was in flight when the job died.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Stable ids such as <code>ticket:</code> plus the ticket id, so a resend overwrites.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Run the same batch twice; the index holds one copy of each chunk.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A caller uses <code>load()</code></div>
+            <span class="k">Risk</span>
+            <p class="small"><code>BaseLoader</code> builds <code>load()</code> by draining <code>lazy_load()</code> into a list.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Indexing code iterates <code>lazy_load()</code>; reserve <code>load()</code> for small sources.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check which method the backfill calls before it runs on a million records.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Implement the generator, inherit the list.</b> <code>lazy_load()</code> in a custom <code>BaseLoader</code>; <code>load()</code> comes free from it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Yield Documents in the schema.</b> <code>source</code>, <code>type</code>, <code>date</code> and <code>tenant_id</code> are filled inside the loader, so no later stage has to guess.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make ids stable.</b> <code>ticket:</code> plus the ticket id turns a resent batch into an overwrite.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Batch downstream.</b> Collect 100 chunks, embed and upsert, then read on.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Checkpoint after each stored batch.</b> The last id or <code>updated_at</code> written is all a restart needs.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pass the checkpoint to the source.</b> <code>since</code> goes straight to the API, so the backfill and the nightly update share one code path.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Size the source</h4><p>How many records, how large each, and does the API page and filter by a date?</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Choose the method</h4><p><code>lazy_load()</code> as a generator; <code>load()</code> comes from <code>BaseLoader</code> for small callers.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Fix the schema at the source</h4><p>One Document per ticket with <code>source</code>, <code>type</code>, <code>date</code> and <code>tenant_id</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Bound memory</h4><p>Batches of 100 chunks: about 200 KB held, against about 2 GB for the whole list.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Plan the crash</h4><p>Checkpoint after each stored batch, resume with <code>since</code>, stable ids for the resent batch.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Reuse for updates</h4><p>The nightly run reads only tickets changed since the last checkpoint.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Requirements</strong></td><td>Corpus size, how fast the first results must be searchable, how often tickets change, and who may see which tenant’s tickets.</td></tr>
+            <tr><td><strong>Interface</strong></td><td>A custom <code>BaseLoader</code> with <code>lazy_load()</code>; <code>load()</code> derived.</td></tr>
+            <tr><td><strong>Memory</strong></td><td>Peak held: the list against one batch; the lesson’s 2 KB figures are assumptions, and objects and clients add more.</td></tr>
+            <tr><td><strong>Recovery</strong></td><td>Checkpoint as the last id or <code>updated_at</code>; <code>since</code> on restart.</td></tr>
+            <tr><td><strong>Correctness</strong></td><td>A checkpoint is not idempotence; stable ids make a resend overwrite.</td></tr>
+            <tr><td><strong>Access control</strong></td><td><code>tenant_id</code> filled at load time, from the customer’s organisation.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Larkspur’s ticket API, its <code>since</code> argument and the million-ticket backfill are the lesson’s scenario. The notebook proves only the generator pattern, on a three-line file, and the 2 KB sizes are assumptions. Retries on API pages, where the checkpoint is stored and a test that replays a batch are reasonable extensions to propose <em>explicitly</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Custom loader</h4>
+            <p class="small muted">A <code>BaseLoader</code> that yields one Document per line of a text file, with <code>source</code> and a 0-based <code>line_number</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m11_document_ingestion/mandatory/notebook/06a_custom_loader.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m11_document_ingestion/mandatory/notebook/06a_custom_loader.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook needs no API keys or network: its source is a three-line file. The ticket loader on this page is a design to build on top of it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li><code>load()</code> holds the whole corpus in memory as a list, while <code>lazy_load()</code> yields one Document at a time so splitting and upserting run in batches alongside reading.</li>
+            <li>Implement <code>lazy_load()</code> in a custom <code>BaseLoader</code>. <code>load()</code> comes free from it.</li>
+            <li>Record a checkpoint, such as the last id or <code>updated_at</code> written, so a crash loses only the current batch and the next run can resume from there.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>With lazy loading, why do the first vectors reach the index before the loader has finished reading the source?</summary>
+          <div class="a"><p><code>lazy_load()</code> is a generator that yields one Document at a time. The indexer splits each one, adds it to a batch, and sends each batch of 100 chunks to be embedded and upserted while the loader keeps reading. With <code>load()</code>, nothing else runs until the whole corpus sits in memory as a list.</p></div>
+        </details>
+        <details>
+          <summary>The ticket loader ingests a million tickets and crashes part-way through. How much work is lost, and what lets you resume?</summary>
+          <div class="a"><p>Only the current batch, as long as you record a checkpoint: the last id or <code>updated_at</code> written. The loader takes a <code>since</code> argument and passes it to the paginated API. A restart can then begin from the checkpoint instead of the first ticket.</p></div>
+        </details>
+        <details>
+          <summary>A teammate writes a custom loader that overrides load and builds a list of every record. Which method should they implement instead?</summary>
+          <div class="a"><p><code>lazy_load()</code>, as a generator. <code>BaseLoader</code> derives <code>load()</code> from <code>lazy_load()</code>, so the generator gives them both methods. A list keeps the whole corpus in memory, which a million-record source cannot afford, and nothing reaches the index until it is complete: a load-all stall.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next: T5.3, Chunking Strategies, takes the Documents this module produced and decides where to cut them into chunks.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Custom loaders with lazy loading · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var n=document.getElementById('c-n'),kb=document.getElementById('c-kb'),
+      bt=document.getElementById('c-b'),cr=document.getElementById('c-c');
+  var oN=document.getElementById('o-n'),oKb=document.getElementById('o-kb'),
+      oB=document.getElementById('o-b'),oC=document.getElementById('o-c'),
+      oAll=document.getElementById('o-all'),oLazy=document.getElementById('o-lazy'),
+      oX=document.getElementById('o-x'),oLa=document.getElementById('o-la'),
+      oLl=document.getElementById('o-ll'),oBench=document.getElementById('o-bench');
+  var pNew=document.getElementById('p-new');
+  var fmt=function(v){return v.toLocaleString('en-US');};
+  var size=function(k){
+    if(k>=1e6) return +(k/1e6).toFixed(1)+' GB';
+    if(k>=1e3) return +(k/1e3).toFixed(1)+' MB';
+    return fmt(k)+' KB';
+  };
+  function render(){
+    var N=+n.value,K=+kb.value,B=+bt.value,C=Math.min(+cr.value,N);
+    oN.textContent=fmt(N);oKb.textContent=K;oB.textContent=B;oC.textContent=fmt(C);
+    var all=N*K, lazy=B*K;
+    oAll.textContent=size(all);
+    oLazy.textContent=size(lazy);
+    oX.textContent=fmt(Math.round(all/lazy))+'×';
+    oLa.textContent='all '+fmt(C)+' read';
+    oLl.textContent='≤ '+fmt(B)+' chunks';
+    oBench.innerHTML='Peak = '+fmt(N)+' × '+K+' KB = <b>'+size(all)+'</b> for <code>load()</code>, against '
+      +fmt(B)+' × '+K+' KB = <b>'+size(lazy)+'</b> for <code>lazy_load()</code>. '
+      +'A crash at ticket '+fmt(C)+' loses everything with <code>load()</code>, and only the current batch with a checkpoint.';
+    pNew.classList.toggle('on',N===1000000&&K===2&&B===100&&C===900000);
+  }
+  [n,kb,bt,cr].forEach(function(el){el.addEventListener('input',render);});
+  pNew.addEventListener('click',function(){n.value=1000000;kb.value=2;bt.value=100;cr.value=900000;render();});
+  render();
+})();
+</script>
+</body>
+</html>

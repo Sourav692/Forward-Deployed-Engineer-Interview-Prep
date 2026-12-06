@@ -13,6 +13,11 @@
 > - **Diagnose** a threshold that rejects everything, and a reopened store that silently returns nothing.
 > - **Apply** startup checks that turn silent store failures into errors.
 
+```guide
+src: /guides/rag/llm-and-retrieval/vector-stores-and-index-operations/index-operations-create-query-update-delete-persist.html
+title: Index operations: create, query, update, delete, persist
+```
+
 [T5.4](/learn/llm-and-retrieval/embeddings-and-model-selection/embeddings-and-model-selection-overview) chose the embedding model and its dimensions. This module stores the vectors, and a store has more jobs than search: it must add, update and delete entries without leaving copies behind.
 
 Larkspur's nightly job re-reads the handbook folder and adds every chunk under a fresh random ID. Each night adds another copy of every chunk. Soon the refund question's top `k` holds several copies of `refund-timing`, and the chunk with the other half of the answer no longer fits.

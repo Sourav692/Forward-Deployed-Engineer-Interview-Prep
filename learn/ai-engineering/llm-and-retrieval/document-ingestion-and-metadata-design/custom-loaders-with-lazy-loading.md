@@ -13,6 +13,11 @@
 > - **Diagnose** an ingestion job that grows in memory and indexes nothing.
 > - **Apply** a checkpoint so a crashed run resumes instead of starting over.
 
+```guide
+src: /guides/rag/llm-and-retrieval/document-ingestion-and-metadata-design/custom-loaders-with-lazy-loading.html
+title: Custom loaders with lazy loading
+```
+
 Lesson 5 of T5.2 loaded files and web sources with loaders that already exist. Larkspur's support tickets live behind its own paginated API. No library loader covers them, and we write one.
 
 The first version builds a list of every ticket and returns it. On the million-ticket backfill, the job's memory grows for hours, the machine kills it, and the index holds nothing, because no Document could be split or embedded until the whole list was complete. We call this a **load-all stall**.

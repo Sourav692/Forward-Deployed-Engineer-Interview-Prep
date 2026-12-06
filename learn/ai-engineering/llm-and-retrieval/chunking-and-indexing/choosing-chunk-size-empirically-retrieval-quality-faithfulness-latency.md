@@ -13,6 +13,11 @@
 > - **Choose** a size from the plateau of the curve, and confirm it on split halves of the labelled set.
 > - **Compare** the five chunking strategies of this module by cost and failure mode.
 
+```guide
+src: /guides/rag/llm-and-retrieval/chunking-and-indexing/choosing-chunk-size-empirically-retrieval-quality-faithfulness-latency.html
+title: Choosing chunk size empirically: retrieval quality, faithfulness, latency
+```
+
 Lessons 1 to 3 of T5.3 showed what each splitter does to the refund section. This lesson decides between them, and between their settings, with a measurement instead of an argument.
 
 A teammate sets the Larkspur index to a chunk size of 1000 with 200 overlap, because a tutorial used it. Nobody measured it against the handbook's questions, and nobody knows whether 500 would retrieve as well for half the tokens on every request. We call this a **copied default**: a setting chosen for someone else's corpus.

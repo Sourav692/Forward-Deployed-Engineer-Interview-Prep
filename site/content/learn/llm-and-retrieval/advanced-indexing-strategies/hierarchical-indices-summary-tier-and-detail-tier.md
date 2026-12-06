@@ -13,6 +13,11 @@
 > - **Diagnose** a strong chunk that never appears because its page was not chosen.
 > - **Calculate** the most chunks a two-tier search can send to the model.
 
+```guide
+src: /guides/rag/llm-and-retrieval/advanced-indexing-strategies/hierarchical-indices-summary-tier-and-detail-tier.html
+title: Hierarchical indices: summary tier and detail tier
+```
+
 Lesson 2 of T5.6 returned a larger unit around each match. A hierarchical index uses the larger unit earlier, to decide where to search at all.
 
 In a flat Larkspur index, *Do I get service credits automatically after an outage?* competes against every chunk in the handbook, including a refund chunk about "Credits from SLA breaches" that shares its words. That refund chunk can take a top slot the outage answer needed.

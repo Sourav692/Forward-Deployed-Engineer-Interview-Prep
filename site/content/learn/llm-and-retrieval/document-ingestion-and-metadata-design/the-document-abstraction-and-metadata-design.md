@@ -13,6 +13,11 @@
 > - **Diagnose** a title that never matches a query and a filter that silently returns nothing.
 > - **Choose** which fields go in the embedded text, which in metadata, and which in both.
 
+```guide
+src: /guides/rag/llm-and-retrieval/document-ingestion-and-metadata-design/the-document-abstraction-and-metadata-design.html
+title: The Document abstraction and metadata design
+```
+
 [T5.1](/learn/llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview) put Load first in the lifecycle and measured a baseline that every later change must beat. This module opens that first step, because retrieval can only return text that ingestion extracted, labelled with metadata that ingestion attached.
 
 Larkspur's assistant answers a refund question from page 7 of the customer handbook PDF. The answer is right, but the chunk behind it starts with the page header "Larkspur Cloud · Customer Handbook", carries no section name and no policy date, and its page number counts from 0. The assistant cannot say which version of the policy it quoted, and its citation points one page early.

@@ -12,6 +12,11 @@
 > - **Compare** RAG, fine-tuning and long context by where the knowledge lives and what an update costs.
 > - **Choose** an approach for a fact that changes, a house style, and a corpus small enough to fit in the prompt.
 
+```guide
+src: /guides/rag/llm-and-retrieval/rag-from-first-principles/the-knowledge-problem-hallucination-freshness-context-window-growth-rag-vs-fine.html
+title: The knowledge problem: hallucination, freshness, context-window growth, RAG vs fine-tuning vs long context
+```
+
 Modules [T4.1](/learn/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-core-models-prompts-and-parsers-overview) to [T4.4](/learn/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/langgraph-runtime-persistence-hitl-and-streaming-overview) built chains and graphs around a model. From this module on, the question is what the model knows at the moment it answers, and where that knowledge comes from.
 
 A Larkspur Cloud customer bought an annual plan 45 days ago and asks the support assistant for a refund. With no handbook behind it, the assistant answers from memory: refunds are only available within 30 days of purchase. The handbook says otherwise. After day 30, annual refunds are prorated: the customer gets back the unused whole months, minus a 15% early-termination fee. The answer is fluent, specific and wrong, and nothing in it tells the customer to doubt it.

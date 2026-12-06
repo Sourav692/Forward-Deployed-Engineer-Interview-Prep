@@ -13,6 +13,11 @@
 > - **Compare** HyPE with HyDE by when the LLM runs and how each fails.
 > - **Choose** document augmentation when users ask in ways the generated questions miss.
 
+```guide
+src: /guides/rag/llm-and-retrieval/advanced-indexing-strategies/question-side-indexing-hype-and-document-augmentation.html
+title: Question-side indexing: HyPE and document augmentation
+```
+
 Lesson 3 of T5.6 searched summaries before chunks. This lesson changes the key from what a chunk says to what a reader would ask about it.
 
 A question and the passage that answers it are written differently. *How long do I have to get a full refund on an annual plan?* is short and asks; the handbook sentence is long and states. Their embeddings sit apart even when the passage is the right one. We call this the **question-shape gap**. **HyPE** (Hypothetical Prompt Embeddings) moves the work to index time: an LLM writes the questions each chunk answers, those questions are embedded as the chunk's search keys, and the chunk stays the payload. Retrieval becomes question-to-question matching.

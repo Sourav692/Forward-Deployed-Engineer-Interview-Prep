@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choosing chunk size empirically: retrieval quality, faithfulness, latency — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How to choose chunk size with a sweep on labelled questions: hit@k, a margin and tokens per query, the plateau rule, resampled halves and LLM judges: an interview guide for lesson 4 of T5.3.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1000px){.crumbs .c-wide{display:none}}
+@media(max-width:600px){.crumbs .c-ph{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide">/</span><span>T5.3</span><span class="c-wide">Chunking Strategies</span><span class="c-ph">/</span><span class="c-ph">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.3 · Lesson 4</div>
+    <h1>Choosing chunk size empirically: retrieval quality, faithfulness, latency</h1>
+    <p class="standfirst">No chunk size is right in general. This guide covers the procedure that replaces a copied default: sweep chunk size on labelled questions, score hit@k and a margin beside the token cost, take the plateau rather than the peak, and confirm the winner on resampled halves before any LLM judge runs.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.3 Chunking Strategies</b></span>
+      <span>Replay model <b>all-MiniLM-L6-v2</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Sweep size with everything else fixed, then <em>take the plateau, not the peak</em>: keep every size within 3% of the best margin and pick the cheapest, because tokens per query are paid on every request.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Sweep or judge</a>
+      <a href="#s3"><span class="n">03</span> The retrieval sweep</a>
+      <a href="#s4"><span class="n">04</span> Judging the answers</a>
+      <a href="#s5"><span class="n">05</span> The sweep replayed</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a setting chosen for someone else’s corpus</h2></div>
+        <p>Lessons 1 to 3 of T5.3 showed what each splitter does to the refund section. This lesson decides between them, and between their settings, with a measurement instead of an argument.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A teammate sets the Larkspur index to a chunk size of <strong>1000 with 200 overlap</strong>, because a tutorial used it. Nobody measured it against the handbook’s questions, and nobody knows whether 500 would retrieve as well for half the tokens on every request.</p>
+        </div>
+        <p>We call this a <strong>copied default</strong>: a setting chosen for someone else’s corpus. Tutorials repeat 1000/200 and 512/50. The right size depends on:</p>
+        <ul>
+          <li>how dense the facts are and how specific the questions are;</li>
+          <li>the embedding model and the document’s structure;</li>
+          <li><code>k</code> together with the token budget, since chunk size × <code>k</code> has to fit the prompt.</li>
+        </ul>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your index runs on a copied chunk size. How do you pick one for this corpus, prove the choice is better than its neighbours, and keep the per-request token cost in the decision?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to measure a setting: sweep or judge</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>A deterministic retrieval sweep</h3>
+            <ul>
+              <li>A small labelled set: a question plus a string that must appear in a correct chunk.</li>
+              <li>Scores hit@k and a margin, with index tokens and tokens per query in the same table.</li>
+              <li>No model call to score; only embeddings.</li>
+              <li>Tells you whether the evidence was retrieved.</li>
+            </ul>
+            <p class="fitline">Use: <b>narrow the range</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>LLM judges on the answers</h3>
+            <ul>
+              <li>A model answers from the retrieved chunks.</li>
+              <li>A second model judges faithfulness and relevancy of each answer.</li>
+              <li>Response time is recorded per setting.</li>
+              <li>Costs a model call per question per setting.</li>
+            </ul>
+            <p class="fitline">Use: <b>confirm the choice</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Sweep first</strong>, with everything else fixed, on a labelled set.</li>
+          <li><strong>Keep the plateau</strong>: every size within 3% of the best margin.</li>
+          <li><strong>Re-score the top three on random halves.</strong> If the winner changes, pick on cost.</li>
+          <li><strong>Confirm with judges</strong> on the few sizes left, if answer quality still has to be shown.</li>
+          <li><strong>If the curve is flat</strong>, stop tuning size and look at retrieval, query rewriting or reranking.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Retrieval sweep</th><th>LLM judges</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Measures</strong></td><td>hit@k, margin, index tokens, tokens per query</td><td>Faithfulness, relevancy, response time</td></tr>
+            <tr><td><strong>Model calls to score</strong></td><td>None</td><td>One judge call per question per setting</td></tr>
+            <tr><td><strong>Settings covered in the notebooks</strong></td><td>Eight sizes, 64 to 768 tokens</td><td>Two sizes, 128 and 256</td></tr>
+            <tr><td><strong>Blind spot</strong></td><td>A substring hit is not a correct answer</td><td>Too costly to run across a wide range</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: the chunk-size sweep</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="The chunk-size sweep: a labelled set of 14 questions over 8 sections is split at each size s with 15% overlap, embedded and retrieved at k equals 3, and scored with hit at 3, the margin and tokens per query; sizes within 3% of the best margin become candidates; the top three are re-scored on random halves, and if the winner flips or ties, the size is chosen on cost.">
+            <defs>
+              <marker id="d1I" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="d1G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <!-- labelled set: "14 questions" 12 => 110.4 -->
+            <rect x="6" y="20" width="140" height="72" rx="8" class="dg-node"/>
+            <text x="76" y="42" text-anchor="middle" class="dg-label">labelled set</text>
+            <text x="76" y="60" text-anchor="middle" class="dg-label">14 questions</text>
+            <text x="76" y="78" text-anchor="middle" class="dg-label">8 sections</text>
+            <line x1="146" y1="56" x2="168" y2="56" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#d1G)"/>
+            <!-- split: "split at size s" 15 => 132 -->
+            <rect x="172" y="26" width="160" height="60" rx="8" class="dg-nodeA"/>
+            <text x="252" y="51" text-anchor="middle" class="dg-label" fill="#2F4BD8">split at size s</text>
+            <text x="252" y="69" text-anchor="middle" class="dg-label" fill="#2F4BD8">overlap 15%</text>
+            <line x1="332" y1="56" x2="354" y2="56" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1I)"/>
+            <!-- embed: "embed, retrieve" 15 => 132 -->
+            <rect x="358" y="26" width="160" height="60" rx="8" class="dg-nodeA"/>
+            <text x="438" y="51" text-anchor="middle" class="dg-label" fill="#2F4BD8">embed, retrieve</text>
+            <text x="438" y="69" text-anchor="middle" class="dg-label" fill="#2F4BD8">k = 3</text>
+            <line x1="518" y1="56" x2="540" y2="56" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1I)"/>
+            <!-- score: "tokens per query" 16 => 139.2 -->
+            <rect x="544" y="26" width="170" height="60" rx="8" class="dg-nodeA"/>
+            <text x="629" y="51" text-anchor="middle" class="dg-label" fill="#2F4BD8">hit@3, margin,</text>
+            <text x="629" y="69" text-anchor="middle" class="dg-label" fill="#2F4BD8">tokens per query</text>
+            <line x1="714" y1="56" x2="736" y2="56" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1I)"/>
+            <!-- plateau: "best margin?" 12 => 110.4 -->
+            <rect x="740" y="26" width="174" height="60" rx="8" class="dg-nodeA"/>
+            <text x="827" y="51" text-anchor="middle" class="dg-label" fill="#2F4BD8">within 3% of</text>
+            <text x="827" y="69" text-anchor="middle" class="dg-label" fill="#2F4BD8">best margin?</text>
+            <!-- row 2 -->
+            <line x1="827" y1="86" x2="827" y2="146" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1I)"/>
+            <text x="846" y="122" text-anchor="middle" class="dg-label">yes</text>
+            <!-- candidates: "pick the cheapest" 17 => 146.4 -->
+            <rect x="724" y="150" width="190" height="60" rx="8" class="dg-nodeA"/>
+            <text x="819" y="175" text-anchor="middle" class="dg-label" fill="#2F4BD8">plateau sizes:</text>
+            <text x="819" y="193" text-anchor="middle" class="dg-label" fill="#2F4BD8">pick the cheapest</text>
+            <line x1="724" y1="180" x2="682" y2="180" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1I)"/>
+            <!-- halves: "on random halves" 16 => 139.2 -->
+            <rect x="478" y="150" width="200" height="60" rx="8" class="dg-nodeA"/>
+            <text x="578" y="175" text-anchor="middle" class="dg-label" fill="#2F4BD8">re-score top 3</text>
+            <text x="578" y="193" text-anchor="middle" class="dg-label" fill="#2F4BD8">on random halves</text>
+            <line x1="478" y1="180" x2="436" y2="180" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#d1G)"/>
+            <!-- result: "winner flips or ties:" 21 => 175.2 -->
+            <rect x="222" y="150" width="210" height="60" rx="8" class="dg-node"/>
+            <text x="327" y="175" text-anchor="middle" class="dg-label">winner flips or ties:</text>
+            <text x="327" y="193" text-anchor="middle" class="dg-label">choose on cost</text>
+          </svg>
+          <figcaption>Pattern A: every size goes through the same split, retrieve and score steps. Sizes outside 3% of the best margin drop out.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Build a small labelled set</h4>
+            <p>A question plus a string that must appear in a correct chunk. Real user queries are the best source. The notebook uses 14 questions over 8 short policy sections.</p>
+          </div>
+          <div class="step">
+            <h4>Sweep chunk size with everything else fixed</h4>
+            <p>The notebook tries eight sizes from 64 to 768 tokens, with overlap at 15% of the size and <code>k = 3</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Score hit@k and a margin</h4>
+            <p>The margin is how much closer the best correct chunk is to the question than the best wrong one. Hit@k saturates at 1.0, while the margin keeps separating settings after that. A question whose gold string no chunk contains counts as a failure, because the splitter cut it.</p>
+          </div>
+          <div class="step">
+            <h4>Put cost in the same table</h4>
+            <p>Index tokens (paid once), tokens per query (the median chunk’s tokens × <code>k</code>, paid on every request) and the chunk count.</p>
+          </div>
+          <div class="step">
+            <h4>Take the plateau, not the peak</h4>
+            <p>Keep every size within 3% of the best margin, then pick the cheapest of those.</p>
+          </div>
+          <div class="step">
+            <h4>Re-score the top three sizes on random halves</h4>
+            <p>If the winner changes between halves, the sizes are indistinguishable at this sample size. Pick on cost.</p>
+          </div>
+        </div>
+
+        <h3>The cost side needs no model</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Chunk size (tokens)</th><th>64</th><th>128</th><th>256</th><th>512</th><th>768</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tokens per query at k = 3, full chunks</strong></td><td class="num">192</td><td class="num">384</td><td class="num">768</td><td class="num">1,536</td><td class="num">2,304</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Going from 256 to 768 triples the cost of every request. Choosing the largest size because its margin is a fraction higher is <strong>peak chasing</strong>: paying that cost for a difference the labelled set cannot confirm.</p>
+
+        <!-- ===== signature: cost calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Tokens per query, before you pick a size</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-big">Largest swept (768, k = 3)</button>
+              <button type="button" id="p-pick" class="on">Plateau pick (64, k = 3)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-size">Chunk size, tokens <output id="o-size">64</output></label>
+                <input type="range" id="c-size" min="32" max="1024" value="64" step="32">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-k">Chunks retrieved, k <output id="o-k">3</output></label>
+                <input type="range" id="c-k" min="1" max="10" value="3" step="1">
+              </div>
+              <div class="fine">The bound assumes full chunks. The replay cells show the lesson’s measured sweep (overlap 15%, k = 3) when the size is one of its eight; other settings were not swept.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-tok">192</span> <small>TOKENS PER QUERY (FULL CHUNKS)</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">vs 64 at k = 3</div><div class="v" id="o-x">1.0×</div></div>
+                <div class="out-cell"><div class="k">Replay: tokens per query</div><div class="v" id="o-rt">162</div></div>
+                <div class="out-cell"><div class="k">Replay: chunks</div><div class="v" id="o-rc">9</div></div>
+                <div class="out-cell"><div class="k">Replay: margin</div><div class="v" id="o-rm">0.2884</div></div>
+              </div>
+              <div class="bench" id="o-bench">Tokens per query, full chunks = chunk size × k. The replay measured the median chunk, so small sizes cost less than the bound.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout blue">
+          <span class="lbl">Cost model</span>
+          <p>Tokens per query = the median chunk’s tokens × <code>k</code>, approaching chunk size × <code>k</code> once chunks fill up. Index tokens are paid once; tokens per query are paid on every request.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: judging the answers</h2></div>
+        <p>The optional LlamaIndex notebook measures the answer side instead of the retrieval side.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 210" role="img" aria-label="The LlamaIndex evaluation: at chunk size 128 or 256, five chunks are retrieved; GPT-3.5 Turbo answers; GPT-4o judges each answer for faithfulness and relevancy; response time is recorded per setting. Each judge verdict costs a model call per question per setting.">
+            <defs>
+              <marker id="d2N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="d2G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <!-- size: "128 or 256" 10 => 96 -->
+            <rect x="6" y="30" width="140" height="60" rx="8" class="dg-node"/>
+            <text x="76" y="55" text-anchor="middle" class="dg-label">chunk size</text>
+            <text x="76" y="73" text-anchor="middle" class="dg-label">128 or 256</text>
+            <line x1="146" y1="60" x2="172" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#d2G)"/>
+            <!-- retrieve: "5 chunks" -->
+            <rect x="176" y="30" width="130" height="60" rx="8" class="dg-nodeB"/>
+            <text x="241" y="55" text-anchor="middle" class="dg-label" fill="#0B7A5C">retrieve</text>
+            <text x="241" y="73" text-anchor="middle" class="dg-label" fill="#0B7A5C">5 chunks</text>
+            <line x1="306" y1="60" x2="332" y2="60" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2N)"/>
+            <!-- answer: "GPT-3.5 Turbo" 13 => 117.6 -->
+            <rect x="336" y="30" width="160" height="60" rx="8" class="dg-nodeB"/>
+            <text x="416" y="55" text-anchor="middle" class="dg-label" fill="#0B7A5C">GPT-3.5 Turbo</text>
+            <text x="416" y="73" text-anchor="middle" class="dg-label" fill="#0B7A5C">answers</text>
+            <line x1="496" y1="60" x2="522" y2="60" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2N)"/>
+            <!-- judge: "faithfulness," 13 => 117.6 ; "GPT-4o judges" 13 -->
+            <rect x="526" y="22" width="170" height="76" rx="8" class="dg-nodeB"/>
+            <text x="611" y="44" text-anchor="middle" class="dg-label" fill="#0B7A5C">GPT-4o judges</text>
+            <text x="611" y="62" text-anchor="middle" class="dg-label" fill="#0B7A5C">faithfulness,</text>
+            <text x="611" y="80" text-anchor="middle" class="dg-label" fill="#0B7A5C">relevancy</text>
+            <line x1="696" y1="60" x2="722" y2="60" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2N)"/>
+            <!-- record: "response time" 13 -->
+            <rect x="726" y="30" width="188" height="60" rx="8" class="dg-node"/>
+            <text x="820" y="55" text-anchor="middle" class="dg-label">per setting, plus</text>
+            <text x="820" y="73" text-anchor="middle" class="dg-label">response time</text>
+            <!-- cost note: "a judge call per question per setting" 37 => 290.4 -->
+            <line x1="611" y1="98" x2="611" y2="136" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#d2G)"/>
+            <rect x="456" y="140" width="310" height="50" rx="8" class="dg-node"/>
+            <text x="611" y="170" text-anchor="middle" class="dg-label">a judge call per question per setting</text>
+          </svg>
+          <figcaption>Pattern B: two models per answer. Run it on the few sizes the sweep leaves, not across the whole range.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Answer with five retrieved chunks</h4>
+            <p>GPT-3.5 Turbo answers each question from the chunks retrieved at that chunk size.</p>
+          </div>
+          <div class="step">
+            <h4>Judge faithfulness and relevancy</h4>
+            <p>GPT-4o judges each answer at chunk sizes 128 and 256, and the notebook records response time.</p>
+          </div>
+          <div class="step">
+            <h4>Use judges to confirm, not to search</h4>
+            <p>LLM judges cost a model call per question per setting, so the deterministic sweep narrows the range and the judges confirm it.</p>
+          </div>
+        </div>
+
+        <h3>When one number will not do</h3>
+        <p>If small chunks win on precision and large ones win on completeness, stop looking for one number. Index small chunks and return their larger parent (parent-document retrieval in T5.6), or expand to neighbouring chunks after retrieval (T6.3).</p>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The sweep checks whether the evidence was retrieved. Whether the model then answers faithfully is what the judges measure. A substring hit is not a correct answer.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The sweep replayed, the failures and the strategies</h2></div>
+        <p>The notebook ships without outputs. The lesson replayed its sweep code with one change: a small local embedding model (<code>all-MiniLM-L6-v2</code>) in place of the OpenAI model. Same corpus, same 14 questions, same sizes, overlap and <code>k</code>.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Size</th><th>Chunks</th><th>hit@3</th><th>Margin</th><th>Tokens per query</th></tr></thead>
+          <tbody>
+            <tr><td class="num">64</td><td class="num">9</td><td class="num">1.0</td><td class="num">0.2884</td><td class="num">162</td></tr>
+            <tr><td class="num">96</td><td class="num">8</td><td class="num">1.0</td><td class="num">0.2887</td><td class="num">162</td></tr>
+            <tr><td class="num">128</td><td class="num">4</td><td class="num">1.0</td><td class="num">0.1769</td><td class="num">331</td></tr>
+            <tr><td class="num">192</td><td class="num">3</td><td class="num">1.0</td><td class="num">0.1543</td><td class="num">480</td></tr>
+            <tr><td class="num">256</td><td class="num">2</td><td class="num">1.0</td><td class="num">0.1288</td><td class="num">669</td></tr>
+            <tr><td class="num">384</td><td class="num">2</td><td class="num">1.0</td><td class="num">0.1058</td><td class="num">744</td></tr>
+            <tr><td class="num">512</td><td class="num">1</td><td class="num">1.0</td><td>none</td><td class="num">1,338</td></tr>
+            <tr><td class="num">768</td><td class="num">1</td><td class="num">1.0</td><td>none</td><td class="num">1,338</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Reading it one decision at a time</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Decision</th><th>What the replay shows</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Hit rate cannot choose</strong></td><td>hit@3 is 1.0 at every size, so hit rate alone would accept any of them.</td></tr>
+            <tr><td><strong>Margin separates the sizes</strong></td><td>It falls from 0.289 at 64 and 96 tokens to 0.106 at 384, as chunks start to hold several sections. At 512 and 768 the whole 446-token corpus fits in one chunk; the notebook flags that as degenerate and leaves it out.</td></tr>
+            <tr><td><strong>The plateau holds two sizes</strong></td><td>64 and 96 sit within 3% of the best margin. Both cost 162 tokens per query, because their median chunk is the same 54 tokens. The rule picks 64, the first of the tie.</td></tr>
+            <tr><td><strong>Halves confirm a tie</strong></td><td>On six random halves, 96 beat 64 five times, each time by at most 0.0006. The notebook’s rule calls five wins consistent, yet a gap that small is no reason to prefer either size. Pick on cost, and here the cost is equal.</td></tr>
+            <tr><td><strong>Overlap barely moves the margin</strong></td><td>At size 64, overlap of 0, 16 and 32 tokens gave margins of 0.2884, 0.2884 and 0.2827, while index tokens grew from 446 to 478. Size moved the margin almost threefold; overlap moved it by 2%.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The winning sizes are not a recommendation for Larkspur. Each policy section in this toy corpus is about 55 tokens, and the best chunk is one section. That fact about the corpus is what the sweep found. Sweep overlap afterwards, at the chosen size; the notebook keeps 10 to 20% of the chunk size as cheap insurance against a fact straddling a boundary.</p>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The copied default</div>
+            <span class="k">Risk</span>
+            <p class="small">1000/200 from a tutorial, never measured against the handbook’s questions.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Sweep sizes on your own labelled questions with everything else fixed.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Record the chosen size in the baseline row before the next change.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Peak chasing</div>
+            <span class="k">Risk</span>
+            <p class="small">Choosing the size with the highest margin when the gap is a fraction; 256 to 768 triples tokens per query.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep sizes within 3% of the best margin and pick the cheapest.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Re-score the top three on random halves; a flip or a hair-thin win is a tie.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The saturated metric</div>
+            <span class="k">Risk</span>
+            <p class="small">hit@3 reads 1.0 everywhere and cannot tell settings apart.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Score the margin beside hit@k.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">A flat margin curve means size is not the bottleneck: look at retrieval, query rewriting or reranking.</p></div>
+          </div>
+        </div>
+
+        <h3>The five strategies of T5.3</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Strategy</th><th>Boundaries come from</th><th>Index-time cost</th><th>Best for</th><th>Watch out for</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Recursive character</strong></td><td>Separators + size</td><td>None</td><td>Default for prose</td><td>Facts cut at boundaries</td></tr>
+            <tr><td><strong>Token</strong></td><td>Tokenizer + size</td><td>None</td><td>Hard model limits</td><td>Cuts mid-sentence</td></tr>
+            <tr><td><strong>Structure-aware</strong></td><td>Markup</td><td>None</td><td>Markdown, HTML, code, manuals</td><td>Oversized sections</td></tr>
+            <tr><td><strong>Semantic</strong></td><td>Embedding distance</td><td>One embedding per sentence</td><td>Long prose with topic shifts, no markup</td><td>Relative threshold; unbounded chunk size</td></tr>
+            <tr><td><strong>Propositions</strong></td><td>An LLM</td><td>1 call per chunk + 1 per proposition</td><td>Dense, high-stakes facts</td><td>Invented or dropped details without grading</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The sweep compares strategies as well as sizes: run each candidate splitter through the same labelled set and read the same columns. A structure-aware splitter on a Markdown handbook may beat every size setting of the recursive one.</p>
+
+        <h3>In practice: replacing Larkspur’s copied default</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Label the handbook questions</b> with the string each correct chunk must contain, starting from the golden set in T5.1.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Sweep 64 to 768 tokens</b> with structure-aware splitting first (lesson 1 of T5.3) and overlap at 15%, <code>k = 3</code>.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Read hit@3, the margin and the tokens per query</b> from one table, and keep every size within 3% of the best margin.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Re-score the survivors on random halves.</b> If the winner flips, or wins by a gap you cannot see, take the cheapest.</p></div>
+        <div class="choice"><span class="tick">5</span><p><b>Record the chosen size in the baseline row</b> from T5.1, so the embedding change in T5.4 is compared at the same chunking.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Change one thing at a time.</b> Sweep size with the corpus, questions, overlap ratio and <code>k</code> held fixed.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Score with a metric that does not saturate.</b> The margin kept separating sizes after hit@3 reached 1.0.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put cost in the quality table.</b> Index tokens, tokens per query and chunk count beside hit@k and the margin.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pick from the plateau.</b> Within 3% of the best margin, the cheapest size wins.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Resample before you believe a winner.</b> Random halves separate a real gap from noise at this sample size.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Tune overlap last.</b> It moved the margin by 2% while size moved it almost threefold.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Refuse the copied default</h4><p>Size depends on fact density, question specificity, the embedding model, structure, and <code>k</code> with the budget.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Build the labelled set</h4><p>Questions plus a gold string; real user queries are the best source.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Score two ways</h4><p>hit@k saturates; the margin keeps separating sizes after it does.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Put cost beside quality</h4><p>Tokens per query approach size × <code>k</code>: 192 at 64, 2,304 at 768.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Choose on the plateau</h4><p>Within 3% of the best margin, cheapest wins; random halves turn hair-thin wins into ties.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Confirm, then move on</h4><p>LLM judges on the survivors; a flat curve sends you to retrieval or reranking.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Experiment design</strong></td><td>14 questions over 8 sections, eight sizes from 64 to 768, overlap 15%, <code>k = 3</code>, one variable at a time.</td></tr>
+            <tr><td><strong>Metrics</strong></td><td>hit@k, the margin, and a cut gold string counted as a failure.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Index tokens paid once; tokens per query paid on every request.</td></tr>
+            <tr><td><strong>Statistics</strong></td><td>The 3% plateau rule; six random halves where 96 beat 64 by at most 0.0006.</td></tr>
+            <tr><td><strong>Answer quality</strong></td><td>GPT-3.5 Turbo answers, GPT-4o judges faithfulness and relevancy at 128 and 256.</td></tr>
+            <tr><td><strong>Beyond one size</strong></td><td>Small-to-big retrieval with parents (T5.6) or neighbour expansion (T6.3).</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The replayed sweep comes from 8 sections, 14 questions and <code>all-MiniLM-L6-v2</code>; the notebook’s OpenAI embeddings would give other margins, and none of these numbers transfers to the handbook. The notebook does not run as committed: it stops at its corpus cell on an undefined name and two later cells fail, so the replay reused its scoring and plateau code outside the notebook. <code>k</code> was fixed at 3; a thorough sweep varies both. The Larkspur sweep is a plan to propose, not a result.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Choosing chunk size</h4>
+            <p class="small muted">The sweep: labelled questions, eight sizes, hit@3, the margin, tokens per query, the plateau rule and random halves.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/mandatory/notebook/04a_choosing_chunk_size.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/mandatory/notebook/04a_choosing_chunk_size.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Chunk size with LlamaIndex judges</h4>
+            <p class="small muted">Faithfulness, relevancy and response time at chunk sizes 128 and 256.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/04b_choose_chunk_size_llamaindex.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/04b_choose_chunk_size_llamaindex.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The mandatory notebook does not run as committed: it stops at its corpus cell on an undefined name, and two later cells fail. The optional notebook makes live calls to GPT-3.5 Turbo and GPT-4o against your API key and quota.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Choose chunk size by sweeping it on a labelled set with everything else fixed. Score hit@k and the margin, and put index tokens and tokens per query in the same table.</li>
+            <li>Take the plateau, not the peak: keep sizes within 3% of the best margin and pick the cheapest. A size that wins resampled halves by a hair is still a tie. Tune overlap afterwards at 10 to 20% of the size.</li>
+            <li>A flat curve means chunk size is not the bottleneck. When small chunks win precision and large ones completeness, index small and return the parent.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the chunk-size sweep score each setting with a margin as well as hit at k?</summary>
+          <div class="a"><p>Hit@k saturates at 1.0, and after that it cannot tell settings apart. In the replayed sweep hit@3 was 1.0 at every size, while the margin, how much closer the best correct chunk is to the question than the best wrong one, fell from 0.289 to 0.106 and kept separating them.</p></div>
+        </details>
+        <details>
+          <summary>Three sizes land within 3% of the best margin, and the winner changes when you re-score them on random halves of the labelled set. Which size do you pick?</summary>
+          <div class="a"><p>The cheapest of the three. Taking the plateau rather than the peak already points there, and a winner that changes between halves means the sizes are indistinguishable at this sample size. Cost is what separates them: tokens per query are paid on every request.</p></div>
+        </details>
+        <details>
+          <summary>You must chunk long prose reports that shift topic often and carry no markup. Which strategy fits, and what do you watch for?</summary>
+          <div class="a"><p>Semantic chunking, which puts boundaries where the embedding distance jumps. It costs one embedding per sentence at index time. Watch its relative threshold and its unbounded chunk size, and read the chunks, since its cuts can land beside the topic changes.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next: T5.4 changes the embedding model, and every chunk this module produced has to be embedded again.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Choosing chunk size empirically: retrieval quality, faithfulness, latency · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+<script>
+(function(){
+  var sz=document.getElementById('c-size'),k=document.getElementById('c-k');
+  var oSz=document.getElementById('o-size'),oK=document.getElementById('o-k'),
+      oTok=document.getElementById('o-tok'),oX=document.getElementById('o-x'),
+      oRt=document.getElementById('o-rt'),oRc=document.getElementById('o-rc'),
+      oRm=document.getElementById('o-rm'),oBench=document.getElementById('o-bench');
+  var pBig=document.getElementById('p-big'),pPick=document.getElementById('p-pick');
+  // The lesson's replayed sweep (all-MiniLM-L6-v2, overlap 15%, k = 3).
+  var replay={64:[9,'0.2884',162],96:[8,'0.2887',162],128:[4,'0.1769',331],192:[3,'0.1543',480],256:[2,'0.1288',669],384:[2,'0.1058',744],512:[1,'none',1338],768:[1,'none',1338]};
+  var fmt=function(n){return n.toLocaleString('en-US');};
+  function render(){
+    var S=+sz.value,K=+k.value,T=S*K;
+    oSz.textContent=S;oK.textContent=K;
+    oTok.textContent=fmt(T);
+    oX.textContent=(T/192).toFixed(1)+'×';
+    var r=(K===3)?replay[S]:null;
+    oRt.textContent=r?fmt(r[2]):'not swept';
+    oRc.textContent=r?r[0]:'not swept';
+    oRm.textContent=r?r[1]:'not swept';
+    oBench.innerHTML='Tokens per query, full chunks = chunk size × k = '+fmt(S)+' × '+K+' = <b>'+fmt(T)+' tokens on every request</b>. '
+      +'The replay measured the median chunk, so small sizes cost less than the bound: at 64 and 96 tokens the median chunk was 54 tokens.';
+    pBig.classList.toggle('on',S===768&&K===3);
+    pPick.classList.toggle('on',S===64&&K===3);
+  }
+  [sz,k].forEach(function(el){el.addEventListener('input',render);});
+  pBig.addEventListener('click',function(){sz.value=768;k.value=3;render();});
+  pPick.addEventListener('click',function(){sz.value=64;k.value=3;render();});
+  render();
+})();
+</script>
+</body>
+</html>
