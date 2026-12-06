@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blackboard architectures — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How a blackboard controller coordinates specialists through one shared board, the three ways an LLM controller fails, and the guards that stop each one in code.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Multi-Agent Systems</span><span class="c-mid">/</span><span>T11.2</span><span class="c-mid">Collaboration, Control &amp; Parallel Agents</span><span class="c-sm">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T11.2 · Lesson 1</div>
+    <h1>Blackboard architectures</h1>
+    <p class="standfirst">A controller that re-reads a shared board after every post can skip the branch a fixed pipeline always pays for. This guide covers the blackboard loop, the three ways an LLM controller goes wrong, the guards that stop each one in code, and how to explain the choice in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T11 Multi-Agent Systems</b></span>
+      <span>Module <b>T11.2 Collaboration, Control &amp; Parallel Agents</b></span>
+      <span>Based on <b>HEARSAY-II</b> (Erman et al., 1980)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A blackboard earns its controller calls only when <em>the order of work depends on what earlier steps find</em>. When the order is known before the run, a pipeline or a fan-out is cheaper and easier to test.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Pipeline or blackboard</a>
+      <a href="#s3"><span class="n">03</span> The blackboard loop</a>
+      <a href="#s4"><span class="n">04</span> Guarding the controller</a>
+      <a href="#s5"><span class="n">05</span> Costs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: the next step depends on a finding</h2></div>
+        <p>T11.1 built supervisors and handoffs, where one agent passes control to the next. This lesson adds shared state: several specialists contribute to one record, and something decides who goes next.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur’s support team gets an escalation: a customer says their server went down twice this week. <strong>If the outages pushed availability below the 99.95% SLA</strong>, draft a service-credit reply. Otherwise, draft a reply that points to the status page and the root-cause report.</p>
+        </div>
+        <p>A fixed pipeline of analysts runs the credits analyst and the status analyst on every escalation, because its edges cannot skip a node. Half that work is wasted on each request, and the writer has to ignore one of the two reports. The next step depends on what the first analyst finds, and the pipeline fixed its order before the run started.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do several specialists cooperate when the order of work is only known once an earlier specialist has posted its finding, and how do you stop the part that decides the order from looping, stalling or naming a step that cannot run?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to coordinate specialists</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Shape A</span>
+            <h3>Fixed pipeline</h3>
+            <ul>
+              <li>The graph’s edges set the order before the run.</li>
+              <li>The intro notebook’s pipeline runs news, technical, financial and writer on every request.</li>
+              <li>No extra model calls and the same path every run.</li>
+              <li>Cannot skip a branch, so it fails an either/or request by structure.</li>
+            </ul>
+            <p class="fitline">Main risk: <b>wasted branches</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Shape B</span>
+            <h3>Blackboard with a controller</h3>
+            <ul>
+              <li>Specialists never call each other. Each reads the board, does its job and appends its result.</li>
+              <li>A controller reads the whole board after every contribution and picks the next specialist, or <code>FINISH</code>.</li>
+              <li>Can run one branch, chosen after the earlier post lands.</li>
+              <li>Can fail by judgment, because the controller is an LLM.</li>
+            </ul>
+            <p class="fitline">Main risk: <b>runaway or wrong choices</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">The deciding question is when the next step becomes known:</p>
+        <ol>
+          <li><strong>Is the order known before the run?</strong> If not, use a blackboard: the controller re-decides every turn.</li>
+          <li><strong>If it is known, are the steps independent?</strong> Then fan out (lesson 5 of T11.2).</li>
+          <li><strong>Known and dependent?</strong> A fixed pipeline.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Fixed pipeline</th><th>Fan-out</th><th>Blackboard</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Who decides order</strong></td><td>The graph’s edges</td><td>The graph’s edges</td><td>An LLM controller, every turn</td></tr>
+            <tr><td><strong>Can skip a branch</strong></td><td>No</td><td>No</td><td>Yes</td></tr>
+            <tr><td><strong>Extra model calls</strong></td><td>None</td><td>None</td><td>Up to <code>k + 1</code></td></tr>
+            <tr><td><strong>Same path every run</strong></td><td>Yes</td><td>Yes</td><td>No</td></tr>
+            <tr><td><strong>Main risk</strong></td><td>Wasted branches</td><td>Joins and shared keys</td><td>Runaway or wrong choices</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Use a blackboard for diagnosis, triage and research with verification.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The blackboard loop</h2></div>
+        <p>A <strong>blackboard system</strong> coordinates specialists through one shared store, the <strong>blackboard</strong>. The design comes from the HEARSAY-II speech-understanding system (Erman et al., 1980). There the specialists watched the board for their own trigger conditions and a scheduler chose among them. In this lesson’s implementations the controller does all the watching.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="The blackboard loop: a request goes to the controller, which reads the board and picks one specialist; the specialist posts to the blackboard; the controller re-reads the board after every post and either picks the next specialist or returns FINISH with a reply; a code cap forces FINISH after six specialist calls">
+            <defs>
+              <marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a1n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="a1w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- request -->
+            <rect x="6" y="100" width="110" height="46" rx="8" class="dg-node"/>
+            <text x="61" y="127" text-anchor="middle" class="dg-label">request</text>
+            <line x1="116" y1="123" x2="150" y2="123" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <!-- controller: "picks next or FINISH" 20 chars => 168 -->
+            <rect x="154" y="88" width="190" height="70" rx="8" class="dg-nodeB"/>
+            <text x="249" y="108" text-anchor="middle" class="dg-label" fill="#0B7A5C">controller</text>
+            <text x="249" y="126" text-anchor="middle" class="dg-label" fill="#0B7A5C">reads whole board</text>
+            <text x="249" y="144" text-anchor="middle" class="dg-label" fill="#0B7A5C">picks next or FINISH</text>
+            <!-- reply -->
+            <rect x="174" y="6" width="150" height="40" rx="8" class="dg-node"/>
+            <text x="249" y="31" text-anchor="middle" class="dg-label">reply</text>
+            <line x1="249" y1="88" x2="249" y2="50" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1n)"/>
+            <text x="258" y="73" class="dg-label" fill="#0B7A5C">FINISH</text>
+            <!-- specialists -->
+            <line x1="344" y1="115" x2="406" y2="83" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1n)"/>
+            <text x="352" y="84" class="dg-label" fill="#0B7A5C">next</text>
+            <rect x="410" y="14" width="200" height="34" rx="8" class="dg-node"/>
+            <text x="510" y="35" text-anchor="middle" class="dg-label">incident analyst</text>
+            <rect x="410" y="56" width="200" height="34" rx="8" class="dg-node"/>
+            <text x="510" y="77" text-anchor="middle" class="dg-label">credits analyst</text>
+            <rect x="410" y="98" width="200" height="34" rx="8" class="dg-node"/>
+            <text x="510" y="119" text-anchor="middle" class="dg-label">status analyst</text>
+            <rect x="410" y="140" width="200" height="34" rx="8" class="dg-node"/>
+            <text x="510" y="161" text-anchor="middle" class="dg-label">writer</text>
+            <!-- posts -->
+            <line x1="610" y1="94" x2="686" y2="104" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <text x="626" y="88" class="dg-label">posts</text>
+            <!-- blackboard: "request, findings," 18 => 153.6 -->
+            <rect x="690" y="60" width="200" height="90" rx="8" class="dg-node"/>
+            <text x="790" y="90" text-anchor="middle" class="dg-label">blackboard</text>
+            <text x="790" y="110" text-anchor="middle" class="dg-label">request, findings,</text>
+            <text x="790" y="128" text-anchor="middle" class="dg-label">drafts, in order</text>
+            <!-- re-read path -->
+            <path d="M 790 150 L 790 232 L 300 232 L 300 162" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1n)"/>
+            <text x="545" y="224" text-anchor="middle" class="dg-label" fill="#0B7A5C">controller re-reads after every post</text>
+            <!-- cap: "6 specialists, FINISH" 21 => 175 -->
+            <rect x="6" y="176" width="210" height="50" rx="8" class="dg-warn"/>
+            <text x="111" y="196" text-anchor="middle" class="dg-label" fill="#9A4A0A">cap in code: after</text>
+            <text x="111" y="214" text-anchor="middle" class="dg-label" fill="#9A4A0A">6 specialists, FINISH</text>
+            <line x1="150" y1="176" x2="186" y2="162" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a1w)"/>
+          </svg>
+          <figcaption>The blackboard loop. Every specialist turn sits between two controller turns, and only the controller decides order.</figcaption>
+        </figure>
+
+        <p>The controller is the only part that decides order. The specialists stay narrow, and adding one means adding a node and a name the controller may choose. Nothing else is rewired.</p>
+
+        <h3>The Larkspur escalation, post by post</h3>
+        <p class="muted small">A scripted trace with three specialists. The facts come from the Larkspur handbook’s SLA and outage pages; the counts track specialist calls and controller model calls separately.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Post the request</h4>
+            <p>The board holds the request and the customer’s account and region. With no findings yet, the controller calls the incident analyst. <strong>0 specialist, 1 controller.</strong></p>
+          </div>
+          <div class="step">
+            <h4>The incident analyst posts</h4>
+            <p>It posts what the status page probes recorded for the region this month, and the month’s availability. Availability is below 99.95%, so the controller calls the credits analyst and skips the status analyst. <strong>1 specialist, 2 controller.</strong></p>
+          </div>
+          <div class="step">
+            <h4>The credits analyst posts</h4>
+            <p>Credits of 10% of that month’s server charges in the region, or 25% below 99.0%, claimed through a Billing ticket within 30 days. A finding and the credit rule are on the board, so the controller calls the writer. <strong>2 specialist, 3 controller.</strong></p>
+          </div>
+          <div class="step">
+            <h4>The writer posts a draft</h4>
+            <p>A service-credit reply built only from the two posts above. A draft exists, so the controller returns <code>FINISH</code>. <strong>3 specialist, 4 controller.</strong></p>
+          </div>
+          <div class="step">
+            <h4>Check the run in code</h4>
+            <p>Exactly one of the two analysts ran, it matches the availability figure, and the run stayed under the call cap. Had availability stayed at or above 99.95%, the status analyst would post the status-page link and the 72-hour root-cause report instead, at the same cost.</p>
+          </div>
+        </div>
+
+        <h3>Grading the branch in code</h3>
+        <p>The intro notebook gives both shapes one either/or request: find the latest news about a company, then run a technical analysis if the news is neutral or positive, or a financial analysis if it is negative. It does not ask another model whether the instruction was followed. It computes two checks from <code>steps</code>, the list of specialists that ran. To grade the branch, it classifies the news post’s sentiment once with a narrow structured-output call: negative expects the financial analyst, anything else the technical one.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Fixed pipeline</th><th>Blackboard</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Order of work</strong></td><td>news, technical, financial, writer</td><td>controller, news, controller, one analyst, controller, writer, controller</td></tr>
+            <tr><td><strong>Branches that run</strong></td><td>Both, on every request</td><td>One, chosen after the news post lands</td></tr>
+            <tr><td><strong>Followed the either/or</strong></td><td>Never: both branches run by construction</td><td>Whatever this run’s controller chose</td></tr>
+            <tr><td><strong>Correct branch</strong></td><td>Never, for the same reason</td><td>Checked against the sentiment label from the news post</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Why the check runs every time</span>
+          <p>A run where the controller calls both analysts, or the wrong one, shows up as a failed check instead of a plausible report. That is why the check runs on every run rather than once.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Guarding an LLM controller</h2></div>
+        <p>A controller that re-decides at every step can also loop, stall or name a step that cannot run yet. The lesson names the three failures and reuses the names:</p>
+        <ul>
+          <li><strong>Phantom route</strong>: the controller names a specialist that does not exist.</li>
+          <li><strong>Premature step</strong>: it names a real specialist whose input is not on the board yet, such as a writer with no findings.</li>
+          <li><strong>Runaway controller</strong>: it keeps choosing specialists and never returns <code>FINISH</code>.</li>
+        </ul>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Guards around the controller: its structured decision passes a typed Literal check, a precondition check that can override with a rule-based choice, and a call cap in code before the next specialist runs; structured posts let code read the board, and recursion_limit is only a backstop that ends the run with an error">
+            <defs>
+              <marker id="a2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="a2w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- controller: "structured output" 17 => 146.4 -->
+            <rect x="6" y="66" width="160" height="60" rx="8" class="dg-nodeB"/>
+            <text x="86" y="92" text-anchor="middle" class="dg-label" fill="#0B7A5C">LLM controller</text>
+            <text x="86" y="110" text-anchor="middle" class="dg-label" fill="#0B7A5C">structured output</text>
+            <line x1="166" y1="96" x2="196" y2="96" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2n)"/>
+            <!-- literal: "names + FINISH only" 19 => 160.8 -->
+            <rect x="200" y="60" width="180" height="72" rx="8" class="dg-node"/>
+            <text x="290" y="82" text-anchor="middle" class="dg-label">1 typed Literal</text>
+            <text x="290" y="100" text-anchor="middle" class="dg-label">names + FINISH only</text>
+            <text x="290" y="118" text-anchor="middle" class="dg-label" fill="#8A90A0">vs phantom route</text>
+            <line x1="380" y1="96" x2="406" y2="96" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <!-- precondition: "2 precondition check" 20 => 168 -->
+            <rect x="410" y="60" width="190" height="72" rx="8" class="dg-node"/>
+            <text x="505" y="82" text-anchor="middle" class="dg-label">2 precondition check</text>
+            <text x="505" y="100" text-anchor="middle" class="dg-label">input on the board?</text>
+            <text x="505" y="118" text-anchor="middle" class="dg-label" fill="#8A90A0">vs premature step</text>
+            <!-- override above -->
+            <rect x="410" y="4" width="190" height="40" rx="8" class="dg-nodeB"/>
+            <text x="505" y="29" text-anchor="middle" class="dg-label" fill="#0B7A5C">rule_based_next()</text>
+            <line x1="490" y1="60" x2="490" y2="48" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2n)"/>
+            <text x="610" y="29" class="dg-label" fill="#0B7A5C">override, counted</text>
+            <line x1="600" y1="96" x2="626" y2="96" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <!-- cap: "research team: 12" 18 => 153.6 -->
+            <rect x="630" y="60" width="180" height="72" rx="8" class="dg-warn"/>
+            <text x="720" y="82" text-anchor="middle" class="dg-label" fill="#9A4A0A">3 cap in code</text>
+            <text x="720" y="100" text-anchor="middle" class="dg-label" fill="#9A4A0A">intro: 6 calls</text>
+            <text x="720" y="118" text-anchor="middle" class="dg-label" fill="#9A4A0A">research team: 12</text>
+            <line x1="720" y1="132" x2="720" y2="158" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <!-- next specialist -->
+            <rect x="630" y="162" width="180" height="46" rx="8" class="dg-node"/>
+            <text x="720" y="183" text-anchor="middle" class="dg-label">next specialist</text>
+            <text x="720" y="199" text-anchor="middle" class="dg-label">or clean FINISH</text>
+            <!-- structured posts: "agent, type, content" 20 => 168 -->
+            <rect x="6" y="162" width="190" height="46" rx="8" class="dg-node"/>
+            <text x="101" y="183" text-anchor="middle" class="dg-label">4 structured posts</text>
+            <text x="101" y="199" text-anchor="middle" class="dg-label">agent, type, content</text>
+            <!-- backstop: "backstop: recursion_limit 20 / 40" 33 => 261.6 -->
+            <rect x="236" y="162" width="350" height="46" rx="8" class="dg-warn"/>
+            <text x="411" y="183" text-anchor="middle" class="dg-label" fill="#9A4A0A">backstop: recursion_limit 20 / 40</text>
+            <text x="411" y="199" text-anchor="middle" class="dg-label" fill="#9A4A0A">ends the run with an error</text>
+          </svg>
+          <figcaption>Four guards in code. The call cap gives a clean stop; <code>recursion_limit</code> only ends a run that slipped past it.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>A typed decision stops the phantom route</h4>
+            <p>The decision field is a <code>Literal</code> of the specialist names plus <code>FINISH</code>, so the model can only name a real node. The node writes the decision to state, and a separate, pure routing function reads it.</p>
+          </div>
+          <div class="step">
+            <h4>Preconditions checked in code stop the premature step</h4>
+            <p>In the research team, <code>precondition_problem()</code> rejects impossible choices and <code>rule_based_next()</code> substitutes the rule-based choice. Every override is printed and counted.</p>
+          </div>
+          <div class="step">
+            <h4>A cap in code stops the runaway controller</h4>
+            <p>The intro notebook’s controller returns <code>FINISH</code> without calling the model once <code>MAX_SPECIALIST_CALLS = 6</code> specialists have run (the research team allows 12 contributions). LangGraph’s <code>recursion_limit</code> (20 in the intro, 40 in the research team) is only the backstop: it ends the run with an error rather than a clean stop.</p>
+          </div>
+          <div class="step">
+            <h4>Structured contributions let code read the board</h4>
+            <p>Posts in the research team are records with <code>agent</code>, <code>type</code> and <code>content</code>. Code can then tell a finding from a fact-check from a draft, and pair each finding with its own verdict.</p>
+          </div>
+        </div>
+
+        <p>Specialists that search must execute their tool. The intro notebook runs each analyst as a small <code>create_agent</code> loop. Binding a tool to the model alone only lets the model request a search, and nothing runs it.</p>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: an ungrounded fact-check</span>
+          <p>The research team’s Researcher and Fact-Checker have no search tool. The Fact-Checker judges clarity and internal consistency, and a fluent but wrong finding can still come out <code>verified</code>. Give the Researcher sources and have the Fact-Checker compare claims against them before trusting the label.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>What the controller costs, and how it fails</h2></div>
+        <p>Every specialist turn sits between two controller turns. A run with <code>k</code> specialists makes up to <code>k + 1</code> controller calls on top of the specialists’ own:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Run</th><th>Specialist calls</th><th>Controller model calls</th></tr></thead>
+          <tbody>
+            <tr><td>Incident analyst, credits analyst, writer</td><td class="num">3</td><td class="num">4</td></tr>
+            <tr><td>Pipeline running both analysts</td><td class="num">4</td><td class="num">0</td></tr>
+            <tr><td>Intro notebook at its cap</td><td class="num">6</td><td>6 (the seventh decision is made in code)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Each specialist counts as one call even when its own tool loop makes more. The first two rows are illustrative.</p>
+        <p>The blackboard saves a specialist and pays for it in controller calls. That trade pays when the skipped specialist is expensive, such as a search loop, or when its output would mislead the writer.</p>
+        <p>Traces are harder to read than a pipeline’s, because the path changes from run to run. In the research team a fact-check that flags a finding sends the controller back to the Researcher, a loop-back no edge in the graph spells out. The notebook counts loop-backs and overrides from the final board. A run with zero loop-backs is valid: every finding passed its first check.</p>
+
+        <h3>Planted cases for the guards</h3>
+        <p class="muted small">From the research-team notebook, which feeds hand-written boards to its pure guard functions with no model call. A scratch run of that cell passes all six checks.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Planted case</th><th>What the guard returned</th><th>Guard</th></tr></thead>
+          <tbody>
+            <tr><td>Fact-Checker chosen on an empty board</td><td>Refused: there is no finding to check</td><td>Precondition</td></tr>
+            <tr><td>Outline-Writer chosen with 1 verified finding</td><td>Refused: fewer than 2 verified findings</td><td>Precondition</td></tr>
+            <tr><td><code>FINISH</code> chosen with no draft</td><td>Refused: there is no draft yet</td><td>Precondition</td></tr>
+            <tr><td>A flagged finding followed by its revision</td><td>Only the revision counts as verified</td><td>Structured posts</td></tr>
+            <tr><td>Fallback after an unchecked finding</td><td>Fact-Checker</td><td>Rule-based next step</td></tr>
+            <tr><td>Fallback after a <code>needs_revision</code> verdict</td><td>Researcher</td><td>Rule-based next step</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failures, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Phantom route</div>
+            <span class="k">Risk</span>
+            <p class="small">The controller names a specialist that does not exist.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The decision is a <code>Literal</code> of the specialist names plus <code>FINISH</code>, read by a pure routing function.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">The schema itself rejects any other name, so no route outside the set reaches the graph.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Premature step</div>
+            <span class="k">Risk</span>
+            <p class="small">A real specialist is named before its input is on the board, such as a writer with no findings.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>precondition_problem()</code> refuses it and <code>rule_based_next()</code> substitutes a valid choice.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Feed hand-written boards to the pure functions with no model call, as the planted cases above do.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Runaway controller</div>
+            <span class="k">Risk</span>
+            <p class="small">It keeps choosing specialists and never returns <code>FINISH</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">After <code>MAX_SPECIALIST_CALLS = 6</code>, the controller returns <code>FINISH</code> without calling the model.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check the call cap in code on every run; <code>recursion_limit</code> is only the backstop and ends in an error.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Let only the controller decide order.</b> Specialists read the board, do one job and post. Adding one means a new node and a new name in the controller’s choice set, and nothing else is rewired.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Type the decision, route in pure code.</b> A <code>Literal</code> of names plus <code>FINISH</code>, written to state and read by a separate routing function that needs no model.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check preconditions and count overrides.</b> An impossible choice is refused, replaced by a rule-based one, and printed so the override rate is visible.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Stop cleanly with a cap of your own.</b> The intro controller returns <code>FINISH</code> after 6 specialists without asking the model. <code>recursion_limit</code> stays as the backstop that ends in an error.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Grade the branch from <code>steps</code>.</b> The intro notebook computes whether the either/or was followed and whether the right analyst ran, instead of asking another model.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make specialists that search run their tool.</b> A small <code>create_agent</code> loop executes the search; a tool bound to the model alone is only a request.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Ask when the order is known</h4><p>Before the run: pipeline or fan-out. Only after an earlier finding: blackboard.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Describe the loop</h4><p>One shared board, narrow specialists that post, and a controller that re-reads the board after every post.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the three failures</h4><p>Phantom route, premature step, runaway controller.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Guard each in code</h4><p>A typed <code>Literal</code>, precondition checks with a rule-based fallback, a call cap, structured posts.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Price the controller</h4><p>Up to <code>k + 1</code> controller calls for <code>k</code> specialists, worth it when the skipped branch is expensive or misleading.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Check every run</h4><p>Compute from <code>steps</code> that exactly one branch ran and that it matches the finding.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Control flow</strong></td><td>Controller node writes a typed decision to state; a pure routing function dispatches; the board is the only channel between specialists.</td></tr>
+            <tr><td><strong>Safety</strong></td><td>Literal choice set, <code>precondition_problem()</code> and <code>rule_based_next()</code>, <code>MAX_SPECIALIST_CALLS</code>, <code>recursion_limit</code> as backstop.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Specialist calls plus up to <code>k + 1</code> controller calls; the Larkspur run is 3 specialist and 4 controller calls.</td></tr>
+            <tr><td><strong>Grounding</strong></td><td>Specialists that search run their tool; a fact-checker with no sources only judges clarity and consistency.</td></tr>
+            <tr><td><strong>Observability</strong></td><td>Steps taken, overrides and loop-backs counted from the final board; paths differ from run to run.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebooks ship without outputs, so the lesson reports only what the code computes, not how often a real controller picks the right branch. The planted guard cases come from a scratch run of the research team’s pure functions with no model call: they show the guards work, not how often a model triggers them. The Larkspur escalation and the first two cost rows are scripted illustrations built from the handbook; no notebook runs that escalation. Grounding the Fact-Checker in sources is an extension to propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Blackboard intro</h4>
+            <p class="small muted">The news either/or request through a fixed pipeline and a blackboard, the <code>MAX_SPECIALIST_CALLS = 6</code> cap and the checks computed from <code>steps</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/01a_blackboard_intro.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/01a_blackboard_intro.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Blackboard research team</h4>
+            <p class="small muted">Structured posts, precondition guards with a rule-based fallback, loop-backs and the planted-case checks.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/optional/notebook/01b_blackboard_research_team.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/optional/notebook/01b_blackboard_research_team.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live model calls, and the intro’s analysts make live searches, against your API keys and quotas. The controller’s choices vary from run to run.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A blackboard coordinates specialists through one shared store, and only the controller decides order. It can pick one branch from what earlier posts found, where a fixed pipeline runs every branch by construction.</li>
+            <li>Guard the controller in code: a typed <code>Literal</code> choice against phantom routes, precondition checks against premature steps, and a specialist-call cap against a runaway controller. <code>recursion_limit</code> is only the backstop, because it ends the run with an error.</li>
+            <li>A run with <code>k</code> specialists makes up to <code>k + 1</code> controller calls, and its path changes from run to run. When the order is known before the run, a pipeline or fan-out is cheaper and easier to test.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>A request asks for a technical or a financial analysis depending on the news sentiment. Why does the fixed pipeline never follow it, while the blackboard can?</summary>
+          <div class="a"><p>The pipeline’s edges cannot skip a node, so news, technical, financial and writer run on every request and both analyses always happen. The blackboard controller reads the news analyst’s post and then picks one branch. It can still choose wrong, because it is an LLM, and the implementation computes the check from <code>steps</code> on every run.</p></div>
+        </details>
+        <details>
+          <summary>In the Larkspur escalation, the incident analyst posts that availability stayed above the 99.95% SLA. Which specialists should run next?</summary>
+          <div class="a"><p>The status analyst, not the credits analyst, and then the writer drafts a reply that points to the status page and the root-cause report. That run makes three specialist calls and four controller calls. A fixed pipeline would pay for both analysts on every escalation.</p></div>
+        </details>
+        <details>
+          <summary>A controller keeps picking specialists and never returns FINISH. What stops the run, and why is that better than relying on recursion_limit?</summary>
+          <div class="a"><p>A cap in code: once <code>MAX_SPECIALIST_CALLS = 6</code> specialists have run, the controller returns <code>FINISH</code> without calling the model, and the run ends with a reply. <code>recursion_limit = 20</code> is only the backstop, and it ends the run with an error rather than a clean stop.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T11.2: lesson 2, debate, swaps cooperation for disagreement: two agents argue opposite sides and a judge weighs them.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Blackboard architectures · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

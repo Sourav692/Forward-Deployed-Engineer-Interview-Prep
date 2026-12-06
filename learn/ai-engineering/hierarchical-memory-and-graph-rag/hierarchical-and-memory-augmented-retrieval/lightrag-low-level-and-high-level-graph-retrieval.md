@@ -13,6 +13,11 @@
 > - **Trace** which entities, edges and passages each route adds to the context.
 > - **Diagnose** a graph that merged two products, lost a relation's direction or kept a withdrawn policy.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/lightrag-low-level-and-high-level-graph-retrieval.html
+title: LightRAG: low-level and high-level graph retrieval
+```
+
 Lesson 1 of T13.1 summarised the handbook into a tree, and lesson 2 of T13.1 wrote search clues from a memory of it. Both help with themes. Neither records how two things in the handbook relate.
 
 A Larkspur customer asks *How does cancellation affect export?* The export passage explains where to click, and the retention passage says cancelled data is kept for 30 days and then deleted. The answer is the link between them: export before the window closes. A flat index may rank the export procedure first and leave the retention rule below the cut, because the procedure never mentions cancellation.

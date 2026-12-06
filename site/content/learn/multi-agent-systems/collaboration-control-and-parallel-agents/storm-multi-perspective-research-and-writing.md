@@ -13,6 +13,11 @@
 > - **Calculate** a run's model calls from its parameters before it starts, and its latency once the interviews run in parallel.
 > - **Identify** where retrieval has to plug in before the article's facts can be trusted.
 
+```guide
+src: /guides/rag/multi-agent-systems/collaboration-control-and-parallel-agents/storm-multi-perspective-research-and-writing.html
+title: STORM: multi-perspective research and writing
+```
+
 Larkspur's documentation team wants a help-centre article on what happens to an account when a customer cancels. A single "write an article about cancelling" prompt returns fluent, generic prose from one angle. It mentions refunds in a sentence, skips the 30-day data-retention window entirely, and no one can tell which claim came from where.
 
 Lesson 2 of T11.2 used two perspectives to argue toward a decision. STORM uses several perspectives that cooperate, to research a topic before anyone writes about it.

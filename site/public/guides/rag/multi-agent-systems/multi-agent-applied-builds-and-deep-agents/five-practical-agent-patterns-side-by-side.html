@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Five practical agent patterns, side by side — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Workflow, supervisor, fan-out, generator-critic and handoffs compared by who decides the next step, with the failure and the cap each one needs. An interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Multi-Agent Systems</span><span class="c-mid">/</span><span>T11.3</span><span class="c-mid">Multi-Agent Applied Builds</span><span class="c-sm">/</span><span class="c-sm">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T11.3 · Lesson 5 · Optional</div>
+    <h1>Five practical agent patterns, side by side</h1>
+    <p class="standfirst">A fixed workflow, a supervisor, parallel workers, a refinement loop and handoffs: the five coordination patterns the earlier builds of T11.3 are made from. This guide asks who decides the next step in each, follows one two-part customer message through all five, and names the failure and the cap each one needs.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T11 Multi-Agent Systems</b></span>
+      <span>Module <b>T11.3 Multi-Agent Applied Builds</b></span>
+      <span>Lesson <b>5 of T11.3</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The patterns differ in <em>who picks the next step</em>. The more of that choice a model makes, the more paths the system can take, and the more it needs <em>a cap in code</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Who decides next</a>
+      <a href="#s3"><span class="n">03</span> Code decides</a>
+      <a href="#s4"><span class="n">04</span> A model decides</a>
+      <a href="#s5"><span class="n">05</span> One message, five ways</a>
+      <a href="#s6"><span class="n">06</span> Choosing a pattern</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: one message that asks for two things</h2></div>
+        <p>Lessons 1 to 4 of T11.3 built whole systems. This lesson steps back to the five coordination patterns they are made from, one notebook each, every agent a prebuilt <code>create_agent</code>.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example (scripted)</span>
+          <p>Priya’s team bought a Larkspur annual plan 20 days ago and has used 40 GB of outbound traffic. She writes: “We’re cancelling. Please refund the annual plan, and tell us how to export our database before you delete anything.”</p>
+        </div>
+        <p>The handbook answers both halves:</p>
+        <ul>
+          <li>A <strong>full refund</strong> is allowed within <strong>30 days</strong> of purchase under <strong>100 GB</strong>, and takes <strong>5 to 10 business days</strong> to appear.</li>
+          <li><strong>Exports</strong> run from Settings, then Data, and a cancelled plan’s data is kept for <strong>30 days</strong>.</li>
+        </ul>
+        <p>Priya and her message are a scripted example; the mechanisms come from the notebooks.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>What does each coordination pattern do with the second half of the request, what does it cost in model calls, and which cap keeps it from running away?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Who decides the next step</h2></div>
+        <p>Every pattern here calls a model several times. They differ in who chooses what runs next:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Pattern</th><th>Who picks the next step</th><th>Notebook’s example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Sequential / conditional workflow</strong></td><td>The graph you wrote: edges and branch functions</td><td>Research, draft, review; a ticket router</td></tr>
+            <tr><td><strong>Supervisor, agents as tools</strong></td><td>A supervisor model, through tool calls</td><td>A trip planner over flight and hotel agents</td></tr>
+            <tr><td><strong>Parallel fan-out / fan-in</strong></td><td>Nobody: every worker runs, then a join</td><td>Three product analysts and a lead</td></tr>
+            <tr><td><strong>Generator–critic loop</strong></td><td>A rule in code reading the critic’s verdict</td><td>A 50-word charger description</td></tr>
+            <tr><td><strong>Handoffs</strong></td><td>The agent that holds the conversation</td><td>A storage company’s support desk</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Group A</span>
+            <h3>Code decides</h3>
+            <ul>
+              <li><strong>Workflow:</strong> edges and a branch function.</li>
+              <li><strong>Fan-out:</strong> every worker runs, then a join.</li>
+              <li><strong>Generator–critic:</strong> a rule in code reads the verdict.</li>
+              <li>Paths are known before the run.</li>
+            </ul>
+            <p class="fitline">Typical failure: <b>the input the fork did not plan for</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Group B</span>
+            <h3>A model decides</h3>
+            <ul>
+              <li><strong>Supervisor:</strong> its tool calls pick the specialists.</li>
+              <li><strong>Handoffs:</strong> the active agent passes the conversation on.</li>
+              <li>Any subset of specialists, in any order.</li>
+              <li>Only <code>recursion_limit</code> bounds the run.</li>
+            </ul>
+            <p class="fitline">Typical failure: <b>missing context, or endless handoffs</b>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Group A: the graph, a join or a code rule decides</h2></div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Sequential and conditional workflows</h4>
+            <p>A <strong>sequential</strong> workflow is plain <code>add_edge</code> calls: research, then draft, then review, for every input. Stages pass work through typed state fields (<code>notes</code>, <code>draft</code>, <code>final</code>), never through each other’s messages. Two different topics in notebook 05a both print the path <code>research → draft → review</code>; the content changes, the path cannot.</p>
+            <p>A <strong>conditional</strong> workflow adds a fork. A classifier agent with <code>response_format=ToolStrategy(TicketRoute)</code> returns a validated category, one of three <code>Literal</code> values, and <code>route_ticket</code>, plain code, maps it to a node listed in advance in <code>add_conditional_edges</code>. The agent can pick a branch; it cannot invent a fourth. Exactly one branch fires per run, so each ticket runs two nodes.</p>
+            <p class="small muted"><strong>Code as the condition:</strong> the notebook’s length gate counts the draft’s words and sends it to <code>shorten</code> only when it is over the limit. A 90-word draft takes <code>research → draft → review</code> at a limit of 150 and <code>research → draft → shorten → review</code> at 40.</p>
+          </div>
+          <div class="step">
+            <h4>Parallel fan-out and fan-in</h4>
+            <p>Notebook 05c sends one product idea to three analysts: three edges leave <code>START</code>, and <code>add_edge([...three analysts...], "product_lead")</code> is a join that runs the lead once, after all three. The lesson’s replay with stubbed agents puts all three analysts in super-step 1 and the lead in super-step 2.</p>
+            <p>Parallel writes to one field need a <strong>reducer</strong>. With <code>Annotated[list, operator.add]</code> the writes concatenate; without one, LangGraph raises <code>InvalidUpdateError: At key 'results': Can receive only one value per step</code>. When the number of workers depends on the input, a fan-out function returns one <code>Send("summarize", payload)</code> per item: five reviews start five summarize tasks, two start two, and the graph does not change.</p>
+            <p class="small muted"><strong>Trade-off:</strong> parallelism saves wall-clock time, roughly the slowest worker plus the lead. It does not save model calls: every worker pays for its own, even on a request that needed only one of them.</p>
+          </div>
+          <div class="step">
+            <h4>Generator–critic loop</h4>
+            <p>Notebook 05d starts from the acceptance criteria and splits them. Rules code can check run first; only a draft that passes all of them reaches the critic agent, which returns a validated <code>Review</code> with an <code>approved: bool</code>. <code>should_continue</code> is plain code with three exits: accept, revise, or stop at <code>MAX_REVISIONS = 3</code>.</p>
+          </div>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="The refinement loop. The generator drafts; code checks for at most 50 words, the exact price and no exclamation marks run first. Only a draft that passes reaches the critic agent. An approved draft is accepted. A draft that fails either check goes to the cap: if draft 3 has been written, the loop stops and returns the last draft, otherwise the generator revises.">
+            <defs>
+              <marker id="e1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="e1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="e1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <rect x="10" y="40" width="140" height="60" rx="8" class="dg-node"/>
+            <text x="80" y="66" text-anchor="middle" class="dg-label">generator</text>
+            <text x="80" y="84" text-anchor="middle" class="dg-label">drafts</text>
+            <line x1="150" y1="70" x2="181" y2="70" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#e1g)"/>
+            <rect x="185" y="30" width="200" height="80" rx="8" class="dg-nodeA"/>
+            <text x="285" y="53" text-anchor="middle" class="dg-label" fill="#2F4BD8">code checks:</text>
+            <text x="285" y="69" text-anchor="middle" class="dg-label" fill="#2F4BD8">at most 50 words,</text>
+            <text x="285" y="85" text-anchor="middle" class="dg-label" fill="#2F4BD8">exact price ₹2,499,</text>
+            <text x="285" y="101" text-anchor="middle" class="dg-label" fill="#2F4BD8">no exclamation</text>
+            <line x1="385" y1="70" x2="416" y2="70" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#e1b)"/>
+            <text x="400" y="62" text-anchor="middle" class="dg-label">pass</text>
+            <rect x="420" y="40" width="180" height="60" rx="8" class="dg-nodeA"/>
+            <text x="510" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">critic agent</text>
+            <text x="510" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">approved: bool</text>
+            <line x1="600" y1="70" x2="646" y2="70" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#e1b)"/>
+            <text x="623" y="62" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="650" y="40" width="130" height="60" rx="8" class="dg-node"/>
+            <text x="715" y="74" text-anchor="middle" class="dg-label">accept</text>
+            <line x1="330" y1="110" x2="440" y2="170" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#e1a)"/>
+            <text x="350" y="148" class="dg-label">fail</text>
+            <line x1="510" y1="100" x2="510" y2="166" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#e1a)"/>
+            <text x="520" y="140" class="dg-label">no</text>
+            <rect x="420" y="170" width="220" height="52" rx="8" class="dg-warn"/>
+            <text x="530" y="192" text-anchor="middle" class="dg-label" fill="#9A4A0A">draft 3 written?</text>
+            <text x="530" y="210" text-anchor="middle" class="dg-label" fill="#9A4A0A">MAX_REVISIONS = 3</text>
+            <line x1="640" y1="196" x2="721" y2="196" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#e1a)"/>
+            <text x="680" y="188" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="725" y="170" width="190" height="52" rx="8" class="dg-node"/>
+            <text x="820" y="192" text-anchor="middle" class="dg-label">stop at cap:</text>
+            <text x="820" y="210" text-anchor="middle" class="dg-label">last draft returned</text>
+            <path d="M 420 196 L 80 196 L 80 104" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#e1g)"/>
+            <text x="200" y="188" text-anchor="middle" class="dg-label">no: revise</text>
+          </svg>
+          <figcaption>The refinement loop. A draft that breaks a code rule never costs a critic call.</figcaption>
+        </figure>
+
+        <div class="callout">
+          <span class="lbl">The cap, not the critic, ends the loop</span>
+          <p>The notebook’s proof uses a stand-in generator that writes the same 80-word draft with exclamation marks every time: 3 drafts, 3 critique entries, never approved, critic never called. A run that ends at the cap returns its last draft, which was never approved.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Group B: a supervisor or the active agent decides</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 260" role="img" aria-label="Left, a supervisor with agents as tools: the supervisor calls ask_billing_agent and ask_export_agent, and each answer comes back as a ToolMessage, so control returns to the supervisor. Right, handoffs in a swarm: triage transfers to billing, billing transfers to tech, and the receiver becomes the active agent saved by the checkpointer. Both are bounded only by recursion_limit.">
+            <defs>
+              <marker id="e2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="e2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="20" y="16" class="dg-label">SUPERVISOR, AGENTS AS TOOLS</text>
+            <rect x="130" y="28" width="190" height="52" rx="8" class="dg-nodeB"/>
+            <text x="225" y="50" text-anchor="middle" class="dg-label" fill="#0B7A5C">supervisor agent</text>
+            <text x="225" y="68" text-anchor="middle" class="dg-label" fill="#0B7A5C">picks by tool call</text>
+            <line x1="170" y1="80" x2="115" y2="146" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#e2n)"/>
+            <line x1="135" y1="150" x2="190" y2="84" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#e2g)"/>
+            <line x1="260" y1="80" x2="320" y2="146" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#e2n)"/>
+            <line x1="300" y1="150" x2="245" y2="84" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#e2g)"/>
+            <text x="225" y="128" text-anchor="middle" class="dg-label">ToolMessage</text>
+            <rect x="20" y="150" width="185" height="52" rx="8" class="dg-node"/>
+            <text x="112" y="172" text-anchor="middle" class="dg-label">ask_billing_agent</text>
+            <text x="112" y="190" text-anchor="middle" class="dg-label">billing agent</text>
+            <rect x="225" y="150" width="200" height="52" rx="8" class="dg-node"/>
+            <text x="325" y="172" text-anchor="middle" class="dg-label">ask_export_agent</text>
+            <text x="325" y="190" text-anchor="middle" class="dg-label">export agent</text>
+            <rect x="20" y="216" width="405" height="36" rx="8" class="dg-warn"/>
+            <text x="222" y="239" text-anchor="middle" class="dg-label" fill="#9A4A0A">cap: recursion_limit in the run config</text>
+            <line x1="455" y1="10" x2="455" y2="252" stroke="#DCE0E8" stroke-width="1"/>
+            <text x="480" y="16" class="dg-label">HANDOFFS IN A SWARM</text>
+            <rect x="480" y="28" width="160" height="52" rx="8" class="dg-node"/>
+            <text x="560" y="50" text-anchor="middle" class="dg-label">triage agent</text>
+            <text x="560" y="68" text-anchor="middle" class="dg-label">default active</text>
+            <rect x="700" y="28" width="210" height="52" rx="8" class="dg-nodeB"/>
+            <text x="805" y="50" text-anchor="middle" class="dg-label" fill="#0B7A5C">active_agent saved</text>
+            <text x="805" y="68" text-anchor="middle" class="dg-label" fill="#0B7A5C">by InMemorySaver</text>
+            <line x1="560" y1="80" x2="560" y2="146" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#e2n)"/>
+            <text x="572" y="118" class="dg-label">transfer_to_billing_agent</text>
+            <rect x="480" y="150" width="160" height="52" rx="8" class="dg-node"/>
+            <text x="560" y="180" text-anchor="middle" class="dg-label">billing agent</text>
+            <line x1="640" y1="176" x2="746" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#e2n)"/>
+            <rect x="750" y="150" width="160" height="52" rx="8" class="dg-node"/>
+            <text x="830" y="172" text-anchor="middle" class="dg-label">tech agent</text>
+            <text x="830" y="190" text-anchor="middle" class="dg-label">now active</text>
+            <line x1="830" y1="150" x2="830" y2="84" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#e2n)"/>
+            <rect x="480" y="216" width="430" height="36" rx="8" class="dg-warn"/>
+            <text x="695" y="239" text-anchor="middle" class="dg-label" fill="#9A4A0A">cap: recursion_limit, 10 handoffs at 10</text>
+          </svg>
+          <figcaption>Left, control returns to the supervisor after every specialist. Right, the receiver becomes the active agent and keeps the conversation.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Supervisor with agents as tools</h4>
+            <p>Notebook 05b wraps each specialist in a <code>@tool</code> that runs it and returns its last message as a string. A delegation is then an ordinary tool call and the answer comes back as a <code>ToolMessage</code>. Two details carry the design:</p>
+            <ul>
+              <li><strong>The tool’s docstring is the routing rule.</strong> “Ask the flight specialist about flights” is the only routing logic the supervisor reads.</li>
+              <li><strong>The specialist sees only the request the supervisor writes.</strong> This <strong>context isolation</strong> keeps each specialist’s prompt short, but the supervisor must pass every detail: cities, budget, or for Priya, plan type, purchase date and traffic.</li>
+            </ul>
+            <p class="small muted"><strong>The cap:</strong> <code>recursion_limit</code> in the run config. Replayed with a scripted model, answering with no specialist needs a limit of 2, and one round of delegation runs three node steps (model, tools, model) and needs a limit of 4. The notebook’s <code>recursion_limit=2</code> therefore stops the full-trip request with <code>GraphRecursionError</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Handoffs</h4>
+            <p>Notebook 05e uses <code>langgraph-swarm</code>: <code>create_handoff_tool(agent_name="billing_agent")</code> builds a <code>transfer_to_billing_agent</code> tool that returns <code>Command(goto=..., graph=Command.PARENT)</code> and sets <code>active_agent</code>, and <code>create_swarm(..., default_active_agent="triage_agent")</code> routes every new message to whoever is active. Compiled with <code>InMemorySaver</code>, the swarm saves <code>active_agent</code> per thread.</p>
+            <p>The lesson replayed the notebook’s three-turn script with a scripted model: turn 1 runs triage then billing, turn 2 starts at billing with no triage, and turn 3 hands off sideways to tech. Unlike the supervisor’s tool call, a handoff forwards the whole conversation: billing never asks for the invoice number again.</p>
+            <p class="small muted"><strong>Handoff ping-pong:</strong> no node in a swarm can say stop. If agents keep transferring to each other, only <code>recursion_limit</code> ends it: the notebook’s scripted triage, billing, tech cycle raises <code>GraphRecursionError</code> after 10 handoffs at a limit of 10.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Priya’s message through all five, and the failures</h2></div>
+        <p>Call counts assume one tool call per specialist; they follow each notebook’s graph and are not a model run.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Pattern</th><th>What happens to the export question</th><th>Model calls</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Conditional workflow</strong></td><td>The classifier picks one category, say billing; only that branch runs. The refund is answered, the export question is not.</td><td class="num">2</td></tr>
+            <tr><td><strong>Supervisor</strong></td><td>Calls the billing and export agents and combines their answers. If the request it writes leaves out “annual, 20 days, 40 GB”, billing cannot apply the 30-day rule.</td><td class="num">about 6</td></tr>
+            <tr><td><strong>Fan-out</strong></td><td>Billing and export workers run in the same super-step; the lead merges them once. A refund-only message still pays for the export worker.</td><td class="num">3 (tool-free workers)</td></tr>
+            <tr><td><strong>Generator–critic</strong></td><td>Checks the reply another pattern produced; it routes nothing. Code checks catch a missing “5 to 10 business days” or “30 days” before the critic runs.</td><td class="num">3 to accept, at most 6</td></tr>
+            <tr><td><strong>Handoffs</strong></td><td>Triage transfers to billing, which files the refund and transfers to tech for the export. Tech stays active, so “did the refund go through?” starts at tech, which must hand it back.</td><td class="num">at least 6</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Supervisor: two calls for the supervisor and two per specialist. Handoffs: triage 1, billing 3, tech 2.</p>
+
+        <h3>Priya’s reply through the generator–critic loop</h3>
+        <p>The scripted drafts are the lesson’s; the loop is the notebook’s, with code checks for “5 to 10 business days”, “30 days” and no exclamation marks.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>Draft</th><th>Code checks</th><th>Critic</th><th>Calls</th></tr></thead>
+          <tbody>
+            <tr><td>Draft 1</td><td>“Done! Your refund is on its way and your data is safe.”</td><td>Missing the refund time and the 30-day window; has an exclamation mark</td><td>Not called: the feedback is the list of failures</td><td class="num">1</td></tr>
+            <tr><td>Draft 2</td><td>Names the full refund, 5 to 10 business days, Settings then Data, and the 30-day window</td><td>All pass</td><td>Approves; the loop exits through accept</td><td class="num">3 in total</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The single-label drop</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>TicketRoute</code> holds one category, so a two-part message reaches billing or technical, never both. The reply is correct and answers half the request.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Let the classifier return a list of categories and fan out over it; the graph stays fixed.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">A two-part request in the test set, checked for both answers.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A specialist without the facts</div>
+            <span class="k">Risk</span>
+            <p class="small">Context isolation: billing sees only the request the supervisor writes, and cannot apply the 30-day rule without plan type, date and traffic.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The supervisor must pass every detail the specialist needs; a handoff forwards the whole conversation instead.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Inspect the request text in each tool call, not only the final answer.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Handoff ping-pong</div>
+            <span class="k">Risk</span>
+            <p class="small">Agents keep transferring to each other, and no node in a swarm can say stop.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>recursion_limit</code>: the scripted cycle stops after 10 handoffs at a limit of 10.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Replay a scripted triage, billing, tech cycle and assert <code>GraphRecursionError</code>.</p></div>
+          </div>
+        </div>
+        <p class="muted small">The other two typical failures: fan-out paying every worker on every request, and a refinement loop with no cap.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choosing a pattern</h2></div>
+        <p>Start with the most fixed pattern that covers the task, and move control toward a model only when the steps cannot be listed in advance:</p>
+        <div class="choice"><span class="tick">✓</span><p><b>Workflow</b> when the stages and branches are known before the run. For Priya’s desk, let the classifier return a list of categories and fan out over it, which fixes the single-label drop without giving up a fixed graph.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Supervisor</b> when a request may need any subset of specialists, and one place should write the answer.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Fan-out</b> when the work is independent and the merge rule is clear. Use <code>Send</code> when the worker count follows the input.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Generator–critic</b> when “done” can be written down and feedback can improve a draft. Put every rule code can check in code.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Handoffs</b> when a specialist should own the rest of the conversation, as in support triage.</p></div>
+        <div class="callout green">
+          <span class="lbl">The patterns combine</span>
+          <p>The research team of lesson 4 of T11.3 is a supervisor whose workers fan out and whose report passes a capped review loop. Give each model-driven choice a cap in code.</p>
+        </div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain the design in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the decider</h4><p>Graph, supervisor, join, code rule or active agent: say who picks the next step.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Start fixed</h4><p>The most fixed pattern that covers the task; move control to a model only when steps cannot be listed.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Count the calls</h4><p>2 for the conditional workflow, about 6 for the supervisor, 3 for fan-out, at least 6 for handoffs.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Check in code first</h4><p>Word counts, exact prices and banned punctuation before a critic call.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Name the failure</h4><p>Single-label drop, missing context, every worker paid, uncapped loop, handoff ping-pong.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Cap every model choice</h4><p><code>MAX_REVISIONS = 3</code>, <code>recursion_limit</code> on the supervisor and the swarm.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Routing</strong></td><td>Typed <code>Literal</code> categories mapped by plain code; branches listed in advance.</td></tr>
+            <tr><td><strong>Delegation</strong></td><td>Docstring as routing rule; context isolation versus a handoff that forwards the whole conversation.</td></tr>
+            <tr><td><strong>Concurrency</strong></td><td>Reducers, joins, super-steps, <code>Send</code> when the worker count follows the input.</td></tr>
+            <tr><td><strong>Quality</strong></td><td>Code checks before a critic, a validated <code>Review</code>, an unapproved last draft at the cap.</td></tr>
+            <tr><td><strong>State across turns</strong></td><td><code>active_agent</code> saved per thread by a checkpointer; a follow-up starts at the active agent.</td></tr>
+            <tr><td><strong>Bounds</strong></td><td><code>recursion_limit</code> values: 2 with no specialist, 4 for one delegation round, 10 handoffs at 10.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>No notebook run is recorded; notebooks ship without outputs. Paths, steps, reducer errors, loop exits, active agents and handoff counts come from replaying the notebooks’ own graph code with stubbed agents or a scripted model (langgraph 1.2.18, langchain 1.4.7, langgraph-swarm 0.1.0). What gpt-4o-mini writes, and whether it calls the right specialists, is not measured. Priya’s request is scripted, and the examples are small: two or three specialists over in-memory data. Retries, timeouts and tracing are production additions to <em>propose explicitly</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>One optional notebook per pattern:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Sequential and conditional workflows</h4>
+            <p class="small muted">Research, draft, review; the typed ticket router; the length gate.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/05a_sequential_and_conditional_workflows.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/05a_sequential_and_conditional_workflows.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Supervisor, agents as tools</h4>
+            <p class="small muted">A trip planner over flight and hotel agents, and the <code>recursion_limit</code> cap.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/05b_supervisor_agents_as_tools.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/05b_supervisor_agents_as_tools.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Parallel fan-out and fan-in</h4>
+            <p class="small muted">Three product analysts and a lead, the reducer error, and <code>Send</code> per item.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/05c_parallel_fan_out_fan_in.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/05c_parallel_fan_out_fan_in.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Generator–critic loop</h4>
+            <p class="small muted">The 50-word charger description, code checks first, and <code>MAX_REVISIONS = 3</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/05d_generator_critic_loop.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/05d_generator_critic_loop.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Handoffs with swarm</h4>
+            <p class="small muted">A support desk in <code>langgraph-swarm</code>, <code>active_agent</code> across turns, and the ping-pong cap.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/05e_handoffs_with_swarm.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/05e_handoffs_with_swarm.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>To run them as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages the notebook imports and set the API keys it requires.</p>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>The five patterns differ in who picks the next step: the graph, a supervisor’s tool calls, a join, a rule reading a critic’s verdict, or the agent holding the conversation.</li>
+            <li>Each has a typical failure: the single-label drop, a supervisor request missing the facts a specialist needs, fan-out paying every worker, an uncapped loop, and handoff ping-pong.</li>
+            <li>Prefer the most fixed pattern that fits, check in code whatever code can check, and cap every model-driven choice: <code>recursion_limit</code> stopped the scripted handoff cycle after 10 handoffs, and the cap stopped the stuck generator after 3 drafts.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What is the difference between a supervisor calling a specialist as a tool and an agent handing off to a specialist?</summary>
+          <div class="a"><p>After a tool call, control returns to the supervisor, and the specialist saw only the request the supervisor wrote. After a handoff, the specialist becomes the active agent, sees the whole conversation and receives the user’s next message. A checkpointer is what keeps <code>active_agent</code> between turns.</p></div>
+        </details>
+        <details>
+          <summary>Priya asks for a refund and an export in one message, and the ticket router answers only the refund. Why, and what is the smallest fix?</summary>
+          <div class="a"><p><code>TicketRoute</code> holds one <code>Literal</code> category, so the conditional edge fires exactly one branch: the single-label drop. Let the classifier return a list of categories and fan out to one specialist per category, joining their answers in one reply. The graph stays fixed, and the second question gets an answer.</p></div>
+        </details>
+        <details>
+          <summary>A generator–critic loop sometimes runs forever on hard tasks. Which part of the notebook’s design prevents that, and what does a capped run return?</summary>
+          <div class="a"><p><code>should_continue</code> is plain code with a stop exit at <code>MAX_REVISIONS = 3</code>, so the loop ends even if the critic never approves; the stuck-generator proof stops after three drafts. A capped run returns the last draft, which was never approved, so the caller should treat it as unapproved.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Five practical agent patterns, side by side · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

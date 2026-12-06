@@ -13,6 +13,11 @@
 > - **Diagnose** a comparison that rests on one judge score for one request.
 > - **Trace** a crew of agents through a topological sort, and see why a cycle fails before any model runs.
 
+```guide
+src: /guides/rag/multi-agent-systems/multi-agent-architectures/monolithic-vs-multi-agent-a-crew-from-scratch.html
+title: Monolithic vs multi-agent; a crew from scratch
+```
+
 [T10.2](/learn/memory-and-multi-agent-rag/memory-and-state/memory-and-state-overview) gave one agent a memory that lasts across sessions. This module asks a different question: when should the work be split across several agents at all?
 
 Larkspur's support assistant is one agent with the whole handbook and every tool. A customer writes *My server went down last night. Do I get service credits?* On every step the agent chooses among billing, outage, export and sizing material in one long prompt. The question needs two parts of the handbook: the outage rules, then the credit rule (10% of the month's server charges when availability falls below 99.95%, claimed by ticket within 30 days). One prompt that covers everything has to get both parts right in one loop.

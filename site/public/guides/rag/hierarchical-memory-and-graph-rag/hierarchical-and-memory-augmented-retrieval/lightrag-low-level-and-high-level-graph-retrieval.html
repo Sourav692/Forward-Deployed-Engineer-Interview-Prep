@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LightRAG: low-level and high-level graph retrieval — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How a LightRAG graph answers a connecting question through entity and relationship searches, and what merging by name loses: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Knowledge Graphs &amp; GraphRAG</span><span class="c-mid">/</span><span>T13.1</span><span class="c-mid">Hierarchical &amp; Memory-Augmented Retrieval</span><span class="c-sm">/</span><span class="c-sm">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T13.1 · Lesson 3</div>
+    <h1>LightRAG: low-level and high-level graph retrieval</h1>
+    <p class="standfirst">How a graph of entities and relationships answers a connecting question through two searches, what each route pulls into the context, and what merging by name loses: two products collapsed into one, a relation’s direction, a withdrawn policy’s wording.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T13 Knowledge Graphs &amp; GraphRAG</b></span>
+      <span>Module <b>T13.1 Hierarchical &amp; Memory-Augmented Retrieval</b></span>
+      <span>Based on <b>LightRAG</b> (Guo et al., 2024)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Store the link between two policies as <em>an edge with a searchable profile</em>. Then remember that seed counts do not bound the context, and that <em>merging by name</em> collides things that share one.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two retrieval routes</a>
+      <a href="#s3"><span class="n">03</span> Building the graph</a>
+      <a href="#s4"><span class="n">04</span> The routes on one graph</a>
+      <a href="#s5"><span class="n">05</span> Scripted run and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a question that connects two policies</h2></div>
+        <p>Lesson 1 of T13.1 summarised the handbook into a tree, and lesson 2 wrote search clues from a memory of it. Both help with themes. Neither records <strong>how two things in the handbook relate</strong>.</p>
+        <div class="callout blue">
+          <span class="lbl">The example question</span>
+          <p>A Larkspur customer asks: “How does cancellation affect export?”</p>
+        </div>
+        <p>The export passage explains where to click, and the retention passage says cancelled data is kept for 30 days and then deleted. The answer is the link between them: export before the window closes. A flat index may rank the export procedure first and leave the retention rule below the cut, because the procedure never mentions cancellation.</p>
+        <p>LightRAG stores that link as an <strong>edge in a graph</strong>, gives it a short text profile, and searches it like any other passage.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you retrieve the relationship between two facts that live in different passages, and keep the graph that stores it accurate as policies change?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Dual-level retrieval: two routes, one graph</h2></div>
+        <p><strong>Dual-level retrieval</strong> searches two indexes built from one graph: entity profiles for the specific things a question names, and relationship profiles for the themes that connect them. Both routes add evidence to one context.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Low level</span>
+            <h3>Search entity profiles</h3>
+            <ul>
+              <li>Finds the entities the question names, such as <strong>Cancellation</strong> and <strong>Export</strong>.</li>
+              <li>Expands to <strong>every edge touching</strong> each hit.</li>
+              <li>Adds every chunk the entity appears in.</li>
+            </ul>
+            <p class="fitline">Use when the question <b>names things</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">High level</span>
+            <h3>Search relationship profiles</h3>
+            <ul>
+              <li>Finds a relationship profile by theme, such as <strong>data portability</strong>.</li>
+              <li>Expands to the edge’s <strong>two endpoint entities</strong>.</li>
+              <li>Adds the chunks the relation came from.</li>
+            </ul>
+            <p class="fitline">Use when the question <b>names a relationship or theme</b>.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Route</th><th>Vector search target</th><th>Graph expansion</th><th>Passages added</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Low level</strong></td><td>Entity profiles</td><td>Every edge touching the entity</td><td>Every chunk the entity appears in</td></tr>
+            <tr><td><strong>High level</strong></td><td>Relation profiles</td><td>The edge’s two endpoint entities</td><td>The chunks the relation came from</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">What “high level” does not mean</span>
+          <p>High-level here means thematic relationships. It does not mean RAPTOR’s upper summary levels from lesson 1, or the community reports that Microsoft GraphRAG builds in T13.3 GraphRAG Techniques. Use both routes by default.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Building the graph</h2></div>
+        <p>The LightRAG paper describes graph indexing with entity and relationship profiles, the two retrieval levels, and adding new documents without a rebuild. The notebook builds this from scratch with NetworkX, structured extraction schemas and two FAISS indexes; it does not use the packaged LightRAG library.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Building the graph: the climate report is split into 1,200-character chunks with 150 overlap, giving 78 chunks of which the code keeps 20; one model call per chunk extracts entities and relations; repeats merge by lower-cased name; entity and relation profiles go into two FAISS indexes">
+            <defs>
+              <marker id="c1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="c1n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="56" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="106" y="79" text-anchor="middle" class="dg-label">chunks: 1,200 chars,</text>
+            <text x="106" y="97" text-anchor="middle" class="dg-label">150 overlap</text>
+            <line x1="206" y1="84" x2="236" y2="84" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <rect x="240" y="56" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="340" y="79" text-anchor="middle" class="dg-label">extract entities</text>
+            <text x="340" y="97" text-anchor="middle" class="dg-label">and relations</text>
+            <line x1="440" y1="84" x2="470" y2="84" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <rect x="474" y="56" width="190" height="56" rx="8" class="dg-node"/>
+            <text x="569" y="79" text-anchor="middle" class="dg-label">merge by</text>
+            <text x="569" y="97" text-anchor="middle" class="dg-label">lower-cased name</text>
+            <line x1="664" y1="74" x2="696" y2="38" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <line x1="664" y1="94" x2="696" y2="130" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1n)"/>
+            <rect x="700" y="8" width="214" height="50" rx="8" class="dg-nodeA"/>
+            <text x="807" y="29" text-anchor="middle" class="dg-label" fill="#2F4BD8">entity index</text>
+            <text x="807" y="47" text-anchor="middle" class="dg-label" fill="#2F4BD8">profiles, low level</text>
+            <rect x="700" y="110" width="214" height="50" rx="8" class="dg-nodeB"/>
+            <text x="807" y="131" text-anchor="middle" class="dg-label" fill="#0B7A5C">relation index</text>
+            <text x="807" y="149" text-anchor="middle" class="dg-label" fill="#0B7A5C">profiles, high level</text>
+            <rect x="6" y="150" width="232" height="56" rx="8" class="dg-warn"/>
+            <text x="122" y="173" text-anchor="middle" class="dg-label" fill="#9A4A0A">cap in code: keep the</text>
+            <text x="122" y="191" text-anchor="middle" class="dg-label" fill="#9A4A0A">first 20 of 78 chunks</text>
+            <line x1="122" y1="148" x2="122" y2="116" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#c1g)"/>
+            <text x="340" y="134" text-anchor="middle" class="dg-label">one model call per chunk;</text>
+            <text x="340" y="152" text-anchor="middle" class="dg-label">a failed chunk is skipped</text>
+          </svg>
+          <figcaption>Building the graph. Merging folds repeats into one node or edge; every later query can only reach the chunks kept.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Chunk the corpus</h4>
+            <p>The notebook splits the 33-page climate report page by page into chunks of <strong>1,200 characters with 150 overlap</strong>, which gives 78 chunks, and keeps the <strong>first 20</strong> to save extraction calls. Every later query can only reach those 20.</p>
+          </div>
+          <div class="step">
+            <h4>Extract entities and relationships</h4>
+            <p>One model call per chunk extracts entities and relationships against structured schemas. Each relationship carries a description and a few <strong>high-level keywords</strong>; the keywords are what the high-level route searches.</p>
+            <p class="small muted">The notebook skips a chunk whose extraction fails and continues, printing only a warning. Count those skips beside indexing cost.</p>
+          </div>
+          <div class="step">
+            <h4>Merge repeats by name</h4>
+            <p>Names are trimmed and lower-cased before matching, so repeats fold into one node or edge with their descriptions joined. The graph is undirected and holds one edge per pair.</p>
+          </div>
+          <div class="step">
+            <h4>Index the profiles</h4>
+            <p>Entity profiles and relationship profiles go into two FAISS indexes, one per route.</p>
+          </div>
+        </div>
+
+        <h3>What the merge keeps and loses</h3>
+        <p>To see the merge without a model, the lesson ran the notebook’s own merge, profile and retrieval cells on five scripted extractions from the Larkspur handbook. The merged graph has 6 entities and 4 relationships.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Extracted</th><th>What the graph holds</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>“Cancellation” and “CANCELLATION ”</td><td>One node, two descriptions joined</td><td>Names are trimmed and lower-cased before matching</td></tr>
+            <tr><td>Cancellation to Data retention, and Data retention to Cancellation</td><td>One edge with both descriptions</td><td>The graph is undirected; the second edge merges into the first</td></tr>
+            <tr><td>Account deletion, named only as a relation’s endpoint</td><td>A node of type unknown with no description</td><td>Endpoints missing from the entity list get a stub</td></tr>
+            <tr><td>“Daily backup” for Business (kept 7 days) and “Daily Backup” for Enterprise (kept 30 days)</td><td>One node holding both retention periods, with no plan attached</td><td>Two things with the same name merge</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">Name collision</span>
+          <p>Two things share a name, and their facts merge into one profile. Lower-casing causes it here and cannot fix it. Stable identifiers, with the plan or product in the key, can.</p>
+        </div>
+        <p>The second row is a different loss. An undirected graph keeps <em>that</em> two things relate and drops <em>which way</em>. The notebook’s graph also holds one edge per pair, so a typed model with several relations between the same two entities needs a different graph structure.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>The two routes on one graph</h2></div>
+        <p>At question time a model splits the question into two keyword lists, one per route; an empty list falls back to the question itself. Each keyword set searches its own index, then expands through the graph. The lesson fixed the vector hits by hand and ran the notebook’s <code>lightrag_retrieve</code> on the merged Larkspur graph.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 272" role="img" aria-label="The merged Larkspur graph: Cancellation links to Billing, Account deletion and Data retention; Data retention links to Export; Daily backup, two plans merged, stands alone. The low-level route seeds on Cancellation and pulls its three edges; the high-level route seeds on the Export to Data retention relation">
+            <line x1="185" y1="56" x2="245" y2="112" stroke="#2F4BD8" stroke-width="2.5"/>
+            <line x1="200" y1="196" x2="245" y2="138" stroke="#2F4BD8" stroke-width="2.5"/>
+            <line x1="415" y1="125" x2="475" y2="125" stroke="#2F4BD8" stroke-width="2.5"/>
+            <line x1="645" y1="125" x2="725" y2="125" stroke="#0B7A5C" stroke-width="4"/>
+            <rect x="35" y="25" width="150" height="50" rx="8" class="dg-node"/>
+            <text x="110" y="55" text-anchor="middle" class="dg-label">Billing</text>
+            <rect x="20" y="175" width="180" height="50" rx="8" class="dg-node"/>
+            <text x="110" y="196" text-anchor="middle" class="dg-label">Account deletion</text>
+            <text x="110" y="214" text-anchor="middle" class="dg-label">type unknown</text>
+            <rect x="245" y="100" width="170" height="50" rx="8" class="dg-nodeA"/>
+            <text x="330" y="121" text-anchor="middle" class="dg-label" fill="#2F4BD8">Cancellation</text>
+            <text x="330" y="139" text-anchor="middle" class="dg-label" fill="#2F4BD8">low-level seed</text>
+            <rect x="475" y="100" width="170" height="50" rx="8" class="dg-node"/>
+            <text x="560" y="130" text-anchor="middle" class="dg-label">Data retention</text>
+            <rect x="725" y="100" width="150" height="50" rx="8" class="dg-node"/>
+            <text x="800" y="130" text-anchor="middle" class="dg-label">Export</text>
+            <text x="685" y="86" text-anchor="middle" class="dg-label" fill="#0B7A5C">high-level seed: data portability</text>
+            <rect x="680" y="10" width="220" height="50" rx="8" class="dg-node" stroke-dasharray="5 4"/>
+            <text x="790" y="31" text-anchor="middle" class="dg-label">Daily backup</text>
+            <text x="790" y="49" text-anchor="middle" class="dg-label">two plans merged</text>
+            <text x="460" y="246" text-anchor="middle" class="dg-label" fill="#2F4BD8">blue: low-level route from Cancellation brings in its 3 edges</text>
+            <text x="460" y="264" text-anchor="middle" class="dg-label" fill="#0B7A5C">green: high-level route from the Export to Data retention relation</text>
+          </svg>
+          <figcaption>The merged Larkspur graph from the scripted run: 6 entities and 4 relationships, with each route’s seed.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Low level: seed on Cancellation</h4>
+            <p>Three edges and three chunks come in, but only Cancellation’s profile does. The edge block names Billing and Account deletion; the retention rule arrives through its edge and chunk, not through a Data retention profile.</p>
+          </div>
+          <div class="step">
+            <h4>High level: seed on Export to Data retention</h4>
+            <p>Two entity profiles, one edge, one chunk. The edge says to export before the retention window closes, the link the question needs. Cancellation itself never enters.</p>
+          </div>
+          <div class="step">
+            <h4>Both routes</h4>
+            <p>Three entities, four edges, four chunks: every relationship in the graph is now in the context, from two entity hits and one relation hit.</p>
+            <p class="small muted"><strong>Trade-off:</strong> both routes together cover the question, and one well-connected hit can fill the context on a larger graph.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">An invariant to check</span>
+          <p>The low-level route adds the edges around a hit but not the entity profiles at their far ends. The passages behind those edges do come in: every chunk a relation came from is also recorded for both its endpoints. Check that invariant in your own build before relying on it for provenance.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The scripted run and its failure cases</h2></div>
+        <p>Scripted seed hits on the merged graph, run through the notebook’s <code>lightrag_retrieve</code>. No embeddings or model ran.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Seed hits</th><th>Entities in context</th><th>Edges in context</th><th>Chunks in context</th></tr></thead>
+          <tbody>
+            <tr><td>Low level: Cancellation</td><td class="num">1</td><td class="num">3</td><td class="num">3</td></tr>
+            <tr><td>High level: Export to Data retention</td><td class="num">2</td><td class="num">1</td><td class="num">1</td></tr>
+            <tr><td>Both: two entities and that relation</td><td class="num">3</td><td class="num">4</td><td class="num">4</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p><strong>Neighbour sprawl:</strong> one low-level hit on a well-connected entity brings in every edge around it. The notebook’s defaults are <strong>four entity hits and four relation hits</strong>; those are seed counts, not a bound on the context. In a full handbook graph, Cancellation touches every policy that mentions it.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Name collision</div>
+            <span class="k">Risk</span>
+            <p class="small">An Enterprise customer is told daily backups are kept for 7 days, because the Business and Enterprise backups merged into one node.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Key entities by stable identifier with the plan or product in the key.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Plant two same-named items for different plans and assert they stay separate nodes.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Neighbour sprawl</div>
+            <span class="k">Risk</span>
+            <p class="small">One hit on a hub entity pulls every edge and chunk around it into the context.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Remove duplicates and apply a context budget after expansion.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Seed on the most connected entity and assert the context stays inside the budget.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Withdrawn policy survives</div>
+            <span class="k">Risk</span>
+            <p class="small">Removing a passage leaves its wording inside merged node and edge descriptions.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Recompute the merged profiles from the remaining passages as well as removing the source.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Withdraw a policy and search the profiles for its old wording.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Edges help find; passages answer</span>
+          <p>An edge description can help find a policy; it cannot replace the policy’s qualifiers, which live in the passage. Keep relation direction where it carries meaning, such as <em>cancellation starts retention</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Key entities by stable identifier.</b> Put the plan or product in the key, so same-named things never merge.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep direction where it carries meaning.</b> “Cancellation starts retention” loses its sense in an undirected edge.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Store the source behind every description.</b> Each node and edge description keeps its source passage and version.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Run both routes, then budget.</b> Remove duplicates and apply a context budget after expansion, not before.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Limit expansion to what the asker may see.</b> Graph expansion can reach evidence a vector hit alone would not.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Recompute profiles on withdrawal, and count skips.</b> Old wording survives in merged descriptions; failed-extraction skips belong beside indexing cost.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain the design in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the gap</h4><p>The answer is a link between two passages, and a flat index can rank one and drop the other.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Build the graph</h4><p>One extraction call per chunk, merge repeats, index entity and relation profiles separately.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Route by question</h4><p>Low level for named things, high level for relationships and themes, both by default.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Bound expansion</h4><p>Seed counts are not a context bound; deduplicate and budget after expansion.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Fix the merge</h4><p>Stable identifiers with plan or product in the key; direction kept where it matters.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Keep it fresh and scoped</h4><p>Recompute merged profiles on withdrawal; limit expansion to evidence the asker may see.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Indexing</strong></td><td>Chunking, one extraction call per chunk, relation keywords, skipped chunks counted.</td></tr>
+            <tr><td><strong>Data model</strong></td><td>Entity keys, direction, one edge per pair against several typed relations, source and version per description.</td></tr>
+            <tr><td><strong>Retrieval</strong></td><td>Two keyword sets, two indexes, graph expansion per route, empty-list fallback to the question.</td></tr>
+            <tr><td><strong>Context budget</strong></td><td>Neighbour sprawl; deduplicate and cut after expansion.</td></tr>
+            <tr><td><strong>Freshness</strong></td><td>Merged profiles keep old wording; recompute them on withdrawal.</td></tr>
+            <tr><td><strong>Access</strong></td><td>Expansion limited to evidence the asker may see.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The merge and route results come from five hand-written extractions and hand-fixed vector hits; a model extracting from real chunks names, types and links entities differently, and real embeddings decide the seeds. The notebook’s graph covers 20 of 78 chunks of a climate report and says nothing about a handbook-sized graph. Stable keys, directed relations, post-expansion budgets and access-scoped expansion are what a candidate should <em>propose</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>LightRAG from scratch</h4>
+            <p class="small muted">NetworkX graph, structured extraction, merge by name, two FAISS indexes and <code>lightrag_retrieve</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m42_hierarchical_memory_rag/mandatory/notebook/03a_light_rag.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m42_hierarchical_memory_rag/mandatory/notebook/03a_light_rag.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Indexing makes one model call per kept chunk against your API key. The notebook keeps 20 chunks to save those calls.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with four lines</h2>
+          <ol>
+            <li>LightRAG runs two routes over one graph: low-level search over entity profiles and their edges, and high-level search over relationship profiles and their endpoints.</li>
+            <li>Both routes feed one budgeted context with the source passages.</li>
+            <li>Seed counts do not bound the context, because one well-connected entity brings in every edge around it. Set a budget after expansion.</li>
+            <li>Merging by lower-cased name collides things that share a name, and merged profiles keep old wording after a source is removed. Use stable identifiers, and recompute profiles when a policy is withdrawn.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>For the question “How does cancellation affect export?”, what does each LightRAG route search for?</summary>
+          <div class="a"><p>The low-level route searches entity profiles for keywords such as Cancellation and Export, then adds every edge touching each hit. The high-level route searches relationship profiles for themes such as data portability, then adds the two endpoint entities. High-level means thematic relationships, not RAPTOR’s upper summary levels or GraphRAG community reports.</p></div>
+        </details>
+        <details>
+          <summary>Larkspur withdraws a policy and removes its source passage from the index. Is the graph now clean?</summary>
+          <div class="a"><p>No. Node and edge descriptions are merged across passages, and the old wording survives inside a profile. Recompute the merged profiles from the remaining passages as well as removing the source passage.</p></div>
+        </details>
+        <details>
+          <summary>An Enterprise customer is told that daily backups are kept for 7 days, although Enterprise keeps them for 30. What in the graph causes this?</summary>
+          <div class="a"><p>A name collision. The notebook merges entities by trimmed, lower-cased name, and the Business and Enterprise daily backups became one node whose profile holds both periods with no plan attached. Key entities by stable identifier with the plan in the key, then rebuild the affected profiles.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>LightRAG: low-level and high-level graph retrieval · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

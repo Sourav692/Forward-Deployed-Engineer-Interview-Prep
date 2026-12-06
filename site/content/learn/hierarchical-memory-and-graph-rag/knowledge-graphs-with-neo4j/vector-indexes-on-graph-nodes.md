@@ -13,6 +13,11 @@
 > - **Diagnose** the similar-but-ineligible candidate and per-row embedding calls.
 > - **Choose** vector-first or graph-first retrieval from what the question pins down.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/vector-indexes-on-graph-nodes.html
+title: Vector indexes on graph nodes
+```
+
 Lesson 3 of T13.2 assumed the question names its entities. A Larkspur customer writes *I need a plan that lets me pull my data out from the Frankfurt side*. No label, no plan id, no "export" and no "EU". A Cypher pattern has nothing to bind.
 
 Vector search can find a starting point for wording like this. The failure is that it finds text that sounds right. A refund guide linked to the EU region can rank above every plan that actually supports export there.

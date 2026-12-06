@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supervisor workflow with human review — Forward Deployed Prep</title>
+<meta name="description" content="A supervisor that routes each draft to the specialist that fixes its first failing check, a pass cap, one place for the approved output, and a pause where a person can edit the result before it ships. An interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Multi-Agent Systems</span><span class="c-mid">/</span><span>T11.1</span><span class="c-mid">Multi-Agent Architectures</span><span class="c-sm">/</span><span class="c-sm">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T11.1 · Lesson 3 · Optional</div>
+    <h1>Supervisor workflow with human review</h1>
+    <p class="standfirst">A supervisor that grades a draft and sends it to the specialist that fixes its first failing check, the two guards that make the loop safe to run unattended, and a pause where a person can edit the result before it ships.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T11 Multi-Agent Systems</b></span>
+      <span>Module <b>T11.1 Multi-Agent Architectures</b></span>
+      <span>Lesson <b>3 of T11.1</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Grade in code whatever code can check exactly, <em>cap the passes</em>, write the output in <em>one place</em>, and pause for a person <em>only when a rule says so</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Loop and pause</a>
+      <a href="#s3"><span class="n">03</span> The supervisor loop</a>
+      <a href="#s4"><span class="n">04</span> Pausing for review</a>
+      <a href="#s5"><span class="n">05</span> Traced runs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a refund reply nobody read</h2></div>
+        <p>Lesson 2 of T11.1 sketched a supervisor with hard-coded routing. This lesson gives it real specialists, a grader and a person at the end.</p>
+        <p>Larkspur's billing agent drafts refund replies, and the handbook's rule is precise:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>When</th><th>Refund on an annual plan</th></tr></thead>
+          <tbody>
+            <tr><td>Within 30 days of purchase</td><td>Full refund, if the account used less than 100 GB of outbound traffic</td></tr>
+            <tr><td>After day 30</td><td>Prorated, minus a 15% early-termination fee</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A reply that promises a full refund on day 45 commits Larkspur to money the handbook does not allow. Someone has to read those replies before the customer does.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Build a loop that keeps fixing a draft until it meets its rules, put a cap on that loop, and add a pause where a person reviews the result, without pausing the runs that need no review.</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two parts: a grading loop and a review pause</h2></div>
+        <p>The notebook builds the pattern on news articles. A short transfer rumour (“Lionel Messi will join Real Madrid in 2025”) has to become a publishable article. A supervisor, the “news chef”, grades the article and routes it to the specialist that can fix what is missing. A person reads the result before it is published.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Part A</span>
+            <h3>The supervisor loop</h3>
+            <ul>
+              <li>The news chef grades the article against four checks.</li>
+              <li>It routes to the <strong>first failing check</strong>, in a fixed order: market value, then club, then length.</li>
+              <li>After every specialist, control returns to the chef, which grades again.</li>
+              <li><code>MAX_PASSES = 5</code> caps the loop; only a full pass sets <code>final_article</code>.</li>
+            </ul>
+            <p class="fitline">Job: make the draft <b>meet its rules</b>, unattended.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Part B</span>
+            <h3>The review pause</h3>
+            <ul>
+              <li>The workflow becomes one node of an outer graph, followed by a node that publishes.</li>
+              <li>A checkpointer saves each thread's state; the run pauses after the article is written.</li>
+              <li>The reviewer reads the state, may edit it with <code>update_state</code>, and resumes the run.</li>
+              <li>A static pause stops every run; a dynamic pause stops only some.</li>
+            </ul>
+            <p class="fitline">Job: let a <b>person</b> change what ships.</p>
+          </div>
+        </div>
+
+        <h3>Who checks what</h3>
+        <p>An article passes when four checks pass. The notebook splits them by who can check each one reliably:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Check</th><th>Checked by</th><th>Specialist that fixes it</th></tr></thead>
+          <tbody>
+            <tr><td><strong>About football transfers</strong></td><td>Model, structured output</td><td>None: an off-topic article ends the run</td></tr>
+            <tr><td><strong>Mentions the market value</strong></td><td>Model, structured output</td><td><code>market_value_researcher</code> (a one-tool agent over a small lookup table)</td></tr>
+            <tr><td><strong>Mentions the current club</strong></td><td>Model, structured output</td><td><code>current_club_researcher</code> (the same shape)</td></tr>
+            <tr><td><strong>At least 100 words</strong></td><td>Code, by counting words</td><td><code>word_count_rewriter</code> (asked for at least 120 words)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout blue">
+          <span class="lbl">Grade in code what code can check</span>
+          <p>Topic, club and value need judgement. The word count is exact, and a model asked to count words is a second source of error. Each researcher's first model call is also forced to call its tool and cannot skip the lookup to answer from a guess.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Part A: the supervisor loop</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 272" role="img" aria-label="The news chef grades the rumour and routes it to the first failing check: market value researcher, current club researcher or word count rewriter. Each specialist reports back to the chef. When all checks pass, final_article is set and the run pauses for a human, who may edit before publishing. MAX_PASSES of 5 caps the loop.">
+            <defs>
+              <marker id="arS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="20" y="78" width="100" height="44" rx="8" class="dg-node"/>
+            <text x="70" y="105" text-anchor="middle" class="dg-label">Rumour</text>
+            <line x1="120" y1="100" x2="168" y2="100" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arP)"/>
+            <rect x="170" y="70" width="230" height="60" rx="8" class="dg-nodeA"/>
+            <text x="285" y="95" text-anchor="middle" class="dg-label" fill="#2F4BD8">News chef grades:</text>
+            <text x="285" y="113" text-anchor="middle" class="dg-label" fill="#2F4BD8">first failing check?</text>
+            <line x1="402" y1="92" x2="468" y2="38" stroke="#2F4BD8" stroke-width="1.5" marker-start="url(#arS)" marker-end="url(#arS)"/>
+            <line x1="402" y1="102" x2="468" y2="105" stroke="#2F4BD8" stroke-width="1.5" marker-start="url(#arS)" marker-end="url(#arS)"/>
+            <line x1="402" y1="112" x2="468" y2="172" stroke="#2F4BD8" stroke-width="1.5" marker-start="url(#arS)" marker-end="url(#arS)"/>
+            <rect x="470" y="10" width="250" height="52" rx="8" class="dg-nodeA"/>
+            <text x="595" y="32" text-anchor="middle" class="dg-label" fill="#2F4BD8">market_value_researcher</text>
+            <text x="595" y="50" text-anchor="middle" class="dg-label" fill="#2F4BD8">check 1: market value</text>
+            <rect x="470" y="79" width="250" height="52" rx="8" class="dg-nodeA"/>
+            <text x="595" y="101" text-anchor="middle" class="dg-label" fill="#2F4BD8">current_club_researcher</text>
+            <text x="595" y="119" text-anchor="middle" class="dg-label" fill="#2F4BD8">check 2: current club</text>
+            <rect x="470" y="148" width="250" height="52" rx="8" class="dg-nodeA"/>
+            <text x="595" y="170" text-anchor="middle" class="dg-label" fill="#2F4BD8">word_count_rewriter</text>
+            <text x="595" y="188" text-anchor="middle" class="dg-label" fill="#2F4BD8">check 3: 100+ words</text>
+            <rect x="770" y="79" width="140" height="52" rx="8" class="dg-warn"/>
+            <text x="840" y="101" text-anchor="middle" class="dg-label" fill="#9A4A0A">MAX_PASSES = 5</text>
+            <text x="840" y="119" text-anchor="middle" class="dg-label" fill="#9A4A0A">caps the loop</text>
+            <line x1="770" y1="105" x2="723" y2="105" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arP)"/>
+            <line x1="285" y1="130" x2="285" y2="208" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arP)"/>
+            <text x="296" y="176" class="dg-label">all pass</text>
+            <rect x="170" y="210" width="230" height="52" rx="8" class="dg-node"/>
+            <text x="285" y="232" text-anchor="middle" class="dg-label">final_article set</text>
+            <text x="285" y="250" text-anchor="middle" class="dg-label">run pauses</text>
+            <line x1="400" y1="236" x2="468" y2="236" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arP)"/>
+            <rect x="470" y="220" width="250" height="44" rx="8" class="dg-nodeB"/>
+            <text x="595" y="247" text-anchor="middle" class="dg-label" fill="#0B7A5C">human reviews, may edit</text>
+            <line x1="720" y1="242" x2="768" y2="242" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arP)"/>
+            <rect x="770" y="220" width="140" height="44" rx="8" class="dg-node"/>
+            <text x="840" y="247" text-anchor="middle" class="dg-label">Publish</text>
+          </svg>
+          <figcaption>The supervisor loop and the review step. Every specialist reports back to the news chef.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Grade the article</h4>
+            <p>The news chef answers the topic, value and club checks with a model and structured output, and counts words in code. An off-topic article ends the run at once.</p>
+          </div>
+          <div class="step">
+            <h4>Route to the first failing check</h4>
+            <p>The order is fixed: market value, then club, then length. Each researcher is a one-tool agent over a small lookup table, and its first model call is forced to call that tool. The rewriter is asked for at least 120 words.</p>
+          </div>
+          <div class="step">
+            <h4>Return to the chef after every specialist</h4>
+            <p>Control comes back to the news chef, which grades the updated article again. A live grader sometimes marks a check “no” twice, and the same specialist runs again.</p>
+            <p class="small muted"><strong>Guard:</strong> <code>MAX_PASSES = 5</code>. A grader that never says “yes” cannot keep the loop going past five passes.</p>
+          </div>
+          <div class="step">
+            <h4>Write the output in one place</h4>
+            <p>Only a full pass copies the article into <code>final_article</code>. The published text is always the version that passed, whether or not any specialist ran.</p>
+            <p class="small muted"><strong>Planted failure ruled out:</strong> the <strong>stale output</strong>, a variable set before the last specialist ran and published after it.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Part B: pausing before publication</h2></div>
+        <p>The workflow becomes one node of an outer graph, followed by a node that publishes. Compiling the outer graph with a checkpointer and <code>interrupt_after=["newsagent_node"]</code> pauses every run after the article is written.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 300" role="img" aria-label="Two pauses. Static, from the notebook: the workflow node saves the answer to the checkpointer and the run pauses; the reviewer edits with update_state; invoke(None) resumes and the publish node publishes the saved answer. Dynamic, an added alternative: a refund reply is drafted, code checks whether the purchase is within 30 days; if yes it is sent; if not, interrupt(payload) pauses the run until the reviewer resumes with Command(resume=...).">
+            <defs>
+              <marker id="arT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arU" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="20" y="20" class="dg-label" fill="#2F4BD8">static: interrupt_after (in the notebook)</text>
+            <rect x="20" y="32" width="170" height="52" rx="8" class="dg-nodeA"/>
+            <text x="105" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">workflow node</text>
+            <text x="105" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">writes answer</text>
+            <line x1="190" y1="58" x2="228" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arT)"/>
+            <rect x="230" y="32" width="190" height="52" rx="8" class="dg-nodeA"/>
+            <text x="325" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">checkpointer</text>
+            <text x="325" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">saves, run pauses</text>
+            <line x1="420" y1="58" x2="458" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arT)"/>
+            <rect x="460" y="32" width="210" height="52" rx="8" class="dg-nodeA"/>
+            <text x="565" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">reviewer reads state</text>
+            <text x="565" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">edits: update_state</text>
+            <line x1="670" y1="58" x2="708" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arT)"/>
+            <rect x="710" y="32" width="200" height="52" rx="8" class="dg-nodeA"/>
+            <text x="810" y="54" text-anchor="middle" class="dg-label" fill="#2F4BD8">invoke(None)</text>
+            <text x="810" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">publish saved answer</text>
+            <line x1="20" y1="112" x2="910" y2="112" stroke="#DCE0E8" stroke-width="1"/>
+            <text x="20" y="138" class="dg-label" fill="#0B7A5C">dynamic: interrupt(payload) (added alternative)</text>
+            <rect x="20" y="150" width="190" height="52" rx="8" class="dg-nodeB"/>
+            <text x="115" y="172" text-anchor="middle" class="dg-label" fill="#0B7A5C">refund reply</text>
+            <text x="115" y="190" text-anchor="middle" class="dg-label" fill="#0B7A5C">drafted</text>
+            <line x1="210" y1="176" x2="248" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arU)"/>
+            <rect x="250" y="150" width="200" height="52" rx="8" class="dg-node"/>
+            <text x="350" y="172" text-anchor="middle" class="dg-label">code: purchase date</text>
+            <text x="350" y="190" text-anchor="middle" class="dg-label">within 30 days?</text>
+            <line x1="450" y1="176" x2="488" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arU)"/>
+            <text x="469" y="168" text-anchor="middle" class="dg-label">no</text>
+            <rect x="490" y="150" width="190" height="52" rx="8" class="dg-nodeB"/>
+            <text x="585" y="172" text-anchor="middle" class="dg-label" fill="#0B7A5C">interrupt(payload)</text>
+            <text x="585" y="190" text-anchor="middle" class="dg-label" fill="#0B7A5C">run pauses</text>
+            <line x1="680" y1="176" x2="718" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arU)"/>
+            <rect x="720" y="150" width="190" height="52" rx="8" class="dg-nodeB"/>
+            <text x="815" y="172" text-anchor="middle" class="dg-label" fill="#0B7A5C">reviewer resumes:</text>
+            <text x="815" y="190" text-anchor="middle" class="dg-label" fill="#0B7A5C">Command(resume=...)</text>
+            <line x1="350" y1="202" x2="350" y2="238" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arU)"/>
+            <text x="361" y="226" class="dg-label">yes</text>
+            <rect x="250" y="240" width="200" height="44" rx="8" class="dg-node"/>
+            <text x="350" y="267" text-anchor="middle" class="dg-label">send to customer</text>
+            <path d="M 815 202 C 815 262, 500 262, 452 262" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arU)"/>
+          </svg>
+          <figcaption>Top: the notebook's static pause. Bottom: an added dynamic pause that stops only the refunds outside the window.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Save each thread at the pause</h4>
+            <p>The checkpointer holds each thread's state by <code>thread_id</code>, so the reviewer can take the threads in any order.</p>
+          </div>
+          <div class="step">
+            <h4>Let the reviewer change the state</h4>
+            <p>The reviewer reads the saved state and may edit it with <code>update_state</code>. Resuming with <code>invoke(None)</code> runs the publish node on the saved answer, so the edited answer reaches the publishing call, not the model's.</p>
+          </div>
+          <div class="step">
+            <h4>Choose static or dynamic</h4>
+            <p><code>interrupt_after</code> is <strong>static</strong>: fixed at compile time, it pauses every run at the named node. A <strong>dynamic</strong> pause calls <code>interrupt(payload)</code> inside a node. It pauses only when the node decides to, shows the reviewer the payload, and resumes with <code>Command(resume=...)</code>.</p>
+            <p class="small muted">The notebook builds only the static kind; the dynamic design is an addition the lesson describes from LangGraph's documented behaviour.</p>
+          </div>
+        </div>
+
+        <h3>Two refund replies under each pause</h3>
+        <p>Day 12 and day 45 are illustrative cases from the lesson.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Static <code>interrupt_after</code></th><th>Dynamic <code>interrupt(payload)</code></th></tr></thead>
+          <tbody>
+            <tr><td><strong>Decided</strong></td><td>At compile time</td><td>At run time, inside the node</td></tr>
+            <tr><td><strong>Day 12 reply</strong></td><td>Pauses, although the handbook already allows a full refund</td><td>Goes straight to the customer</td></tr>
+            <tr><td><strong>Day 45 reply</strong></td><td>Pauses</td><td>Pauses, with the purchase date and the proposed amount in the payload</td></tr>
+            <tr><td><strong>Reviewer sees</strong></td><td>The saved state, and resumes with <code>invoke(None)</code> after any <code>update_state</code></td><td>The payload the node sends, and resumes with <code>Command(resume=...)</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Larkspur's choice</span>
+          <p>Larkspur needs the dynamic kind. A static pause would stop every refund reply, including the ones the handbook already allows. The check that decides to pause compares the purchase date with today in code, for the same reason the word count does.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Traced runs and failure cases</h2></div>
+        <p>The lesson ran the notebook's workflow graph with the model-backed pieces replaced by stubs: a grader that checks for “join”, “€” and “Inter Miami”, researchers that return the lookup-table values, and a rewriter that pads the text to 120 words. The routing, the word count and the cap are the notebook's own code.</p>
+
+        <h3>The Messi rumour through the loop</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Pass</th><th>Failing</th><th>Routed to</th><th><code>final_article</code></th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>market value, club, length</td><td><code>market_value_researcher</code>, which adds €50 million</td><td>not set</td></tr>
+            <tr><td class="num">2</td><td>club, length</td><td><code>current_club_researcher</code>, which adds Inter Miami</td><td>not set</td></tr>
+            <tr><td class="num">3</td><td>length</td><td><code>word_count_rewriter</code></td><td>not set</td></tr>
+            <tr><td class="num">4</td><td>none</td><td>end of the workflow</td><td>the 120-word article that passed</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Two more inputs complete the picture. “Today in Munich will be 9°C” fails the topic check on pass 1 and ends with no article. A 109-word article that already names the club and the value passes on pass 1, and no specialist runs.</p>
+
+        <h3>Three paused threads</h3>
+        <p>The notebook runs three threads to the pause and resumes each one; the lesson reproduced this with the stubbed workflow.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Thread</th><th>Answer at the pause</th><th>Reviewer action</th><th>Published</th></tr></thead>
+          <tbody>
+            <tr><td><strong>weather</strong></td><td>“Article not relevant for news agency”</td><td>Resume as is</td><td>The same text</td></tr>
+            <tr><td><strong>messi</strong></td><td>The four-pass article</td><td><code>update_state</code> sets “Fake news!!!”</td><td>“Fake news!!!”</td></tr>
+            <tr><td><strong>clean</strong></td><td>The 109-word article</td><td>Resume as is</td><td>The article, word for word</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The stale output</div>
+            <span class="k">Risk</span>
+            <p class="small">A variable set before the last specialist ran is published after it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Write <code>final_article</code> in exactly one place, on a full pass.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">The 109-word article passes on pass 1 and reaches publication unchanged.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A grader that never says yes</div>
+            <span class="k">Risk</span>
+            <p class="small">A live grader marks a check “no” again and again, and the same specialist keeps running.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>MAX_PASSES = 5</code> stops the loop after five passes.</p></div>
+            <div class="row"><span class="k ctl">Source limitation</span>
+            <p class="small">The stubbed trace never shows a repeated “no”; the cap absorbs it in a live run.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Review on every run</div>
+            <span class="k">Risk</span>
+            <p class="small">A static pause stops refund replies the handbook already allows, such as day 12.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A dynamic <code>interrupt(payload)</code> that fires only when code finds the purchase outside 30 days.</p></div>
+            <div class="row"><span class="k ctl">Interview improvement</span>
+            <p class="small">Put the purchase date and proposed amount in the payload so the reviewer decides from facts.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Split checks by who can do them exactly.</b> A model with structured output for topic, club and value; code for the word count.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Force the lookup.</b> Each researcher's first model call must call its tool, so it cannot answer from a guess.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Route to the first failing check, in a fixed order.</b> Market value, then club, then length; an off-topic article ends the run at once.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cap the passes.</b> <code>MAX_PASSES = 5</code>, so a grader that never says “yes” cannot run the loop forever.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One place for the output.</b> Only a full pass sets <code>final_article</code>, so the text that ships is always the version that passed.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pause on a rule, not on every run.</b> Compare dates in code and call <code>interrupt(payload)</code> only for refunds outside the 30-day window.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>State the rules</h4><p>List the checks a draft must pass and which ones code can check exactly.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>One specialist per failing check</h4><p>The supervisor grades, routes to the first failure in a fixed order, and grades again after every specialist.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Cap the loop</h4><p>A pass cap, five in the notebook, so a grader that never approves cannot run forever.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>One place for the output</h4><p>Set the shipped text only on a full pass; that rules out the stale output.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Add the human</h4><p>A checkpointer, a pause, <code>update_state</code> for edits, and a resume that publishes the saved answer.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Pause only when needed</h4><p>Static pauses every run; a dynamic <code>interrupt</code> fires on a rule checked in code, such as the 30-day window.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Quality gates</strong></td><td>Structured-output checks for judgement, code for exact rules, forced tool calls for lookups.</td></tr>
+            <tr><td><strong>Control flow</strong></td><td>Supervisor routing to the first failing check; every specialist reports back.</td></tr>
+            <tr><td><strong>Termination</strong></td><td>A pass cap; an off-topic exit.</td></tr>
+            <tr><td><strong>Correctness of output</strong></td><td>The output written in one place, on a full pass.</td></tr>
+            <tr><td><strong>Human in the loop</strong></td><td>Checkpointer and <code>thread_id</code>, <code>update_state</code>, <code>invoke(None)</code>; static against dynamic pauses.</td></tr>
+            <tr><td><strong>Reviewer load</strong></td><td>Pausing only the cases a rule flags, with the facts the reviewer needs in the payload.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The traces use a keyword grader and fixed researcher outputs, so they never show a live grader marking a check “no” twice. The notebook's routing runs on news articles; the Larkspur refund replies and the day 12 and day 45 cases are illustrations. The dynamic pause is not in the notebook: its figure and table follow LangGraph's documented <code>interrupt</code> and <code>Command(resume=...)</code> behaviour and were not run. Present it as your proposal.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>One optional notebook backs this lesson:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Supervisor workflow with human review</h4>
+            <p class="small muted">The news chef, its three specialists, the pass cap, and the outer graph that pauses with <code>interrupt_after</code> before publishing.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/03a_supervisor_workflow_with_human_review.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m35_multi_agent_architectures/optional/notebook/03a_supervisor_workflow_with_human_review.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>To run the notebook as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages the notebook imports and set the API keys it requires.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The grader and researchers call a live model. Expect the number of passes to vary from run to run; the pass cap bounds it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Grade in code whatever code can check exactly, such as word count, and use a model with structured output only for checks that need judgement. Route to the first failing check and cap the passes.</li>
+            <li>Write the published output in one place, set only on a full pass, so the text that ships is always the version that passed.</li>
+            <li>A static <code>interrupt_after</code> pauses every run at a node, while a dynamic <code>interrupt(payload)</code> pauses only when the node decides. Use the dynamic kind for a refund outside the 30-day window, and compare the dates in code.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the news chef use a model to judge topic, club and market value, but leave the 100-word check to code?</summary>
+          <div class="a"><p>Topic, club and market value need judgement, so a model answers them with structured output. The word count is exact. Code computes it and the model is never asked. A check that code can do exactly should never depend on a model's answer.</p></div>
+        </details>
+        <details>
+          <summary>An article names the player's current club but has no market value and only 80 words. Which specialists run, and in what order?</summary>
+          <div class="a"><p>The news chef routes to the first failing check, in the order market value, club, length. <code>market_value_researcher</code> runs first. Control returns to the chef, which grades again. The club passes, and <code>word_count_rewriter</code> runs next. <code>MAX_PASSES = 5</code> caps the loop if a check keeps failing.</p></div>
+        </details>
+        <details>
+          <summary>Larkspur wants a person to review only refunds proposed outside the 30-day window. Should it use a static interrupt_after or a dynamic interrupt?</summary>
+          <div class="a"><p>A dynamic <code>interrupt(payload)</code> inside the node. A static <code>interrupt_after</code> is fixed at compile time and pauses every run, while the dynamic one pauses only when the node decides to, and the run resumes with <code>Command(resume=...)</code>. The check that decides to pause compares the dates in code.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Supervisor workflow with human review · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>
