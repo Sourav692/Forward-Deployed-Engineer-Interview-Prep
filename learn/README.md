@@ -8,5 +8,5 @@ Topic groups in site order.
 - AI Engineering
 - [Production AI Engineering](production-ai-engineering/)
 - [AI System Design](ai-system-design/)
-- Forward Deployed Engineering
+- [Forward Deployed Engineering](forward-deployed-engineering/)
 - Career
