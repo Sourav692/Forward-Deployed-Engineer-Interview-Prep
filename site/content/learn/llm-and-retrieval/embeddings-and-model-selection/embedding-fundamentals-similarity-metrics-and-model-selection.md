@@ -13,6 +13,11 @@
 > - **Choose** a metric from one check: the length of a model's vectors.
 > - **Explain** why a chunk and question embedded by different models still return scores, and how to catch it.
 
+```guide
+src: /guides/rag/llm-and-retrieval/embeddings-and-model-selection/embedding-fundamentals-similarity-metrics-and-model-selection.html
+title: Embedding fundamentals, similarity metrics and model selection
+```
+
 [T5.1](/learn/llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview) used embeddings to find the refund and outage evidence that TF-IDF missed, and [T5.3](/learn/llm-and-retrieval/chunking-and-indexing/chunking-and-indexing-overview) decided what text each vector stands for. This module opens the embedding step itself: what the numbers mean, how they are compared, and which model produces them.
 
 In the lab for this lesson, the Larkspur pricing page is drawn slightly longer than the other chunks, as an unnormalised model would leave it. Asked *How long does a refund take?*, a dot-product search ranks the pricing page above `refund-timing`, the chunk that holds the answer. Nothing about the pricing page changed except its length.

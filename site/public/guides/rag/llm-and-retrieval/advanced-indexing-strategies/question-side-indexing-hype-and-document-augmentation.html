@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Question-side indexing: HyPE and document augmentation — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How HyPE indexes the questions a chunk answers, how document augmentation keeps the original text searchable beside them, and how to explain the choice in an interview.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}code{white-space:normal;overflow-wrap:anywhere}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:900px){.crumbs .c-wide{display:none}}
+@media(max-width:600px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide">/</span><span class="c-mid">T5.6</span><span class="c-wide">Advanced Indexing Strategies</span><span class="c-mid">/</span><span class="c-mid">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.6 · Lesson 4</div>
+    <h1>Question-side indexing: HyPE and document augmentation</h1>
+    <p class="standfirst">Index the questions a chunk answers, and match a user’s question against questions. This guide covers the question-shape gap, how HyPE writes question keys at index time, how document augmentation keeps the original text searchable beside them, and how to explain the choice in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.6 Advanced Indexing Strategies</b></span>
+      <span>Lesson <b>4 of T5.6</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>HyPE moves the LLM call <em>from query time to index time</em>: generated questions become the chunk’s keys, so retrieval matches question to question. It fails when users ask in ways the generated questions missed, which is what <em>keeping the original text searchable</em> protects against.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two question-side designs</a>
+      <a href="#s3"><span class="n">03</span> HyPE</a>
+      <a href="#s4"><span class="n">04</span> Document augmentation</a>
+      <a href="#s5"><span class="n">05</span> Evidence and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: questions and answers are written differently</h2></div>
+        <p>Lesson 3 of T5.6 searched summaries before chunks. This lesson changes the key from what a chunk says to what a reader would ask about it.</p>
+        <div class="callout blue">
+          <span class="lbl">The opening example</span>
+          <p><em>“How long do I have to get a full refund on an annual plan?”</em> is short and asks; the Larkspur handbook sentence that answers it is long and states. Their embeddings sit apart even when the passage is the right one.</p>
+        </div>
+        <p>We call this the <strong>question-shape gap</strong>. Every technique so far embedded text that states things and matched it against text that asks. HyPE (Hypothetical Prompt Embeddings) closes the gap at index time, before any user asks.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you make a short question find the long passage that answers it, without adding an LLM call to every request?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to index by question</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">HyPE, notebook 04a</span>
+            <h3>Replace the key with questions</h3>
+            <ul>
+              <li>An LLM writes the questions each chunk answers.</li>
+              <li>Only those questions are embedded; the chunk is the payload.</li>
+              <li>Top 3 entries retrieved, then repeats removed.</li>
+            </ul>
+            <p class="fitline">Best fit: questions arrive in a <b>narrow, predictable shape</b>, such as support tickets.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Document augmentation, notebook 04b</span>
+            <h3>Add questions beside the text</h3>
+            <ul>
+              <li>Original fragments and generated questions share one index.</li>
+              <li>Every entry points at the same parent document.</li>
+              <li>Top 1 entry retrieved; the answer comes from the whole document.</li>
+            </ul>
+            <p class="fitline">Best fit: golden-set questions <b>slip past the generated ones</b>.</p>
+          </div>
+        </div>
+        <h3>Decision flow</h3>
+        <ol>
+          <li>Start with HyPE when questions arrive in a narrow, predictable shape.</li>
+          <li>Measure on the golden set; look for questions that the generated keys never match.</li>
+          <li>Add the original text as keys, as 04b does, once golden-set questions slip past the generated ones.</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>HyPE (04a)</th><th>Document augmentation (04b)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Keys</strong></td><td>Generated questions only</td><td>Original fragments and generated questions</td></tr>
+            <tr><td><strong>Payload</strong></td><td>The 1,000-character chunk</td><td>The document of up to 4,000 words</td></tr>
+            <tr><td><strong>Retrieved per question</strong></td><td>Top 3, then repeats removed</td><td>Top 1</td></tr>
+            <tr><td><strong>Covers unanticipated phrasing</strong></td><td>No: only the generated questions are searchable</td><td>Yes: a fragment can still match</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">This table compares the two designs, not their results: no comparison between 04a and 04b exists.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>HyPE: questions as the chunk’s keys</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="HyPE at index time: a 1,000-character chunk goes to gpt-4o-mini, which writes questions; each question is embedded with text-embedding-3-small and stored in FAISS with the full chunk as its payload; the user question is matched against question vectors">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="30" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="81" y="53" text-anchor="middle" class="dg-label">chunk</text>
+            <text x="81" y="71" text-anchor="middle" class="dg-label">1,000 characters</text>
+            <line x1="156" y1="58" x2="190" y2="58" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="194" y="30" width="200" height="56" rx="8" class="dg-nodeA"/>
+            <text x="294" y="53" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">gpt-4o-mini, temp 0</text>
+            <text x="294" y="71" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">one question per line</text>
+            <line x1="394" y1="58" x2="428" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="432" y="30" width="220" height="56" rx="8" class="dg-nodeA"/>
+            <text x="542" y="53" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">one vector per question</text>
+            <text x="542" y="71" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">text-embedding-3-small</text>
+            <line x1="652" y1="58" x2="686" y2="58" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="690" y="30" width="224" height="56" rx="8" class="dg-nodeA"/>
+            <text x="802" y="53" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">FAISS IndexFlatL2</text>
+            <text x="802" y="71" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">vector → full chunk</text>
+            <rect x="690" y="128" width="224" height="56" rx="8" class="dg-node"/>
+            <text x="802" y="151" text-anchor="middle" class="dg-label">top 3 entries,</text>
+            <text x="802" y="169" text-anchor="middle" class="dg-label">repeats removed</text>
+            <line x1="802" y1="86" x2="802" y2="124" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="432" y="128" width="220" height="56" rx="8" class="dg-node"/>
+            <text x="542" y="160" text-anchor="middle" class="dg-label">user question</text>
+            <line x1="652" y1="156" x2="796" y2="92" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrA)"/>
+            <text x="542" y="112" text-anchor="middle" class="dg-label">question-to-question match</text>
+          </svg>
+          <figcaption>HyPE at index time. Every generated question becomes a key that points to the same chunk.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Split large on purpose</h4>
+            <p>The PDF is split at <code>chunk_size=1000</code>, <code>chunk_overlap=200</code>. The notebook keeps chunks large, since the questions, not the chunk text, carry the match.</p>
+          </div>
+          <div class="step">
+            <h4>Write the questions each chunk answers</h4>
+            <p>For each chunk, <code>gpt-4o-mini</code> at temperature 0 gets the prompt “Analyze the input text and generate essential questions that, when answered, capture the main points of the text”, one question per line. The reply is split on newlines. Chunks are processed in parallel with a <code>ThreadPoolExecutor</code>.</p>
+            <p class="small muted"><strong>Trade-off:</strong> one LLM call per chunk at index time, and none per query.</p>
+          </div>
+          <div class="step">
+            <h4>Embed every question, store the chunk with each</h4>
+            <p>Each question is embedded with <code>text-embedding-3-small</code>. The FAISS store (<code>IndexFlatL2</code>) receives one entry per question vector, each holding the full chunk text. One chunk sits in the index once per question.</p>
+          </div>
+          <div class="step">
+            <h4>Retrieve, then remove repeat hits</h4>
+            <p>The retriever returns the top 3 entries, and the notebook removes repeats with <code>set(context)</code>, because three question vectors from the same chunk return that chunk three times. These <strong>repeat hits</strong> waste top-k slots until they are removed.</p>
+          </div>
+        </div>
+
+        <h3>HyPE and HyDE attack the same gap from opposite ends</h3>
+        <p>HyDE is taught in T6.2, Query Transformation &amp; Routing.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>HyDE (T6.2)</th><th>HyPE</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What the LLM writes</strong></td><td>A hypothetical answer to the user’s question</td><td>Hypothetical questions for each chunk</td></tr>
+            <tr><td><strong>When</strong></td><td>At query time, on every request</td><td>At index time, once per chunk</td></tr>
+            <tr><td><strong>Latency added to a query</strong></td><td>One LLM call</td><td>None</td></tr>
+            <tr><td><strong>Fails when</strong></td><td>The fake answer drifts from the corpus</td><td>The generated questions miss how users ask</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Document augmentation: two kinds of key, one index</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Document augmentation in notebook 04b: a document of up to 4,000 words is split into 128-word fragments of type ORIGINAL, and gpt-4o-mini writes 40 or more questions of type AUGMENTED; both go into one FAISS store where every entry carries the document text; the top 1 entry is answered from the whole document">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="80" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="81" y="103" text-anchor="middle" class="dg-label">document</text>
+            <text x="81" y="121" text-anchor="middle" class="dg-label">up to 4,000 words</text>
+            <line x1="156" y1="98" x2="196" y2="54" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <line x1="156" y1="118" x2="196" y2="162" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="200" y="20" width="220" height="56" rx="8" class="dg-nodeB"/>
+            <text x="310" y="43" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">fragments, 128 words</text>
+            <text x="310" y="61" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">type ORIGINAL</text>
+            <rect x="200" y="140" width="220" height="56" rx="8" class="dg-nodeB"/>
+            <text x="310" y="163" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">40+ questions</text>
+            <text x="310" y="181" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">type AUGMENTED</text>
+            <line x1="420" y1="48" x2="476" y2="96" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <line x1="420" y1="168" x2="476" y2="120" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="480" y="72" width="210" height="72" rx="8" class="dg-nodeB"/>
+            <text x="585" y="96" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">one FAISS store</text>
+            <text x="585" y="114" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">every entry carries</text>
+            <text x="585" y="132" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">metadata["text"]</text>
+            <line x1="690" y1="108" x2="746" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="718" y="98" text-anchor="middle" class="dg-label">top 1</text>
+            <rect x="750" y="80" width="164" height="56" rx="8" class="dg-node"/>
+            <text x="832" y="103" text-anchor="middle" class="dg-label">answer from the</text>
+            <text x="832" y="121" text-anchor="middle" class="dg-label">whole document</text>
+          </svg>
+          <figcaption>Document augmentation in notebook 04b: fragments and generated questions are both keys; the payload is always the parent document.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Split twice: a context unit and a search unit</h4>
+            <p><strong>Documents</strong> of 4,000 “tokens” with 100 overlap are the context unit; <strong>fragments</strong> of 128 with 16 overlap are the search unit. The notebook’s <code>split_document</code> counts words matched by <code>\b\w+\b</code> and rejoins them with spaces, so the stored text loses its punctuation.</p>
+            <p class="small muted"><strong>If you adapt it:</strong> use a real splitter.</p>
+          </div>
+          <div class="step">
+            <h4>Generate questions with structured output</h4>
+            <p><code>gpt-4o-mini</code> writes at least <code>QUESTIONS_PER_DOCUMENT = 40</code> questions per document (or per fragment, with <code>QuestionGeneration.FRAGMENT_LEVEL</code>). <code>clean_and_filter_questions</code> strips numbering and keeps only lines ending in “?”.</p>
+          </div>
+          <div class="step">
+            <h4>Put both kinds of key in one store</h4>
+            <p>Fragments (<code>type: ORIGINAL</code>) and questions (<code>type: AUGMENTED</code>) go into one FAISS store, and every entry carries its whole parent document in <code>metadata["text"]</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Answer from the document</h4>
+            <p>The retriever returns the top 1 entry. Whether it is a fragment or a question, the notebook answers from <code>metadata["text"]</code>, the document of up to 4,000 words around it.</p>
+            <p class="small muted"><strong>Trade-off:</strong> a larger index, and a 4,000-word document as context for every answer.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">How it relates to lesson 2</span>
+          <p>04b is the payload pattern from parent-document retrieval with two kinds of key in one index. Keeping the original fragments searchable protects against <strong>unanticipated phrasing</strong>, questions the LLM did not foresee.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>What the evidence shows, and the failure cases</h2></div>
+        <p>The notebook cites the HyPE preprint for “up to 42 percentage points improvement in retrieval precision” and “up to 45 percentage points improvement in claim recall”. Those are the authors’ best cases across their datasets; the notebook does not reproduce them. It runs one test question on a climate PDF, with no outputs stored.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>HyPE (04a)</th><th>Document augmentation (04b)</th></tr></thead>
+          <tbody>
+            <tr><td>Split</td><td class="num">1,000 / 200 characters</td><td class="num">4,000 / 100 and 128 / 16 words</td></tr>
+            <tr><td>Generator</td><td class="num">gpt-4o-mini, temperature 0</td><td class="num">gpt-4o-mini, structured output</td></tr>
+            <tr><td>Questions</td><td class="num">One per line, as many as written</td><td class="num">At least 40 per document</td></tr>
+            <tr><td>Retrieved</td><td class="num">Top 3, then set()</td><td class="num">Top 1</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Repeat hits</div>
+            <span class="k">Risk</span>
+            <p class="small">One chunk sits in the index once per question, so several of the top-k slots can return the same chunk.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Remove repeat hits by chunk before filling the top <code>k</code>.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Unanticipated phrasing</div>
+            <span class="k">Risk</span>
+            <p class="small">Users ask in ways the generated questions miss, and with HyPE nothing else is searchable.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Generate questions in customers’ words; keep the original text searchable, as 04b does.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Stale question keys</div>
+            <span class="k">Risk</span>
+            <p class="small">A chunk’s text changes and its questions still describe the old text.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Regenerate a chunk’s questions whenever its text changes, and review a sample per document type.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Generate questions in customers’ words.</b> For the Larkspur refund paragraph, include ones a customer types (“Can I get my money back on a yearly plan?”) as well as the handbook’s own wording.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Remove repeat hits by chunk.</b> Do it before filling the top <code>k</code>, so three slots do not return one chunk.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the original text searchable.</b> Add it once golden-set questions slip past the generated ones.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Measure on the golden set.</b> The preprint’s gains are the authors’ best cases, and the notebook does not reproduce them.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Review and regenerate.</b> Review a sample of generated questions per document type, and regenerate a chunk’s questions whenever its text changes.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the gap</h4><p>A question asks and a passage states, so their embeddings sit apart even when the passage is right.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Pick when the LLM runs</h4><p>HyPE writes questions at index time; HyDE writes an answer on every request.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Describe the index</h4><p>One entry per generated question, each holding the full chunk; remove repeat hits before top-k.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the failure</h4><p>Generated questions miss how users ask, and only those questions are searchable.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Offer the fallback</h4><p>Keep original fragments searchable beside the questions, at the cost of a larger index.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Measure, do not quote</h4><p>Treat the preprint’s 42 and 45 points as best cases; test on your own golden set.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Latency</strong></td><td>No LLM call at query time for HyPE; one per request for HyDE.</td></tr>
+            <tr><td><strong>Index-time cost</strong></td><td>One LLM call per chunk (04a) or per document (04b); repeated on every change.</td></tr>
+            <tr><td><strong>Index size</strong></td><td>One entry per question; 04b adds fragments as well.</td></tr>
+            <tr><td><strong>Quality</strong></td><td>Repeat hits, unanticipated phrasing, question review per document type.</td></tr>
+            <tr><td><strong>Context size</strong></td><td>A 1,000-character chunk for 04a against a document of up to 4,000 words for 04b.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The 42 and 45 point gains are the preprint’s, quoted by notebook 04a, which runs one test question on a climate PDF with no outputs stored. No comparison between 04a and 04b exists, and the Larkspur questions are illustrative: none were generated for the handbook. Golden-set measurement and question review are steps you would propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Hypothetical prompt embeddings</h4>
+            <p class="small muted">Questions written per chunk, one FAISS entry per question, top 3 with repeats removed.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/04a_hypothetical_prompt_embeddings.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/04a_hypothetical_prompt_embeddings.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Document augmentation</h4>
+            <p class="small muted">Fragments and generated questions in one index, answered from the parent document.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/optional/notebook/04b_document_augmentation.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/optional/notebook/04b_document_augmentation.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Both notebooks make one live LLM call per chunk or document at index time, against your API key.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>HyPE embeds LLM-written questions as each chunk’s keys. Retrieval matches question to question with no query-time LLM call. Remove repeats, since one chunk appears once per question.</li>
+            <li>Measure HyPE on your own golden set rather than trusting published best cases. Review generated questions per document type and regenerate them when a chunk changes.</li>
+            <li>Document augmentation keeps original fragments searchable beside generated questions, which covers questions the LLM did not anticipate, at the cost of a larger index.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What gap does HyPE close, and how does its cost differ from HyDE’s?</summary>
+          <div class="a"><p>A question and the passage that answers it are written differently, so their embeddings sit apart. HyPE has an LLM write the questions each chunk answers at index time and embeds those as the chunk’s keys, so retrieval becomes question-to-question matching with no LLM call at query time. HyDE writes a hypothetical answer at query time, one LLM call on every request.</p></div>
+        </details>
+        <details>
+          <summary>Notebook 04a retrieves the top 3 entries and then removes repeats with a set. Why are there repeats?</summary>
+          <div class="a"><p>The FAISS store holds one entry per generated question, each carrying the full chunk text, so one chunk sits in the index once per question. Three question vectors from the same chunk return that chunk three times.</p></div>
+        </details>
+        <details>
+          <summary>Users ask in ways the generated questions never anticipate. Which variant protects you, and what does it cost?</summary>
+          <div class="a"><p>Document augmentation (04b), which keeps the original fragments searchable beside the generated questions in one index. A question the LLM did not foresee can still match a fragment. It pays with a larger index and a document of up to 4,000 words as context for every answer.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T5.6: lesson 5, context-aware chunks, keeps the chunk as the key and puts its missing context back into the text.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Question-side indexing · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

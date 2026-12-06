@@ -13,6 +13,11 @@
 > - **Diagnose** why a semantic retriever can rank a related chunk above the one that holds the answer.
 > - **Choose** a score threshold from the golden set instead of a fixed number.
 
+```guide
+src: /guides/rag/llm-and-retrieval/rag-from-first-principles/semantic-retrieval-with-embedding-similarity.html
+title: Semantic retrieval with embedding similarity
+```
+
 Lesson 2 of T5.1 left two questions that no `k` could fix. The `refund-timing` chunk scored zero because "Refunds" is a different token from "refund", and the outage evidence scored zero because the customer wrote "server goes down" where the handbook says "outage". Both are representation problems: TF-IDF vectors only count shared words.
 
 An **embedding model** turns a text into a fixed-length list of numbers, a vector. Texts with similar meaning get vectors that point in similar directions, even when they share no words. Retrieval with embeddings has the same shape as the TF-IDF index; only the vectors change:

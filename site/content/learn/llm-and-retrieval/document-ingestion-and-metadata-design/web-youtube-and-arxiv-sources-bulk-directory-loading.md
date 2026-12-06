@@ -13,6 +13,11 @@
 > - **Design** one mapping from every loader's output onto the module's five-field schema.
 > - **Diagnose** a skipped file, an indexed error page and a page that loads empty.
 
+```guide
+src: /guides/rag/llm-and-retrieval/document-ingestion-and-metadata-design/web-youtube-and-arxiv-sources-bulk-directory-loading.html
+title: Web, YouTube and arXiv sources; bulk directory loading
+```
+
 Lessons 2 to 4 of T5.2 loaded one kind of file at a time. A real corpus arrives as a mixed folder, plus sources that are not files at all.
 
 Larkspur's nightly ingestion job loads a folder of handbook material and reports success. A week later, a customer's question about the onboarding guide gets no answer: the DOCX failed to parse on the first night, the job skipped it, and the only record is a line in a log nobody reads. We call this a **silent skip**.

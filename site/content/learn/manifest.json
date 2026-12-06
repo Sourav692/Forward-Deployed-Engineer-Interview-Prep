@@ -1138,7 +1138,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/the-knowledge-problem-hallucination-freshness-context-window-growth-rag-vs-fine.md",
       "estMinutes": 9,
       "href": "/learn/llm-and-retrieval/rag-from-first-principles/the-knowledge-problem-hallucination-freshness-context-window-growth-rag-vs-fine",
-      "updated": "2026-11-14"
+      "updated": "2026-12-06"
     },
     {
       "slug": "indexing-from-scratch-with-tf-idf-and-nearest-neighbours",
@@ -1150,7 +1150,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/indexing-from-scratch-with-tf-idf-and-nearest-neighbours.md",
       "estMinutes": 9,
       "href": "/learn/llm-and-retrieval/rag-from-first-principles/indexing-from-scratch-with-tf-idf-and-nearest-neighbours",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "semantic-retrieval-with-embedding-similarity",
@@ -1162,7 +1162,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/semantic-retrieval-with-embedding-similarity.md",
       "estMinutes": 10,
       "href": "/learn/llm-and-retrieval/rag-from-first-principles/semantic-retrieval-with-embedding-similarity",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "your-first-langchain-rag-with-chroma",
@@ -1174,7 +1174,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/your-first-langchain-rag-with-chroma.md",
       "estMinutes": 10,
       "href": "/learn/llm-and-retrieval/rag-from-first-principles/your-first-langchain-rag-with-chroma",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "the-rag-lifecycle-and-a-measured-baseline",
@@ -1186,7 +1186,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/the-rag-lifecycle-and-a-measured-baseline.md",
       "estMinutes": 9,
       "href": "/learn/llm-and-retrieval/rag-from-first-principles/the-rag-lifecycle-and-a-measured-baseline",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "rag-from-first-principles-interview-questions",
@@ -1222,7 +1222,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/the-document-abstraction-and-metadata-design.md",
       "estMinutes": 10,
       "href": "/learn/llm-and-retrieval/document-ingestion-and-metadata-design/the-document-abstraction-and-metadata-design",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "plain-text-and-markdown-single-vs-element-mode",
@@ -1234,7 +1234,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/plain-text-and-markdown-single-vs-element-mode.md",
       "estMinutes": 8,
       "href": "/learn/llm-and-retrieval/document-ingestion-and-metadata-design/plain-text-and-markdown-single-vs-element-mode",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "semi-structured-sources-csv-rows-and-json-jsonl-with-jq-schemas",
@@ -1246,7 +1246,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/semi-structured-sources-csv-rows-and-json-jsonl-with-jq-schemas.md",
       "estMinutes": 10,
       "href": "/learn/llm-and-retrieval/document-ingestion-and-metadata-design/semi-structured-sources-csv-rows-and-json-jsonl-with-jq-schemas",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "pdf-and-word-parser-comparison-and-element-level-parsing",
@@ -1258,7 +1258,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/pdf-and-word-parser-comparison-and-element-level-parsing.md",
       "estMinutes": 8,
       "href": "/learn/llm-and-retrieval/document-ingestion-and-metadata-design/pdf-and-word-parser-comparison-and-element-level-parsing",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "web-youtube-and-arxiv-sources-bulk-directory-loading",
@@ -1270,7 +1270,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/web-youtube-and-arxiv-sources-bulk-directory-loading.md",
       "estMinutes": 10,
       "href": "/learn/llm-and-retrieval/document-ingestion-and-metadata-design/web-youtube-and-arxiv-sources-bulk-directory-loading",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "custom-loaders-with-lazy-loading",
@@ -1282,7 +1282,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/custom-loaders-with-lazy-loading.md",
       "estMinutes": 7,
       "href": "/learn/llm-and-retrieval/document-ingestion-and-metadata-design/custom-loaders-with-lazy-loading",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "document-ingestion-and-metadata-design-interview-questions",
@@ -1318,7 +1318,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/chunking-and-indexing/splitter-fundamentals-character-recursive-token-and-structure-aware.md",
       "estMinutes": 12,
       "href": "/learn/llm-and-retrieval/chunking-and-indexing/splitter-fundamentals-character-recursive-token-and-structure-aware",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "semantic-chunking-breakpoints-on-embedding-distance",
@@ -1330,7 +1330,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/chunking-and-indexing/semantic-chunking-breakpoints-on-embedding-distance.md",
       "estMinutes": 11,
       "href": "/learn/llm-and-retrieval/chunking-and-indexing/semantic-chunking-breakpoints-on-embedding-distance",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "proposition-chunking-with-llm-quality-checks",
@@ -1342,7 +1342,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/chunking-and-indexing/proposition-chunking-with-llm-quality-checks.md",
       "estMinutes": 11,
       "href": "/learn/llm-and-retrieval/chunking-and-indexing/proposition-chunking-with-llm-quality-checks",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "choosing-chunk-size-empirically-retrieval-quality-faithfulness-latency",
@@ -1354,7 +1354,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/chunking-and-indexing/choosing-chunk-size-empirically-retrieval-quality-faithfulness-latency.md",
       "estMinutes": 11,
       "href": "/learn/llm-and-retrieval/chunking-and-indexing/choosing-chunk-size-empirically-retrieval-quality-faithfulness-latency",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "chunking-and-indexing-interview-questions",
@@ -1390,7 +1390,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/embedding-fundamentals-similarity-metrics-and-model-selection.md",
       "estMinutes": 11,
       "href": "/learn/llm-and-retrieval/embeddings-and-model-selection/embedding-fundamentals-similarity-metrics-and-model-selection",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "hosted-embeddings-openai-models-and-dimensions",
@@ -1402,7 +1402,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/hosted-embeddings-openai-models-and-dimensions.md",
       "estMinutes": 10,
       "href": "/learn/llm-and-retrieval/embeddings-and-model-selection/hosted-embeddings-openai-models-and-dimensions",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "open-source-embeddings-with-hugging-face",
@@ -1414,7 +1414,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/open-source-embeddings-with-hugging-face.md",
       "estMinutes": 8,
       "href": "/learn/llm-and-retrieval/embeddings-and-model-selection/open-source-embeddings-with-hugging-face",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "production-concerns-batching-caching-and-similarity-behaviour",
@@ -1426,7 +1426,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/production-concerns-batching-caching-and-similarity-behaviour.md",
       "estMinutes": 10,
       "href": "/learn/llm-and-retrieval/embeddings-and-model-selection/production-concerns-batching-caching-and-similarity-behaviour",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "benchmarking-embedding-models-with-mlflow-on-a-managed-platform",
@@ -1438,7 +1438,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/benchmarking-embedding-models-with-mlflow-on-a-managed-platform.md",
       "estMinutes": 7,
       "href": "/learn/llm-and-retrieval/embeddings-and-model-selection/benchmarking-embedding-models-with-mlflow-on-a-managed-platform",
-      "updated": "2026-11-14"
+      "updated": "2026-12-06"
     },
     {
       "slug": "embeddings-and-model-selection-interview-questions",
@@ -1474,7 +1474,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/index-operations-create-query-update-delete-persist.md",
       "estMinutes": 10,
       "href": "/learn/llm-and-retrieval/vector-stores-and-index-operations/index-operations-create-query-update-delete-persist",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "embedded-stores-chroma-and-faiss",
@@ -1486,7 +1486,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/embedded-stores-chroma-and-faiss.md",
       "estMinutes": 10,
       "href": "/learn/llm-and-retrieval/vector-stores-and-index-operations/embedded-stores-chroma-and-faiss",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "managed-stores-astra-db-and-pinecone",
@@ -1498,7 +1498,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/managed-stores-astra-db-and-pinecone.md",
       "estMinutes": 8,
       "href": "/learn/llm-and-retrieval/vector-stores-and-index-operations/managed-stores-astra-db-and-pinecone",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "postgres-pgvector-with-metadata-filtered-search",
@@ -1510,7 +1510,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/postgres-pgvector-with-metadata-filtered-search.md",
       "estMinutes": 8,
       "href": "/learn/llm-and-retrieval/vector-stores-and-index-operations/postgres-pgvector-with-metadata-filtered-search",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "incremental-indexing-indexing-api-and-record-manager",
@@ -1522,7 +1522,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/incremental-indexing-indexing-api-and-record-manager.md",
       "estMinutes": 10,
       "href": "/learn/llm-and-retrieval/vector-stores-and-index-operations/incremental-indexing-indexing-api-and-record-manager",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "vector-stores-and-index-operations-interview-questions",
@@ -1558,7 +1558,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/multi-representation-indexing-search-summaries-return-documents.md",
       "estMinutes": 9,
       "href": "/learn/llm-and-retrieval/advanced-indexing-strategies/multi-representation-indexing-search-summaries-return-documents",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "parent-document-retrieval-in-memory-and-on-postgres",
@@ -1570,7 +1570,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/parent-document-retrieval-in-memory-and-on-postgres.md",
       "estMinutes": 11,
       "href": "/learn/llm-and-retrieval/advanced-indexing-strategies/parent-document-retrieval-in-memory-and-on-postgres",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "hierarchical-indices-summary-tier-and-detail-tier",
@@ -1582,7 +1582,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/hierarchical-indices-summary-tier-and-detail-tier.md",
       "estMinutes": 8,
       "href": "/learn/llm-and-retrieval/advanced-indexing-strategies/hierarchical-indices-summary-tier-and-detail-tier",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "question-side-indexing-hype-and-document-augmentation",
@@ -1594,7 +1594,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/question-side-indexing-hype-and-document-augmentation.md",
       "estMinutes": 8,
       "href": "/learn/llm-and-retrieval/advanced-indexing-strategies/question-side-indexing-hype-and-document-augmentation",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "context-aware-chunks-contextual-headers-and-contextual-retrieval",
@@ -1606,7 +1606,7 @@
       "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/context-aware-chunks-contextual-headers-and-contextual-retrieval.md",
       "estMinutes": 11,
       "href": "/learn/llm-and-retrieval/advanced-indexing-strategies/context-aware-chunks-contextual-headers-and-contextual-retrieval",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "advanced-indexing-strategies-interview-questions",

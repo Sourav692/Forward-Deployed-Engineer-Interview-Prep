@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open-source embeddings with Hugging Face — Forward Deployed Prep</title>
+<meta name="description" content="Domain fit, open models run locally, the normalisation default and a golden set with hard negatives: an interview guide for lesson 3 of T5.4.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* first mechanism */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* second mechanism */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}code{white-space:normal;overflow-wrap:anywhere}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1100px){.crumbs .c-mid{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}.crumbs{gap:6px}.topbar .wrap{gap:8px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-mid">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide c-mid">/</span><span>T5.4<span class="c-wide"> Embeddings &amp; Model Selection</span></span><span class="c-wide">/</span><span class="c-wide">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.4 · Lesson 3</div>
+    <h1>Open-source embeddings with Hugging Face</h1>
+    <p class="standfirst">A model fits your domain when your near-duplicates land apart, and only your own golden set shows it. This guide covers domain fit, the open models the notebooks load, the two settings that make them behave, hosted against self-hosted, and how to design a golden set that can separate models.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.4 Embeddings &amp; Model Selection</b></span>
+      <span>Based on <b>MTEB</b> (2022) and Sentence Transformers</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A leaderboard gives you a shortlist; <em>your golden set with hard negatives</em> makes the decision. A poor fit raises no error, it just ranks the wrong chunk first.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Hosted or self-hosted</a>
+      <a href="#s3"><span class="n">03</span> Open models, two settings</a>
+      <a href="#s4"><span class="n">04</span> Measuring fit</a>
+      <a href="#s5"><span class="n">05</span> Shortlist and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a domain miss raises no error</h2></div>
+        <p>Lesson 2 of T5.4 sized the hosted OpenAI models. Open models run on your own machines, which widens the choice, and makes the question of which one fits your documents harder to skip.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur customer asks <em>How much bandwidth does the Business plan include?</em> The handbook never says “bandwidth”. It says “outbound traffic”. If the embedding model does not place those two phrases close together, the plans page loses to whatever chunk happens to mention networks, and the answer comes from the wrong page. Nothing raises an error.</p>
+        </div>
+        <p>A model has <strong>domain fit</strong> when texts that mean the same thing in <em>your</em> documents land close together and texts that differ land apart. General-purpose models are trained on broad web text. They can place two Larkspur chunks that differ by one condition (a full refund within 30 days, a prorated one after) almost on top of each other, miss a customer’s synonym for a handbook term, or fail on a language they were not trained on. We call any of these a <strong>domain miss</strong>: it shows up only as the wrong chunk ranked first.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A team wants to replace a hosted embedding model with an open one that runs on its own machines. How do you choose the model, what settings must change for it to behave like the hosted one, and what evidence would convince you it fits the corpus?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Hosted or self-hosted: part of the fit</h2></div>
+        <p>Some corpora may not leave your network, so where the model runs is part of the choice before quality is.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Option A</span>
+            <h3>Hosted API</h3>
+            <ul>
+              <li>Paid per token, for as long as you use it.</li>
+              <li>Data leaves your network.</li>
+              <li>A network round trip per request.</li>
+              <li>The provider can retire the model, forcing a re-index.</li>
+            </ul>
+            <p class="fitline">Ops burden: <b>none</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Option B</span>
+            <h3>Self-hosted open model</h3>
+            <ul>
+              <li>Paid in hardware and operations.</li>
+              <li>Data stays on your machines.</li>
+              <li>Local compute; a GPU helps a lot.</li>
+              <li>You decide when the model changes.</li>
+            </ul>
+            <p class="fitline">Ops burden: <b>versioning, serving, scaling, capacity</b>.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Hosted API</th><th>Self-hosted</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cost</strong></td><td>Per token, for as long as you use it</td><td>Hardware and operations</td></tr>
+            <tr><td><strong>Data</strong></td><td>Leaves your network</td><td>Stays on your machines</td></tr>
+            <tr><td><strong>Latency</strong></td><td>A network round trip</td><td>Local compute; a GPU helps a lot</td></tr>
+            <tr><td><strong>Ops burden</strong></td><td>None</td><td>Versioning, serving, scaling, capacity</td></tr>
+            <tr><td><strong>Deprecation</strong></td><td>The provider can retire the model, forcing a re-index</td><td>You decide when it changes</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The trade as the lesson 1 notebook of T5.4 lists it. Self-hosting costs are not priced, because hardware and operations depend on the team and the load.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Open models, and the two settings that make them behave</h2></div>
+        <p>The Hugging Face wrapper runs sentence-transformers models on your own machine, with no API key. The models the lesson’s notebooks load:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Model</th><th>Dimensions</th><th>What the notebooks say it is for</th></tr></thead>
+          <tbody>
+            <tr><td><code>sentence-transformers/all-MiniLM-L6-v2</code></td><td class="num">384</td><td>Fast, general purpose; the default in the notebooks</td></tr>
+            <tr><td><code>sentence-transformers/all-MiniLM-L12-v2</code></td><td class="num">384</td><td>A little better than L6, a little slower</td></tr>
+            <tr><td><code>sentence-transformers/all-mpnet-base-v2</code></td><td class="num">768</td><td>Higher quality, slower than MiniLM</td></tr>
+            <tr><td><code>sentence-transformers/multi-qa-MiniLM-L6-cos-v1</code></td><td class="num">384</td><td>Tuned for question answering and semantic search</td></tr>
+            <tr><td><code>sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2</code></td><td class="num">384</td><td>More than 50 languages</td></tr>
+            <tr><td><code>BAAI/bge-large-en</code></td><td class="num">1024</td><td>High-accuracy applications; the slowest in the tutorial notebook’s table</td></tr>
+            <tr><td><code>mixedbread-ai/mxbai-embed-large-v1</code></td><td>1024, per its model card</td><td>Loaded in the optional embedding-models notebook as a second open model to compare with OpenAI</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Normalisation is off by default</h4>
+            <p>Turn it on in the wrapper’s encode settings, or score with cosine. Otherwise dot product rewards longer vectors, as the lesson 1 lab of T5.4 shows. We call a local model left this way an <strong>unnormalised local model</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Some models are asymmetric</h4>
+            <p>They are trained so that short questions and long passages meet, and they treat the two sides differently: <code>embed_query</code> and <code>embed_documents</code> can return different vectors for the same text. Keep the two calls separate in your code even when today’s model is symmetric.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The hosted <code>text-embedding-3-*</code> models return vectors of length 1, so any metric ranks the same. A local model with default settings does not, so the metric choice from lesson 1 of T5.4 matters again until normalisation is on.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Measuring fit: shortlist, then score on your own set</h2></div>
+        <p>Leaderboards such as MTEB (the Massive Text Embedding Benchmark) average many public datasets. They are good for a shortlist. The decision comes from scoring the shortlist on your own documents and questions, and a short decision chain narrows where to start.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="Building a shortlist: if the documents may not leave your network, shortlist open models. If they may, ask whether questions come in more than one language: if yes, shortlist multilingual models and test each language; if no, shortlist hosted and open models. Every branch ends in the same scoring on your golden set: recall at k, margin, cost and latency.">
+            <defs>
+              <marker id="bG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="bI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="bN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- Q1: "leave your network?" 19 => 160.8 -->
+            <rect x="6" y="90" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="101" y="115" text-anchor="middle" class="dg-label">may the documents</text>
+            <text x="101" y="133" text-anchor="middle" class="dg-label">leave your network?</text>
+            <path d="M 196 105 L 222 105 L 222 42 L 252 42" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#bI)"/>
+            <text x="236" y="80" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes</text>
+            <path d="M 196 135 L 222 135 L 222 202 L 252 202" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#bN)"/>
+            <text x="236" y="170" text-anchor="middle" class="dg-label" fill="#0B7A5C">no</text>
+            <!-- Q2: "than one language?" 18 => 153.6 -->
+            <rect x="256" y="12" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="351" y="37" text-anchor="middle" class="dg-label">questions in more</text>
+            <text x="351" y="55" text-anchor="middle" class="dg-label">than one language?</text>
+            <!-- open models: "shortlist open models" 21 => 175.2 -->
+            <rect x="256" y="172" width="210" height="60" rx="8" class="dg-nodeB"/>
+            <text x="361" y="197" text-anchor="middle" class="dg-label" fill="#0B7A5C">shortlist open models</text>
+            <text x="361" y="215" text-anchor="middle" class="dg-label" fill="#0B7A5C">keep data on site</text>
+            <!-- Q2 yes -> multilingual: "shortlist multilingual" 22 => 182.4 -->
+            <line x1="446" y1="32" x2="508" y2="32" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <text x="477" y="24" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="512" y="6" width="214" height="56" rx="8" class="dg-nodeA"/>
+            <text x="619" y="29" text-anchor="middle" class="dg-label" fill="#2F4BD8">shortlist multilingual</text>
+            <text x="619" y="47" text-anchor="middle" class="dg-label" fill="#2F4BD8">test each language</text>
+            <!-- Q2 no -> hosted + open: "shortlist hosted and" 20 => 168 -->
+            <path d="M 446 58 L 480 58 L 480 112 L 508 112" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <text x="494" y="90" text-anchor="middle" class="dg-label">no</text>
+            <rect x="512" y="86" width="214" height="56" rx="8" class="dg-nodeA"/>
+            <text x="619" y="109" text-anchor="middle" class="dg-label" fill="#2F4BD8">shortlist hosted</text>
+            <text x="619" y="127" text-anchor="middle" class="dg-label" fill="#2F4BD8">and open models</text>
+            <!-- merges -->
+            <path d="M 726 34 L 748 34 L 748 92 L 762 92" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <line x1="726" y1="114" x2="762" y2="114" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <path d="M 466 202 L 748 202 L 748 140 L 762 140" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <!-- score: "recall@k, margin" 16 => 139.2 -->
+            <rect x="764" y="64" width="152" height="104" rx="8" class="dg-node"/>
+            <text x="840" y="90" text-anchor="middle" class="dg-label">score on your</text>
+            <text x="840" y="108" text-anchor="middle" class="dg-label">golden set:</text>
+            <text x="840" y="126" text-anchor="middle" class="dg-label">recall@k, margin</text>
+            <text x="840" y="144" text-anchor="middle" class="dg-label">cost, latency</text>
+          </svg>
+          <figcaption>Building a shortlist. Every branch ends in the same scoring on your golden set.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Add hard negatives</h4>
+            <p>A useful golden set for Larkspur holds the T5.1 questions plus <strong>hard negatives</strong>: chunks on the same topic that do not answer the question, such as <code>cancel</code> for <em>Can I export my data after I cancel my plan?</em></p>
+          </div>
+          <div class="step">
+            <h4>Avoid the easy golden set</h4>
+            <p>The lesson 1 notebook’s exercise asks for exactly this, because a six-document toy set separates no models. We call a set without hard negatives an <strong>easy golden set</strong>: every candidate scores well, and the comparison decides nothing.</p>
+          </div>
+          <div class="step">
+            <h4>Score more than one thing</h4>
+            <p>Recall@k, margin, cost and latency for each candidate. Lesson 5 of T5.4 runs three open models through two automatic judges on a managed platform, and the two judges disagree about which model is best.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Leaderboards have a date</span>
+          <p>MTEB adds models and tasks over time, so a shortlist taken from it goes stale. Record when you took it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>An open-model shortlist for Larkspur, and the failure cases</h2></div>
+
+        <h3>Hard negatives for the handbook</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Hard negative to add</th><th>What it tests</th></tr></thead>
+          <tbody>
+            <tr><td><em>Can I export my data after I cancel my plan?</em></td><td><code>cancel</code></td><td>Same topic, no answer</td></tr>
+            <tr><td>The refund-timing question</td><td><code>refund-window</code></td><td>Two chunks that differ by one condition</td></tr>
+            <tr><td><em>How much bandwidth does the Business plan include?</em></td><td>A “bandwidth” paraphrase for the plans page</td><td>A customer synonym for “outbound traffic”</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Domain miss</div>
+            <span class="k">Risk</span>
+            <p class="small">A general-purpose model misses a synonym or merges two near-identical chunks. The wrong chunk ranks first, with no error.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Shortlist from a leaderboard, decide on your own documents and questions.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Plant cases such as the “bandwidth” paraphrase and check which chunk each model ranks first.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Unnormalised local model</div>
+            <span class="k">Risk</span>
+            <p class="small">The wrapper’s default leaves vectors unnormalised, and a dot-product store rewards longer vectors.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Turn normalisation on in the encode settings, or score with cosine.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Print the norm of one vector, as lesson 1 of T5.4 recommends.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Easy golden set</div>
+            <span class="k">Risk</span>
+            <p class="small">Six well-separated documents: every candidate scores well and the comparison decides nothing.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Add hard negatives for each question.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Check that the candidates’ scores actually differ before reading a winner.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: four steps</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Shortlist</b> <code>all-MiniLM-L6-v2</code>, <code>all-mpnet-base-v2</code> and <code>bge-large-en</code>, plus the hosted model from lesson 2 of T5.4 as the baseline.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Turn on normalisation</b> for every open model, so the metric from lesson 1 of T5.4 behaves.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Add hard negatives</b> to the golden set, as in the table above.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Score recall, margin, latency and cost</b> for each, and keep the documents on Larkspur’s machines if policy requires it.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Decide where the model may run first.</b> If documents may not leave the network, the shortlist is open models only.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use leaderboards for the shortlist only.</b> MTEB averages public datasets; your corpus decides.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Normalise every open model.</b> Then the metric behaves as it does with the hosted models.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep <code>embed_query</code> and <code>embed_documents</code> separate.</b> An asymmetric model needs it, and a symmetric one costs nothing.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Build the golden set with hard negatives.</b> Same-topic chunks that do not answer are what separate models.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Include the hosted model as a baseline.</b> An open model has to beat or match it on your set to justify the operations.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Define domain fit</h4><p>Same meaning in your documents lands close; different meaning lands apart. A miss shows only as the wrong chunk first.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Settle hosted or self-hosted</h4><p>Cost, data, latency, operations and deprecation. Data policy can decide it before quality does.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Shortlist</h4><p>From MTEB and the notebooks’ models: MiniLM at 384, mpnet at 768, bge-large at 1024.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Fix the two settings</h4><p>Normalisation on, and separate query and document calls for asymmetric models.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Score on a hard set</h4><p>Golden set with hard negatives; recall@k, margin, cost and latency.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Expect metrics to disagree</h4><p>Decide which metric matters before you compare; two judges can rank models differently.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Model selection</strong></td><td>Leaderboard shortlist, golden-set decision, a hosted baseline in the comparison.</td></tr>
+            <tr><td><strong>Data governance</strong></td><td>Self-hosting keeps documents on your machines; hosted sends them off your network.</td></tr>
+            <tr><td><strong>Embedding hygiene</strong></td><td>Normalisation off by default in the wrapper; asymmetric query and document encoders.</td></tr>
+            <tr><td><strong>Evaluation design</strong></td><td>Hard negatives, near-duplicate chunks and planted synonym cases.</td></tr>
+            <tr><td><strong>Operations</strong></td><td>Versioning, serving, scaling and capacity for self-hosted; forced re-index on provider retirement for hosted.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The model descriptions (“fast”, “higher quality”, “slowest”) come from the notebooks’ comparison tables, not from a timed run or a retrieval score on the handbook. The “bandwidth” miss is a planted case: whether a given model makes it is something only a run on the golden set can tell. Self-hosting costs are not priced here. Present any model ranking as something you would measure, not something the lesson shows.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment. The open models download on first use.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Hugging Face embeddings</h4>
+            <p class="small muted">Your first local embeddings with the Hugging Face wrapper, and similarity between them.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/03a_huggingface_embeddings.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/03a_huggingface_embeddings.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Hugging Face embeddings tutorial</h4>
+            <p class="small muted">The open-model comparison table behind the descriptions above.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/optional/notebook/03b_huggingface_embeddings_tutorial.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/optional/notebook/03b_huggingface_embeddings_tutorial.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Embedding models</h4>
+            <p class="small muted">OpenAI and <code>mxbai-embed-large-v1</code> side by side, ending in a small search engine.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/optional/notebook/03c_embedding_models.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/optional/notebook/03c_embedding_models.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The embedding-models notebook also calls the OpenAI API with your key, and it ships without outputs, so the vector length it prints is your own run’s.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Poor domain fit raises no error; it shows up as the wrong chunk ranked first. Use leaderboards for a shortlist and your own golden set, with hard negatives, for the decision.</li>
+            <li>The Hugging Face wrapper does not normalise by default. Turn normalisation on or score with cosine, and keep <code>embed_query</code> and <code>embed_documents</code> separate for asymmetric models.</li>
+            <li>Hosted models cost per token and send data off your network; self-hosted ones cost hardware and operations. Decide which metric matters before you compare results.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>How does a poor domain fit show up, given that it raises no error?</summary>
+          <div class="a"><p>As the wrong chunk ranked first. A general-purpose model can place two Larkspur chunks that differ by one condition almost on top of each other, or miss that a customer’s “bandwidth” is the handbook’s “outbound traffic”. Leaderboards such as MTEB give a shortlist; the decision comes from scoring that shortlist on your own documents and questions.</p></div>
+        </details>
+        <details>
+          <summary>You are building a golden set for the question about exporting data after cancelling a plan. What kind of chunk should it include besides the answer, and why?</summary>
+          <div class="a"><p>A hard negative: a chunk on the same topic that does not answer the question, such as <code>cancel</code>. Hard negatives are what separate models. A six-document toy set separates none.</p></div>
+        </details>
+        <details>
+          <summary>You swap a hosted OpenAI model for all-MiniLM-L6-v2 with default settings and keep scoring by dot product. What goes wrong?</summary>
+          <div class="a"><p>Normalisation is off by default in the Hugging Face wrapper, so the vectors do not have length 1 and dot product rewards longer vectors. Turn normalisation on in the encode settings, or score with cosine.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T5.4: lesson 4 turns to running embeddings in production, batching the calls and caching the results.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Open-source embeddings with Hugging Face · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Incremental indexing: Indexing API and record manager — Forward Deployed Prep</title>
+<meta name="description" content="How LangChain's Indexing API hashes each chunk into its ID, how a record manager makes re-indexing idempotent, what each of the four cleanup modes may delete, and a sync schedule that handles edits and deleted files without wiping the store: an interview guide for lesson 5 of T5.5.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1100px){.crumbs .c-mid{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}.crumbs{gap:6px;font-size:11px}.topbar .wrap{gap:10px}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-mid">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide c-mid">/</span><span>T5.5</span><span class="c-wide c-mid">Vector Stores &amp; Index Operations</span><span class="c-wide">/</span><span class="c-wide">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.5 · Lesson 5</div>
+    <h1>Incremental indexing: Indexing API and record manager</h1>
+    <p class="standfirst">A record manager makes re-indexing idempotent, and the cleanup mode decides what each run may delete. This guide traces one sync run through the record manager and the store, compares <code>None</code>, <code>incremental</code>, <code>scoped_full</code> and <code>full</code> cleanup on the same five changes, and builds a schedule that removes stale and deleted chunks without risking a wiped store.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.5 Vector Stores &amp; Index Operations</b></span>
+      <span>Library <b>langchain-core 1.7.0</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Hash IDs make unchanged chunks free; the cleanup mode decides what is stale. <em><code>incremental</code> never sees a deleted file, and <code>full</code> deletes everything the loader failed to return.</em></p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Incremental or full</a>
+      <a href="#s3"><span class="n">03</span> One sync run</a>
+      <a href="#s4"><span class="n">04</span> Cleanup modes</a>
+      <a href="#s5"><span class="n">05</span> Replayed runs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: the old refund rule stays</h2></div>
+        <p>Lesson 4 of T5.5 filtered what one query sees. This lesson keeps the store itself correct as the handbook changes.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur edits the refund window from 30 days to 14 and reruns its sync with no cleanup. The new chunk is added and the old one stays. <em>What is the refund window?</em> can retrieve the 30-day rule and the 14-day rule side by side.</p>
+        </div>
+        <p>A sync job is <strong>idempotent</strong> when running it twice on the same folder leaves the store as one run did and embeds nothing the second time. LangChain’s Indexing API gives you that with three parts.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Part</th><th>In the notebook</th><th>Job</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Vector store</strong></td><td>The PGVector collection from lesson 4 of T5.5</td><td>Holds the vectors, under their hash IDs</td></tr>
+            <tr><td><strong>Record manager</strong></td><td>A SQL record manager in the same Postgres, namespace <code>pgvector/vectordb</code></td><td>Remembers each hash, its source and when it was last seen</td></tr>
+            <tr><td><strong><code>index()</code></strong></td><td>Given the documents, both of the above, <code>incremental</code> cleanup and <code>source</code> as the source key</td><td>Compares the two and writes only what changed</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A nightly job re-reads a folder in which files are edited, added and deleted. How do you embed only what changed, remove what was edited or deleted, and make sure a loader bug cannot empty the store?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two cleanup modes that matter, and what each misses</h2></div>
+        <p><code>cleanup</code> decides which keys a run may delete. Of the four modes, two carry the design decision.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Mode A</span>
+            <h3><code>incremental</code>: clean the sources you saw</h3>
+            <ul>
+              <li>Deletes keys from sources that sent chunks in this batch, not seen in this run.</li>
+              <li>Runs after each batch; needs <code>source_id_key</code>.</li>
+              <li>Handles edits and new files; touches nothing else.</li>
+              <li>Cannot see a deleted file: it sends no chunks.</li>
+            </ul>
+            <p class="fitline">Safe for: <b>nightly runs, partial loads</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Mode B</span>
+            <h3><code>full</code>: delete everything not seen</h3>
+            <ul>
+              <li>Deletes every key not seen in this run, whatever its source.</li>
+              <li>Runs once, at the end.</li>
+              <li>The only mode that removes a deleted file.</li>
+              <li>Treats “not returned” as “deleted”, so a partial load wipes the rest.</li>
+            </ul>
+            <p class="fitline">Safe for: <b>the whole corpus, behind a file-count guard</b>.</p>
+          </div>
+        </div>
+
+        <h3>The four modes</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Mode</th><th>Deletes</th><th>When it runs</th></tr></thead>
+          <tbody>
+            <tr><td><code>None</code></td><td>Nothing</td><td></td></tr>
+            <tr><td><code>"incremental"</code></td><td>Keys from sources that sent chunks in this batch, not seen in this run</td><td>After each batch</td></tr>
+            <tr><td><code>"scoped_full"</code></td><td>Keys from sources seen anywhere in this run, not seen in this run</td><td>Once, at the end</td></tr>
+            <tr><td><code>"full"</code></td><td>Every key not seen in this run, whatever its source</td><td>Once, at the end</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small"><code>incremental</code> and <code>scoped_full</code> need <code>source_id_key</code>, because they delete by source.</p>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Every night:</strong> <code>incremental</code>, keyed on <code>source</code>, for edits and new files.</li>
+          <li><strong>Every week:</strong> <code>full</code> over the complete folder, refused when the loader returns far fewer files than last time.</li>
+          <li><strong>On an embedding-model change:</strong> a new collection with its own record-manager namespace, or one run with <code>force_update=True</code>.</li>
+        </ol>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>One sync run through the record manager</h2></div>
+        <p>Every chunk’s ID is a hash. <code>index()</code> hashes the chunk’s text, hashes its metadata serialised as sorted JSON, then hashes the two together. With the default <code>key_encoder="sha1"</code> the result is written as a UUID. The record manager stores one row per hash: the key, a group ID (the value of <code>source_id_key</code>, here the file name) and the time it was last seen.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 330" role="img" aria-label="One batch through the Indexing API. index() asks the record manager for the time, the run's start. It asks whether 10 hashes exist; the record manager answers 9 known and 1 new. index() calls add_documents on the vector store for 1 chunk with the hash as its ID, then updates the 10 keys in the record manager with source as the group. It lists keys for refunds.md last seen before the start; the record manager returns the 30-day chunk's key. index() deletes that key from the vector store and from the record manager.">
+            <defs>
+              <marker id="e1I" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="e1N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="e1G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="40" y="6" width="160" height="36" rx="8" class="dg-node"/>
+            <text x="120" y="29" text-anchor="middle" class="dg-label">index()</text>
+            <rect x="370" y="6" width="180" height="36" rx="8" class="dg-nodeA"/>
+            <text x="460" y="29" text-anchor="middle" class="dg-label" fill="#2F4BD8">record manager</text>
+            <rect x="720" y="6" width="160" height="36" rx="8" class="dg-nodeB"/>
+            <text x="800" y="29" text-anchor="middle" class="dg-label" fill="#0B7A5C">vector store</text>
+            <line x1="120" y1="42" x2="120" y2="322" stroke="#DCE0E8" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <line x1="460" y1="42" x2="460" y2="322" stroke="#DCE0E8" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <line x1="800" y1="42" x2="800" y2="322" stroke="#DCE0E8" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <!-- messages -->
+            <text x="290" y="64" text-anchor="middle" class="dg-label" fill="#2F4BD8">get_time(): the run’s start</text>
+            <line x1="120" y1="72" x2="456" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#e1I)"/>
+            <text x="290" y="94" text-anchor="middle" class="dg-label" fill="#2F4BD8">exists(10 hashes)?</text>
+            <line x1="120" y1="102" x2="456" y2="102" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#e1I)"/>
+            <text x="290" y="124" text-anchor="middle" class="dg-label">9 known, 1 new</text>
+            <line x1="460" y1="132" x2="124" y2="132" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#e1G)"/>
+            <text x="630" y="154" text-anchor="middle" class="dg-label" fill="#0B7A5C">add_documents(1 chunk, ids=hash)</text>
+            <line x1="120" y1="162" x2="796" y2="162" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#e1N)"/>
+            <text x="290" y="184" text-anchor="middle" class="dg-label" fill="#2F4BD8">update(10 keys, group=source)</text>
+            <line x1="120" y1="192" x2="456" y2="192" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#e1I)"/>
+            <text x="290" y="214" text-anchor="middle" class="dg-label" fill="#2F4BD8">list_keys(refunds.md, before start)</text>
+            <line x1="120" y1="222" x2="456" y2="222" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#e1I)"/>
+            <text x="290" y="244" text-anchor="middle" class="dg-label">the 30-day chunk’s key</text>
+            <line x1="460" y1="252" x2="124" y2="252" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#e1G)"/>
+            <text x="630" y="274" text-anchor="middle" class="dg-label" fill="#0B7A5C">delete(that key)</text>
+            <line x1="120" y1="282" x2="796" y2="282" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#e1N)"/>
+            <text x="290" y="304" text-anchor="middle" class="dg-label" fill="#2F4BD8">delete_keys(that key)</text>
+            <line x1="120" y1="312" x2="456" y2="312" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#e1I)"/>
+          </svg>
+          <figcaption>One batch through the Indexing API: one new chunk written, one stale key deleted.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Read the clock, then check the hashes</h4>
+            <p>The run records its start time from the record manager, then asks which of the batch’s hashes already exist. Batches are <code>batch_size=100</code> chunks.</p>
+          </div>
+          <div class="step">
+            <h4>Skip known hashes, write new ones</h4>
+            <p>Known hashes are skipped and only have their timestamp refreshed. New hashes are embedded and written under the hash as their ID, so writing the same chunk twice overwrites instead of duplicating.</p>
+          </div>
+          <div class="step">
+            <h4>Stamp every key in the batch</h4>
+            <p>Every key in the batch is stamped with a time no earlier than the run’s start, tagged with its source as the group.</p>
+          </div>
+          <div class="step">
+            <h4>Delete what this run never saw</h4>
+            <p>Cleanup deletes keys whose stamp is older than the run’s start: the chunks this run never saw. They go from the vector store and from the record manager.</p>
+          </div>
+        </div>
+
+        <h3>An edit is one add and one delete</h3>
+        <p>An edited chunk is a new hash. The lab’s refund edit comes back as <code>{'num_added': 1, 'num_updated': 0, 'num_skipped': 9, 'num_deleted': 1}</code>. In <code>langchain-core</code> 1.7.0, <code>num_updated</code> counts only chunks re-written because of <code>force_update=True</code>, which re-embeds chunks whose hash is already known; the notebook’s comments describe changed content as “updated”, but changed text shows up as one add and one delete.</p>
+
+        <h3>What changes a hash</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Change</th><th>Hashes</th><th>Next run</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Edit one chunk’s text</strong></td><td>That chunk’s hash changes</td><td>One add, and one delete under cleanup</td></tr>
+            <tr><td><strong>Add a metadata field to every chunk</strong></td><td>Every hash changes</td><td>Re-embeds most or all of the corpus</td></tr>
+            <tr><td><strong>Change the splitter’s settings</strong></td><td>Every chunk whose text moves gets a new hash</td><td>Re-embeds most or all of the corpus</td></tr>
+            <tr><td><strong>Change the embedding model</strong></td><td>None</td><td>Skips everything and leaves the old vectors in place</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">Hash function and model changes</span>
+          <p>LangChain warns that SHA-1 is not collision-resistant; pass <code>key_encoder="sha256"</code>, <code>"sha512"</code> or <code>"blake2b"</code> in new code. For a model change, build a new collection with its own record-manager namespace, or run once with <code>force_update=True</code>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Cleanup modes: what each run may delete</h2></div>
+        <p>The modes nest. Each wider mode may delete everything the narrower one may, and more.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 244" role="img" aria-label="The deletion scope of each cleanup mode, nested. full deletes every key not seen in this run, whatever its source. Inside it, scoped_full deletes keys from sources seen in this run. Inside that, incremental deletes keys from sources in this batch, cleaned after each batch. None deletes nothing. A deleted file sends no chunks, so only full removes it. A file-count guard should refuse a full run on a short load.">
+            <!-- outer: "full: every key not seen in this run" 36 => 283 -->
+            <rect x="6" y="8" width="600" height="228" rx="10" class="dg-node"/>
+            <text x="306" y="32" text-anchor="middle" class="dg-label">full: every key not seen in this run</text>
+            <!-- middle: 46 chars => 355 -->
+            <rect x="30" y="48" width="552" height="168" rx="10" class="dg-nodeB"/>
+            <text x="306" y="72" text-anchor="middle" class="dg-label" fill="#0B7A5C">scoped_full: keys from sources seen in this run</text>
+            <!-- inner: 44 chars => 341 -->
+            <rect x="54" y="90" width="504" height="106" rx="10" class="dg-nodeA"/>
+            <text x="306" y="128" text-anchor="middle" class="dg-label" fill="#2F4BD8">incremental: keys from sources in this batch,</text>
+            <text x="306" y="146" text-anchor="middle" class="dg-label" fill="#2F4BD8">not seen in this run</text>
+            <text x="306" y="170" text-anchor="middle" class="dg-label" fill="#2F4BD8">cleaned after each batch</text>
+            <!-- right column -->
+            <rect x="630" y="8" width="280" height="56" rx="8" class="dg-node"/>
+            <text x="770" y="31" text-anchor="middle" class="dg-label">None</text>
+            <text x="770" y="49" text-anchor="middle" class="dg-label">deletes nothing</text>
+            <!-- "a deleted file sends" 20 => 168 -->
+            <rect x="630" y="84" width="280" height="64" rx="8" class="dg-node"/>
+            <text x="770" y="110" text-anchor="middle" class="dg-label">a deleted file sends no</text>
+            <text x="770" y="128" text-anchor="middle" class="dg-label">chunks: only full removes it</text>
+            <!-- "refuse full on a short load" 27 => 218 -->
+            <rect x="630" y="168" width="280" height="68" rx="8" class="dg-warn"/>
+            <text x="770" y="196" text-anchor="middle" class="dg-label" fill="#9A4A0A">file-count guard:</text>
+            <text x="770" y="214" text-anchor="middle" class="dg-label" fill="#9A4A0A">refuse full on a short load</text>
+          </svg>
+          <figcaption>The deletion scope of each mode. The guard is an addition of the lesson’s; LangChain has no such check.</figcaption>
+        </figure>
+
+        <h3>One run after each change, under each mode</h3>
+        <p>The <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m14_vector_stores/mandatory/theory/05_incremental_indexing_indexing_api_and_record_manager/interactive/record-manager-lab.html" target="_blank" rel="noopener">interactive lab</a> runs a JavaScript port of <code>index()</code> over the Larkspur folder. The port follows <code>langchain_core</code> 1.7.0 line by line, and all 20 cells below were rerun through both the port and the real <code>index()</code> with in-memory stores, and agree. Each row starts from a store loaded with all 10 chunks.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Change, then one run</th><th><code>None</code></th><th><code>incremental</code></th><th><code>scoped_full</code></th><th><code>full</code></th></tr></thead>
+          <tbody>
+            <tr><td><strong><code>refunds.md</code> edited, 30 days to 14</strong></td><td>1 added, 0 deleted; the 30-day chunk stays</td><td>1 added, 1 deleted</td><td>1 added, 1 deleted</td><td>1 added, 1 deleted</td></tr>
+            <tr><td><strong><code>outages.md</code> deleted</strong></td><td>0 deleted; its 2 chunks stay</td><td>0 deleted; its 2 chunks stay</td><td>0 deleted; its 2 chunks stay</td><td>2 deleted</td></tr>
+            <tr><td><strong><code>support.md</code> added</strong></td><td>1 added</td><td>1 added</td><td>1 added</td><td>1 added</td></tr>
+            <tr><td><strong>Loader returns only <code>refunds.md</code></strong></td><td>2 skipped, 0 deleted</td><td>2 skipped, 0 deleted</td><td>2 skipped, 0 deleted</td><td>8 deleted</td></tr>
+            <tr><td><strong>Loader returns nothing</strong></td><td>nothing</td><td>nothing</td><td>nothing</td><td>all 10 deleted</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl"><code>scoped_full</code> against <code>incremental</code></span>
+          <p>At this size they match. The difference appears when one source’s chunks span several batches: <code>incremental</code> cleans after each batch and does redundant work, while <code>scoped_full</code> collects the sources it saw and cleans once at the end.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Replayed runs and the failure cases</h2></div>
+
+        <h3>The notebook’s sequence, replayed</h3>
+        <p class="muted small">Replayed for the lesson with in-memory stores in place of Postgres; the counts match the notebook’s own comments.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Run</th><th>Cleanup</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Seven chunks of <code>bella_vista.txt</code></td><td><code>None</code></td><td>7 chunks go in</td></tr>
+            <tr><td>After one chunk is edited, one removed and one added</td><td><code>None</code></td><td>Adds 2, skips 5, deletes 0; 9 entries, with the old version and the removed chunk both still there</td></tr>
+            <tr><td>The same folder again</td><td><code>incremental</code></td><td>Adds 2 and deletes 6</td></tr>
+            <tr><td>An empty batch</td><td><code>incremental</code></td><td>Changes nothing</td></tr>
+            <tr><td>An empty batch</td><td><code>full</code></td><td>Deletes all 5 remaining entries</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three named failures</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Stale pile-up</div>
+            <span class="k">Risk</span>
+            <p class="small">Under <code>None</code>, the refund edit leaves 11 chunks and both rules retrievable. Switch back to 30 days: 0 added, and now the 14-day chunk is the stale one.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>incremental</code> cleanup keyed on <code>source</code>.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">After an edit, expect one add and one delete in the run’s counts.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Invisible deletion</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>incremental</code> cleans a source only when it sends a chunk. A removed file sends none, so its chunks stay.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A weekly <code>full</code> run over the whole folder, or an explicit <code>delete()</code> by ID.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Compare the record manager’s sources with the files on disk.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Partial-load wipe</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>full</code> treats “not returned” as “deleted”: a loader returning only <code>refunds.md</code> deletes 8 chunks; returning nothing deletes all 10.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Run <code>full</code> only over the whole corpus, behind a file-count guard.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Refuse the run when the loader returns far fewer files than last time.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: the Larkspur sync schedule</h3>
+        <p class="muted">For the handbook, the modes combine into one schedule:</p>
+        <div class="choice"><span class="tick">1</span><p><b>Nightly: <code>incremental</code>, keyed on <code>source</code>.</b> Policy edits and new files are handled, and nothing outside the changed sources is touched.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Weekly: <code>full</code> over the complete folder</b>, refused when the loader returns far fewer files than last time. This removes files the team deleted without risking a partial-load wipe.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>On a model change: a new collection with its own record-manager namespace</b>, or one run with <code>force_update=True</code>.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>One clock for every writer.</b> The SQL record manager keeps the keys in the same Postgres as the vectors and reads the time from the database. An update raises a time-sync error if that clock reads earlier than the run’s start.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Hash text and metadata into the ID.</b> Unchanged chunks are skipped, and writing the same chunk twice overwrites instead of duplicating.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep a ledger beside the store.</b> The record manager remembers each hash, its source and when it was last seen, which the store alone cannot tell you.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Key cleanup on the source.</b> <code>source_id_key="source"</code> lets a run delete exactly the stale chunks of the files it read.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Guard the destructive mode.</b> <code>full</code> runs only over the whole corpus, and a file-count check refuses a short load.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Rebuild on a model change.</b> No hash changes when the model does, so a new collection or <code>force_update=True</code> is the only way the vectors move.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use a collision-resistant key encoder.</b> <code>sha256</code>, <code>sha512</code> or <code>blake2b</code> in new code, in place of the SHA-1 default.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Define idempotent sync</h4><p>Two runs on the same folder leave the store as one did, and the second embeds nothing.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the three parts</h4><p>Vector store, record manager, and <code>index()</code> comparing them on every run.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Trace one batch</h4><p>Check hashes, write the new, stamp all, delete keys older than the run’s start.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Say what a hash covers</h4><p>Text and metadata only: a metadata change re-embeds everything, a model change re-embeds nothing.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Compare the modes</h4><p><code>incremental</code> misses deleted files; <code>full</code> wipes what the loader failed to return.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Give the schedule</h4><p>Nightly <code>incremental</code>, weekly guarded <code>full</code>, a rebuild on a model change.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>IDs</strong></td><td>Hash of text plus sorted-JSON metadata, written as a UUID; SHA-1 default and the stronger encoders.</td></tr>
+            <tr><td><strong>Record manager</strong></td><td>One row per hash with key, group and last-seen time; namespace <code>pgvector/vectordb</code>; one namespace per collection.</td></tr>
+            <tr><td><strong>Counts</strong></td><td>The refund edit as 1 added, 0 updated, 9 skipped, 1 deleted; what <code>num_updated</code> means in 1.7.0.</td></tr>
+            <tr><td><strong>Cleanup</strong></td><td>The four modes, the 20-cell table, and the stale, invisible and wipe failures.</td></tr>
+            <tr><td><strong>Operations</strong></td><td>The schedule, the file-count guard, one database clock for every writer.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The bella_vista counts and the 20-cell table come from <code>langchain_core</code> 1.7.0 with an in-memory record manager and store and a stand-in embedding; the notebook’s Postgres run was not repeated. A ten-chunk folder fits in one batch, so the <code>incremental</code> against <code>scoped_full</code> difference and the per-batch cost do not show. The file-count guard is an addition: LangChain has no such check, and the threshold for “far fewer files” is yours to set.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. This one also needs a Postgres with pgvector, as in lesson 4 of T5.5. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Indexing API</h4>
+            <p class="small muted">A SQL record manager, then <code>cleanup=None</code>, simulated document changes, <code>incremental</code> with an empty batch, and <code>full</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m14_vector_stores/mandatory/notebook/05a_indexing_api.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m14_vector_stores/mandatory/notebook/05a_indexing_api.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live embedding calls against your API keys and quotas, and its <code>full</code> cleanup step deletes entries from the collection it points at. Run it against a scratch database.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>The Indexing API hashes each chunk’s text and metadata into its ID, so unchanged chunks are skipped and an edit is one add plus one delete. A model change alters no hash and needs a rebuild.</li>
+            <li><code>incremental</code> cleanup handles edits but never removes a deleted file. Only <code>full</code> does, and it also wipes everything the loader failed to return.</li>
+            <li>Run <code>incremental</code> nightly keyed on <code>source</code>, and <code>full</code> only over the whole corpus behind a file-count guard.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>You switch to a new embedding model and rerun the sync job. Why does it embed nothing, and how do you rebuild?</summary>
+          <div class="a"><p>Each chunk’s ID is a hash of its text and metadata only, so a model change leaves every hash the same. The run skips every chunk and leaves the old model’s vectors in place. Build a new collection with its own record-manager namespace, or run once with <code>force_update=True</code>.</p></div>
+        </details>
+        <details>
+          <summary>The outages file is deleted from the Larkspur folder and the nightly sync runs with incremental cleanup. How many of its chunks are removed?</summary>
+          <div class="a"><p>None. <code>incremental</code> cleans a source only when that source sends at least one chunk in the batch, and a deleted file sends none. Its 2 chunks stay until a <code>full</code> run or an explicit <code>delete()</code> by ID.</p></div>
+        </details>
+        <details>
+          <summary>A loader bug returns only the refunds file, and the job runs with full cleanup. What happens, and how do you guard against it?</summary>
+          <div class="a"><p><code>full</code> treats every key not seen in the run as deleted, so the 8 chunks from the other files are deleted. Run <code>full</code> only over the whole corpus, and refuse to run it when the loader returns far fewer files than last time. Larkspur’s plan is a nightly <code>incremental</code> sync plus a weekly <code>full</code> run guarded by a file-count check.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next: T5.6 changes what gets indexed, with summaries, parent documents and questions in place of raw chunks.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Incremental indexing: Indexing API and record manager · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The knowledge problem: hallucination, freshness, context-window growth, RAG vs fine-tuning vs long context — Forward Deployed Prep</title>
+<meta name="description" content="Why knowledge in a model's weights fails an application, and how to choose between RAG, fine-tuning and long context: an interview guide for lesson 1 of T5.1.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide">/</span><span>T5.1</span><span class="c-wide">Why RAG &amp; the RAG Lifecycle</span><span class="c-wide">/</span><span class="c-wide">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.1 · Lesson 1</div>
+    <h1>The knowledge problem: RAG vs fine-tuning vs long context</h1>
+    <p class="standfirst">A model that answers from its weights can be fluent, specific and out of date, with nothing in the answer to warn the user. This guide covers the four ways parametric knowledge fails, the three ways to give a model knowledge it never learned, and how to argue the choice in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.1 Why RAG &amp; the RAG Lifecycle</b></span>
+      <span>Based on <b>Lewis et al. 2020, Liu et al. 2023</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Facts belong in <em>an index you control</em>, because the weights go stale and cite nothing. Fine-tuning teaches behaviour; RAG supplies facts at the moment of the question.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two kinds of knowledge</a>
+      <a href="#s3"><span class="n">03</span> The index as update point</a>
+      <a href="#s4"><span class="n">04</span> Choosing an approach</a>
+      <a href="#s5"><span class="n">05</span> The March change, three ways</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a fluent answer from stale weights</h2></div>
+        <p>The modules before this one (T4.1 to T4.4) built chains and graphs around a model. From T5.1 on, the question is what the model knows at the moment it answers, and where that knowledge comes from.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur Cloud customer bought an annual plan 45 days ago and asks the support assistant for a refund. With no handbook behind it, the assistant answers from memory: refunds are only available within 30 days of purchase. The handbook says otherwise. After day 30, annual refunds are prorated: the customer gets back the unused whole months, minus a <strong>15% early-termination fee</strong>.</p>
+        </div>
+        <p>The answer is fluent, specific and wrong, and nothing in it tells the customer to doubt it. <strong>Parametric knowledge</strong> is what a model stores in its weights during training. It is fast and needs no infrastructure, but it fails an application in four ways:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Failure</th><th>What happens</th><th>Larkspur example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Stale memory</strong></td><td>Knowledge stops at the training cut-off</td><td>The refund policy changed in March 2026, and no model trained before then has seen the new terms</td></tr>
+            <tr><td><strong>Missing data</strong></td><td>Private data was never in the training set</td><td>Larkspur’s tickets, contracts and runbooks</td></tr>
+            <tr><td><strong>No source</strong></td><td>The model cannot point to where a fact came from</td><td>Nobody can check the “30 days” answer against a page</td></tr>
+            <tr><td><strong>Confident fabrication</strong></td><td>Asked about something it never saw, the model still writes fluent text</td><td>The refund answer above, which is a hallucination</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A support assistant must answer from a policy that changes, give a source the customer can check, and keep a house tone. Where should each kind of knowledge live, and what does the next policy change cost under each choice?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two kinds of knowledge, three ways to add it</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Parametric</span>
+            <h3>Knowledge in the weights</h3>
+            <ul>
+              <li>Learned during training, read back from memory.</li>
+              <li>Fast, with no infrastructure to run.</li>
+              <li>Stops at the training cut-off and never saw private data.</li>
+              <li>Cannot name a source, and stays fluent when wrong.</li>
+            </ul>
+            <p class="fitline">Update a fact: <b>retrain</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Non-parametric</span>
+            <h3>Knowledge in an index (RAG)</h3>
+            <ul>
+              <li>Lives outside the model, in an index you build and query.</li>
+              <li>Retrieves the passages relevant to a question and puts them in the prompt.</li>
+              <li>The model answers from evidence it can quote.</li>
+              <li>Fails when retrieval misses the evidence.</li>
+            </ul>
+            <p class="fitline">Update a fact: <b>re-index one document</b>.</p>
+          </div>
+        </div>
+        <p><strong>RAG</strong> (retrieval-augmented generation) is the non-parametric side. Fine-tuning writes knowledge into the weights, and long context pastes the corpus into every prompt. The three solve different problems:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>RAG</th><th>Fine-tuning</th><th>Long context</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Where the knowledge lives</strong></td><td>External index</td><td>Model weights</td><td>The prompt, every call</td></tr>
+            <tr><td><strong>Updating a fact</strong></td><td>Re-index one document</td><td>Retrain</td><td>Edit the prompt</td></tr>
+            <tr><td><strong>Citations</strong></td><td>Yes, per chunk</td><td>No</td><td>Possible, but nothing narrows the evidence</td></tr>
+            <tr><td><strong>Cost per question</strong></td><td>Retrieval + a short prompt</td><td>Cheap once trained</td><td>Pays for the whole corpus in tokens</td></tr>
+            <tr><td><strong>Best at</strong></td><td>Facts that change, private data, auditability</td><td>Style, format, domain vocabulary, behaviour</td><td>Small corpora that fit, one-off analysis</td></tr>
+            <tr><td><strong>Fails when</strong></td><td>Retrieval misses the evidence</td><td>Facts change after training</td><td>The corpus outgrows the window, or the answer sits mid-context</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The table compares properties, not measurements. No cost, latency or accuracy figure in this lesson was measured.</p>
+
+        <h3>The decision rule</h3>
+        <p class="muted">A first pass, asked in this order:</p>
+        <ol>
+          <li><strong>Does the fact change, or need a citation?</strong> Use RAG.</li>
+          <li><strong>Is it style, format or vocabulary?</strong> Fine-tune.</li>
+          <li><strong>Does the corpus fit the window, at low query volume?</strong> Long context.</li>
+          <li>Otherwise, RAG. When you need both a house voice and current facts, combine fine-tuning with RAG.</li>
+        </ol>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The index is where an update happens</h2></div>
+        <p>Here is the same refund question answered both ways. Only the retrieval path returns a source, and only the index can change without touching the model.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Two paths for the refund-window question. Parametric: the question goes straight to the LLM weights, which answer from memory with no source and possibly stale. Non-parametric: the question goes to a retriever, which searches the handbook index, returns the refund-window chunk, and the LLM answers with a citation. Updates land in the index: re-index one page.">
+            <defs>
+              <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="aI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="aN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="10" y="20" class="dg-label" fill="#2F4BD8">Parametric: model only</text>
+            <!-- question: "refund window?" 14 => 124.8 -->
+            <rect x="10" y="32" width="140" height="56" rx="8" class="dg-node"/>
+            <text x="80" y="56" text-anchor="middle" class="dg-label">question</text>
+            <text x="80" y="74" text-anchor="middle" class="dg-label">refund window?</text>
+            <line x1="150" y1="60" x2="462" y2="60" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aI)"/>
+            <text x="306" y="52" text-anchor="middle" class="dg-label" fill="#2F4BD8">nothing retrieved</text>
+            <!-- LLM weights: 11 => 103 -->
+            <rect x="466" y="32" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="541" y="65" text-anchor="middle" class="dg-label" fill="#2F4BD8">LLM weights</text>
+            <line x1="616" y1="60" x2="736" y2="60" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#aI)"/>
+            <!-- answer: "answer from memory," 19 => 160.8 -->
+            <rect x="740" y="26" width="170" height="68" rx="8" class="dg-node"/>
+            <text x="825" y="46" text-anchor="middle" class="dg-label">answer from memory</text>
+            <text x="825" y="63" text-anchor="middle" class="dg-label">no source,</text>
+            <text x="825" y="80" text-anchor="middle" class="dg-label">may be stale</text>
+
+            <text x="10" y="136" class="dg-label" fill="#0B7A5C">Non-parametric: RAG</text>
+            <rect x="10" y="148" width="140" height="56" rx="8" class="dg-node"/>
+            <text x="80" y="172" text-anchor="middle" class="dg-label">question</text>
+            <text x="80" y="190" text-anchor="middle" class="dg-label">refund window?</text>
+            <line x1="150" y1="176" x2="168" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN)"/>
+            <!-- retriever: 9 => 88.8 -->
+            <rect x="172" y="148" width="110" height="56" rx="8" class="dg-nodeB"/>
+            <text x="227" y="181" text-anchor="middle" class="dg-label" fill="#0B7A5C">retriever</text>
+            <line x1="282" y1="176" x2="300" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN)"/>
+            <!-- handbook / index -->
+            <rect x="304" y="148" width="140" height="56" rx="8" class="dg-nodeB"/>
+            <text x="374" y="172" text-anchor="middle" class="dg-label" fill="#0B7A5C">handbook</text>
+            <text x="374" y="190" text-anchor="middle" class="dg-label" fill="#0B7A5C">index</text>
+            <line x1="444" y1="176" x2="462" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN)"/>
+            <!-- chunk: "retrieved chunk" 15 => 132 -->
+            <rect x="466" y="148" width="150" height="56" rx="8" class="dg-nodeB"/>
+            <text x="541" y="172" text-anchor="middle" class="dg-label" fill="#0B7A5C">retrieved chunk</text>
+            <text x="541" y="190" text-anchor="middle" class="dg-label" fill="#0B7A5C">refund-window</text>
+            <line x1="616" y1="176" x2="634" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN)"/>
+            <rect x="638" y="148" width="80" height="56" rx="8" class="dg-nodeB"/>
+            <text x="678" y="181" text-anchor="middle" class="dg-label" fill="#0B7A5C">LLM</text>
+            <line x1="718" y1="176" x2="736" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN)"/>
+            <!-- "answer + citation" 17 => 146.4 -->
+            <rect x="740" y="148" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="825" y="181" text-anchor="middle" class="dg-label">answer + citation</text>
+            <line x1="374" y1="226" x2="374" y2="208" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#aG)"/>
+            <text x="374" y="242" text-anchor="middle" class="dg-label">policy change: re-index one page</text>
+          </svg>
+          <figcaption>The same question answered from memory and from a retrieved handbook chunk. Only the RAG path returns a source.</figcaption>
+        </figure>
+
+        <p>When the refund terms changed, the Larkspur team needed four steps and no retraining:</p>
+        <div class="steps">
+          <div class="step">
+            <h4>The policy team edits the refund page</h4>
+            <p>The new text adds proration after day 30, minus the 15% early-termination fee.</p>
+          </div>
+          <div class="step">
+            <h4>Re-index that page</h4>
+            <p>Load it, split it, embed the new chunks and replace the old ones in the index. The model’s weights stay exactly as they were.</p>
+          </div>
+          <div class="step">
+            <h4>Ask the 45-day question again</h4>
+            <p>The assistant now retrieves the proration chunk, answers from it and cites the page.</p>
+          </div>
+          <div class="step">
+            <h4>Keep the question</h4>
+            <p>Add it to the set of test questions, so the next policy change gets checked the same way.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>Fine-tuning teaches behaviour, such as style, format and vocabulary. RAG supplies facts at the moment of the question. Anything that changes, or that a user must be able to check, goes on the RAG side.</p>
+        </div>
+        <p class="muted small">Step 2 hides the core mechanism, an index that scores every chunk against a question. Lesson 2 of T5.1 builds one from scratch with TF-IDF.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Choosing between RAG, fine-tuning and long context</h2></div>
+        <p>Context windows have grown large enough that a small handbook fits in one prompt, which makes long context tempting. Every call then pays for every page in tokens, and nothing ranks the evidence: the model has to find the refund paragraph among the outage, export and sizing pages by itself.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 400" role="img" aria-label="First-pass decision. Does the fact change or need a citation? Yes: RAG. No: is it style, format or vocabulary? Yes: fine-tune. No: does the corpus fit the window at low query volume? Yes: long context. No: RAG. When you need a house voice and current facts, combine fine-tuning with RAG.">
+            <defs>
+              <marker id="bG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <!-- D1: "does the fact change," 21 => 175 -->
+            <rect x="10" y="20" width="270" height="60" rx="8" class="dg-node"/>
+            <text x="145" y="45" text-anchor="middle" class="dg-label">does the fact change,</text>
+            <text x="145" y="63" text-anchor="middle" class="dg-label">or need a citation?</text>
+            <line x1="280" y1="50" x2="596" y2="50" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <text x="438" y="42" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="600" y="24" width="220" height="52" rx="8" class="dg-nodeB"/>
+            <text x="710" y="55" text-anchor="middle" class="dg-label" fill="#0B7A5C">RAG</text>
+            <line x1="145" y1="80" x2="145" y2="116" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <text x="160" y="103" class="dg-label">no</text>
+            <!-- D2: "is it style, format" 19 -->
+            <rect x="10" y="120" width="270" height="60" rx="8" class="dg-node"/>
+            <text x="145" y="145" text-anchor="middle" class="dg-label">is it style, format</text>
+            <text x="145" y="163" text-anchor="middle" class="dg-label">or vocabulary?</text>
+            <line x1="280" y1="150" x2="596" y2="150" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <text x="438" y="142" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="600" y="124" width="220" height="52" rx="8" class="dg-nodeA"/>
+            <text x="710" y="155" text-anchor="middle" class="dg-label" fill="#2F4BD8">fine-tune</text>
+            <line x1="145" y1="180" x2="145" y2="216" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <text x="160" y="203" class="dg-label">no</text>
+            <!-- D3: "does the corpus fit the" 23 => 189.6 -->
+            <rect x="10" y="220" width="270" height="70" rx="8" class="dg-node"/>
+            <text x="145" y="244" text-anchor="middle" class="dg-label">does the corpus fit</text>
+            <text x="145" y="261" text-anchor="middle" class="dg-label">the window, at low</text>
+            <text x="145" y="278" text-anchor="middle" class="dg-label">query volume?</text>
+            <line x1="280" y1="255" x2="596" y2="255" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <text x="438" y="247" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="600" y="229" width="220" height="52" rx="8" class="dg-node"/>
+            <text x="710" y="260" text-anchor="middle" class="dg-label">long context</text>
+            <line x1="145" y1="290" x2="145" y2="326" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#bG)"/>
+            <text x="160" y="313" class="dg-label">no</text>
+            <rect x="10" y="330" width="270" height="52" rx="8" class="dg-nodeB"/>
+            <text x="145" y="361" text-anchor="middle" class="dg-label" fill="#0B7A5C">RAG</text>
+            <!-- note: "house voice + current facts:" 28 => 225.6 -->
+            <rect x="560" y="322" width="300" height="64" rx="8" class="dg-node" stroke-dasharray="5 4"/>
+            <text x="710" y="348" text-anchor="middle" class="dg-label">house voice + current facts:</text>
+            <text x="710" y="366" text-anchor="middle" class="dg-label">fine-tune and retrieve</text>
+          </svg>
+          <figcaption>A first-pass choice. Green holds facts in an index, indigo writes behaviour into the weights.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Facts that change or need a source go to RAG</h4>
+            <p>The refund terms, the SLA, anything a customer may want to check. The answer cites a chunk, and an update is a re-index.</p>
+          </div>
+          <div class="step">
+            <h4>Behaviour goes to fine-tuning</h4>
+            <p>Style, format, domain vocabulary. A model fine-tuned on Larkspur’s support voice would still need retraining at every policy change, so the policy itself belongs in the index. T14.1 covers when fine-tuning is worth its cost.</p>
+          </div>
+          <div class="step">
+            <h4>Long context only while the corpus is small</h4>
+            <p>It suits small corpora that fit the window and one-off analysis. It fails when the corpus outgrows the window, or when the answer sits mid-context: models use evidence at the start and end of a long prompt more reliably than in the middle (Liu et al., 2023). Lesson 2 of T5.1 comes back to this position effect.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Long context pays on every call</span>
+          <p>With the whole handbook in the prompt, every question pays for every page in tokens, and the handbook can outgrow the window. A re-index touches one page; a long prompt re-sends all of them.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The March refund change, three ways</h2></div>
+        <p>The same policy change lands differently under each approach. The table follows the 45-day customer’s question through all three, using only the properties compared in section 02.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Approach</th><th>Work for the change</th><th>What the customer is told</th><th>Remaining risk</th></tr></thead>
+          <tbody>
+            <tr><td><strong>RAG</strong></td><td>Edit the refund page, then re-index that page only</td><td>Prorated refund of the unused whole months, minus the 15% fee, with the refund page as the source</td><td>Retrieval misses the proration chunk, which lesson 2 of T5.1 learns to measure</td></tr>
+            <tr><td><strong>Fine-tuning</strong></td><td>Build training examples for the new terms and retrain</td><td>Whatever the retrained weights produce, with no source to check it against</td><td>The next policy change needs another retraining run</td></tr>
+            <tr><td><strong>Long context</strong></td><td>Replace the refund page in the prompt</td><td>The right terms, if the model finds the refund paragraph among every other page</td><td>Every question pays for the whole handbook in tokens, and the handbook can outgrow the window</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Only the RAG row updates a single fact and returns a source.</p>
+
+        <h3>Failure cases worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Confident fabrication</div>
+            <span class="k">Risk</span>
+            <p class="small">The model answers “30 days” from memory, fluently, about terms it never saw. Nothing in the answer signals doubt.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Retrieve the current policy passage and answer from it.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Every answer carries a source a person can open and check.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Retrieval miss</div>
+            <span class="k">Risk</span>
+            <p class="small">RAG’s own failure: the proration chunk never reaches the prompt, and the model answers without it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Measure retrieval against questions with labelled evidence (lesson 2 of T5.1).</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Keep the 45-day question in the test set and re-run it after each change.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Retraining treadmill</div>
+            <span class="k">Risk</span>
+            <p class="small">Facts written into the weights go wrong when they change after training, and each change needs another run.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Fine-tune for tone and format only; keep the policy in the index.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">A policy change should touch the index and never the training set.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put facts that change in an index.</b> A policy change becomes a re-index of one page, and the weights stay exactly as they were.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Return a source with every answer.</b> RAG cites per chunk, so a customer or an auditor can check the claim against a page.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Split behaviour from facts.</b> Fine-tune for style, format and vocabulary; retrieve for anything that changes or needs a citation.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat long context as a small-corpus tool.</b> It suits one-off analysis and corpora that fit, at low query volume.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the question that broke.</b> The 45-day refund question joins the test set, so the next change gets checked the same way.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failure</h4><p>Stale memory, missing data, no source, confident fabrication. The 30-day refund answer shows all four risks at once.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Separate the two kinds of knowledge</h4><p>Parametric in the weights, non-parametric in an index you build and query.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Compare by where knowledge lives</h4><p>Index, weights or prompt, and what updating one fact costs in each.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Give the decision rule</h4><p>Changing facts and citations to RAG, behaviour to fine-tuning, small corpora to long context.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Combine where both are needed</h4><p>Fine-tune for the house voice, retrieve the policy. Neither alone gives tone and current, cited facts.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Name RAG’s own risk</h4><p>Retrieval can miss the evidence, so measure it with labelled questions before trusting it.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Hallucination</strong></td><td>Fluent text about something the model never saw; no signal of doubt; RAG answers from quoted evidence.</td></tr>
+            <tr><td><strong>Freshness</strong></td><td>The training cut-off; a re-index updates one document, fine-tuning needs a retrain.</td></tr>
+            <tr><td><strong>Context-window growth</strong></td><td>A small handbook fits, but every call pays for every page, nothing ranks the evidence, and mid-context evidence is used less reliably.</td></tr>
+            <tr><td><strong>Auditability</strong></td><td>Citations per chunk under RAG; none from fine-tuned weights.</td></tr>
+            <tr><td><strong>Combined design</strong></td><td>Fine-tune for tone and format, retrieve for facts. T14.1 covers when fine-tuning pays off.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The March change is a scenario: the course handbook holds only the current refund terms (full refund within 30 days, then proration minus 15%), and the earlier policy and its date are part of the story. The comparison table states properties, not measurements, and this lesson has no notebook. Present any cost or accuracy figure for the three approaches as something you would measure, not something this lesson showed.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Notebooks</h2></div>
+        <p>This lesson is theory only: the comparison is conceptual. The module’s notebooks start in lesson 2 of T5.1, where the TF-IDF index is built and measured.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Module folder</span>
+            <h4>T5.1 notebooks</h4>
+            <p class="small muted">Indexing from scratch, retrieval strategies, the LangChain quickstart and the lifecycle baseline.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p04_rag_foundations/m10_rag_lifecycle/mandatory/notebook" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Knowledge in the weights goes stale, misses private data, cannot cite a source and stays fluent when wrong. RAG answers from passages retrieved from an index you control.</li>
+            <li>Choose RAG for facts that change, private data and citations; fine-tuning for style, format and vocabulary; long context for small corpora that fit the window.</li>
+            <li>Combine the approaches when you need both: fine-tune for tone and format, retrieve for facts.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>A model trained before March 2026 answers the Larkspur refund question fluently. Why can you not trust that answer?</summary>
+          <div class="a"><p>Parametric knowledge stops at the training cut-off, and the refund policy changed in March 2026, so the answer may be stale. The model cannot point to a source, so nobody can check it, and it writes fluent text even about what it never saw. RAG puts the current policy passage in the prompt, so the model answers from evidence it can quote.</p></div>
+        </details>
+        <details>
+          <summary>The refund terms change again next month. What does updating that fact take under RAG, fine-tuning and long context?</summary>
+          <div class="a"><p>With RAG you re-index one document. With fine-tuning you retrain. With long context you edit the prompt, but every call pays for the whole corpus in tokens.</p></div>
+        </details>
+        <details>
+          <summary>Larkspur wants answers in its house tone that also state current policy with citations. Which approach fits?</summary>
+          <div class="a"><p>Combine them: fine-tune for tone and format, retrieve for facts. Fine-tuning alone gives no citations and goes wrong when facts change after training, while RAG cites per chunk and picks up a change with a re-index.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T5.1: lesson 2, indexing from scratch with TF-IDF and nearest neighbours, builds the index that scores every chunk against a question.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>The knowledge problem · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

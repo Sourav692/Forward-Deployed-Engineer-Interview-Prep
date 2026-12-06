@@ -17,6 +17,11 @@ Lesson 3 of T5.4 ended with a rule: shortlist models, then score them on your ow
 
 Out of the notebook, the change is scale and bookkeeping. Each model gets its own index and its own MLflow run. The comparison sits in one experiment that anyone on the team can reopen, and a new candidate model is one more run.
 
+```guide
+src: /guides/rag/llm-and-retrieval/embeddings-and-model-selection/benchmarking-embedding-models-with-mlflow-on-a-managed-platform.html
+title: Benchmarking embedding models with MLflow on a managed platform
+```
+
 ## Architecture
 
 The pieces connect in one line, from documents to judged runs:

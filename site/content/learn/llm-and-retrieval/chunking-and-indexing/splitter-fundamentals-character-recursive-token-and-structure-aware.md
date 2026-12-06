@@ -13,6 +13,11 @@
 > - **Compare** small and large chunks by what they hold, what they dilute and what they store.
 > - **Choose** structure-aware splitting first and a size cap second for documents with markup.
 
+```guide
+src: /guides/rag/llm-and-retrieval/chunking-and-indexing/splitter-fundamentals-character-recursive-token-and-structure-aware.html
+title: Splitter fundamentals: character, recursive, token and structure-aware
+```
+
 [T5.2](/learn/llm-and-retrieval/document-ingestion-and-metadata-design/document-ingestion-and-metadata-design-overview) turned files into Documents with a schema. Most Documents are still too long to embed as one vector. The next step cuts them into **chunks**: the pieces that get embedded, retrieved and shown to the model.
 
 A customer asks *Can I get a full refund on my annual plan?* The retriever returns a chunk that says refunds are available "within 30 days of purchase, as long as the account has used less than" and stops. The model answers with the 30-day rule and no traffic condition. The 100 GB limit sits at the top of the next chunk, which was not retrieved. We call this a **boundary cut**: a fact split between two chunks, which hands the model a confident half-answer.

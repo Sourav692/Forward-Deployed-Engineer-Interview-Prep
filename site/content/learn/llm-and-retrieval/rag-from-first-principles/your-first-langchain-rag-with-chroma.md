@@ -13,6 +13,11 @@
 > - **Explain** why Chroma's default distance breaks relevance-score thresholds.
 > - **Choose** the distance metric when you create a collection, because it cannot change afterwards.
 
+```guide
+src: /guides/rag/llm-and-retrieval/rag-from-first-principles/your-first-langchain-rag-with-chroma.html
+title: Your first LangChain RAG with Chroma
+```
+
 Lessons 2 and 3 of T5.1 built the index by hand: embed each chunk, keep the vectors in an array, fit a nearest-neighbour search, embed the question, look up its neighbours. This lesson hands that work to a library.
 
 A teammate reruns the indexing cell to pick up an edit to the handbook, then asks *How long does a refund take?* The top three comes back with `refund-timing` twice. Nothing raised an error, and the index now holds every chunk twice.

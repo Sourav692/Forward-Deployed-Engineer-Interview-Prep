@@ -13,6 +13,11 @@
 > - **Compare** the four cleanup modes by what each may delete.
 > - **Choose** a sync schedule that handles edits, new files and deleted files without wiping the store.
 
+```guide
+src: /guides/rag/llm-and-retrieval/vector-stores-and-index-operations/incremental-indexing-indexing-api-and-record-manager.html
+title: Incremental indexing: Indexing API and record manager
+```
+
 Lesson 4 of T5.5 filtered what one query sees. This lesson keeps the store itself correct as the handbook changes.
 
 Larkspur edits the refund window from 30 days to 14 and reruns its sync with no cleanup. The new chunk is added and the old one stays. *What is the refund window?* can retrieve the 30-day rule and the 14-day rule side by side.

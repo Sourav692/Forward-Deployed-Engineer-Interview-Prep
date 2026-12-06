@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Benchmarking embedding models with MLflow on a managed platform — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="An embedding model bake-off: one index and one evaluation run per model, two automatic judges, and why the ranking reversed between them: an interview guide for lesson 5 of T5.4.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* first mechanism */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* second mechanism */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}code{white-space:normal;overflow-wrap:anywhere}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1100px){.crumbs .c-mid{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}.crumbs{gap:6px}.topbar .wrap{gap:8px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-mid">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide c-mid">/</span><span>T5.4<span class="c-wide"> Embeddings &amp; Model Selection</span></span><span class="c-wide">/</span><span class="c-wide">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.4 · Lesson 5 · Optional</div>
+    <h1>Benchmarking embedding models with MLflow on a managed platform</h1>
+    <p class="standfirst">Score candidate embedding models with automatic retrieval judges, and decide which metric you need first. This guide follows an embedding model bake-off on a managed data platform: one index and one evaluation run per model, two judges, and a ranking that reversed between them.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.4 Embeddings &amp; Model Selection</b></span>
+      <span>Built on <b>MLflow’s predefined LLM judges</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Give each model <em>its own index and its own run</em>, and choose the metric before you read the results: on this run the smallest model tied for best relevance and lost on groundedness.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Build and judge</a>
+      <a href="#s3"><span class="n">03</span> The bake-off pipeline</a>
+      <a href="#s4"><span class="n">04</span> One query, two judges</a>
+      <a href="#s5"><span class="n">05</span> Results and limits</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: from a shortlist to a scored comparison</h2></div>
+        <p>Lesson 3 of T5.4 ended with a rule: shortlist models, then score them on your own questions. This project runs that scoring on a managed data platform. Three open models from lesson 3’s family embed the same eight documents, a managed vector search service serves each model’s vectors, and MLflow’s judges grade what each model retrieves for 15 queries.</p>
+        <div class="callout blue">
+          <span class="lbl">What changes outside a notebook</span>
+          <p>The change is scale and bookkeeping. Each model gets its own index and its own MLflow run. The comparison sits in one experiment that anyone on the team can reopen, and a new candidate model is one more run.</p>
+        </div>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your team has three candidate embedding models and no labelled evidence yet. How do you set up a comparison that is fair to each model, repeatable by a colleague, and honest about what its scores can and cannot tell you?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves: build fairly, judge twice</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Half A</span>
+            <h3>The build: one index per model</h3>
+            <ul>
+              <li>Three open models, all with normalisation on.</li>
+              <li>One table with one embedding column per model.</li>
+              <li>One vector search index per embedding column.</li>
+              <li>Each retriever embeds the question with its own index’s model and returns the top 5.</li>
+            </ul>
+            <p class="fitline">Guards against: <b>the silent model mismatch</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Half B</span>
+            <h3>The judging: two automatic scorers</h3>
+            <ul>
+              <li>A relevance judge rates each retrieved document against the query.</li>
+              <li>A groundedness judge rates the response against the retrieved documents.</li>
+              <li>One MLflow run per model, with the model logged as a parameter.</li>
+              <li>The retriever traced as its own span.</li>
+            </ul>
+            <p class="fitline">Guards against: <b>a ranking that one metric hides</b>.</p>
+          </div>
+        </div>
+
+        <h3>The pieces and where they come from</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Piece</th><th>What it does</th><th>Built on</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Three embedding models</strong></td><td><code>thenlper/gte-large</code>, <code>BAAI/bge-large-en-v1.5</code> and <code>all-MiniLM-L6-v2</code>, all with normalisation on</td><td>Lesson 3 of T5.4, domain fit; lesson 1 of T5.4, length bias</td></tr>
+            <tr><td><strong>One table</strong></td><td>One row per document, with one embedding column per model</td><td>T5.2, the Document and metadata</td></tr>
+            <tr><td><strong>Three indexes</strong></td><td>One vector search index per embedding column, created in the platform’s UI</td><td>T5.5, vector stores</td></tr>
+            <tr><td><strong>Retriever per model</strong></td><td>Embeds the question with its own index’s model and returns the top 5</td><td>Lesson 1 of T5.4, the same model on both sides</td></tr>
+            <tr><td><strong>Evaluation run per model</strong></td><td>Grades every query’s retrieval with a relevance judge and a groundedness judge</td><td>T5.1, baseline-first measurement</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">Decide which metric your product needs before you look at results. Relevance asks whether the right documents came back; groundedness asks whether the response is supported by what came back. The two can rank the same models differently.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Half A: the bake-off pipeline</h2></div>
+        <p>The pieces connect in one line, from documents to judged runs.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="The bake-off pipeline: eight documents are embedded with three models into one governed table with three vector columns; three vector search indexes serve them; a retriever per model returns the top 5; MLflow judges grade each with two scorers. The 15 evaluation queries enter at the retrievers.">
+            <defs>
+              <marker id="eG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="eI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="eN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="30" width="112" height="60" rx="8" class="dg-node"/>
+            <text x="62" y="55" text-anchor="middle" class="dg-label">8</text>
+            <text x="62" y="73" text-anchor="middle" class="dg-label">documents</text>
+            <line x1="118" y1="60" x2="142" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#eG)"/>
+            <rect x="146" y="30" width="112" height="60" rx="8" class="dg-nodeA"/>
+            <text x="202" y="55" text-anchor="middle" class="dg-label" fill="#2F4BD8">embed with</text>
+            <text x="202" y="73" text-anchor="middle" class="dg-label" fill="#2F4BD8">3 models</text>
+            <line x1="258" y1="60" x2="282" y2="60" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#eI)"/>
+            <!-- "3 vector columns" 16 => 139.2 -->
+            <rect x="286" y="30" width="146" height="60" rx="8" class="dg-nodeA"/>
+            <text x="359" y="55" text-anchor="middle" class="dg-label" fill="#2F4BD8">governed table</text>
+            <text x="359" y="73" text-anchor="middle" class="dg-label" fill="#2F4BD8">3 vector columns</text>
+            <line x1="432" y1="60" x2="456" y2="60" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#eI)"/>
+            <!-- "search indexes" 14 => 124.8 -->
+            <rect x="460" y="30" width="134" height="60" rx="8" class="dg-nodeA"/>
+            <text x="527" y="55" text-anchor="middle" class="dg-label" fill="#2F4BD8">3 vector</text>
+            <text x="527" y="73" text-anchor="middle" class="dg-label" fill="#2F4BD8">search indexes</text>
+            <line x1="594" y1="60" x2="618" y2="60" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#eI)"/>
+            <!-- "retriever per" 13 => 117.6 -->
+            <rect x="622" y="30" width="128" height="60" rx="8" class="dg-nodeA"/>
+            <text x="686" y="55" text-anchor="middle" class="dg-label" fill="#2F4BD8">retriever per</text>
+            <text x="686" y="73" text-anchor="middle" class="dg-label" fill="#2F4BD8">model, top 5</text>
+            <line x1="750" y1="60" x2="774" y2="60" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#eN)"/>
+            <rect x="778" y="30" width="134" height="60" rx="8" class="dg-nodeB"/>
+            <text x="845" y="55" text-anchor="middle" class="dg-label" fill="#0B7A5C">MLflow judges</text>
+            <text x="845" y="73" text-anchor="middle" class="dg-label" fill="#0B7A5C">2 scorers</text>
+            <!-- queries -->
+            <rect x="622" y="134" width="128" height="56" rx="8" class="dg-node"/>
+            <text x="686" y="157" text-anchor="middle" class="dg-label">15 evaluation</text>
+            <text x="686" y="175" text-anchor="middle" class="dg-label">queries</text>
+            <line x1="686" y1="134" x2="686" y2="94" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#eG)"/>
+          </svg>
+          <figcaption>The bake-off pipeline. The 15 evaluation queries enter at the retrievers.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Embed once per model, store side by side</h4>
+            <p>Each of the three models embeds the eight documents with normalisation on, and the vectors land in one table, one column per model. Scores then compare by angle, without the length bias from lesson 1 of T5.4.</p>
+          </div>
+          <div class="step">
+            <h4>One index per embedding column</h4>
+            <p>Each model is searched on its own vectors only. The three indexes are created by hand in the platform’s UI before the evaluation cell runs.</p>
+          </div>
+          <div class="step">
+            <h4>A retriever that matches its index</h4>
+            <p>Each retriever embeds the question with its own index’s model and returns the top 5. That rules out the silent model mismatch, where vectors from unrelated spaces give scores without meaning and no error.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Half B: one query, two judges</h2></div>
+        <p>Take the query <em>Converting words into numbers</em> through the MiniLM branch. The GTE and BGE branches repeat the same steps on their own indexes.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 210" role="img" aria-label="One query through the MiniLM branch: the MiniLM model embeds the query normalised to length 1; the MiniLM index returns its 5 nearest documents; the app joins the retrieved text and returns its first 300 characters as the response. A relevance judge rates each retrieved document against the query, a groundedness judge rates the response against the retrieved documents, and the scores land in the MiniLM run with the model name logged as a parameter.">
+            <defs>
+              <marker id="fG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="fN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="14" width="110" height="60" rx="8" class="dg-node"/>
+            <text x="61" y="48" text-anchor="middle" class="dg-label">query</text>
+            <line x1="116" y1="44" x2="140" y2="44" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#fG)"/>
+            <rect x="144" y="14" width="160" height="60" rx="8" class="dg-nodeA"/>
+            <text x="224" y="39" text-anchor="middle" class="dg-label" fill="#2F4BD8">MiniLM embeds</text>
+            <text x="224" y="57" text-anchor="middle" class="dg-label" fill="#2F4BD8">normalised</text>
+            <line x1="304" y1="44" x2="328" y2="44" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#fG)"/>
+            <!-- "top 5 documents" 15 => 132 -->
+            <rect x="332" y="14" width="170" height="60" rx="8" class="dg-nodeA"/>
+            <text x="417" y="39" text-anchor="middle" class="dg-label" fill="#2F4BD8">MiniLM index</text>
+            <text x="417" y="57" text-anchor="middle" class="dg-label" fill="#2F4BD8">top 5 documents</text>
+            <line x1="502" y1="44" x2="526" y2="44" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#fG)"/>
+            <!-- "first 300 characters" 20 => 168 -->
+            <rect x="530" y="14" width="200" height="60" rx="8" class="dg-node"/>
+            <text x="630" y="39" text-anchor="middle" class="dg-label">response =</text>
+            <text x="630" y="57" text-anchor="middle" class="dg-label">first 300 characters</text>
+            <!-- judges -->
+            <line x1="417" y1="74" x2="417" y2="124" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#fN)"/>
+            <!-- "each retrieved doc" 18 => 153.6 -->
+            <rect x="332" y="128" width="190" height="56" rx="8" class="dg-nodeB"/>
+            <text x="427" y="151" text-anchor="middle" class="dg-label" fill="#0B7A5C">relevance judge</text>
+            <text x="427" y="169" text-anchor="middle" class="dg-label" fill="#0B7A5C">each retrieved doc</text>
+            <line x1="630" y1="74" x2="630" y2="124" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#fN)"/>
+            <!-- "response vs sources" 19 => 160.8 -->
+            <rect x="540" y="128" width="190" height="56" rx="8" class="dg-nodeB"/>
+            <text x="635" y="151" text-anchor="middle" class="dg-label" fill="#0B7A5C">groundedness judge</text>
+            <text x="635" y="169" text-anchor="middle" class="dg-label" fill="#0B7A5C">response vs sources</text>
+            <line x1="730" y1="156" x2="764" y2="156" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#fG)"/>
+            <path d="M 427 184 L 427 200 L 838 200 L 838 188" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#fG)"/>
+            <!-- "model as param" 14 => 124.8 -->
+            <rect x="768" y="128" width="144" height="56" rx="8" class="dg-node"/>
+            <text x="840" y="151" text-anchor="middle" class="dg-label">MiniLM run</text>
+            <text x="840" y="169" text-anchor="middle" class="dg-label">model as param</text>
+          </svg>
+          <figcaption>One query through one model’s branch. Both judges read the retrieved documents from the trace.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1. Embed</td><td>The MiniLM model embeds the query, normalised to length 1</td></tr>
+            <tr><td class="num">2. Search</td><td>The MiniLM index returns its 5 nearest documents with their ids and text</td></tr>
+            <tr><td class="num">3. Respond</td><td>The app joins the retrieved text and returns its first 300 characters as the “response”</td></tr>
+            <tr><td class="num">4. Judge relevance</td><td>An LLM judge rates whether each retrieved document is relevant to the query</td></tr>
+            <tr><td class="num">5. Judge groundedness</td><td>An LLM judge rates whether the response is supported by the retrieved documents</td></tr>
+            <tr><td class="num">6. Log</td><td>The scores land in the MiniLM run, with the model name logged as a parameter</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The retriever is traced as its own span, so the judges read the retrieved documents from the trace, not from the response text. Because the response here is the retrieved text itself, groundedness measures how well that excerpt matches its own sources, not an LLM’s answer.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The recorded result, and the limits</h2></div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Model</th><th>Retrieval relevance</th><th>Retrieval groundedness</th></tr></thead>
+          <tbody>
+            <tr><td><code>all-MiniLM-L6-v2</code></td><td>0.36 (tied best)</td><td class="num">0.8</td></tr>
+            <tr><td><code>thenlper/gte-large</code></td><td>0.36 (tied best)</td><td class="num">0.8</td></tr>
+            <tr><td><code>BAAI/bge-large-en-v1.5</code></td><td>Below 0.36 (value not given)</td><td>0.8667 (best)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Across the 15 queries, as the notebook recorded it. LLM judges can score differently on a rerun.</p>
+        <p>The smallest model tied for best relevance, and the ranking reversed on the second metric. Decide which metric your product needs before you look at results like these.</p>
+
+        <h3>Three limits worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Top 5 of 8 caps relevance</div>
+            <span class="k">Risk</span>
+            <p class="small">Each query retrieves five of the eight documents, and most queries match only one or two by topic, so every model’s relevance stays far below 1.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Read relevance as a comparison between models, not an absolute score.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Add recall@k against labelled evidence from the golden set.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Groundedness of an excerpt</div>
+            <span class="k">Risk</span>
+            <p class="small">The response is the retrieved text, so groundedness grades the excerpt against its own sources and says nothing about answer quality.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Add a real generation step before judging groundedness.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Score generated answers on the golden set.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Rankings read every run</div>
+            <span class="k">Risk</span>
+            <p class="small">The summary and ranking tables take every run logged to the experiment, including an earlier run of the same notebook.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">One run per model, named clearly, with the model as a parameter.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Check the run names before quoting a winner.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Small and unlabelled</span>
+          <p>Eight documents and 15 queries cannot settle a model choice; they show the method. The corpus is generic machine-learning sentences, not the Larkspur handbook, and it has no hard negatives (lesson 3 of T5.4). Both scores come from LLM judges, with no recall@k against known evidence chunks. Run the T5.1 golden set beside the judges.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Each retriever embeds the question with its own index’s model.</b> It rules out the silent model mismatch from lesson 1 of T5.4.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Normalisation on for every model.</b> Scores compare by angle, without length bias.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One run per model, with the model logged as a parameter.</b> Runs line up side by side, one change at a time, as T5.1’s baseline loop requires.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Two judges instead of one.</b> The ranking reversed between them, which one metric would have hidden.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>The retriever traced as its own span.</b> The judges read the retrieved documents from the trace, not from the response text.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One shared experiment.</b> Anyone on the team can reopen the comparison, and a new candidate is one more run.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Frame the bake-off</h4><p>Three open models, eight documents, 15 queries, one experiment.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Keep each model fair</h4><p>Own vector column, own index, own retriever that embeds the question with the same model.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Trace one query</h4><p>Embed, top 5, a 300-character response, two judges, logged to that model’s run.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Read the result</h4><p>MiniLM and GTE tied at 0.36 relevance; BGE best on groundedness at 0.8667.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Name the limits</h4><p>Top 5 of 8 caps relevance, groundedness grades an excerpt, no labelled evidence.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Say what decides</h4><p>The metric chosen up front, and your own golden set with hard negatives.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Experiment design</strong></td><td>One index and one run per model, the model as a parameter, one change at a time.</td></tr>
+            <tr><td><strong>Fairness</strong></td><td>Same documents, same queries, normalisation on, question embedded by the index’s own model.</td></tr>
+            <tr><td><strong>LLM judges</strong></td><td>Retrieval relevance and retrieval groundedness; scores can change on a rerun.</td></tr>
+            <tr><td><strong>Metric choice</strong></td><td>Decide the metric before reading results; the ranking reversed between the two judges.</td></tr>
+            <tr><td><strong>Evidence quality</strong></td><td>Eight generic documents, no hard negatives, no labelled recall; a method check, not a decision.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The scores in the result table are the notebook’s recorded run, and BGE’s relevance value is not given. LLM judges can score differently on a rerun, and the ranking tables read every run in the experiment. Present a labelled golden set and a real generation step as the extensions you would add before choosing a model.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>This lesson’s notebook runs on a managed data platform, not in Colab. It needs a workspace with a managed vector search service and MLflow’s GenAI evaluation. The catalog and schema names are hard-coded to one user’s workspace and must be changed, and the three indexes are created by hand in the UI before the evaluation cell runs.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>The module’s optional notebooks</h4>
+            <p class="small muted">The folder holding the bake-off notebook, beside the optional tutorials from lessons 2 and 3 of T5.4.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/optional/notebook" target="_blank" rel="noopener">GitHub folder ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The summary and ranking tables read every run logged to the experiment, so an earlier run of the notebook counts too. Check the run names before you quote a winner.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Give each candidate model its own index and its own evaluation run, and embed every question with the same model as its index.</li>
+            <li>Use more than one judge: on this run the smallest model tied for best relevance while another model scored best on groundedness.</li>
+            <li>Treat a small, unlabelled bake-off as a method check. The decision needs your own golden set, with hard negatives and labelled evidence.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does each retriever in the bake-off embed the question with its own index’s model?</summary>
+          <div class="a"><p>Each index holds vectors from one model, and vectors from different models live in unrelated spaces. Embedding the question with any other model would give scores without meaning and no error, the silent model mismatch from lesson 1 of T5.4.</p></div>
+        </details>
+        <details>
+          <summary>MiniLM and GTE tie for best retrieval relevance at 0.36, while BGE scores best on groundedness at 0.8667. Which model do you choose?</summary>
+          <div class="a"><p>It depends on which metric the product needs, which you should decide before reading the results. Eight documents and 15 queries also cannot settle the choice. Rerun the comparison on your own golden set before committing.</p></div>
+        </details>
+        <details>
+          <summary>A colleague cites the groundedness scores as proof that BGE gives more trustworthy answers. What is wrong with that reading?</summary>
+          <div class="a"><p>The app returns the retrieved text itself as its response, so groundedness here grades that excerpt against its own sources, not an LLM’s answer. The scores say nothing about answer quality. Measure that with a real generation step and the golden set.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next: T5.5 moves from the vectors to the stores that hold and search them.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Benchmarking embedding models with MLflow on a managed platform · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

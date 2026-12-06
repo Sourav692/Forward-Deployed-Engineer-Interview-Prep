@@ -13,6 +13,11 @@
 > - **Measure** a dimension cut by its margin, not only by recall@1.
 > - **Choose** a model and dimension count, knowing that changing either means re-embedding.
 
+```guide
+src: /guides/rag/llm-and-retrieval/embeddings-and-model-selection/hosted-embeddings-openai-models-and-dimensions.html
+title: Hosted embeddings: OpenAI models and dimensions
+```
+
 Lesson 1 of T5.4 showed how vectors are compared. This lesson looks at the hosted models that produce them, and at the one number that sets most of an index's running cost.
 
 A teammate moves the Larkspur index from `text-embedding-3-small` to `text-embedding-3-large` because "bigger is better". The embedding bill barely moves. The vector store's memory doubles, every search does twice the arithmetic, and nobody measured whether the handbook's questions retrieve any better.

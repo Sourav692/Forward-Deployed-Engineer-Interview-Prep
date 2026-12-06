@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splitter fundamentals: character, recursive, token and structure-aware — Forward Deployed Prep</title>
+<meta name="description" content="How a recursive splitter cuts text, what chunk size and overlap control, why a boundary cut gives a confident half-answer, and why structure comes first: an interview guide for lesson 1 of T5.3.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1000px){.crumbs .c-wide{display:none}}
+@media(max-width:600px){.crumbs .c-ph{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide">/</span><span>T5.3</span><span class="c-wide">Chunking Strategies</span><span class="c-ph">/</span><span class="c-ph">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.3 · Lesson 1</div>
+    <h1>Splitter fundamentals: character, recursive, token and structure-aware</h1>
+    <p class="standfirst">A chunk is the piece that gets embedded, retrieved and shown to the model. This guide covers how the recursive splitter picks its cuts, what chunk size and overlap really control, why a cut inside a fact hands the model a confident half-answer, and why a document’s own headings should be cut first.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.3 Chunking Strategies</b></span>
+      <span>Built on <b>langchain_text_splitters</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A chunk smaller than the fact can never hold it, and <em>overlap only saves what fits inside it</em>. Split on the document’s structure first, then cap long sections by size.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Size or structure</a>
+      <a href="#s3"><span class="n">03</span> The recursive splitter</a>
+      <a href="#s4"><span class="n">04</span> Structure-aware splitting</a>
+      <a href="#s5"><span class="n">05</span> Five settings and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a fact cut in half</h2></div>
+        <p>T5.2 turned files into Documents with a schema. Most Documents are still too long to embed as one vector, so the next step cuts them into <strong>chunks</strong>: the pieces that get embedded, retrieved and shown to the model.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur Cloud customer asks <em>Can I get a full refund on my annual plan?</em> The retriever returns a chunk saying refunds are available “within 30 days of purchase, as long as the account has used less than” and then it stops. The model answers with the 30-day rule and no traffic condition. The <strong>100 GB</strong> limit sits at the top of the next chunk, which was not retrieved.</p>
+        </div>
+        <p>We call this a <strong>boundary cut</strong>: a fact split between two chunks, which hands the model a confident half-answer. Nothing in the answer looks wrong. It is missing the condition that makes it true.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Every splitter has to cut somewhere. How do you choose chunk size and overlap so the facts users ask about stay whole, without storing the same text twice or burying each fact in a chunk about something else?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to find the cuts: size or structure</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Size-based: recursive and token splitters</h3>
+            <ul>
+              <li>Cut by length, measured in characters or tokens.</li>
+              <li>The recursive splitter prefers blank lines, then line breaks, then spaces.</li>
+              <li><strong>Chunk size</strong> is the upper bound per chunk; <strong>chunk overlap</strong> repeats a tail into the next chunk.</li>
+              <li>Knows nothing about headings or sections.</li>
+            </ul>
+            <p class="fitline">Fit: <b>prose with no markup</b>, and the size cap after any structural split.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Structure-aware splitters</h3>
+            <ul>
+              <li>Cut on boundaries the document already marks: headings, HTML sections, code blocks.</li>
+              <li>Each section stays intact.</li>
+              <li>Header text lands in metadata, ready for filtering and for a chunk prefix.</li>
+              <li>One long section can still exceed your limit.</li>
+            </ul>
+            <p class="fitline">Fit: <b>Markdown, HTML, code and parsed elements</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Does the document mark its own boundaries?</strong> Split on them first with a structure-aware splitter.</li>
+          <li><strong>Is any section still too long?</strong> Cap it with the recursive splitter.</li>
+          <li><strong>Is the limit that matters a model’s input or the prompt budget?</strong> Count length in tokens, keeping the recursive splitter’s separators.</li>
+          <li><strong>Does a hard model limit matter more than clean boundaries?</strong> A pure token splitter cuts at exactly N tokens.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Recursive character</th><th>Recursive with a tokenizer</th><th>Pure token</th><th>Structure-aware</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Measures length in</strong></td><td>Characters</td><td>Tokens</td><td>Tokens</td><td>Sections, then a size cap</td></tr>
+            <tr><td><strong>Respects separators</strong></td><td class="num">✓</td><td class="num">✓</td><td>✗, cuts at exactly N tokens</td><td>✓, the markup itself</td></tr>
+            <tr><td><strong>Keeps sections apart</strong></td><td class="num">✗</td><td class="num">✗</td><td class="num">✗</td><td class="num">✓</td></tr>
+            <tr><td><strong>Weak spot</strong></td><td>Token drift across content types</td><td>Cuts facts at boundaries</td><td>Lands mid-sentence more often</td><td>Oversized sections</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Notebook <code>01a</code> recommends the recursive splitter counting tokens as the default for prose.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: how the recursive splitter cuts</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="The recursive splitter on the refund section at chunk size 300: the 1,111-character section is split on blank lines; each piece over 300 characters falls through to the next separator, line break then space; pieces under 300 are merged with their neighbours up to 300, giving 4 chunks with one cut inside the answer sentence.">
+            <defs>
+              <marker id="a1G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a1I" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- source: "1,111 characters" 16 => 139.2 -->
+            <rect x="6" y="40" width="150" height="60" rx="8" class="dg-node"/>
+            <text x="81" y="65" text-anchor="middle" class="dg-label">refund section</text>
+            <text x="81" y="83" text-anchor="middle" class="dg-label">1,111 characters</text>
+            <line x1="156" y1="70" x2="182" y2="70" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1G)"/>
+            <!-- blank lines: "blank lines" 11 => 103.2 -->
+            <rect x="186" y="40" width="130" height="60" rx="8" class="dg-nodeA"/>
+            <text x="251" y="65" text-anchor="middle" class="dg-label" fill="#2F4BD8">split on</text>
+            <text x="251" y="83" text-anchor="middle" class="dg-label" fill="#2F4BD8">blank lines</text>
+            <line x1="316" y1="70" x2="342" y2="70" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1I)"/>
+            <!-- cap: "piece over 300?" 15 => 132 -->
+            <rect x="346" y="40" width="160" height="60" rx="8" class="dg-warn"/>
+            <text x="426" y="65" text-anchor="middle" class="dg-label" fill="#9A4A0A">chunk size 300</text>
+            <text x="426" y="83" text-anchor="middle" class="dg-label" fill="#9A4A0A">piece over 300?</text>
+            <!-- merge: "merge neighbours" 16 => 139.2 -->
+            <line x1="506" y1="70" x2="532" y2="70" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1I)"/>
+            <text x="519" y="60" text-anchor="middle" class="dg-label">no</text>
+            <rect x="536" y="40" width="170" height="60" rx="8" class="dg-nodeA"/>
+            <text x="621" y="65" text-anchor="middle" class="dg-label" fill="#2F4BD8">merge neighbours</text>
+            <text x="621" y="83" text-anchor="middle" class="dg-label" fill="#2F4BD8">up to 300</text>
+            <line x1="706" y1="70" x2="732" y2="70" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1G)"/>
+            <!-- output: "one cut mid-answer" 18 => 153.6 -->
+            <rect x="736" y="40" width="178" height="60" rx="8" class="dg-node"/>
+            <text x="825" y="65" text-anchor="middle" class="dg-label">4 chunks</text>
+            <text x="825" y="83" text-anchor="middle" class="dg-label">one cut mid-answer</text>
+            <!-- next separator: "line break, space" 17 => 146.4 -->
+            <line x1="460" y1="100" x2="460" y2="146" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1I)"/>
+            <text x="482" y="128" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="346" y="150" width="170" height="60" rx="8" class="dg-nodeA"/>
+            <text x="431" y="175" text-anchor="middle" class="dg-label" fill="#2F4BD8">next separator:</text>
+            <text x="431" y="193" text-anchor="middle" class="dg-label" fill="#2F4BD8">line break, space</text>
+            <line x1="392" y1="150" x2="392" y2="104" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1I)"/>
+            <text x="384" y="128" text-anchor="end" class="dg-label">recurse</text>
+          </svg>
+          <figcaption>Pattern A on the refund section at chunk size 300. The size is the one cap the splitter enforces.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Try the separators in order</h4>
+            <p>Blank line, line break, space, then single characters. The splitter splits on the first one present in the text.</p>
+          </div>
+          <div class="step">
+            <h4>Merge pieces back up to the chunk size</h4>
+            <p>At chunk size 300 the blank lines give five pieces of 25, 262, 525, 151 and 148 characters, each counting the blank line in front of it. The first two merge into chunk 1 (287 characters), and the last two merge into chunk 4.</p>
+          </div>
+          <div class="step">
+            <h4>Recurse into any piece that is still too long</h4>
+            <p>The 525-character paragraph is too long. A line break only peels off its leading blank line, so the splitter falls through to spaces, splits the paragraph into 95 words and merges them into chunks 2 and 3. The cut between them lands inside the answer sentence.</p>
+          </div>
+          <div class="step">
+            <h4>Repeat a tail as overlap</h4>
+            <p>The <strong>chunk overlap</strong> is how many trailing characters of one chunk the splitter may repeat at the start of the next. Overlap never moves the first cut: it only copies a tail forward.</p>
+          </div>
+        </div>
+
+        <h3>The refund section at chunk size 300</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Piece after blank-line split</th><th>Characters</th><th>Where it ends up</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">25</td><td>Merged with piece 2 into chunk 1 (287 characters)</td></tr>
+            <tr><td>2</td><td class="num">262</td><td>Chunk 1</td></tr>
+            <tr><td>3</td><td class="num">525</td><td>Over 300: split on spaces into 95 words, merged into chunks 2 and 3</td></tr>
+            <tr><td>4</td><td class="num">151</td><td>Merged with piece 5 into chunk 4</td></tr>
+            <tr><td>5</td><td class="num">148</td><td>Chunk 4</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Characters or tokens</h3>
+        <p>Measure length in tokens when the limit that matters is the embedding model’s input or the prompt budget. English prose runs about four characters per token, but the ratio shifts by 2× or more for code, URLs and compound words. A character limit then drifts across content types, which we call <strong>token drift</strong>. Characters are fine for comparing settings on one document, as the lab does.</p>
+        <p>A pure token splitter cuts at exactly N tokens and ignores separators, so it lands mid-sentence more often than the recursive splitter. Use it when a hard model limit matters more than clean boundaries.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: structure-aware splitting</h2></div>
+        <p>Many documents already mark their own boundaries. <strong>Structure-aware splitting</strong> cuts on those boundaries first, which keeps each section intact and gives you metadata for free.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="Structure first, size second: handbook.md with Billing, Refunds and Credits headings goes to MarkdownHeaderTextSplitter, which gives one chunk per section with the heading in metadata, Header 2 equals Refunds and Header 2 equals Credits; each chunk then passes to RecursiveCharacterTextSplitter only if the section is too long.">
+            <defs>
+              <marker id="a2G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a2N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="a2W" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- handbook: "handbook.md" 11 => 103.2 -->
+            <rect x="6" y="66" width="130" height="98" rx="8" class="dg-node"/>
+            <text x="71" y="90" text-anchor="middle" class="dg-label">handbook.md</text>
+            <text x="71" y="110" text-anchor="middle" class="dg-label"># Billing</text>
+            <text x="71" y="128" text-anchor="middle" class="dg-label">## Refunds</text>
+            <text x="71" y="146" text-anchor="middle" class="dg-label">## Credits</text>
+            <line x1="136" y1="115" x2="162" y2="115" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2G)"/>
+            <!-- splitter: "MarkdownHeaderTextSplitter" 26 => 211.2 -->
+            <rect x="166" y="88" width="232" height="54" rx="8" class="dg-nodeB"/>
+            <text x="282" y="110" text-anchor="middle" class="dg-label" fill="#0B7A5C">MarkdownHeaderTextSplitter</text>
+            <text x="282" y="128" text-anchor="middle" class="dg-label" fill="#0B7A5C">#, ##, ###</text>
+            <!-- chunks: "Header 2 = Refunds" 18 => 153.6 ; "chunk: Refunds text" 19 => 160.8 -->
+            <line x1="398" y1="106" x2="428" y2="66" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2N)"/>
+            <line x1="398" y1="124" x2="428" y2="164" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2N)"/>
+            <rect x="432" y="24" width="190" height="60" rx="8" class="dg-nodeB"/>
+            <text x="527" y="49" text-anchor="middle" class="dg-label" fill="#0B7A5C">chunk: Refunds text</text>
+            <text x="527" y="67" text-anchor="middle" class="dg-label" fill="#0B7A5C">Header 2 = Refunds</text>
+            <rect x="432" y="146" width="190" height="60" rx="8" class="dg-nodeB"/>
+            <text x="527" y="171" text-anchor="middle" class="dg-label" fill="#0B7A5C">chunk: Credits text</text>
+            <text x="527" y="189" text-anchor="middle" class="dg-label" fill="#0B7A5C">Header 2 = Credits</text>
+            <!-- cap: "RecursiveCharacterTextSplitter" 30 => 240 -->
+            <line x1="622" y1="54" x2="652" y2="96" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#a2W)"/>
+            <line x1="622" y1="176" x2="652" y2="134" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#a2W)"/>
+            <rect x="656" y="82" width="258" height="66" rx="8" class="dg-warn"/>
+            <text x="785" y="103" text-anchor="middle" class="dg-label" fill="#9A4A0A">RecursiveCharacterTextSplitter</text>
+            <text x="785" y="120" text-anchor="middle" class="dg-label" fill="#9A4A0A">only if a section</text>
+            <text x="785" y="137" text-anchor="middle" class="dg-label" fill="#9A4A0A">is too long</text>
+          </svg>
+          <figcaption>Pattern B: header splitting first, a size cap second. The heading travels in metadata.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Content</th><th>Splitter</th><th>What it uses</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Markdown</strong></td><td><code>MarkdownHeaderTextSplitter</code></td><td><code>#</code>, <code>##</code>, <code>###</code>; header text goes into metadata (<code>{"Header 2": "Refunds"}</code>)</td></tr>
+            <tr><td><strong>HTML</strong></td><td><code>HTMLHeaderTextSplitter</code>, <code>HTMLSectionSplitter</code></td><td><code>&lt;h1&gt;</code> to <code>&lt;h6&gt;</code> and sections</td></tr>
+            <tr><td><strong>Code</strong></td><td>The recursive splitter with a language preset</td><td><code>class</code>, <code>def</code>, then blank lines</td></tr>
+            <tr><td><strong>Elements from T5.2</strong></td><td>Unstructured’s own chunking</td><td>Whole elements combined up to a maximum size (500 characters by default); only an oversized element is text-split</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Split on headings first</h4>
+            <p>On the Markdown handbook, each section becomes its own chunk with its heading in metadata. The refund section never shares a chunk with billing or credits.</p>
+          </div>
+          <div class="step">
+            <h4>Cap long sections by size</h4>
+            <p>One long section can still exceed your limit. The refund section is a case in point: at 1,111 characters it is one heading’s worth of text and still four chunks at size 300.</p>
+          </div>
+          <div class="step">
+            <h4>Put the heading back</h4>
+            <p>By default the header splitter strips the heading line from the chunk text, so the heading survives only in metadata unless you put it back. Filter on it at query time (“only the Refunds section”) and prepend it to the chunk text so the embedding knows which section a sentence came from.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>Size-based splitting decides where text lands by counting. Structure-aware splitting reads the boundaries the author already wrote. Use the second to choose sections and the first only to cap them. T5.6 calls the heading prefix a contextual chunk header.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Five settings, three cuts and the failure cases</h2></div>
+        <p>The lesson’s interactive lab runs a JavaScript port of the LangChain splitter on the refund section, and it matches <code>langchain_text_splitters</code> exactly at all 1,061 slider positions. Five settings from the lab, rerun with <code>langchain_text_splitters</code>:</p>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Chunk size / overlap</th><th>Chunks</th><th>Stored ÷ source</th><th>Answer in one chunk?</th><th>Answer share of its chunk</th></tr></thead>
+          <tbody>
+            <tr><td class="num">140 / 0</td><td class="num">11</td><td class="num">0.99×</td><td>No: the sentence is longer than the chunk</td><td>none</td></tr>
+            <tr><td class="num">300 / 0</td><td class="num">4</td><td class="num">1.00×</td><td>No: cut after “…used less than”</td><td>none</td></tr>
+            <tr><td class="num">300 / 150</td><td class="num">5</td><td class="num">1.26×</td><td>Yes, chunk 3</td><td class="num">47%</td></tr>
+            <tr><td class="num">500 / 50</td><td class="num">4</td><td class="num">1.04×</td><td>Yes, chunk 2</td><td class="num">28%</td></tr>
+            <tr><td class="num">1200 / 0</td><td class="num">1</td><td class="num">1.00×</td><td>Yes, the whole section</td><td class="num">13%</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The answer sentence is 141 characters. At 140, no overlap helps.</p>
+
+        <h3>Where chunks 2 and 3 meet at chunk size 300</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Overlap</th><th>Chunk 2 ends</th><th>Chunk 3 starts</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td class="num">0</td><td>“…as long as the account has used less than”</td><td>“100 GB of outbound traffic. After day 30…”</td><td>4 chunks, 1.00× the source; no chunk holds the answer</td></tr>
+            <tr><td class="num">100</td><td>Unchanged</td><td>“full refund on an annual plan within 30 days…”; “You can get a” did not fit in the 100 characters carried over</td><td>5 chunks, 1.17× the source; still cut</td></tr>
+            <tr><td class="num">150</td><td>Unchanged</td><td>“Annual plans work differently. You can get a full refund…”, holding the whole answer (47% of its 297 characters)</td><td>5 chunks, 1.26× the source; chunk 4 now starts mid-phrase with “GB of outbound traffic”</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Chunk 2 ends at the same word in all three settings. A larger overlap helps only when the copied tail is long enough to include the start of the fact.</p>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The boundary cut</div>
+            <span class="k">Risk</span>
+            <p class="small">At 300/0, chunk 2 gives the model the 30-day rule without the 100 GB condition: a confident half-answer.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Split on structure first, then pick a size and overlap that keep the fact whole (500/50 keeps it in chunk 2).</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Read the chunks around your golden answers and check which one holds each fact.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The diluted chunk</div>
+            <span class="k">Risk</span>
+            <p class="small">At 1200 the answer is 13% of the chunk; the other 87% is about monthly plans, refund timing and credits. The embedding averages all of it, and the model reads all of it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep chunks no larger than the facts need; let headings separate topics.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Measure the cost to retrieval with a size sweep (lesson 4 of T5.3).</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The trailing stub</div>
+            <span class="k">Risk</span>
+            <p class="small">At 500/50 the splitter leaves a 72-character last chunk (“to the original payment method and take 5 to 10 business days…”). Tiny trailing chunks retrieve badly.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Merge the stub into the chunk before it, or set a minimum size.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">List chunk lengths after splitting and flag the short tail.</p></div>
+          </div>
+        </div>
+        <p class="muted small">One more edge effect: at 300/150, chunk 4 starts mid-phrase with “GB of outbound traffic”, because overlap carries whole words and ignores sentence boundaries.</p>
+
+        <h3>In practice: chunking the Larkspur refund section</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Split on headings first.</b> The refund section then never shares a chunk with billing or credits.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Cap long sections by size.</b> The 1,111-character refund section still needs cutting, and 500/50 keeps the answer whole in chunk 2.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Merge the 72-character trailing stub</b> into the chunk before it.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Prepend “Refunds” to each chunk’s text</b> and keep it in metadata for filtering.</p></div>
+        <div class="choice"><span class="tick">5</span><p><b>Count tokens, not characters</b>, if the embedding model’s input limit is close.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Structure first, size second.</b> Cut on the author’s headings, then cap any section that is still too long.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Size the chunk to the fact.</b> A chunk smaller than the fact can never hold it; the 141-character answer cannot survive a 140-character limit.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat overlap as a targeted fix.</b> It rescues only a piece that fits inside it, and it costs storage: 300/150 stores 26% more text.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use header metadata twice.</b> Filter on it at query time and prepend it to the chunk text.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Merge stubs.</b> Fold tiny trailing chunks into their neighbour or set a minimum size.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count tokens near a model limit.</b> Keep the recursive splitter’s separators and give it a tokenizer.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Define the chunk</h4><p>The unit that gets embedded, retrieved and shown to the model, so it sets what retrieval can return.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the failure</h4><p>A boundary cut: the 30-day rule retrieved without its 100 GB condition.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Explain the recursive splitter</h4><p>Separators in order, merge up to the size, recurse into long pieces, overlap copies a tail.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>State the overlap rule</h4><p>Overlap never moves the cut. At 300/100 the answer stays cut; at 300/150 it fits.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Weigh the size trade</h4><p>Small chunks cut facts; large ones dilute them. At 1200 the answer is 13% of its chunk.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Propose the pipeline</h4><p>Header splitter, size cap, stub merge, heading prefix and tokens near a model limit.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Mechanism</strong></td><td>Separator order, merging to the chunk size, recursion, and what overlap copies.</td></tr>
+            <tr><td><strong>Size and overlap</strong></td><td>The five settings: 140/0 never holds the answer, 300/150 does at 1.26× storage, 1200/0 dilutes it to 13%.</td></tr>
+            <tr><td><strong>Units</strong></td><td>About four characters per token for English prose, shifting by 2× or more for code and URLs: token drift.</td></tr>
+            <tr><td><strong>Structure</strong></td><td>Markdown, HTML, code and element splitters; header metadata for filters and a chunk prefix; stripped headings.</td></tr>
+            <tr><td><strong>Edge effects</strong></td><td>The 72-character trailing stub at 500/50, and chunk 4 starting mid-phrase at 300/150.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Every number here comes from one 1,111-character refund section and its 141-character answer; another section puts its cuts elsewhere. The lab and the tables show which chunk holds the answer and embed nothing, so the retrieval cost of a diluted chunk is argued here and measured in lesson 4 of T5.3. The four-characters-per-token figure is a rule of thumb for English prose, not a measurement on the handbook. Say so if you quote these numbers.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set any API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Document splitting and chunking</h4>
+            <p class="small muted">The splitter families on this page, and the recursive splitter counting tokens as the default for prose.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/mandatory/notebook/01a_document_splitting_and_chunking.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/mandatory/notebook/01a_document_splitting_and_chunking.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Document splitters and chunkers</h4>
+            <p class="small muted">A second tour of the splitters, for more practice on settings.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/01b_document_splitters_and_chunkers.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/01b_document_splitters_and_chunkers.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Text splitters and chunking strategies</h4>
+            <p class="small muted">Recursive splitting, size and overlap trade-offs, and Markdown and code splitting by structure.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/01c_text_splitters_and_chunking_strategies.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m12_chunking/optional/notebook/01c_text_splitters_and_chunking_strategies.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A chunk smaller than the fact can never hold it, and overlap rescues only a piece that fits inside it. A boundary cut hands the model a confident half-answer.</li>
+            <li>Bigger chunks keep facts whole but dilute them: at 1200 characters the refund answer is 13% of its chunk. Merge tiny trailing chunks, and count tokens when a model limit applies.</li>
+            <li>Split on the document’s own structure first, then cap long sections with a size-based splitter. Use header metadata for filtering and as a prefix in the chunk text.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>At chunk size 300, an overlap of 100 leaves the refund answer cut, but an overlap of 150 keeps it whole. Why?</summary>
+          <div class="a"><p>Overlap only rescues a piece that fits inside it. Chunk 2 always ends at “used less than”, and at 300/100 the tail copied into chunk 3 starts at “full refund on an annual plan”: the opening words are still missing. At 300/150 the tail reaches back to the start of the answer, and chunk 3 holds the whole sentence, at the cost of storing 26% more text (1.26× the source).</p></div>
+        </details>
+        <details>
+          <summary>You split the refund section at chunk size 1200 with no overlap. Does the answer survive, and what does it cost?</summary>
+          <div class="a"><p>The answer survives, because the whole section becomes one chunk, but it is only 13% of that chunk. The other 87% is about monthly plans, refund timing and credits, and the chunk’s embedding averages all of it while the model reads all of it. Bigger chunks keep facts whole and dilute them.</p></div>
+        </details>
+        <details>
+          <summary>Your handbook is Markdown, and after splitting on headers one section is still longer than your limit. What do you do, and how do you use the header metadata?</summary>
+          <div class="a"><p>Run a size-based splitter such as the recursive character splitter after the structural one to cap the long section. Use the header metadata twice: filter on it at query time (“only the Refunds section”), and prepend it to the chunk text so the embedding knows which section a sentence came from. T5.6 calls that a contextual chunk header.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T5.3: lesson 2, semantic chunking, drops fixed sizes and cuts where the meaning of the text changes.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Splitter fundamentals: character, recursive, token and structure-aware · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

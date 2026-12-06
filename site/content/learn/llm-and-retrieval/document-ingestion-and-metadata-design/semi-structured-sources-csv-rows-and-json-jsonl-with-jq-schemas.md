@@ -13,6 +13,11 @@
 > - **Choose** per field whether it belongs in the embedded text, the metadata or both.
 > - **Apply** the right type and provenance to loader metadata before indexing.
 
+```guide
+src: /guides/rag/llm-and-retrieval/document-ingestion-and-metadata-design/semi-structured-sources-csv-rows-and-json-jsonl-with-jq-schemas.html
+title: Semi-structured sources: CSV rows and JSON / JSONL with jq schemas
+```
+
 Lesson 2 of T5.2 loaded Markdown, where the question was how many Documents a file becomes. A CSV or JSON file already has records. The loader's job is to decide which record becomes one Document. That choice sets the smallest thing retrieval can return, the same way element-level parsing does for a PDF (lesson 4 of T5.2).
 
 Larkspur exports the handbook's plan table as `plans.csv` so the assistant can answer *How much memory does the Business plan have?* A teammate moves the plan name and price into metadata to make them filterable. The question stops retrieving the Business row, because the word "Business" is no longer in any text that gets embedded.

@@ -13,6 +13,11 @@
 > - **Diagnose** whether a miss is a ranking problem a bigger k fixes, or a representation problem it cannot fix.
 > - **Choose** k from the recall curve and the token cost of each extra chunk.
 
+```guide
+src: /guides/rag/llm-and-retrieval/rag-from-first-principles/indexing-from-scratch-with-tf-idf-and-nearest-neighbours.html
+title: Indexing from scratch with TF-IDF and nearest neighbours
+```
+
 Lesson 1 of T5.1 moved knowledge out of the model and into an index. This lesson builds the smallest index that works: a vector for each of twelve Larkspur handbook chunks, and a search that finds the chunks closest to a question.
 
 Three customers ask three questions, and the index holds both evidence chunks for each of them. At two chunks per question, the retriever finds both for the first question, one for the second and none for the third. Each miss has a different cause, and only one of the causes has anything to do with how many chunks we keep.

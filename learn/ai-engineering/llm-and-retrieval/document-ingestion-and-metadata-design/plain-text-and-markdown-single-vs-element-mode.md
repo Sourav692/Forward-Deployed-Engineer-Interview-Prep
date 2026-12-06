@@ -12,6 +12,11 @@
 > - **Compare** the three by Document count, markup kept and metadata.
 > - **Choose** a mode by what the next step in the pipeline needs.
 
+```guide
+src: /guides/rag/llm-and-retrieval/document-ingestion-and-metadata-design/plain-text-and-markdown-single-vs-element-mode.html
+title: Plain text and Markdown (single vs element mode)
+```
+
 Lesson 1 of T5.2 defined the Document and the schema it should carry. Plain text and Markdown are the simplest sources: there is no layout to recover. The main decision is how many Documents one file becomes.
 
 The Larkspur handbook ships as 13 Markdown files. Loaded with the plain text loader, the refunds page becomes one Document of 660 characters that begins with "# Refunds". Its five rules (monthly plans, the 30-day window, proration, the 5 to 10 business days, how to request) sit in one string, and nothing records that they belong under the Refunds heading. The splitter in [T5.3](../chunking-and-indexing/chunking-and-indexing-overview.md) will cut that string without knowing where the sections were.

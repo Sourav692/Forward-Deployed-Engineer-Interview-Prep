@@ -13,6 +13,11 @@
 > - **Compare** pre-filtering with post-filtering by how many results each returns.
 > - **Diagnose** a filtered query that returns fewer than `k` results after an index is added.
 
+```guide
+src: /guides/rag/llm-and-retrieval/vector-stores-and-index-operations/postgres-pgvector-with-metadata-filtered-search.html
+title: Postgres + pgvector with metadata-filtered search
+```
+
 Lesson 3 of T5.5 separated tenants with containers. Inside one container, filters do the narrowing.
 
 Larkspur adds an HNSW index to its pgvector table to speed up search. A support query filtered to the refunds page asks for `k = 5` and gets 2 back, with no error.

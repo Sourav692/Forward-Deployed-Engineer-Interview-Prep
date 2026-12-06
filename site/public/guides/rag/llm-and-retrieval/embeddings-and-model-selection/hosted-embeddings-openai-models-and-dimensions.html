@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hosted embeddings: OpenAI models and dimensions — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="The one-off embedding bill against the running cost of dimensions, shortening vectors with the dimensions setting, and judging a cut by its margin: an interview guide for lesson 2 of T5.4.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* first mechanism */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* second mechanism */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}code{white-space:normal;overflow-wrap:anywhere}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1100px){.crumbs .c-mid{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}.crumbs{gap:6px}.topbar .wrap{gap:8px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-mid">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide c-mid">/</span><span>T5.4<span class="c-wide"> Embeddings &amp; Model Selection</span></span><span class="c-wide">/</span><span class="c-wide">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.4 · Lesson 2</div>
+    <h1>Hosted embeddings: OpenAI models and dimensions</h1>
+    <p class="standfirst">Embedding the corpus is a one-off bill, and dimensions cost memory and compute on every query. This guide covers the three hosted models, the arithmetic of index size, shortening vectors with the dimensions setting, and how to defend a model and size choice in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.4 Embeddings &amp; Model Selection</b></span>
+      <span>Based on <b>Matryoshka representation learning</b> (2022)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The embedding bill is paid once; <em>the dimensions are paid on every query</em>. Pick the size by the margin on your own golden set, and treat it as permanent.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two bills</a>
+      <a href="#s3"><span class="n">03</span> Sizing the index</a>
+      <a href="#s4"><span class="n">04</span> Shortening a vector</a>
+      <a href="#s5"><span class="n">05</span> Four settings and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: “bigger is better”</h2></div>
+        <p>Lesson 1 of T5.4 showed how vectors are compared. This lesson looks at the hosted models that produce them, and at the one number that sets most of an index’s running cost.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A teammate moves the Larkspur index from <code>text-embedding-3-small</code> to <code>text-embedding-3-large</code> because “bigger is better”. The embedding bill barely moves. The vector store’s memory doubles, every search does twice the arithmetic, and nobody measured whether the handbook’s questions retrieve any better.</p>
+        </div>
+        <p>An embedding’s <strong>dimensionality</strong> is how many numbers the model returns per text. It is fixed by the model, or by the dimensions setting, and every stored vector and every query vector in one index must have the same count.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You must choose a hosted embedding model and a vector size for a corpus of a million chunks. Which costs are one-off, which recur, and how do you show that a smaller vector is good enough before you commit to it?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two bills that move independently</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Bill A</span>
+            <h3>The embedding bill</h3>
+            <ul>
+              <li>Price per token times the tokens in the corpus.</li>
+              <li>Paid once, when the corpus is embedded.</li>
+              <li>Truncating the output does not change it.</li>
+              <li>Small: one million short chunks cost $2.50 on <code>3-small</code>.</li>
+            </ul>
+            <p class="fitline">Set by: <b>the model’s price</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Bill B</span>
+            <h3>The dimension bill</h3>
+            <ul>
+              <li>The store keeps every number and holds them in memory.</li>
+              <li>Every similarity multiplies through them.</li>
+              <li>Paid on every query, for as long as the index exists.</li>
+              <li>3072 dimensions: twice the size of 1536, and roughly twice the cost per search.</li>
+            </ul>
+            <p class="fitline">Set by: <b>the dimension count</b>.</p>
+          </div>
+        </div>
+
+        <h3>The three hosted models in the notebooks</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Model</th><th>Default dimensions</th><th>Max input tokens</th><th>Listed price per 1M tokens</th><th>1,000 chunks of 500 characters</th></tr></thead>
+          <tbody>
+            <tr><td><code>text-embedding-3-small</code></td><td class="num">1536</td><td class="num">8191</td><td class="num">$0.02</td><td class="num">$0.0025</td></tr>
+            <tr><td><code>text-embedding-3-large</code></td><td class="num">3072</td><td class="num">8191</td><td class="num">$0.13</td><td class="num">$0.016</td></tr>
+            <tr><td><code>text-embedding-ada-002</code> (previous generation)</td><td class="num">1536</td><td class="num">8191</td><td class="num">$0.10</td><td class="num">$0.0125</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Dimensions, token limits and prices are as the lesson’s notebooks list them; check the provider’s current price list before you budget. The last column is arithmetic: 500 characters is about 125 tokens at four characters per token, the rule of thumb the T5.1 lab uses, so 1,000 such chunks are about 125,000 tokens.</p>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Shortlist by running cost first.</strong> Two settings that cost the same to store and search can be compared on quality alone.</li>
+          <li><strong>Score by margin, not only recall@1.</strong> Recall saturates on an easy set; the margin keeps moving.</li>
+          <li><strong>Cut dimensions only if memory is the constraint</strong>, and keep the cut only if the margin holds.</li>
+        </ol>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Bill A and bill B: sizing the index</h2></div>
+        <p>The store keeps every number, holds them in memory to search fast, and multiplies through them for each similarity. Stored as 32-bit floats, before any index overhead or compression:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="Where the two bills are paid: chunk text goes to the embedding model, billed per token once; the model returns vectors of a fixed number of dimensions at 4 bytes per number; the vector store holds them in memory and multiplies through every number for each query, for as long as the index serves.">
+            <defs>
+              <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <!-- "chunk text" -->
+            <rect x="6" y="60" width="130" height="60" rx="8" class="dg-node"/>
+            <text x="71" y="85" text-anchor="middle" class="dg-label">chunk text</text>
+            <text x="71" y="103" text-anchor="middle" class="dg-label">~125 tokens</text>
+            <line x1="136" y1="90" x2="168" y2="90" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <!-- "billed per token" 16 => 139.2 -->
+            <rect x="172" y="52" width="200" height="76" rx="8" class="dg-nodeA"/>
+            <text x="272" y="76" text-anchor="middle" class="dg-label" fill="#2F4BD8">embedding model</text>
+            <text x="272" y="94" text-anchor="middle" class="dg-label" fill="#2F4BD8">billed per token</text>
+            <text x="272" y="112" text-anchor="middle" class="dg-label" fill="#2F4BD8">paid once</text>
+            <line x1="372" y1="90" x2="404" y2="90" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <!-- "4 bytes per number" 18 => 153.6 -->
+            <rect x="408" y="52" width="200" height="76" rx="8" class="dg-node"/>
+            <text x="508" y="76" text-anchor="middle" class="dg-label">vector</text>
+            <text x="508" y="94" text-anchor="middle" class="dg-label">d dimensions</text>
+            <text x="508" y="112" text-anchor="middle" class="dg-label">4 bytes per number</text>
+            <line x1="608" y1="90" x2="640" y2="90" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG)"/>
+            <!-- "multiplies every number" 23 => 189.6 -->
+            <rect x="644" y="44" width="270" height="92" rx="8" class="dg-nodeB"/>
+            <text x="779" y="68" text-anchor="middle" class="dg-label" fill="#0B7A5C">vector store</text>
+            <text x="779" y="86" text-anchor="middle" class="dg-label" fill="#0B7A5C">holds d × 4 bytes in memory</text>
+            <text x="779" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">multiplies every number</text>
+            <text x="779" y="122" text-anchor="middle" class="dg-label" fill="#0B7A5C">paid on every query</text>
+            <text x="272" y="160" text-anchor="middle" class="dg-label" fill="#2F4BD8">bill A: price × tokens</text>
+            <text x="779" y="160" text-anchor="middle" class="dg-label" fill="#0B7A5C">bill B: chunks × d × 4 bytes</text>
+          </svg>
+          <figcaption>Bill A is paid at the model, once. Bill B is paid at the store, every day the index serves.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Dimensions</th><th>Bytes per vector</th><th>1 million chunks</th></tr></thead>
+          <tbody>
+            <tr><td>384 (<code>all-MiniLM-L6-v2</code>, lesson 3 of T5.4)</td><td class="num">1,536</td><td class="num">1.5 GB</td></tr>
+            <tr><td>1024 (<code>BAAI/bge-large-en</code>, lesson 3 of T5.4)</td><td class="num">4,096</td><td class="num">4.1 GB</td></tr>
+            <tr><td>1536 (<code>3-small</code>)</td><td class="num">6,144</td><td class="num">6.1 GB</td></tr>
+            <tr><td>3072 (<code>3-large</code>)</td><td class="num">12,288</td><td class="num">12.3 GB</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">4 bytes per number. Some vector stores can compress vectors into fewer bytes per number, which lowers these figures at some cost in accuracy.</p>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>One-off bill against running memory</h3>
+            </div>
+            <div class="calc-presets" style="flex-wrap:wrap">
+              <button type="button" id="p-s" class="on">3-small at 1536</button>
+              <button type="button" id="p-l">3-large at 3072</button>
+              <button type="button" id="p-lc">3-large at 1536</button>
+              <button type="button" id="p-sc">3-small at 512</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-n">Chunks (millions) <output id="o-n">1.0</output></label>
+                <input type="range" id="c-n" min="0.1" max="10" value="1" step="0.1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-ch">Characters per chunk <output id="o-ch">500</output></label>
+                <input type="range" id="c-ch" min="100" max="2000" value="500" step="50">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-p">Listed price per 1M tokens ($) <output id="o-p">0.02</output></label>
+                <input type="range" id="c-p" min="0.01" max="0.2" value="0.02" step="0.01">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-d">Dimensions <output id="o-d">1536</output></label>
+                <input type="range" id="c-d" min="32" max="3072" value="1536" step="32">
+              </div>
+              <div class="fine">Tokens = characters ÷ 4, the lesson’s rule of thumb. Memory counts raw 32-bit floats only, with no index structure or compression. Truncating a vector does not change the per-token price.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-mem">6.1 GB</span> <small>INDEX MEMORY, HELD EVERY DAY</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Embedding bill, once</div><div class="v" id="o-bill">$2.50</div></div>
+                <div class="out-cell"><div class="k">Tokens embedded</div><div class="v" id="o-tok">125M</div></div>
+                <div class="out-cell"><div class="k">Bytes per vector</div><div class="v" id="o-bpv">6,144</div></div>
+                <div class="out-cell"><div class="k">× the 1536 index</div><div class="v" id="o-x">1.0×</div></div>
+              </div>
+              <div class="bench" id="o-bench"></div>
+            </div>
+          </div>
+        </div>
+        <p class="muted small">The four presets are the lesson’s comparison for one million chunks of 500 characters: $2.50 or $16.25 once, against 2.0, 6.1 or 12.3 GB held.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Shortening a vector with the dimensions setting</h2></div>
+        <p>The <code>text-embedding-3</code> models are trained with <strong>Matryoshka representation learning</strong>, which puts the most useful information in the first numbers. The API can therefore cut a vector short and re-normalise it, and the shorter vector still works for search. The cut happens inside the API, before the vector reaches the store.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 150" role="img" aria-label="Truncating a text-embedding-3-large vector to 1536 dimensions: chunk text goes to text-embedding-3-large, which produces 3072 numbers with the most information first; the API keeps the first 1536 and re-normalises to length 1; the result goes into an index sized like text-embedding-3-small.">
+            <defs>
+              <marker id="aG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="aN2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="45" width="110" height="60" rx="8" class="dg-node"/>
+            <text x="61" y="79" text-anchor="middle" class="dg-label">chunk text</text>
+            <line x1="116" y1="75" x2="140" y2="75" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG2)"/>
+            <!-- "text-embedding-3-large" 22 => 182.4 -->
+            <rect x="144" y="45" width="196" height="60" rx="8" class="dg-node"/>
+            <text x="242" y="70" text-anchor="middle" class="dg-label">text-embedding-</text>
+            <text x="242" y="88" text-anchor="middle" class="dg-label">3-large</text>
+            <line x1="340" y1="75" x2="364" y2="75" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#aG2)"/>
+            <!-- "most information first" 23 => 189.6 -->
+            <rect x="368" y="45" width="200" height="60" rx="8" class="dg-node"/>
+            <text x="468" y="70" text-anchor="middle" class="dg-label">3072 numbers</text>
+            <text x="468" y="88" text-anchor="middle" class="dg-label">most information first</text>
+            <line x1="568" y1="75" x2="592" y2="75" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN2)"/>
+            <!-- "re-normalise to length 1" 24 => 196.8 -->
+            <rect x="596" y="45" width="210" height="60" rx="8" class="dg-nodeB"/>
+            <text x="701" y="70" text-anchor="middle" class="dg-label" fill="#0B7A5C">keep the first 1536</text>
+            <text x="701" y="88" text-anchor="middle" class="dg-label" fill="#0B7A5C">re-normalise to 1</text>
+            <line x1="806" y1="75" x2="826" y2="75" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#aN2)"/>
+            <!-- "like 3-small" 12 => 110 -->
+            <rect x="830" y="45" width="84" height="60" rx="8" class="dg-node"/>
+            <text x="872" y="70" text-anchor="middle" class="dg-label">index</text>
+            <text x="872" y="88" text-anchor="middle" class="dg-label">6.1 GB</text>
+            <text x="701" y="132" text-anchor="middle" class="dg-label" fill="#0B7A5C">inside the API, before the store</text>
+          </svg>
+          <figcaption>Truncating a 3-large vector to 1536 dimensions gives an index sized like 3-small (6.1 GB per million chunks).</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Model and dimensions setting</th><th>What you get</th></tr></thead>
+          <tbody>
+            <tr><td><code>3-small</code> at 512</td><td>512 numbers instead of 1536, a third of the index</td></tr>
+            <tr><td><code>3-large</code> at 1536</td><td>The large model at the small model’s index size</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>How much worse is shorter?</h3>
+        <p>Shorter vectors are worse. The open question is how much worse on your data for what you save. The lesson 1 notebook of T5.4 measures it on six labelled queries at 1536, 512, 256, 128, 64 and 32 dimensions and reports two numbers per setting.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Recall@1 saturates</h4>
+            <p>Six well-separated documents score perfectly at almost any size, and then the metric says nothing more. We call that <strong>saturated recall</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>The margin keeps shrinking</h4>
+            <p>The margin is the correct document’s similarity minus the best wrong document’s. It keeps shrinking as dimensions fall, and a shrinking margin is where recall will break on a large corpus with near-duplicates, such as Larkspur’s <code>refund-window</code> and <code>refund-timing</code> chunks.</p>
+          </div>
+          <div class="step">
+            <h4>The useful row</h4>
+            <p><code>3-large</code> truncated to 1536: a stronger model at the same index cost as <code>3-small</code>. Run the same comparison on the T5.1 golden set before you pick a size.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">The choice is permanent</span>
+          <p>Changing dimensions means re-embedding every chunk and querying with the new setting. Every vector in one index must have the same count, and a query at a different size or from a different model is the silent mismatch from lesson 1 of T5.4.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Four settings compared, and the failure cases</h2></div>
+        <p class="muted">One million chunks of 500 characters. The embedding bill is the listed price times 125 million tokens, paid once; the index size is held for as long as the index serves queries.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>Embedding bill, once</th><th>Index memory</th><th>What to measure</th></tr></thead>
+          <tbody>
+            <tr><td><strong>3-small at 1536</strong> (baseline)</td><td class="num">$2.50</td><td class="num">6.1 GB</td><td>The reference row for recall and margin</td></tr>
+            <tr><td><strong>3-large at 3072</strong></td><td class="num">$16.25</td><td class="num">12.3 GB</td><td>Whether the margin gain on the golden set pays for a doubled index</td></tr>
+            <tr><td><strong>3-large at 1536</strong></td><td>$16.25: truncation does not change the per-token price</td><td class="num">6.1 GB</td><td>Its margin against 3-small at 1536, at equal running cost</td></tr>
+            <tr><td><strong>3-small at 512</strong></td><td class="num">$2.50</td><td class="num">2.0 GB</td><td>Whether the margin between <code>refund-window</code> and <code>refund-timing</code> holds</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The one-off bills differ by about $14. The running costs differ by a factor of six between the smallest and largest index, and that difference is paid every day the index is up.</p>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The “bigger is better” move</div>
+            <span class="k">Risk</span>
+            <p class="small">Switching to 3072 dimensions doubles memory and per-search arithmetic, with no measurement of retrieval quality.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Compare at equal running cost first: <code>3-large</code> at 1536 against <code>3-small</code> at 1536.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Margin on the golden set, including the near-duplicate refund chunks.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Saturated recall</div>
+            <span class="k">Risk</span>
+            <p class="small">Six labelled queries show perfect recall@1 even at 64 dimensions, and the sweep seems to bless a tiny vector.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Report the margin beside recall at every setting.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Rerun the sweep on the T5.1 golden set with near-duplicates.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A size change without a re-index</div>
+            <span class="k">Risk</span>
+            <p class="small">Every vector in an index must share one count, and a new setting only works for vectors embedded with it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Re-embed every chunk and query with the new setting.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Record model and dimensions in the index metadata and compare them at query time.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: sizing the Larkspur index</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Shortlist</b> <code>3-small</code> at 1536 and <code>3-large</code> truncated to 1536, which cost the same to store and search.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Score both on the T5.1 golden set</b> by recall and margin, paying attention to the near-duplicate refund chunks.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Try a shorter setting</b>, such as 512, only if memory is the constraint, and keep it only if the margin holds.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Record the model and dimensions</b> in the index metadata, since every query must use the same pair.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Separate the one-off bill from the running bill.</b> The embedding cost is per token and small; the dimension cost recurs in memory and compute.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Do the memory arithmetic before choosing.</b> Dimensions × 4 bytes × chunks gives the raw size: 6.1 GB for a million 1536-dimension vectors.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Compare candidates at equal running cost.</b> <code>3-large</code> at 1536 against <code>3-small</code> at 1536 isolates model quality.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Judge a cut by the margin.</b> Recall@1 saturates on easy sets; a shrinking margin predicts where recall breaks.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Budget from the provider’s current price list.</b> The notebooks’ prices are a snapshot.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat the size as permanent.</b> Changing it means re-embedding every chunk.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Define dimensionality</h4><p>Numbers per text, fixed by the model or the dimensions setting, shared by every vector in one index.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Split the two bills</h4><p>$2.50 once to embed a million short chunks on <code>3-small</code>; 6.1 GB held every day.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Show the arithmetic</h4><p>3072 dimensions: 12,288 bytes per vector, 12.3 GB per million, roughly twice the cost per search.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Explain truncation</h4><p>Matryoshka training front-loads information, so the API keeps the first numbers and re-normalises.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Measure the right thing</h4><p>Margin beside recall@1, on a golden set with near-duplicates, not six easy documents.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Commit deliberately</h4><p>A size change is a full re-embed; record model and dimensions in the index metadata.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cost model</strong></td><td>Price × tokens once; dimensions × 4 bytes × chunks held, and arithmetic per search on every query.</td></tr>
+            <tr><td><strong>Model choice</strong></td><td><code>3-small</code>, <code>3-large</code> and <code>ada-002</code> with their dimensions, 8191-token limit and listed prices.</td></tr>
+            <tr><td><strong>Dimension reduction</strong></td><td>The dimensions setting on the <code>text-embedding-3</code> models; 3-large at 1536 as the equal-cost comparison.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Saturated recall, the margin, and the near-duplicate refund chunks as the hard case.</td></tr>
+            <tr><td><strong>Operations</strong></td><td>Re-embedding on any size change; compression in some stores lowers memory at some cost in accuracy.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The prices are the per-token figures written into the lesson’s notebooks, and providers change them. The memory table counts 4 bytes per number and nothing else: a real index adds its graph or list structures, and compression lowers the total. “Twice the cost per search” is a rule of thumb, because an approximate index visits only part of the corpus and its settings matter as much (T5.5). The dimension sweep has six queries and ships without outputs, so it shows the method; your golden set gives the numbers.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>OpenAI embeddings</h4>
+            <p class="small muted">Embedding text with the hosted models and comparing it by cosine similarity.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/02a_openai_embeddings.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/02a_openai_embeddings.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>OpenAI embeddings tutorial</h4>
+            <p class="small muted">The model list with prices, single and batched embedding, and cosine similarity bands.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/optional/notebook/02b_openai_embeddings_tutorial.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/optional/notebook/02b_openai_embeddings_tutorial.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Both notebooks call the OpenAI embeddings API with your key and are billed per token. The dimension sweep lives in the lesson 1 notebook of T5.4.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Embedding the corpus is a small one-off bill; dimensions are paid on every query in memory and compute. One million 1536-dimension vectors take about 6.1 GB as 32-bit floats.</li>
+            <li>The <code>text-embedding-3</code> models can be shortened with the dimensions setting. <code>3-large</code> at 1536 gives a stronger model at the same index cost as <code>3-small</code>.</li>
+            <li>Judge a dimension cut by the margin, not only recall@1, which saturates on easy sets. Treat the choice as permanent, because changing it means re-embedding every chunk.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Embedding the corpus is a small one-off bill. Why do the dimensions keep costing you for as long as the index exists?</summary>
+          <div class="a"><p>The store keeps every number of every vector, holds them in memory to search fast, and multiplies through them for each similarity. A 3072-dimension index is twice the size of a 1536-dimension one and costs roughly twice as much per search.</p></div>
+        </details>
+        <details>
+          <summary>How much memory do one million chunks need at 3072 dimensions compared with 1536, stored as 32-bit floats?</summary>
+          <div class="a"><p>12,288 bytes per vector gives 12.3 GB at 3072 dimensions, against 6,144 bytes and 6.1 GB at 1536, before any index overhead or compression. Truncating <code>text-embedding-3-large</code> to 1536 gives a stronger model at the smaller index’s size.</p></div>
+        </details>
+        <details>
+          <summary>A dimension sweep on six labelled queries shows perfect recall at 1 even at 64 dimensions. Should you ship 64?</summary>
+          <div class="a"><p>No. Recall@1 saturates on an easy set of well-separated documents and then says nothing more. The margin keeps shrinking as dimensions fall, and a shrinking margin is where recall breaks on a large corpus with near-duplicates such as <code>refund-window</code> and <code>refund-timing</code>. Run the comparison on the golden set, and treat the choice as permanent.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T5.4: lesson 3 compares these hosted models with open models that run on your own machines.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Hosted embeddings: OpenAI models and dimensions · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+<script>
+(function(){
+  var n=document.getElementById('c-n'),ch=document.getElementById('c-ch'),pr=document.getElementById('c-p'),d=document.getElementById('c-d');
+  var oN=document.getElementById('o-n'),oCh=document.getElementById('o-ch'),oP=document.getElementById('o-p'),oD=document.getElementById('o-d'),
+      oMem=document.getElementById('o-mem'),oBill=document.getElementById('o-bill'),oTok=document.getElementById('o-tok'),
+      oBpv=document.getElementById('o-bpv'),oX=document.getElementById('o-x'),oBench=document.getElementById('o-bench');
+  var P={s:[0.02,1536],l:[0.13,3072],lc:[0.13,1536],sc:[0.02,512]};
+  var btn={s:document.getElementById('p-s'),l:document.getElementById('p-l'),lc:document.getElementById('p-lc'),sc:document.getElementById('p-sc')};
+  var fmt=function(x){return x.toLocaleString('en-US');};
+  function render(){
+    var N=+n.value*1e6,C=+ch.value,Pr=+pr.value,D=+d.value;
+    oN.textContent=(+n.value).toFixed(1);oCh.textContent=fmt(C);oP.textContent=Pr.toFixed(2);oD.textContent=D;
+    var tok=N*C/4, bill=tok/1e6*Pr, bpv=D*4, mem=N*bpv/1e9;
+    oMem.textContent=mem.toFixed(1)+' GB';
+    oBill.textContent='$'+bill.toFixed(2);
+    oTok.textContent=(tok/1e6>=10?Math.round(tok/1e6):(tok/1e6).toFixed(1))+'M';
+    oBpv.textContent=fmt(bpv);
+    oX.textContent=(D/1536).toFixed(2).replace(/\.?0+$/,'')+'×';
+    oBench.innerHTML='Bill A = '+fmt(Math.round(tok))+' tokens × $'+Pr.toFixed(2)+' per 1M = <b>$'+bill.toFixed(2)+' once</b>. '
+      +'Bill B = '+fmt(N)+' chunks × '+D+' × 4 bytes = <b>'+mem.toFixed(1)+' GB held</b>, before index structures or compression.';
+    for(var k in P){btn[k].classList.toggle('on',Math.abs(Pr-P[k][0])<1e-9&&D===P[k][1]);}
+  }
+  [n,ch,pr,d].forEach(function(el){el.addEventListener('input',render);});
+  Object.keys(P).forEach(function(k){btn[k].addEventListener('click',function(){n.value=1;ch.value=500;pr.value=P[k][0];d.value=P[k][1];render();});});
+  render();
+})();
+</script>
+</body>
+</html>

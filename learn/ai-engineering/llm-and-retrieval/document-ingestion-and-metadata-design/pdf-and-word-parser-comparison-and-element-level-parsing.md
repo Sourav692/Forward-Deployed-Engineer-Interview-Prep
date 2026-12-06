@@ -13,6 +13,11 @@
 > - **Diagnose** boilerplate that raises every chunk's similarity and a table cell cut off from its column name.
 > - **Choose** where element-level parsing is worth its time and dependencies.
 
+```guide
+src: /guides/rag/llm-and-retrieval/document-ingestion-and-metadata-design/pdf-and-word-parser-comparison-and-element-level-parsing.html
+title: PDF and Word: parser comparison and element-level parsing
+```
+
 Lesson 3 of T5.2 picked records out of CSV and JSON, where the structure was already in the file. A PDF stores positioned text on a page. The parser has to rebuild the structure, and how much it rebuilds decides what the index can contain.
 
 A customer asks the Larkspur assistant *Which plan has 16 GB of memory?* Page 7 of the handbook PDF holds the answer in its pricing table. The page was loaded as plain text and then split, and the chunk that reaches the model reads "Business 4 16 GB 5 TB $48": the values are there, but the column names stayed in another chunk. The model cannot tell which number is the memory.

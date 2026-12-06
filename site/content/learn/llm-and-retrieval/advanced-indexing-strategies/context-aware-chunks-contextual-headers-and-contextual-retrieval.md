@@ -13,6 +13,11 @@
 > - **Compare** contextual chunk headers with LLM-written contextual retrieval by cost and limits.
 > - **Choose** where to start for the Larkspur handbook, and when to move on.
 
+```guide
+src: /guides/rag/llm-and-retrieval/advanced-indexing-strategies/context-aware-chunks-contextual-headers-and-contextual-retrieval.html
+title: Context-aware chunks: contextual headers and contextual retrieval
+```
+
 Lesson 4 of T5.6 added questions as extra keys. The last technique keeps the chunk as its own key and repairs the chunk itself.
 
 Chunks lose their surroundings. A Larkspur chunk that reads "The credits are not added automatically. You claim them by opening a ticket in the Billing category within 30 days of the incident." never says which credits, and the section heading that would tell you, "Outages and service credits", ended up in a different chunk. At child size 150 in the T5.6 lab, that heading becomes a 27-character child of its own and outscores the body text for the outage question, because it holds the question's words and nothing else. Two failures show here: a **subject-less chunk** that never names what it is about, and a **header-only match**, a heading that wins on words and carries no answer.

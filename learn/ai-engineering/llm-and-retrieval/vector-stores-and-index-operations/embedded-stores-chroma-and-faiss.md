@@ -13,6 +13,11 @@
 > - **Diagnose** a filtered search that returns nothing although matching entries exist.
 > - **Choose** between Chroma and FAISS for an index you run in-process.
 
+```guide
+src: /guides/rag/llm-and-retrieval/vector-stores-and-index-operations/embedded-stores-chroma-and-faiss.html
+title: Embedded stores: Chroma and FAISS
+```
+
 Lesson 1 of T5.5 treated the store as a box that returns the nearest `k`. This lesson opens the box.
 
 Larkspur's index grows from the 12-chunk handbook to years of tickets and runbooks, and the team switches to an approximate index to keep search fast. An approximate index can hand the refund question the next-best chunk instead of `refund-timing`, with a normal-looking score and no error.

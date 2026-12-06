@@ -13,6 +13,11 @@
 > - **Diagnose** an open model that ranks badly because its vectors are not normalised.
 > - **Design** a golden set with hard negatives that can separate candidate models.
 
+```guide
+src: /guides/rag/llm-and-retrieval/embeddings-and-model-selection/open-source-embeddings-with-hugging-face.html
+title: Open-source embeddings with Hugging Face
+```
+
 Lesson 2 of T5.4 sized the hosted OpenAI models. Open models run on your own machines, which widens the choice, and makes the question of which one fits your documents harder to skip.
 
 A Larkspur customer asks *How much bandwidth does the Business plan include?* The handbook never says "bandwidth". It says "outbound traffic". If the embedding model does not place those two phrases close together, the plans page loses to whatever chunk happens to mention networks, and the answer comes from the wrong page. Nothing raises an error.

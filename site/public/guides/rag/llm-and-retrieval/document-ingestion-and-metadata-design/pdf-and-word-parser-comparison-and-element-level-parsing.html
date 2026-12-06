@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF and Word: parser comparison and element-level parsing — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Page-level against element-level parsing for PDF and Word: three loaders on one handbook page, boilerplate echo, orphaned table cells and how to choose. An interview guide for lesson 4 of T5.2.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.mark{white-space:nowrap}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}code{white-space:normal;overflow-wrap:anywhere}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways code,.thesis code{background:#2A2F3A;border-color:#4A5060;color:#fff}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1000px){.crumbs .c-wide{display:none}.crumbs{gap:6px}}
+@media(max-width:420px){.topbar .wrap{padding:0 16px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide">/</span><span>T5.2<span class="c-wide"> Document Ingestion &amp; Metadata Design</span></span><span class="c-wide">/</span><span class="c-wide">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.2 · Lesson 4</div>
+    <h1>PDF and Word: parser comparison and element-level parsing</h1>
+    <p class="standfirst">A PDF stores positioned text on a page, so the parser has to rebuild the structure, and how much it rebuilds decides what the index can contain. This guide compares three PDF loaders on one handbook page, names the two retrieval failures that page-level text causes, and shows how to explain the parser choice in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.2 Document Ingestion &amp; Metadata Design</b></span>
+      <span>Notebooks <b>04a</b>, <b>04b</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Page-level text flattens layout, while elements keep sections, tables and boilerplate apart. <em>Granularity is decided at load time</em>, so pay for element-level parsing only where layout carries meaning.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two granularities</a>
+      <a href="#s3"><span class="n">03</span> Page-level parsing</a>
+      <a href="#s4"><span class="n">04</span> Element-level parsing</a>
+      <a href="#s5"><span class="n">05</span> Page 7 + failure cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> Explaining it in an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways &amp; self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a value without its column name</h2></div>
+        <p>Lesson 3 of T5.2 picked records out of CSV and JSON, where the structure was already in the file. A PDF is different. It stores positioned text on a page, and the parser has to rebuild the structure from those positions.</p>
+        <div class="callout blue">
+          <span class="lbl">The example question</span>
+          <p>A customer asks the Larkspur assistant: <em>“Which plan has 16 GB of memory?”</em></p>
+        </div>
+        <p>Page 7 of the handbook PDF holds the answer in its pricing table. The page was loaded as plain text and then split, and the chunk that reaches the model reads <code>Business 4 16 GB 5 TB $48</code>. The values are there, but the column names stayed in another chunk. The model cannot tell which number is the memory.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you load PDFs and Word files so that tables keep their column names, repeated page furniture stays out of the index, and each piece knows which section it came from, without paying for heavy parsing on every plain-prose file?</p>
+        </div>
+        <p>The answer turns on one choice made before anything is embedded: does the parser return the page as one string, or one typed piece per layout element?</p>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two granularities: page or element</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Page-level parser</h3>
+            <ul>
+              <li>Returns the page as <strong>one string</strong>: one Document per page.</li>
+              <li><code>PyPDFLoader</code> (pure Python) and <code>PyMuPDFLoader</code> (fastest).</li>
+              <li>Header, footer and table text all sit inside that one string.</li>
+              <li>The section a sentence belongs to is unknown.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>plain prose</b> with no tables, forms or repeated headers.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Element-level parser</h3>
+            <ul>
+              <li><strong>Unstructured</strong>, in element mode, returns one Document per layout element.</li>
+              <li>Each has a <code>category</code> such as <code>Title</code>, <code>NarrativeText</code>, <code>Table</code>, <code>ListItem</code>, <code>Header</code> or <code>Footer</code>.</li>
+              <li>A table arrives as one <code>Table</code> element with an HTML form.</li>
+              <li><code>parent_id</code> links each piece to its section <code>Title</code>.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>reports, manuals, forms</b>, anything with tables.</p>
+          </div>
+        </div>
+
+        <h3>Decision flow</h3>
+        <p class="muted">A short chain of questions settles most documents:</p>
+        <ol>
+          <li>Does the document have <strong>tables or forms</strong>? If yes, use element-level parsing with Unstructured <code>hi_res</code>.</li>
+          <li>If not, is it <strong>multi-column</strong>, or does it carry <strong>headers on every page</strong>? If yes, use element-level parsing, or strip repeated lines from page-level text.</li>
+          <li>Otherwise, use page-level parsing with PyPDF or PyMuPDF. Plain prose goes to the fast parsers.</li>
+        </ol>
+
+        <h3>Three loaders on the same page</h3>
+        <p>The lesson’s lab writes out what each of the three PDF loaders in notebook <code>04a</code> returns for page 7 of the Larkspur handbook by default. Its outputs are representative, not a run: no handbook PDF ships with the repo.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th><code>PyPDFLoader</code></th><th><code>PyMuPDFLoader</code></th><th><code>UnstructuredPDFLoader</code>, element mode, <code>hi_res</code></th></tr></thead>
+          <tbody>
+            <tr><td><strong>Documents from the page</strong></td><td class="num">1</td><td class="num">1</td><td class="num">10</td></tr>
+            <tr><td><strong>Header and footer</strong></td><td>Inside the text</td><td>Inside the text</td><td>Separate elements you can drop</td></tr>
+            <tr><td><strong>Pricing table</strong></td><td>Rows of space-separated values</td><td>One cell per line</td><td><code>Table</code> element with an HTML form</td></tr>
+            <tr><td><strong>Section of each piece</strong></td><td>Unknown</td><td>Unknown</td><td><code>parent_id</code> points to its <code>Title</code></td></tr>
+            <tr><td><strong>Page number</strong></td><td><code>page</code> (0-based)</td><td><code>page</code> (0-based)</td><td><code>page_number</code> (1-based)</td></tr>
+            <tr><td><strong>Speed and dependencies</strong></td><td>Fast, pure Python</td><td>Fastest; AGPL licence</td><td>Slowest; layout models and system packages</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Representative outputs from the lab, written to each loader’s defaults. The lab also counts how many of the module’s five schema fields each loader fills: three for PyPDF and PyMuPDF, four for Unstructured.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: page-level parsing</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="Page-level parsing: page 7 of the handbook PDF goes through PyPDF or PyMuPDF, comes out as one Document holding the whole page as text, and a fixed-size splitter cuts the pricing table so the column names land in one chunk and the row Business 4 16 GB 5 TB $48 in another">
+            <defs>
+              <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="84" width="122" height="52" rx="8" class="dg-node"/>
+            <text x="67" y="106" text-anchor="middle" class="dg-label">handbook PDF</text>
+            <text x="67" y="124" text-anchor="middle" class="dg-label">page 7</text>
+            <line x1="128" y1="110" x2="150" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arA)"/>
+            <rect x="154" y="84" width="180" height="52" rx="8" class="dg-nodeA"/>
+            <text x="244" y="106" text-anchor="middle" class="dg-label" fill="#2F4BD8">PyPDF or PyMuPDF</text>
+            <text x="244" y="124" text-anchor="middle" class="dg-label" fill="#2F4BD8">page-level</text>
+            <line x1="334" y1="110" x2="356" y2="110" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arB)"/>
+            <rect x="360" y="84" width="176" height="52" rx="8" class="dg-nodeA"/>
+            <text x="448" y="106" text-anchor="middle" class="dg-label" fill="#2F4BD8">1 Document</text>
+            <text x="448" y="124" text-anchor="middle" class="dg-label" fill="#2F4BD8">whole page as text</text>
+            <line x1="536" y1="110" x2="558" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arA)"/>
+            <rect x="562" y="84" width="112" height="52" rx="8" class="dg-node"/>
+            <text x="618" y="106" text-anchor="middle" class="dg-label">splitter</text>
+            <text x="618" y="124" text-anchor="middle" class="dg-label">cuts table</text>
+            <line x1="674" y1="100" x2="700" y2="58" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arA)"/>
+            <line x1="674" y1="120" x2="700" y2="162" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arA)"/>
+            <rect x="704" y="20" width="210" height="52" rx="8" class="dg-node"/>
+            <text x="809" y="42" text-anchor="middle" class="dg-label">chunk 1</text>
+            <text x="809" y="60" text-anchor="middle" class="dg-label">column names</text>
+            <rect x="704" y="148" width="210" height="52" rx="8" class="dg-node"/>
+            <text x="809" y="170" text-anchor="middle" class="dg-label">chunk 2: orphaned cell</text>
+            <text x="809" y="188" text-anchor="middle" class="dg-label">Business 4 16 GB 5 TB $48</text>
+            <text x="350" y="190" text-anchor="middle" class="dg-label" fill="#8A90A0">header and footer text repeat inside every page string</text>
+          </svg>
+          <figcaption>Pattern A: one string per page. The table’s values survive, but a splitter can separate them from their column names.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Return the page as one string</h4>
+            <p><code>PyPDFLoader</code> and <code>PyMuPDFLoader</code> each return one Document from page 7. The header, footer and pricing table are all inside its text. PyPDF writes the table as rows of space-separated values; PyMuPDF writes one cell per line.</p>
+            <p class="small muted"><strong>Trade-off:</strong> fast and light. PyPDF is pure Python; PyMuPDF is the fastest of the three, but it is released under the AGPL (or a commercial licence), which can rule it out for a product you ship.</p>
+          </div>
+          <div class="step">
+            <h4>Lose the section and count pages from 0</h4>
+            <p>Neither loader knows which section a sentence belongs to, so the section field stays empty. Both store <code>page</code> 0-based, while the module’s schema (lesson 1 of T5.2) stores the page 1-based, so a mapping step has to add one.</p>
+          </div>
+          <div class="step">
+            <h4>Split, and watch the table break</h4>
+            <p><code>Business 4 16 GB 5 TB $48</code> can still be read, but once a splitter cuts the table, <code>16 GB</code> no longer has a column name. That is the opening failure. Every chunk from the page also carries the same header text.</p>
+            <p class="small muted"><strong>Cheap mitigation:</strong> strip repeated lines from page-level text. It removes the header echo, but it does not bring a table’s column names back.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: element-level parsing</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 262" role="img" aria-label="Element-level parsing: Unstructured in element mode with hi_res turns page 7 into typed elements. Header and Footer elements are dropped as boilerplate, Title becomes the section, NarrativeText gets its section through parent_id, and the Table element is kept whole in its HTML form">
+            <defs>
+              <marker id="arC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="105" width="122" height="52" rx="8" class="dg-node"/>
+            <text x="67" y="127" text-anchor="middle" class="dg-label">handbook PDF</text>
+            <text x="67" y="145" text-anchor="middle" class="dg-label">page 7</text>
+            <line x1="128" y1="131" x2="150" y2="131" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arC)"/>
+            <rect x="154" y="101" width="190" height="60" rx="8" class="dg-nodeB"/>
+            <text x="249" y="126" text-anchor="middle" class="dg-label" fill="#0B7A5C">Unstructured</text>
+            <text x="249" y="144" text-anchor="middle" class="dg-label" fill="#0B7A5C">element mode, hi_res</text>
+            <line x1="344" y1="131" x2="390" y2="29" stroke="#0B7A5C" stroke-width="1.2" marker-end="url(#arD)"/>
+            <line x1="344" y1="131" x2="390" y2="79" stroke="#0B7A5C" stroke-width="1.2" marker-end="url(#arD)"/>
+            <line x1="344" y1="131" x2="390" y2="131" stroke="#0B7A5C" stroke-width="1.2" marker-end="url(#arD)"/>
+            <line x1="344" y1="131" x2="390" y2="181" stroke="#0B7A5C" stroke-width="1.2" marker-end="url(#arD)"/>
+            <line x1="344" y1="131" x2="390" y2="231" stroke="#0B7A5C" stroke-width="1.2" marker-end="url(#arD)"/>
+            <rect x="394" y="10" width="160" height="38" rx="8" class="dg-node"/>
+            <text x="474" y="33" text-anchor="middle" class="dg-label">Header</text>
+            <rect x="394" y="60" width="160" height="38" rx="8" class="dg-nodeB"/>
+            <text x="474" y="83" text-anchor="middle" class="dg-label" fill="#0B7A5C">Title</text>
+            <rect x="394" y="112" width="160" height="38" rx="8" class="dg-nodeB"/>
+            <text x="474" y="135" text-anchor="middle" class="dg-label" fill="#0B7A5C">NarrativeText</text>
+            <rect x="394" y="162" width="160" height="38" rx="8" class="dg-nodeB"/>
+            <text x="474" y="185" text-anchor="middle" class="dg-label" fill="#0B7A5C">Table</text>
+            <rect x="394" y="212" width="160" height="38" rx="8" class="dg-node"/>
+            <text x="474" y="235" text-anchor="middle" class="dg-label">Footer</text>
+            <line x1="554" y1="29" x2="626" y2="29" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arC)"/>
+            <line x1="554" y1="79" x2="626" y2="79" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arD)"/>
+            <line x1="554" y1="131" x2="626" y2="131" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arD)"/>
+            <line x1="554" y1="181" x2="626" y2="181" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arD)"/>
+            <line x1="554" y1="231" x2="626" y2="231" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arC)"/>
+            <rect x="630" y="10" width="284" height="38" rx="8" class="dg-node"/>
+            <text x="772" y="33" text-anchor="middle" class="dg-label">dropped: no boilerplate echo</text>
+            <rect x="630" y="60" width="284" height="38" rx="8" class="dg-nodeB"/>
+            <text x="772" y="83" text-anchor="middle" class="dg-label" fill="#0B7A5C">fills the section field</text>
+            <rect x="630" y="112" width="284" height="38" rx="8" class="dg-nodeB"/>
+            <text x="772" y="135" text-anchor="middle" class="dg-label" fill="#0B7A5C">section from parent_id</text>
+            <rect x="630" y="162" width="284" height="38" rx="8" class="dg-nodeB"/>
+            <text x="772" y="185" text-anchor="middle" class="dg-label" fill="#0B7A5C">one chunk, HTML form</text>
+            <rect x="630" y="212" width="284" height="38" rx="8" class="dg-node"/>
+            <text x="772" y="235" text-anchor="middle" class="dg-label">dropped: no boilerplate echo</text>
+          </svg>
+          <figcaption>Pattern B: one typed Document per region, each linked to its section title. Five of the page’s ten elements are shown.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Return one Document per layout element</h4>
+            <p>Unstructured in element mode returns one Document per element, each with a <code>category</code>. On page 7 that is 10 Documents in the lab’s representative output. <code>page_number</code> is already 1-based.</p>
+            <p class="small muted"><strong>Condition:</strong> the table result needs the <code>hi_res</code> strategy with table structure inference, which is the slow path. The lab notes that the <code>fast</code> strategy finds no tables and fewer headers.</p>
+          </div>
+          <div class="step">
+            <h4>Drop <code>Header</code> and <code>Footer</code></h4>
+            <p>If every chunk starts with “Larkspur Cloud · Customer Handbook”, every chunk shares that text, and similarity between chunks from different pages rises. Separate elements can simply be filtered out before embedding.</p>
+          </div>
+          <div class="step">
+            <h4>Keep the <code>Table</code> whole, in HTML or Markdown form</h4>
+            <p>The table arrives as one element with an HTML form. Keep it as one chunk and give the model that form, so <code>16 GB</code> stays under “Memory”.</p>
+          </div>
+          <div class="step">
+            <h4>Fill <code>section</code> from <code>parent_id</code></h4>
+            <p>Each element’s <code>parent_id</code> points to its <code>Title</code>, so the section field can be filled at load time. A page-level parser cannot fill it at all.</p>
+            <p class="small muted"><strong>Trade-off:</strong> the slowest option, with layout models and system packages to install. It pays only where layout carries meaning.</p>
+          </div>
+        </div>
+
+        <h3>Word and Markdown have the same switch</h3>
+        <p>In the Word notebook, the Unstructured Word loader returns the file as one Document by default. In element mode with by-title chunking it returns pieces of at most 3,000 characters and starts a new one at every heading. Lesson 2 of T5.2 does the same for Markdown: single mode gives one Document, element mode one per heading, paragraph or list item.</p>
+
+        <div class="callout green">
+          <span class="lbl">Design principle</span>
+          <p><strong>Granularity is decided at load time.</strong> One Document per file, page, row or element sets the smallest thing retrieval can return, and changing it later means re-ingesting.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Page 7 in practice, and its failure cases</h2></div>
+
+        <h3>Routing the handbook PDF</h3>
+        <p>For the handbook, the parser choice follows the page:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>What happens</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>Route page 7 to element-level parsing</td><td>It has two columns and a pricing table.</td></tr>
+            <tr><td class="num">2</td><td>Drop the <code>Header</code> and <code>Footer</code> elements</td><td>Removes the boilerplate echo from every chunk.</td></tr>
+            <tr><td class="num">3</td><td>Keep the <code>Table</code> element whole, in its HTML form</td><td>“16 GB” stays under “Memory”.</td></tr>
+            <tr><td class="num">4</td><td>Fill <code>section</code> from <code>parent_id</code>; store the page 1-based</td><td>Matches the schema from lesson 1 of T5.2.</td></tr>
+            <tr><td class="num">5</td><td>Send plain prose pages to PyPDF</td><td>Faster, and needs no system packages.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failures, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Boilerplate echo</div>
+            <span class="k">Risk</span>
+            <p class="small">The page header sits in every chunk, so chunks from different pages look more alike than they are.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Drop <code>Header</code> and <code>Footer</code> elements, or strip repeated lines from page-level text.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Search the chunks for the header string before embedding; none should contain it.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Orphaned cell</div>
+            <span class="k">Risk</span>
+            <p class="small">A splitter cuts the table and <code>16 GB</code> loses its column name. The model cannot say which plan has that memory.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Element-level parsing with <code>hi_res</code>; keep the <code>Table</code> as one chunk in HTML or Markdown form.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Ask the 16 GB question and check that the retrieved chunk carries the column names with the row.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Wrong granularity, found late</div>
+            <span class="k">Risk</span>
+            <p class="small">The smallest retrievable unit was fixed at load time. Fixing it means re-ingesting the corpus.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Choose per document type before you ingest, with the decision flow in section 02.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Run notebook <code>04a</code> on your own files before choosing; exact text depends on the program that produced the PDF.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Cost of the slow path</span>
+          <p>No timings were measured. The speed row ranks the loaders by what they do (pure Python text extraction against layout models). It is not a benchmark on this corpus, so a speed claim in an interview should be framed as an ordering, not a number.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Route by layout, not by file type.</b> Tables or forms go to element-level parsing; plain prose goes to PyPDF or PyMuPDF. The same PDF can send different pages down different routes.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Drop boilerplate before embedding.</b> Separate <code>Header</code> and <code>Footer</code> elements make this a filter rather than a heuristic.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep each table as one chunk.</b> Give the model its HTML or Markdown form so every value keeps its column name.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Fill <code>section</code> at load time.</b> <code>parent_id</code> already points to the <code>Title</code>; later stages cannot recover it from flattened text.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Normalise page numbers.</b> PyPDF and PyMuPDF count <code>page</code> from 0; Unstructured’s <code>page_number</code> starts at 1. Store one convention.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check the licence row.</b> PyMuPDF is the fastest, but AGPL (or a commercial licence) can rule it out for a product you ship.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Clarify the documents</h4><p>Which files have tables, forms, two columns or headers on every page, and which are plain prose?</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the granularity</h4><p>Page-level returns one string per page; element-level returns one typed Document per layout element.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Show the failures</h4><p>Boilerplate echo raises similarity between pages; an orphaned cell loses its column name after splitting.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Route per document</h4><p>Element-level with <code>hi_res</code> for tables and layout; PyPDF or PyMuPDF for plain prose.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Fix the metadata</h4><p>Section from <code>parent_id</code>, page stored 1-based, header and footer dropped, tables whole.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>State the cost</h4><p>Slowest path, layout models, system packages; AGPL on PyMuPDF; re-ingesting if the choice is wrong.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Requirements</strong></td><td>Which questions need table values, which need section context, and how much ingestion time and dependency weight the job can carry.</td></tr>
+            <tr><td><strong>Parser choice</strong></td><td>The decision flow: tables or forms, then multi-column or repeated headers, then plain prose to the fast parsers.</td></tr>
+            <tr><td><strong>Chunk boundaries</strong></td><td>One <code>Table</code> element per chunk; Word by-title chunking at 3,000 characters starts a new piece at every heading.</td></tr>
+            <tr><td><strong>Metadata</strong></td><td><code>section</code> from <code>parent_id</code>, 1-based page, the module’s five-field schema.</td></tr>
+            <tr><td><strong>Cost and licensing</strong></td><td><code>hi_res</code> is the slow path; PyMuPDF’s AGPL licence; speed ranked by what each loader does, not measured.</td></tr>
+            <tr><td><strong>Change</strong></td><td>Granularity fixed at load time; switching parsers means re-ingesting.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The handbook PDF, its page 7 and every Document in the comparison table are written by hand to show each loader’s defaults; they are representative outputs, not a run, and no timings were measured. A boilerplate check on chunks, a retrieval test on the 16 GB question and per-page routing in one file are reasonable proposals to make <em>explicitly</em> as extensions.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>PDF loader</h4>
+            <p class="small muted">PyPDF, PyMuPDF and the Unstructured PDF loader side by side, on your own files.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m11_document_ingestion/mandatory/notebook/04a_pdf_loader.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m11_document_ingestion/mandatory/notebook/04a_pdf_loader.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>MS Word loader</h4>
+            <p class="small muted">One Document by default, or element mode with by-title chunking at 3,000 characters.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m11_document_ingestion/optional/notebook/04b_ms_word_loader.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m11_document_ingestion/optional/notebook/04b_ms_word_loader.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Unstructured’s <code>hi_res</code> path needs layout models and system packages, so expect a heavier install than the pure Python loaders.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Element-level parsing returns one Document per layout element with a <code>category</code>, so headers and footers can be dropped and each piece knows its section.</li>
+            <li>Drop repeated boilerplate before embedding, and keep each table as one chunk in HTML or Markdown form so values keep their column names.</li>
+            <li>Granularity is fixed at load time. Use element-level parsing for reports, manuals, forms and tables. Plain prose PDFs do fine with PyPDF or PyMuPDF.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does leaving the handbook’s page header in every chunk hurt retrieval?</summary>
+          <div class="a"><p>If every chunk starts with “Larkspur Cloud · Customer Handbook”, every chunk shares that text, and similarity between chunks from different pages rises. This is boilerplate echo. An element-level parser returns <code>Header</code> and <code>Footer</code> as separate elements you can drop. With page-level text, strip the repeated lines instead.</p></div>
+        </details>
+        <details>
+          <summary>The pricing table was loaded with PyPDFLoader and then split. Why can a question about which plan has 16 GB of memory fail, and what would Unstructured give instead?</summary>
+          <div class="a"><p>PyPDF flattens the table into rows of space-separated values, and once a splitter cuts a row, “16 GB” no longer has a column name: an orphaned cell. The Unstructured PDF loader in element mode with <code>hi_res</code> returns the table as one <code>Table</code> element with an HTML form. Keep it as one chunk and give the model its HTML or Markdown form.</p></div>
+        </details>
+        <details>
+          <summary>Your corpus is plain prose PDFs with no tables or forms. Should you switch everything to element-level parsing?</summary>
+          <div class="a"><p>No. Element-level parsing is the slowest option and needs layout models and system packages, and plain prose PDFs do fine with PyPDF or PyMuPDF. Use it where layout carries meaning: reports, manuals, forms, anything with tables. Choose before you ingest, because changing granularity later means re-ingesting.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T5.2: lesson 5 loads sources from outside the file system (web pages, transcripts and papers) and a whole mixed folder at once.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>PDF and Word: parser comparison and element-level parsing · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

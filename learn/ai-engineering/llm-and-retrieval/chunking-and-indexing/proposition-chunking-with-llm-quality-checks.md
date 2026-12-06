@@ -13,6 +13,11 @@
 > - **Compare** a same-model grader with independent verification.
 > - **Choose** where propositions are worth one generation call per chunk and one grading call per proposition.
 
+```guide
+src: /guides/rag/llm-and-retrieval/chunking-and-indexing/proposition-chunking-with-llm-quality-checks.html
+title: Proposition chunking with LLM quality checks
+```
+
 Lessons 1 and 2 of T5.3 cut the source text and kept its words. Proposition chunking rewrites it: an LLM turns each chunk into short standalone facts, and those facts are what get embedded.
 
 A chunk boundary leaves the sentence "It takes 5 to 10 business days to appear" at the top of a chunk. Retrieved alone, it says nothing about what "it" is. A question about refund timing may still match it, and the model then has to guess whether the 5 to 10 days refer to a refund, a credit or a server migration. We call this a **dangling reference**: a sentence whose subject stayed in another chunk.

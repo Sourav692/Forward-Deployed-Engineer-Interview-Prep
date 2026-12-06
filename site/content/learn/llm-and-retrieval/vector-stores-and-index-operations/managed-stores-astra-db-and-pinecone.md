@@ -13,6 +13,11 @@
 > - **Diagnose** a cleanup run that deletes another collection's keys.
 > - **Choose** when a managed store earns its cost over an embedded one.
 
+```guide
+src: /guides/rag/llm-and-retrieval/vector-stores-and-index-operations/managed-stores-astra-db-and-pinecone.html
+title: Managed stores: Astra DB and Pinecone
+```
+
 Lesson 2 of T5.5 kept the index on one machine. Managed stores run it as a service, and they make you decide up front how entries are grouped.
 
 Larkspur adds customer-specific runbooks to the same collection as the public handbook, tagged with a tenant field. One support tool builds its query without the tenant filter, and a customer's question can now retrieve another customer's runbook. Nothing raises an error. We call this a **leaky filter boundary**.
