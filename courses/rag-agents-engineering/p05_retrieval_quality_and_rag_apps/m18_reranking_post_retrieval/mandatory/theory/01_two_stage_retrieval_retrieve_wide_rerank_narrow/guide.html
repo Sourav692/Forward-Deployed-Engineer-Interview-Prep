@@ -674,7 +674,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
         <div class="takeaways">
           <h2 style="font-size:20px">If you leave with three lines</h2>
           <ol>
-            <li>Judge stage 1 on recall at its depth and stage 2 on precision at the cut. A reranker reorders and cannot fetch (the candidate ceiling): <code>disk-iops</code> at rank 52 is out of reach at any lab depth.</li>
+            <li>Judge stage 1 on recall at its depth and stage 2 on precision at the cut. A reranker reorders and cannot fetch a chunk the first stage missed, which is the candidate ceiling: <code>disk-iops</code> at rank 52 is out of reach at any lab depth.</li>
             <li>Pick the depth where stage-1 recall flattens, and measure each reranker on your data: on the outage question the 568M model reaches 0.60 precision@5 at <code>k = 20</code> (623 ms) and gains nothing more at 50 (1,606 ms), while the 22M model stays at 0.20.</li>
             <li>Models read the middle of a long context least reliably (buried evidence). Send few chunks, best first.</li>
           </ol>
