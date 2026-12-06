@@ -13,6 +13,11 @@
 > - **Trace** one Larkspur thread across turns with the active agent saved by a checkpointer.
 > - **Compare** the calls a swarm and a supervisor spend as follow-ups pile up.
 
+```guide
+src: /guides/rag/multi-agent-systems/multi-agent-architectures/handoffs-and-swarms.html
+title: Handoffs and swarms
+```
+
 Lesson 4 of T11.1's supervisor decides every step and takes control back each time. On a thread where the customer keeps talking to billing, it still pays a routing call before and after every answer.
 
 A Larkspur customer asks about an outage and credits, then follows up with *Which invoice will the credit be on?* That second message belongs to billing, and billing already has the context. A supervisor routes it again from scratch: 3 calls for one answer. A **handoff** lets the agent holding the conversation pass it on itself, and lets the next message go straight to whoever holds it now.

@@ -13,6 +13,11 @@
 > - **Count** the extra searches and model calls that clues add per question.
 > - **Diagnose** a fluent clue that points at a product or policy the corpus does not support.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/memorag-global-memory-and-clue-guided-retrieval.html
+title: MemoRAG: global memory and clue-guided retrieval
+```
+
 Lesson 1 of T13.1 added summaries to the index, which gave a theme question something to match. MemoRAG leaves the index alone and changes the query instead.
 
 A Larkspur operations lead asks *How does Larkspur protect continuity?* The question names no section. Searched directly, it matches passages that share its words and misses the ones that answer it: export, retention, availability guarantees and incident reports. A reader who knew the whole handbook would turn the question into better searches first. MemoRAG gives the retriever that reader.

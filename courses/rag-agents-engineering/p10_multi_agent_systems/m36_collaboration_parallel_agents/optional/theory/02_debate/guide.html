@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debate — Forward Deployed Prep</title>
+<meta name="description" content="Two agents argue opposite sides over bounded rounds and a judge writes a structured verdict: when a debate earns its seven calls, and when retrieval or one call is the right tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Multi-Agent Systems</span><span class="c-mid">/</span><span>T11.2</span><span class="c-mid">Collaboration, Control &amp; Parallel Agents</span><span class="c-sm">/</span><span class="c-sm">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T11.2 · Lesson 2</div>
+    <h1>Debate</h1>
+    <p class="standfirst">Two agents arguing opposite sides and a judge who reasons past both earn their seven calls on trade-offs, never on facts. This guide covers the bounded round-robin, the rules that make a debate worth reading, the weaknesses no rule removes, and how to explain when to debate in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T11 Multi-Agent Systems</b></span>
+      <span>Module <b>T11.2 Collaboration, Control &amp; Parallel Agents</b></span>
+      <span>Based on <b>MAD</b> (Liang et al., EMNLP 2024)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Debate earns its <em>2N + 1 calls</em> only on questions with real trade-offs and no single correct answer. Send a question with one answer to <em>retrieval or a single call</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two debates, one name</a>
+      <a href="#s3"><span class="n">03</span> The bounded round-robin</a>
+      <a href="#s4"><span class="n">04</span> Worth reading, worth running</a>
+      <a href="#s5"><span class="n">05</span> Cost and weaknesses</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a recommendation nobody argued against</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur’s product team asks the support assistant: <strong>should we stop retrieving and put the whole handbook in a long-context prompt?</strong> One model call returns a tidy recommendation.</p>
+        </div>
+        <p>It may be right, but it shows one framing of a question with real costs on both sides: cost per call, accuracy on facts buried mid-context, and access control (an interview question from T5.1). The team wants the counter-case argued properly before it commits.</p>
+        <p>Lesson 1 of T11.2 had specialists cooperate on one board. Here two agents disagree on purpose, and the reader of the result sees the strongest case for each side before a decision.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you get the strongest case for each side of a trade-off in front of a decision-maker, with a bounded number of calls, without turning a factual question into an expensive argument?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two research setups share the name</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Built in the notebook</span>
+            <h3>MAD: sides and a judge</h3>
+            <ul>
+              <li>Fixed affirmative and negative sides argue over several rounds (Liang et al., EMNLP 2024).</li>
+              <li>Each reads the whole transcript and rebuts the other’s latest point.</li>
+              <li>A neutral judge reads the debate and writes the verdict.</li>
+              <li>MAD’s judge may end the debate early. The notebook always runs every round.</li>
+            </ul>
+            <p class="fitline">Built to <b>surface the strongest case on each side of a trade-off</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Added for comparison</span>
+            <h3>Multiagent debate</h3>
+            <ul>
+              <li>Every agent gets the same prompt and answers on its own (Du et al., 2023).</li>
+              <li>Each then reads the others’ answers and revises its own.</li>
+              <li>Repeats until the answers converge on a shared answer.</li>
+              <li>No assigned sides and no judge. The notebook does not build it.</li>
+            </ul>
+            <p class="fitline">Built to make agents <b>check each other’s reasoning toward one answer</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">Ask whether the question has one correct answer:</p>
+        <ol>
+          <li><strong>One correct answer, in the handbook?</strong> Retrieve it.</li>
+          <li><strong>One correct answer, not in the handbook?</strong> A single call.</li>
+          <li><strong>No single answer, a legitimate trade-off?</strong> Debate: two sides and a judge. Architecture choices, build or buy, and policy fit here.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Approach</th><th>LLM calls</th><th>What you get</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Single call</strong></td><td class="num">1</td><td>One answer, often already balanced</td></tr>
+            <tr><td><strong>Debate, <code>N</code> rounds</strong></td><td class="num">2N + 1</td><td>A transcript, the strongest point from each side, a judged recommendation</td></tr>
+            <tr><td><strong>Debate, <code>N = 3</code> (this configuration)</strong></td><td class="num">7</td><td>Six turns and one verdict</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The <code>advance_round</code> node makes no model call.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The bounded round-robin</h2></div>
+        <p>The notebook builds the MAD shape on a classic trade-off: should a six-person team building a new B2B SaaS product start with microservices or a monolith. The control flow is a small graph with one counter in state.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="The round-robin debate graph: side A rebuts then argues, side B rebuts then argues, advance_round adds one to a counter in code; while the counter is at most three the graph loops back to side A, then routes to the judge, which fills a structured DebateVerdict">
+            <defs>
+              <marker id="b1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b1i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="b1w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <rect x="6" y="80" width="120" height="50" rx="8" class="dg-node"/>
+            <text x="66" y="101" text-anchor="middle" class="dg-label">question</text>
+            <text x="66" y="117" text-anchor="middle" class="dg-label">two sides</text>
+            <line x1="126" y1="105" x2="156" y2="105" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <!-- side A: "pro-microservices" 17 => 146.4 -->
+            <rect x="160" y="70" width="180" height="70" rx="8" class="dg-nodeA"/>
+            <text x="250" y="91" text-anchor="middle" class="dg-label" fill="#2F4BD8">side A</text>
+            <text x="250" y="109" text-anchor="middle" class="dg-label" fill="#2F4BD8">pro-microservices</text>
+            <text x="250" y="127" text-anchor="middle" class="dg-label" fill="#2F4BD8">rebut, then argue</text>
+            <line x1="340" y1="105" x2="376" y2="105" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1i)"/>
+            <rect x="380" y="70" width="180" height="70" rx="8" class="dg-nodeA"/>
+            <text x="470" y="91" text-anchor="middle" class="dg-label" fill="#2F4BD8">side B</text>
+            <text x="470" y="109" text-anchor="middle" class="dg-label" fill="#2F4BD8">pro-monolith</text>
+            <text x="470" y="127" text-anchor="middle" class="dg-label" fill="#2F4BD8">rebut, then argue</text>
+            <line x1="560" y1="105" x2="596" y2="105" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <!-- advance_round: "advance_round" 13 => 117.6 -->
+            <rect x="600" y="70" width="150" height="70" rx="8" class="dg-node"/>
+            <text x="675" y="91" text-anchor="middle" class="dg-label">advance_round</text>
+            <text x="675" y="109" text-anchor="middle" class="dg-label">counter + 1</text>
+            <text x="675" y="127" text-anchor="middle" class="dg-label">no model call</text>
+            <!-- loop back -->
+            <path d="M 675 70 C 640 24, 290 24, 252 66" fill="none" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#b1i)"/>
+            <text x="462" y="20" text-anchor="middle" class="dg-label" fill="#2F4BD8">counter at most 3: next round</text>
+            <!-- judge: "DebateVerdict" 13 => 117.6 -->
+            <line x1="750" y1="105" x2="786" y2="105" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <rect x="790" y="70" width="124" height="70" rx="8" class="dg-nodeA"/>
+            <text x="852" y="99" text-anchor="middle" class="dg-label" fill="#2F4BD8">judge</text>
+            <text x="852" y="117" text-anchor="middle" class="dg-label" fill="#2F4BD8">DebateVerdict</text>
+            <!-- turn rule: "then 1 or 2 points, at most 120 words" 37 => 290.4 -->
+            <rect x="160" y="162" width="380" height="50" rx="8" class="dg-node"/>
+            <text x="350" y="182" text-anchor="middle" class="dg-label">each turn: rebut the newest point,</text>
+            <text x="350" y="200" text-anchor="middle" class="dg-label">then 1 or 2 points, at most 120 words</text>
+            <!-- cap -->
+            <rect x="580" y="162" width="210" height="50" rx="8" class="dg-warn"/>
+            <text x="685" y="182" text-anchor="middle" class="dg-label" fill="#9A4A0A">MAX_ROUNDS = 3</text>
+            <text x="685" y="200" text-anchor="middle" class="dg-label" fill="#9A4A0A">counter read in code</text>
+            <line x1="675" y1="162" x2="675" y2="144" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#b1w)"/>
+          </svg>
+          <figcaption>The notebook’s debate graph. Only the two sides and the judge call a model; a plain Python routing function reads the counter.</figcaption>
+        </figure>
+
+        <p>After the second side speaks, an <code>advance_round</code> node adds one to the counter, and a routing function sends the graph back to the first side or on to the judge. That function is plain Python, and the notebook checks it without a model call. A scratch run of the whole graph with a stub model makes six debater turns and one judge call:</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Round 1: two opening turns</h4>
+            <p>Pro-microservices opens, pro-monolith rebuts and argues. The counter after <code>advance_round</code> is 2, at most 3, so the graph routes back to the first side. <strong>2 LLM calls so far.</strong></p>
+          </div>
+          <div class="step">
+            <h4>Round 2: two rebuttals</h4>
+            <p>Each side answers the other’s newest point before adding one or two of its own. The counter is 3, still at most 3: back to the first side. <strong>4 calls.</strong></p>
+          </div>
+          <div class="step">
+            <h4>Round 3: the last two turns</h4>
+            <p>Two more rebuttals; the transcript now holds six turns. The counter is 4, above 3, so the graph routes to the judge. <strong>6 calls.</strong></p>
+          </div>
+          <div class="step">
+            <h4>The judge fills a verdict</h4>
+            <p>A <code>DebateVerdict</code>: the strongest point from each side, the weak claims, a recommendation and a confidence. The counter is not read again and the graph ends. <strong>7 calls in all.</strong></p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Why it cannot run away</span>
+          <p>A counter in code bounds the debate. No agent decides when to stop, and the loop cannot run away the way a blackboard controller can.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>What makes a debate worth reading, and worth running</h2></div>
+        <p>Three rules carry the pattern. Each one guards against a named failure.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Sides that engage</h4>
+            <p>Each persona argues its side without inventing facts. After its opening turn it must rebut the opponent’s strongest recent point before adding one or two of its own, in at most 120 words in this configuration. Without that rule the debate turns into <strong>parallel monologues</strong>: two cases stated side by side, and nothing for the judge to weigh.</p>
+          </div>
+          <div class="step">
+            <h4>A judge that reasons past the debate</h4>
+            <p>The judge fills a <code>DebateVerdict</code>: the strongest point from each side, the weak or overstated claims, a final recommendation and a confidence. Its prompt asks it not to name a winner. The recommendation may be conditional, such as “start with a monolith, split out services when a named pressure appears”.</p>
+          </div>
+          <div class="step">
+            <h4>A baseline beside it</h4>
+            <p>The notebook asks the same question in one call with a neutral prompt and prints both answers. A capable model often hedges on its own, and then the debate adds little.</p>
+          </div>
+        </div>
+
+        <h3>Route the question before you debate it</h3>
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 226" role="img" aria-label="Routing a Larkspur question: if it has one correct answer and it is in the handbook, retrieve it, such as the refund time; if it is not in the handbook, use a single call; if it is a trade-off with no single answer, debate it at seven calls; two chunks giving an old and a new policy look like a debate but need the index fixed">
+            <defs>
+              <marker id="b2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b2i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="88" width="150" height="50" rx="8" class="dg-node"/>
+            <text x="81" y="109" text-anchor="middle" class="dg-label">Larkspur</text>
+            <text x="81" y="125" text-anchor="middle" class="dg-label">question</text>
+            <line x1="156" y1="113" x2="186" y2="113" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <!-- decision: "one correct answer?" 19 => 160.8 -->
+            <rect x="190" y="80" width="200" height="66" rx="8" class="dg-node"/>
+            <text x="290" y="109" text-anchor="middle" class="dg-label">one correct</text>
+            <text x="290" y="125" text-anchor="middle" class="dg-label">answer?</text>
+            <line x1="390" y1="96" x2="436" y2="46" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <text x="402" y="62" class="dg-label">yes</text>
+            <line x1="390" y1="132" x2="436" y2="170" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b2i)"/>
+            <text x="404" y="168" class="dg-label" fill="#2F4BD8">no</text>
+            <!-- handbook -->
+            <rect x="440" y="14" width="180" height="50" rx="8" class="dg-node"/>
+            <text x="530" y="44" text-anchor="middle" class="dg-label">in the handbook?</text>
+            <line x1="620" y1="30" x2="676" y2="30" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <text x="632" y="24" class="dg-label">yes</text>
+            <line x1="620" y1="52" x2="676" y2="86" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <text x="636" y="82" class="dg-label">no</text>
+            <!-- targets: "refund: 5 to 10 days" 20 => 168 -->
+            <rect x="680" y="6" width="232" height="50" rx="8" class="dg-node"/>
+            <text x="796" y="27" text-anchor="middle" class="dg-label">retrieve it</text>
+            <text x="796" y="45" text-anchor="middle" class="dg-label">refund: 5 to 10 days</text>
+            <rect x="680" y="66" width="232" height="50" rx="8" class="dg-node"/>
+            <text x="796" y="87" text-anchor="middle" class="dg-label">single call</text>
+            <text x="796" y="105" text-anchor="middle" class="dg-label">not in the handbook</text>
+            <!-- debate: "long context vs retrieval" 25 => 204 -->
+            <rect x="440" y="150" width="472" height="56" rx="8" class="dg-nodeA"/>
+            <text x="676" y="173" text-anchor="middle" class="dg-label" fill="#2F4BD8">debate: two sides and a judge, 7 calls</text>
+            <text x="676" y="191" text-anchor="middle" class="dg-label" fill="#2F4BD8">long context vs retrieval</text>
+            <!-- aside: "fix the index: version metadata + filter" 40 => 312 -->
+            <rect x="6" y="170" width="340" height="50" rx="8" class="dg-node" stroke-dasharray="4 3"/>
+            <text x="176" y="190" text-anchor="middle" class="dg-label">old vs new policy chunk: not a debate</text>
+            <text x="176" y="208" text-anchor="middle" class="dg-label">fix the index: version metadata + filter</text>
+          </svg>
+          <figcaption>Route facts to retrieval or one call, and keep debate for trade-offs. Two disagreeing chunks are an index problem.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Larkspur question</th><th>Right tool</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><strong>How long does a refund take?</strong></td><td>Retrieve it</td><td>One correct answer, in the handbook: 5 to 10 business days to the original payment method. A debate would spend 7 calls arguing about a fact.</td></tr>
+            <tr><td><strong>Should the assistant stop retrieving and use a long-context prompt?</strong></td><td>Debate</td><td>A trade-off. Two personas of equal strength, each told to rebut before adding a point, three rounds, then compare with the single-call baseline.</td></tr>
+            <tr><td><strong>Two retrieved chunks give an old and a new refund policy</strong></td><td>Fix the index</td><td>One chunk is out of date. Add version metadata and a filter (T5.2) rather than asking two agents to argue about which one is current.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>A worked run, the cost, and the weaknesses that remain</h2></div>
+        <h3>Running the long-context debate</h3>
+        <ol>
+          <li><strong>Frame it with two sides</strong>: keep retrieval, or move the whole handbook into the prompt.</li>
+          <li><strong>Write two personas of equal strength</strong>, each told to rebut before adding a point.</li>
+          <li><strong>Run three rounds</strong>: seven calls in all.</li>
+          <li><strong>Run the single-call baseline</strong> and look for what the judge adds: named conditions, a staged path, a missed counter-argument.</li>
+          <li><strong>List what neither side raised</strong> before treating the verdict as a decision.</li>
+        </ol>
+
+        <h3>Counting the calls</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>LLM calls</th><th>Running total</th></tr></thead>
+          <tbody>
+            <tr><td>Round 1: two opening turns</td><td class="num">2</td><td class="num">2</td></tr>
+            <tr><td>Round 2: two rebuttals</td><td class="num">2</td><td class="num">4</td></tr>
+            <tr><td>Round 3: the last two turns</td><td class="num">2</td><td class="num">6</td></tr>
+            <tr><td><code>advance_round</code> after each round</td><td class="num">0</td><td class="num">6</td></tr>
+            <tr><td>Judge fills <code>DebateVerdict</code></td><td class="num">1</td><td class="num">7</td></tr>
+            <tr><td><strong>Single-call baseline, for comparison</strong></td><td class="num">1</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Latency grows with the calls too, because every turn waits for the one before it. The deliverable is the auditable trail: what each side said, what the judge found strongest and what it rejected.</p>
+
+        <h3>Three weaknesses the rules only reduce</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Shared blind spot</div>
+            <span class="k">Risk</span>
+            <p class="small">Neither side raises a consideration, because neither persona was primed to look for it.</p>
+            <div class="row"><span class="k ctl">Reduce</span>
+            <p class="small">List what neither side raised before treating the verdict as a decision.</p></div>
+            <div class="row"><span class="k ctl">Remember</span>
+            <p class="small">When both sides miss a consideration, the judge cannot weigh it.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Lopsided debate</div>
+            <span class="k">Risk</span>
+            <p class="small">One side wins every exchange because its persona prompt is stronger than the other’s.</p>
+            <div class="row"><span class="k ctl">Reduce</span>
+            <p class="small">Write two personas of equal strength, each told to rebut before adding a point.</p></div>
+            <div class="row"><span class="k ctl">Remember</span>
+            <p class="small">The rebuttal rule only reduces it; no experiment here measures how often a side is lopsided.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Biased judge</div>
+            <span class="k">Risk</span>
+            <p class="small">The verdict leans one way regardless of the transcript. The judge is one model call and a single point of bias.</p>
+            <div class="row"><span class="k ctl">Reduce</span>
+            <p class="small">Ask for the strongest point from each side and a recommendation rather than a winner.</p></div>
+            <div class="row"><span class="k ctl">Remember</span>
+            <p class="small">Compare the verdict with the single-call baseline the notebook prints beside it.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Pitfall: treating the verdict as ground truth</span>
+          <p>A judged recommendation is an argued opinion. The lesson’s weaknesses come from the notebook’s own analysis; no experiment here measures how often a judge is biased or a side lopsided.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Bound the debate with a counter in code.</b> <code>advance_round</code> adds one after each round, and a plain Python routing function sends the graph to the judge once it passes <code>MAX_ROUNDS = 3</code>. No agent decides when to stop.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Test the routing without a model.</b> The routing function is plain Python, and a stub-model run confirms six debater turns and one judge call.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make each turn engage.</b> Rebut the opponent’s strongest recent point first, then add one or two points, in at most 120 words.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Ask the judge for a structured verdict, not a winner.</b> <code>DebateVerdict</code> holds the strongest point from each side, the weak claims, a recommendation that may be conditional, and a confidence.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Print the single-call baseline beside the debate.</b> If the one call already hedges well, the extra six calls bought little.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Route facts away from debate.</b> Retrieval for handbook facts, a single call otherwise, and an index fix for chunks that disagree.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Classify the question</h4><p>One correct answer goes to retrieval or one call. A trade-off with no single answer may earn a debate.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the shape</h4><p>MAD: two fixed sides and a judge. Distinguish it from multiagent debate, which converges with no sides and no judge.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Bound it in code</h4><p>A round counter and a pure routing function; three rounds, seven calls.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Make the sides engage</h4><p>Rebut first, then add one or two points, at most 120 words, or you get parallel monologues.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Structure the verdict</h4><p>Strongest point per side, weak claims, a possibly conditional recommendation, a confidence.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Compare and audit</h4><p>Run the single-call baseline, and list what neither side raised before acting.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>When to use it</strong></td><td>Architecture choices, build or buy, policy. Not factual questions with one answer.</td></tr>
+            <tr><td><strong>Control flow</strong></td><td>Side A, side B, <code>advance_round</code>, a pure router, the judge; every round runs.</td></tr>
+            <tr><td><strong>Cost and latency</strong></td><td><code>2N + 1</code> calls, 7 at three rounds, each turn waiting for the one before.</td></tr>
+            <tr><td><strong>Output</strong></td><td><code>DebateVerdict</code> through structured output; an auditable trail of what each side said.</td></tr>
+            <tr><td><strong>Limits</strong></td><td>Shared blind spot, lopsided debate, biased judge; the verdict is an argued opinion.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook ships without outputs, and the lesson quotes no transcript or verdict. The call count and the round routing come from a scratch run of the notebook’s own graph with a stub model, so they show the control flow, not argument quality. Whether a debate beats the single call is the notebook’s open question: it prints both answers and scores neither. Early stopping by the judge, as MAD allows, is something to propose, not something the notebook does.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Debate</h4>
+            <p class="small muted">The microservices or monolith debate over three rounds, the <code>DebateVerdict</code> judge and the single-call baseline printed beside it.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/optional/notebook/02a_debate.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/optional/notebook/02a_debate.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>A full run makes live model calls against your API key: seven for the debate and one for the baseline.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A debate runs two opposing sides over <code>N</code> rounds, each rebutting the other’s latest point, then a judge fills a structured verdict. It costs <code>2N + 1</code> calls, 7 at three rounds, against 1 for a single call.</li>
+            <li>Require each side to rebut before adding its own points, or the debate becomes parallel monologues. Ask the judge for the strongest point from each side and a recommendation rather than a winner.</li>
+            <li>Debate questions with real trade-offs, such as build or buy. Send factual questions like the refund time to retrieval, and fix disagreeing chunks in the index with version metadata.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why must each debater rebut the opponent’s strongest recent point before adding one or two of its own?</summary>
+          <div class="a"><p>Without the rebuttal rule the debate turns into parallel monologues, and the judge has nothing to weigh. Engagement is what lets the judge’s verdict name the strongest point from each side and the weak or overstated claims.</p></div>
+        </details>
+        <details>
+          <summary>How many LLM calls does the three-round debate cost against a single call, and what do the extra calls buy?</summary>
+          <div class="a"><p><code>2N + 1</code> calls, which is 7 for <code>N = 3</code> (six turns and one verdict), against 1. They buy a transcript, the strongest point from each side and a judged recommendation. A capable model often hedges on its own, and the single call is the baseline to compare against.</p></div>
+        </details>
+        <details>
+          <summary>Two retrieved Larkspur chunks give an old and a new refund policy. Should two agents debate which one is current?</summary>
+          <div class="a"><p>No. Fix the index first with version metadata and a filter (T5.2). Debate earns its cost on trade-offs with no single correct answer. A factual question such as how long a refund takes (5 to 10 business days) belongs to retrieval.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T11.2: lesson 3, STORM, keeps several perspectives but makes them cooperate, to research an article instead of arguing.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Debate · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

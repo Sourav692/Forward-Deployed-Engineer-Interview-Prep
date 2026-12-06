@@ -13,6 +13,11 @@
 > - **Use** `Send` for a fan-out whose size is known only at run time.
 > - **Compare** what `async` nodes, `astream` modes and a concurrency cap change, and when parallelism buys nothing.
 
+```guide
+src: /guides/rag/multi-agent-systems/collaboration-control-and-parallel-agents/parallel-agents-async-nodes-and-streaming.html
+title: Parallel agents, async nodes and streaming
+```
+
 Larkspur's assistant receives a compound question: *"I'm cancelling my annual plan after this week's outages. Can I get a full refund, how long will it take, can I still export my data, and do I get credits for the outages?"*
 
 It splits into four sub-questions with independent evidence. Answered one at a time, the reply takes as long as every model call added together. Answered in parallel with the wrong join, the first reply goes out with nothing about outage credits.

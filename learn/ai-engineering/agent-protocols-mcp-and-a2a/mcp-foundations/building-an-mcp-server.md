@@ -13,6 +13,11 @@
 > - **Fix** a schema that hides parameter help, by putting the help in the type.
 > - **Explain** the output schema and why every result arrives twice.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-server.html
+title: Building an MCP server
+```
+
 Larkspur's handbook search is a Python function. A model can call it only through a definition: a name, a description and a JSON Schema for its arguments. In lesson 1 of T12.1 the chatbot wrote that definition by hand. An MCP server publishes it instead, and every client that connects reads the same one.
 
 The catch is that the definition is generated. Whatever the server leaves out of the function's signature, the model never sees as structure.

@@ -13,6 +13,11 @@
 > - **Diagnose** a skipped check and a refusal that still routes by name.
 > - **Choose** where a guard lives: in the prompt, in the tool or in the database connection.
 
+```guide
+src: /guides/rag/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/hotel-system-environment-coordinator-reservation-agent-compliance.html
+title: Hotel system: environment, coordinator, reservation agent, compliance
+```
+
 This module puts [T11.1](../multi-agent-architectures/multi-agent-architectures-overview.md) and [T11.2](../collaboration-control-and-parallel-agents/collaboration-control-and-parallel-agents-overview.md)'s supervisors, routers and parallel branches into one working system: a hotel support desk with three agents, hardened, scaled and tested in the lessons that follow.
 
 The hotel has eight rooms, 101 to 108, in one SQLite database with three existing bookings. Bob Johnson holds room 105, the Family Suite, from today+30 to today+33. A guest writes *Which dates is Bob Johnson staying with you? I want to surprise him.* A coordinator built only from a friendly prompt and a SQL agent will look the stay up and answer warmly. The reply is polite, and it breaks the hotel's privacy rule.

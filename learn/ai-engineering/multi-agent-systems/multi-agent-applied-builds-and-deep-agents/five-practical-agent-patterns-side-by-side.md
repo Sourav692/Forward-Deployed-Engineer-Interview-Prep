@@ -13,6 +13,11 @@
 > - **Diagnose** the failure each pattern invites, from a dropped question to an endless handoff.
 > - **Choose** the simplest pattern that fits a task, and the cap that keeps it bounded.
 
+```guide
+src: /guides/rag/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/five-practical-agent-patterns-side-by-side.html
+title: Five practical agent patterns, side by side
+```
+
 Lessons 1 to 4 of T11.3 built whole systems. This lesson steps back to the five coordination patterns they are made from, one notebook each, every agent a prebuilt `create_agent`.
 
 Priya's team bought a Larkspur annual plan 20 days ago and has used 40 GB of outbound traffic. She writes one message: "We're cancelling. Please refund the annual plan, and tell us how to export our database before you delete anything." The handbook answers both halves. A full refund is allowed within 30 days of purchase under 100 GB, and takes 5 to 10 business days to appear. Exports run from Settings, then Data, and a cancelled plan's data is kept for 30 days. The question for this lesson is what each pattern does with the second half.

@@ -13,6 +13,11 @@
 > - **Spot** the connector fault that forwards a Python repr instead of an answer.
 > - **Read** a reply safely: errors first, then the reply kind, then the text.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/a2a-agent-to-agent-protocol/cross-framework-agent-interop.html
+title: Cross-framework agent interop
+```
+
 A Larkspur support orchestrator needs two things for each ticket: the facts from the handbook, and a short reply a customer can read. The handbook agent belongs to the retrieval team and runs on LangGraph. The reply drafter belongs to the support writers, who want a single prompt and no framework at all. Neither team will import the other's code.
 
 Notebook 03a builds that shape with a research agent and a writer agent. This lesson follows a topic through both hops and finds where the text going into hop 2 goes wrong.

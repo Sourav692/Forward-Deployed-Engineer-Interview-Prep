@@ -13,6 +13,11 @@
 > - **Diagnose** provenance lost to overwrites and results hidden by a shared visited set.
 > - **Choose** what to report when a local extraction model fails.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/graphrag-techniques/local-graphrag-with-source-attribution.html
+title: Local GraphRAG with source attribution
+```
+
 Lesson 1 of T13.3 walked a graph of similar chunks and ended on a log of seeds, edges and source spans. This lesson makes the last item explicit: every claim in the answer should point at the sentence that supports it.
 
 Suppose the Larkspur assistant answers that exports stay available for 30 days after cancellation, and tags the claim `[1]`. Marker 1 resolves to a real handbook sentence. The sentence says that cancelling ends billing at the end of the period, which says nothing about exports. The answer looks cited and is unsupported. We call this **citation without support**.

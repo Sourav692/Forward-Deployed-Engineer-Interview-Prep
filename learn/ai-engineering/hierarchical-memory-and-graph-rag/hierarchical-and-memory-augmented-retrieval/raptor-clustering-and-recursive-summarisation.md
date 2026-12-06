@@ -13,6 +13,11 @@
 > - **Compare** collapsed-tree retrieval with top-down tree traversal on the same question.
 > - **Diagnose** a summary that reaches the right sources and still drops the condition a customer asked about.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/raptor-clustering-and-recursive-summarisation.html
+title: RAPTOR: clustering and recursive summarisation
+```
+
 [T5.1](../../llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview.md) built the flat baseline: split the handbook into passages, score each passage against the question, keep the top few. That works when one passage holds the answer.
 
 A Larkspur Cloud operations lead asks *How does service continuity work?* The handbook never answers that in one place. Availability guarantees and outage credits sit in the SLA section, status updates in the outages section, and data protection in export and retention. A flat index scores each passage against the word "continuity", and most of them never use it.

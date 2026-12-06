@@ -13,6 +13,11 @@
 > - **Diagnose** a containerised server nobody can reach, and one that starts with no data.
 > - **List** what a remote server needs before anyone outside can reach it.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-foundations/remote-servers-and-deployment.html
+title: Remote servers and deployment
+```
+
 Until now the Larkspur handbook server has run as a subprocess of each engineer's chatbot. The support console, two internal agents and a teammate's laptop now all want it. Each could start its own copy, with its own files and its own version, or the team can run one server and give everyone its URL.
 
 The tools, resources and prompts stay as they are. The transport, the address, the storage and the security around them all change.

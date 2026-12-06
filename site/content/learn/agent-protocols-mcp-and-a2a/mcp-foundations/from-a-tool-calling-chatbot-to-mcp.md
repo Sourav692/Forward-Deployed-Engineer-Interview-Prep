@@ -13,6 +13,11 @@
 > - **Compare** an embedded tool with the same tool behind an MCP server.
 > - **Explain** why one server can serve an Anthropic chatbot and an OpenAI one.
 
+```guide
+src: /guides/rag/agent-protocols-mcp-and-a2a/mcp-foundations/from-a-tool-calling-chatbot-to-mcp.html
+title: From a tool-calling chatbot to MCP
+```
+
 Larkspur's support team wants handbook search in two places: the customer chatbot and the internal support console. With tools written into each application, the team writes the search function, its schema and the code that dispatches to it once per host, then keeps the copies in step. When the console's copy changes a parameter name and the chatbot's does not, the two hosts answer the same question differently.
 
 The notebooks build that kind of chatbot for arXiv research. This lesson finds what moves out of it when MCP arrives, and what stays.

@@ -13,6 +13,11 @@
 > - **Diagnose** the dropped condition, the brittle parser, string deduplication and the overwritten edge.
 > - **Design** the checks between a tuple and the graph: support, types, identity and provenance.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/llm-entity-and-relationship-extraction.html
+title: LLM entity and relationship extraction
+```
+
 Lessons 2 to 4 of T13.2 started from a CSV, where every column already had a meaning. Most of Larkspur's knowledge is prose: the handbook, policy updates, incident notes. To get a graph from prose, a model reads the text and proposes entities and relationships.
 
 The failure is quiet. The handbook says *EU Team may support exports after approval*. The extractor returns `(EU Team, supports, Export)`. Lesson 3 of T13.2's assistant now tells customers that EU Team supports exports, with no approval step, and the graph looks clean.
