@@ -6,7 +6,7 @@ How to read the paths:
 
 - **Casebooks** are the 33 worked designs shown at forwarddeployedprep.com/design, one folder per case under `casebook/`; the table points at each `casebook.md`.
 - **Worksheets** have a matching answer key in the sibling `answer_keys/` folder (`<name>_answer_key.md`).
-- **Decomposition prompts** (last section) live in one question bank file. `08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/OpenAI Applied_Engineer_Problem_Decomposition_Questions.md` mirrors the same 23 prompts.
+- **Decomposition prompts** (last section) live in one question bank file. `archive/08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/OpenAI Applied_Engineer_Problem_Decomposition_Questions.md` mirrors the same 23 prompts.
 
 Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` = `03_Practice_Worksheets_and_Keys`, `01_CT` = `01_Concept_Tutorials`.
 
@@ -154,12 +154,12 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 
 | Case study | One-line summary | Format | File path |
 |---|---|---|---|
-| Intermittent Failure Triage + Customer Comms | Triage an intermittent production failure and keep the customer informed. | Round 1 scenario | `08_Company_Specific_Prep/Blitzy/04_Incident_Triage_And_Customer_Comms.md` |
-| CTO Trust + Exec Vision to Engineering Roadmap | Earn a customer CTO's trust and turn an executive vision into a roadmap. | Round 2 scenario | `08_Company_Specific_Prep/Blitzy/05_CTO_Trust_And_Vision_To_Roadmap.md` |
-| Integrating a New Service into an Existing Stack | Brownfield integration of a new service plus its testing strategy. | Round 1 scenario | `08_Company_Specific_Prep/Blitzy/06_Brownfield_Integration_And_Testing.md` |
-| Enterprise SDLC, Agile and Cross-Functional Delivery | Deliver inside a customer's enterprise SDLC with cross-functional teams. | Round 2 scenario | `08_Company_Specific_Prep/Blitzy/07_Enterprise_SDLC_Agile_CrossFunctional.md` |
-| Traffic Spikes and Graceful Degradation | One-pager on surviving traffic spikes by degrading gracefully. | Round 1 scenario | `08_Company_Specific_Prep/Blitzy/08_Scaling_Spikes_And_Graceful_Degradation.md` |
-| Final Round Mock Interview | Full final-round mock with scorecard. | Mock interview | `08_Company_Specific_Prep/Blitzy/Final_Round/04_Final_Round_Mock_Interview.md` |
+| Intermittent Failure Triage + Customer Comms | Triage an intermittent production failure and keep the customer informed. | Round 1 scenario | `company-prep/blitzy/04_Incident_Triage_And_Customer_Comms.md` |
+| CTO Trust + Exec Vision to Engineering Roadmap | Earn a customer CTO's trust and turn an executive vision into a roadmap. | Round 2 scenario | `company-prep/blitzy/05_CTO_Trust_And_Vision_To_Roadmap.md` |
+| Integrating a New Service into an Existing Stack | Brownfield integration of a new service plus its testing strategy. | Round 1 scenario | `company-prep/blitzy/06_Brownfield_Integration_And_Testing.md` |
+| Enterprise SDLC, Agile and Cross-Functional Delivery | Deliver inside a customer's enterprise SDLC with cross-functional teams. | Round 2 scenario | `company-prep/blitzy/07_Enterprise_SDLC_Agile_CrossFunctional.md` |
+| Traffic Spikes and Graceful Degradation | One-pager on surviving traffic spikes by degrading gracefully. | Round 1 scenario | `company-prep/blitzy/08_Scaling_Spikes_And_Graceful_Degradation.md` |
+| Final Round Mock Interview | Full final-round mock with scorecard. | Mock interview | `company-prep/blitzy/Final_Round/04_Final_Round_Mock_Interview.md` |
 
 ## 12. Problem decomposition prompts
 
