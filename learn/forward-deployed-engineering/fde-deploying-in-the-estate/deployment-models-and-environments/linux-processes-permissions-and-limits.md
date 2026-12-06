@@ -17,7 +17,11 @@ tags: [Linux, processes, file permissions, ulimit, open files, OOM killer, diagn
 
 ## Start with the month-end ceiling
 
-Alston Telecom, a fictional mobile operator, ran a billing-reconciliation service on two of its own Linux servers. Priya, the vendor's forward deployed engineer, had installed it as a systemd service under a dedicated user, `recon`, and for three weeks it handled the daily call-record files. On the last day of the month the monthly run opened 1,600 batch files in parallel, plus its database and network connections, and within minutes the log filled with "Too many open files". Priya ran `ulimit -n` in her own shell, saw 65,536 and ruled the limit out. Her shell and the service were different processes: the service ran with a limit of 1,024 open files, which the daily run never came near. Call this **the invisible ceiling**.
+- Alston Telecom, a fictional mobile operator, ran a billing-reconciliation service on two of its own Linux servers.
+- Priya, the vendor's forward deployed engineer, had installed it as a systemd service under a dedicated user, `recon`, and for three weeks it handled the daily call-record files.
+- On the last day of the month the monthly run opened 1,600 batch files in parallel, plus its database and network connections, and within minutes the log filled with "Too many open files".
+- Priya ran `ulimit -n` in her own shell, saw 65,536 and ruled the limit out.
+- Her shell and the service were different processes: the service ran with a limit of 1,024 open files, which the daily run never came near. Call this **the invisible ceiling**.
 
 > **What you'll learn**
 >
@@ -28,7 +32,8 @@ Alston Telecom, a fictional mobile operator, ran a billing-reconciliation servic
 
 ## Processes and the user they run as
 
-A **process** is a running program. Each has a process ID (PID), a parent, a user and group it runs as, and its own limits and open files. On customer servers your service usually runs under **systemd**, the service manager, as a dedicated non-root user.
+- A **process** is a running program. Each has a process ID (PID), a parent, a user and group it runs as, and its own limits and open files.
+- On customer servers your service usually runs under **systemd**, the service manager, as a dedicated non-root user.
 
 The commands that answer "what is running and as whom" are few:
 
@@ -42,11 +47,12 @@ The commands that answer "what is running and as whom" are few:
 
 *Table 1: Commands for the first five minutes on a customer's Linux server.*
 
-Every answer is about one process. That is the lesson Priya learned: run the checks against the PID that failed, not against your login shell.
+- Every answer is about one process. That is the lesson Priya learned: run the checks against the PID that failed, not against your login shell.
 
 ## File permissions along the whole path
 
-Each file and directory has an owner, a group and permission bits for three classes: the owner, members of the group, and everyone else. Each class can have read (r), write (w) and execute (x). `ls -l` shows them as, for example, `drwxr-x---`, and `chmod` sets them, often written in octal such as 750.
+- Each file and directory has an owner, a group and permission bits for three classes: the owner, members of the group, and everyone else.
+- Each class can have read (r), write (w) and execute (x). `ls -l` shows them as, for example, `drwxr-x---`, and `chmod` sets them, often written in octal such as 750.
 
 For directories the bits mean something slightly different, and that is where most surprises come from:
 
@@ -58,15 +64,17 @@ For directories the bits mean something slightly different, and that is where mo
 
 *Table 2: Permission bits on files and directories.*
 
-To write `/var/lib/recon/out/batch.csv`, the `recon` user needs x on `/`, `/var`, `/var/lib`, `/var/lib/recon` and `/var/lib/recon/out`, plus w on `out` to create the file. One missing x anywhere returns "Permission denied", even when the final directory looks fine.
+- To write `/var/lib/recon/out/batch.csv`, the `recon` user needs x on `/`, `/var`, `/var/lib`, `/var/lib/recon` and `/var/lib/recon/out`, plus w on `out` to create the file.
+- One missing x anywhere returns "Permission denied", even when the final directory looks fine.
 
 `namei -l /var/lib/recon/out/batch.csv` prints the owner and permissions of every component of the path in one go. Compare each line with `id recon`. If every bit looks right and the write still fails, the next suspects are a mandatory access control system such as SELinux (check with `ls -Z` and the audit log), a read-only mount, or a full disk.
 
-Two fixes are almost always wrong: running the service as root, and setting 777 on the directory. Both make the error disappear and give every process on the server the power the service needed. The right fix is ownership: the customer's administrator makes `recon` the owner of its data directory, through their change process.
+- Two fixes are almost always wrong: running the service as root, and setting 777 on the directory. Both make the error disappear and give every process on the server the power the service needed.
+- The right fix is ownership: the customer's administrator makes `recon` the owner of its data directory, through their change process.
 
 ## Limits: open files, memory and disk
 
-Linux caps what each process may use. Three caps cause most field failures.
+- Linux caps what each process may use. Three caps cause most field failures.
 
 **Open files.** Every file, socket and pipe a process holds uses a file descriptor. The limit has a soft value, enforced, and a hard value, the most the soft value may be raised to. The error is "Too many open files". For a systemd service, the limit comes from the unit's `LimitNOFILE` setting, not from `/etc/security/limits.conf`, which applies to login sessions. Read the real values in `/proc/<PID>/limits`.
 
@@ -74,7 +82,7 @@ Linux caps what each process may use. Three caps cause most field failures.
 
 **Disk space and inodes.** "No space left on device" comes from a full file system or from running out of inodes, the entries that track files. `df -h` shows space, and `df -i` shows inodes. A service that writes millions of small files can use every inode with gigabytes still free.
 
-Figure 1 maps the common errors to the check that confirms each.
+- Figure 1 maps the common errors to the check that confirms each.
 
 ```mermaid
 flowchart TD
@@ -92,7 +100,7 @@ flowchart TD
 
 ## Diagnosing the month-end failure
 
-The walkthrough follows Priya's second attempt, this time against the service rather than her shell.
+- The walkthrough follows Priya's second attempt, this time against the service rather than her shell.
 
 <div class="walkthrough learning-widget" id="limit-walkthrough">
 <p class="widget-intro">Alston's monthly run fails with "Too many open files". Each step shows the check, what it found and what it rules in or out.</p>
@@ -101,7 +109,8 @@ The walkthrough follows Priya's second attempt, this time against the service ra
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The diagnosis is a scripted illustration. Note the order: confirm the cause with numbers before asking the customer for a change, then fix the code path too. Raising the limit alone would have moved the ceiling to the next larger month.
+- The diagnosis is a scripted illustration. Note the order: confirm the cause with numbers before asking the customer for a change, then fix the code path too.
+- Raising the limit alone would have moved the ceiling to the next larger month.
 
 ## Asking the customer for the change
 

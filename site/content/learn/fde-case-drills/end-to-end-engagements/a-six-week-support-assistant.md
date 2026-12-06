@@ -3,11 +3,14 @@
 
 ## Start with the plan that assumed access
 
-Rothbury Telecom, a fictional broadband provider, asks for an assistant that helps its 120 support agents answer tickets. It should find the right knowledge base article and draft a reply inside the ticketing system. The head of support wants it live in six weeks. You have one other engineer.
+- Rothbury Telecom, a fictional broadband provider, asks for an assistant that helps its 120 support agents answer tickets. It should find the right knowledge base article and draft a reply inside the ticketing system.
+- The head of support wants it live in six weeks. You have one other engineer.
 
-Your first plan looks tidy. Week one, discovery. Weeks two to four, build. Week five, pilot. Week six, hand over. Every line after week one assumes you can read the ticketing system's API and export the knowledge base on day three.
+- Your first plan looks tidy. Week one, discovery. Weeks two to four, build. Week five, pilot. Week six, hand over.
+- Every line after week one assumes you can read the ticketing system's API and export the knowledge base on day three.
 
-On day three neither is possible. Ticketing API access needs a service account, and Rothbury's security team takes ten working days to approve one. Call this **the borrowed-access plan**: a schedule that depends on access someone else must grant, with no date or owner for the grant.
+- On day three neither is possible. Ticketing API access needs a service account, and Rothbury's security team takes ten working days to approve one.
+- Call this **the borrowed-access plan**: a schedule that depends on access someone else must grant, with no date or owner for the grant.
 
 > **What you'll learn**
 >
@@ -63,7 +66,7 @@ The plan orders work so that each week has something to do even if access is lat
 
 *Table 1: The six-week plan. The right-hand column turns each access grant into a visible dependency.*
 
-The evaluation set comes first because it needs no new access and decides every later choice. Each of the 200 tickets has the intent, the article an expert would cite and the reply that resolved it.
+- The evaluation set comes first because it needs no new access and decides every later choice. Each of the 200 tickets has the intent, the article an expert would cite and the reply that resolved it.
 
 ## A constraint changes: week three
 

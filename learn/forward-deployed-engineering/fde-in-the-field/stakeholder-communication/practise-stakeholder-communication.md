@@ -48,7 +48,7 @@ Taught in [one design, three audiences](one-design-three-audiences.md).
 
 ## Workshops and demos
 
-Taught in [workshops and reviews that decide](workshops-and-reviews-that-decide.md) and [demos that tell the truth](demos-that-tell-the-truth.md).
+- Taught in [workshops and reviews that decide](workshops-and-reviews-that-decide.md) and [demos that tell the truth](demos-that-tell-the-truth.md).
 
 <details>
 <summary>Practice question 2. Design a 90-minute workshop that must decide how the customer's teams handle cases the AI cannot classify.</summary>

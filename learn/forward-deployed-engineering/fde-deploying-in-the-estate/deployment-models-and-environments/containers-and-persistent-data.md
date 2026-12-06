@@ -17,7 +17,10 @@ tags: [containers, images, non-root, pinned dependencies, memory limits, OOMKill
 
 ## Start with the disposable disk
 
-Yarrow Health, a fictional group of outpatient clinics, ran a referral-letter service as a container on a host in its own data centre, and the service saved each scanned upload to `/app/uploads`, a folder inside the container. On Thursday Sian, the vendor's forward deployed engineer, shipped a fix: the operator pulled the new image, stopped the old container and started a new one, which came up cleanly. On Friday a clinician asked for a letter uploaded on Monday and got "file not found", as did all 412 letters uploaded since the previous deploy. They had lived in the old container's writable layer, which was deleted with the container. Nothing had failed. The container did what containers do. Call this **the disposable disk**.
+- Yarrow Health, a fictional group of outpatient clinics, ran a referral-letter service as a container on a host in its own data centre, and the service saved each scanned upload to `/app/uploads`, a folder inside the container.
+- On Thursday Sian, the vendor's forward deployed engineer, shipped a fix: the operator pulled the new image, stopped the old container and started a new one, which came up cleanly.
+- On Friday a clinician asked for a letter uploaded on Monday and got "file not found", as did all 412 letters uploaded since the previous deploy. They had lived in the old container's writable layer, which was deleted with the container.
+- Nothing had failed. The container did what containers do. Call this **the disposable disk**.
 
 > **What you'll learn**
 >
@@ -28,9 +31,11 @@ Yarrow Health, a fictional group of outpatient clinics, ran a referral-letter se
 
 ## Image against container
 
-An **image** is a read-only template: a stack of file-system layers plus metadata such as the command to run and the user to run it as. It is built once and does not change. A **container** is a running instance of an image. The runtime adds a thin writable layer on top of the image's layers, and every file the process writes lands there.
+- An **image** is a read-only template: a stack of file-system layers plus metadata such as the command to run and the user to run it as. It is built once and does not change.
+- A **container** is a running instance of an image. The runtime adds a thin writable layer on top of the image's layers, and every file the process writes lands there.
 
-That writable layer belongs to that one container. Replace the container, for an upgrade, a restart on another host or a crash, and the layer is gone. Run three containers from the same image and each has its own layer, invisible to the other two.
+- That writable layer belongs to that one container. Replace the container, for an upgrade, a restart on another host or a crash, and the layer is gone.
+- Run three containers from the same image and each has its own layer, invisible to the other two.
 
 Figure 1 shows where data can live.
 
@@ -47,11 +52,11 @@ flowchart TB
 
 *Figure 1: One image, two containers. Each writable layer dies with its container. Volumes, object storage and databases live outside it.*
 
-The rule that follows is short: the container's own file system is scratch space. Anything that must survive a deploy goes outside it.
+- The rule that follows is short: the container's own file system is scratch space. Anything that must survive a deploy goes outside it.
 
 ## Non-root users and pinned dependencies
 
-Two image choices decide how the container behaves in a customer's estate. The site's [package the service and keep secrets out](../../../start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md) lesson teaches the build itself: two-stage builds, settings and secrets. Here are the field consequences.
+- Two image choices decide how the container behaves in a customer's estate. The site's [package the service and keep secrets out](../../../start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md) lesson teaches the build itself: two-stage builds, settings and secrets. Here are the field consequences.
 
 | Choice | What to do | Why it matters on site |
 | --- | --- | --- |
@@ -63,13 +68,15 @@ Two image choices decide how the container behaves in a customer's estate. The s
 
 *Table 1: Image choices and why each matters in the customer's estate.*
 
-Non-root users meet a common trap with volumes. A volume created by the host is often owned by root. The container's user 10001 then cannot write to it, and the service fails with the same "Permission denied" taught in the [Linux processes, permissions and limits](linux-processes-permissions-and-limits.md) lesson. Agree the user ID with the customer's platform team, and have the volume prepared with that owner, or let the platform set group ownership when it mounts the volume.
+- Non-root users meet a common trap with volumes. A volume created by the host is often owned by root. The container's user 10001 then cannot write to it, and the service fails with the same "Permission denied" taught in the [Linux processes, permissions and limits](linux-processes-permissions-and-limits.md) lesson. Agree the user ID with the customer's platform team, and have the volume prepared with that owner, or let the platform set group ownership when it mounts the volume.
 
-Docker's own build guidance recommends both habits, a non-root user and base images pinned by digest. Customer security scanners check for them.
+- Docker's own build guidance recommends both habits, a non-root user and base images pinned by digest. Customer security scanners check for them.
 
 ## Restarts under memory limits
 
-Customer platforms set a memory limit on each container. The kernel enforces it through the control group the container runs in. When the process inside exceeds the limit, the kernel's out-of-memory (OOM) killer ends it, the runtime records exit code 137 (128 plus signal 9), and the platform restarts the container. In Kubernetes, `kubectl describe pod` shows the last state as "OOMKilled". The application's own log shows nothing, because it was killed mid-sentence.
+- Customer platforms set a memory limit on each container. The kernel enforces it through the control group the container runs in.
+- When the process inside exceeds the limit, the kernel's out-of-memory (OOM) killer ends it, the runtime records exit code 137 (128 plus signal 9), and the platform restarts the container.
+- In Kubernetes, `kubectl describe pod` shows the last state as "OOMKilled". The application's own log shows nothing, because it was killed mid-sentence.
 
 Yarrow's converter hit this the week after the upload fix. The numbers, measured afterwards:
 
@@ -108,7 +115,7 @@ The switcher replays Yarrow's uploads under each storage choice, through a deplo
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-In a disconnected or on-premises estate, object storage means an S3-compatible store the customer runs, or a shared file system they provide. Ask which one exists before the design assumes either.
+- In a disconnected or on-premises estate, object storage means an S3-compatible store the customer runs, or a shared file system they provide. Ask which one exists before the design assumes either.
 
 ## Limits of this lesson
 

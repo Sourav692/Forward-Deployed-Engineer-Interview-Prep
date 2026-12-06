@@ -3,7 +3,10 @@
 
 ## Start with autonomy by default
 
-Arden Bank handles about 8,000 card disputes a month: a case handler investigates, contacts the merchant if needed, and may give a provisional credit while the case is open. Grace, the forward deployed engineer, built one agent for the whole job, with 14 tools from reading statements to issuing credits, deciding each next step itself. In a 500-dispute pilot, a credit call timed out and the agent retried it, so six customers got the same credit twice; on another dispute it called the statement tool 40 times in a loop. Only one step, the investigation, needed a model to choose its own path. Call this **autonomy by default**: giving a model a whole process when most of it could be drawn in advance.
+- Arden Bank handles about 8,000 card disputes a month: a case handler investigates, contacts the merchant if needed, and may give a provisional credit while the case is open.
+- Grace, the forward deployed engineer, built one agent for the whole job, with 14 tools from reading statements to issuing credits, deciding each next step itself.
+- In a 500-dispute pilot, a credit call timed out and the agent retried it, so six customers got the same credit twice; on another dispute it called the statement tool 40 times in a loop.
+- Only one step, the investigation, needed a model to choose its own path. Call this **autonomy by default**: giving a model a whole process when most of it could be drawn in advance.
 
 > **What you'll learn**
 >
@@ -14,7 +17,8 @@ Arden Bank handles about 8,000 card disputes a month: a case handler investigate
 
 ## An autonomy scale
 
-Anthropic's guide to building agents draws the main line clearly. In a **workflow**, models and tools run along code paths someone defined in advance. In an **agent**, the model directs its own process and tool use. Between the two sit useful middle levels.
+- Anthropic's guide to building agents draws the main line clearly. In a **workflow**, models and tools run along code paths someone defined in advance. In an **agent**, the model directs its own process and tool use.
+- Between the two sit useful middle levels.
 
 | Level | Who decides the next step | Fits when | Arden example |
 | --- | --- | --- | --- |
@@ -25,11 +29,11 @@ Anthropic's guide to building agents draws the main line clearly. In a **workflo
 
 *Table 1: An autonomy scale. Choose the lowest level that handles the task, step by step.*
 
-Each level up handles more variety. It also costs more per task, is harder to test, and fails in less predictable ways.
+- Each level up handles more variety. It also costs more per task, is harder to test, and fails in less predictable ways.
 
 ## Draw the workflow first
 
-Ask the customer's case handlers to walk you through a dispute, and draw it. Figure 1 shows Arden's.
+- Ask the customer's case handlers to walk you through a dispute, and draw it. Figure 1 shows Arden's.
 
 ```mermaid
 flowchart TD
@@ -45,11 +49,13 @@ flowchart TD
 
 *Figure 1: Arden's dispute process. Code and rules own most steps. The agent investigates and proposes, and code performs the write after a person approves.*
 
-Most of the process is fixed: eligibility follows written rules, and a credit follows approval. The investigation is different. The agent may need two statement lookups or eight, a merchant record, or a past dispute on the same card. That one step earns agent behaviour, and it only reads.
+- Most of the process is fixed: eligibility follows written rules, and a credit follows approval. The investigation is different.
+- The agent may need two statement lookups or eight, a merchant record, or a past dispute on the same card. That one step earns agent behaviour, and it only reads.
 
 ## Tools, state and memory
 
-An agent picks tools from the names and descriptions it is given. More tools give more reach and more wrong picks. Arden's investigation step gets four read-only tools: statements, merchant records, past disputes and card events. Each description says what it returns and when to use it, so no two overlap.
+- An agent picks tools from the names and descriptions it is given. More tools give more reach and more wrong picks. Arden's investigation step gets four read-only tools: statements, merchant records, past disputes and card events.
+- Each description says what it returns and when to use it, so no two overlap.
 
 **State** is what the current task has done so far: the dispute ID, the current step, the evidence found, the actions taken. Keep it in a structured record that code owns and saves, not only in the conversation history. Code can then check it, resume from it and show it to the case handler.
 
@@ -57,7 +63,7 @@ An agent picks tools from the names and descriptions it is given. More tools giv
 
 ## Action boundaries
 
-An **action boundary** is a rule in code about what the agent may change and under what conditions. Figure 2 shows the boundaries around Arden's agent loop.
+- An **action boundary** is a rule in code about what the agent may change and under what conditions. Figure 2 shows the boundaries around Arden's agent loop.
 
 ```mermaid
 flowchart TD
@@ -93,7 +99,7 @@ An agent loop needs limits that code enforces, because the model will not reliab
 
 When a limit trips, the agent stops, saves its state and hands the case to a person with a summary of what it found. Set the limits from the measured distribution on real tasks, and review the escalations each week. The site's [budgets and spend guardrails](/learn/production-ai/cost-and-latency/budgets-and-spend-guardrails) lesson covers spend controls.
 
-The switcher compares the pilot's open agent with the redesigned workflow on the same 500 disputes.
+- The switcher compares the pilot's open agent with the redesigned workflow on the same 500 disputes.
 
 <div class="learning-widget evidence-switcher" id="autonomy-switcher">
 <p class="widget-intro">Compare two designs on the same 500 Arden disputes.</p>
@@ -106,7 +112,8 @@ The switcher compares the pilot's open agent with the redesigned workflow on the
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The bounded design costs less because code runs the fixed steps without a model, and the agent sees four tools instead of 14. The extra handovers are the price of the limits, and the bank chose to pay it.
+- The bounded design costs less because code runs the fixed steps without a model, and the agent sees four tools instead of 14.
+- The extra handovers are the price of the limits, and the bank chose to pay it.
 
 ## Limits of this lesson
 

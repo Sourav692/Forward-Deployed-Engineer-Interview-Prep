@@ -3,7 +3,12 @@
 
 ## Start with the fares that shrank
 
-Norland Rail, a train operator, loaded ticket sales from the machines at its 180 stations every night, and a revenue assistant answered managers' questions from the result. Femi, the forward deployed engineer, had built the pipeline against the vendor's file format. One Tuesday the vendor shipped an update. The `fare` field changed from whole pence, such as `1250`, to pounds as text, such as `"12.50"`, and the pipeline kept treating the number as pence: daily revenue fell from about £184,000 to about £1,840. The same update renamed `railcard_code` to `discount_card`, the old field arrived empty, and railcard use dropped to zero in every report. Every row loaded without error, so nobody was paged. Finance spotted it three days later, and the change had been in release notes nobody on the data team received. Call this **the quiet contract change**: a source that changes shape or meaning without telling the pipeline.
+- Norland Rail, a train operator, loaded ticket sales from the machines at its 180 stations every night, and a revenue assistant answered managers' questions from the result.
+- Femi, the forward deployed engineer, had built the pipeline against the vendor's file format. One Tuesday the vendor shipped an update.
+- The `fare` field changed from whole pence, such as `1250`, to pounds as text, such as `"12.50"`, and the pipeline kept treating the number as pence: daily revenue fell from about £184,000 to about £1,840.
+- The same update renamed `railcard_code` to `discount_card`, the old field arrived empty, and railcard use dropped to zero in every report. Every row loaded without error, so nobody was paged.
+- Finance spotted it three days later, and the change had been in release notes nobody on the data team received.
+- Call this **the quiet contract change**: a source that changes shape or meaning without telling the pipeline.
 
 > **What you'll learn**
 >
@@ -25,11 +30,12 @@ Norland Rail, a train operator, loaded ticket sales from the machines at its 180
 
 *Table 1: Kinds of schema drift. Additions are usually safe. Removals, type changes and meaning changes are not.*
 
-The fourth kind is the most dangerous, because the type may not change at all. If the vendor had sent `1250` and later `12.5`, both are numbers. Only a range or total check catches it.
+- The fourth kind is the most dangerous, because the type may not change at all. If the vendor had sent `1250` and later `12.5`, both are numbers. Only a range or total check catches it.
 
 ## A contract at the door
 
-A **data contract** is the agreed shape and meaning of a feed: field names, types, units, which fields may be empty, and valid ranges. Write it down with the source owner, and check every batch against it before anything reaches users. Figure 1 shows Norland's check after the incident.
+- A **data contract** is the agreed shape and meaning of a feed: field names, types, units, which fields may be empty, and valid ranges.
+- Write it down with the source owner, and check every batch against it before anything reaches users. Figure 1 shows Norland's check after the incident.
 
 ```mermaid
 flowchart TD
@@ -55,15 +61,16 @@ Raw data always lands first, so a quarantined batch can be reprocessed once the 
 
 ## Event time and arrival time
 
-Every transaction has two times. **Event time** is when the sale happened. **Arrival time** is when the pipeline received it. Usually they are minutes apart. At Norland's rural stations, machines lose their network for hours, store sales and upload when they reconnect. About 0.6% of transactions arrive up to two days late.
+- Every transaction has two times. **Event time** is when the sale happened. **Arrival time** is when the pipeline received it. Usually they are minutes apart.
+- At Norland's rural stations, machines lose their network for hours, store sales and upload when they reconnect. About 0.6% of transactions arrive up to two days late.
 
-Report by event time, because a sale belongs to the day it happened. That raises a question arrival time does not: when is a day complete?
+- Report by event time, because a sale belongs to the day it happened. That raises a question arrival time does not: when is a day complete?
 
-Streaming systems answer with a **watermark** in a second sense: an estimate that all events up to some event time have arrived. Events behind it are **late data**, and an **allowed lateness** says how long the system still accepts them. In a batch pipeline the same choice appears as how long you keep a day open. This is a different watermark from the checkpoint in [incremental loads and watermarks](/learn/fde-building-in-the-estate/customer-data-pipelines/incremental-loads-and-watermarks), which tracks how far you have read.
+- Streaming systems answer with a **watermark** in a second sense: an estimate that all events up to some event time have arrived. Events behind it are **late data**, and an **allowed lateness** says how long the system still accepts them. In a batch pipeline the same choice appears as how long you keep a day open. This is a different watermark from the checkpoint in [incremental loads and watermarks](/learn/fde-building-in-the-estate/customer-data-pipelines/incremental-loads-and-watermarks), which tracks how far you have read.
 
 ## Closing a day that is still filling
 
-Norland's revenue for a typical day is £184,000, and the late 0.6% is about £1,104. The switcher compares three ways to close the day.
+- Norland's revenue for a typical day is £184,000, and the late 0.6% is about £1,104. The switcher compares three ways to close the day.
 
 <div class="learning-widget evidence-switcher" id="close-switcher">
 <p class="widget-intro">A day's sales total £184,000. About £1,104 of it arrives up to two days late from offline machines.</p>
@@ -78,13 +85,15 @@ Norland's revenue for a typical day is £184,000, and the late 0.6% is about £1
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Norland chose provisional, then final. The label matters as much as the number. A manager who sees "provisional" knows the figure will move a little. A sale that arrives after the final close goes into an adjustment for the current period, with a note, rather than reopening a closed month.
+- Norland chose provisional, then final. The label matters as much as the number. A manager who sees "provisional" knows the figure will move a little.
+- A sale that arrives after the final close goes into an adjustment for the current period, with a note, rather than reopening a closed month.
 
 ## Late data meets replays
 
-Late uploads bring a second problem. A machine that loses its connection mid-upload sends the whole file again when it reconnects. If you deduplicate only within one night's arrivals, a transaction sent on Monday night and again on Wednesday night is counted twice.
+- Late uploads bring a second problem. A machine that loses its connection mid-upload sends the whole file again when it reconnects.
+- If you deduplicate only within one night's arrivals, a transaction sent on Monday night and again on Wednesday night is counted twice.
 
-The rule: **the deduplication window must cover the lateness window.** Norland deduplicates on machine ID plus the machine's transaction number, against every transaction with an event time in the last seven days. That covers the two-day lateness with room to spare. The [duplicates and entity resolution](/learn/fde-building-in-the-estate/customer-data-pipelines/duplicates-and-entity-resolution) lesson covers choosing the key.
+- The rule: **the deduplication window must cover the lateness window.** Norland deduplicates on machine ID plus the machine's transaction number, against every transaction with an event time in the last seven days. That covers the two-day lateness with room to spare. The [duplicates and entity resolution](/learn/fde-building-in-the-estate/customer-data-pipelines/duplicates-and-entity-resolution) lesson covers choosing the key.
 
 Replays and checkpoint recovery are taught in [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs).
 

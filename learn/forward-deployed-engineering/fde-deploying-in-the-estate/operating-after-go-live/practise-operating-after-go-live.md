@@ -17,7 +17,8 @@ tags: [practice, interview, observability, incidents, AI system design]
 
 ## How to use this practice
 
-These questions put you in charge of a system that is already live in a customer's estate. Some ask what you would do when something has gone wrong. Others ask you to design or write something the customer's team will use. Answer aloud as if the customer's operations lead is listening, then compare with the outline.
+- These questions put you in charge of a system that is already live in a customer's estate. Some ask what you would do when something has gone wrong.
+- Others ask you to design or write something the customer's team will use. Answer aloud as if the customer's operations lead is listening, then compare with the outline.
 
 Every customer and figure below is fictional.
 

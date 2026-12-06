@@ -17,13 +17,15 @@ tags: [simulation, production readiness, pilots, secrets, recovery, AI cost]
 
 ## Start with the request from Ingleby Pharma
 
-Ingleby Pharma, a fictional drug maker, runs a medical information team. Its specialists answer questions from doctors and pharmacists about Ingleby's products, using only approved documents. Your team built a pilot assistant in four weeks. It drafts each answer with citations, and a specialist reviews it before it goes out.
+- Ingleby Pharma, a fictional drug maker, runs a medical information team. Its specialists answer questions from doctors and pharmacists about Ingleby's products, using only approved documents. Your team built a pilot assistant in four weeks. It drafts each answer with citations, and a specialist reviews it before it goes out.
 
 Twelve UK specialists used it and liked it. The vice president for medical affairs writes:
 
 > "This is exactly what we need. Let's put it in front of all 180 specialists across our six countries. Can we start next month?"
 
-The pilot had been built to learn, not to last. It used one API key, stored in the code repository. It read documents through one service account that could see the whole document store, drafts included. When it crashed, an engineer on your team restarted it by hand. Its quality rested on 40 questions checked by hand. Call this **the pilot promoted by announcement**: a prototype that becomes production because someone senior says so, with every shortcut still inside.
+- The pilot had been built to learn, not to last. It used one API key, stored in the code repository. It read documents through one service account that could see the whole document store, drafts included.
+- When it crashed, an engineer on your team restarted it by hand. Its quality rested on 40 questions checked by hand.
+- Call this **the pilot promoted by announcement**: a prototype that becomes production because someone senior says so, with every shortcut still inside.
 
 > **What you'll learn**
 >
@@ -34,7 +36,8 @@ The pilot had been built to learn, not to last. It used one API key, stored in t
 
 ## Discover: list every shortcut and what it risks
 
-Shortcuts are how a pilot finishes in four weeks. The problem is not that they exist. It is that nobody lists them, so they survive by default. Your first task was to write them down with the specialists' lead and Ingleby's IT security contact, as in Table 1.
+- Shortcuts are how a pilot finishes in four weeks. The problem is not that they exist. It is that nobody lists them, so they survive by default.
+- Your first task was to write them down with the specialists' lead and Ingleby's IT security contact, as in Table 1.
 
 | Shortcut | Fine in the pilot because | Risk in production | Fix |
 | --- | --- | --- | --- |
@@ -46,11 +49,13 @@ Shortcuts are how a pilot finishes in four weeks. The problem is not that they e
 
 *Table 1: Ingleby's pilot shortcuts. Each row names why it was acceptable and when it stops being acceptable.*
 
-Two shortcuts were fine to keep. The pilot ran on a single region, which suited a UK launch. It had no admin screen, and prompt changes went through your release process instead.
+- Two shortcuts were fine to keep. The pilot ran on a single region, which suited a UK launch. It had no admin screen, and prompt changes went through your release process instead.
 
 ## Design: what production means for Ingleby
 
-Production readiness is a set of conditions agreed with the people who will run and audit the service. At Ingleby they were: no shared credentials, access limited to approved documents, automatic recovery with a named owner, an evaluation gate on every change, monitoring of quality and cost, and a runbook Ingleby's support team could use. Figure 1 shows the design.
+- Production readiness is a set of conditions agreed with the people who will run and audit the service.
+- At Ingleby they were: no shared credentials, access limited to approved documents, automatic recovery with a named owner, an evaluation gate on every change, monitoring of quality and cost, and a runbook Ingleby's support team could use.
+- Figure 1 shows the design.
 
 ```mermaid
 flowchart LR
@@ -65,19 +70,22 @@ flowchart LR
 
 *Figure 1: Ingleby's production design. Dotted lines are controls around the service. The pilot had none of them.*
 
-The evaluation set grew from 40 to 200 questions, drawn from real enquiries in all six countries. Each question had an approved answer and the documents it should cite.
+- The evaluation set grew from 40 to 200 questions, drawn from real enquiries in all six countries. Each question had an approved answer and the documents it should cite.
 
 ## A constraint changes: launch tomorrow, and the bill
 
 Two things changed in the same fortnight.
 
-First, Ingleby's regulator approved a new indication for one of its products a week early. The UK team expected a surge of enquiries, and the vice president asked to launch the assistant for them the next morning. The shared key, the broad service account and the manual restart were all still in place.
+- First, Ingleby's regulator approved a new indication for one of its products a week early.
+- The UK team expected a surge of enquiries, and the vice president asked to launch the assistant for them the next morning.
+- The shared key, the broad service account and the manual restart were all still in place.
 
-Second, a two-week trial with 60 specialists in two countries produced the first real cost figures. The pilot estimate for full rollout was £1,800 a month. The trial projected £5,400, three times as much. The number of enquiries matched the forecast. The cost per enquiry did not.
+- Second, a two-week trial with 60 specialists in two countries produced the first real cost figures. The pilot estimate for full rollout was £1,800 a month. The trial projected £5,400, three times as much.
+- The number of enquiries matched the forecast. The cost per enquiry did not.
 
 ## Recover: a smaller launch tomorrow, and a cost breakdown
 
-Refusing the launch outright would have lost the sponsor. Launching as-is would have put a shared key and access to unapproved drafts in front of a regulated team. You split the request.
+- Refusing the launch outright would have lost the sponsor. Launching as-is would have put a shared key and access to unapproved drafts in front of a regulated team. You split the request.
 
 The launch went ahead for the 30 UK specialists, not all 180. Three fixes were done that night, each small and testable:
 
@@ -96,11 +104,12 @@ You stripped quoted history before the model call and returned 8 passages after 
 
 ## Defend: conditions met, risks owned
 
-At the go-live review for the other five countries, the vice president and Ingleby's quality lead asked whether the service was ready.
+- At the go-live review for the other five countries, the vice president and Ingleby's quality lead asked whether the service was ready.
 
-You answered with the readiness conditions and the evidence for each: the secret store audit log, the service account's permissions, two restarts handled by the orchestrator, the 200-question evaluation results, and the cost per enquiry for each week. You named the one condition not yet met: per-country document libraries for two countries were still being approved. Those countries would launch when their libraries were signed off, not before.
+- You answered with the readiness conditions and the evidence for each: the secret store audit log, the service account's permissions, two restarts handled by the orchestrator, the 200-question evaluation results, and the cost per enquiry for each week.
+- You named the one condition not yet met: per-country document libraries for two countries were still being approved. Those countries would launch when their libraries were signed off, not before.
 
-The walkthrough replays the engagement as you would tell it in an interview, one phase per step.
+- The walkthrough replays the engagement as you would tell it in an interview, one phase per step.
 
 <div class="walkthrough learning-widget" id="ingleby-walkthrough">
 <p class="widget-intro">Step through the Ingleby engagement. Each step shows what you knew, what you decided and what you can show for it.</p>

@@ -17,7 +17,10 @@ tags: [open-weight models, hosted APIs, data boundary, deployment, cost]
 
 ## Start with the boundary found late
 
-Mirelle Pharma, a drug maker, receives about 30,000 adverse-event reports a month and wants a model to draft their coding and flag serious cases. Hana, the forward deployed engineer, built a prototype on a public model API in six weeks, using synthetic reports, and it worked well. When she asked to send the first real report, Ilse, the data-protection officer, said no: reports hold patient health data, and Mirelle's policy keeps that data inside its own cloud account. The rebuild for a different deployment took a month. Call this **the boundary found late**: a deployment choice made by default and found by the customer's data owner after the build.
+- Mirelle Pharma, a drug maker, receives about 30,000 adverse-event reports a month and wants a model to draft their coding and flag serious cases.
+- Hana, the forward deployed engineer, built a prototype on a public model API in six weeks, using synthetic reports, and it worked well.
+- When she asked to send the first real report, Ilse, the data-protection officer, said no: reports hold patient health data, and Mirelle's policy keeps that data inside its own cloud account.
+- The rebuild for a different deployment took a month. Call this **the boundary found late**: a deployment choice made by default and found by the customer's data owner after the build.
 
 > **What you'll learn**
 >
@@ -28,7 +31,7 @@ Mirelle Pharma, a drug maker, receives about 30,000 adverse-event reports a mont
 
 ## Three places a model can run
 
-The useful question is where the prompt goes and who runs the thing that answers it. There are three common answers, shown in Figure 1.
+- The useful question is where the prompt goes and who runs the thing that answers it. There are three common answers, shown in Figure 1.
 
 ```mermaid
 flowchart LR
@@ -70,13 +73,13 @@ The boundary is a policy written by the customer, so read the policy itself, not
 
 At Mirelle, the answers were: health data, processed only in Mirelle's cloud account in one European region, by processors already under contract, no retention, sign-off by Ilse. A public API failed question 2. The managed service in Mirelle's own account could pass, if the model they needed was offered in that region.
 
-The model is one part of the deployment. [SaaS, customer cloud or on-premises](../../fde-deploying-in-the-estate/deployment-models-and-environments/saas-customer-cloud-or-on-prem.md) covers where the rest of the system runs and who operates it, and [residency, retention and deletion](../../fde-deploying-in-the-estate/security-reviews-and-compliance/residency-retention-and-deletion.md) covers keeping every copy of the data in its region.
+- The model is one part of the deployment. [SaaS, customer cloud or on-premises](../../fde-deploying-in-the-estate/deployment-models-and-environments/saas-customer-cloud-or-on-prem.md) covers where the rest of the system runs and who operates it, and [residency, retention and deletion](../../fde-deploying-in-the-estate/security-reviews-and-compliance/residency-retention-and-deletion.md) covers keeping every copy of the data in its region.
 
 ## What moving inside the boundary costs
 
-Running an open-weight model inside the boundary keeps every prompt on the customer's machines. It also hands their team every job the provider used to do. Count both the money and the work.
+- Running an open-weight model inside the boundary keeps every prompt on the customer's machines. It also hands their team every job the provider used to do. Count both the money and the work.
 
-The money first, with illustrative prices. Mirelle's 30,000 reports average 3,000 input and 500 output tokens.
+- The money first, with illustrative prices. Mirelle's 30,000 reports average 3,000 input and 500 output tokens.
 
 | Line | Managed model, per token | Open-weight, per GPU-hour |
 | --- | --- | --- |
@@ -86,7 +89,8 @@ The money first, with illustrative prices. Mirelle's 30,000 reports average 3,00
 
 *Table 2: Illustrative monthly cost at Mirelle's volume. Two GPUs give one spare for failures and maintenance. Check current prices before quoting either figure.*
 
-At this volume, owned GPUs cost about 12 times more, because they cost the same whether they are busy or idle. Per-GPU cost wins only with steady, high volume that keeps the GPUs busy, so work out the break-even volume before claiming a saving.
+- At this volume, owned GPUs cost about 12 times more, because they cost the same whether they are busy or idle.
+- Per-GPU cost wins only with steady, high volume that keeps the GPUs busy, so work out the break-even volume before claiming a saving.
 
 Then the work, which no price list shows:
 
@@ -99,9 +103,11 @@ A team with no GPU experience needs time to learn this. Ask who will own it afte
 
 ## Version control against upgrade work
 
-Mirelle's quality team treats the safety system as validated. Any change of model means retesting and a formal sign-off, which takes about three months.
+- Mirelle's quality team treats the safety system as validated. Any change of model means retesting and a formal sign-off, which takes about three months.
 
-That cuts both ways. A hosted model, public or managed, is retired on the provider's schedule. Anthropic and OpenAI both publish deprecation pages with retirement dates and replacements. If the notice is shorter than Mirelle's three-month retest, the system can be forced off a validated model before its replacement is signed off. An open-weight model never changes unless Mirelle changes it. In exchange, Mirelle owns every patch, and a security fix to the serving stack can itself trigger a retest.
+- That cuts both ways. A hosted model, public or managed, is retired on the provider's schedule. Anthropic and OpenAI both publish deprecation pages with retirement dates and replacements.
+- If the notice is shorter than Mirelle's three-month retest, the system can be forced off a validated model before its replacement is signed off. An open-weight model never changes unless Mirelle changes it.
+- In exchange, Mirelle owns every patch, and a security fix to the serving stack can itself trigger a retest.
 
 The walkthrough follows Mirelle's decision from policy to a recorded choice.
 
@@ -112,7 +118,7 @@ The walkthrough follows Mirelle's decision from policy to a recorded choice.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The stepper is a scripted illustration. Its figures come from Table 2 and are illustrative.
+- The stepper is a scripted illustration. Its figures come from Table 2 and are illustrative.
 
 > **Key distinction:** "Inside the boundary" does not always mean "run it yourself". A managed model in the customer's own cloud account often meets the policy with a fraction of the work. Check that option before you sign a customer up to run GPUs.
 

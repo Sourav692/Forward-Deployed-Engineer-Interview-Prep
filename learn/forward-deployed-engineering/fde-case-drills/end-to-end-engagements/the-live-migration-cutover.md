@@ -21,7 +21,9 @@ Jedburgh Building Society, a fictional mutual, is moving its savings accounts fr
 
 > "We want to move over the August bank holiday weekend. Branches close Saturday at noon and open again Tuesday at nine. Members must not notice."
 
-The first plan was a single move inside the weekend. Freeze the legacy system on Saturday at 18:00, copy everything, check it and open on the new platform. The first rehearsal copied the full history in 31 hours. That left no time to reconcile, and none to roll back if the checks failed. Call this **the freeze that does not fit**: a cutover plan that assumes the whole move happens inside the window.
+- The first plan was a single move inside the weekend. Freeze the legacy system on Saturday at 18:00, copy everything, check it and open on the new platform.
+- The first rehearsal copied the full history in 31 hours. That left no time to reconcile, and none to roll back if the checks failed.
+- Call this **the freeze that does not fit**: a cutover plan that assumes the whole move happens inside the window.
 
 > **What you'll learn**
 >
@@ -32,7 +34,7 @@ The first plan was a single move inside the weekend. Freeze the legacy system on
 
 ## Discover: the window, the signatories and the way back
 
-The window ran from Saturday 18:00 to Tuesday 09:00, 63 hours. Inside it you needed the final move, reconciliation, a go or no-go decision, and enough time left to undo everything if the answer was no.
+- The window ran from Saturday 18:00 to Tuesday 09:00, 63 hours. Inside it you needed the final move, reconciliation, a go or no-go decision, and enough time left to undo everything if the answer was no.
 
 Discovery found the facts that shaped the plan:
 
@@ -44,7 +46,8 @@ The 31-hour rehearsal changed the design. Most data had to move before the windo
 
 ## Design: move early, keep in sync, gate on money
 
-The history was bulk-loaded two weeks before the weekend. A change data capture (CDC) feed then copied every change from the legacy database to the platform as it happened. In the window, only the final changes since the last sync needed to move. In rehearsal that took 2 hours 40 minutes.
+- The history was bulk-loaded two weeks before the weekend. A change data capture (CDC) feed then copied every change from the legacy database to the platform as it happened.
+- In the window, only the final changes since the last sync needed to move. In rehearsal that took 2 hours 40 minutes.
 
 Acceptance was agreed in writing before the first rehearsal. Every level had to pass:
 
@@ -72,11 +75,11 @@ flowchart TD
 
 *Figure 1: Jedburgh's cutover weekend. Before the go decision, rollback is free. After it, rollback carries live transactions back.*
 
-The rollback triggers were written down too: balances that cannot be trusted across the platform, or payments unavailable for more than two hours.
+- The rollback triggers were written down too: balances that cannot be trusted across the platform, or payments unavailable for more than two hours.
 
 ## A constraint changes: counts match, balances do not
 
-The third rehearsal passed the first check. Counts matched exactly: 412,000 accounts and 61.3 million transactions. Totals per product did not. 1,140 accounts had different balances, and the differences added up to £18,412.67.
+- The third rehearsal passed the first check. Counts matched exactly: 412,000 accounts and 61.3 million transactions. Totals per product did not. 1,140 accounts had different balances, and the differences added up to £18,412.67.
 
 A count shows that every row arrived. It cannot show that each row means the same thing on both sides. You grouped the 1,140 accounts by the size and pattern of their difference, and two groups appeared:
 
@@ -87,19 +90,24 @@ A count shows that every row arrived. It cannot show that each row means the sam
 
 ## Recover: fix the mapping, then the live defect
 
-Both causes were mapping errors, fixed and re-run in a fourth rehearsal with zero unexplained differences. The finance controller signed it. The live weekend followed the plan, and the go decision came on Monday at 11:40.
+- Both causes were mapping errors, fixed and re-run in a fourth rehearsal with zero unexplained differences. The finance controller signed it. The live weekend followed the plan, and the go decision came on Monday at 11:40.
 
-On Tuesday at 11:30 a new problem appeared. The platform's standing-order run had paid 212 standing orders twice, because a migrated "last run" date was a day behind. By then members had made 3,870 transactions on the new platform.
+- On Tuesday at 11:30 a new problem appeared. The platform's standing-order run had paid 212 standing orders twice, because a migrated "last run" date was a day behind.
+- By then members had made 3,870 transactions on the new platform.
 
-Rolling back would mean closing services, exporting those 3,870 transactions and replaying each into legacy with its own reference, then reconciling again. The plan estimated five hours, with branches closed. Neither trigger was met. Balances outside the 212 accounts were sound, and payments worked. The head of savings operations chose to fix forward. The duplicate payments were reversed through the platform's own reversal process, the scheduler was paused until the date was corrected, and the 212 members were told the same day.
+- Rolling back would mean closing services, exporting those 3,870 transactions and replaying each into legacy with its own reference, then reconciling again. The plan estimated five hours, with branches closed. Neither trigger was met.
+- Balances outside the 212 accounts were sound, and payments worked. The head of savings operations chose to fix forward.
+- The duplicate payments were reversed through the platform's own reversal process, the scheduler was paused until the date was corrected, and the 212 members were told the same day.
 
 ## Defend: the evidence behind each decision
 
-At the board's review, the chief operating officer asked two questions: how do we know the money moved correctly, and why did we not roll back?
+- At the board's review, the chief operating officer asked two questions: how do we know the money moved correctly, and why did we not roll back?
 
-For the first, you showed the reconciliation at every level, the two explained differences from rehearsal three, and the finance controller's signature on the fourth. For the second, you showed the triggers agreed a month earlier, the 3,870 live transactions a rollback would have had to carry, and the 212 accounts the defect touched. The decision followed rules written before anyone was under pressure.
+- For the first, you showed the reconciliation at every level, the two explained differences from rehearsal three, and the finance controller's signature on the fourth.
+- For the second, you showed the triggers agreed a month earlier, the 3,870 live transactions a rollback would have had to carry, and the 212 accounts the defect touched.
+- The decision followed rules written before anyone was under pressure.
 
-The walkthrough replays the engagement as you would tell it in an interview, one phase per step.
+- The walkthrough replays the engagement as you would tell it in an interview, one phase per step.
 
 <div class="walkthrough learning-widget" id="jedburgh-walkthrough">
 <p class="widget-intro">Step through the Jedburgh cutover. Each step shows what you knew, what you decided and what you can show for it.</p>

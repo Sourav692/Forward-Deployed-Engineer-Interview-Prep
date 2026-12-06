@@ -3,7 +3,8 @@
 
 ## How to use this practice
 
-These questions start after launch: people are not using the tool, or the value is in dispute. Some ask you to produce a plan, a scorecard or a calculation. Answer aloud first, writing the key items down, then compare with the outline. Check every calculation yourself.
+- These questions start after launch: people are not using the tool, or the value is in dispute. Some ask you to produce a plan, a scorecard or a calculation.
+- Answer aloud first, writing the key items down, then compare with the outline. Check every calculation yourself.
 
 Every customer and figure below is fictional.
 

@@ -3,11 +3,13 @@
 
 ## Start with a request for AI in operations
 
-Alderley Foods, a fictional food manufacturer with three plants, sends a one-line brief: "We want AI in operations. Can you show something in six weeks?" The chief operating officer (COO) signs it. There is no named task, no data list and no owner below the COO.
+- Alderley Foods, a fictional food manufacturer with three plants, sends a one-line brief: "We want AI in operations. Can you show something in six weeks?" The chief operating officer (COO) signs it.
+- There is no named task, no data list and no owner below the COO.
 
-A year earlier, another vendor answered a brief like this with a chatbot over Alderley's standard operating procedures. It demonstrated well. Six months later it had eleven users, none of them on the production floor, because the people with the real pain never asked it anything.
+- A year earlier, another vendor answered a brief like this with a chatbot over Alderley's standard operating procedures. It demonstrated well.
+- Six months later it had eleven users, none of them on the production floor, because the people with the real pain never asked it anything.
 
-That vendor built for the words in the request, not for the work behind them. Call this **the answer looking for an operation**: a capable system aimed at no task anyone owns.
+- That vendor built for the words in the request, not for the work behind them. Call this **the answer looking for an operation**: a capable system aimed at no task anyone owns.
 
 > **What you'll learn**
 >
@@ -19,7 +21,8 @@ That vendor built for the words in the request, not for the work behind them. Ca
 
 ## Discover: find the work behind the request
 
-Your first meeting is with the COO. The goal is not to propose anything. It is to find which decisions or tasks hurt, who does them and how often. Table 1 is a short role-play of the first ten minutes.
+- Your first meeting is with the COO. The goal is not to propose anything. It is to find which decisions or tasks hurt, who does them and how often.
+- Table 1 is a short role-play of the first ten minutes.
 
 | You ask | The COO says | What you learn |
 | --- | --- | --- |
@@ -31,9 +34,10 @@ Your first meeting is with the COO. The goal is not to propose anything. It is t
 
 *Table 1: The opening role-play. Each question asks about work, volume, consequence or ownership, never about technology.*
 
-After the meeting you watch the work. You sit with a QA lead for half a day and time 12 certificate checks: about 15 minutes each, mostly re-typing values from a PDF into a spreadsheet and comparing them with the ingredient specification. That gives 40 × 15 = 600 minutes, or 10 hours a week, on one task with clear inputs and a human check already in place.
+- After the meeting you watch the work.
+- You sit with a QA lead for half a day and time 12 certificate checks: about 15 minutes each, mostly re-typing values from a PDF into a spreadsheet and comparing them with the ingredient specification. That gives 40 × 15 = 600 minutes, or 10 hours a week, on one task with clear inputs and a human check already in place.
 
-You end discovery with three candidates and a readiness view of each.
+- You end discovery with three candidates and a readiness view of each.
 
 | Candidate | Volume | Data today | Owner | Risk if wrong |
 | --- | --- | --- | --- | --- |
@@ -45,7 +49,8 @@ You end discovery with three candidates and a readiness view of each.
 
 ## Design: a pilot sized to the evidence
 
-Certificate checks win. The task is frequent, the inputs are documents, a person already signs every result and one owner can say yes. Scheduling has more value on paper, but three plant managers disagree on the rules, so a model would learn an argument.
+- Certificate checks win. The task is frequent, the inputs are documents, a person already signs every result and one owner can say yes.
+- Scheduling has more value on paper, but three plant managers disagree on the rules, so a model would learn an argument.
 
 ```mermaid
 flowchart LR
@@ -75,17 +80,22 @@ At five minutes, the saving is 10 minutes × 40 = 400 minutes a week, about 6.7 
 
 In week two, two things happen.
 
-First, the COO returns from a board meeting and says the real pain is the mock recall. Twice a year, three people spend four days tracing a test lot through suppliers, lines and customers. The board was unhappy with the last one. "Can AI do that instead?"
+- First, the COO returns from a board meeting and says the real pain is the mock recall. Twice a year, three people spend four days tracing a test lot through suppliers, lines and customers.
+- The board was unhappy with the last one. "Can AI do that instead?"
 
-The mock recall uses 3 × 4 × 8 = 96 hours per drill, 192 hours a year. That is fewer hours than the certificate pilot saves, but hours are the wrong measure. A real recall is rare and high-consequence, and its value is speed and completeness on the day it happens. A rare task also has few examples to learn from or test against, and the people doing it forget the steps between drills.
+- The mock recall uses 3 × 4 × 8 = 96 hours per drill, 192 hours a year. That is fewer hours than the certificate pilot saves, but hours are the wrong measure.
+- A real recall is rare and high-consequence, and its value is speed and completeness on the day it happens.
+- A rare task also has few examples to learn from or test against, and the people doing it forget the steps between drills.
 
-Second, the QA team admits that certificates older than three months sat in a supplier portal that was switched off in the spring. There is no labelled history of past mismatches to test the extraction against.
+- Second, the QA team admits that certificates older than three months sat in a supplier portal that was switched off in the spring. There is no labelled history of past mismatches to test the extraction against.
 
 ## Recover: re-plan without losing the pilot
 
-Do not swap the pilot for the rare task, and do not wave the COO away. Separate the two problems.
+- Do not swap the pilot for the rare task, and do not wave the COO away. Separate the two problems.
 
-For the recall, ask what slowed the last drill. The answer is lot records spread across the ERP, a warehouse spreadsheet and paper intake sheets. That is a data and process gap, not an AI problem. Offer a small, separate deliverable: a traceability query over the ERP and warehouse data, plus a one-page runbook, tested at the next drill against a target the COO sets, such as tracing one lot in four hours. Put it in writing as a change to scope, with its own owner and date.
+- For the recall, ask what slowed the last drill. The answer is lot records spread across the ERP, a warehouse spreadsheet and paper intake sheets. That is a data and process gap, not an AI problem.
+- Offer a small, separate deliverable: a traceability query over the ERP and warehouse data, plus a one-page runbook, tested at the next drill against a target the COO sets, such as tracing one lot in four hours.
+- Put it in writing as a change to scope, with its own owner and date.
 
 For the missing history, build the test set going forward:
 
@@ -97,7 +107,7 @@ The cost is one extra week: the pilot now ends in week five. Tell the COO this i
 
 ## Defend: the recommendation to the COO
 
-You finish with a ten-minute read-out. Lead with the decision you want, then the evidence, then the risks. The walkthrough replays the engagement as you would tell it.
+- You finish with a ten-minute read-out. Lead with the decision you want, then the evidence, then the risks. The walkthrough replays the engagement as you would tell it.
 
 <div class="walkthrough learning-widget" id="alderley-walkthrough">
 <p class="widget-intro">Step through the Alderley engagement. Each phase shows what happened, your move and the evidence you kept.</p>
@@ -106,7 +116,7 @@ You finish with a ten-minute read-out. Lead with the decision you want, then the
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. In an interview, the defence stage is where you show judgement: why certificate checks, why not the recall, and what would make you stop.
+- The walkthrough is a scripted illustration. In an interview, the defence stage is where you show judgement: why certificate checks, why not the recall, and what would make you stop.
 
 ## Limits of this lesson
 

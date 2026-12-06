@@ -17,7 +17,12 @@ tags: [pilot, prototype, proof of concept, scorecard, expansion, rollout]
 
 ## Start with the ten friendly dispatchers
 
-Caverly Logistics, a parcel carrier, asked its FDE for an assistant that drafts the fix for a failed delivery, such as a wrong address or a damaged parcel. Dispatchers handled about 1,200 of these exceptions a day across three depots. The FDE ran a three-week pilot with ten volunteer day-shift dispatchers at the main depot, and median handling time fell from 9 minutes to 5. The sponsor approved a rollout to all three depots, day and night shifts, about 60 people. Two weeks later, exceptions reopened within a week had risen from 6% to 14%, and the night shift, mostly agency staff, had stopped using the tool. The pilot had answered "can keen people use this?" while the sponsor heard "will this work for everyone?" Call this **the friendly-room pilot**: a pilot whose users and measures were chosen, without meaning to, so that it would succeed.
+- Caverly Logistics, a parcel carrier, asked its FDE for an assistant that drafts the fix for a failed delivery, such as a wrong address or a damaged parcel.
+- Dispatchers handled about 1,200 of these exceptions a day across three depots.
+- The FDE ran a three-week pilot with ten volunteer day-shift dispatchers at the main depot, and median handling time fell from 9 minutes to 5.
+- The sponsor approved a rollout to all three depots, day and night shifts, about 60 people.
+- Two weeks later, exceptions reopened within a week had risen from 6% to 14%, and the night shift, mostly agency staff, had stopped using the tool.
+- The pilot had answered "can keen people use this?" while the sponsor heard "will this work for everyone?" Call this **the friendly-room pilot**: a pilot whose users and measures were chosen, without meaning to, so that it would succeed.
 
 > **What you'll learn**
 >
@@ -28,7 +33,7 @@ Caverly Logistics, a parcel carrier, asked its FDE for an assistant that drafts 
 
 ## Four stages, four questions
 
-Teams use these words loosely. A sponsor who hears "pilot" expects a production decision, while an engineer may mean a demo on real data. Name each stage by the question it answers.
+- Teams use these words loosely. A sponsor who hears "pilot" expects a production decision, while an engineer may mean a demo on real data. Name each stage by the question it answers.
 
 | Stage | Question it answers | Who takes part | Typical length | Exit evidence |
 | --- | --- | --- | --- | --- |
@@ -39,13 +44,14 @@ Teams use these words loosely. A sponsor who hears "pilot" expects a production 
 
 *Table 1: Four stages by the question each answers. The lengths are planning ranges, not rules.*
 
-A proof of concept may be fragile, and a prototype may be manual behind the scenes. A pilot runs on real work. It needs a fallback, support and an owner for incidents. Production adds the owning team, monitoring and a handover.
+- A proof of concept may be fragile, and a prototype may be manual behind the scenes. A pilot runs on real work. It needs a fallback, support and an owner for incidents.
+- Production adds the owning team, monitoring and a handover.
 
-Who signs each gate is covered in [role-gated stage gates](role-gated-stage-gates.md). This lesson covers what the pilot must show.
+- Who signs each gate is covered in [role-gated stage gates](role-gated-stage-gates.md). This lesson covers what the pilot must show.
 
 ## Who takes part and how long it runs
 
-A pilot predicts production only if its users and its conditions look like production. Volunteers are keen, skilled and forgiving. Real users include the busy, the sceptical and the new.
+- A pilot predicts production only if its users and its conditions look like production. Volunteers are keen, skilled and forgiving. Real users include the busy, the sceptical and the new.
 
 Choose pilot users on four points.
 
@@ -56,7 +62,7 @@ Choose pilot users on four points.
 
 Run the pilot for at least one full business cycle. It should meet month-end, a peak day or a holiday surge. Run it long enough for novelty to fade. People who know they are being watched often work differently for a while, which researchers call the Hawthorne effect.
 
-Agree before the pilot starts which results mean expand, fix and rerun, or stop. Thresholds written down first cannot drift once the numbers arrive.
+- Agree before the pilot starts which results mean expand, fix and rerun, or stop. Thresholds written down first cannot drift once the numbers arrive.
 
 ## A scorecard with three rows
 
@@ -81,15 +87,17 @@ Guard metrics catch speed that comes from skipping steps. The switcher re-reads 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The business row's arithmetic, per 100 exceptions: before, 100 × 9 minutes plus 6 reopened × 20 minutes is 1,020 minutes. After, 100 × 5 plus 14 × 20 is 780 minutes. The saving is 240 minutes, 2.4 minutes per exception.
+- The business row's arithmetic, per 100 exceptions: before, 100 × 9 minutes plus 6 reopened × 20 minutes is 1,020 minutes. After, 100 × 5 plus 14 × 20 is 780 minutes.
+- The saving is 240 minutes, 2.4 minutes per exception.
 
-A pilot that is faster but adds rework is not a success to expand. Find where the rework comes from. At Caverly, the drafts trusted the address on the label instead of the corrected address in the customer system. Fix that, rerun, and expand only when the guard metric is back near its baseline.
+- A pilot that is faster but adds rework is not a success to expand. Find where the rework comes from.
+- At Caverly, the drafts trusted the address on the label instead of the corrected address in the customer system. Fix that, rerun, and expand only when the guard metric is back near its baseline.
 
-The opposite pattern also appears: a technically accurate tool that few people use. That is an adoption failure, diagnosed with the site's [diagnosing low adoption](../adoption-and-impact/diagnosing-low-adoption.md) lesson, not with more model work.
+- The opposite pattern also appears: a technically accurate tool that few people use. That is an adoption failure, diagnosed with the site's [diagnosing low adoption](../adoption-and-impact/diagnosing-low-adoption.md) lesson, not with more model work.
 
 ## When one group keeps failing
 
-Averages hide groups. If the night shift fails while the day shift succeeds, the pilot average looks acceptable and the night shift still fails. Split every scorecard row by group: shift, site, role, case type.
+- Averages hide groups. If the night shift fails while the day shift succeeds, the pilot average looks acceptable and the night shift still fails. Split every scorecard row by group: shift, site, role, case type.
 
 When a critical group keeps failing, treat it as a design input:
 
@@ -101,9 +109,10 @@ A group is critical when the work cannot be done without it or when failure ther
 
 ## From ten users to several departments
 
-Several departments differ from ten cooperative users in more than headcount. The new users did not choose the tool. Their data, case mix and local rules differ, support requests grow, and integrations meet volumes the pilot never sent.
+- Several departments differ from ten cooperative users in more than headcount. The new users did not choose the tool.
+- Their data, case mix and local rules differ, support requests grow, and integrations meet volumes the pilot never sent.
 
-Expand in waves, with a check between each. Figure 1 shows the plan Caverly adopted after the meeting.
+- Expand in waves, with a check between each. Figure 1 shows the plan Caverly adopted after the meeting.
 
 ```mermaid
 flowchart LR
@@ -134,7 +143,7 @@ The expansion checklist below is the check between waves.
 
 *Table 2: The expansion checklist. Each line has a named person who confirms it.*
 
-The site's [rolling out with a way back](../adoption-and-impact/rolling-out-with-a-way-back.md) lesson covers the rollback side of each wave.
+- The site's [rolling out with a way back](../adoption-and-impact/rolling-out-with-a-way-back.md) lesson covers the rollback side of each wave.
 
 ## Limits of this lesson
 

@@ -17,7 +17,12 @@ tags: [concurrency, asyncio, threads, processes, timeouts, cancellation, partial
 
 ## Start with the frozen event loop
 
-Garrow Software runs its invoicing API as an async Python service: four worker processes, each with one event loop. Before month end, Tomasz, the forward deployed engineer on the account, added a tax calculation to every invoice using a tax vendor's Python software development kit (SDK). The SDK made ordinary blocking HTTP calls that took about 300 milliseconds each. With a handful of test requests nothing looked wrong. On the last day of the month traffic reached 40 invoice requests a second, while each process could handle only about three. Requests queued, health checks waited behind them past their 2-second timeout, and the load balancer restarted instances in the middle of invoicing. No line of the code was wrong on its own: a blocking call sat in a place that assumed nothing blocks. Call this **the frozen event loop**.
+- Garrow Software runs its invoicing API as an async Python service: four worker processes, each with one event loop.
+- Before month end, Tomasz, the forward deployed engineer on the account, added a tax calculation to every invoice using a tax vendor's Python software development kit (SDK).
+- The SDK made ordinary blocking HTTP calls that took about 300 milliseconds each. With a handful of test requests nothing looked wrong.
+- On the last day of the month traffic reached 40 invoice requests a second, while each process could handle only about three.
+- Requests queued, health checks waited behind them past their 2-second timeout, and the load balancer restarted instances in the middle of invoicing.
+- No line of the code was wrong on its own: a blocking call sat in a place that assumed nothing blocks. Call this **the frozen event loop**.
 
 > **What you'll learn**
 >
@@ -28,7 +33,7 @@ Garrow Software runs its invoicing API as an async Python service: four worker p
 
 ## Async, threads and processes
 
-Concurrency means making progress on several tasks over the same period. The right tool depends on what the tasks spend their time doing.
+- Concurrency means making progress on several tasks over the same period. The right tool depends on what the tasks spend their time doing.
 
 | Tool | Good for | How it waits | Watch out for |
 | --- | --- | --- | --- |
@@ -38,13 +43,15 @@ Concurrency means making progress on several tasks over the same period. The rig
 
 *Table 1: Three concurrency tools. Waiting on the network suits async or threads. Computing suits processes.*
 
-Most field code waits: on databases, partner APIs and files. Async handles thousands of such waits cheaply, but only if every library on the path cooperates with the loop. Threads work with any library, blocking or not, at a higher cost per task. Processes are for work that keeps a CPU busy, because in standard Python only separate processes run Python code in parallel. For the async and sync basics in a service you design yourself, see [keep the request path free](../../../start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md). This lesson covers the harder case: a customer's service you did not design, with libraries you cannot change.
+- Most field code waits: on databases, partner APIs and files. Async handles thousands of such waits cheaply, but only if every library on the path cooperates with the loop. Threads work with any library, blocking or not, at a higher cost per task. Processes are for work that keeps a CPU busy, because in standard Python only separate processes run Python code in parallel. For the async and sync basics in a service you design yourself, see [keep the request path free](../../../start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md). This lesson covers the harder case: a customer's service you did not design, with libraries you cannot change.
 
-Resources follow the same choice. Every concurrent task can hold a connection, a file handle or memory. Open them with context managers so they close on errors, and share pools, such as one HTTP client or one database pool per process, instead of opening one per task.
+- Resources follow the same choice. Every concurrent task can hold a connection, a file handle or memory.
+- Open them with context managers so they close on errors, and share pools, such as one HTTP client or one database pool per process, instead of opening one per task.
 
 ## A blocking SDK in an async service
 
-An event loop runs one task at a time and switches only when a task awaits. A blocking call never awaits. The loop and every request on it stop until the call returns. Garrow's 300-millisecond SDK call was a 300-millisecond pause for every request in that process.
+- An event loop runs one task at a time and switches only when a task awaits. A blocking call never awaits. The loop and every request on it stop until the call returns.
+- Garrow's 300-millisecond SDK call was a 300-millisecond pause for every request in that process.
 
 There are three fixes, in order of preference:
 
@@ -67,13 +74,15 @@ flowchart LR
 
 *Figure 1: Garrow's fix. The blocking SDK runs in a thread pool behind a semaphore, and the event loop stays free for other requests and health checks.*
 
-The site's [keep the request path free](../../../start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md) lesson covers matching async and sync to the work and handing long jobs to a task queue.
+- The site's [keep the request path free](../../../start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md) lesson covers matching async and sync to the work and handing long jobs to a task queue.
 
 ## Bounded concurrency
 
-Unbounded concurrency moves the overload somewhere else. Starting 5,000 calls at once exhausts connection pools and file handles, trips the upstream's rate limit, and turns a slow dependency into a flood of retries. A **bounded** design caps how many calls run at once and queues the rest.
+- Unbounded concurrency moves the overload somewhere else. Starting 5,000 calls at once exhausts connection pools and file handles, trips the upstream's rate limit, and turns a slow dependency into a flood of retries.
+- A **bounded** design caps how many calls run at once and queues the rest.
 
-The bound comes from three numbers: the upstream's concurrency or rate limit, your own pool sizes, and Little's law for how many calls the target rate needs. Pick the smallest. The switcher shows Garrow's account-status page, which fetches the payment status of 200 customer accounts from a payment provider that allows 20 concurrent calls. Calls normally take 0.5 seconds, and a few hang for 30 seconds.
+- The bound comes from three numbers: the upstream's concurrency or rate limit, your own pool sizes, and Little's law for how many calls the target rate needs. Pick the smallest.
+- The switcher shows Garrow's account-status page, which fetches the payment status of 200 customer accounts from a payment provider that allows 20 concurrent calls. Calls normally take 0.5 seconds, and a few hang for 30 seconds.
 
 <div class="learning-widget evidence-switcher" id="fetch-switcher">
 <p class="widget-intro">Fetch 200 account statuses. The provider allows 20 concurrent calls. Calls take 0.5 seconds, and 3 of the 200 hang for 30 seconds.</p>
@@ -88,7 +97,8 @@ The bound comes from three numbers: the upstream's concurrency or rate limit, yo
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-In the bounded mode, a timed-out call holds its slot for 2 seconds, not 30, which is why three hangs add little. Without the timeout, the bound alone would still leave the page waiting 30 seconds for the last three.
+- In the bounded mode, a timed-out call holds its slot for 2 seconds, not 30, which is why three hangs add little.
+- Without the timeout, the bound alone would still leave the page waiting 30 seconds for the last three.
 
 ## Timeouts, cancellation and partial results
 
@@ -99,9 +109,10 @@ A call without a timeout can wait for ever, and so can everything waiting on it.
 
 When a timeout fires, the waiting task is **cancelled**. In async Python, cancellation raises an exception inside the task at its next await. Cleanup code in `finally` blocks and context managers still runs. A call running in a thread cannot be stopped this way: the caller stops waiting, but the thread finishes its work in the background and still holds its slot. Set a timeout inside the blocking library too, where it offers one.
 
-Then decide what the caller gets. **Partial results** return what succeeded, mark what did not, and say so. Garrow's page shows 197 statuses and three rows reading "not available, retrying". That is better than an error page, and better than leaving three rows silently blank. Partial results suit read-only views. For a write, such as charging 200 accounts, a partial result needs a record of exactly which succeeded, so a retry does not charge anyone twice.
+- Then decide what the caller gets. **Partial results** return what succeeded, mark what did not, and say so. Garrow's page shows 197 statuses and three rows reading "not available, retrying". That is better than an error page, and better than leaving three rows silently blank.
+- Partial results suit read-only views. For a write, such as charging 200 accounts, a partial result needs a record of exactly which succeeded, so a retry does not charge anyone twice.
 
-For retry policy, circuit breakers and bulkheads around a flaky dependency, see the site's [retries, circuit breakers and bulkheads](../../../production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md) lesson.
+- For retry policy, circuit breakers and bulkheads around a flaky dependency, see the site's [retries, circuit breakers and bulkheads](../../../production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md) lesson.
 
 ## Limits of this lesson
 

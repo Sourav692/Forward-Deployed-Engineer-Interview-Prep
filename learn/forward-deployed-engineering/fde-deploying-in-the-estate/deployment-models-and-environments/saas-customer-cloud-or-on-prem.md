@@ -17,7 +17,11 @@ tags: [deployment models, SaaS, customer cloud, on-premises, responsibility matr
 
 ## Start with the disk at two in the morning
 
-Wardle Bank, a fictional retail bank, had a vendor's document-review service installed in the bank's own cloud account, because the data could not leave it. The contract said the vendor would "operate the service", and the bank's cloud team owned the account. Five weeks after go-live the database disk filled at 02:10 and the service stopped accepting documents. The alert went to the bank's monitoring tool, and the bank's on-call engineer found that the database belonged to the vendor's application. Nobody paged Elin, the vendor's forward deployed engineer, until 08:30, and she had no access to the account until the bank approved a request at 11:00. A ten-minute fix took nine hours, because nobody had written down who watches the disk, who gets paged and who may log in. Call this **the ownerless gap**.
+- Wardle Bank, a fictional retail bank, had a vendor's document-review service installed in the bank's own cloud account, because the data could not leave it.
+- The contract said the vendor would "operate the service", and the bank's cloud team owned the account. Five weeks after go-live the database disk filled at 02:10 and the service stopped accepting documents.
+- The alert went to the bank's monitoring tool, and the bank's on-call engineer found that the database belonged to the vendor's application.
+- Nobody paged Elin, the vendor's forward deployed engineer, until 08:30, and she had no access to the account until the bank approved a request at 11:00.
+- A ten-minute fix took nine hours, because nobody had written down who watches the disk, who gets paged and who may log in. Call this **the ownerless gap**.
 
 > **What you'll learn**
 >
@@ -28,7 +32,7 @@ Wardle Bank, a fictional retail bank, had a vendor's document-review service ins
 
 ## Three places the system can run
 
-A **deployment model** answers two questions: whose infrastructure runs the system, and whose people operate it. The three common answers are below.
+- A **deployment model** answers two questions: whose infrastructure runs the system, and whose people operate it. The three common answers are below.
 
 | Model | Runs in | Operated by | Customer gets | Fits when |
 | --- | --- | --- | --- | --- |
@@ -38,15 +42,19 @@ A **deployment model** answers two questions: whose infrastructure runs the syst
 
 *Table 1: Three deployment models, told apart by where the system runs and who operates it.*
 
-SaaS is the easiest to operate well, because one team runs one estate with one set of tools. Each step away from it moves infrastructure into the customer's estate and adds a boundary between the people who know the software and the people who own the machines.
+- SaaS is the easiest to operate well, because one team runs one estate with one set of tools.
+- Each step away from it moves infrastructure into the customer's estate and adds a boundary between the people who know the software and the people who own the machines.
 
-Customer cloud splits into two common forms. In one, the vendor operates the system inside the customer's account, with access the customer grants. In the other, the customer's platform team operates it from the vendor's runbooks. The bank above had the first form on paper and the second form in practice, which is how the gap opened.
+- Customer cloud splits into two common forms. In one, the vendor operates the system inside the customer's account, with access the customer grants. In the other, the customer's platform team operates it from the vendor's runbooks.
+- The bank above had the first form on paper and the second form in practice, which is how the gap opened.
 
-NIST's definition of cloud computing describes the same split in its own terms: who controls the infrastructure, the platform and the application. That framing helps when a security reviewer asks which model you are proposing.
+- NIST's definition of cloud computing describes the same split in its own terms: who controls the infrastructure, the platform and the application. That framing helps when a security reviewer asks which model you are proposing.
 
 ## Who operates what: the responsibility matrix
 
-A **responsibility matrix** lists every operating task and names one owner for each. Cloud providers publish a version for their own services, the shared responsibility model, which separates security *of* the cloud from security *in* the cloud. You need the same thing one level up, between you and the customer.
+- A **responsibility matrix** lists every operating task and names one owner for each.
+- Cloud providers publish a version for their own services, the shared responsibility model, which separates security *of* the cloud from security *in* the cloud.
+- You need the same thing one level up, between you and the customer.
 
 The rows come from the work of running a system, not from the architecture diagram:
 
@@ -94,7 +102,8 @@ flowchart LR
 
 ## Managed against self-managed services
 
-Inside any model you choose, for each component, whether to rent it as a **managed service** or run it yourself as a **self-managed** one. A managed PostgreSQL database from the cloud provider patches itself, takes backups and fails over. A self-managed PostgreSQL on a virtual machine does none of that until someone builds and runs it.
+- Inside any model you choose, for each component, whether to rent it as a **managed service** or run it yourself as a **self-managed** one.
+- A managed PostgreSQL database from the cloud provider patches itself, takes backups and fails over. A self-managed PostgreSQL on a virtual machine does none of that until someone builds and runs it.
 
 | Question | Managed service | Self-managed |
 | --- | --- | --- |
@@ -106,9 +115,11 @@ Inside any model you choose, for each component, whether to rent it as a **manag
 
 *Table 3: Managed against self-managed, per component.*
 
-The choice is per component and per model. In SaaS, managed services are usually the default because you choose the provider. In customer cloud, the customer's approved-services list decides: a bank may allow a managed database but forbid a managed queue its security team has not reviewed. On-premises has no managed option unless the customer runs an internal platform. Every database, queue and object store becomes yours or theirs to operate.
+- The choice is per component and per model. In SaaS, managed services are usually the default because you choose the provider.
+- In customer cloud, the customer's approved-services list decides: a bank may allow a managed database but forbid a managed queue its security team has not reviewed.
+- On-premises has no managed option unless the customer runs an internal platform. Every database, queue and object store becomes yours or theirs to operate.
 
-The trap is counting only the price. A self-managed database costs little to start and then needs backups, restore tests, upgrades and someone who understands failover. Write those tasks into the matrix before you choose, and the comparison becomes honest. The model itself is one more component: [hosted or open weight](../../fde-building-in-the-estate/choosing-the-ai-approach/hosted-or-open-weight.md) makes the same choice for it.
+- The trap is counting only the price. A self-managed database costs little to start and then needs backups, restore tests, upgrades and someone who understands failover. Write those tasks into the matrix before you choose, and the comparison becomes honest. The model itself is one more component: [hosted or open weight](../../fde-building-in-the-estate/choosing-the-ai-approach/hosted-or-open-weight.md) makes the same choice for it.
 
 ## Their cloud, our operations
 
@@ -134,7 +145,7 @@ The switcher replays Wardle Bank's full disk under each deployment model. The fa
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The times are illustrative. The point is the structure: recovery time follows who is paged and who already has access.
+- The times are illustrative. The point is the structure: recovery time follows who is paged and who already has access.
 
 ## Choosing the model
 

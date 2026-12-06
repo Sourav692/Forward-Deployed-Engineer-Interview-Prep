@@ -17,7 +17,8 @@ tags: [practice, interview, networking, identity, secrets, AI system design]
 
 ## How to use this practice
 
-These questions put you inside a customer's estate with something broken or about to be built. Answer aloud as if the customer's engineer is listening, naming the first check you would run and why. Then compare with the outline.
+- These questions put you inside a customer's estate with something broken or about to be built. Answer aloud as if the customer's engineer is listening, naming the first check you would run and why.
+- Then compare with the outline.
 
 Every customer and figure below is fictional.
 

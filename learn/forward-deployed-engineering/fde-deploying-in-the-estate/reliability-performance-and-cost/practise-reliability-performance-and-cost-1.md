@@ -17,7 +17,9 @@ tags: [practice, interview, reliability, retries, queues, performance, cost, AI 
 
 ## How to use this practice
 
-These questions put you in a customer's estate when something stopped halfway, or when the customer says the system is slow, backed up or too expensive. Answer aloud in about two minutes, as if the customer's engineer is listening: say what you would check first, what you would change and how you would know it worked. Where a question gives numbers, do the arithmetic out loud. Then compare with the outline.
+- These questions put you in a customer's estate when something stopped halfway, or when the customer says the system is slow, backed up or too expensive.
+- Answer aloud in about two minutes, as if the customer's engineer is listening: say what you would check first, what you would change and how you would know it worked.
+- Where a question gives numbers, do the arithmetic out loud. Then compare with the outline.
 
 Every customer and figure below is fictional.
 

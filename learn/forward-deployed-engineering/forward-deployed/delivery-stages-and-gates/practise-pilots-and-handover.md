@@ -17,7 +17,8 @@ tags: [practice, interview, pilot, stage gates, handover, customer scenario]
 
 ## How to use this practice
 
-These questions put you in a customer meeting where a pilot, a gate or a handover is going wrong, or ask you to produce a plan or a checklist. Answer aloud first, writing the key items down. Then compare with the outline.
+- These questions put you in a customer meeting where a pilot, a gate or a handover is going wrong, or ask you to produce a plan or a checklist.
+- Answer aloud first, writing the key items down. Then compare with the outline.
 
 Every customer and figure below is fictional.
 

@@ -3,7 +3,14 @@
 
 ## Start with the stale change that won
 
-Hexworth Retail, an appliance retailer, kept customer details in its customer relationship management (CRM) system, which the website updates, and in its ticketing system, where agents handle delivery problems. Leah, the forward deployed engineer, ran the connector that synced contact details both ways. One morning it stopped at 06:00, when its credentials expired, and nobody noticed until 12:00, by which time 90,000 changes were queued from both sides. Two belonged to the same customer: at 08:50 she changed her address on the website, and at 09:30 she phoned about a delivery and gave the agent a newer address, because she was moving that week. When the connector restarted, eight workers pulled from the queue as fast as they could against a CRM that allows 10 requests a second. Most calls were rejected and retried at once, changes landed in whatever order the workers finished, and the last write won. The 09:30 change landed first. The 08:50 change landed 20 minutes later and overwrote both systems with the older address, and her replacement fridge went to the flat she had left. The connector compared nothing. Call this **the stale change that won**.
+- Hexworth Retail, an appliance retailer, kept customer details in its customer relationship management (CRM) system, which the website updates, and in its ticketing system, where agents handle delivery problems.
+- Leah, the forward deployed engineer, ran the connector that synced contact details both ways.
+- One morning it stopped at 06:00, when its credentials expired, and nobody noticed until 12:00, by which time 90,000 changes were queued from both sides.
+- Two belonged to the same customer: at 08:50 she changed her address on the website, and at 09:30 she phoned about a delivery and gave the agent a newer address, because she was moving that week.
+- When the connector restarted, eight workers pulled from the queue as fast as they could against a CRM that allows 10 requests a second.
+- Most calls were rejected and retried at once, changes landed in whatever order the workers finished, and the last write won. The 09:30 change landed first.
+- The 08:50 change landed 20 minutes later and overwrote both systems with the older address, and her replacement fridge went to the flat she had left. The connector compared nothing.
+- Call this **the stale change that won**.
 
 > **What you'll learn**
 >
@@ -14,7 +21,9 @@ Hexworth Retail, an appliance retailer, kept customer details in its customer re
 
 ## Read the limits first
 
-A **rate limit** caps how many requests a client may make in a period. Systems express it in different ways: requests per second, a daily quota, a cap on calls in flight at once, or a cost per call that depends on its size. Many systems share one quota across every integration a customer runs, so your connector competes with others.
+- A **rate limit** caps how many requests a client may make in a period.
+- Systems express it in different ways: requests per second, a daily quota, a cap on calls in flight at once, or a cost per call that depends on its size.
+- Many systems share one quota across every integration a customer runs, so your connector competes with others.
 
 When you exceed a limit, an HTTP system usually answers with status 429, "Too Many Requests", often with a `Retry-After` header saying how long to wait. Treat that as an instruction:
 
@@ -26,7 +35,8 @@ The server side of the same idea is taught in [protect the endpoint from abuse a
 
 ## Drain a backlog with arithmetic
 
-After an outage, the backlog and the live traffic both need the same limited budget. Live changes matter more, because people are waiting for them now. The switcher compares Hexworth's first restart with the one Leah ran after the incident.
+- After an outage, the backlog and the live traffic both need the same limited budget. Live changes matter more, because people are waiting for them now.
+- The switcher compares Hexworth's first restart with the one Leah ran after the incident.
 
 <div class="learning-widget evidence-switcher" id="drain-switcher">
 <p class="widget-intro">12:00. 90,000 queued changes for 30,000 customers. The CRM allows 10 requests a second. Live changes arrive at about 2 a second.</p>
@@ -39,7 +49,9 @@ After an outage, the backlog and the live traffic both need the same limited bud
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The numbers are illustrative but the method is general. Work out the budget, reserve the live share and some headroom, divide the backlog by what is left, and tell the customer the finish time. **Coalescing** removes intermediate states. If a field changed three times while the connector was down, only the last value needs writing. Coalesce per field, not per record, or a change to one field can drop a change to another.
+- The numbers are illustrative but the method is general.
+- Work out the budget, reserve the live share and some headroom, divide the backlog by what is left, and tell the customer the finish time. **Coalescing** removes intermediate states.
+- If a field changed three times while the connector was down, only the last value needs writing. Coalesce per field, not per record, or a change to one field can drop a change to another.
 
 ## One owner per field
 
@@ -51,7 +63,9 @@ Two-way sync is two one-way syncs that can overwrite each other. The first defen
 
 ## When both sides change
 
-Comparing timestamps alone is unreliable. The two systems' clocks differ, and a queued change carries the time it was sent, not the time it was made. Compare against the **base**: the last value both systems agreed on, which the connector stores for each synced field. Each change records the value it replaced. If that value matches the base, only this side has changed since the last sync.
+- Comparing timestamps alone is unreliable. The two systems' clocks differ, and a queued change carries the time it was sent, not the time it was made.
+- Compare against the **base**: the last value both systems agreed on, which the connector stores for each synced field. Each change records the value it replaced.
+- If that value matches the base, only this side has changed since the last sync.
 
 ```mermaid
 flowchart TD
@@ -65,11 +79,12 @@ flowchart TD
 
 *Figure 1: A three-way comparison. The stored base shows which side changed, so arrival order no longer decides the result.*
 
-At Hexworth, the base for her address was the old flat. The 09:30 ticket change replaced the old flat, which matched the base. It was applied and its address became the new base. The 08:50 website change also said it replaced the old flat, but the base was now the 09:30 address. Both sides had changed. Under Hexworth's rule an address conflict goes to a person. It was held for review with both values and their source times, and the agent confirmed the newer one.
+- At Hexworth, the base for her address was the old flat. The 09:30 ticket change replaced the old flat, which matched the base. It was applied and its address became the new base.
+- The 08:50 website change also said it replaced the old flat, but the base was now the 09:30 address. Both sides had changed. Under Hexworth's rule an address conflict goes to a person. It was held for review with both values and their source times, and the agent confirmed the newer one.
 
 ## Changes that arrive as events
 
-Many systems push changes as **webhooks**, HTTP calls to your endpoint when something happens, instead of waiting to be polled. The sync logic above does not change: each event still carries the value it replaced and goes through the same comparison with the base. What changes is the front door. A receiver is public, so it must check the signature, the freshness and the event ID, and put the event on a durable queue before it replies. That receiver is taught in [the webhook receiver](/learn/enterprise-integration/receiving-webhooks-safely/the-webhook-receiver). Events can also arrive out of order, which [recovering half-finished work](/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/recovering-half-finished-work) covers.
+- Many systems push changes as **webhooks**, HTTP calls to your endpoint when something happens, instead of waiting to be polled. The sync logic above does not change: each event still carries the value it replaced and goes through the same comparison with the base. What changes is the front door. A receiver is public, so it must check the signature, the freshness and the event ID, and put the event on a durable queue before it replies. That receiver is taught in [the webhook receiver](/learn/enterprise-integration/receiving-webhooks-safely/the-webhook-receiver). Events can also arrive out of order, which [recovering half-finished work](/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/recovering-half-finished-work) covers.
 
 ## Limits of this lesson
 

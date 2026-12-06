@@ -3,7 +3,11 @@
 
 ## Start with the busy pager and the silent night
 
-Pennick Logistics handles about 1.5 million orders a month: around 2,500 an hour in the day and 300 an hour at night. After go-live its on-call engineer was paged whenever any worker's CPU passed 80% for five minutes, 41 times in the first month, and no page matched a delayed order. Then, from 01:10 to 04:10 one night, the carrier's label service rejected every request, and no order could be dispatched without a label. The workers failed fast, CPU sat at 12% and nobody was paged. At 06:00 the day shift lead rang Gwen, the forward deployed engineer, with 900 stuck orders, and the first lorries left half empty. Call this **the busy pager and the silent night**: alerts tuned to how hard the machines work, not to whether the customer's work gets done.
+- Pennick Logistics handles about 1.5 million orders a month: around 2,500 an hour in the day and 300 an hour at night.
+- After go-live its on-call engineer was paged whenever any worker's CPU passed 80% for five minutes, 41 times in the first month, and no page matched a delayed order.
+- Then, from 01:10 to 04:10 one night, the carrier's label service rejected every request, and no order could be dispatched without a label. The workers failed fast, CPU sat at 12% and nobody was paged.
+- At 06:00 the day shift lead rang Gwen, the forward deployed engineer, with 900 stuck orders, and the first lorries left half empty.
+- Call this **the busy pager and the silent night**: alerts tuned to how hard the machines work, not to whether the customer's work gets done.
 
 > **What you'll learn**
 >
@@ -24,7 +28,7 @@ Write the SLO with the customer's operations lead, not for them. They know what 
 
 ## Choosing indicators from the journey
 
-Start from what the customer's users do, then find where to measure it. Each SLI needs a precise good event, a precise valid event and a named data source.
+- Start from what the customer's users do, then find where to measure it. Each SLI needs a precise good event, a precise valid event and a named data source.
 
 | SLI | Good event | Valid event | Measured at |
 | --- | --- | --- | --- |
@@ -43,7 +47,7 @@ The details decide whether the number means anything.
 
 ## Error-budget arithmetic
 
-An SLO below 100% leaves room for failure. That room is the **error budget**: one minus the SLO, times the valid events in the window.
+- An SLO below 100% leaves room for failure. That room is the **error budget**: one minus the SLO, times the valid events in the window.
 
 For Pennick's dispatch SLO, 99.5% over 30 days with 1.5 million orders:
 
@@ -53,7 +57,7 @@ For Pennick's dispatch SLO, 99.5% over 30 days with 1.5 million orders:
 
 The **burn rate** is how fast you spend the budget, relative to spending it evenly. A burn rate of 1 uses the whole budget in exactly 30 days. The allowed error rate here is 0.5%. During the label failure every order failed, a 100% error rate, which is a burn rate of 200.
 
-The budget turns reliability into a shared decision. While budget remains, the team ships changes. When an incident spends most of it, the team and customer agree to slow releases and fix reliability first.
+- The budget turns reliability into a shared decision. While budget remains, the team ships changes. When an incident spends most of it, the team and customer agree to slow releases and fix reliability first.
 
 ```mermaid
 flowchart LR
@@ -69,7 +73,9 @@ flowchart LR
 
 ## Paging on failed work, not busy machines
 
-A page should mean the customer is being hurt now and a person must act. The Google site reliability workbook recommends alerting on burn rate over two windows: page when the last hour spent 2% of the 30-day budget, which is a burn rate of 14.4, and when the last six hours spent 5%, a burn rate of 6. Raise a ticket when three days spent 10%. A short window, such as five minutes, confirms the burn is still happening. The page then stops once it is fixed.
+- A page should mean the customer is being hurt now and a person must act.
+- The Google site reliability workbook recommends alerting on burn rate over two windows: page when the last hour spent 2% of the 30-day budget, which is a burn rate of 14.4, and when the last six hours spent 5%, a burn rate of 6.
+- Raise a ticket when three days spent 10%. A short window, such as five minutes, confirms the burn is still happening. The page then stops once it is fixed.
 
 Compare three alert designs on Pennick's silent night.
 
@@ -86,7 +92,8 @@ Compare three alert designs on Pennick's silent night.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Ratios need a floor at low volume. At 300 orders an hour, 22 failures in an hour already exceed 7.2%. Add a minimum count, such as at least 10 failed orders in the window. Two odd failures at 03:00 then do not page.
+- Ratios need a floor at low volume. At 300 orders an hour, 22 failures in an hour already exceed 7.2%. Add a minimum count, such as at least 10 failed orders in the window.
+- Two odd failures at 03:00 then do not page.
 
 ## Where causes belong
 

@@ -17,7 +17,8 @@ tags: [practice, interview, AI system design, tool calling, memory, retrieval, c
 
 ## How to use this practice
 
-Each question puts you in a customer's estate. Some describe a fault in a running system and ask you to diagnose it; others ask you to build a part of one. Say aloud what you would build, check and tell the customer, then compare with the outline. The deep dives linked under each heading teach the engineering.
+- Each question puts you in a customer's estate. Some describe a fault in a running system and ask you to diagnose it; others ask you to build a part of one.
+- Say aloud what you would build, check and tell the customer, then compare with the outline. The deep dives linked under each heading teach the engineering.
 
 Every customer and figure below is fictional.
 
@@ -31,7 +32,7 @@ Every customer and figure below is fictional.
 
 ## Tool calling and conversation state
 
-Taught in [defining tools and binding them to a model](../../../ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/defining-tools-and-binding-them-to-a-model.md), [tool schema design](../../../production-ai-engineering/production-ai/tool-design-mcp-a2a/tool-schema-design.md), [trimming, windowing and summary memory](../../../ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory.md), [the four context operations](../../../production-ai-engineering/production-ai/context-engineering/the-four-context-operations.md) and [build a streaming chat endpoint](../../../start-here/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint.md).
+- Taught in [defining tools and binding them to a model](../../../ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/defining-tools-and-binding-them-to-a-model.md), [tool schema design](../../../production-ai-engineering/production-ai/tool-design-mcp-a2a/tool-schema-design.md), [trimming, windowing and summary memory](../../../ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory.md), [the four context operations](../../../production-ai-engineering/production-ai/context-engineering/the-four-context-operations.md) and [build a streaming chat endpoint](../../../start-here/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint.md).
 
 <details>
 <summary>Practice question 1. Wenlock Housing wants its tenant assistant to book repair visits through a tool. Which checks live in the prompt and which in code?</summary>
@@ -53,7 +54,7 @@ Taught in [defining tools and binding them to a model](../../../ai-engineering/a
 
 ## Long conversations and sessions
 
-Taught in [trimming, windowing and summary memory](../../../ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory.md), [threads, checkpoints and memory optimisations](../../../ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/langgraph-threads-checkpoints-and-memory-optimisations.md) and [session, semantic, episodic and procedural memory](../../../ai-engineering/memory-and-multi-agent-rag/memory-and-state/session-semantic-episodic-and-procedural-memory-on-sqlite.md).
+- Taught in [trimming, windowing and summary memory](../../../ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory.md), [threads, checkpoints and memory optimisations](../../../ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/langgraph-threads-checkpoints-and-memory-optimisations.md) and [session, semantic, episodic and procedural memory](../../../ai-engineering/memory-and-multi-agent-rag/memory-and-state/session-semantic-episodic-and-procedural-memory-on-sqlite.md).
 
 <details>
 <summary>Practice question 3. Early in a long chat, a Saltram Energy customer says they are on a prepayment meter and cannot use direct debit. Thirty turns later the assistant offers direct debit. Diagnose and fix it.</summary>
@@ -75,7 +76,7 @@ Taught in [trimming, windowing and summary memory](../../../ai-engineering/memor
 
 ## Retrieval
 
-Taught in [choosing chunk size empirically](../../../ai-engineering/llm-and-retrieval/chunking-and-indexing/choosing-chunk-size-empirically-retrieval-quality-faithfulness-latency.md), [embedding fundamentals](../../../ai-engineering/llm-and-retrieval/embeddings-and-model-selection/embedding-fundamentals-similarity-metrics-and-model-selection.md), [incremental indexing](../../../ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/incremental-indexing-indexing-api-and-record-manager.md), [dense, sparse and hybrid retrieval](../../../ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/dense-sparse-hybrid-retrieval-with-bm25-and-ensembleretriever.md), [two-stage retrieval](../../../ai-engineering/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/two-stage-retrieval-retrieve-wide-rerank-narrow.md), [answers with sources and per-claim citations](../../../ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/answers-with-sources-and-per-claim-citations.md), [output guardrails and refusals](../../../production-ai-engineering/production-ai/enterprise-rag-in-production/output-guardrails-and-refusals.md) and [permissions, deletions and citations](permissions-deletions-and-citations.md).
+- Taught in [choosing chunk size empirically](../../../ai-engineering/llm-and-retrieval/chunking-and-indexing/choosing-chunk-size-empirically-retrieval-quality-faithfulness-latency.md), [embedding fundamentals](../../../ai-engineering/llm-and-retrieval/embeddings-and-model-selection/embedding-fundamentals-similarity-metrics-and-model-selection.md), [incremental indexing](../../../ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/incremental-indexing-indexing-api-and-record-manager.md), [dense, sparse and hybrid retrieval](../../../ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/dense-sparse-hybrid-retrieval-with-bm25-and-ensembleretriever.md), [two-stage retrieval](../../../ai-engineering/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/two-stage-retrieval-retrieve-wide-rerank-narrow.md), [answers with sources and per-claim citations](../../../ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/answers-with-sources-and-per-claim-citations.md), [output guardrails and refusals](../../../production-ai-engineering/production-ai/enterprise-rag-in-production/output-guardrails-and-refusals.md) and [permissions, deletions and citations](permissions-deletions-and-citations.md).
 
 <details>
 <summary>Practice question 5. Hexham Water has 3,000 operating procedures full of numbered steps and tables. Design the chunking, embeddings and index.</summary>
@@ -106,7 +107,7 @@ Taught in [choosing chunk size empirically](../../../ai-engineering/llm-and-retr
 
 ## Grounded answers
 
-Taught in [answers with sources and per-claim citations](../../../ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/answers-with-sources-and-per-claim-citations.md), [reliable RAG with relevance and hallucination checks](../../../ai-engineering/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/reliable-rag-relevance-checks-hallucination-checks-source-highlighting.md) and [permissions, deletions and citations](permissions-deletions-and-citations.md).
+- Taught in [answers with sources and per-claim citations](../../../ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/answers-with-sources-and-per-claim-citations.md), [reliable RAG with relevance and hallucination checks](../../../ai-engineering/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/reliable-rag-relevance-checks-hallucination-checks-source-highlighting.md) and [permissions, deletions and citations](permissions-deletions-and-citations.md).
 
 <details>
 <summary>Practice question 8. Kelmscott Legal's contract assistant retrieves the right clauses, yet its answers contain claims those clauses do not make. Diagnose it.</summary>
@@ -128,7 +129,7 @@ Taught in [answers with sources and per-claim citations](../../../ai-engineering
 
 ## MCP and tool contracts
 
-Taught in [MCP foundations](../../../ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/mcp-foundations-overview.md), [building an MCP server](../../../ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-server.md), [prompts and resources](../../../ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/prompts-and-resources.md), [delegated authority and zero ambient authority](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority.md), [typed tool results and teachable errors](../../../production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md) and [agents that touch business systems](agents-that-touch-business-systems.md).
+- Taught in [MCP foundations](../../../ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/mcp-foundations-overview.md), [building an MCP server](../../../ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-server.md), [prompts and resources](../../../ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/prompts-and-resources.md), [delegated authority and zero ambient authority](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority.md), [typed tool results and teachable errors](../../../production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md) and [agents that touch business systems](agents-that-touch-business-systems.md).
 
 <details>
 <summary>Practice question 10. Tavistock Freight wants its shipment system available to three different AI assistants. How do you structure it with the Model Context Protocol (MCP)?</summary>
@@ -159,7 +160,7 @@ Taught in [MCP foundations](../../../ai-engineering/agent-protocols-mcp-and-a2a/
 
 ## Tool loops and MCP tools
 
-Taught in [the manual tool loop](../../../ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/the-manual-tool-loop-and-the-augmented-llm-in-langgraph.md), [tool schema design](../../../production-ai-engineering/production-ai/tool-design-mcp-a2a/tool-schema-design.md), [typed tool results and teachable errors](../../../production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md), [building an MCP server](../../../ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-server.md) and [agents that touch business systems](agents-that-touch-business-systems.md).
+- Taught in [the manual tool loop](../../../ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/the-manual-tool-loop-and-the-augmented-llm-in-langgraph.md), [tool schema design](../../../production-ai-engineering/production-ai/tool-design-mcp-a2a/tool-schema-design.md), [typed tool results and teachable errors](../../../production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md), [building an MCP server](../../../ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-server.md) and [agents that touch business systems](agents-that-touch-business-systems.md).
 
 <details>
 <summary>Practice question 13. Skipton Rail's operations agent checks train faults and raises work orders. Describe its tool loop, with the argument and permission checks.</summary>
@@ -199,7 +200,7 @@ Taught in [the manual tool loop](../../../ai-engineering/agentic-systems/the-age
 
 ## Evaluation
 
-Taught in [golden sets and sample size](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md), [component and trajectory metrics](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md), [validating LLM judges](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/validating-llm-judges.md) and [evaluating on the customer's work](evaluating-on-the-customers-work.md).
+- Taught in [golden sets and sample size](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md), [component and trajectory metrics](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md), [validating LLM judges](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/validating-llm-judges.md) and [evaluating on the customer's work](evaluating-on-the-customers-work.md).
 
 <details>
 <summary>Practice question 17. Build the evaluation set for Wenlock's repairs assistant.</summary>
@@ -239,7 +240,7 @@ Taught in [golden sets and sample size](../../../production-ai-engineering/produ
 
 ## Evaluating an operations agent
 
-Taught in [component and trajectory metrics](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md), [validating LLM judges](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/validating-llm-judges.md), [release gates for safety, quality and cost](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost.md) and [evaluating on the customer's work](evaluating-on-the-customers-work.md).
+- Taught in [component and trajectory metrics](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md), [validating LLM judges](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/validating-llm-judges.md), [release gates for safety, quality and cost](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost.md) and [evaluating on the customer's work](evaluating-on-the-customers-work.md).
 
 <details>
 <summary>Practice question 21. Write the rubric Skipton's reviewers use to score the operations agent.</summary>
@@ -261,7 +262,7 @@ Taught in [component and trajectory metrics](../../../production-ai-engineering/
 
 ## Prompt injection
 
-Taught in [prompt injection and egress control](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control.md) and [untrusted content in customer data](untrusted-content-in-customer-data.md).
+- Taught in [prompt injection and egress control](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control.md) and [untrusted content in customer data](untrusted-content-in-customer-data.md).
 
 <details>
 <summary>Practice question 23. Hexham's assistant reads procedures, contractor emails and asset notes, and can raise work orders. Where can injected instructions enter, and how do you contain them?</summary>

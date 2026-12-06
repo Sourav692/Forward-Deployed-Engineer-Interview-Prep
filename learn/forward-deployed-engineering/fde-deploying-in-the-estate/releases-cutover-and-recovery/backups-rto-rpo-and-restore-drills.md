@@ -17,7 +17,12 @@ tags: [backups, disaster recovery, RTO, RPO, restore drills]
 
 ## Start with the backup that was not a restore
 
-Lanark Bank's recovery policy gives its loan document service a four-hour recovery target, and the service's database backups had reported success every night for 14 months. The first restore drill, run by Owain, the forward deployed engineer, started at 09:00 in a clean recovery account, and the database came back by 10:00. Then the problems queued up. The database was encrypted with a key held in the production account's key management service, and the recovery account had no permission to use it. Uploaded documents lived in object storage that no backup covered, the configuration and secret references existed only in the production deploy settings, and the search index had no rebuild procedure. The service answered its first request at 04:00 the next morning, 19 hours after the start. Every backup had worked, and the restore had not. Call this **the backup that was not a restore**: copies of the data with nothing else a recovery needs, never tested end to end.
+- Lanark Bank's recovery policy gives its loan document service a four-hour recovery target, and the service's database backups had reported success every night for 14 months.
+- The first restore drill, run by Owain, the forward deployed engineer, started at 09:00 in a clean recovery account, and the database came back by 10:00. Then the problems queued up.
+- The database was encrypted with a key held in the production account's key management service, and the recovery account had no permission to use it.
+- Uploaded documents lived in object storage that no backup covered, the configuration and secret references existed only in the production deploy settings, and the search index had no rebuild procedure.
+- The service answered its first request at 04:00 the next morning, 19 hours after the start. Every backup had worked, and the restore had not.
+- Call this **the backup that was not a restore**: copies of the data with nothing else a recovery needs, never tested end to end.
 
 > **What you'll learn**
 >
@@ -38,7 +43,7 @@ The business sets these, per process, because they trade money against harm. Lan
 
 ## Choosing a recovery design
 
-The switcher compares three designs for Lanark's 800 GB database against the targets. The timings assume the restore throughput Lanark measured in its drill, about 400 GB an hour.
+- The switcher compares three designs for Lanark's 800 GB database against the targets. The timings assume the restore throughput Lanark measured in its drill, about 400 GB an hour.
 
 <div class="learning-widget evidence-switcher" id="recovery-switcher">
 <p class="widget-intro">Lanark's targets: RTO 4 hours, RPO 15 minutes. Database size 800 GB. Restore throughput about 400 GB an hour.</p>
@@ -53,11 +58,11 @@ The switcher compares three designs for Lanark's 800 GB database against the tar
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The figures are illustrative. Measure your own restore throughput, because it decides every RTO calculation and vendors' numbers rarely match a customer's network. Note too that a replica copies mistakes: a bad delete reaches the standby within seconds, so a standby never replaces backups. A replica or backup copy in another region is also a copy of the customer's data there, so check the agreed regions first, as [residency, retention and deletion](../security-reviews-and-compliance/residency-retention-and-deletion.md) explains.
+- The figures are illustrative. Measure your own restore throughput, because it decides every RTO calculation and vendors' numbers rarely match a customer's network. Note too that a replica copies mistakes: a bad delete reaches the standby within seconds, so a standby never replaces backups. A replica or backup copy in another region is also a copy of the customer's data there, so check the agreed regions first, as [residency, retention and deletion](../security-reviews-and-compliance/residency-retention-and-deletion.md) explains.
 
 ## What a restore needs beyond the data
 
-A restore rebuilds a working service, not a database. Figure 1 shows what Lanark's restore depended on.
+- A restore rebuilds a working service, not a database. Figure 1 shows what Lanark's restore depended on.
 
 ```mermaid
 flowchart TD
@@ -90,7 +95,7 @@ Turn the tree into a **recovery kit** list, and check each item at every drill:
 
 *Table 1: The recovery kit for one service, with the gaps Lanark's drill found.*
 
-Keys deserve special care. Losing an encryption key makes every backup it protects unreadable for good. Treat key availability in the recovery account as part of the backup.
+- Keys deserve special care. Losing an encryption key makes every backup it protects unreadable for good. Treat key availability in the recovery account as part of the backup.
 
 ## Restore drills
 

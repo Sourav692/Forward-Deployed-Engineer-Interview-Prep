@@ -3,9 +3,13 @@
 
 ## Start with the promotion case that described four good projects
 
-Tom was a senior FDE at Dunholme Systems, an AI platform company. In two years he led four engagements, including Sedbergh Health and Wigton Ports. Every sponsor renewed, and two asked for him again by name. His manager put him forward for staff, and the committee turned the case down: "Strong delivery. All the impact we can find sits inside engagements Tom led. We could not find evidence of scope beyond them." Tom had done more than that. He had written the release rollback checklist other teams copied, and he had spent a month helping a struggling team at a third customer. None of it was in the case, because none of it was written down, and nobody on the committee had seen it.
+- Tom was a senior FDE at Dunholme Systems, an AI platform company. In two years he led four engagements, including Sedbergh Health and Wigton Ports. Every sponsor renewed, and two asked for him again by name.
+- His manager put him forward for staff, and the committee turned the case down: "Strong delivery. All the impact we can find sits inside engagements Tom led.
+- We could not find evidence of scope beyond them." Tom had done more than that.
+- He had written the release rollback checklist other teams copied, and he had spent a month helping a struggling team at a third customer.
+- None of it was in the case, because none of it was written down, and nobody on the committee had seen it.
 
-Call this **the excellent-delivery plateau**: a record of strong engagements that proves you are a very good senior FDE, and nothing more.
+- Call this **the excellent-delivery plateau**: a record of strong engagements that proves you are a very good senior FDE, and nothing more.
 
 > **What you'll learn**
 >
@@ -39,7 +43,8 @@ flowchart LR
 
 ## Choosing work with staff scope
 
-Will Larson warns against two traps when choosing work. **Snacking** is easy, low-impact work that feels productive. **Preening** is visible work that looks good but changes little. FDEs fall into a third: taking one more engagement because the customer is happy and asked for you.
+- Will Larson warns against two traps when choosing work. **Snacking** is easy, low-impact work that feels productive. **Preening** is visible work that looks good but changes little.
+- FDEs fall into a third: taking one more engagement because the customer is happy and asked for you.
 
 Better sources of staff-scope work are close at hand:
 
@@ -57,13 +62,15 @@ Better sources of staff-scope work are close at hand:
 
 *Table 1: The same quarter spent four ways. Work that looks busy is often work only you could do, which is the opposite of scope.*
 
-Agree the choice with your manager. Say what you will step back from to make room, so the trade is visible.
+- Agree the choice with your manager. Say what you will step back from to make room, so the trade is visible.
 
 ## Writing the evidence down as you go
 
-Committees read documents, not memories. Keep an **impact log**: a short entry each time your work changes something beyond your own engagement. Each entry names what you did, who or what changed, the numbers and someone who can confirm it.
+- Committees read documents, not memories. Keep an **impact log**: a short entry each time your work changes something beyond your own engagement.
+- Each entry names what you did, who or what changed, the numbers and someone who can confirm it.
 
-Larson's advice is to put your promotion packet together long before you are nominated, and use it to focus your work and your conversations with your manager. Written early, it shows the gaps in your evidence while there is still time to close them. The impact log feeds that packet.
+- Larson's advice is to put your promotion packet together long before you are nominated, and use it to focus your work and your conversations with your manager.
+- Written early, it shows the gaps in your evidence while there is still time to close them. The impact log feeds that packet.
 
 <div class="learning-widget evidence-switcher" id="evidence-switcher">
 <p class="widget-intro">Tom's second attempt covered the same twelve months. Compare two ways of writing the same quarter.</p>
@@ -76,19 +83,24 @@ Larson's advice is to put your promotion packet together long before you are nom
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The second write-up does not inflate anything. It records the effect of work Tom had already done, and it names people a committee can ask. Tom's second case passed.
+- The second write-up does not inflate anything. It records the effect of work Tom had already done, and it names people a committee can ask. Tom's second case passed.
 
 ## Mentors and sponsors
 
-A **mentor** advises you: how to approach a problem, what the bar looks like, how to read a situation. A **sponsor** speaks for you in rooms you are not in: the calibration meeting, the planning session, the conversation about who leads the next hard engagement. Larson's guidance on getting the title where you already work includes activating your internal sponsors.
+- A **mentor** advises you: how to approach a problem, what the bar looks like, how to read a situation.
+- A **sponsor** speaks for you in rooms you are not in: the calibration meeting, the planning session, the conversation about who leads the next hard engagement.
+- Larson's guidance on getting the title where you already work includes activating your internal sponsors.
 
-Sponsors come from people who have seen your work at scope. Your manager is the first. A product leader who accepted your platform proposal, or a sponsor at a customer who saw you fix a problem other teams had caused, can be stronger, because their view is independent.
+- Sponsors come from people who have seen your work at scope. Your manager is the first.
+- A product leader who accepted your platform proposal, or a sponsor at a customer who saw you fix a problem other teams had caused, can be stronger, because their view is independent.
 
-Make it easy for them. Share your impact log with your manager each quarter. Tell a likely sponsor what you are aiming for and ask what evidence they would need to argue for you.
+- Make it easy for them. Share your impact log with your manager each quarter. Tell a likely sponsor what you are aiming for and ask what evidence they would need to argue for you.
 
 ## Other paths from senior FDE
 
-Staff FDE is one path, not the only one. Some senior FDEs move into product engineering, carrying field evidence into the roadmap. Some become engineering managers of FDE teams, where growing people is the whole job. Some take a solutions or field architecture role with less delivery and more design across customers. Each uses the same skills in a different mix. Choose by the work you want to do most days, not by title.
+- Staff FDE is one path, not the only one. Some senior FDEs move into product engineering, carrying field evidence into the roadmap. Some become engineering managers of FDE teams, where growing people is the whole job.
+- Some take a solutions or field architecture role with less delivery and more design across customers. Each uses the same skills in a different mix.
+- Choose by the work you want to do most days, not by title.
 
 ## Limits of this lesson
 

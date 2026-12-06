@@ -17,7 +17,12 @@ tags: [testing, contract tests, fixtures, mocks, failure injection, test data]
 
 ## Start with the green mock
 
-Rydal Water, a water company, reads 210,000 smart meters through a vendor's platform. Sana, the forward deployed engineer, built an import that pulls daily readings and texts any home whose use jumps far above its normal pattern, and wrote 340 tests for it, all green. Most called a mock of the vendor's API written from the vendor's documentation in March. In September, the vendor rolled out a meter model that reported litres instead of cubic metres, with a new `unit` field to say so. The mock had no `unit` field, the import read 1,240 litres as 1,240 cubic metres, and overnight 3,100 households were warned of a major leak. The tests had checked the code against a picture of the vendor that had stopped being true. Call this **the green mock**.
+- Rydal Water, a water company, reads 210,000 smart meters through a vendor's platform.
+- Sana, the forward deployed engineer, built an import that pulls daily readings and texts any home whose use jumps far above its normal pattern, and wrote 340 tests for it, all green.
+- Most called a mock of the vendor's API written from the vendor's documentation in March.
+- In September, the vendor rolled out a meter model that reported litres instead of cubic metres, with a new `unit` field to say so.
+- The mock had no `unit` field, the import read 1,240 litres as 1,240 cubic metres, and overnight 3,100 households were warned of a major leak.
+- The tests had checked the code against a picture of the vendor that had stopped being true. Call this **the green mock**.
 
 > **What you'll learn**
 >
@@ -29,7 +34,7 @@ Rydal Water, a water company, reads 210,000 smart meters through a vendor's plat
 
 ## Four kinds of test, four kinds of failure
 
-Each kind of test answers a different question. A good plan uses each where it is cheapest to catch a given failure.
+- Each kind of test answers a different question. A good plan uses each where it is cheapest to catch a given failure.
 
 | Test | Checks | Catches | Cost | Rydal example |
 | --- | --- | --- | --- | --- |
@@ -40,9 +45,10 @@ Each kind of test answers a different question. A good plan uses each where it i
 
 *Table 1: Four kinds of test and the failures each is cheapest at catching.*
 
-The usual shape is many unit tests, fewer integration and contract tests, and a handful of end-to-end tests for the journeys that matter most. Martin Fowler's site describes this as the test pyramid. The shape is a guide, not a target: in integration-heavy FDE work, contract and integration tests often catch more real failures than extra unit tests do.
+- The usual shape is many unit tests, fewer integration and contract tests, and a handful of end-to-end tests for the journeys that matter most. Martin Fowler's site describes this as the test pyramid.
+- The shape is a guide, not a target: in integration-heavy FDE work, contract and integration tests often catch more real failures than extra unit tests do.
 
-Figure 1 shows where each kind of test sits in Rydal's import.
+- Figure 1 shows where each kind of test sits in Rydal's import.
 
 ```mermaid
 flowchart LR
@@ -58,7 +64,8 @@ flowchart LR
 
 ## Fixtures from the customer's messy data
 
-A **fixture** is fixed test data that a test runs against. Fixtures written by the team from imagination are tidy. The customer's data is not. Build fixtures from anonymised samples of real exports, and add one fixture for every kind of mess you find.
+- A **fixture** is fixed test data that a test runs against. Fixtures written by the team from imagination are tidy. The customer's data is not.
+- Build fixtures from anonymised samples of real exports, and add one fixture for every kind of mess you find.
 
 | Mess | Example at Rydal | What the test checks |
 | --- | --- | --- |
@@ -70,11 +77,13 @@ A **fixture** is fixed test data that a test runs against. Fixtures written by t
 
 *Table 2: Fixtures built from messy data, one per kind of failure seen in real exports.*
 
-Ask the customer for a sample early, under their data rules, and anonymise it before it enters the test suite. Every production incident caused by bad data becomes a new fixture. The same mess then never breaks the import twice.
+- Ask the customer for a sample early, under their data rules, and anonymise it before it enters the test suite. Every production incident caused by bad data becomes a new fixture.
+- The same mess then never breaks the import twice.
 
 ## Mocks that drift from the vendor
 
-A **mock** stands in for a real service during tests. It makes tests fast and repeatable, and it is often the only option when the vendor has no test environment. Its weakness is that it records what you believed about the vendor on the day you wrote it.
+- A **mock** stands in for a real service during tests. It makes tests fast and repeatable, and it is often the only option when the vendor has no test environment.
+- Its weakness is that it records what you believed about the vendor on the day you wrote it.
 
 Three habits keep a mock honest:
 
@@ -99,7 +108,7 @@ The switcher replays Rydal's September change under each level of protection.
 
 ## Malformed rows and an unavailable service
 
-Two failures arrive in every real integration, and both deserve tests of their own.
+- Two failures arrive in every real integration, and both deserve tests of their own.
 
 **Malformed rows.** One bad row should not block 200,000 good ones. Validate each row, load the valid ones and **quarantine** the rest: store them with the reason they failed, count them, and show the count to an operator who can fix or dismiss them. Set a limit too. If more than 2% of a file fails, stop and alert, because that usually means the format changed, not that the data got worse. Test both sides: a file with 3 bad rows loads with 3 in quarantine, and a file with 30% bad rows stops. The code for per-row validation and quarantine is in [data handling for real exports](../working-in-customer-code/data-handling-for-real-exports.md).
 
@@ -113,7 +122,7 @@ Two failures arrive in every real integration, and both deserve tests of their o
 
 ## Failure injection
 
-Some failures are hard to reach with ordinary tests: a vendor that answers in 25 seconds instead of 200 milliseconds, a database that drops connections, a disk that fills up. **Failure injection** causes these on purpose, in a controlled environment, and checks the system behaves as designed.
+- Some failures are hard to reach with ordinary tests: a vendor that answers in 25 seconds instead of 200 milliseconds, a database that drops connections, a disk that fills up. **Failure injection** causes these on purpose, in a controlled environment, and checks the system behaves as designed.
 
 Start small and in a test environment:
 

@@ -17,7 +17,8 @@ tags: [practice, interview, integration, partner API, versioning, bulk transfer]
 
 ## How to use this practice
 
-These questions ask you to change a partner API safely or to plan a large transfer from a short brief. Answer aloud as if at a whiteboard. For API changes, say what partners see and when. For transfers, work through the numbers before you describe the design. Then compare with the outline. The concept questions sit in each lesson's Interview angle.
+- These questions ask you to change a partner API safely or to plan a large transfer from a short brief. Answer aloud as if at a whiteboard. For API changes, say what partners see and when.
+- For transfers, work through the numbers before you describe the design. Then compare with the outline. The concept questions sit in each lesson's Interview angle.
 
 Give yourself five minutes for each question before opening the outline.
 

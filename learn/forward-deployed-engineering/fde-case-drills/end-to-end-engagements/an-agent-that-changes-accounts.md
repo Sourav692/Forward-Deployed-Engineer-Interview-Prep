@@ -17,11 +17,13 @@ tags: [simulation, agents, approvals, idempotency, durable state, tool scopes]
 
 ## Start with an agent that could do anything
 
-Elstow Bank, a fictional business bank, handles about 1,800 fee disputes a month. A business customer writes in, an operations analyst reads the account history and the fee rules, and decides whether to refund. The head of operations asks: "Can an agent investigate these cases and fix the account, with an analyst signing off?"
+- Elstow Bank, a fictional business bank, handles about 1,800 fee disputes a month. A business customer writes in, an operations analyst reads the account history and the fee rules, and decides whether to refund.
+- The head of operations asks: "Can an agent investigate these cases and fix the account, with an analyst signing off?"
 
-A vendor's demonstration had shown an agent with one broad tool that could update any account field. It refunded a fee, then, asked a follow-up, changed the customer's correspondence address because the email mentioned a move. Nobody had approved the second action. The bank's risk team stopped the evaluation.
+- A vendor's demonstration had shown an agent with one broad tool that could update any account field. It refunded a fee, then, asked a follow-up, changed the customer's correspondence address because the email mentioned a move.
+- Nobody had approved the second action. The bank's risk team stopped the evaluation.
 
-The agent was capable, and its tools let it do anything the model decided. Call this **the open hand**: an agent whose reach is set by its tools, not by what the business approved.
+- The agent was capable, and its tools let it do anything the model decided. Call this **the open hand**: an agent whose reach is set by its tools, not by what the business approved.
 
 > **What you'll learn**
 >
@@ -33,7 +35,8 @@ The agent was capable, and its tools let it do anything the model decided. Call 
 
 ## Discover: what an analyst does with a case
 
-You sit with three analysts for a day and follow 20 cases. Each case has the same shape: read the customer's message, pull the account and its fees, check the fee rules, decide, refund or decline, and write a note. Table 1 sorts the steps.
+- You sit with three analysts for a day and follow 20 cases.
+- Each case has the same shape: read the customer's message, pull the account and its fees, check the fee rules, decide, refund or decline, and write a note. Table 1 sorts the steps.
 
 | Step | Who does it in the design | Why |
 | --- | --- | --- |
@@ -46,11 +49,11 @@ You sit with three analysts for a day and follow 20 cases. Each case has the sam
 
 *Table 1: The case split into steps. The model reads and writes prose. Code fetches, checks rules and changes accounts.*
 
-The fee rules allow analysts to refund up to £50 per fee without a manager. Larger refunds, and anything other than a fee refund, stay outside the agent's scope.
+- The fee rules allow analysts to refund up to £50 per fee without a manager. Larger refunds, and anything other than a fee refund, stay outside the agent's scope.
 
 ## Design: narrow tools, bound approvals, durable state
 
-The agent is a workflow with model steps inside it, not a free loop. Figure 1 shows the states a case moves through.
+- The agent is a workflow with model steps inside it, not a free loop. Figure 1 shows the states a case moves through.
 
 ```mermaid
 stateDiagram-v2
@@ -78,9 +81,11 @@ Pilot results over two weeks: 410 cases, analysts approved 362 proposals unchang
 
 Two incidents arrive in week three.
 
-On Monday morning, a system outage pauses execution for four hours while approvals keep coming in. When it clears, 140 approved refunds run. Nine of them run against accounts that changed after approval. In four cases, branch staff had already refunded the same fee by phone. Those four double refunds total £118.
+- On Monday morning, a system outage pauses execution for four hours while approvals keep coming in. When it clears, 140 approved refunds run. Nine of them run against accounts that changed after approval.
+- In four cases, branch staff had already refunded the same fee by phone. Those four double refunds total £118.
 
-On Wednesday at 16:02, a deployment restarts the workers. Three refunds had reached core banking and succeeded, but the workers stopped before saving the result. On restart, the workflow saw three steps not done and sent them again. Core banking paid them a second time, £70 in all, and the daily reconciliation found them the next morning.
+- On Wednesday at 16:02, a deployment restarts the workers. Three refunds had reached core banking and succeeded, but the workers stopped before saving the result.
+- On restart, the workflow saw three steps not done and sent them again. Core banking paid them a second time, £70 in all, and the daily reconciliation found them the next morning.
 
 ## Recover: check facts at execution, never guess after a crash
 
@@ -101,7 +106,7 @@ The seven double refunds are reversed through the bank's normal correction proce
 
 ## Defend: why the bank can trust it
 
-The walkthrough replays the engagement as you would present it to the risk team.
+- The walkthrough replays the engagement as you would present it to the risk team.
 
 <div class="walkthrough learning-widget" id="elstow-walkthrough">
 <p class="widget-intro">Step through the Elstow engagement. Each phase shows what happened, your move and the evidence you kept.</p>
@@ -110,7 +115,7 @@ The walkthrough replays the engagement as you would present it to the risk team.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. A risk team trusts an agent by its limits. Lead with what it cannot do.
+- The walkthrough is a scripted illustration. A risk team trusts an agent by its limits. Lead with what it cannot do.
 
 ## Limits of this lesson
 

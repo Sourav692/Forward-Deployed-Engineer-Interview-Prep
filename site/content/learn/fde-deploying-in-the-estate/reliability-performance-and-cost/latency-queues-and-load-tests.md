@@ -3,7 +3,11 @@
 
 ## Start with the average that hid the queue
 
-Mossgiel Retail opened its winter sale at 09:00. The operations dashboard showed the order API's average response time steady at 120 ms all morning, yet 1 in 50 customers waited over a second at checkout, and the stock-update queue held 28,500 messages by 09:05. The consumers' CPU sat at 15 per cent, so nobody added capacity, and shop staff saw items sell out that the website still showed in stock. Ceri, the forward deployed engineer, was asked why the dashboard said everything was fine. Call this **the average that hid the queue**: a mean that stayed flat while the slowest requests and the backlog grew, and a CPU graph that pointed away from the real limit.
+- Mossgiel Retail opened its winter sale at 09:00.
+- The operations dashboard showed the order API's average response time steady at 120 ms all morning, yet 1 in 50 customers waited over a second at checkout, and the stock-update queue held 28,500 messages by 09:05.
+- The consumers' CPU sat at 15 per cent, so nobody added capacity, and shop staff saw items sell out that the website still showed in stock.
+- Ceri, the forward deployed engineer, was asked why the dashboard said everything was fine.
+- Call this **the average that hid the queue**: a mean that stayed flat while the slowest requests and the backlog grew, and a CPU graph that pointed away from the real limit.
 
 > **What you'll learn**
 >
@@ -15,7 +19,8 @@ Mossgiel Retail opened its winter sale at 09:00. The operations dashboard showed
 
 ## Percentiles, not averages
 
-A **percentile** is the latency below which a share of requests fall. The p50 is the median, and the p99 is the time that 99 in 100 requests beat. Averages blend fast and slow requests into a number nobody experienced.
+- A **percentile** is the latency below which a share of requests fall. The p50 is the median, and the p99 is the time that 99 in 100 requests beat.
+- Averages blend fast and slow requests into a number nobody experienced.
 
 | Morning | Requests | Average | p50 | p99 |
 | --- | --- | --- | --- | --- |
@@ -24,7 +29,9 @@ A **percentile** is the latency below which a share of requests fall. The p50 is
 
 *Table 1: The same average, two very different experiences. Twenty slow checkouts in a thousand are invisible in the mean.*
 
-The tail matters more than its share suggests. A page that makes 10 backend calls waits for the slowest. If each call has a 1 in 100 chance of being slow, the page is slow about 1 − 0.99¹⁰ ≈ 9.6 per cent of the time. Set targets on p95 or p99, and alert on them.
+- The tail matters more than its share suggests. A page that makes 10 backend calls waits for the slowest.
+- If each call has a 1 in 100 chance of being slow, the page is slow about 1 − 0.99¹⁰ ≈ 9.6 per cent of the time.
+- Set targets on p95 or p99, and alert on them.
 
 ## Little's law
 
@@ -38,9 +45,10 @@ That last line explains the low CPU. The consumers were waiting, not working. Th
 
 ## How long the queue takes to drain
 
-A queue grows when arrivals beat capacity and shrinks at the difference when capacity wins. Mossgiel raised the stock consumers' concurrency so they handle 50 a second, then replayed the sale morning in a test.
+- A queue grows when arrivals beat capacity and shrinks at the difference when capacity wins. Mossgiel raised the stock consumers' concurrency so they handle 50 a second, then replayed the sale morning in a test.
 
-From 09:00 to 09:05, 120 updates arrived each second. The backlog grew by 70 a second for 300 seconds, 21,000 messages. A message arriving at 09:05 waits behind all of them: 21,000 ÷ 50 = 420 s, 7 minutes. How fast the backlog clears depends on what arrives afterwards.
+- From 09:00 to 09:05, 120 updates arrived each second. The backlog grew by 70 a second for 300 seconds, 21,000 messages.
+- A message arriving at 09:05 waits behind all of them: 21,000 ÷ 50 = 420 s, 7 minutes. How fast the backlog clears depends on what arrives afterwards.
 
 <div class="learning-widget evidence-switcher" id="drain-switcher">
 <p class="widget-intro">A backlog of 21,000 messages. Consumers handle 50 a second. Choose the arrival rate after the burst.</p>
@@ -55,7 +63,7 @@ From 09:00 to 09:05, 120 updates arrived each second. The backlog grew by 70 a s
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Drain time is backlog ÷ (capacity − arrivals). When the bracket is small, recovery is slow. When it is zero or negative, the queue never recovers.
+- Drain time is backlog ÷ (capacity − arrivals). When the bracket is small, recovery is slow. When it is zero or negative, the queue never recovers.
 
 ## Backpressure
 
@@ -93,7 +101,7 @@ A load test at a steady average rate tells you little about a sale morning. Test
 
 *Table 2: A load-test suite. Each test has a pass rule written before it runs.*
 
-Inject the impairment with a fault proxy or a stub of the dependency, not by hoping it happens. Measure percentiles, queue depth, pool waits, error rates and the time to recover after the burst ends. Use production-shaped data, because cache hits and query plans change with it. The T1.3 lesson on [degrading gracefully and load testing](/learn/engineering-foundations/cloud-containers-deployment/degrade-gracefully-and-load-test) shows a mock model endpoint for AI services. To turn the results into instance and database sizes, see [sizing compute, storage and databases from measurements](/learn/fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices#sizing-compute-storage-and-databases-from-measurements).
+- Inject the impairment with a fault proxy or a stub of the dependency, not by hoping it happens. Measure percentiles, queue depth, pool waits, error rates and the time to recover after the burst ends. Use production-shaped data, because cache hits and query plans change with it. The T1.3 lesson on [degrading gracefully and load testing](/learn/engineering-foundations/cloud-containers-deployment/degrade-gracefully-and-load-test) shows a mock model endpoint for AI services. To turn the results into instance and database sizes, see [sizing compute, storage and databases from measurements](/learn/fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices#sizing-compute-storage-and-databases-from-measurements).
 
 ## Limits of this lesson
 

@@ -3,7 +3,7 @@
 
 ## How to use this practice
 
-These questions ask you to design part of a pipeline from a short brief. Answer aloud as if at a whiteboard, sketch the tables or the flow, and work through the numbers. Then compare with the outline. The backfill question sits in the [backfills while live](/learn/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live) lesson's Interview angle.
+- These questions ask you to design part of a pipeline from a short brief. Answer aloud as if at a whiteboard, sketch the tables or the flow, and work through the numbers. Then compare with the outline. The backfill question sits in the [backfills while live](/learn/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live) lesson's Interview angle.
 
 Every customer and figure below is fictional.
 

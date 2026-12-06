@@ -3,7 +3,11 @@
 
 ## Start with the overpaid claim
 
-Pelham Insurance, a home insurer, reviews every claim a model has read before paying it, on a review screen that Marcus, the forward deployed engineer, built to save whatever arrived last. One morning a water-damage claim arrived with a proposed payout of £4,200, and two handlers opened it within a minute of each other. Aisha spotted that the model had missed the £400 excess and the depreciation on a five-year-old carpet, corrected the payout to £2,400 and saved at 10:14:02. Ben, still looking at the version he had loaded earlier, approved at 10:14:09. His approval wrote the whole record back, £4,200 included, over Aisha's correction, and Pelham paid £1,800 too much. The record showed only "last modified by Ben", so Aisha's correction left no trace. Call this **the silent overwrite**.
+- Pelham Insurance, a home insurer, reviews every claim a model has read before paying it, on a review screen that Marcus, the forward deployed engineer, built to save whatever arrived last.
+- One morning a water-damage claim arrived with a proposed payout of £4,200, and two handlers opened it within a minute of each other.
+- Aisha spotted that the model had missed the £400 excess and the depreciation on a five-year-old carpet, corrected the payout to £2,400 and saved at 10:14:02.
+- Ben, still looking at the version he had loaded earlier, approved at 10:14:09. His approval wrote the whole record back, £4,200 included, over Aisha's correction, and Pelham paid £1,800 too much.
+- The record showed only "last modified by Ben", so Aisha's correction left no trace. Call this **the silent overwrite**.
 
 > **What you'll learn**
 >
@@ -15,7 +19,7 @@ Pelham Insurance, a home insurer, reviews every claim a model has read before pa
 
 ## The review queue
 
-A **review queue** is the list of items waiting for a person's decision. Three design choices shape it.
+- A **review queue** is the list of items waiting for a person's decision. Three design choices shape it.
 
 **What enters the queue.** Not every item needs a person. Pelham routes a claim to review when the model's extraction fails a business check, when its confidence is below a threshold measured on past claims, or when the payout is over £1,000. Everything else is paid automatically and sampled for quality. The thresholds come from measured error, not intuition.
 
@@ -23,7 +27,7 @@ A **review queue** is the list of items waiting for a person's decision. Three d
 
 **Who works each item.** A handler takes the next item, and the queue marks it as theirs. This is the first defence against two people working on the same claim.
 
-Each item moves through a small set of states. Figure 1 shows Pelham's.
+- Each item moves through a small set of states. Figure 1 shows Pelham's.
 
 ```mermaid
 stateDiagram-v2
@@ -43,7 +47,8 @@ stateDiagram-v2
 
 ## Corrections are data
 
-When Aisha changes £4,200 to £2,400, the system should keep both numbers. Store each correction as its own record: the field, the original value, the new value, who changed it, when, and a reason chosen from a short list, such as "excess not applied" or "depreciation missed".
+- When Aisha changes £4,200 to £2,400, the system should keep both numbers.
+- Store each correction as its own record: the field, the original value, the new value, who changed it, when, and a reason chosen from a short list, such as "excess not applied" or "depreciation missed".
 
 This pays three times:
 
@@ -55,9 +60,10 @@ Never write the correction over the model's output and lose the original. That t
 
 ## Two reviewers, one record
 
-The queue's assignment reduces collisions, but it does not stop them. A supervisor can open any claim, and a handler can keep an old tab open. Pelham's failure is the classic **lost update**: two people read the same version, both change it, and the second save silently discards the first.
+- The queue's assignment reduces collisions, but it does not stop them. A supervisor can open any claim, and a handler can keep an old tab open.
+- Pelham's failure is the classic **lost update**: two people read the same version, both change it, and the second save silently discards the first.
 
-There are three common designs. The switcher compares them on Pelham's morning.
+- There are three common designs. The switcher compares them on Pelham's morning.
 
 <div class="learning-widget evidence-switcher" id="pelham-concurrency-switcher">
 <p class="widget-intro">Aisha saves a corrected payout of £2,400 at 10:14:02. Ben approves from a stale screen showing £4,200 at 10:14:09. Compare what each design does with Ben's request.</p>
@@ -72,15 +78,17 @@ There are three common designs. The switcher compares them on Pelham's morning.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The **lease** is a form of pessimistic locking: the item belongs to one person for a fixed time. Use an expiry, or one handler's closed laptop blocks the claim all day.
+- The **lease** is a form of pessimistic locking: the item belongs to one person for a fixed time. Use an expiry, or one handler's closed laptop blocks the claim all day.
 
-The **version check** is optimistic concurrency. Every record carries a version number that changes on each save. A save or approval states the version it was based on, and the server refuses it if the record has moved on. Martin Fowler's catalogue calls this an optimistic offline lock. Over HTTP, the same idea uses an ETag and an If-Match header, and the server answers 412 Precondition Failed when they do not match.
+- The **version check** is optimistic concurrency. Every record carries a version number that changes on each save.
+- A save or approval states the version it was based on, and the server refuses it if the record has moved on. Martin Fowler's catalogue calls this an optimistic offline lock.
+- Over HTTP, the same idea uses an ETag and an If-Match header, and the server answers 412 Precondition Failed when they do not match.
 
-Pelham uses both. The lease keeps two handlers apart in normal work, and the version check catches the cases the lease misses, such as a supervisor or a stale tab.
+- Pelham uses both. The lease keeps two handlers apart in normal work, and the version check catches the cases the lease misses, such as a supervisor or a stale tab.
 
 ## Approval bound to the exact version
 
-An approval is a decision about specific content. Record it as "Ben approved version 8 of claim 55210, payout £2,400", never as a flag on whatever the claim says later. If anything changes after approval, the approval no longer applies and the claim returns for review. An agent's tool call needs the same binding, by a hash of its arguments, as [agents that touch business systems](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems) shows.
+- An approval is a decision about specific content. Record it as "Ben approved version 8 of claim 55210, payout £2,400", never as a flag on whatever the claim says later. If anything changes after approval, the approval no longer applies and the claim returns for review. An agent's tool call needs the same binding, by a hash of its arguments, as [agents that touch business systems](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems) shows.
 
 Two further rules protect money and reputations:
 
@@ -89,7 +97,9 @@ Two further rules protect money and reputations:
 
 ## Audit history
 
-An **audit history** answers, for any record and any moment, who did what, when, and why. Build it as an append-only list of events: claim created by the model, field changed by a person, claim approved, payment sent. Each event records the actor, the time, the before and after values, and the reason.
+- An **audit history** answers, for any record and any moment, who did what, when, and why.
+- Build it as an append-only list of events: claim created by the model, field changed by a person, claim approved, payment sent.
+- Each event records the actor, the time, the before and after values, and the reason.
 
 Three properties make it trustworthy:
 

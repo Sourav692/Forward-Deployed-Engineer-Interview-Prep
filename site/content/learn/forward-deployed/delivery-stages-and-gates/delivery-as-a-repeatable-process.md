@@ -3,7 +3,10 @@
 
 ## Start with the second customer
 
-An FDE delivered a support agent for a first customer in twelve days, working evenings with one other engineer, writing three connectors from scratch and hand-tuning every prompt. The sponsor was delighted, and sales promised the same two weeks to the next customer. The second customer had a different ticketing tool and a different knowledge base, and nothing from the first build fitted without rework. The same two engineers were still supporting the first customer. Day 14 passed with the connectors half written and no agreed success metric. Call this **the heroic first delivery**: a schedule met once by effort, and promised again as if it were a process.
+- An FDE delivered a support agent for a first customer in twelve days, working evenings with one other engineer, writing three connectors from scratch and hand-tuning every prompt.
+- The sponsor was delighted, and sales promised the same two weeks to the next customer.
+- The second customer had a different ticketing tool and a different knowledge base, and nothing from the first build fitted without rework. The same two engineers were still supporting the first customer.
+- Day 14 passed with the connectors half written and no agreed success metric. Call this **the heroic first delivery**: a schedule met once by effort, and promised again as if it were a process.
 
 > **What you'll learn**
 >
@@ -14,9 +17,13 @@ An FDE delivered a support agent for a first customer in twelve days, working ev
 
 ## Design the assembly line, not the agent
 
-The prompt comes from the DevRev interview preparation guide: design a delivery framework that takes a customer from a scoping doc to a deployed AI agent in under two weeks. In plain terms, a new customer arrives on day 0 with a rough page of what they want. By day 14 a real agent must be live in production for them. And it must get there the same reliable way every time, not through a fresh round of heroics per customer.
+- The prompt comes from the DevRev interview preparation guide: design a delivery framework that takes a customer from a scoping doc to a deployed AI agent in under two weeks.
+- In plain terms, a new customer arrives on day 0 with a rough page of what they want. By day 14 a real agent must be live in production for them.
+- And it must get there the same reliable way every time, not through a fresh round of heroics per customer.
 
-This is a process and operating-model problem, not a software architecture problem. The instinct "there is nothing to build, it is a process diagram" is wrong. The prep guide asks for an answer as a system with inputs, stages, artefacts, gates and metrics. A system with stages and gates is a state machine, and a state machine is code. The repository's delivery framework treats it with the same discipline as the RAG (retrieval-augmented generation) and agent-platform designs.
+- This is a process and operating-model problem, not a software architecture problem. The instinct "there is nothing to build, it is a process diagram" is wrong.
+- The prep guide asks for an answer as a system with inputs, stages, artefacts, gates and metrics. A system with stages and gates is a state machine, and a state machine is code.
+- The repository's delivery framework treats it with the same discipline as the RAG (retrieval-augmented generation) and agent-platform designs.
 
 ## Make speed a side effect of reuse
 
@@ -43,13 +50,14 @@ A weak answer draws seven boxes, scoping to data to build to test to launch, and
 
 *Table 1: The seven stages of the two-week delivery and the checkable fact that ends each.*
 
-The order is not optional. Each stage feeds the next. Configuration cannot use data that is not connected. Evaluation cannot use a golden set nobody signed off. Limited production cannot start without a tested way to undo it.
+- The order is not optional. Each stage feeds the next. Configuration cannot use data that is not connected. Evaluation cannot use a golden set nobody signed off.
+- Limited production cannot start without a tested way to undo it.
 
-Shadow mode and limited production form a two-step trust ladder. Shadow mode watches and decides without acting. Limited production acts with a human approving. Both exist for one reason: a system's first real action should never also be the first time nobody is watching.
+- Shadow mode and limited production form a two-step trust ladder. Shadow mode watches and decides without acting. Limited production acts with a human approving. Both exist for one reason: a system's first real action should never also be the first time nobody is watching.
 
 ## Refuse at intake rather than start a bad clock
 
-Intake checks three things: measurable success metrics, an assigned SME and named data sources. If any check fails, intake refuses outright. No engagement record is created and no clock starts. Figure 1 shows the flow.
+- Intake checks three things: measurable success metrics, an assigned SME and named data sources. If any check fails, intake refuses outright. No engagement record is created and no clock starts.
 
 ```mermaid
 flowchart TB
@@ -71,15 +79,16 @@ flowchart TB
 
 *Figure 1: Intake refuses before any clock starts. One engagement record carries the state through every stage.*
 
-A two-week clock started against a goal nobody can measure is worse than no clock at all. It is the delivery equivalent of refusing to index a document that has no usable access-control list.
+- A two-week clock started against a goal nobody can measure is worse than no clock at all. It is the delivery equivalent of refusing to index a document that has no usable access-control list.
 
-The engagement record is the single piece of state threaded through every stage. Metrics are computed from its history on demand. The event log records every gate attempt, stage move, escalation and asset pull, allowed or denied.
+- The engagement record is the single piece of state threaded through every stage. Metrics are computed from its history on demand.
+- The event log records every gate attempt, stage move, escalation and asset pull, allowed or denied.
 
 > **Warning: a warning at intake becomes a two-week argument at go/no-go.** If the success metric cannot be measured on day 1, it cannot be judged met on day 14. Refuse, and say which input is missing.
 
 ## Pull from the library before building
 
-Every stage's real work is "get this asset", not "invent it". When a stage needs a connector, prompt template, evaluation harness, guardrail or dashboard, it checks the accelerator library first, as Figure 2 shows.
+- Every stage's real work is "get this asset", not "invent it". When a stage needs a connector, prompt template, evaluation harness, guardrail or dashboard, it checks the accelerator library first, as Figure 2 shows.
 
 ```mermaid
 flowchart LR
@@ -95,7 +104,9 @@ flowchart LR
 
 *Figure 2: Every asset request is either a pull or a logged custom build. Both feed the reuse rate.*
 
-Pulling is the normal case. It costs nothing extra. Building custom is the exception, and each one is logged, because a rising count of custom builds is the early signal that two weeks is about to slip. The reuse rate, reused pulls over total pulls, turns "we mostly reuse the library" from a claim into a number.
+- Pulling is the normal case. It costs nothing extra.
+- Building custom is the exception, and each one is logged, because a rising count of custom builds is the early signal that two weeks is about to slip.
+- The reuse rate, reused pulls over total pulls, turns "we mostly reuse the library" from a claim into a number.
 
 ## Worked example: the Northwind Logistics engagement
 
@@ -106,9 +117,12 @@ Northwind Logistics wants a tier-1 support triage agent over Zendesk, Confluence
 
 Both can be measured from ticket timestamps and edit history, so intake accepts.
 
-Days 1–2 assign the SME and start the security review. Days 3–4 connect the three systems. Days 5–7 pull five of the six needed assets from the library, and one guardrail policy is built custom, giving a reuse rate of 83% (5 of 6). Days 8–9 build and sign off the golden set and measure the baseline. Days 10–11 run in shadow. Days 12–13 act with approval and a tested rollback. Day 14 checks the two metrics against the numbers written on day 1.
+- Days 1–2 assign the SME and start the security review. Days 3–4 connect the three systems.
+- Days 5–7 pull five of the six needed assets from the library, and one guardrail policy is built custom, giving a reuse rate of 83% (5 of 6).
+- Days 8–9 build and sign off the golden set and measure the baseline. Days 10–11 run in shadow. Days 12–13 act with approval and a tested rollback.
+- Day 14 checks the two metrics against the numbers written on day 1.
 
-The schedule held because almost everything was assembled. Every stage boundary was a fact. None was a date.
+- The schedule held because almost everything was assembled. Every stage boundary was a fact. None was a date.
 
 ## Limits of this lesson
 

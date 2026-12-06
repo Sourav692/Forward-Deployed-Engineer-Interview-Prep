@@ -3,7 +3,12 @@
 
 ## Start with the defensive first reply
 
-Selwood Pharmacy, a chain of 120 pharmacies, runs an assistant its FDE built that drafts a short summary of a patient's repeat prescriptions for the pharmacist. It passed every staging test. On the first Monday after go-live, pharmacists in 40 branches saw "Summary unavailable" on every patient, and Selwood's IT manager emailed at 08:50. The FDE checked the dashboards, saw green, and replied at 09:05: "Our service is healthy. This looks like a problem on your network." Then the FDE went quiet and started debugging. Nobody at Selwood heard anything for three hours while queues formed at the counters, and at 12:10 Selwood's operations director phoned the vendor's vice president. The cause was a proxy rule in the branch network, so the FDE was half right, but the customer remembered the reply, not the root cause. Call this **the defensive first reply**: a first message that argued about whose fault it was, before anyone knew, and promised nothing.
+- Selwood Pharmacy, a chain of 120 pharmacies, runs an assistant its FDE built that drafts a short summary of a patient's repeat prescriptions for the pharmacist. It passed every staging test.
+- On the first Monday after go-live, pharmacists in 40 branches saw "Summary unavailable" on every patient, and Selwood's IT manager emailed at 08:50.
+- The FDE checked the dashboards, saw green, and replied at 09:05: "Our service is healthy. This looks like a problem on your network." Then the FDE went quiet and started debugging.
+- Nobody at Selwood heard anything for three hours while queues formed at the counters, and at 12:10 Selwood's operations director phoned the vendor's vice president.
+- The cause was a proxy rule in the branch network, so the FDE was half right, but the customer remembered the reply, not the root cause.
+- Call this **the defensive first reply**: a first message that argued about whose fault it was, before anyone knew, and promised nothing.
 
 > **What you'll learn**
 >
@@ -16,13 +21,16 @@ Selwood Pharmacy, a chain of 120 pharmacies, runs an assistant its FDE built tha
 
 ## Acknowledge before you diagnose
 
-The customer's first message tells you something hurts. Your first reply has one job: show that a named person has it and is working on it. It does not need a cause, and it must not guess one.
+- The customer's first message tells you something hurts. Your first reply has one job: show that a named person has it and is working on it. It does not need a cause, and it must not guess one.
 
-Three things go wrong in first replies. The engineer defends the system ("our service is healthy"), which tells the customer their report is doubted. The engineer blames the estate ("your network"), which starts an argument nobody can settle yet. Or the engineer says nothing until there is an answer, which leaves the customer to fill the silence with the worst story.
+- Three things go wrong in first replies. The engineer defends the system ("our service is healthy"), which tells the customer their report is doubted.
+- The engineer blames the estate ("your network"), which starts an argument nobody can settle yet.
+- Or the engineer says nothing until there is an answer, which leaves the customer to fill the silence with the worst story.
 
-Ownership of the cause is a question for later. Ownership of the problem starts now, and it is yours, because the customer brought it to you. You can own the problem while the cause sits in their proxy, a vendor's API or your own code.
+- Ownership of the cause is a question for later. Ownership of the problem starts now, and it is yours, because the customer brought it to you.
+- You can own the problem while the cause sits in their proxy, a vendor's API or your own code.
 
-The switcher compares Selwood's real first reply with one that would have stabilised the morning.
+- The switcher compares Selwood's real first reply with one that would have stabilised the morning.
 
 <div class="learning-widget evidence-switcher" id="first-reply-switcher">
 <p class="widget-intro">It is 08:55. Selwood's IT manager reports "Summary unavailable" in 40 branches. Your dashboards show no errors.</p>
@@ -35,11 +43,12 @@ The switcher compares Selwood's real first reply with one that would have stabil
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Green dashboards are evidence, but only about what our dashboards measure. Selwood's requests never reached the service, so nothing was there to turn red. Treat a green dashboard during a customer report as a question: what would the customer see that we cannot?
+- Green dashboards are evidence, but only about what our dashboards measure. Selwood's requests never reached the service, so nothing was there to turn red.
+- Treat a green dashboard during a customer report as a question: what would the customer see that we cannot?
 
 ## Ask about the business impact
 
-Before you open a log, find out how bad it is in the customer's terms. Impact decides severity, who joins and how often you update. It also tells you where to look, because the shape of the impact is the first clue.
+- Before you open a log, find out how bad it is in the customer's terms. Impact decides severity, who joins and how often you update. It also tells you where to look, because the shape of the impact is the first clue.
 
 | Question | Why you ask it | Selwood's answer |
 | --- | --- | --- |
@@ -51,15 +60,16 @@ Before you open a log, find out how bad it is in the customer's terms. Impact de
 
 *Table 1: Impact questions for the first conversation. The answers set severity and narrow the search.*
 
-The answer to the first question did most of the work at Selwood. Forty branches failing and 80 working meant the service could not be down. Something those 40 branches shared was different. A later lesson in this module, [isolate the failing boundary](/learn/forward-deployed/debugging-customer-environment/isolate-the-failing-boundary), turns that clue into experiments.
+- The answer to the first question did most of the work at Selwood. Forty branches failing and 80 working meant the service could not be down. Something those 40 branches shared was different. A later lesson in this module, [isolate the failing boundary](/learn/forward-deployed/debugging-customer-environment/isolate-the-failing-boundary), turns that clue into experiments.
 
-Write the answers down where everyone working the problem can see them. The person on the call will forget the numbers once the debugging starts.
+- Write the answers down where everyone working the problem can see them. The person on the call will forget the numbers once the debugging starts.
 
 ## Promise the next update, not the fix
 
-A fix time is a guess. A next-update time is a promise you can keep. Customers judge you on promises kept far more than on how fast the fault clears.
+- A fix time is a guess. A next-update time is a promise you can keep. Customers judge you on promises kept far more than on how fast the fault clears.
 
-Pick a time close enough that the customer does not need to chase. Thirty minutes suits a fault stopping work. Two hours suits one with a workaround in place. Then keep it, even when nothing has changed. "No change yet. We have ruled out our service and are now testing the branch network path with your IT team. Next update 10:00" is a good update. It shows progress, narrows the cause and keeps the customer's trust.
+- Pick a time close enough that the customer does not need to chase. Thirty minutes suits a fault stopping work. Two hours suits one with a workaround in place.
+- Then keep it, even when nothing has changed. "No change yet. We have ruled out our service and are now testing the branch network path with your IT team. Next update 10:00" is a good update. It shows progress, narrows the cause and keeps the customer's trust.
 
 ```mermaid
 flowchart LR
@@ -74,11 +84,12 @@ flowchart LR
 
 *Figure 1: The first hour. Diagnosis starts after the customer knows who owns the problem and when they will hear next.*
 
-The order matters. The steps before diagnosis take ten or fifteen minutes. Skipping them saves those minutes and costs the customer's confidence for the rest of the incident. The [incidents with a customer watching](/learn/fde-deploying-in-the-estate/operating-after-go-live/incidents-with-a-customer-watching) lesson covers severity, roles and update cadence for a declared incident.
+- The order matters. The steps before diagnosis take ten or fifteen minutes. Skipping them saves those minutes and costs the customer's confidence for the rest of the incident. The [incidents with a customer watching](/learn/fde-deploying-in-the-estate/operating-after-go-live/incidents-with-a-customer-watching) lesson covers severity, roles and update cadence for a declared incident.
 
 ## Contain the harm while you look
 
-Stabilising means making the customer's day survivable before the cause is known. At Selwood, the workaround was already happening: pharmacists read the full record. Your job was to make it official, so branch staff stopped retrying and phoning IT.
+- Stabilising means making the customer's day survivable before the cause is known. At Selwood, the workaround was already happening: pharmacists read the full record.
+- Your job was to make it official, so branch staff stopped retrying and phoning IT.
 
 Good containment is reversible and inside the rules you agreed. Options, roughly in order of preference:
 
@@ -124,7 +135,7 @@ flowchart TB
 
 *Table 2: Where a working build breaks in a customer's estate, and the cheapest check for each.*
 
-Selwood's 40 failing branches sat behind a newer branch proxy that blocked the assistant's API host. Head office used the old proxy. The first check in the network row, one call from a failing branch, would have shown it within minutes. The [following a request through the network](/learn/fde-deploying-in-the-estate/networks-and-identity/following-a-request-through-the-network) lesson covers proxies, DNS and TLS in depth.
+- Selwood's 40 failing branches sat behind a newer branch proxy that blocked the assistant's API host. Head office used the old proxy. The first check in the network row, one call from a failing branch, would have shown it within minutes. The [following a request through the network](/learn/fde-deploying-in-the-estate/networks-and-identity/following-a-request-through-the-network) lesson covers proxies, DNS and TLS in depth.
 
 ### Three questions when the customer calls through your SDK
 
@@ -136,7 +147,7 @@ When the customer reaches your service through an SDK or client library you ship
 
 The first two say whether the customer runs something you test. The third brackets the fault in time, ready for the [change timeline](/learn/forward-deployed/debugging-customer-environment/build-the-change-timeline). Support can answer all three only if the SDK reports its version and runtime on every request, for example in the user-agent header, and the service logs it beside the request ID. The trade-off is a little more data per request against hours of asking the customer to look. Report versions, not hostnames or user details.
 
-At Selwood the cause was the network, not a version. Had the 40 failing branches run an older client library instead, those three answers would have shown it in the first call.
+- At Selwood the cause was the network, not a version. Had the 40 failing branches run an older client library instead, those three answers would have shown it in the first call.
 
 ## Limits of this lesson
 

@@ -17,9 +17,10 @@ tags: [practice, interview, integration, connectors, sync, OAuth]
 
 ## How to use this practice
 
-These questions ask you to design a connector or recover one from a short brief. Answer aloud as if at a whiteboard. Sketch the systems, name the owner of each field, and work through the numbers. Then compare with the outline. The concept questions sit in each lesson's Interview angle.
+- These questions ask you to design a connector or recover one from a short brief. Answer aloud as if at a whiteboard. Sketch the systems, name the owner of each field, and work through the numbers.
+- Then compare with the outline. The concept questions sit in each lesson's Interview angle.
 
-The design questions are larger than the lesson questions. Give yourself five minutes for each before opening the outline.
+- The design questions are larger than the lesson questions. Give yourself five minutes for each before opening the outline.
 
 Every customer and figure below is fictional.
 
@@ -85,7 +86,7 @@ Taught in [rate limits, backlogs and two-way sync](rate-limits-backlogs-and-two-
 
 ## Recovery and proof
 
-Taught in [backfills while live](../../fde-building-in-the-estate/customer-data-pipelines/backfills-while-live.md) and [rate limits, backlogs and two-way sync](rate-limits-backlogs-and-two-way-sync.md).
+- Taught in [backfills while live](../../fde-building-in-the-estate/customer-data-pipelines/backfills-while-live.md) and [rate limits, backlogs and two-way sync](rate-limits-backlogs-and-two-way-sync.md).
 
 <details>
 <summary>Practice question 5. Coverack Insurance's nightly sync from its CRM to an assistant's search index failed silently for four nights. How do you recover, and how do you show the business that the index is complete?</summary>

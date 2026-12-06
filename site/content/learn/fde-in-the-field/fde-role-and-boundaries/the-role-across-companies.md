@@ -3,11 +3,13 @@
 
 ## Start with two offers for the same title
 
-Priya, a fictional engineer, holds two offers. Both say "Forward Deployed Engineer". The first company sells a data platform to hospitals. The second sells access to a language model and wants enterprise customers to build on it.
+- Priya, a fictional engineer, holds two offers. Both say "Forward Deployed Engineer". The first company sells a data platform to hospitals.
+- The second sells access to a language model and wants enterprise customers to build on it.
 
-In her first month at the platform company, she would configure the product inside one hospital's network, map their records into its data model and stay with that hospital for most of a year. At the model provider, she would help six customers in a quarter design their first application, write sample code with them and move on once they could carry on alone.
+- In her first month at the platform company, she would configure the product inside one hospital's network, map their records into its data model and stay with that hospital for most of a year.
+- At the model provider, she would help six customers in a quarter design their first application, write sample code with them and move on once they could carry on alone.
 
-Same title, different job. Priya's mistake would be preparing for one and joining the other. Call it **title matching**: judging a role by its name instead of by what it delivers and for how long.
+- Same title, different job. Priya's mistake would be preparing for one and joining the other. Call it **title matching**: judging a role by its name instead of by what it delivers and for how long.
 
 > **What you'll learn**
 >
@@ -18,7 +20,7 @@ Same title, different job. Priya's mistake would be preparing for one and joinin
 
 ## Four employer patterns
 
-The [previous lesson](/learn/fde-in-the-field/fde-role-and-boundaries/what-an-fde-owns) defined the role by what it owns: a working system in use, judged by the customer's outcome. Employers keep that core and change three things around it: what you deploy, how long you stay and how much of the work is selling.
+- The [previous lesson](/learn/fde-in-the-field/fde-role-and-boundaries/what-an-fde-owns) defined the role by what it owns: a working system in use, judged by the customer's outcome. Employers keep that core and change three things around it: what you deploy, how long you stay and how much of the work is selling.
 
 Table 1 compares the four patterns you will meet most.
 
@@ -42,7 +44,7 @@ The patterns pull the role in different directions:
 
 ## A week in the field
 
-Most of an FDE's week is not coding. Table 2 shows a fictional, ordinary week for an FDE at a platform company, three months into an engagement with a regional hospital group.
+- Most of an FDE's week is not coding. Table 2 shows a fictional, ordinary week for an FDE at a platform company, three months into an engagement with a regional hospital group.
 
 | Day | Main work | Where the hours went |
 | --- | --- | --- |
@@ -54,13 +56,13 @@ Most of an FDE's week is not coding. Table 2 shows a fictional, ordinary week fo
 
 *Table 2: An illustrative week. Hours are rounded and show the shape of the work, not a standard.*
 
-Roughly a third of the week is code. The rest is learning how the work runs, getting permission to change things, and telling people what changed. That ratio surprises engineers who expect a coding job with travel.
+- Roughly a third of the week is code. The rest is learning how the work runs, getting permission to change things, and telling people what changed. That ratio surprises engineers who expect a coding job with travel.
 
-The site's [senior FDE's day](/learn/orientation/the-fde-role/a-senior-fdes-day) lesson covers how a senior FDE orders a single day. What changes at staff level, where the work spans many deployments, is covered in [beyond one engagement](/learn/fde-in-the-field/staff-fde-leadership/beyond-one-engagement).
+- The site's [senior FDE's day](/learn/orientation/the-fde-role/a-senior-fdes-day) lesson covers how a senior FDE orders a single day. What changes at staff level, where the work spans many deployments, is covered in [beyond one engagement](/learn/fde-in-the-field/staff-fde-leadership/beyond-one-engagement).
 
 ## Enterprise constraints set the pace
 
-At the start of an engagement, the customer's rules decide how fast you can move, not your typing speed. Figure 1 shows the usual path from signed contract to the first real data in your hands.
+- At the start of an engagement, the customer's rules decide how fast you can move, not your typing speed. Figure 1 shows the usual path from signed contract to the first real data in your hands.
 
 ```mermaid
 flowchart LR

@@ -3,9 +3,12 @@
 
 ## Start with three weeks of "exploring improvements"
 
-At Saltcote Housing, Ruth, the FDE lead on the repairs triage assistant, recommended training a small model on 20,000 past repair jobs to suggest the trade for each new report. The sponsor agreed in week 2, with a target of 85 correct trades in 100. In week 5 the first test on 600 labelled reports scored 71 in 100. The weekly updates for weeks 5, 6 and 7 each said "Model training in progress. Exploring improvements." Each was true. In week 8 a repairs planner mentioned to the sponsor that the assistant "still gets nearly a third of jobs wrong", and the sponsor asked why she was hearing it from a planner.
+- At Saltcote Housing, Ruth, the FDE lead on the repairs triage assistant, recommended training a small model on 20,000 past repair jobs to suggest the trade for each new report.
+- The sponsor agreed in week 2, with a target of 85 correct trades in 100. In week 5 the first test on 600 labelled reports scored 71 in 100.
+- The weekly updates for weeks 5, 6 and 7 each said "Model training in progress. Exploring improvements." Each was true.
+- In week 8 a repairs planner mentioned to the sponsor that the assistant "still gets nearly a third of jobs wrong", and the sponsor asked why she was hearing it from a planner.
 
-Call this **the activity update**: a report of what the team did, which hides what it found.
+- Call this **the activity update**: a report of what the team did, which hides what it found.
 
 > **What you'll learn**
 >
@@ -17,7 +20,8 @@ Call this **the activity update**: a report of what the team did, which hides wh
 
 ## An update says what changed
 
-An update has one job: let the reader know whether to act. A list of activity does not do that. Table 1 shows a shape that does, filled in with what Saltcote's week 5 update should have said.
+- An update has one job: let the reader know whether to act. A list of activity does not do that.
+- Table 1 shows a shape that does, filled in with what Saltcote's week 5 update should have said.
 
 | Part | What it holds | Saltcote, week 5 |
 | --- | --- | --- |
@@ -29,15 +33,17 @@ An update has one job: let the reader know whether to act. A list of activity do
 
 *Table 1: A weekly update. The reader can decide in a minute whether to act.*
 
-Write it in that order. The first two rows alone, written plainly, do most of the work. Keep the same format every week. A change of colour then stands out.
+- Write it in that order. The first two rows alone, written plainly, do most of the work. Keep the same format every week. A change of colour then stands out.
 
 ## Decision notes with a revisit trigger
 
-A **decision note** records one decision: the context, the options considered, what was chosen, the consequences, and when to revisit it. For architecture decisions this is an architecture decision record, taught in [decision records and design reviews](/learn/forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews). The same shape works for any decision a customer will later ask about.
+- A **decision note** records one decision: the context, the options considered, what was chosen, the consequences, and when to revisit it. For architecture decisions this is an architecture decision record, taught in [decision records and design reviews](/learn/forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews). The same shape works for any decision a customer will later ask about.
 
-The field that matters most for bad news is the **revisit trigger**: the result or date that would reopen the decision. Saltcote's week 2 note said "Revisit if the trained model scores below 85 in 100 on the week 5 test." That line turned the week 5 result from an embarrassment into a planned check. The lead did not need to argue that the decision should be reopened. The note already said so.
+- The field that matters most for bad news is the **revisit trigger**: the result or date that would reopen the decision.
+- Saltcote's week 2 note said "Revisit if the trained model scores below 85 in 100 on the week 5 test." That line turned the week 5 result from an embarrassment into a planned check.
+- The lead did not need to argue that the decision should be reopened. The note already said so.
 
-Figure 1 shows how a test result flows into an update when the decision note has a trigger.
+- Figure 1 shows how a test result flows into an update when the decision note has a trigger.
 
 ```mermaid
 flowchart TD
@@ -65,7 +71,9 @@ A delay follows the same pattern: the new range, the cause, what you are doing a
 
 ## When a test disproves your own recommendation
 
-This is harder than an ordinary failed experiment, because you were the one who recommended the approach. At Saltcote, a side test in week 6 had tried a second approach: prompting a general-purpose model with Saltcote's list of trades. It scored 88 in 100 on the same 600 reports. Switching would take about a week and raise running costs from about £600 to about £2,400 a month. The switcher shows three ways the lead could report it.
+- This is harder than an ordinary failed experiment, because you were the one who recommended the approach.
+- At Saltcote, a side test in week 6 had tried a second approach: prompting a general-purpose model with Saltcote's list of trades. It scored 88 in 100 on the same 600 reports.
+- Switching would take about a week and raise running costs from about £600 to about £2,400 a month. The switcher shows three ways the lead could report it.
 
 <div class="learning-widget evidence-switcher" id="disproved-switcher">
 <p class="widget-intro">Week 8, the sponsor's office. The facts are the same in each version: 71 in 100 for the recommended approach, 88 in 100 for the alternative, one week and about £1,800 a month more to switch.</p>
@@ -80,13 +88,15 @@ This is harder than an ordinary failed experiment, because you were the one who 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Owning the recommendation means saying "I recommended" in the first sentence. It does not mean a long apology. The customer needs the result, what it rules out and a new recommendation. Saltcote switched, and after adding examples of its own trade codes the prompted approach reached 92 in 100.
+- Owning the recommendation means saying "I recommended" in the first sentence. It does not mean a long apology. The customer needs the result, what it rules out and a new recommendation.
+- Saltcote switched, and after adding examples of its own trade codes the prompted approach reached 92 in 100.
 
 > **Key distinction:** Your recommendation was a judgement made with the evidence available at the time. The test is new evidence. Changing your recommendation when the evidence changes is the job, not a failure of it.
 
 ## When they demand a guaranteed date
 
-Saltcote's director of operations needed a go-live date for her board, and asked the FDE lead to guarantee 1 March. The integration with the housing management system was not yet tested, and nobody knew how long Saltcote's change board would take to approve it.
+- Saltcote's director of operations needed a go-live date for her board, and asked the FDE lead to guarantee 1 March.
+- The integration with the housing management system was not yet tested, and nobody knew how long Saltcote's change board would take to approve it.
 
 Do not give a guarantee you cannot keep, and do not refuse to give a date. Separate what you control from what you do not:
 

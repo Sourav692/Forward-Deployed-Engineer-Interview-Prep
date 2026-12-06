@@ -17,9 +17,13 @@ tags: [delegation, mentoring, bottleneck, decision rights, staff engineer]
 
 ## Start with the release that waited for one person
 
-Owen was the strongest senior FDE at Dunholme Systems, an AI platform company, and led the engineering on three deployments: Sedbergh Health, Wigton Ports and Ravenglass Insurance. Customers asked for him by name. He reviewed every pull request on all three and made every design call, so his team of seven asked Owen whenever a question came up. Review requests waited an average of three working days, and Owen answered messages late at night and at weekends. In July he took two weeks of leave, and a Wigton Ports release stopped on a question about how many times to retry a failed call to the port's berth system. Two engineers on the team knew enough to decide, and neither felt they were allowed to. The release waited six working days, and the port's operations manager asked Dunholme's account lead whether the team was understaffed.
+- Owen was the strongest senior FDE at Dunholme Systems, an AI platform company, and led the engineering on three deployments: Sedbergh Health, Wigton Ports and Ravenglass Insurance. Customers asked for him by name.
+- He reviewed every pull request on all three and made every design call, so his team of seven asked Owen whenever a question came up.
+- Review requests waited an average of three working days, and Owen answered messages late at night and at weekends.
+- In July he took two weeks of leave, and a Wigton Ports release stopped on a question about how many times to retry a failed call to the port's berth system.
+- Two engineers on the team knew enough to decide, and neither felt they were allowed to. The release waited six working days, and the port's operations manager asked Dunholme's account lead whether the team was understaffed.
 
-Call this **the one-door team**: every decision passes through one person's door, so the team moves at the speed of that person's calendar.
+- Call this **the one-door team**: every decision passes through one person's door, so the team moves at the speed of that person's calendar.
 
 > **What you'll learn**
 >
@@ -30,7 +34,8 @@ Call this **the one-door team**: every decision passes through one person's door
 
 ## How a strong engineer becomes the bottleneck
 
-Bottlenecks usually start with competence. Owen was right more often than others. People asked him first. Each answer saved a little time that day. Over a year, the team stopped making decisions, and Owen stopped noticing that he made all of them.
+- Bottlenecks usually start with competence. Owen was right more often than others. People asked him first. Each answer saved a little time that day.
+- Over a year, the team stopped making decisions, and Owen stopped noticing that he made all of them.
 
 Watch for these signals:
 
@@ -76,11 +81,14 @@ At Dunholme, review wait time fell from three days to under one within six weeks
 
 ## Delegating a first engagement
 
-Delegation is how a staff FDE grows the next engagement lead. Leah, a Dunholme FDE with two years in the field, had never led an engagement. The next customer was a second Sedbergh Health site that needed the same referral-triage assistant as the first, adapted to its own scheduling system. A known pattern, a patient sponsor and a working reference made it a good first lead.
+- Delegation is how a staff FDE grows the next engagement lead. Leah, a Dunholme FDE with two years in the field, had never led an engagement.
+- The next customer was a second Sedbergh Health site that needed the same referral-triage assistant as the first, adapted to its own scheduling system.
+- A known pattern, a patient sponsor and a working reference made it a good first lead.
 
-Choose a first engagement with these features: a pattern the company has delivered before, a sponsor who values steady progress, and failures that can be recovered from. Do not hand someone their first lead on the riskiest customer of the year.
+- Choose a first engagement with these features: a pattern the company has delivered before, a sponsor who values steady progress, and failures that can be recovered from.
+- Do not hand someone their first lead on the riskiest customer of the year.
 
-Delegate the outcome, not the tasks. "The second site triages referrals with the same accuracy as the first by the end of week eight" lets Leah plan. A task list makes her your assistant.
+- Delegate the outcome, not the tasks. "The second site triages referrals with the same accuracy as the first by the end of week eight" lets Leah plan. A task list makes her your assistant.
 
 | Decision | Leah decides alone | Leah decides and tells within a day | Leah asks first |
 |---|---|---|---|

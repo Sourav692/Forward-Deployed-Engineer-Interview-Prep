@@ -3,7 +3,11 @@
 
 ## Start with the second click
 
-Quorn Logistics, a parcel carrier, plans the next day's delivery routes each evening, and Lena, the forward deployed engineer, wired its "Plan routes" button straight to the planning service, which takes about four minutes to route 2,000 parcels across 40 vans. A proxy in Quorn's network closed any request after 60 seconds, so after a minute the screen showed "Something went wrong. Please try again." Tom, the planner, tried again, then twice more. The planning service had never stopped: it ran four plans, and the last two to finish wrote different route sheets. Some drivers printed one version and some the other, and 130 parcels went out on two vans. Nothing had gone wrong except the wait, and the screen told Tom to repeat an action that was still running. Call this **the second click**.
+- Quorn Logistics, a parcel carrier, plans the next day's delivery routes each evening, and Lena, the forward deployed engineer, wired its "Plan routes" button straight to the planning service, which takes about four minutes to route 2,000 parcels across 40 vans.
+- A proxy in Quorn's network closed any request after 60 seconds, so after a minute the screen showed "Something went wrong. Please try again." Tom, the planner, tried again, then twice more.
+- The planning service had never stopped: it ran four plans, and the last two to finish wrote different route sheets.
+- Some drivers printed one version and some the other, and 130 parcels went out on two vans.
+- Nothing had gone wrong except the wait, and the screen told Tom to repeat an action that was still running. Call this **the second click**.
 
 > **What you'll learn**
 >
@@ -15,7 +19,8 @@ Quorn Logistics, a parcel carrier, plans the next day's delivery routes each eve
 
 ## Every screen has more than one state
 
-Designers draw the happy path: a list full of data. The operator also meets the screen while it loads, when there is nothing to show, when input is wrong and when a call fails. Each state needs its own design.
+- Designers draw the happy path: a list full of data. The operator also meets the screen while it loads, when there is nothing to show, when input is wrong and when a call fails.
+- Each state needs its own design.
 
 | State | What the operator needs to know | Quorn example |
 | --- | --- | --- |
@@ -27,7 +32,7 @@ Designers draw the happy path: a list full of data. The operator also meets the 
 
 *Table 1: Five states to design for every operator screen.*
 
-A spinner covers the first second or two. Beyond that, say what is loading. Keep what the operator already sees on screen while fresh data loads, instead of blanking the page.
+- A spinner covers the first second or two. Beyond that, say what is loading. Keep what the operator already sees on screen while fresh data loads, instead of blanking the page.
 
 ## Empty is three different things
 
@@ -41,19 +46,24 @@ A fourth case is not empty at all: the data failed to load. Showing "No parcels"
 
 ## Errors the operator can act on
 
-A good error message answers three questions: what happened, whether anything was saved, and what to do next. "Something went wrong" answers none of them. The GOV.UK Design System's guidance on error messages asks for the same: explain what went wrong and how to fix it, in plain words.
+- A good error message answers three questions: what happened, whether anything was saved, and what to do next. "Something went wrong" answers none of them.
+- The GOV.UK Design System's guidance on error messages asks for the same: explain what went wrong and how to fix it, in plain words.
 
-For **validation errors**, check input as early as possible and show the message beside the field, with a summary at the top when there are several. Keep everything the operator typed. Losing a long form to one bad date teaches people to stop trusting the screen.
+- For **validation errors**, check input as early as possible and show the message beside the field, with a summary at the top when there are several. Keep everything the operator typed.
+- Losing a long form to one bad date teaches people to stop trusting the screen.
 
-For **system errors**, be honest about uncertainty. After a network error, the screen often does not know whether the server received the request. Saying "failed" when the work may be running is how Quorn got four plans. The honest message is "We lost contact while starting the plan. Checking whether it started..." followed by a status check, not a retry.
+- For **system errors**, be honest about uncertainty. After a network error, the screen often does not know whether the server received the request. Saying "failed" when the work may be running is how Quorn got four plans. The honest message is "We lost contact while starting the plan. Checking whether it started..." followed by a status check, not a retry.
 
 ## Making the second click safe
 
-Disabling the button after one click helps, but it does not solve the problem. A page refresh, a second browser tab or a client retry library can all send the request again. The fix belongs on the server.
+- Disabling the button after one click helps, but it does not solve the problem. A page refresh, a second browser tab or a client retry library can all send the request again.
+- The fix belongs on the server.
 
-An **idempotency key** is a unique value the client generates once per intended action and sends with the request. The server records each key with its result. When a request arrives with a key it has seen, the server returns the original result instead of doing the work again. Stripe's API documents this pattern for payment creation, where a duplicate charge is the same failure as Quorn's duplicate plan.
+- An **idempotency key** is a unique value the client generates once per intended action and sends with the request. The server records each key with its result.
+- When a request arrives with a key it has seen, the server returns the original result instead of doing the work again.
+- Stripe's API documents this pattern for payment creation, where a duplicate charge is the same failure as Quorn's duplicate plan.
 
-At Quorn, the key represents "plan Leicester depot for 18 November". Every retry of that intent carries the same key. Figure 1 shows the flow.
+- At Quorn, the key represents "plan Leicester depot for 18 November". Every retry of that intent carries the same key.
 
 ```mermaid
 sequenceDiagram
@@ -73,7 +83,7 @@ sequenceDiagram
 
 *Figure 1: An idempotent start for a long job. The retry carries the same key, so the service returns the existing job instead of starting a second plan.*
 
-Two details matter in practice. Store the key and the job record in the same transaction. A crash then cannot record one without the other. And decide how long keys live: long enough to cover any realistic retry, such as 24 hours for an evening plan. The site's [idempotent writes and long-running jobs](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) lesson covers the server side: key storage, two requests with the same key at once, and the job's status endpoint.
+- Two details matter in practice. Store the key and the job record in the same transaction. A crash then cannot record one without the other. And decide how long keys live: long enough to cover any realistic retry, such as 24 hours for an evening plan. The site's [idempotent writes and long-running jobs](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs) lesson covers the server side: key storage, two requests with the same key at once, and the job's status endpoint.
 
 ## Long-running work as a job
 
@@ -96,7 +106,7 @@ The walkthrough replays Quorn's evening with the job design.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. One plan runs, and every message on the screen is true when it is shown.
+- The walkthrough is a scripted illustration. One plan runs, and every message on the screen is true when it is shown.
 
 ## Limits of this lesson
 

@@ -3,9 +3,11 @@
 
 ## Start with the project nobody could finish
 
-Ashby Mutual, an insurer, asked its FDE for "an AI support agent", and the FDE's team started coding the happy path on day one. In week three a rule surfaced that nobody had mentioned: some policy changes need a second approver. The account-system integration turned out harder than expected, and the date slipped.
+- Ashby Mutual, an insurer, asked its FDE for "an AI support agent", and the FDE's team started coding the happy path on day one.
+- In week three a rule surfaced that nobody had mentioned: some policy changes need a second approver. The account-system integration turned out harder than expected, and the date slipped.
 
-At the review the FDE reported the pilot done. The sponsor asked why customers could not use it yet, because the sponsor had been pricing a full release. Nobody had been careless. They had never agreed what the work was. Call this **the moving finish line**: a project whose end was never written down, so every party measures it against a different one.
+- At the review the FDE reported the pilot done. The sponsor asked why customers could not use it yet, because the sponsor had been pricing a full release. Nobody had been careless. They had never agreed what the work was.
+- Call this **the moving finish line**: a project whose end was never written down, so every party measures it against a different one.
 
 > **What you'll learn**
 >
@@ -13,13 +15,16 @@ At the review the FDE reported the pilot done. The sponsor asked why customers c
 > - Turn a solution-shaped request into a problem with a measurable goal.
 > - Separate a prototype, an MVP and a production service before any date is discussed.
 
-Scoping is not predicting the future. It is writing down what is in, what is assumed and what is still open, so everyone shares one picture. The first three things to pin down are the real problem, a goal with a number in it, and which kind of "done" is being bought.
+- Scoping is not predicting the future. It is writing down what is in, what is assumed and what is still open, so everyone shares one picture.
+- The first three things to pin down are the real problem, a goal with a number in it, and which kind of "done" is being bought.
 
 ## Draw the map before writing code
 
-A developer asks how to build a feature. A project lead asks a wider set of questions: what to build, how long it will take, what could break, and how anyone will know it worked. The lead's job is to answer those so the team does not have to guess.
+- A developer asks how to build a feature. A project lead asks a wider set of questions: what to build, how long it will take, what could break, and how anyone will know it worked.
+- The lead's job is to answer those so the team does not have to guess.
 
-Without that map, the sequence at Ashby plays out. The team codes the happy path at once. Midway through, a rule surfaces that nobody mentioned. An integration turns out harder than expected. The date slips, and people disagree about whether the project is finished.
+- Without that map, the sequence at Ashby plays out. The team codes the happy path at once. Midway through, a rule surfaces that nobody mentioned. An integration turns out harder than expected.
+- The date slips, and people disagree about whether the project is finished.
 
 A useful map shows four things:
 
@@ -51,7 +56,8 @@ Three questions find the problem:
 
 ## Put a number in the goal
 
-A goal without a number cannot be checked. "Build an AI assistant for support" gives the team nothing to aim at. "Cut average ticket handling time from 12 minutes to under 5, with no rise in escalations or complaints" does.
+- A goal without a number cannot be checked. "Build an AI assistant for support" gives the team nothing to aim at.
+- "Cut average ticket handling time from 12 minutes to under 5, with no rise in escalations or complaints" does.
 
 Once the goal has a number, the technical questions gain a purpose:
 
@@ -64,7 +70,7 @@ Each question now has an answer that either helps or hurts the number. For how t
 
 ## Agree which "done" is being built
 
-A demo, a small pilot and a production service are three different projects with three different price tags.
+- A demo, a small pilot and a production service are three different projects with three different price tags.
 
 | Level | Its purpose | What it typically contains |
 |---|---|---|
@@ -74,13 +80,13 @@ A demo, a small pilot and a production service are three different projects with
 
 *Table 1: Three levels of done. Each row adds work the row above leaves out.*
 
-Ask one question before any date is mentioned: "When you say done, do you mean a demo, a pilot for about 20 users, or a full release?"
+- Ask one question before any date is mentioned: "When you say done, do you mean a demo, a pilot for about 20 users, or a full release?"
 
 > **Pitfall:** A date given before "done" is defined is a date for the wrong project. The customer may be pricing a production service while the team is pricing a demo. Settle the level first.
 
 ## Worked example: reframing "we want an AI support agent"
 
-The walkthrough replays Ashby's opening request the way it should have gone: from a one-line solution to a scoping map, before any architecture.
+- The walkthrough replays Ashby's opening request the way it should have gone: from a one-line solution to a scoping map, before any architecture.
 
 <div class="walkthrough learning-widget" id="reframe-walkthrough">
 <p class="widget-intro">Work back from the request to a goal and a level of done. Each step shows the question asked and what the map gains.</p>
@@ -89,7 +95,7 @@ The walkthrough replays Ashby's opening request the way it should have gone: fro
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-One sentence of request became a measurable goal and a defined level of done, before any architecture.
+- One sentence of request became a measurable goal and a defined level of done, before any architecture.
 
 ## Limits of this lesson
 

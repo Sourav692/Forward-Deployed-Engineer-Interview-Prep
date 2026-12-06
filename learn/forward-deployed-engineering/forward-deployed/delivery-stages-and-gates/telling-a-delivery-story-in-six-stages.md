@@ -17,9 +17,11 @@ tags: [delivery story, end-to-end project, interview, six stages, senior bar]
 
 ## Start with the eleven-minute model
 
-Six months after go-live, a subscription business's new chief operating officer asked the FDE who had delivered its churn model to walk through the project. The FDE spent eleven of the fifteen minutes on feature engineering and why gradient boosting beat logistic regression. Asked how the scores reached the marketing team, the FDE said "through an API". Asked what had changed for the business, the FDE guessed. The new COO left unsure the project had been worth funding. Call this **the model lecture**: an end-to-end question answered as an algorithm talk.
+- Six months after go-live, a subscription business's new chief operating officer asked the FDE who had delivered its churn model to walk through the project.
+- The FDE spent eleven of the fifteen minutes on feature engineering and why gradient boosting beat logistic regression. Asked how the scores reached the marketing team, the FDE said "through an API".
+- Asked what had changed for the business, the FDE guessed. The new COO left unsure the project had been worth funding. Call this **the model lecture**: an end-to-end question answered as an algorithm talk.
 
-Interviewers ask the same question as "Walk me through an end-to-end AI project you delivered", and they score the same mistake.
+- Interviewers ask the same question as "Walk me through an end-to-end AI project you delivered", and they score the same mistake.
 
 > **What you'll learn**
 >
@@ -43,7 +45,7 @@ Interviewers ask the same question as "Walk me through an end-to-end AI project 
 
 *Table 1: The six stages of a delivery story and what each one covers.*
 
-The shape matters. Two stages build context, one is modelling, two are engineering and production, and one is reflection. Figure 1 shows that shape. Candidates who over-invest in stage 3 under-invest in the other five.
+- The shape matters. Two stages build context, one is modelling, two are engineering and production, and one is reflection. Figure 1 shows that shape. Candidates who over-invest in stage 3 under-invest in the other five.
 
 ```mermaid
 flowchart LR
@@ -67,7 +69,8 @@ flowchart LR
 
 ## Lead with value and numbers
 
-Anchor every stage to business value. Use specific numbers for accuracy, latency and revenue. Show why a choice was made, as well as that it was made. Show cross-functional work, and mention failures and iterations, which add credibility.
+- Anchor every stage to business value. Use specific numbers for accuracy, latency and revenue. Show why a choice was made, as well as that it was made.
+- Show cross-functional work, and mention failures and iterations, which add credibility.
 
 The opposite habits lose the round:
 
@@ -81,17 +84,18 @@ Ignoring production is the clearest red flag, because it suggests the story ende
 
 ## Go deep only where asked
 
-Keep the first pass to three to five minutes, then expand where the interviewer shows interest. Layered depth signals more seniority than reciting every detail up front.
+- Keep the first pass to three to five minutes, then expand where the interviewer shows interest. Layered depth signals more seniority than reciting every detail up front.
 
-Highlight decision points rather than actions. Say why gradient boosting beat logistic regression, or why hybrid retrieval beat dense retrieval, not merely that it was used.
+- Highlight decision points rather than actions. Say why gradient boosting beat logistic regression, or why hybrid retrieval beat dense retrieval, not merely that it was used.
 
 > **Warning: the retraining loop is the detail candidates omit and senior interviewers listen for.** A model deployed with no drift monitoring or re-evaluation schedule is a model that silently degrades.
 
 ## Meet the senior bar
 
-Execution gets a candidate into the room. Influence gets the offer. At senior level the question shifts from what was built to what changed. Describe how decisions were influenced, how work was divided and who was accountable. Highlight platform thinking and reuse. "I built a churn model" is weaker than "I built a churn platform other teams now reuse".
+- Execution gets a candidate into the room. Influence gets the offer. At senior level the question shifts from what was built to what changed.
+- Describe how decisions were influenced, how work was divided and who was accountable. Highlight platform thinking and reuse. "I built a churn model" is weaker than "I built a churn platform other teams now reuse".
 
-In the FDE (forward deployed engineer) context, the six stages gain two weights. A requirements-gathering and scoping stage comes before the build. A governance and security stage carries the most weight for an enterprise audience.
+- In the FDE (forward deployed engineer) context, the six stages gain two weights. A requirements-gathering and scoping stage comes before the build. A governance and security stage carries the most weight for an enterprise audience.
 
 The switcher plays the same question three ways.
 
@@ -121,7 +125,8 @@ The model answer opens with the business, not the algorithm.
 
 Learnings close it: feature quality mattered more than model complexity, early stakeholder alignment avoided rework, and the model degraded after three months without retraining.
 
-The modelling stage gives the recall gain as +22% and the impact stage as about 25%. Pick one figure and quote it the same way every time. The structure worked because every stage had a number, a named trade-off and a production detail. In an LLM (large language model) system, the retraining loop's equivalent is scheduled evaluation and production monitoring.
+- The modelling stage gives the recall gain as +22% and the impact stage as about 25%. Pick one figure and quote it the same way every time.
+- The structure worked because every stage had a number, a named trade-off and a production detail. In an LLM (large language model) system, the retraining loop's equivalent is scheduled evaluation and production monitoring.
 
 ## Limits of this lesson
 

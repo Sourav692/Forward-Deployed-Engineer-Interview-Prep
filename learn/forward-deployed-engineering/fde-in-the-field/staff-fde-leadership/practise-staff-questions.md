@@ -17,7 +17,8 @@ tags: [practice, interview, behavioural, metrics, influence, failure]
 
 ## How to use this practice
 
-These are the questions a senior or staff FDE loop asks about your own work. Each outline shows the structure of a strong spoken answer, then a worked example from a composite staff FDE at Dunholme Systems. The example shows the shape. Your answer must use your own story.
+- These are the questions a senior or staff FDE loop asks about your own work.
+- Each outline shows the structure of a strong spoken answer, then a worked example from a composite staff FDE at Dunholme Systems. The example shows the shape. Your answer must use your own story.
 
 Work through them in order:
 
@@ -49,7 +50,7 @@ Taught in [proof versus knowledge](../../../career/communication-and-behavioural
 
 ## Ownership and failure
 
-Taught in the Career worksheet [ownership, standards and failure](../../../../practice/behavioural/05_ownership_standards_and_failure.md) and the [story bank](../../../../practice/behavioural/story_bank.md).
+- Taught in the Career worksheet [ownership, standards and failure](../../../../practice/behavioural/05_ownership_standards_and_failure.md) and the [story bank](../../../../practice/behavioural/story_bank.md).
 
 <details>
 <summary>Practice question 2. Tell me about a project you owned from start to finish.</summary>
@@ -71,7 +72,7 @@ Taught in the Career worksheet [ownership, standards and failure](../../../../pr
 
 ## Pressure and influence
 
-Taught in the Career worksheets [delivery under pressure](../../../../practice/behavioural/04_delivery_under_pressure.md) and [communication and influence](../../../../practice/behavioural/02_communication_and_influence.md), and in [platform investment from field evidence](platform-investment-from-field-evidence.md).
+- Taught in the Career worksheets [delivery under pressure](../../../../practice/behavioural/04_delivery_under_pressure.md) and [communication and influence](../../../../practice/behavioural/02_communication_and_influence.md), and in [platform investment from field evidence](platform-investment-from-field-evidence.md).
 
 <details>
 <summary>Practice question 4. Describe a trade-off you made under time pressure.</summary>

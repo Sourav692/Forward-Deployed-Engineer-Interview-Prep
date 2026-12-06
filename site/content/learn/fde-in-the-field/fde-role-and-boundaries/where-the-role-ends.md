@@ -3,7 +3,11 @@
 
 ## Start with the FDE who became the help desk
 
-Tom, a forward deployed engineer, is four months into an engagement with Calder Insurance. He fixed a broken report export in week two as a favour, and reset two passwords in week five because the IT queue was slow. By month four, Calder's staff message him first for printer faults, laptop updates and spreadsheet formulas. He is busy every day and liked by everyone, and the claims-triage system he was hired to deliver is six weeks late. Call this **help-desk drift**: small favours that each look harmless, until the FDE has become free support and the outcome nobody else owns slips.
+- Tom, a forward deployed engineer, is four months into an engagement with Calder Insurance.
+- He fixed a broken report export in week two as a favour, and reset two passwords in week five because the IT queue was slow.
+- By month four, Calder's staff message him first for printer faults, laptop updates and spreadsheet formulas.
+- He is busy every day and liked by everyone, and the claims-triage system he was hired to deliver is six weeks late.
+- Call this **help-desk drift**: small favours that each look harmless, until the FDE has become free support and the outcome nobody else owns slips.
 
 > **What you'll learn**
 >
@@ -35,15 +39,16 @@ flowchart TD
 
 *Figure 1: Sorting a request. Most help-desk drift happens at the first question, when a request that does not move the outcome gets taken anyway.*
 
-At Calder, the report export in week two moved the outcome: claims staff needed it to test the triage flow. The password resets did not, and the IT team owned them. Tom should have routed them, with the ticket numbers, and told the sponsor the IT queue was slowing the project.
+- At Calder, the report export in week two moved the outcome: claims staff needed it to test the triage flow. The password resets did not, and the IT team owned them.
+- Tom should have routed them, with the ticket numbers, and told the sponsor the IT queue was slowing the project.
 
 > **Pitfall:** Saying yes to small favours feels like good service. Each one teaches the customer that the FDE is the fastest route for anything, and the next request is bigger.
 
 ## When sales has promised too much
 
-A sales team commits to a date or a feature to close a deal. The FDE arrives and finds that the product cannot do it, or not by then. This is a boundary problem in the other direction: the promise was made by someone else, and the FDE inherits it.
+- A sales team commits to a date or a feature to close a deal. The FDE arrives and finds that the product cannot do it, or not by then. This is a boundary problem in the other direction: the promise was made by someone else, and the FDE inherits it.
 
-Two reactions both fail. Delivering the promise at any cost burns the team and often ships something fragile. Telling the customer "sales got it wrong" damages trust in your whole company.
+- Two reactions both fail. Delivering the promise at any cost burns the team and often ships something fragile. Telling the customer "sales got it wrong" damages trust in your whole company.
 
 What works is a short, honest re-plan, agreed inside your company first:
 
@@ -66,11 +71,12 @@ The switcher compares how one over-promise plays out under two responses. The fi
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The FDE's role is to make the gap visible early and propose the closest real option. Hiding it protects nobody. When the promise is a date rather than a feature, [negotiating scope and deadlines](/learn/fde-in-the-field/stakeholder-communication/negotiating-scope-and-deadlines) covers sizing the work and offering options.
+- The FDE's role is to make the gap visible early and propose the closest real option. Hiding it protects nobody. When the promise is a date rather than a feature, [negotiating scope and deadlines](/learn/fde-in-the-field/stakeholder-communication/negotiating-scope-and-deadlines) covers sizing the work and offering options.
 
 ## Who may change production
 
-FDEs often get broad access to a customer's systems, because they need it to build and debug. Access is not authority. A production change made without the customer's approval breaks their control process even when it fixes a bug.
+- FDEs often get broad access to a customer's systems, because they need it to build and debug. Access is not authority.
+- A production change made without the customer's approval breaks their control process even when it fixes a bug.
 
 **Separation of duties** is the control principle behind this: no single person should be able to make a change and approve it alone. NIST's glossary defines it as dividing functions so that no one individual can carry out a sensitive process unchecked. Many customers' auditors check for it.
 
@@ -84,7 +90,7 @@ Three rules keep an FDE inside the line:
 
 ## Ownership after the FDE leaves
 
-The last boundary is time. The engagement ends, and the system must keep running without the FDE. An engagement that ends with no named owner has failed, however good the system is.
+- The last boundary is time. The engagement ends, and the system must keep running without the FDE. An engagement that ends with no named owner has failed, however good the system is.
 
 Plan the exit from the scoping stage onwards:
 

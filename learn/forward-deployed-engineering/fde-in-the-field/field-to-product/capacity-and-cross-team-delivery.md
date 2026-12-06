@@ -17,7 +17,11 @@ tags: [prioritisation, cost of delay, coordination, support boundaries, stakehol
 
 ## Start with four yeses on a Monday
 
-Hana, a Tilford Software forward deployed engineer, covered two customers, Wenlow Water and Craven Council. On one Monday, four requests arrived: Wenlow's work orders had stopped reaching its field crews at 07:00; Craven's steering group expected a working pilot demonstration on Thursday, a date in the contract; Tilford's platform team wanted help reproducing a connector bug that affected four customers, all with a workaround; and sales wanted a tailored demonstration for a prospect on Wednesday. Hana said yes to all four and worked on whichever was loudest that hour, and nobody heard about the trade-offs. The incident ran into Tuesday, the sales demonstration was rushed, and Craven's sponsor learned at 08:30 on Thursday that the pilot was not ready. Every requester had assumed their work was in progress. Call this **the silent queue**.
+- Hana, a Tilford Software forward deployed engineer, covered two customers, Wenlow Water and Craven Council.
+- On one Monday, four requests arrived: Wenlow's work orders had stopped reaching its field crews at 07:00; Craven's steering group expected a working pilot demonstration on Thursday, a date in the contract; Tilford's platform team wanted help reproducing a connector bug that affected four customers, all with a workaround; and sales wanted a tailored demonstration for a prospect on Wednesday.
+- Hana said yes to all four and worked on whichever was loudest that hour, and nobody heard about the trade-offs.
+- The incident ran into Tuesday, the sales demonstration was rushed, and Craven's sponsor learned at 08:30 on Thursday that the pilot was not ready. Every requester had assumed their work was in progress.
+- Call this **the silent queue**.
 
 > **What you'll learn**
 >
@@ -28,7 +32,8 @@ Hana, a Tilford Software forward deployed engineer, covered two customers, Wenlo
 
 ## Rank by what delay costs
 
-When demands collide, the order they arrived in tells you nothing. Ask what each day of waiting costs, whether the date is fixed, and whether someone else can do the work. Cost of delay is the product-management name for the first question.
+- When demands collide, the order they arrived in tells you nothing. Ask what each day of waiting costs, whether the date is fixed, and whether someone else can do the work.
+- Cost of delay is the product-management name for the first question.
 
 | Demand | Cost of each day's delay | Fixed date? | Only you? | Decision |
 | --- | --- | --- | --- | --- |
@@ -39,7 +44,7 @@ When demands collide, the order they arrived in tells you nothing. Ask what each
 
 *Table 1: Four demands ranked by cost of delay. The incident comes first because harm grows every hour.*
 
-The switcher compares the Monday as it happened with the same Monday ranked.
+- The switcher compares the Monday as it happened with the same Monday ranked.
 
 <div class="learning-widget evidence-switcher" id="monday-switcher">
 <p class="widget-intro">The same four requests, handled two ways. Hana has about 30 working hours from Monday to Wednesday.</p>
@@ -52,7 +57,7 @@ The switcher compares the Monday as it happened with the same Monday ranked.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Ranking is your call within one engagement. When two customers compete for the same hours, it belongs to your manager. Bring the table and a recommendation, and let them decide. Inside one engagement, more requests than the team can build is a scope negotiation, taught in [negotiating scope and deadlines](../stakeholder-communication/negotiating-scope-and-deadlines.md).
+- Ranking is your call within one engagement. When two customers compete for the same hours, it belongs to your manager. Bring the table and a recommendation, and let them decide. Inside one engagement, more requests than the team can build is a scope negotiation, taught in [negotiating scope and deadlines](../stakeholder-communication/negotiating-scope-and-deadlines.md).
 
 ## Make the queue visible
 
@@ -66,9 +71,10 @@ Plan capacity before the week starts, too. A plan that books every hour has no r
 
 ## One plan across sales, product, security and customer IT
 
-A delivery depends on teams that do not report to you and work to different calendars. Sales cares about renewal and deal dates. Product plans by quarter. Tilford's security team reviews in its own queue. The customer's IT team changes networks only in agreed windows. Each team sees its own part and rarely the path between them.
+- A delivery depends on teams that do not report to you and work to different calendars. Sales cares about renewal and deal dates. Product plans by quarter. Tilford's security team reviews in its own queue.
+- The customer's IT team changes networks only in agreed windows. Each team sees its own part and rarely the path between them.
 
-Hold one plan that shows every dependency, its owner and its date. Figure 1 shows the plan for Craven's go-live.
+- Hold one plan that shows every dependency, its owner and its date. Figure 1 shows the plan for Craven's go-live.
 
 ```mermaid
 flowchart LR
@@ -103,11 +109,11 @@ During an engagement the FDE often fixes everything, which teaches the customer 
 
 *Table 2: An illustrative support boundary for Craven. Each row has one first call.*
 
-The full support split and the handover checklist are taught in [handover and ownership](../../forward-deployed/delivery-stages-and-gates/handover-and-ownership.md). When a request crosses the line, help the person reach the right team, and say why. The site's [where the role ends](../fde-role-and-boundaries/where-the-role-ends.md) lesson covers the drift into help-desk work in depth.
+- The full support split and the handover checklist are taught in [handover and ownership](../../forward-deployed/delivery-stages-and-gates/handover-and-ownership.md). When a request crosses the line, help the person reach the right team, and say why. The site's [where the role ends](../fde-role-and-boundaries/where-the-role-ends.md) lesson covers the drift into help-desk work in depth.
 
 ## When a security delay is blamed on engineering
 
-Three weeks before Craven's go-live, Craven's director told the steering group that Tilford's engineering was late. The connector had been ready for two weeks. It was waiting on Craven's own security review, submitted five weeks earlier and not yet scheduled.
+- Three weeks before Craven's go-live, Craven's director told the steering group that Tilford's engineering was late. The connector had been ready for two weeks. It was waiting on Craven's own security review, submitted five weeks earlier and not yet scheduled.
 
 Arguing in the meeting would have made it a contest. Hana did four things instead:
 

@@ -3,7 +3,11 @@
 
 ## Start with the sandbox that lied
 
-Bramwell Manufacturing, a pump maker, wanted a tool that predicted which machines would need repair, built on its maintenance work orders. Its FDE was given a sandbox of 5,000 work orders, each with a machine ID, a fault code and a closing date, and had a working prototype in two weeks. Then production access arrived: 410,000 work orders over twelve years. A third had no fault code, because technicians typed the fault into a free-text note. Machine IDs had changed format in 2019. The legacy work-order system allowed one export a night, and its only administrator worked there two days a week. The prototype's design survived, but the date did not: the data work alone took six more weeks. Someone had picked clean records to make the demo easy. Call this **the clean sample**.
+- Bramwell Manufacturing, a pump maker, wanted a tool that predicted which machines would need repair, built on its maintenance work orders.
+- Its FDE was given a sandbox of 5,000 work orders, each with a machine ID, a fault code and a closing date, and had a working prototype in two weeks.
+- Then production access arrived: 410,000 work orders over twelve years. A third had no fault code, because technicians typed the fault into a free-text note. Machine IDs had changed format in 2019.
+- The legacy work-order system allowed one export a night, and its only administrator worked there two days a week. The prototype's design survived, but the date did not: the data work alone took six more weeks.
+- Someone had picked clean records to make the demo easy. Call this **the clean sample**.
 
 > **What you'll learn**
 >
@@ -26,7 +30,7 @@ A **readiness audit** checks, before any date is promised, whether what the desi
 
 *Table 1: The four areas of a readiness audit. Each row ends in evidence, not a verbal assurance.*
 
-The audit also finds **dependencies** and the **source of truth** for each fact the design uses. At Bramwell, machine details lived in both the work-order system and the asset register. The asset register was the system of record. The tool joined to it instead of trusting the copy in work orders. The lesson on [stakeholder and workflow maps](/learn/forward-deployed/customer-discovery/stakeholder-and-workflow-maps) covers choosing the source of truth.
+- The audit also finds **dependencies** and the **source of truth** for each fact the design uses. At Bramwell, machine details lived in both the work-order system and the asset register. The asset register was the system of record. The tool joined to it instead of trusting the copy in work orders. The lesson on [stakeholder and workflow maps](/learn/forward-deployed/customer-discovery/stakeholder-and-workflow-maps) covers choosing the source of truth.
 
 ## Data readiness: profile the real thing
 
@@ -49,7 +53,7 @@ The switcher compares Bramwell's sandbox profile with its production profile.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Ask for the production extract, or a random sample of it, in week one. If the data owner refuses, profile it inside their environment with them, and record the delay as a risk to the date.
+- Ask for the production extract, or a random sample of it, in week one. If the data owner refuses, profile it inside their environment with them, and record the delay as a risk to the date.
 
 > **Pitfall:** Building on a curated sample. Ask who chose the sample and how. The answer is often "the good ones".
 
@@ -65,7 +69,7 @@ Access often stalls FDE work, because it needs approvals from several teams. Con
 
 **Sandbox versus production** deserves its own check. Sandboxes often have older software versions, fewer records, no rate limits and different permissions. Run at least one read against production early, even a small one, to find the differences while there is time.
 
-While access is pending, keep moving: build against synthetic data shaped like the real schema, write the tests, and prepare the deployment. Report the dependency and its date to the sponsor every week.
+- While access is pending, keep moving: build against synthetic data shaped like the real schema, write the tests, and prepare the deployment. Report the dependency and its date to the sponsor every week.
 
 ## Legacy systems and undocumented scripts
 
@@ -78,7 +82,7 @@ When replacing parts of an old system, change it gradually. Martin Fowler's patt
 
 ## Time-boxed experiments
 
-Some unknowns cannot be settled by reading documents. Run a short **feasibility experiment**: a fixed number of days, one question, and a decision at the end. Figure 1 shows the shape.
+- Some unknowns cannot be settled by reading documents. Run a short **feasibility experiment**: a fixed number of days, one question, and a decision at the end. Figure 1 shows the shape.
 
 ```mermaid
 flowchart LR

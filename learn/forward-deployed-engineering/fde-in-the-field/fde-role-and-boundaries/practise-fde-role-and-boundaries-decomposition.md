@@ -33,7 +33,7 @@ The moves come from [judgement under uncertainty](judgement-under-uncertainty.md
 
 ## The breakdown in one picture
 
-Figure 1 is the order to follow in every question below. Interviewers notice when a candidate jumps straight to the last box.
+- Figure 1 is the order to follow in every question below. Interviewers notice when a candidate jumps straight to the last box.
 
 ```mermaid
 flowchart LR

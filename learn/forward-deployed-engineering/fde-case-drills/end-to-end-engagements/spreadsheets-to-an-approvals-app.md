@@ -17,11 +17,14 @@ tags: [simulation, approvals, workflow, rules as data, delegation, legacy integr
 
 ## Start with a spreadsheet that is the process
 
-Carrick Council, a fictional local authority, approves about 90 spending requests a month across six departments. Each request is a row in a shared spreadsheet with 14 tabs. Approvers are told by email, and a column of formulas works out who should approve next. The head of procurement asks: "Replace the spreadsheet with a proper app. Approvals take nine working days and we lose track of them."
+- Carrick Council, a fictional local authority, approves about 90 spending requests a month across six departments. Each request is a row in a shared spreadsheet with 14 tabs.
+- Approvers are told by email, and a column of formulas works out who should approve next. The head of procurement asks: "Replace the spreadsheet with a proper app.
+- Approvals take nine working days and we lose track of them."
 
-Last summer, a £18,000 request for road repairs sat for three weeks. The approver was on leave, the formula still pointed at her, and nobody else could see the request was stuck. The contractor's price expired and the job cost more.
+- Last summer, a £18,000 request for road repairs sat for three weeks. The approver was on leave, the formula still pointed at her, and nobody else could see the request was stuck.
+- The contractor's price expired and the job cost more.
 
-The spreadsheet held the rules, the data, the history and the routing, and no one could see any of them clearly. Call this **the spreadsheet that is the process**: a tool whose hidden logic nobody owns.
+- The spreadsheet held the rules, the data, the history and the routing, and no one could see any of them clearly. Call this **the spreadsheet that is the process**: a tool whose hidden logic nobody owns.
 
 > **What you'll learn**
 >
@@ -33,7 +36,7 @@ The spreadsheet held the rules, the data, the history and the routing, and no on
 
 ## Discover: the rules hiding in the formulas
 
-Before designing screens, list the rules. You read the formulas with the procurement lead, then check them against the council's financial regulations, because the spreadsheet may have drifted from the written policy.
+- Before designing screens, list the rules. You read the formulas with the procurement lead, then check them against the council's financial regulations, because the spreadsheet may have drifted from the written policy.
 
 | Amount | Approver | Notes |
 | --- | --- | --- |
@@ -43,7 +46,8 @@ Before designing screens, list the rules. You read the formulas with the procure
 
 *Table 1: The approval rules in the financial regulations. The spreadsheet had a fourth band that the regulations did not, added by someone who had left.*
 
-Discovery also finds the work around the spreadsheet. After approval, a finance officer re-types each request into the legacy finance system to raise a purchase order. About one in 30 has a typing error in the amount or supplier. That re-typing becomes a requirement of its own.
+- Discovery also finds the work around the spreadsheet. After approval, a finance officer re-types each request into the legacy finance system to raise a purchase order.
+- About one in 30 has a typing error in the amount or supplier. That re-typing becomes a requirement of its own.
 
 ## Design: rules as data, history as a log
 
@@ -67,15 +71,17 @@ flowchart LR
 
 *Figure 1: The approvals flow. Rules are looked up once, at submission, and the approver lookup checks delegations on every step.*
 
-A request waiting more than three working days on one step is shown to the procurement lead on a daily list, so a stuck request is visible.
+- A request waiting more than three working days on one step is shown to the procurement lead on a daily list, so a stuck request is visible.
 
-For the move off the spreadsheet, plan three steps. Load the 60 open requests into the app with their approvals so far. Run both for two weeks, with new requests only in the app. Then make the spreadsheet read only and keep it as the record of older requests.
+- For the move off the spreadsheet, plan three steps. Load the 60 open requests into the app with their approvals so far. Run both for two weeks, with new requests only in the app.
+- Then make the spreadsheet read only and keep it as the record of older requests.
 
 ## The constraint changes: new rules and temporary approvers
 
-In week three of a six-week build, two departments bring rules of their own. Highways wants a head of service limit of £10,000 rather than £5,000, because its contractor spend is frequent and small. Housing needs every request over £5,000 checked by its compliance officer as well. Finance agrees both, effective from 1 June.
+- In week three of a six-week build, two departments bring rules of their own. Highways wants a head of service limit of £10,000 rather than £5,000, because its contractor spend is frequent and small.
+- Housing needs every request over £5,000 checked by its compliance officer as well. Finance agrees both, effective from 1 June.
 
-At the same meeting, managers raise leave. Over the summer they expect about a dozen temporary approver arrangements a month, and today they handle them by email.
+- At the same meeting, managers raise leave. Over the summer they expect about a dozen temporary approver arrangements a month, and today they handle them by email.
 
 ## Recover: absorb the change without rebuilding
 
@@ -101,11 +107,13 @@ The duplicate entry needs a decision. The finance system has no API, only a nigh
 
 *Table 2: Options for the purchase order step. The nightly export wins, with a reconciliation report.*
 
-The app writes approved requests to the import file with the app reference in the purchase order's external reference field. The import skips a reference it has already loaded. A re-run creates no duplicates. Each morning a reconciliation report lists any approved request with no purchase order, and any purchase order with no approved request, for the finance officer to clear. The two extra weeks move go-live from week six to week eight. You agree it with the head of procurement in writing.
+- The app writes approved requests to the import file with the app reference in the purchase order's external reference field. The import skips a reference it has already loaded. A re-run creates no duplicates.
+- Each morning a reconciliation report lists any approved request with no purchase order, and any purchase order with no approved request, for the finance officer to clear.
+- The two extra weeks move go-live from week six to week eight. You agree it with the head of procurement in writing.
 
 ## Defend: the result to procurement
 
-You defend the app with three numbers against the spreadsheet baseline: approval time, stuck requests and purchase order errors. The walkthrough replays the engagement.
+- You defend the app with three numbers against the spreadsheet baseline: approval time, stuck requests and purchase order errors. The walkthrough replays the engagement.
 
 <div class="walkthrough learning-widget" id="carrick-walkthrough">
 <p class="widget-intro">Step through the Carrick engagement. Each phase shows what happened, your move and the evidence you kept.</p>
@@ -114,7 +122,7 @@ You defend the app with three numbers against the spreadsheet baseline: approval
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Expect challenge on the delay. Your answer is that two departments changed the rules, and the design absorbed them as data rather than a rebuild.
+- The walkthrough is a scripted illustration. Expect challenge on the delay. Your answer is that two departments changed the rules, and the design absorbed them as data rather than a rebuild.
 
 ## Limits of this lesson
 

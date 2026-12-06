@@ -3,7 +3,10 @@
 
 ## Start with the untested switch
 
-Wrenfield Mutual, an insurer, had its FDE switch on a claims assistant for all 300 of its handlers on a Monday. The runbook said the feature could be turned off, and nobody had tried it. On Wednesday the assistant began quoting an excess figure from last year's policy wording. Turning it off took most of the day, because the setting lived in a deployment file and the only person who knew that was on leave. Every handler saw the bad answers in the meantime. Call this **the one-way launch**: a rollout that can only go forward.
+- Wrenfield Mutual, an insurer, had its FDE switch on a claims assistant for all 300 of its handlers on a Monday. The runbook said the feature could be turned off, and nobody had tried it.
+- On Wednesday the assistant began quoting an excess figure from last year's policy wording.
+- Turning it off took most of the day, because the setting lived in a deployment file and the only person who knew that was on leave. Every handler saw the bad answers in the meantime.
+- Call this **the one-way launch**: a rollout that can only go forward.
 
 > **What you'll learn**
 >
@@ -23,13 +26,14 @@ Shipping is not the finish line. Delivery is the result the system produces in r
 
 Each answer limits the cost of being wrong. A small first group limits who is affected. A flag limits how long they are affected. Named numbers and rollback triggers turn "it feels off" into a decision someone can make in minutes. A named responder means the decision gets made.
 
-The two-week delivery framework builds the same caution into its stages. Shadow mode runs on real traffic without acting, and limited production acts only with a human approving and a rollback that has been tested. See [Delivery as a Repeatable Process](/learn/forward-deployed/delivery-stages-and-gates/delivery-as-a-repeatable-process).
+- The two-week delivery framework builds the same caution into its stages. Shadow mode runs on real traffic without acting, and limited production acts only with a human approving and a rollback that has been tested. See [Delivery as a Repeatable Process](/learn/forward-deployed/delivery-stages-and-gates/delivery-as-a-repeatable-process).
 
 > **Warning: a rollback that was documented but never exercised is a hope, not a plan.** Test the way back before the first real user depends on it.
 
 ## Expect production to prove the plan wrong
 
-Real use will show that parts of the original plan were wrong. That is normal, and it is why delivery continues after launch as a loop: ship, observe, learn, prioritise, improve. Figure 1 shows the loop, with the classification step that keeps it pointed at the right layer.
+- Real use will show that parts of the original plan were wrong. That is normal, and it is why delivery continues after launch as a loop: ship, observe, learn, prioritise, improve.
+- Figure 1 shows the loop, with the classification step that keeps it pointed at the right layer.
 
 ```mermaid
 flowchart LR
@@ -46,13 +50,14 @@ flowchart LR
 
 *Figure 1: The post-launch loop. Each failure is classified before it becomes planned work, and a rollback trigger skips the loop entirely.*
 
-The loop only works if failures become planned work rather than firefights. Each important failure should become a scheduled fix and, where it involves AI behaviour, a new test case, so the same failure is caught next time.
+- The loop only works if failures become planned work rather than firefights.
+- Each important failure should become a scheduled fix and, where it involves AI behaviour, a new test case, so the same failure is caught next time.
 
-When the first failure report arrives from a customer who calls you through an SDK or client library, support needs three facts before anyone debugs: the exact version, the runtime and the last known good request. See [Stabilise the Customer First](/learn/forward-deployed/debugging-customer-environment/stabilise-the-customer-first).
+- When the first failure report arrives from a customer who calls you through an SDK or client library, support needs three facts before anyone debugs: the exact version, the runtime and the last known good request. See [Stabilise the Customer First](/learn/forward-deployed/debugging-customer-environment/stabilise-the-customer-first).
 
 ## Classify the failure before fixing it
 
-A failure report rarely names its cause. Before choosing a fix, sort it into one of eight kinds.
+- A failure report rarely names its cause. Before choosing a fix, sort it into one of eight kinds.
 
 | Kind | Who usually acts |
 | --- | --- |
@@ -67,7 +72,8 @@ A failure report rarely names its cause. Before choosing a fix, sort it into one
 
 *Table 1: The eight kinds of production failure. The kind decides which layer and which team acts.*
 
-The classification decides who acts. A retrieval failure goes to the data and indexing work. A training failure goes to onboarding, and no code change will fix it. Fixing the wrong layer spends effort and leaves the failure in place.
+- The classification decides who acts. A retrieval failure goes to the data and indexing work. A training failure goes to onboarding, and no code change will fix it.
+- Fixing the wrong layer spends effort and leaves the failure in place.
 
 ## Worked example: launching a support assistant to 25 agents
 

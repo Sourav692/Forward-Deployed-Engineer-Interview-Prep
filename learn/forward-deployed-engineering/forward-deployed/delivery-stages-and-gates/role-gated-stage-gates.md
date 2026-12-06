@@ -17,7 +17,10 @@ tags: [stage gates, sign-off, separation of duties, environments, escalation, go
 
 ## Start with the director who signed
 
-An FDE's engagement with an insurer was two days behind on an agent that drafted claim letters. The FDE had written the rollback plan but never run it. To save a day, the delivery director, the most senior person on the engagement, signed the "rollback tested" gate himself. On the second day of limited production the agent sent 40 letters with the wrong policy dates. The rollback failed on a configuration step nobody had rehearsed, and letters kept going out for three more hours. Call this **the senior override**: a gate that the person under the most deadline pressure can wave through.
+- An FDE's engagement with an insurer was two days behind on an agent that drafted claim letters. The FDE had written the rollback plan but never run it.
+- To save a day, the delivery director, the most senior person on the engagement, signed the "rollback tested" gate himself.
+- On the second day of limited production the agent sent 40 letters with the wrong policy dates. The rollback failed on a configuration step nobody had rehearsed, and letters kept going out for three more hours.
+- Call this **the senior override**: a gate that the person under the most deadline pressure can wave through.
 
 > **What you'll learn**
 >
@@ -28,7 +31,7 @@ An FDE's engagement with an insurer was two days behind on an agent that drafted
 
 ## Name six gates and six signers
 
-A stage is not done because time passed. It is done because a specific, checkable fact is true and the right role has said so with evidence. The six gates between the stages of [delivery as a repeatable process](delivery-as-a-repeatable-process.md) are where that rule lives.
+- A stage is not done because time passed. It is done because a specific, checkable fact is true and the right role has said so with evidence. The six gates between the stages of [delivery as a repeatable process](delivery-as-a-repeatable-process.md) are where that rule lives.
 
 | Gate | Blocks entry to | Who signs it |
 |---|---|---|
@@ -41,13 +44,14 @@ A stage is not done because time passed. It is done because a specific, checkabl
 
 *Table 1: The six gates, the stage each blocks and the only role that may sign it.*
 
-The sources use two labels for one role. The delivery framework's README calls the signer of the evaluation and rollback gates the "FDE lead". The theory doc and handbook call the same role the Forward Deployed Architect. Both mean the delivery lead on the engagement.
+- The sources use two labels for one role. The delivery framework's README calls the signer of the evaluation and rollback gates the "FDE lead".
+- The theory doc and handbook call the same role the Forward Deployed Architect. Both mean the delivery lead on the engagement.
 
-A gate sign-off has the same shape as an attribute-based access decision: a named rule, deny overriding allow, and an explicit reason. The FDA cannot pass the security gate, because only a security reviewer can. This is not bureaucracy. It is the rule that no model is ever the enforcement point, applied to people: the person closest to the work is not automatically the person authorised to certify it is safe.
+- A gate sign-off has the same shape as an attribute-based access decision: a named rule, deny overriding allow, and an explicit reason. The FDA cannot pass the security gate, because only a security reviewer can. This is not bureaucracy. It is the rule that no model is ever the enforcement point, applied to people: the person closest to the work is not automatically the person authorised to certify it is safe.
 
 ## Deny on role, evidence and order
 
-Every sign-off attempt is checked against three rules, and any one of them denies.
+- Every sign-off attempt is checked against three rules, and any one of them denies.
 
 | Rule | Denies when |
 |---|---|
@@ -57,7 +61,7 @@ Every sign-off attempt is checked against three rules, and any one of them denie
 
 *Table 2: The three deny rules. Any one of them denies the attempt.*
 
-Every attempt, allowed or denied, goes into the event log. A checkbox anyone can tick is a status. A gate is a decision with a named authority behind it.
+- Every attempt, allowed or denied, goes into the event log. A checkbox anyone can tick is a status. A gate is a decision with a named authority behind it.
 
 ## Tell the look-alike gates apart
 
@@ -112,13 +116,15 @@ flowchart TB
 
 *Figure 1: The seven stages and six gates. A pending gate loops back to its stage, and data access escalates on its own on day 3.*
 
-Each diamond asks the same question: has the right role signed, with evidence, in order? A stage cannot be entered while any gate blocking it is pending. The ordering lives in the code that advances stages, not in anyone's memory. Advancing only ever moves to the next stage, so there is no path that jumps one. The property is in the structure, the same way a well-built RAG pipeline has no path that queries the index without the access filter.
+- Each diamond asks the same question: has the right role signed, with evidence, in order? A stage cannot be entered while any gate blocking it is pending.
+- The ordering lives in the code that advances stages, not in anyone's memory. Advancing only ever moves to the next stage, so there is no path that jumps one.
+- The property is in the structure, the same way a well-built RAG pipeline has no path that queries the index without the access filter.
 
 > **Warning: a gate with an override path is a gate in name only.** If seniority or deadline pressure can bypass a sign-off, it will, on exactly the engagement that needed it.
 
 ## Let a stalled engagement say why
 
-The framework does not promise every engagement deploys in 14 days. It promises that when one does not, everyone knows which gate stopped it and why. A vague "it is taking longer than expected" never appears.
+- The framework does not promise every engagement deploys in 14 days. It promises that when one does not, everyone knows which gate stopped it and why. A vague "it is taking longer than expected" never appears.
 
 | What happens | How the framework behaves |
 |---|---|
@@ -129,9 +135,11 @@ The framework does not promise every engagement deploys in 14 days. It promises 
 
 *Table 3: How the framework behaves when an engagement stalls.*
 
-The negative-control demonstration is the one to show anyone who doubts the gates are real. Intake refuses an unmeasurable request. The FDA is denied the security gate for wrong role. The SME is denied for no evidence. An out-of-order sign-off is denied. A stage skip has no code path to call. The day-3 escalation fires on its own. A demo of things being stopped proves more than a demo of things working.
+- The negative-control demonstration is the one to show anyone who doubts the gates are real. Intake refuses an unmeasurable request. The FDA is denied the security gate for wrong role.
+- The SME is denied for no evidence. An out-of-order sign-off is denied. A stage skip has no code path to call. The day-3 escalation fires on its own.
+- A demo of things being stopped proves more than a demo of things working.
 
-The walkthrough replays why the Northwind Logistics engagement stalled at day 3, from its event log.
+- The walkthrough replays why the Northwind Logistics engagement stalled at day 3, from its event log.
 
 <div class="walkthrough learning-widget" id="northwind-stall-walkthrough">
 <p class="widget-intro">Someone asks why Northwind Logistics stalled at day 3. Step through the event log.</p>
@@ -140,11 +148,11 @@ The walkthrough replays why the Northwind Logistics engagement stalled at day 3,
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-Each stall had a named rule and a reason. That is the difference between gates that are enforced and a process document that says "get security sign-off".
+- Each stall had a named rule and a reason. That is the difference between gates that are enforced and a process document that says "get security sign-off".
 
 ## Give each environment one job
 
-The gates decide when work may move forward. The environments decide where it runs while it does. Each one answers a different question, and mixing them is how a demo ends up holding customer data.
+- The gates decide when work may move forward. The environments decide where it runs while it does. Each one answers a different question, and mixing them is how a demo ends up holding customer data.
 
 | Environment | What it is for | What it must not hold |
 |---|---|---|
@@ -154,7 +162,7 @@ The gates decide when work may move forward. The environments decide where it ru
 
 *Table 4: Each environment's one job and what it must never hold.*
 
-The rollback-tested gate only means something if staging matches production. A rollback rehearsed against a different database version or network path proves little.
+- The rollback-tested gate only means something if staging matches production. A rollback rehearsed against a different database version or network path proves little.
 
 Before the limited-production gate, three ownership questions need a named answer, not a team name:
 

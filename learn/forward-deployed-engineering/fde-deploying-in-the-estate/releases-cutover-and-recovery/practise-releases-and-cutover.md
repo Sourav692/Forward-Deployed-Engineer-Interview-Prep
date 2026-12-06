@@ -17,7 +17,8 @@ tags: [practice, interview, releases, migrations, recovery, AI system design]
 
 ## How to use this practice
 
-These questions put you in a customer's estate on release day, mid-migration or after something has broken. Answer aloud as if the customer's change board is listening: name the first thing you would check or decide, and why. Then compare with the outline.
+- These questions put you in a customer's estate on release day, mid-migration or after something has broken.
+- Answer aloud as if the customer's change board is listening: name the first thing you would check or decide, and why. Then compare with the outline.
 
 Every customer and figure below is fictional.
 

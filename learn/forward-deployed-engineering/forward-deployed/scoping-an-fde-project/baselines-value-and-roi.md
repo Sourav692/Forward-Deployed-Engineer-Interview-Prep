@@ -17,11 +17,13 @@ tags: [scoping, baseline, value, ROI, payback, sensitivity]
 
 ## Start with the savings nobody could find
 
-Wexford Retail, an online retailer, handles 20,000 return requests a month. A proposal for an AI assistant promised to save four minutes on each one: 80,000 minutes, or about 1,333 staff hours a month, which the proposal valued at £26,000.
+- Wexford Retail, an online retailer, handles 20,000 return requests a month.
+- A proposal for an AI assistant promised to save four minutes on each one: 80,000 minutes, or about 1,333 staff hours a month, which the proposal valued at £26,000.
 
-The FDE inherited the proposal. At the first review the finance director asked one question: which budget line goes down? Nobody could answer. The returns team was salaried and would stay the same size. Nobody had timed a return. The four minutes was a guess. The £26,000 described time, not money.
+- The FDE inherited the proposal. At the first review the finance director asked one question: which budget line goes down? Nobody could answer. The returns team was salaried and would stay the same size.
+- Nobody had timed a return. The four minutes was a guess. The £26,000 described time, not money.
 
-The FDE's job is to turn a claim like this into a number the customer can check. Call the gap between minutes saved and money saved **the phantom saving**.
+- The FDE's job is to turn a claim like this into a number the customer can check. Call the gap between minutes saved and money saved **the phantom saving**.
 
 > **What you'll learn**
 >
@@ -33,7 +35,7 @@ The FDE's job is to turn a claim like this into a number the customer can check.
 
 ## Building a baseline when nobody measures
 
-A **baseline** is a measurement of the current process, taken before you change it, using the same method you will use afterwards. Without one, any improvement is a claim.
+- A **baseline** is a measurement of the current process, taken before you change it, using the same method you will use afterwards. Without one, any improvement is a claim.
 
 Few customers have one ready. Build it from what exists:
 
@@ -44,13 +46,13 @@ Few customers have one ready. Build it from what exists:
 
 Record the median and the spread, not one average: a process where most cases take three minutes and a few take an hour behaves differently from one where all take seven. Agree the method and the numbers with the customer before the pilot starts, because people work differently once a change is announced.
 
-At Wexford, a week of timed samples showed a median of six minutes per return. A trial of the assistant cut it to three. The saving was three minutes, not four.
+- At Wexford, a week of timed samples showed a median of six minutes per return. A trial of the assistant cut it to three. The saving was three minutes, not four.
 
 > **Pitfall:** Measuring the baseline after the pilot starts. The announcement alone changes behaviour, and you lose the before picture.
 
 ## Four kinds of value
 
-Value comes in different units. Keep each one separate and report it in its own unit, because they reach the business through different routes.
+- Value comes in different units. Keep each one separate and report it in its own unit, because they reach the business through different routes.
 
 | Lens | What it measures | Wexford example | Reaches the business as |
 | --- | --- | --- | --- |
@@ -61,11 +63,11 @@ Value comes in different units. Keep each one separate and report it in its own 
 
 *Table 1: Four lenses on the same change. Converting quality or throughput into minutes hides how each one pays.*
 
-A change can score well on one lens and badly on another. A faster process that raises the error rate can lose more in wrong refunds than it saves in time. Report all four.
+- A change can score well on one lens and badly on another. A faster process that raises the error rate can lose more in wrong refunds than it saves in time. Report all four.
 
 ## When saved minutes become money
 
-Freed time turns into money only when someone acts on it. Figure 1 shows the four paths freed capacity can take.
+- Freed time turns into money only when someone acts on it. Figure 1 shows the four paths freed capacity can take.
 
 ```mermaid
 flowchart LR
@@ -78,9 +80,10 @@ flowchart LR
 
 *Figure 1: Where freed capacity goes. Only the first path lowers spend this year. The second avoids future spend. The last path, the default, returns nothing.*
 
-At Wexford, the in-house team would stay the same size, but the company bought about 1,000 agency contractor hours a month. Cutting contractor hours was the only path to money this year. The finance team judged that 40% of the freed hours could come out of the contractor budget. The rest would be absorbed during quieter weeks.
+- At Wexford, the in-house team would stay the same size, but the company bought about 1,000 agency contractor hours a month. Cutting contractor hours was the only path to money this year.
+- The finance team judged that 40% of the freed hours could come out of the contractor budget. The rest would be absorbed during quieter weeks.
 
-Ask the customer which path they will take before you count any money. If the answer is "none", report the value as capacity and quality, not cash.
+- Ask the customer which path they will take before you count any money. If the answer is "none", report the value as capacity and quality, not cash.
 
 ## ROI with stated assumptions
 
@@ -103,13 +106,15 @@ The Wexford calculation:
 
 *Table 2: Wexford's payback calculation. Every row names where its number came from.*
 
-The running cost at 20,000 returns is £1,500 + £2,500 = £4,000, and £500 a month covers support for the assistant. The 40% share is the weakest assumption, because it rests on one team's judgement. Say so when you present it.
+- The running cost at 20,000 returns is £1,500 + £2,500 = £4,000, and £500 a month covers support for the assistant. The 40% share is the weakest assumption, because it rests on one team's judgement.
+- Say so when you present it.
 
 ## How the return changes with volume
 
-A single ROI figure hides how fragile it is. **Sensitivity analysis** changes one assumption at a time and shows how the result moves. The UK Treasury's Green Book, the government's guide to appraising spending, asks for this, along with the **switching value**: the value of an assumption at which the decision would change.
+- A single ROI figure hides how fragile it is. **Sensitivity analysis** changes one assumption at a time and shows how the result moves.
+- The UK Treasury's Green Book, the government's guide to appraising spending, asks for this, along with the **switching value**: the value of an assumption at which the decision would change.
 
-The switcher shows Wexford's payback at three monthly volumes, with every other assumption fixed.
+- The switcher shows Wexford's payback at three monthly volumes, with every other assumption fixed.
 
 <div class="learning-widget evidence-switcher" id="volume-switcher">
 <p class="widget-intro">Change the monthly return volume and see how Wexford's payback moves. All other assumptions stay as in Table 2.</p>
@@ -124,7 +129,8 @@ The switcher shows Wexford's payback at three monthly volumes, with every other 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Each extra return adds £0.44 of saving (3 minutes × 40% ÷ 60 × £22) and £0.125 of running cost, a net £0.315. To pay back £60,000 within 24 months, the assistant needs £2,500 of net benefit a month, plus the £2,000 of fixed running and support costs. That is £4,500 ÷ £0.315, about 14,300 returns a month. That is the switching value for volume: below it, the project misses the two-year limit.
+- Each extra return adds £0.44 of saving (3 minutes × 40% ÷ 60 × £22) and £0.125 of running cost, a net £0.315.
+- To pay back £60,000 within 24 months, the assistant needs £2,500 of net benefit a month, plus the £2,000 of fixed running and support costs. That is £4,500 ÷ £0.315, about 14,300 returns a month. That is the switching value for volume: below it, the project misses the two-year limit.
 
 ## When the return depends on growth
 

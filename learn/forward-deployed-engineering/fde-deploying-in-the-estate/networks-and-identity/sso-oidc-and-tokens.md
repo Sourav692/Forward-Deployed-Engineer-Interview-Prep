@@ -17,7 +17,10 @@ tags: [SSO, OIDC, OAuth, tokens, sessions, roles]
 
 ## Start with the session that never asked again
 
-Bexley Council, a local authority, gave its housing officers an assistant that drafts case notes from case files, with sign-in through the council's single sign-on (SSO). Femi, a contractor, finished on a Friday, and IT disabled his account at 17:00. On Monday an audit report showed him opening three case files from his own laptop. Rohan, the forward deployed engineer who had wired up the sign-in, traced it within the hour: the assistant had checked Femi's identity once, at sign-in two weeks earlier, then issued its own session cookie valid for 30 days and never asked the identity provider again. SSO had worked as designed. The application had not. Call this **the session that never asked again**: an application session that outlives the identity it was built on.
+- Bexley Council, a local authority, gave its housing officers an assistant that drafts case notes from case files, with sign-in through the council's single sign-on (SSO).
+- Femi, a contractor, finished on a Friday, and IT disabled his account at 17:00. On Monday an audit report showed him opening three case files from his own laptop.
+- Rohan, the forward deployed engineer who had wired up the sign-in, traced it within the hour: the assistant had checked Femi's identity once, at sign-in two weeks earlier, then issued its own session cookie valid for 30 days and never asked the identity provider again.
+- SSO had worked as designed. The application had not. Call this **the session that never asked again**: an application session that outlives the identity it was built on.
 
 > **What you'll learn**
 >
@@ -39,7 +42,8 @@ For an FDE, federation moves the hard parts to the customer. They own password p
 
 ## OIDC login for a browser app and its API
 
-OAuth 2.0 is about **authorisation**: letting an application call an API with limited rights. OIDC adds **authentication**: telling the application who signed in. A browser app with its own API uses the authorisation code flow with PKCE (Proof Key for Code Exchange), which stops a stolen code from being exchanged by anyone else.
+- OAuth 2.0 is about **authorisation**: letting an application call an API with limited rights. OIDC adds **authentication**: telling the application who signed in.
+- A browser app with its own API uses the authorisation code flow with PKCE (Proof Key for Code Exchange), which stops a stolen code from being exchanged by anyone else.
 
 ```mermaid
 sequenceDiagram
@@ -63,13 +67,14 @@ sequenceDiagram
 
 *Figure 1: Bexley's corrected login. The backend holds the tokens and the browser holds only a session cookie. The API checks every access token before it answers.*
 
-Keeping tokens on the backend, a pattern often called **backend for frontend**, means script injected into the page cannot read them. A single-page app with no backend can run the same flow in the browser, with short-lived tokens and stricter limits on refresh tokens. The OAuth security best current practice describes both.
+- Keeping tokens on the backend, a pattern often called **backend for frontend**, means script injected into the page cannot read them.
+- A single-page app with no backend can run the same flow in the browser, with short-lived tokens and stricter limits on refresh tokens. The OAuth security best current practice describes both.
 
-The API must validate every access token before using it: the signature against the IdP's published keys, the issuer, the **audience** (the token was meant for this API) and the expiry. The site's [identity verification with SSO and OIDC](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc.md) lesson covers validation in depth.
+- The API must validate every access token before using it: the signature against the IdP's published keys, the issuer, the **audience** (the token was meant for this API) and the expiry. The site's [identity verification with SSO and OIDC](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc.md) lesson covers validation in depth.
 
 ## Three tokens, three jobs
 
-OIDC returns up to three tokens. Give each one job, and never use one in place of another.
+- OIDC returns up to three tokens. Give each one job, and never use one in place of another.
 
 | Token | Its job | Who reads it | Typical life | Common misuse |
 | --- | --- | --- | --- | --- |
@@ -79,7 +84,7 @@ OIDC returns up to three tokens. Give each one job, and never use one in place o
 
 *Table 1: The three OIDC tokens. Lifetimes vary by IdP and customer policy.*
 
-Short access tokens limit the damage of a stolen token and force regular trips back to the IdP. Each refresh is a chance for the IdP to say no: the account is disabled, the password changed or the session revoked. Rotate refresh tokens on each use, so a stolen one stops working once the real client uses it. When several workers share one connection's refresh token, [authenticating as whom](../../enterprise-integration/connecting-enterprise-systems/authenticating-as-whom.md) covers the refresh race between them.
+- Short access tokens limit the damage of a stolen token and force regular trips back to the IdP. Each refresh is a chance for the IdP to say no: the account is disabled, the password changed or the session revoked. Rotate refresh tokens on each use, so a stolen one stops working once the real client uses it. When several workers share one connection's refresh token, [authenticating as whom](../../enterprise-integration/connecting-enterprise-systems/authenticating-as-whom.md) covers the refresh race between them.
 
 ## A user mapped to the wrong role
 
@@ -95,7 +100,8 @@ Log every mapping decision with the user, groups received and role given. When s
 
 ## Sessions that outlive a disabled account
 
-Disabling an account at the IdP stops new sign-ins. It does not reach into sessions your application already granted. How fast access ends depends on how often your application checks back. The switcher compares three designs for Femi's last Friday.
+- Disabling an account at the IdP stops new sign-ins. It does not reach into sessions your application already granted. How fast access ends depends on how often your application checks back.
+- The switcher compares three designs for Femi's last Friday.
 
 <div class="learning-widget evidence-switcher" id="session-switcher">
 <p class="widget-intro">IT disables Femi's account at 17:00 on Friday. Compare when each session design stops him reading case files.</p>
@@ -110,7 +116,8 @@ Disabling an account at the IdP stops new sign-ins. It does not reach into sessi
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Combine the last two. Short tokens give a ceiling on exposure even if an event is lost. Events close the gap for leavers and urgent cases. Add a **maximum session lifetime** after which the user signs in again, whatever their activity. Ask the customer how fast access must end for a leaver. That number, not a default, sets the token lifetime.
+- Combine the last two. Short tokens give a ceiling on exposure even if an event is lost. Events close the gap for leavers and urgent cases.
+- Add a **maximum session lifetime** after which the user signs in again, whatever their activity. Ask the customer how fast access must end for a leaver. That number, not a default, sets the token lifetime.
 
 ## Limits of this lesson
 

@@ -3,7 +3,13 @@
 
 ## Start with the rollback nobody could call
 
-Thornbury Freight switched from its old booking system to the new one at 22:00 on a Saturday, after the migration had reconciled cleanly. By 07:00 on Sunday, two of its nine depots could not print collection labels. A call began at 07:15 with eleven people. The operations director wanted to roll back, Bisi, the forward deployed engineer, wanted two hours to fix the label template, and the IT manager said the change board had approved going forward, not back. Nobody had written down what would trigger a rollback or who could order one, and at 10:30 the operations director decided alone. The rollback restored the old system without the 1,140 bookings customers had made on the new one since 22:00. Staff re-keyed them from exports on Sunday afternoon and missed 63, whose collections did not happen on Monday. Call this **the rollback nobody could call**: a cutover planned in detail for going forward, with nothing decided about going back.
+- Thornbury Freight switched from its old booking system to the new one at 22:00 on a Saturday, after the migration had reconciled cleanly.
+- By 07:00 on Sunday, two of its nine depots could not print collection labels. A call began at 07:15 with eleven people.
+- The operations director wanted to roll back, Bisi, the forward deployed engineer, wanted two hours to fix the label template, and the IT manager said the change board had approved going forward, not back.
+- Nobody had written down what would trigger a rollback or who could order one, and at 10:30 the operations director decided alone.
+- The rollback restored the old system without the 1,140 bookings customers had made on the new one since 22:00.
+- Staff re-keyed them from exports on Sunday afternoon and missed 63, whose collections did not happen on Monday.
+- Call this **the rollback nobody could call**: a cutover planned in detail for going forward, with nothing decided about going back.
 
 > **What you'll learn**
 >
@@ -14,7 +20,8 @@ Thornbury Freight switched from its old booking system to the new one at 22:00 o
 
 ## The cutover checklist
 
-A **cutover** is the moment work moves from the old system to the new one. A **checklist** turns it into steps a tired team can follow at 02:00. Each step has an owner, an expected duration, a check that proves it worked, and what to do if the check fails.
+- A **cutover** is the moment work moves from the old system to the new one. A **checklist** turns it into steps a tired team can follow at 02:00.
+- Each step has an owner, an expected duration, a check that proves it worked, and what to do if the check fails.
 
 | Phase | When | Items |
 | --- | --- | --- |
@@ -26,7 +33,7 @@ A **cutover** is the moment work moves from the old system to the new one. A **c
 
 *Table 1: A cutover checklist by phase. Thornbury's plan had the cutover row only.*
 
-Rehearse the cutover at least once, against a full-size copy, with a stopwatch. The rehearsal finds the step that takes three hours instead of thirty minutes, and it is the only honest test of the rollback.
+- Rehearse the cutover at least once, against a full-size copy, with a stopwatch. The rehearsal finds the step that takes three hours instead of thirty minutes, and it is the only honest test of the rollback.
 
 ## Rollback triggers decided in advance
 
@@ -53,7 +60,8 @@ flowchart TD
 
 ## One decision owner
 
-One named person orders a rollback, with a named deputy. Usually that is the customer's business owner for the system, because the decision trades business risks against each other. The FDE recommends, with evidence. The engineers run the steps.
+- One named person orders a rollback, with a named deputy. Usually that is the customer's business owner for the system, because the decision trades business risks against each other. The FDE recommends, with evidence.
+- The engineers run the steps.
 
 Write down three things for the decision owner:
 
@@ -65,7 +73,8 @@ With that in place, Thornbury's Sunday would have been one call at 07:15: the la
 
 ## Keeping orders taken before a rollback
 
-Every minute the new system runs, it takes real work. Rolling back must carry that work to the old system, or the business loses it. Plan the carry-back during the build, not on the morning it is needed.
+- Every minute the new system runs, it takes real work. Rolling back must carry that work to the old system, or the business loses it.
+- Plan the carry-back during the build, not on the morning it is needed.
 
 The options, from strongest to weakest:
 
@@ -82,7 +91,8 @@ The walkthrough shows Thornbury's rehearsed rollback, using export and replay.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-Two details make this work. Customers keep the reference the new system gave them, so the old system must store it or map it. And a booking that triggered a real action, such as a haulier request, carries a flag so the old system does not send it again.
+- Two details make this work. Customers keep the reference the new system gave them, so the old system must store it or map it.
+- And a booking that triggered a real action, such as a haulier request, carries a flag so the old system does not send it again.
 
 ## Limits of this lesson
 

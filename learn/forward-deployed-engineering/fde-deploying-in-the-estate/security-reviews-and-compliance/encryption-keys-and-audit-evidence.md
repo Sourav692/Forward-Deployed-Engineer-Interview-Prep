@@ -17,7 +17,11 @@ tags: [encryption, key management, audit logging, security review, evidence]
 
 ## Start with the yes that proves nothing
 
-Sandling Pay, a payments firm, was reviewing a document service before sending it chargeback evidence. One questionnaire row asked whether data was encrypted at rest, and Ama, the forward deployed engineer, wrote "Yes, AES-256." The reviewer asked whose key it was, who could use it to decrypt Sandling's documents, and for the record of the last time a vendor engineer read one. The storage used the cloud provider's default key, which Sandling could not see or revoke. Any engineer with read access to the bucket could read every file, because the storage decrypted on read. The support console logged sign-ins but not which documents an engineer opened, and kept those logs for 14 days where the same engineers could delete them. The review paused for three weeks. Call this **the yes that proves nothing**: a control stated as a fact, with no account of what it stops or how anyone could check it.
+- Sandling Pay, a payments firm, was reviewing a document service before sending it chargeback evidence.
+- One questionnaire row asked whether data was encrypted at rest, and Ama, the forward deployed engineer, wrote "Yes, AES-256." The reviewer asked whose key it was, who could use it to decrypt Sandling's documents, and for the record of the last time a vendor engineer read one.
+- The storage used the cloud provider's default key, which Sandling could not see or revoke. Any engineer with read access to the bucket could read every file, because the storage decrypted on read.
+- The support console logged sign-ins but not which documents an engineer opened, and kept those logs for 14 days where the same engineers could delete them. The review paused for three weeks.
+- Call this **the yes that proves nothing**: a control stated as a fact, with no account of what it stops or how anyone could check it.
 
 > **What you'll learn**
 >
@@ -28,7 +32,7 @@ Sandling Pay, a payments firm, was reviewing a document service before sending i
 
 ## What each layer of encryption stops
 
-Encryption protects data from anyone who gets the bytes without the key. Each layer hands the key to someone different, which decides what it stops.
+- Encryption protects data from anyone who gets the bytes without the key. Each layer hands the key to someone different, which decides what it stops.
 
 | Layer | Stops | Does not stop |
 | --- | --- | --- |
@@ -39,11 +43,13 @@ Encryption protects data from anyone who gets the bytes without the key. Each la
 
 *Table 1: Each layer of encryption stops a different reader. None of them stops the service itself.*
 
-Storage-level encryption was the layer Sandling's team had. It is worth having and costs nothing. It does nothing against an engineer with bucket access, which was Sandling's real question. Encrypt within the service as well, between internal components, not only at the edge. Internal traffic crosses networks that others share.
+- Storage-level encryption was the layer Sandling's team had. It is worth having and costs nothing. It does nothing against an engineer with bucket access, which was Sandling's real question.
+- Encrypt within the service as well, between internal components, not only at the edge. Internal traffic crosses networks that others share.
 
 ## Envelope encryption and who holds the key
 
-Services do not encrypt every file with one master key. They use **envelope encryption**. Each object gets its own **data encryption key** (DEK). The DEK is itself encrypted by a **key encryption key** (KEK) that never leaves a key management service (KMS). The encrypted DEK is stored beside the data.
+- Services do not encrypt every file with one master key. They use **envelope encryption**. Each object gets its own **data encryption key** (DEK).
+- The DEK is itself encrypted by a **key encryption key** (KEK) that never leaves a key management service (KMS). The encrypted DEK is stored beside the data.
 
 ```mermaid
 flowchart LR
@@ -56,7 +62,7 @@ flowchart LR
 
 *Figure 1: Envelope encryption. Each document has its own data key. Only the key service can unwrap it, and it logs every request.*
 
-Two properties make this the default. Reading any document needs a call to the KMS, which is logged and can be refused. And rotating the KEK never means re-encrypting every file: old key versions still unwrap existing DEKs, and re-wrapping, where a policy asks for it, touches only the small DEKs. With a separate KEK per tenant, one customer's data can be made unreadable without touching another's. The key hierarchy itself is covered in [secrets and per-tenant encryption keys](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/secrets-and-per-tenant-encryption-keys.md).
+- Two properties make this the default. Reading any document needs a call to the KMS, which is logged and can be refused. And rotating the KEK never means re-encrypting every file: old key versions still unwrap existing DEKs, and re-wrapping, where a policy asks for it, touches only the small DEKs. With a separate KEK per tenant, one customer's data can be made unreadable without touching another's. The key hierarchy itself is covered in [secrets and per-tenant encryption keys](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/secrets-and-per-tenant-encryption-keys.md).
 
 The question a customer cares about is who holds the KEK.
 
@@ -73,11 +79,13 @@ The question a customer cares about is who holds the KEK.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Sandling chose a customer-managed key. The team added a per-tenant KEK, an alert when Sandling's key became unavailable, and a yearly rotation. When a KEK rotates, the KMS keeps old versions to unwrap existing DEKs, and new writes use the new version. NIST SP 800-57 calls the period a key may be used its **cryptoperiod**. Agree one with the customer and write it down.
+- Sandling chose a customer-managed key. The team added a per-tenant KEK, an alert when Sandling's key became unavailable, and a yearly rotation.
+- When a KEK rotates, the KMS keeps old versions to unwrap existing DEKs, and new writes use the new version. NIST SP 800-57 calls the period a key may be used its **cryptoperiod**.
+- Agree one with the customer and write it down.
 
 ## Audit trails that survive an insider
 
-An **audit trail** records who did what, to which data, when, from where, and whether it worked. Reviewers ask for one because it answers two questions after the fact: what happened, and can anyone deny it.
+- An **audit trail** records who did what, to which data, when, from where, and whether it worked. Reviewers ask for one because it answers two questions after the fact: what happened, and can anyone deny it.
 
 Record these events at a minimum:
 
@@ -92,13 +100,15 @@ Record these events at a minimum:
 
 *Table 2: Events an audit trail for a shared service should record.*
 
-Each entry needs the actor, the action, the object, the tenant, the time from a synchronised clock, the source address and the outcome. Leave out document content, secrets and full tokens. The trail must not become a second copy of the data.
+- Each entry needs the actor, the action, the object, the tenant, the time from a synchronised clock, the source address and the outcome. Leave out document content, secrets and full tokens.
+- The trail must not become a second copy of the data.
 
-The harder part is keeping it trustworthy. Ship entries straight to a store in a separate account that your engineers cannot write to or delete from. Use the storage's write-once retention setting where it has one. Keep entries as long as the customer's policy needs, which for Sandling was 12 months. Alert on gaps, because a trail that silently stops is worse than none.
+- The harder part is keeping it trustworthy. Ship entries straight to a store in a separate account that your engineers cannot write to or delete from. Use the storage's write-once retention setting where it has one.
+- Keep entries as long as the customer's policy needs, which for Sandling was 12 months. Alert on gaps, because a trail that silently stops is worse than none.
 
 ## Turning claims into evidence
 
-A reviewer cannot test your intentions. They test artefacts. For each claim, decide what someone outside your team could inspect to confirm it.
+- A reviewer cannot test your intentions. They test artefacts. For each claim, decide what someone outside your team could inspect to confirm it.
 
 | Claim | Evidence |
 | --- | --- |
@@ -111,9 +121,10 @@ A reviewer cannot test your intentions. They test artefacts. For each claim, dec
 
 *Table 3: Each claim and the artefact that proves it. Exports and live demonstrations beat screenshots and statements.*
 
-Evidence has a date and a source. A configuration export from this week is stronger than a screenshot from a slide deck. A live demonstration, such as reading a test document and showing the audit entry appear, is stronger than either. Keep the pack in one folder per customer, refreshed before each review.
+- Evidence has a date and a source. A configuration export from this week is stronger than a screenshot from a slide deck.
+- A live demonstration, such as reading a test document and showing the audit entry appear, is stronger than either. Keep the pack in one folder per customer, refreshed before each review.
 
-Sandling's review resumed with nine artefacts in place of the one-line answer. It closed in four days.
+- Sandling's review resumed with nine artefacts in place of the one-line answer. It closed in four days.
 
 ## Limits of this lesson
 

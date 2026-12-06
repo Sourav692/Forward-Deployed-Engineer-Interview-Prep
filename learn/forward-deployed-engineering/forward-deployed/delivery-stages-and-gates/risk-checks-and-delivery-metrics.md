@@ -17,7 +17,9 @@ tags: [risk register, mitigation, escalation, delivery metrics, reuse rate, over
 
 ## Start with the line in the plan
 
-An FDE's two-week plan for a retailer had a sensible line in its risk register: "Data access delays. Mitigation: delivery lead escalates on day 3." On day 3 the delivery lead was at another customer's go-live, and the FDE, deep in the build, assumed someone was chasing the access request. Nobody was. Access arrived on day 8, and the date slipped by a week. Call this **the reminder mitigation**: a risk response that works only if someone remembers it at the moment they are busiest.
+- An FDE's two-week plan for a retailer had a sensible line in its risk register: "Data access delays.
+- Mitigation: delivery lead escalates on day 3." On day 3 the delivery lead was at another customer's go-live, and the FDE, deep in the build, assumed someone was chasing the access request. Nobody was.
+- Access arrived on day 8, and the date slipped by a week. Call this **the reminder mitigation**: a risk response that works only if someone remembers it at the moment they are busiest.
 
 > **What you'll learn**
 >
@@ -28,7 +30,7 @@ An FDE's two-week plan for a retailer had a sensible line in its risk register: 
 
 ## Turn each risk into a check
 
-A risk mitigation that lives as a reminder on a tracker is not a mitigation. The delivery framework answers each named risk with a mechanism, not a to-do item.
+- A risk mitigation that lives as a reminder on a tracker is not a mitigation. The delivery framework answers each named risk with a mechanism, not a to-do item.
 
 | Risk | Mitigation | How it is enforced |
 |---|---|---|
@@ -39,7 +41,7 @@ A risk mitigation that lives as a reminder on a tracker is not a mitigation. The
 
 *Table 1: The four named delivery risks and the check that enforces each mitigation.*
 
-The escalation is automatic because a person remembering to chase access is the very thing that fails under load. It fires whether anyone is watching or not. Figure 1 shows where each check sits.
+- The escalation is automatic because a person remembering to chase access is the very thing that fails under load. It fires whether anyone is watching or not. Figure 1 shows where each check sits.
 
 ```mermaid
 flowchart LR
@@ -56,15 +58,18 @@ flowchart LR
 
 *Figure 1: Three of the four risks have a check that runs by itself. Scope-change control is the gap.*
 
-Scope-change control is the honest gap. The interview script marks it not yet built and suggests reusing the sign-off pattern for a scope-change request that requires the sponsor role. The handbook sizes that as low effort. So three of the four mitigations are real checks today.
+- Scope-change control is the honest gap. The interview script marks it not yet built and suggests reusing the sign-off pattern for a scope-change request that requires the sponsor role. The handbook sizes that as low effort.
+- So three of the four mitigations are real checks today.
 
-The script counts this two ways. Its risk table shows three of four built, while its closing summary says "two of four" are automatic. The table is the more specific statement. Treat three as the accurate figure and say the scope-change check is the missing one.
+- The script counts this two ways. Its risk table shows three of four built, while its closing summary says "two of four" are automatic. The table is the more specific statement.
+- Treat three as the accurate figure and say the scope-change check is the missing one.
 
 > **Warning: a reminder on a tracker is not a mitigation.** "Escalate on day 3" written in a plan depends on someone's calendar. Written as a check against the engagement's day and gate state, it cannot be forgotten.
 
 ## Accept that some engagements should not be two weeks
 
-The prep guide states an honest limit: some engagements should not be two weeks, and knowing which to reject is part of the framework. Intake refusal makes that judgement literal. Not every request should have a clock started against it.
+- The prep guide states an honest limit: some engagements should not be two weeks, and knowing which to reject is part of the framework. Intake refusal makes that judgement literal.
+- Not every request should have a clock started against it.
 
 ## Read five metrics, not one
 
@@ -78,7 +83,8 @@ The prep guide states an honest limit: some engagements should not be two weeks,
 
 *Table 2: The five delivery metrics and what each one reveals.*
 
-The first four come from the prep guide. The reuse rate is the framework's own addition, because it turns the governing question, pulled from the library or built from scratch, into a number. Metrics are computed from the engagement's own history when asked, not tracked separately.
+- The first four come from the prep guide. The reuse rate is the framework's own addition, because it turns the governing question, pulled from the library or built from scratch, into a number.
+- Metrics are computed from the engagement's own history when asked, not tracked separately.
 
 ## Worked example: reading the Northwind numbers with their limits
 
@@ -92,7 +98,7 @@ The Northwind Logistics demo reports:
 
 Read them with care. This is one engagement, run once. The 0.83 evaluation score is a demo-scripted value, not a measurement. The interview script admits the evaluate stage asserts a score rather than calling a real evaluation harness. What the run does prove is that the pipeline enforces its own gates and fires its own escalation.
 
-Saying that out loud is stronger than presenting 0.83 as a result. An interviewer probing the number finds the candidate already named its limit.
+- Saying that out loud is stronger than presenting 0.83 as a result. An interviewer probing the number finds the candidate already named its limit.
 
 ## Limits of this lesson
 

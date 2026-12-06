@@ -17,7 +17,11 @@ tags: [data pipelines, incremental loads, watermarks, change data capture, check
 
 ## Start with the orders that never arrived
 
-Lowther Grocers, a supermarket chain, synced its online orders into a warehouse every 15 minutes for a substitution assistant that suggests replacements for out-of-stock items. Daniel, the forward deployed engineer, wrote the sync as one query: read every order whose `updated_at` is later than the last value seen, then store the newest `updated_at` as the **watermark** for the next run. It passed every test. A month later a weekly comparison with the order system found 0.3% of orders stale. A batch job had stamped 1,200 orders 10:00:04 and committed at 10:00:09. The sync ran at 10:00:06, saw rows up to 10:00:05 and moved its watermark there. When the 1,200 rows became visible, their timestamp was already behind it, and no later run would read them. Call this **the watermark that skipped**: a watermark that moves past rows no reader could see yet.
+- Lowther Grocers, a supermarket chain, synced its online orders into a warehouse every 15 minutes for a substitution assistant that suggests replacements for out-of-stock items.
+- Daniel, the forward deployed engineer, wrote the sync as one query: read every order whose `updated_at` is later than the last value seen, then store the newest `updated_at` as the **watermark** for the next run. It passed every test.
+- A month later a weekly comparison with the order system found 0.3% of orders stale. A batch job had stamped 1,200 orders 10:00:04 and committed at 10:00:09.
+- The sync ran at 10:00:06, saw rows up to 10:00:05 and moved its watermark there. When the 1,200 rows became visible, their timestamp was already behind it, and no later run would read them.
+- Call this **the watermark that skipped**: a watermark that moves past rows no reader could see yet.
 
 > **What you'll learn**
 >
@@ -28,7 +32,7 @@ Lowther Grocers, a supermarket chain, synced its online orders into a warehouse 
 
 ## Three ways to know what changed
 
-An **incremental load** reads only what changed since the last run, instead of the whole table. It needs a way to tell new and changed rows from the rest.
+- An **incremental load** reads only what changed since the last run, instead of the whole table. It needs a way to tell new and changed rows from the rest.
 
 | Method | How it works | Sees updates? | Sees deletes? | Main risk |
 | --- | --- | --- | --- | --- |
@@ -38,9 +42,12 @@ An **incremental load** reads only what changed since the last run, instead of t
 
 *Table 1: Three ways to track change. Each answers "what changed?" with different blind spots.*
 
-An increasing ID suits append-only data, such as a payments ledger where rows never change. A timestamp suits tables that change in place, if the application sets the column on every write. **Change data capture** reads the database's write log, so it sees inserts, updates and deletes in commit order. PostgreSQL calls this logical decoding, and tools such as Debezium package it.
+- An increasing ID suits append-only data, such as a payments ledger where rows never change.
+- A timestamp suits tables that change in place, if the application sets the column on every write. **Change data capture** reads the database's write log, so it sees inserts, updates and deletes in commit order.
+- PostgreSQL calls this logical decoding, and tools such as Debezium package it.
 
-CDC is the most complete, and it is also the hardest to get in a customer's estate. It touches the production database, and its owner may need weeks to approve it. Ask early. Start with timestamps if you must, and plan for their limits.
+- CDC is the most complete, and it is also the hardest to get in a customer's estate. It touches the production database, and its owner may need weeks to approve it. Ask early.
+- Start with timestamps if you must, and plan for their limits.
 
 ## Ties and late commits
 
@@ -48,7 +55,7 @@ Two separate faults break a simple timestamp watermark.
 
 **Ties at a page boundary.** Lowther reads at most 10,000 rows per run, ordered by `updated_at`. Suppose 300 rows share the timestamp 10:00:05, and the page fills after 120 of them. The run saves 10:00:05 as its watermark. The next run asks for `updated_at > 10:00:05` and skips the other 180.
 
-The fix is a **composite cursor**: order by `updated_at` and then by the primary key, and save both. The next run reads rows after that pair, so it continues inside the tied second.
+- The fix is a **composite cursor**: order by `updated_at` and then by the primary key, and save both. The next run reads rows after that pair, so it continues inside the tied second.
 
 **Late commits.** A timestamp records when a write started, not when other readers could see it. In PostgreSQL, `now()` returns the start time of the transaction. A row stamped 10:00:04 can become visible at 10:00:09, after a reader has moved past it. Figure 1 shows the Lowther case.
 
@@ -68,9 +75,10 @@ sequenceDiagram
 
 *Figure 1: A late commit. The rows become visible after the watermark has passed their timestamp.*
 
-The fix is a **lookback window**. Each run reads from the watermark minus a margin longer than your longest transaction, such as 10 minutes. It re-reads some rows, so the target must absorb repeats: write with an **upsert** keyed on the order ID, which inserts new rows and replaces existing ones. Re-reading a row then changes nothing.
+- The fix is a **lookback window**. Each run reads from the watermark minus a margin longer than your longest transaction, such as 10 minutes. It re-reads some rows, so the target must absorb repeats: write with an **upsert** keyed on the order ID, which inserts new rows and replaces existing ones.
+- Re-reading a row then changes nothing.
 
-Ask the database team how long their longest transactions run. A nightly batch job can hold a transaction open for an hour, and your margin must cover it.
+- Ask the database team how long their longest transactions run. A nightly batch job can hold a transaction open for an hour, and your margin must cover it.
 
 ## Write, then checkpoint
 
@@ -90,7 +98,7 @@ The walkthrough follows one Lowther run that crashes in the gap.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Checkpoint storage, replay and reconciliation are taught in [recoverable data syncs](../../../start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md), which feeds incremental reads, events and reconciliation into one idempotent processor, and idempotent writes in [durability and idempotency](../../../production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md).
+- The walkthrough is a scripted illustration. Checkpoint storage, replay and reconciliation are taught in [recoverable data syncs](../../../start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md), which feeds incremental reads, events and reconciliation into one idempotent processor, and idempotent writes in [durability and idempotency](../../../production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md).
 
 ## What incremental tracking cannot see
 

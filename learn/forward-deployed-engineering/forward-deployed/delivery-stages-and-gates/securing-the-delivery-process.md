@@ -17,7 +17,10 @@ tags: [security review, gate evidence, credentials, data residency, multi-tenanc
 
 ## Start with the signature that said "reviewed"
 
-An FDE's agent for a bank passed its security gate on day 2. The right person signed, the bank's security reviewer, and the evidence field said "Reviewed, looks fine." Six weeks after go-live a penetration tester pasted an instruction into a customer message, and the agent revealed another customer's account notes. When the bank asked whether prompt-injection tests had run before the gate, the FDE could not say. The signature was real, but nobody knew what it attested to. Call this **the rubber-stamp gate**: the right signer with evidence that cannot prove anything.
+- An FDE's agent for a bank passed its security gate on day 2.
+- The right person signed, the bank's security reviewer, and the evidence field said "Reviewed, looks fine." Six weeks after go-live a penetration tester pasted an instruction into a customer message, and the agent revealed another customer's account notes.
+- When the bank asked whether prompt-injection tests had run before the gate, the FDE could not say. The signature was real, but nobody knew what it attested to.
+- Call this **the rubber-stamp gate**: the right signer with evidence that cannot prove anything.
 
 > **What you'll learn**
 >
@@ -28,7 +31,7 @@ An FDE's agent for a bank passed its security gate on day 2. The right person si
 
 ## Give gate evidence a required shape
 
-The gates in [role-gated stage gates](role-gated-stage-gates.md) stop the wrong person from signing. That is a real control. But a gate is only as strong as what counts as enough evidence, and that is a separate design question from whether the gate exists.
+- The gates in [role-gated stage gates](role-gated-stage-gates.md) stop the wrong person from signing. That is a real control. But a gate is only as strong as what counts as enough evidence, and that is a separate design question from whether the gate exists.
 
 "Security review" can mean many things. Only one of them is what the gate should mean.
 
@@ -42,9 +45,11 @@ The gates in [role-gated stage gates](role-gated-stage-gates.md) stop the wrong 
 
 *Table 1: What a security review might cover, and what a generic pass proves.*
 
-If the evidence is a sentence such as "looks fine", a reviewer could sign after checking a paperwork item and never run one adversarial test against a system about to touch real customer data. The gate cannot tell a thorough review from a rubber stamp, because the evidence has no required shape.
+- If the evidence is a sentence such as "looks fine", a reviewer could sign after checking a paperwork item and never run one adversarial test against a system about to touch real customer data.
+- The gate cannot tell a thorough review from a rubber stamp, because the evidence has no required shape.
 
-The fix is to make the evidence a checklist, not a sentence. Adversarial testing done, permission boundaries tested and data agreements signed must all be explicitly present before the gate can pass. Figure 1 shows the difference. It is the same discipline as intake refusing to start without a measurable metric, applied to what a signature attests to.
+- The fix is to make the evidence a checklist, not a sentence. Adversarial testing done, permission boundaries tested and data agreements signed must all be explicitly present before the gate can pass.
+- Figure 1 shows the difference. It is the same discipline as intake refusing to start without a measurable metric, applied to what a signature attests to.
 
 ```mermaid
 flowchart TB
@@ -63,7 +68,7 @@ flowchart TB
 
 ## Treat delivery credentials as production secrets
 
-Early in a fast delivery, the team connects to a customer's real systems, such as a support tool, a CRM or a knowledge base. The delivery tooling therefore holds live credentials during the engagement. This is one layer earlier than the deployed system's credential handling, and easy to miss because attention is on the product.
+- Early in a fast delivery, the team connects to a customer's real systems, such as a support tool, a CRM or a knowledge base. The delivery tooling therefore holds live credentials during the engagement. This is one layer earlier than the deployed system's credential handling, and easy to miss because attention is on the product.
 
 The exposure is concentrated in two windows:
 
@@ -74,13 +79,16 @@ A data-access gate proves a human attested that access is live. It does not prov
 
 ## Apply residency to what the process creates
 
-Per-tenant encryption and data residency are usually read as properties of the deployed system. They apply equally to the artefacts the delivery process produces. The clearest example is the golden set, built with the customer's own SMEs, which often contains real questions and real account details.
+- Per-tenant encryption and data residency are usually read as properties of the deployed system. They apply equally to the artefacts the delivery process produces.
+- The clearest example is the golden set, built with the customer's own SMEs, which often contains real questions and real account details.
 
-Storing that test set the same way for a regulated customer and a low-sensitivity trial is a residency gap in the delivery process itself. The tool that builds golden sets can be shared across engagements. The data it produces for each engagement must follow that customer's sensitivity tier.
+- Storing that test set the same way for a regulated customer and a low-sensitivity trial is a residency gap in the delivery process itself. The tool that builds golden sets can be shared across engagements.
+- The data it produces for each engagement must follow that customer's sensitivity tier.
 
 ## Treat many engagements as a tenancy decision
 
-A framework that models one engagement will soon model many in parallel. The instinct is to treat that as scheduling and capacity. Underneath is the same multi-tenancy decision every customer-facing system faces, applied to the delivery process's own data.
+- A framework that models one engagement will soon model many in parallel. The instinct is to treat that as scheduling and capacity.
+- Underneath is the same multi-tenancy decision every customer-facing system faces, applied to the delivery process's own data.
 
 Two questions decide it:
 
