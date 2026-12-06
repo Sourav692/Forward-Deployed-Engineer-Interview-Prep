@@ -13,6 +13,11 @@
 > - **Read** route scores and margins, and set the thresholds that send unclear questions onward.
 > - **Design** Larkspur's routes and test them on real scores.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/query-transformation-and-routing/routing-llm-classifier-and-semantic-routing.html
+title: Routing: LLM classifier and semantic routing
+```
+
 Lessons 1 to 6 of T6.2 each fit one kind of question: decomposition for compound ones, HyDE for vague ones, step-back for premises, plain retrieval for direct lookups. Applying all of them to every question is the transform-everything habit from lesson 1 of T6.2. Something has to choose per question.
 
 A **router** decides where a question goes before anything answers it: which prompt, which data source, which transformation. Notebooks `07a` and `07b` build the same four-way router twice, over personal finance, book reviews, health and fitness, and travel:

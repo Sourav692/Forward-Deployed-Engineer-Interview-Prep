@@ -13,6 +13,11 @@
 > - **Separate** explaining a chunk to a user from debugging a ranking.
 > - **Redesign** the explainer as a relevance grader.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/end-to-end-rag-systems/explainable-retrieval.html
+title: Explainable retrieval
+```
+
 Lesson 2 of T6.4 linked each answer to the chunks that support it. A user can still ask the step before that: why did the system pick these chunks at all?
 
 Notebook `03a` answers with an **explainable retriever**. It wraps a FAISS index with `k = 5` and, for every chunk it returns, makes one more LLM call that writes a paragraph on why the chunk fits the query. The output is a list of pairs: the chunk's content and its explanation.

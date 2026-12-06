@@ -14,6 +14,11 @@
 > - **Choose** the first-stage depth from the recall curve and the latency budget.
 > - **Explain** why a model reads the middle of a long context least reliably, and what that means for the cut.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/two-stage-retrieval-retrieve-wide-rerank-narrow.html
+title: Two-stage retrieval: retrieve wide, rerank narrow
+```
+
 [T6.1](/learn/retrieval-quality-engineering/retrieval-hybrid-rerank/retrieval-hybrid-rerank-overview) and [T6.2](/learn/retrieval-quality-engineering/query-transformation-and-routing/query-transformation-and-routing-overview) widened what retrieval can find: two kinds of search, fused, and several phrasings of the question. A wider net catches more evidence and more noise with it. T6.3 decides what survives the cut to the model.
 
 A Larkspur customer asks *Do I get compensated when Larkspur has an outage?* Three chunks of the 100-chunk handbook in this module's lab answer it: `sla`, `sla-claim` and `sla-exclusions`. The embedding retriever ranks them 1st, 9th and 11th. The top 5 holds one of them and four distractors, including `payment-methods` and `transfer`: precision@5 is 0.20. The evidence was found; it was found too low.

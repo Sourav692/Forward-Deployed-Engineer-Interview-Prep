@@ -13,6 +13,11 @@
 > - **Trace** the Larkspur 45-day question through a cross-encoder, and read a negative score correctly.
 > - **Choose** the order of postprocessors when a reranker and a window share the list.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/framework-fluency-llamaindex/reranking-with-node-postprocessors.html
+title: Reranking with node postprocessors
+```
+
 Lesson 2 of T6.6 fused two retrievers and, on the 45-day question, cut the answering sentence in three modes out of four. [T6.3](../post-retrieval-optimisation-and-reranking/post-retrieval-optimisation-and-reranking-overview.md) handled that with a second stage. In LlamaIndex the second stage has a fixed slot.
 
 A **node postprocessor** takes the retrieved list of scored nodes and the question, and returns a list. It can reorder the nodes, drop some, replace their scores or rewrite their text. A query engine runs its postprocessors in list order, after the retriever and before the synthesizer; outside an engine, one can be run by hand on a list of nodes, as `03a` does for its comparison.

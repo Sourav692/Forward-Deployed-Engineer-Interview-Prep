@@ -13,6 +13,11 @@
 > - **Predict** when the constant `k` changes the order, and compute both orders by hand.
 > - **Diagnose** agreement on a distractor, the failure fusion cannot see.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/query-transformation-and-routing/rag-fusion-with-reciprocal-rank-fusion.html
+title: RAG-Fusion with Reciprocal Rank Fusion
+```
+
 Lesson 2 of T6.2 merged three phrasings with a flat union and found the evidence for the outage question, then ranked it 5th by order of arrival. The union keeps every chunk once and throws away two signals: where each list ranked the chunk, and how many lists found it.
 
 **RAG-Fusion** keeps both. It asks for five phrasings, because agreement means little across two or three rankings, and fuses the lists with **Reciprocal Rank Fusion** (RRF). Notebook `03a` scores each chunk by adding `1 / (rank + k)` for every variant that retrieved it, with rank counted from 0 and `k = 60`:

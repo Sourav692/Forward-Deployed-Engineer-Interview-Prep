@@ -13,6 +13,11 @@
 > - **Explain** why the metadata description is a prompt, and why a field's declared type matters.
 > - **Diagnose** a self-querying retriever that returns nothing, or quietly drops its filter.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/query-transformation-and-routing/self-querying-natural-language-to-metadata-filter.html
+title: Self-querying: natural language to metadata filter
+```
+
 Lesson 7 of T6.2 routed whole questions to a destination. Some questions need a different split: part of the question is about meaning, and part is a condition on a fact.
 
 A Larkspur customer asks *Which plans have more than 8 GB of memory?* The three plan sheets (from the [T6.1](../retrieval-hybrid-rerank/retrieval-hybrid-rerank-overview.md) lab corpus) say LC-204 has 4 GB, LC-408 16 GB and LC-816 32 GB. Similarity search ranks them by how much each sheet resembles the question:

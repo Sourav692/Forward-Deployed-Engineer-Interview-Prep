@@ -13,6 +13,11 @@
 > - **Diagnose** four question types that retrieval answers fluently and wrongly.
 > - **Route** a question about a table to search, a filter, a lookup or a query engine.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/end-to-end-rag-systems/rag-over-structured-data-csv-and-json.html
+title: RAG over structured data: CSV and JSON
+```
+
 Lessons 1 to 3 of T6.4 worked on prose: handbook paragraphs and PDF pages. Larkspur also has a server catalogue, a table of ten sizes with vCPUs, memory, a monthly price and a one-line description. Ask *What is the average monthly price of a Larkspur server?* and a RAG chain retrieves four rows and averages those, confidently and wrongly.
 
 A table row is a set of typed fields; an embedding model takes one string. Something has to turn the row into text, and that choice, the **record representation**, decides what the index can find. Notebook `04a` shows three ways to write the same row. For the `ls-mem-4` row:

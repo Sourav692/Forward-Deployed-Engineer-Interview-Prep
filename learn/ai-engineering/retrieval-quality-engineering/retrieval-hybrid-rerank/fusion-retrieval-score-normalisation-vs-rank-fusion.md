@@ -13,6 +13,11 @@
 > - **Compute** an RRF score by hand and predict which chunk wins.
 > - **Choose** a fusion method, and know which knob to turn first.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/retrieval-hybrid-rerank/fusion-retrieval-score-normalisation-vs-rank-fusion.html
+title: Fusion retrieval: score normalisation vs rank fusion
+```
+
 Lesson 2 of T6.1 ran BM25 and an embedding retriever side by side and found that each misses what the other finds. This lesson merges their two lists into the one list the model sees.
 
 A Larkspur customer writes *E-4102 for the third time. Can I take my files with me another way?* Two chunks answer it: `err-4102` (the export link expired) and `export` (where else to export from). BM25 ranks them 1st and 4th; the dense retriever also ranks them 1st and 4th, with different chunks in between. Either retriever alone sends one of the two in its top 3.

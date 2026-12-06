@@ -13,6 +13,11 @@
 > - **Explain** the two corrections BM25 makes to TF-IDF.
 > - **Diagnose** a keyword retriever that misses because of its tokeniser, before touching its parameters.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/retrieval-hybrid-rerank/dense-sparse-hybrid-retrieval-with-bm25-and-ensembleretriever.html
+title: Dense + sparse hybrid retrieval with BM25 and EnsembleRetriever
+```
+
 Lesson 1 of T6.1 treated the retriever as a black box with one method. This lesson opens two different boxes and shows that each one fails on the questions the other gets right.
 
 A Larkspur customer pastes *What does E-4021 mean?* The handbook has a chunk that starts "Error E-4021: the export stopped at the 50 GB snapshot limit." The embedding retriever ranks it 5th, behind four other error-code chunks that look alike to it, and a top-3 cut drops the one chunk that answers.

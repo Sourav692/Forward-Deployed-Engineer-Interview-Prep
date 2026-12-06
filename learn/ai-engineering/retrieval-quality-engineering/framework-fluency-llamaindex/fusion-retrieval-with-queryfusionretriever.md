@@ -13,6 +13,11 @@
 > - **Trace** a Larkspur question through all four fusion modes, and see which keep the answer.
 > - **Diagnose** a fusion retriever fed distances where it expects similarities.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/framework-fluency-llamaindex/fusion-retrieval-with-queryfusionretriever.html
+title: Fusion retrieval with QueryFusionRetriever
+```
+
 Lesson 1 of T6.6 mapped the pieces. [T6.1](../retrieval-hybrid-rerank/retrieval-hybrid-rerank-overview.md)'s hybrid retrieval is where a faithful port most often behaves differently, because the merge has several knobs and LlamaIndex sets them differently.
 
 The **query fusion retriever** is LlamaIndex's ensemble retriever: it runs several retrievers and merges their lists. Notebook `02a` gives it a vector retriever and a BM25 retriever, both returning 2 nodes:

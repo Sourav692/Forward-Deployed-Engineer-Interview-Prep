@@ -13,6 +13,11 @@
 > - **Match** each T6.2 transformation to the gap it closes and the calls it costs.
 > - **Choose** plain retrieval when no transformation can help.
 
+```guide
+src: /guides/rag/retrieval-quality-engineering/query-transformation-and-routing/query-rewriting-and-expansion.html
+title: Query rewriting and expansion
+```
+
 [T6.1](../retrieval-hybrid-rerank/retrieval-hybrid-rerank-overview.md) improved the retriever: two kinds of search, fused, filtered and de-duplicated. Every one of those techniques still searches with exactly what the user typed. T6.2 changes what is searched for.
 
 A retriever compares the question with each chunk and returns the closest. That works when the two look alike, and a question rarely looks like its answer. In the [T5.1](../../llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview.md) index, *What happens if my server goes down?* scores 0.000 against both chunks that answer it. Its top three are `reboot` (0.416), `sizing` (0.389) and `export` (0.217), all matched on the word "server". No value of `k` fixes that: the evidence is not low in the ranking, it is absent from it.
