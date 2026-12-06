@@ -539,3 +539,154 @@
 }
 /* A Done when item reads as body text, not as a display-face label. */
 .editorial-page .cb-ex-check { font-family: var(--font-body); font-weight: 400; font-variation-settings: normal; font-variant-numeric: normal; letter-spacing: normal; }
+
+/* Success Metrics and Evaluation Data figures and claims walkthrough. */
+.editorial-page .fde-metrics-lesson {
+  .lesson-diagram {
+    margin: 1.25rem 0 1.5rem;
+    padding: 1rem;
+    max-width: 100%;
+    color: var(--color-ink);
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: .8rem;
+  }
+  .lesson-diagram figcaption { margin-bottom: .9rem; font-weight: 700; }
+  .diagram-flow, .diagram-branches {
+    display: grid;
+    gap: 1.15rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .diagram-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .diagram-branches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .diagram-node {
+    position: relative;
+    padding: .65rem .75rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: .55rem;
+    background: var(--color-paper-2);
+    font-size: .875rem;
+    line-height: 1.4;
+  }
+  .diagram-node strong, .diagram-node span { display: block; }
+  .diagram-node span { margin-top: .2rem; color: var(--color-muted); }
+  .diagram-emphasis { background: var(--color-paper-2); border-color: var(--color-rule-2); }
+  .diagram-flow .diagram-node + .diagram-node::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -.94rem;
+    width: .58rem;
+    height: .45rem;
+    translate: 0 -50%;
+    background: var(--color-ink);
+    clip-path: polygon(0 38%, 58% 38%, 58% 0, 100% 50%, 58% 100%, 58% 62%, 0 62%);
+  }
+  .diagram-root { width: fit-content; margin: 0 auto 1.25rem; text-align: center; }
+  .diagram-root::after, .diagram-branches .diagram-node::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 1px;
+    background: var(--color-ink);
+  }
+  .diagram-root::after { top: 100%; height: .65rem; }
+  .diagram-branches { position: relative; }
+  .diagram-branches::before {
+    content: "";
+    position: absolute;
+    top: -.6rem;
+    left: calc(25% - .2875rem);
+    right: calc(25% - .2875rem);
+    border-top: 1px solid var(--color-ink);
+  }
+  .diagram-branches .diagram-node::before { bottom: 100%; height: .6rem; }
+  .diagram-note { margin: .75rem 0 0; font-size: .875rem; line-height: 1.5; }
+  @media (max-width: 570px) {
+    .lesson-diagram { padding: .85rem; }
+    .diagram-flow { grid-template-columns: 1fr; gap: .85rem; }
+    .diagram-flow .diagram-node + .diagram-node::before {
+      top: -.68rem;
+      left: 50%;
+      translate: -50% 0;
+      rotate: 90deg;
+    }
+    .diagram-node { overflow-wrap: anywhere; }
+  }
+  @media print { .lesson-diagram { break-inside: avoid; } }
+
+  .workflow-connector {
+    margin: .55rem 0;
+    font-size: .875rem;
+    color: var(--color-muted);
+  }
+  .workflow-connector::before { content: "↓"; margin-right: .35rem; color: var(--color-ink); }
+  .workflow-scope {
+    margin: .75rem 0 0;
+    padding: .6rem .7rem;
+    border: 1px solid var(--color-rule-2);
+    border-radius: .55rem;
+    background: var(--color-paper-2);
+    font-size: .875rem;
+  }
+  .claims-walkthrough { min-inline-size: 0; }
+  .claims-walkthrough legend { padding: 0 .35rem; font-weight: 700; }
+  .claims-walkthrough > .diagram-note { margin-top: 0; }
+  .claims-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .5rem;
+    margin: .75rem 0 1rem;
+  }
+  .claims-steps label { position: relative; cursor: pointer; }
+  .claims-steps input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+  }
+  .claims-steps span {
+    display: block;
+    padding: .5rem .35rem;
+    text-align: center;
+    font-size: .875rem;
+    font-weight: 650;
+    border: 1px solid var(--color-rule-2);
+    border-radius: .55rem;
+  }
+  .claims-steps input:checked + span { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+  .claims-steps input:focus-visible + span { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .claims-panel { margin-top: .75rem; }
+  .claims-panel ul.prose { margin-bottom: 0; }
+  .claims-routing { margin: .9rem 0 0; }
+  @supports selector(:has(*)) {
+    .claims-panel { display: none; }
+    .claims-walkthrough:has(#claims-narrow:checked) #claims-narrow-panel,
+    .claims-walkthrough:has(#claims-compare:checked) #claims-compare-panel,
+    .claims-walkthrough:has(#claims-threshold:checked) #claims-threshold-panel,
+    .claims-walkthrough:has(#claims-expand:checked) #claims-expand-panel { display: block; }
+  }
+  @media (min-width: 571px) {
+    .workflow-generation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 570px) {
+    .claims-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media print {
+    .claims-steps, .claims-walkthrough > .diagram-note { display: none; }
+    .claims-walkthrough .claims-panels .claims-panel[id] { display: block !important; }
+  }
+
+  .lesson-diagram ol.diagram-flow,
+  .lesson-diagram ul.diagram-branches { list-style: none; margin: 0; padding: 0; }
+  .lesson-diagram li.diagram-node { margin: 0; padding: .65rem .75rem; }
+  .lesson-diagram .workflow-connector, .lesson-diagram .workflow-scope,
+  .lesson-diagram .diagram-note { max-width: none; }
+  .claims-steps label { margin: 0; }
+  .claims-steps label span { color: var(--color-ink); }
+  .claims-steps input:checked + span { color: var(--color-paper); }
+  .claims-panel h3 { margin-top: .75rem; }
+  .callout { padding: .85rem 1rem; margin: 1.25rem 0; border-inline-start: .2rem solid var(--color-ink); background: var(--color-paper-2); }
+}
