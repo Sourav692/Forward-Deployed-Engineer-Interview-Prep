@@ -3,7 +3,11 @@
 
 ## Start with the shared lane
 
-Yarrow Health, a fictional group of outpatient clinics, was one of forty customers sharing a letter-summary service: the same web servers, one database with a tenant column, one cache and one job queue. One Tuesday evening another customer imported two million archived letters, and their summary jobs filled the shared queue ahead of the 3,000 letters Yarrow's clinics send each evening. The workers cleared the queue in order, so Yarrow's summaries arrived the next afternoon instead of within the hour, and clinicians started Wednesday's clinics without them. No data leaked. Yarrow's chief information officer, Imogen, asked for a dedicated environment the next morning, and Tariq, the vendor's forward deployed engineer, had to answer her. The cause was one shared queue with no per-tenant limit. Call this **the shared lane**.
+- Yarrow Health, a fictional group of outpatient clinics, was one of forty customers sharing a letter-summary service: the same web servers, one database with a tenant column, one cache and one job queue.
+- One Tuesday evening another customer imported two million archived letters, and their summary jobs filled the shared queue ahead of the 3,000 letters Yarrow's clinics send each evening.
+- The workers cleared the queue in order, so Yarrow's summaries arrived the next afternoon instead of within the hour, and clinicians started Wednesday's clinics without them. No data leaked.
+- Yarrow's chief information officer, Imogen, asked for a dedicated environment the next morning, and Tariq, the vendor's forward deployed engineer, had to answer her. The cause was one shared queue with no per-tenant limit.
+- Call this **the shared lane**.
 
 > **What you'll learn**
 >
@@ -14,9 +18,9 @@ Yarrow Health, a fictional group of outpatient clinics, was one of forty custome
 
 ## Single-tenant, multi-tenant and the steps between
 
-A **tenant** is one customer organisation and its users and data. A **multi-tenant** deployment serves many tenants from shared infrastructure. A **single-tenant** deployment gives one tenant its own copy of the whole stack.
+- A **tenant** is one customer organisation and its users and data. A **multi-tenant** deployment serves many tenants from shared infrastructure. A **single-tenant** deployment gives one tenant its own copy of the whole stack.
 
-These are two ends of a range, not a binary. The useful question is what each tenant shares.
+- These are two ends of a range, not a binary. The useful question is what each tenant shares.
 
 | Pattern | What tenants share | Isolation | Cost per tenant | Upgrade effort |
 | --- | --- | --- | --- | --- |
@@ -27,15 +31,18 @@ These are two ends of a range, not a binary. The useful question is what each te
 
 *Table 1: Tenancy patterns from fully shared to fully separate.*
 
-Multi-tenancy wins on cost and on operations. One fleet is cheaper per customer, and one upgrade reaches everybody. Its risks are the two in Yarrow's story and its opposite: one tenant's load hurting others (the **noisy neighbour**), and one tenant's data reaching another through a missed filter.
+- Multi-tenancy wins on cost and on operations. One fleet is cheaper per customer, and one upgrade reaches everybody.
+- Its risks are the two in Yarrow's story and its opposite: one tenant's load hurting others (the **noisy neighbour**), and one tenant's data reaching another through a missed filter.
 
-Single-tenancy wins on blast radius and on customer control. A bug or a heavy import affects one tenant. The tenant can hold its own encryption keys, pick its upgrade date and pass its auditors with a simpler diagram. It costs more, and it multiplies operating work.
+- Single-tenancy wins on blast radius and on customer control. A bug or a heavy import affects one tenant.
+- The tenant can hold its own encryption keys, pick its upgrade date and pass its auditors with a simpler diagram. It costs more, and it multiplies operating work.
 
-The site's [tenant isolation levels](/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels) lesson covers the security design of each level in depth. This lesson takes the field view: what to isolate in a real deployment, and how to answer the customer who asks.
+- The site's [tenant isolation levels](/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels) lesson covers the security design of each level in depth. This lesson takes the field view: what to isolate in a real deployment, and how to answer the customer who asks.
 
 ## Isolation is a property of each component
 
-A deployment is only as isolated as its least isolated component. Teams often isolate the database carefully and leave the cache, the queue or the admin console shared. Go through every component that holds or moves tenant data.
+- A deployment is only as isolated as its least isolated component. Teams often isolate the database carefully and leave the cache, the queue or the admin console shared.
+- Go through every component that holds or moves tenant data.
 
 | Component | How to isolate | What goes wrong if you do not |
 | --- | --- | --- |
@@ -49,7 +56,7 @@ A deployment is only as isolated as its least isolated component. Teams often is
 
 *Table 2: Isolation component by component. The weakest row sets the real level.*
 
-Figure 1 shows Yarrow's shared service after the fix. The tenant boundary now runs through the queue and the cache as well as the database.
+- Figure 1 shows Yarrow's shared service after the fix. The tenant boundary now runs through the queue and the cache as well as the database.
 
 ```mermaid
 flowchart TB
@@ -67,11 +74,13 @@ flowchart TB
 
 *Figure 1: Yarrow's shared service after the fix. The scheduler caps any one tenant's share of the workers, and bulk imports run at low priority.*
 
-AWS's guidance on tenant isolation makes the same point in its own words: isolation must be enforced, not assumed, at every layer that touches tenant data. Fair scheduling of shared workers is covered in the site's tenancy lessons. Here it is enough to know it is the fix for Yarrow's problem.
+- AWS's guidance on tenant isolation makes the same point in its own words: isolation must be enforced, not assumed, at every layer that touches tenant data.
+- Fair scheduling of shared workers is covered in the site's tenancy lessons. Here it is enough to know it is the fix for Yarrow's problem.
 
 ## Answering a request for a dedicated environment
 
-Imogen's request is reasonable, and agreeing at once can be wrong. A dedicated environment fixes Yarrow's delay. So would a per-tenant queue limit, for every customer, at a fraction of the cost. The walkthrough shows how to handle the request.
+- Imogen's request is reasonable, and agreeing at once can be wrong. A dedicated environment fixes Yarrow's delay. So would a per-tenant queue limit, for every customer, at a fraction of the cost.
+- The walkthrough shows how to handle the request.
 
 <div class="walkthrough learning-widget" id="dedicated-walkthrough">
 <p class="widget-intro">Yarrow asks for its own environment after the delayed summaries. Each step shows what you do, what you learn and what it decides.</p>
@@ -80,11 +89,12 @@ Imogen's request is reasonable, and agreeing at once can be wrong. A dedicated e
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Its pattern holds: separate the stated request from the needs behind it, and fix the shared cause before selling a private copy.
+- The walkthrough is a scripted illustration. Its pattern holds: separate the stated request from the needs behind it, and fix the shared cause before selling a private copy.
 
 ## The cost of many dedicated environments
 
-Sometimes a dedicated environment is the right answer: a regulator requires it, the tenant holds its own keys for everything, or its load dwarfs everyone else's. Price all of it, because the infrastructure is the smaller part.
+- Sometimes a dedicated environment is the right answer: a regulator requires it, the tenant holds its own keys for everything, or its load dwarfs everyone else's.
+- Price all of it, because the infrastructure is the smaller part.
 
 Take a shared stack that costs £8,000 a month for 40 tenants, £200 each. A minimal dedicated stack, with its own small database, compute and monitoring, might cost £3,200 a month, sixteen times the shared share. The larger cost is the operating work that grows with each stack:
 

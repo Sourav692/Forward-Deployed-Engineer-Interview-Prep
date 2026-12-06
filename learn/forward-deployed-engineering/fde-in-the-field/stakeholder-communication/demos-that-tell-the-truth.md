@@ -17,9 +17,13 @@ tags: [demos, prototypes, executives, expectations]
 
 ## Start with five perfect searches
 
-Brackley Media holds an archive of about 400,000 video clips, and each clip's licence lives in a separate rights database. Megan, the FDE lead, built a prototype assistant that takes a producer's plain-language request and returns matching clips with their licence status, and she demonstrated it to Brackley's chief executive with five rehearsed searches. Every result was a well-labelled clip with a clean licence, and the chief executive approved a newsroom pilot that afternoon. In the first pilot week, about 1 in 4 searches returned at least one clip whose rights record was incomplete, and the prototype showed those clips as available, because it treated a missing licence as no restriction. A producer nearly put an unlicensed clip on air. About 3 in 100 clips in the archive had incomplete rights records, and none of them had appeared in the demo.
+- Brackley Media holds an archive of about 400,000 video clips, and each clip's licence lives in a separate rights database.
+- Megan, the FDE lead, built a prototype assistant that takes a producer's plain-language request and returns matching clips with their licence status, and she demonstrated it to Brackley's chief executive with five rehearsed searches.
+- Every result was a well-labelled clip with a clean licence, and the chief executive approved a newsroom pilot that afternoon.
+- In the first pilot week, about 1 in 4 searches returned at least one clip whose rights record was incomplete, and the prototype showed those clips as available, because it treated a missing licence as no restriction.
+- A producer nearly put an unlicensed clip on air. About 3 in 100 clips in the archive had incomplete rights records, and none of them had appeared in the demo.
 
-Call this **the showroom demo**: a demo that shows only the cases that work, so the audience believes the product is ready.
+- Call this **the showroom demo**: a demo that shows only the cases that work, so the audience believes the product is ready.
 
 > **What you'll learn**
 >
@@ -30,7 +34,8 @@ Call this **the showroom demo**: a demo that shows only the cases that work, so 
 
 ## A demo is evidence
 
-An audience watching a demo assumes what it sees is typical. Five clean searches told Brackley's chief executive that searches come back clean. That conclusion was reasonable from what she saw, and it was wrong. The demo, not the audience, was at fault.
+- An audience watching a demo assumes what it sees is typical. Five clean searches told Brackley's chief executive that searches come back clean. That conclusion was reasonable from what she saw, and it was wrong.
+- The demo, not the audience, was at fault.
 
 A **representative demo** shows the work as users will meet it. It has four properties:
 
@@ -43,7 +48,8 @@ A **representative demo** shows the work as users will meet it. It has four prop
 
 ## Show the exception and its recovery path
 
-The exception is the most persuasive part of a demo, because it shows the system is safe when it is unsure. At Brackley, the right exception was a clip with no licence record. Figure 1 shows the path the corrected prototype took.
+- The exception is the most persuasive part of a demo, because it shows the system is safe when it is unsure. At Brackley, the right exception was a clip with no licence record.
+- Figure 1 shows the path the corrected prototype took.
 
 ```mermaid
 flowchart LR
@@ -57,7 +63,7 @@ flowchart LR
 
 *Figure 1: The exception path at Brackley. A clip with an incomplete rights record is held back and routed to a person, never shown as available.*
 
-The switcher compares the two scripts the FDE lead could have run, and what the chief executive would conclude from each.
+- The switcher compares the two scripts the FDE lead could have run, and what the chief executive would conclude from each.
 
 <div class="learning-widget evidence-switcher" id="demo-switcher">
 <p class="widget-intro">The same prototype, the same ten minutes, the same chief executive. Only the script changes.</p>
@@ -70,7 +76,8 @@ The switcher compares the two scripts the FDE lead could have run, and what the 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Stating limits feels risky in front of an executive. In practice it is what makes the rest believable. An audience that hears "here is what it cannot do yet" trusts the parts you say it can do.
+- Stating limits feels risky in front of an executive. In practice it is what makes the rest believable.
+- An audience that hears "here is what it cannot do yet" trusts the parts you say it can do.
 
 ## When the demo fails in front of an executive
 
@@ -83,13 +90,16 @@ Live demos fail. A service times out, a network blocks a call, a model gives an 
 
 When it fails, say what happened in plain words: "The search service has timed out." Do not debug in front of the room for more than a minute. Move to the recording or the next scenario. If the failure touches something the executive cares about, name it: "This is the kind of failure the pilot exists to find. I will send you the cause and the fix by tomorrow."
 
-Then send it. Within a day, write a short note: what failed, why, what has been fixed and whether it changes the pilot plan. Inside your own team, review the failure without blame, as Google's SRE teams do with postmortems: the aim is to fix the conditions that allowed it, not to find a culprit. An executive who sees a failure handled calmly and explained the next day often trusts the team more than one who saw a flawless run.
+- Then send it. Within a day, write a short note: what failed, why, what has been fixed and whether it changes the pilot plan.
+- Inside your own team, review the failure without blame, as Google's SRE teams do with postmortems: the aim is to fix the conditions that allowed it, not to find a culprit.
+- An executive who sees a failure handled calmly and explained the next day often trusts the team more than one who saw a flawless run.
 
 > **Pitfall:** Pretending nothing went wrong, or blaming the customer's network in the room. Both teach the executive that your account of events cannot be relied on.
 
 ## When a prototype is read as a promise
 
-A week after a later, representative demo, Brackley's chief executive told her board that the assistant would be live for all 300 journalists the following month. The prototype had no sign-in with Brackley accounts, read a nightly copy of the rights database instead of the live one, had never been load tested and kept no audit log.
+- A week after a later, representative demo, Brackley's chief executive told her board that the assistant would be live for all 300 journalists the following month.
+- The prototype had no sign-in with Brackley accounts, read a nightly copy of the rights database instead of the live one, had never been load tested and kept no audit log.
 
 Respond the same day, privately, to the chief executive or the sponsor, never by correcting her in front of her board. Use her goal as the starting point:
 

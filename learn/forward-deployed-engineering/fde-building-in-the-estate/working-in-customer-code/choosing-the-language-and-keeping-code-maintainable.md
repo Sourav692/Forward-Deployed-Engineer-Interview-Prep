@@ -17,7 +17,11 @@ tags: [language choice, data structures, complexity, validation, maintainability
 
 ## Start with the deadline shortcut
 
-Jessop Engineering asked for a nightly import that matched customer order lines against its parts catalogue. Marta, the forward deployed engineer, had one week. She wrote it in Python and tested it on 500 order lines, where it finished in about 6 seconds. The first real night had 40,000 lines against 250,000 parts, and the job took about 8 minutes against a 5-minute timeout, so it failed every night. The same week, the order form's TypeScript check accepted lower-case part codes that the Python import rejected: two copies of one rule had drifted apart. Call both problems **the deadline shortcut**: code that passes on small samples and one happy path, and breaks on the customer's real data.
+- Jessop Engineering asked for a nightly import that matched customer order lines against its parts catalogue. Marta, the forward deployed engineer, had one week.
+- She wrote it in Python and tested it on 500 order lines, where it finished in about 6 seconds.
+- The first real night had 40,000 lines against 250,000 parts, and the job took about 8 minutes against a 5-minute timeout, so it failed every night.
+- The same week, the order form's TypeScript check accepted lower-case part codes that the Python import rejected: two copies of one rule had drifted apart.
+- Call both problems **the deadline shortcut**: code that passes on small samples and one happy path, and breaks on the customer's real data.
 
 > **What you'll learn**
 >
@@ -28,7 +32,7 @@ Jessop Engineering asked for a nightly import that matched customer order lines 
 
 ## When Python fits and when it does not
 
-The first question is not which language you prefer. It is who will maintain the code after you leave. A tidy Go service is a liability for a team that only writes Python.
+- The first question is not which language you prefer. It is who will maintain the code after you leave. A tidy Go service is a liability for a team that only writes Python.
 
 | Situation | Usual fit | Why |
 | --- | --- | --- |
@@ -40,9 +44,10 @@ The first question is not which language you prefer. It is who will maintain the
 
 *Table 1: Language fit by situation. The customer's ability to maintain the code outranks the rest.*
 
-Python's limits are specific. Pure Python loops run much slower than compiled code for heavy arithmetic. In the standard interpreter, the global interpreter lock (GIL) lets only one thread run Python code at a time, which limits CPU-bound threading. Neither matters for most field work, which waits on networks, databases and files. Both matter for a service that parses millions of records a minute.
+- Python's limits are specific. Pure Python loops run much slower than compiled code for heavy arithmetic.
+- In the standard interpreter, the global interpreter lock (GIL) lets only one thread run Python code at a time, which limits CPU-bound threading. Neither matters for most field work, which waits on networks, databases and files. Both matter for a service that parses millions of records a minute.
 
-When you choose a language the customer does not use, write down why, and agree it with whoever will own the code. Otherwise match their stack, even if you would write it faster in another.
+- When you choose a language the customer does not use, write down why, and agree it with whoever will own the code. Otherwise match their stack, even if you would write it faster in another.
 
 ## Data structures for parsing and transforming
 
@@ -73,11 +78,13 @@ flowchart TD
 
 *Figure 1: Choose the structure by the repeated operation. A list is right only when position or order is the operation.*
 
-Test with a production-sized input, or at least one ten times the sample, before calling a transform finished. A test at 500 rows cannot show the difference between linear and quadratic growth.
+- Test with a production-sized input, or at least one ten times the sample, before calling a transform finished. A test at 500 rows cannot show the difference between linear and quadratic growth.
 
 ## One contract in two languages
 
-Jessop's part code rule was "two upper-case letters, then six digits". The form needed it in TypeScript to give users fast feedback. The import needed it in Python because the form is not the only way data arrives. A rule that lives in two languages will drift unless something forces the copies to agree. The switcher compares three approaches.
+- Jessop's part code rule was "two upper-case letters, then six digits". The form needed it in TypeScript to give users fast feedback.
+- The import needed it in Python because the form is not the only way data arrives. A rule that lives in two languages will drift unless something forces the copies to agree.
+- The switcher compares three approaches.
 
 <div class="learning-widget evidence-switcher" id="contract-switcher">
 <p class="widget-intro">The rule: a part code is two upper-case letters followed by six digits. The form checks it in TypeScript and the import checks it in Python.</p>
@@ -92,11 +99,12 @@ Jessop's part code rule was "two upper-case letters, then six digits". The form 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The shared schema suits a team that already generates types. Shared test cases suit an estate where the two codebases live in different repositories or teams. Either beats two copies with nothing joining them. The server-side check stays authoritative in every case, because a browser check can be skipped. The site's [typed schemas lesson](../../../start-here/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas.md) covers validating at the API boundary.
+- The shared schema suits a team that already generates types. Shared test cases suit an estate where the two codebases live in different repositories or teams. Either beats two copies with nothing joining them. The server-side check stays authoritative in every case, because a browser check can be skipped. The site's [typed schemas lesson](../../../start-here/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas.md) covers validating at the API boundary.
 
 ## Shortcuts to refuse under a deadline
 
-Every engagement has a deadline, and some shortcuts are sensible. Martin Fowler describes technical debt that is deliberate and prudent: you know what you are skipping and plan to pay it back. The test is whether the shortcut is visible, bounded and cheap to undo.
+- Every engagement has a deadline, and some shortcuts are sensible. Martin Fowler describes technical debt that is deliberate and prudent: you know what you are skipping and plan to pay it back.
+- The test is whether the shortcut is visible, bounded and cheap to undo.
 
 Take these, and write each one down with a ticket:
 

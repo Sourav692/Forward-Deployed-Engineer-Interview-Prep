@@ -3,7 +3,10 @@
 
 ## Start with page three
 
-Orwell Housing, a housing association with 14,000 homes, asked for "one dashboard for everything", and Kofi, the forward deployed engineer, built it: 22 charts, a map and a table of every open repair job, sorted by the date the job was created. On a cold Monday in January, an 84-year-old tenant who lived alone reported no heating, which made the job an emergency under Orwell's own policy. It was row 61. Priya, the scheduler, worked from the top of the list and filled the day's engineer slots with older routine jobs, and the emergency sat on page three until the tenant's daughter phoned at 16:00. Every fact Priya needed was on the screen, and none of it was arranged around the decision she was making: which jobs go to which engineers today. Call this **the dashboard of everything**.
+- Orwell Housing, a housing association with 14,000 homes, asked for "one dashboard for everything", and Kofi, the forward deployed engineer, built it: 22 charts, a map and a table of every open repair job, sorted by the date the job was created.
+- On a cold Monday in January, an 84-year-old tenant who lived alone reported no heating, which made the job an emergency under Orwell's own policy. It was row 61.
+- Priya, the scheduler, worked from the top of the list and filled the day's engineer slots with older routine jobs, and the emergency sat on page three until the tenant's daughter phoned at 16:00.
+- Every fact Priya needed was on the screen, and none of it was arranged around the decision she was making: which jobs go to which engineers today. Call this **the dashboard of everything**.
 
 > **What you'll learn**
 >
@@ -37,11 +40,11 @@ flowchart LR
 
 *Figure 1: From one decision to the screen. Each element on the screen traces back to a question the scheduler asks.*
 
-The trace also tells you what to leave off. Orwell's 22 charts answered questions the scheduler never asked at 08:00.
+- The trace also tells you what to leave off. Orwell's 22 charts answered questions the scheduler never asked at 08:00.
 
 ## Four screen types, four kinds of decision
 
-Each common screen type suits a different decision. Pick by the decision, then design the details.
+- Each common screen type suits a different decision. Pick by the decision, then design the details.
 
 | Screen | Supports | Design it so that | Orwell example |
 | --- | --- | --- | --- |
@@ -69,7 +72,7 @@ The request is common and comes from a real need: people want one place to look.
 
 Three decisions at three frequencies need three views. Offer one entry point, with each role landing on its own view and able to switch. That meets the wish for "one place" without one screen trying to serve everyone.
 
-The switcher compares Orwell's single dashboard with two role views over the same Monday's data.
+- The switcher compares Orwell's single dashboard with two role views over the same Monday's data.
 
 <div class="learning-widget evidence-switcher" id="orwell-view-switcher">
 <p class="widget-intro">Monday 08:00. Orwell has 412 open jobs, 9 of them emergencies, and 30 engineers on shift. Compare what each screen puts first.</p>
@@ -84,19 +87,23 @@ The switcher compares Orwell's single dashboard with two role views over the sam
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The figures are illustrative. The point is the order: each view puts first what its role decides first.
+- The figures are illustrative. The point is the order: each view puts first what its role decides first.
 
 ## Role-based views, enforced on the server
 
 **Role-based views** show each role the data and actions its job needs. At Orwell, a call handler sees a tenant's open jobs and can log a new one. A scheduler can also assign engineers. Only a repairs manager can approve a contractor order over £5,000.
 
-Hiding a button is a design choice. It is not a security control. If the server accepts an "approve contractor order" request from any logged-in user, anyone with a browser's developer tools can send it. OWASP lists broken access control as the top web application risk, and its guidance is to enforce access in trusted server-side code and to deny by default. Design the view per role, and check the same role rules on every request the server receives.
+- Hiding a button is a design choice. It is not a security control. If the server accepts an "approve contractor order" request from any logged-in user, anyone with a browser's developer tools can send it.
+- OWASP lists broken access control as the top web application risk, and its guidance is to enforce access in trusted server-side code and to deny by default.
+- Design the view per role, and check the same role rules on every request the server receives.
 
-Keep the role model small. Three to five roles that match real jobs are easier to test and to explain to the customer's IT team than a role per person. Agree them with the customer early, because they often map to groups in the customer's identity system.
+- Keep the role model small. Three to five roles that match real jobs are easier to test and to explain to the customer's IT team than a role per person.
+- Agree them with the customer early, because they often map to groups in the customer's identity system.
 
 ## Accessible to everyone who operates it
 
-Operators include people who use a keyboard instead of a mouse, a screen reader, high magnification or colour filters. Some work on a tablet in a van. An internal tool is still a workplace, and in many countries employers and public bodies have legal duties here.
+- Operators include people who use a keyboard instead of a mouse, a screen reader, high magnification or colour filters. Some work on a tablet in a van.
+- An internal tool is still a workplace, and in many countries employers and public bodies have legal duties here.
 
 The Web Content Accessibility Guidelines (WCAG) 2.2 at level AA is the usual target. In an operator screen, the checks that catch most problems are:
 

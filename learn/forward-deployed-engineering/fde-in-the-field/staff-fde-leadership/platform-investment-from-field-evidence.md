@@ -17,9 +17,14 @@ tags: [platform, product feedback, investment proposal, influence, field evidenc
 
 ## Start with the seventh rebuild
 
-Dunholme Systems, an AI platform company, sells an assistant that answers staff questions from a customer's own documents. The assistant must show each user only the documents they may open in the source system, and the platform did not do this, so each FDE team built its own job to copy permissions from the customer's document store. By spring, six deployments had built that job, each slightly differently. Carys, the FDE lead at Ravenglass Insurance, the seventh deployment, copied the job from an earlier deployment under deadline pressure. The copy did not handle groups nested inside other groups, and for three days claims handlers could see notes from a restricted fraud investigation. Every FDE lead had raised the gap in their retrospective, so the product team had heard about it many times, as seven separate complaints. Its roadmap that year was new connectors and a voice interface, both tied to sales commitments.
+- Dunholme Systems, an AI platform company, sells an assistant that answers staff questions from a customer's own documents.
+- The assistant must show each user only the documents they may open in the source system, and the platform did not do this, so each FDE team built its own job to copy permissions from the customer's document store.
+- By spring, six deployments had built that job, each slightly differently. Carys, the FDE lead at Ravenglass Insurance, the seventh deployment, copied the job from an earlier deployment under deadline pressure.
+- The copy did not handle groups nested inside other groups, and for three days claims handlers could see notes from a restricted fraud investigation.
+- Every FDE lead had raised the gap in their retrospective, so the product team had heard about it many times, as seven separate complaints.
+- Its roadmap that year was new connectors and a voice interface, both tied to sales commitments.
 
-Call this **the seventh rebuild**: a gap the field patches again and again, because each patch is cheaper than the argument for fixing it once.
+- Call this **the seventh rebuild**: a gap the field patches again and again, because each patch is cheaper than the argument for fixing it once.
 
 > **What you'll learn**
 >
@@ -30,9 +35,9 @@ Call this **the seventh rebuild**: a gap the field patches again and again, beca
 
 ## Spotting a repeated gap
 
-One customer asking for something is a request. The same workaround built in several deployments is a platform gap. The difference is evidence, and the field produces it only if someone writes it down.
+- One customer asking for something is a request. The same workaround built in several deployments is a platform gap. The difference is evidence, and the field produces it only if someone writes it down.
 
-Keep a **field gap log**: one row each time a deployment works around something the platform does not do. Each row records the deployment, the gap, the workaround, the engineer-weeks spent and any incident it caused.
+- Keep a **field gap log**: one row each time a deployment works around something the platform does not do. Each row records the deployment, the gap, the workaround, the engineer-weeks spent and any incident it caused.
 
 | Deployment | Workaround | Engineer-weeks | Incidents |
 |---|---|---|---|
@@ -42,13 +47,14 @@ Keep a **field gap log**: one row each time a deployment works around something 
 
 *Table 1: Three of seven rows for the permission gap. Across all seven deployments the workaround cost 28 engineer-weeks.*
 
-Google's SRE book calls repetitive, manual, automatable work **toil**, and warns that toil expands to fill the time available unless it is capped. A workaround rebuilt in each deployment is toil at the level of the whole FDE practice.
+- Google's SRE book calls repetitive, manual, automatable work **toil**, and warns that toil expands to fill the time available unless it is capped.
+- A workaround rebuilt in each deployment is toil at the level of the whole FDE practice.
 
-At Dunholme, the staff FDE set a simple trigger: when three deployments log the same gap, it gets costed and reviewed. The permission gap passed that trigger long before Ravenglass.
+- At Dunholme, the staff FDE set a simple trigger: when three deployments log the same gap, it gets costed and reviewed. The permission gap passed that trigger long before Ravenglass.
 
 ## Costing the gap
 
-Product leaders compare options in a common currency: engineering time, revenue and risk. A complaint has no price. Give the gap one.
+- Product leaders compare options in a common currency: engineering time, revenue and risk. A complaint has no price. Give the gap one.
 
 The staff FDE worked out the cost of leaving the gap open for the next year:
 
@@ -63,7 +69,7 @@ Total: about 58 engineer-weeks of FDE time next year, plus the risk. That is mor
 
 ## Why product chases features, and how to be heard
 
-Product teams are not wrong to chase features. New capabilities win deals, and sales commitments carry dates. Field complaints arrive one at a time, from different people, with different wording. They look like noise.
+- Product teams are not wrong to chase features. New capabilities win deals, and sales commitments carry dates. Field complaints arrive one at a time, from different people, with different wording. They look like noise.
 
 Treat the product manager as a customer and run discovery on them, as in [the discovery conversation](../../forward-deployed/customer-discovery/the-discovery-conversation.md). Ask what goes into their planning, which measures they report and when the next planning cycle closes. Then present the gap in their terms:
 
@@ -76,9 +82,10 @@ Find allies before the meeting. Security cares about fifteen copies of access-co
 
 ## Writing the investment proposal
 
-Evan Bottcher, writing on Martin Fowler's site, describes a platform as a foundation of self-service APIs, tools and services that delivery teams use without raising tickets. That is the bar for the fix: an FDE team should configure permission sync, not build it.
+- Evan Bottcher, writing on Martin Fowler's site, describes a platform as a foundation of self-service APIs, tools and services that delivery teams use without raising tickets. That is the bar for the fix: an FDE team should configure permission sync, not build it.
 
-The proposal fits on one page: the problem in one sentence, the evidence from the log, the cost of the status quo, two or three options with their costs, a recommendation, the ask and how success will be measured. Compare the options on the same figures.
+- The proposal fits on one page: the problem in one sentence, the evidence from the log, the cost of the status quo, two or three options with their costs, a recommendation, the ask and how success will be measured.
+- Compare the options on the same figures.
 
 <div class="learning-widget evidence-switcher" id="investment-switcher">
 <p class="widget-intro">Three options for the permission gap over the next year, with eight new deployments planned and seven existing copies.</p>
@@ -93,7 +100,8 @@ The proposal fits on one page: the problem in one sentence, the evidence from th
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The staff FDE recommended the platform capability, with the shared library as a fallback if product could not take it on that quarter. The ask was specific: 12 engineer-weeks in the next planning cycle, and two FDEs to help design the configuration from field experience.
+- The staff FDE recommended the platform capability, with the shared library as a fallback if product could not take it on that quarter.
+- The ask was specific: 12 engineer-weeks in the next planning cycle, and two FDEs to help design the configuration from field experience.
 
 Figure 1 shows the path from the log to a decision.
 

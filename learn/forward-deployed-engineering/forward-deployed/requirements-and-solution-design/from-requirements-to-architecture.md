@@ -17,7 +17,10 @@ tags: [architecture, integration patterns, rate limits, capacity, Little's law]
 
 ## Start with nine o'clock
 
-Ansel Travel, a travel agency, had its FDE build a service that let customers change flight bookings online. Each change called an airline's booking API, and in testing, at a few requests a second, it worked. On the first Monday the agency's 09:00 email went out, and requests jumped from about 5 a second to 50 a second for ten minutes. The airline's API allowed 20 a second and rejected the rest. About 18,000 changes failed in ten minutes, retries made it worse, and the call centre took the overflow. The requirements had said "handle peak load". Nobody had written down the peak, the airline's limit, or what should happen to a request the airline could not take yet. Call this **the unsized peak**.
+- Ansel Travel, a travel agency, had its FDE build a service that let customers change flight bookings online. Each change called an airline's booking API, and in testing, at a few requests a second, it worked.
+- On the first Monday the agency's 09:00 email went out, and requests jumped from about 5 a second to 50 a second for ten minutes. The airline's API allowed 20 a second and rejected the rest.
+- About 18,000 changes failed in ten minutes, retries made it worse, and the call centre took the overflow. The requirements had said "handle peak load".
+- Nobody had written down the peak, the airline's limit, or what should happen to a request the airline could not take yet. Call this **the unsized peak**.
 
 > **What you'll learn**
 >
@@ -39,9 +42,10 @@ Requirements describe needs: a customer waiting for an answer, a request that mu
 
 *Table 1: Four integration patterns. One system often uses several, one per need.*
 
-The book *Enterprise Integration Patterns* by Gregor Hohpe and Bobby Woolf catalogues these and many variants. The main choice is simpler than the catalogue: does someone wait for the answer, and can the request be lost?
+- The book *Enterprise Integration Patterns* by Gregor Hohpe and Bobby Woolf catalogues these and many variants. The main choice is simpler than the catalogue: does someone wait for the answer, and can the request be lost?
 
-Synchronous calls are simplest to build and debug, but they tie the caller's speed and availability to the slowest system in the chain. Queues add moving parts, yet they let each side run at its own pace and survive the other side being down for a while.
+- Synchronous calls are simplest to build and debug, but they tie the caller's speed and availability to the slowest system in the chain.
+- Queues add moving parts, yet they let each side run at its own pace and survive the other side being down for a while.
 
 ## Rate limits against throughput
 
@@ -60,7 +64,7 @@ There are four ways to close a gap like that, and most designs use more than one
 
 Respect the limit with **backoff**: when the upstream signals overload, wait longer before each retry, and add some randomness so all clients do not retry together. Google's guidance on rate limiting describes these techniques.
 
-The switcher compares Ansel's 09:00 spike with direct calls and with a queue in front of the airline.
+- The switcher compares Ansel's 09:00 spike with direct calls and with a queue in front of the airline.
 
 <div class="learning-widget evidence-switcher" id="spike-switcher">
 <p class="widget-intro">From 09:00 to 09:10, 50 change requests arrive each second. The airline accepts 20 a second. Normal traffic is 5 a second.</p>
@@ -73,7 +77,8 @@ The switcher compares Ansel's 09:00 spike with direct calls and with a queue in 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The queue numbers come from simple arithmetic. During the spike, 30 extra requests a second build up for 600 seconds, which is 18,000. Afterwards, the airline takes 20 a second while 5 new ones arrive, so the backlog falls by 15 a second and clears in 1,200 seconds, 20 minutes.
+- The queue numbers come from simple arithmetic. During the spike, 30 extra requests a second build up for 600 seconds, which is 18,000.
+- Afterwards, the airline takes 20 a second while 5 new ones arrive, so the backlog falls by 15 a second and clears in 1,200 seconds, 20 minutes.
 
 ## Sizing capacity with Little's law
 
@@ -113,7 +118,7 @@ flowchart LR
 
 *Figure 1: Ansel's design after the first Monday. Each need uses its own pattern: synchronous quotes from a cache, a queue in front of the rate-limited airline, events for confirmation and a nightly batch for finance.*
 
-The deeper treatment of queues, back-pressure and retries sits in the site's system design modules. This lesson covers the field decision: which pattern each requirement needs, and whether the numbers fit.
+- The deeper treatment of queues, back-pressure and retries sits in the site's system design modules. This lesson covers the field decision: which pattern each requirement needs, and whether the numbers fit.
 
 ## Limits of this lesson
 

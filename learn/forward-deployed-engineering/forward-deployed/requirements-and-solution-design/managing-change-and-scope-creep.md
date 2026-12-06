@@ -17,7 +17,11 @@ tags: [scope, change control, assumptions, dependencies, go/no-go]
 
 ## Start with nine small requests
 
-Ellery Logistics, a parcel carrier, agreed a six-week build of a route-planning dashboard for its depot managers, led by an FDE. In week two a manager asked the FDE for a column showing driver breaks. In week three another wanted a spreadsheet export. Then came a mobile view, a print layout, two more filters, a colour for late routes, a second depot's time zone and a weekly summary email. Each took between half a day and two days, each was reasonable, and the FDE agreed each one in a corridor. By week five about three weeks of work had been added, the six-week date had gone, and the sponsor asked why nobody had told her. Call this **death by small must-haves**: a project that grows one small yes at a time, with nobody deciding the trade.
+- Ellery Logistics, a parcel carrier, agreed a six-week build of a route-planning dashboard for its depot managers, led by an FDE. In week two a manager asked the FDE for a column showing driver breaks.
+- In week three another wanted a spreadsheet export. Then came a mobile view, a print layout, two more filters, a colour for late routes, a second depot's time zone and a weekly summary email.
+- Each took between half a day and two days, each was reasonable, and the FDE agreed each one in a corridor.
+- By week five about three weeks of work had been added, the six-week date had gone, and the sponsor asked why nobody had told her.
+- Call this **death by small must-haves**: a project that grows one small yes at a time, with nobody deciding the trade.
 
 > **What you'll learn**
 >
@@ -28,7 +32,7 @@ Ellery Logistics, a parcel carrier, agreed a six-week build of a route-planning 
 
 ## Three logs that protect the scope
 
-A scope document says what will be built. Three short logs say what it rests on. Keep them in one shared place the sponsor can read.
+- A scope document says what will be built. Three short logs say what it rests on. Keep them in one shared place the sponsor can read.
 
 | Log | What goes in it | Ellery example |
 | --- | --- | --- |
@@ -38,9 +42,11 @@ A scope document says what will be built. Three short logs say what it rests on.
 
 *Table 1: The three logs. An unlogged assumption becomes a surprise. An unlogged exclusion becomes "always implied".*
 
-Each assumption needs a check, not only a record. Give it an owner and a date, and test the riskiest first: if depot data arrives at 06:30 instead of 05:00, every plan is late and the dashboard is useless for morning dispatch. A one-day check in week one costs far less than finding out in week five.
+- Each assumption needs a check, not only a record.
+- Give it an owner and a date, and test the riskiest first: if depot data arrives at 06:30 instead of 05:00, every plan is late and the dashboard is useless for morning dispatch.
+- A one-day check in week one costs far less than finding out in week five.
 
-The exclusions log does the most work against scope creep. A request that matches a logged exclusion is plainly a change, and nobody has to argue about it.
+- The exclusions log does the most work against scope creep. A request that matches a logged exclusion is plainly a change, and nobody has to argue about it.
 
 ## A change-impact note for every change
 
@@ -67,13 +73,13 @@ The switcher replays Ellery's week three under two habits.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Batching helps. Review all open change notes in one weekly slot with the sponsor, instead of deciding each one in the moment. Small requests are easier to judge side by side.
+- Batching helps. Review all open change notes in one weekly slot with the sponsor, instead of deciding each one in the moment. Small requests are easier to judge side by side.
 
 > **Pitfall:** Absorbing small changes to look helpful. Each one is cheap, but the total is not, and the sponsor loses the chance to choose.
 
 ## "It was always implied"
 
-Some requests arrive as corrections: "Of course it has to work on a phone. That was always implied." The customer is not lying. They assumed something they never said, and the scope document did not exclude it.
+- Some requests arrive as corrections: "Of course it has to work on a phone. That was always implied." The customer is not lying. They assumed something they never said, and the scope document did not exclude it.
 
 Handle it in three steps:
 
@@ -106,7 +112,7 @@ flowchart LR
 
 *Figure 1: Every out-of-scope request gets a note and a decision. Nothing reaches the build without passing the sponsor.*
 
-When the requests arrive all at once, tied to a date someone else promised, [negotiating scope and deadlines](../../fde-in-the-field/stakeholder-communication/negotiating-scope-and-deadlines.md) shows how to size them against capacity and agree what ships first.
+- When the requests arrive all at once, tied to a date someone else promised, [negotiating scope and deadlines](../../fde-in-the-field/stakeholder-communication/negotiating-scope-and-deadlines.md) shows how to size them against capacity and agree what ships first.
 
 ## Go and no-go criteria
 

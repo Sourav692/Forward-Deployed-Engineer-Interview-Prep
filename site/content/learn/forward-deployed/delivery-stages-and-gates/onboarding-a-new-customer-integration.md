@@ -3,7 +3,13 @@
 
 ## Start with the launch with no finish line
 
-Lydford Housing, a housing association with 24,000 homes, signed up for a repairs integration that copies repair jobs from its housing system to the platform its contractors schedule from, and the vendor's FDE ran the onboarding. The go-live date was fixed in the contract, so the FDE switched on live sync that morning. The backfill of 10,200 open jobs was 60% done, nobody had compared the two systems, and alerts went to the engineer who built the connector, who moved to another customer the next week. Lydford's IT team assumed the vendor owned the integration, and the vendor assumed Lydford did. Three weeks later a tenant reported a leak that had never been booked, and Lydford found 4,080 open jobs the contractors could not see. The backfill had stopped at a record with a missing postcode, and its alert had gone to an inbox nobody read. Call this **the launch with no finish line**: an integration declared live on a date, with no agreed test of whether it was finished.
+- Lydford Housing, a housing association with 24,000 homes, signed up for a repairs integration that copies repair jobs from its housing system to the platform its contractors schedule from, and the vendor's FDE ran the onboarding.
+- The go-live date was fixed in the contract, so the FDE switched on live sync that morning.
+- The backfill of 10,200 open jobs was 60% done, nobody had compared the two systems, and alerts went to the engineer who built the connector, who moved to another customer the next week.
+- Lydford's IT team assumed the vendor owned the integration, and the vendor assumed Lydford did.
+- Three weeks later a tenant reported a leak that had never been booked, and Lydford found 4,080 open jobs the contractors could not see.
+- The backfill had stopped at a record with a missing postcode, and its alert had gone to an inbox nobody read.
+- Call this **the launch with no finish line**: an integration declared live on a date, with no agreed test of whether it was finished.
 
 > **What you'll learn**
 >
@@ -14,9 +20,9 @@ Lydford Housing, a housing association with 24,000 homes, signed up for a repair
 
 ## Onboarding is a sequence, not a date
 
-Each new customer of an integration goes through the same steps. The order matters, because each step produces evidence the next one needs.
+- Each new customer of an integration goes through the same steps. The order matters, because each step produces evidence the next one needs.
 
-The walkthrough shows the sequence for Lydford as it should have run.
+- The walkthrough shows the sequence for Lydford as it should have run.
 
 <div class="walkthrough learning-widget" id="onboarding-walkthrough">
 <p class="widget-intro">Lydford Housing connects its housing system to the contractors' scheduling platform. Each step shows the work and the evidence it leaves.</p>
@@ -25,13 +31,13 @@ The walkthrough shows the sequence for Lydford as it should have run.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Three of its steps have deeper lessons elsewhere: [connecting a customer's account with OAuth](/learn/production-ai/security-tenancy-prompt-injection/connecting-a-customers-account-with-oauth) for step 1, the lanes section of [capacity, latency and cost at scale](/learn/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale) for step 3, and the integration alerts in [production monitoring](/learn/production-ai/observability-and-diagnosis/production-monitoring-metrics-drift-and-slos) for step 5.
+- The walkthrough is a scripted illustration. Three of its steps have deeper lessons elsewhere: [connecting a customer's account with OAuth](/learn/production-ai/security-tenancy-prompt-injection/connecting-a-customers-account-with-oauth) for step 1, the lanes section of [capacity, latency and cost at scale](/learn/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale) for step 3, and the integration alerts in [production monitoring](/learn/production-ai/observability-and-diagnosis/production-monitoring-metrics-drift-and-slos) for step 5.
 
-Live sync can start in shadow during step 4: it writes to a staging copy, and reconciliation compares that copy with the source as well. The switch to writing for real waits for the completion criteria.
+- Live sync can start in shadow during step 4: it writes to a staging copy, and reconciliation compares that copy with the source as well. The switch to writing for real waits for the completion criteria.
 
 ## Four completion criteria
 
-An integration is live when four facts are true, each with evidence. Until then it is in onboarding, whatever the calendar says.
+- An integration is live when four facts are true, each with evidence. Until then it is in onboarding, whatever the calendar says.
 
 | Criterion | Evidence | Who confirms it |
 | --- | --- | --- |
@@ -42,9 +48,9 @@ An integration is live when four facts are true, each with evidence. Until then 
 
 *Table 1: Completion criteria for a customer integration. Each row is checked with evidence, not asserted.*
 
-These criteria work like the [role-gated stage gates](/learn/forward-deployed/delivery-stages-and-gates/role-gated-stage-gates) of a delivery. Each has evidence behind it and a signer with the right role. A senior person cannot wave one through, and the delivery lead cannot confirm the customer's reconciliation.
+- These criteria work like the [role-gated stage gates](/learn/forward-deployed/delivery-stages-and-gates/role-gated-stage-gates) of a delivery. Each has evidence behind it and a signer with the right role. A senior person cannot wave one through, and the delivery lead cannot confirm the customer's reconciliation.
 
-The four are deliberately few. A longer list gets skipped under deadline pressure. These are the four whose absence caused Lydford's incident: an unfinished backfill, no comparison, alerts to nobody and no owner.
+- The four are deliberately few. A longer list gets skipped under deadline pressure. These are the four whose absence caused Lydford's incident: an unfinished backfill, no comparison, alerts to nobody and no owner.
 
 ```mermaid
 flowchart LR
@@ -59,11 +65,13 @@ flowchart LR
 
 *Figure 1: The onboarding sequence. The loop between reconciliation and the criteria is where onboarding spends most of its time.*
 
-The trade-off is a later go-live. Lydford's contract named a date, and the criteria might not be met by it. Say so early. A two-week delay agreed in advance costs less trust than 4,080 missing repair jobs found by a tenant. If the date cannot move, go live for a subset, such as one estate whose reconciliation is clean, and write the rest into the plan.
+- The trade-off is a later go-live. Lydford's contract named a date, and the criteria might not be met by it. Say so early.
+- A two-week delay agreed in advance costs less trust than 4,080 missing repair jobs found by a tenant.
+- If the date cannot move, go live for a subset, such as one estate whose reconciliation is clean, and write the rest into the plan.
 
 ## The launch contract
 
-A **launch contract** is a short document, one or two pages, that both sides sign when an integration goes live. It records the promises the integration makes and who keeps them. It is not the commercial contract. It sits under it and is written by the engineers and owners who run the integration.
+- A **launch contract** is a short document, one or two pages, that both sides sign when an integration goes live. It records the promises the integration makes and who keeps them. It is not the commercial contract. It sits under it and is written by the engineers and owners who run the integration.
 
 | Section | What it says for Lydford |
 | --- | --- |
@@ -77,9 +85,10 @@ A **launch contract** is a short document, one or two pages, that both sides sig
 
 *Table 2: Sections of a launch contract, with Lydford's entries.*
 
-Writing it before go-live is the point. Each section is a question that otherwise gets answered during an incident, by whoever is awake. "Who fixes a job with no postcode?" is easy to agree in a meeting and hard to agree at 07:00 with tenants waiting.
+- Writing it before go-live is the point. Each section is a question that otherwise gets answered during an incident, by whoever is awake.
+- "Who fixes a job with no postcode?" is easy to agree in a meeting and hard to agree at 07:00 with tenants waiting.
 
-The trade-off is negotiation time. Agreeing freshness and error ownership can take a week with a large customer. Keep a template, so most sections start filled in and only the customer's specific numbers need agreement.
+- The trade-off is negotiation time. Agreeing freshness and error ownership can take a week with a large customer. Keep a template, so most sections start filled in and only the customer's specific numbers need agreement.
 
 ## Make the next onboarding faster
 

@@ -3,7 +3,8 @@
 
 ## How to use this practice
 
-Each question puts you in a customer's estate. Some describe a fault in a running system and ask you to diagnose it; others ask you to build a part of one. Say aloud what you would build, check and tell the customer, then compare with the outline. The deep dives linked under each heading teach the engineering.
+- Each question puts you in a customer's estate. Some describe a fault in a running system and ask you to diagnose it; others ask you to build a part of one.
+- Say aloud what you would build, check and tell the customer, then compare with the outline. The deep dives linked under each heading teach the engineering.
 
 Every customer and figure below is fictional.
 
@@ -17,7 +18,7 @@ Every customer and figure below is fictional.
 
 ## Tool calling and conversation state
 
-Taught in [defining tools and binding them to a model](/learn/agentic-systems/the-agent-loop-and-tool-calling/defining-tools-and-binding-them-to-a-model), [tool schema design](/learn/production-ai/tool-design-mcp-a2a/tool-schema-design), [trimming, windowing and summary memory](/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory), [the four context operations](/learn/production-ai/context-engineering/the-four-context-operations) and [build a streaming chat endpoint](/learn/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint).
+- Taught in [defining tools and binding them to a model](/learn/agentic-systems/the-agent-loop-and-tool-calling/defining-tools-and-binding-them-to-a-model), [tool schema design](/learn/production-ai/tool-design-mcp-a2a/tool-schema-design), [trimming, windowing and summary memory](/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory), [the four context operations](/learn/production-ai/context-engineering/the-four-context-operations) and [build a streaming chat endpoint](/learn/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint).
 
 <details>
 <summary>Practice question 1. Wenlock Housing wants its tenant assistant to book repair visits through a tool. Which checks live in the prompt and which in code?</summary>
@@ -39,7 +40,7 @@ Taught in [defining tools and binding them to a model](/learn/agentic-systems/th
 
 ## Long conversations and sessions
 
-Taught in [trimming, windowing and summary memory](/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory), [threads, checkpoints and memory optimisations](/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/langgraph-threads-checkpoints-and-memory-optimisations) and [session, semantic, episodic and procedural memory](/learn/memory-and-multi-agent-rag/memory-and-state/session-semantic-episodic-and-procedural-memory-on-sqlite).
+- Taught in [trimming, windowing and summary memory](/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory), [threads, checkpoints and memory optimisations](/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/langgraph-threads-checkpoints-and-memory-optimisations) and [session, semantic, episodic and procedural memory](/learn/memory-and-multi-agent-rag/memory-and-state/session-semantic-episodic-and-procedural-memory-on-sqlite).
 
 <details>
 <summary>Practice question 3. Early in a long chat, a Saltram Energy customer says they are on a prepayment meter and cannot use direct debit. Thirty turns later the assistant offers direct debit. Diagnose and fix it.</summary>
@@ -61,7 +62,7 @@ Taught in [trimming, windowing and summary memory](/learn/memory-and-multi-agent
 
 ## Retrieval
 
-Taught in [choosing chunk size empirically](/learn/llm-and-retrieval/chunking-and-indexing/choosing-chunk-size-empirically-retrieval-quality-faithfulness-latency), [embedding fundamentals](/learn/llm-and-retrieval/embeddings-and-model-selection/embedding-fundamentals-similarity-metrics-and-model-selection), [incremental indexing](/learn/llm-and-retrieval/vector-stores-and-index-operations/incremental-indexing-indexing-api-and-record-manager), [dense, sparse and hybrid retrieval](/learn/retrieval-quality-engineering/retrieval-hybrid-rerank/dense-sparse-hybrid-retrieval-with-bm25-and-ensembleretriever), [two-stage retrieval](/learn/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/two-stage-retrieval-retrieve-wide-rerank-narrow), [answers with sources and per-claim citations](/learn/retrieval-quality-engineering/end-to-end-rag-systems/answers-with-sources-and-per-claim-citations), [output guardrails and refusals](/learn/production-ai/enterprise-rag-in-production/output-guardrails-and-refusals) and [permissions, deletions and citations](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/permissions-deletions-and-citations).
+- Taught in [choosing chunk size empirically](/learn/llm-and-retrieval/chunking-and-indexing/choosing-chunk-size-empirically-retrieval-quality-faithfulness-latency), [embedding fundamentals](/learn/llm-and-retrieval/embeddings-and-model-selection/embedding-fundamentals-similarity-metrics-and-model-selection), [incremental indexing](/learn/llm-and-retrieval/vector-stores-and-index-operations/incremental-indexing-indexing-api-and-record-manager), [dense, sparse and hybrid retrieval](/learn/retrieval-quality-engineering/retrieval-hybrid-rerank/dense-sparse-hybrid-retrieval-with-bm25-and-ensembleretriever), [two-stage retrieval](/learn/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/two-stage-retrieval-retrieve-wide-rerank-narrow), [answers with sources and per-claim citations](/learn/retrieval-quality-engineering/end-to-end-rag-systems/answers-with-sources-and-per-claim-citations), [output guardrails and refusals](/learn/production-ai/enterprise-rag-in-production/output-guardrails-and-refusals) and [permissions, deletions and citations](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/permissions-deletions-and-citations).
 
 <details>
 <summary>Practice question 5. Hexham Water has 3,000 operating procedures full of numbered steps and tables. Design the chunking, embeddings and index.</summary>
@@ -92,7 +93,7 @@ Taught in [choosing chunk size empirically](/learn/llm-and-retrieval/chunking-an
 
 ## Grounded answers
 
-Taught in [answers with sources and per-claim citations](/learn/retrieval-quality-engineering/end-to-end-rag-systems/answers-with-sources-and-per-claim-citations), [reliable RAG with relevance and hallucination checks](/learn/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/reliable-rag-relevance-checks-hallucination-checks-source-highlighting) and [permissions, deletions and citations](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/permissions-deletions-and-citations).
+- Taught in [answers with sources and per-claim citations](/learn/retrieval-quality-engineering/end-to-end-rag-systems/answers-with-sources-and-per-claim-citations), [reliable RAG with relevance and hallucination checks](/learn/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/reliable-rag-relevance-checks-hallucination-checks-source-highlighting) and [permissions, deletions and citations](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/permissions-deletions-and-citations).
 
 <details>
 <summary>Practice question 8. Kelmscott Legal's contract assistant retrieves the right clauses, yet its answers contain claims those clauses do not make. Diagnose it.</summary>
@@ -114,7 +115,7 @@ Taught in [answers with sources and per-claim citations](/learn/retrieval-qualit
 
 ## MCP and tool contracts
 
-Taught in [MCP foundations](/learn/agent-protocols-mcp-and-a2a/mcp-foundations/mcp-foundations-overview), [building an MCP server](/learn/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-server), [prompts and resources](/learn/agent-protocols-mcp-and-a2a/mcp-foundations/prompts-and-resources), [delegated authority and zero ambient authority](/learn/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority), [typed tool results and teachable errors](/learn/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors) and [agents that touch business systems](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems).
+- Taught in [MCP foundations](/learn/agent-protocols-mcp-and-a2a/mcp-foundations/mcp-foundations-overview), [building an MCP server](/learn/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-server), [prompts and resources](/learn/agent-protocols-mcp-and-a2a/mcp-foundations/prompts-and-resources), [delegated authority and zero ambient authority](/learn/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority), [typed tool results and teachable errors](/learn/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors) and [agents that touch business systems](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems).
 
 <details>
 <summary>Practice question 10. Tavistock Freight wants its shipment system available to three different AI assistants. How do you structure it with the Model Context Protocol (MCP)?</summary>
@@ -145,7 +146,7 @@ Taught in [MCP foundations](/learn/agent-protocols-mcp-and-a2a/mcp-foundations/m
 
 ## Tool loops and MCP tools
 
-Taught in [the manual tool loop](/learn/agentic-systems/the-agent-loop-and-tool-calling/the-manual-tool-loop-and-the-augmented-llm-in-langgraph), [tool schema design](/learn/production-ai/tool-design-mcp-a2a/tool-schema-design), [typed tool results and teachable errors](/learn/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors), [building an MCP server](/learn/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-server) and [agents that touch business systems](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems).
+- Taught in [the manual tool loop](/learn/agentic-systems/the-agent-loop-and-tool-calling/the-manual-tool-loop-and-the-augmented-llm-in-langgraph), [tool schema design](/learn/production-ai/tool-design-mcp-a2a/tool-schema-design), [typed tool results and teachable errors](/learn/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors), [building an MCP server](/learn/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-server) and [agents that touch business systems](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems).
 
 <details>
 <summary>Practice question 13. Skipton Rail's operations agent checks train faults and raises work orders. Describe its tool loop, with the argument and permission checks.</summary>
@@ -185,7 +186,7 @@ Taught in [the manual tool loop](/learn/agentic-systems/the-agent-loop-and-tool-
 
 ## Evaluation
 
-Taught in [golden sets and sample size](/learn/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size), [component and trajectory metrics](/learn/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics), [validating LLM judges](/learn/production-ai/evaluation-and-release-gates/validating-llm-judges) and [evaluating on the customer's work](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/evaluating-on-the-customers-work).
+- Taught in [golden sets and sample size](/learn/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size), [component and trajectory metrics](/learn/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics), [validating LLM judges](/learn/production-ai/evaluation-and-release-gates/validating-llm-judges) and [evaluating on the customer's work](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/evaluating-on-the-customers-work).
 
 <details>
 <summary>Practice question 17. Build the evaluation set for Wenlock's repairs assistant.</summary>
@@ -225,7 +226,7 @@ Taught in [golden sets and sample size](/learn/production-ai/evaluation-and-rele
 
 ## Evaluating an operations agent
 
-Taught in [component and trajectory metrics](/learn/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics), [validating LLM judges](/learn/production-ai/evaluation-and-release-gates/validating-llm-judges), [release gates for safety, quality and cost](/learn/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost) and [evaluating on the customer's work](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/evaluating-on-the-customers-work).
+- Taught in [component and trajectory metrics](/learn/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics), [validating LLM judges](/learn/production-ai/evaluation-and-release-gates/validating-llm-judges), [release gates for safety, quality and cost](/learn/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost) and [evaluating on the customer's work](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/evaluating-on-the-customers-work).
 
 <details>
 <summary>Practice question 21. Write the rubric Skipton's reviewers use to score the operations agent.</summary>
@@ -247,7 +248,7 @@ Taught in [component and trajectory metrics](/learn/production-ai/evaluation-and
 
 ## Prompt injection
 
-Taught in [prompt injection and egress control](/learn/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control) and [untrusted content in customer data](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/untrusted-content-in-customer-data).
+- Taught in [prompt injection and egress control](/learn/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control) and [untrusted content in customer data](/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/untrusted-content-in-customer-data).
 
 <details>
 <summary>Practice question 23. Hexham's assistant reads procedures, contractor emails and asset notes, and can raise work orders. Where can injected instructions enter, and how do you contain them?</summary>

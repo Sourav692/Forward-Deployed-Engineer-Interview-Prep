@@ -17,7 +17,12 @@ tags: [data residency, retention, deletion, backups, logging, compliance]
 
 ## Start with the copies the deletion forgot
 
-Thirlby Legal, a law firm, used a document assistant to search and summarise its matter files. Its contract said matter data stays in the United Kingdom, and that every copy of a matter is gone within 30 days of Thirlby instructing deletion. When a client withdrew, Dafydd, the forward deployed engineer, deleted the matter's rows and files from the primary database and object store on day 2 and confirmed by email. On day 20, Thirlby's information security team checked. The search index still returned snippets from the matter. Nightly backups, kept for 35 days, held full copies and were replicated to another country for disaster recovery. Application logs, shipped to a log service hosted abroad, held request bodies with matter text for 90 days. A support engineer's export of the matter sat on a closed ticket. Each copy had a sensible reason to exist, and nobody had listed them. Call this **the copies the deletion forgot**: data removed from where the team looks, and left everywhere it had flowed.
+- Thirlby Legal, a law firm, used a document assistant to search and summarise its matter files.
+- Its contract said matter data stays in the United Kingdom, and that every copy of a matter is gone within 30 days of Thirlby instructing deletion.
+- When a client withdrew, Dafydd, the forward deployed engineer, deleted the matter's rows and files from the primary database and object store on day 2 and confirmed by email.
+- On day 20, Thirlby's information security team checked. The search index still returned snippets from the matter. Nightly backups, kept for 35 days, held full copies and were replicated to another country for disaster recovery.
+- Application logs, shipped to a log service hosted abroad, held request bodies with matter text for 90 days. A support engineer's export of the matter sat on a closed ticket.
+- Each copy had a sensible reason to exist, and nobody had listed them. Call this **the copies the deletion forgot**: data removed from where the team looks, and left everywhere it had flowed.
 
 > **What you'll learn**
 >
@@ -28,7 +33,7 @@ Thirlby Legal, a law firm, used a document assistant to search and summarise its
 
 ## Three rules, each a control
 
-A rule in a contract is a promise. It becomes a control when something enforces it and something shows it was enforced.
+- A rule in a contract is a promise. It becomes a control when something enforces it and something shows it was enforced.
 
 | Rule | Mechanism that enforces it | Evidence |
 | --- | --- | --- |
@@ -38,11 +43,12 @@ A rule in a contract is a promise. It becomes a control when something enforces 
 
 *Table 1: Residency, retention and deletion as controls.*
 
-Retention has two edges. A maximum limits risk and meets privacy rules. A minimum meets legal and regulatory duties, such as keeping records for a set number of years. A **legal hold** pauses deletion for data relevant to a dispute, and it overrides a deletion request. Check for one before deleting anything.
+- Retention has two edges. A maximum limits risk and meets privacy rules. A minimum meets legal and regulatory duties, such as keeping records for a set number of years.
+- A **legal hold** pauses deletion for data relevant to a dispute, and it overrides a deletion request. Check for one before deleting anything.
 
 ## Build an inventory of every copy
 
-You cannot control copies you have not listed. Start from the threat model's data flow and ask, for each element, whether it stores customer data, where and for how long.
+- You cannot control copies you have not listed. Start from the threat model's data flow and ask, for each element, whether it stores customer data, where and for how long.
 
 ```mermaid
 flowchart LR
@@ -91,7 +97,7 @@ Encryption with a key held in the region helps, but it does not change where the
 
 ## Deleting across every copy
 
-Deletion is a process across stores, with an end date. Backups are the hard part. They are designed to be unchanged, and editing one to remove a single matter is rarely possible. Two approaches work. Let backups expire on a schedule shorter than the promised deadline. Or encrypt each client's data with its own key and destroy the key, which makes every copy unreadable, including backups. NIST SP 800-88 calls this cryptographic erase. A revoked permission travels the same path through an assistant's index and caches, as [permissions, deletions and citations](../../fde-building-in-the-estate/ai-delivery-in-customer-estates/permissions-deletions-and-citations.md) shows.
+- Deletion is a process across stores, with an end date. Backups are the hard part. They are designed to be unchanged, and editing one to remove a single matter is rarely possible. Two approaches work. Let backups expire on a schedule shorter than the promised deadline. Or encrypt each client's data with its own key and destroy the key, which makes every copy unreadable, including backups. NIST SP 800-88 calls this cryptographic erase. A revoked permission travels the same path through an assistant's index and caches, as [permissions, deletions and citations](../../fde-building-in-the-estate/ai-delivery-in-customer-estates/permissions-deletions-and-citations.md) shows.
 
 The walkthrough follows Thirlby's next deletion request after the fix.
 
@@ -102,7 +108,7 @@ The walkthrough follows Thirlby's next deletion request after the fix.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. The deletion record keeps the matter ID, dates and counts, never the content. An audit trail that outlives the data is fine as long as it holds no matter text.
+- The walkthrough is a scripted illustration. The deletion record keeps the matter ID, dates and counts, never the content. An audit trail that outlives the data is fine as long as it holds no matter text.
 
 ## Limits of this lesson
 

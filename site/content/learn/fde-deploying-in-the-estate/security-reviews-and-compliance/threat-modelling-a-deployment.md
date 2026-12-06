@@ -3,7 +3,12 @@
 
 ## Start with the questionnaire without a map
 
-Sandling Pay, a payments firm, piloted a shared document service that extracted dispute fields from receipts for fourteen customers on one deployment. Its security reviewer sent a 120-row questionnaire, and the team answered every row within a week. The reviewer replied with one line asking for the data flow diagram and the threat model. There was no diagram. While drawing one, Ama, the forward deployed engineer on the pilot, reached the results cache. Results were keyed by document number and page, and document numbers were counters per customer, so Sandling's document 4812 and another customer's document 4812 shared a key. The pilot logs showed a Sandling analyst opening another customer's extracted invoice for a few seconds. Every answer was true, and none covered the cache. Call this **the questionnaire without a map**: a list of controls that nobody checked against the path the data takes.
+- Sandling Pay, a payments firm, piloted a shared document service that extracted dispute fields from receipts for fourteen customers on one deployment.
+- Its security reviewer sent a 120-row questionnaire, and the team answered every row within a week. The reviewer replied with one line asking for the data flow diagram and the threat model. There was no diagram.
+- While drawing one, Ama, the forward deployed engineer on the pilot, reached the results cache.
+- Results were keyed by document number and page, and document numbers were counters per customer, so Sandling's document 4812 and another customer's document 4812 shared a key.
+- The pilot logs showed a Sandling analyst opening another customer's extracted invoice for a few seconds. Every answer was true, and none covered the cache.
+- Call this **the questionnaire without a map**: a list of controls that nobody checked against the path the data takes.
 
 > **What you'll learn**
 >
@@ -14,7 +19,8 @@ Sandling Pay, a payments firm, piloted a shared document service that extracted 
 
 ## What a threat model gives a security review
 
-A **threat model** is a structured answer to four questions. What are we working on? What can go wrong? What are we going to do about it? Did we do a good enough job? The threat modelling manifesto (linked in References) frames the work around these four questions.
+- A **threat model** is a structured answer to four questions. What are we working on? What can go wrong? What are we going to do about it? Did we do a good enough job?
+- The threat modelling manifesto (linked in References) frames the work around these four questions.
 
 A questionnaire asks whether controls exist. A threat model shows where they apply and what is left. Reviewers ask for it because it is the only document that ties your controls to their data. In a review, it does three jobs:
 
@@ -26,7 +32,8 @@ Keep it short. Sandling's final threat model was a diagram, a table of 18 threat
 
 ## Draw the data flow and its trust boundaries
 
-Start from the path one document takes, not from a list of attacks. Name every element that receives, stores or moves the data. Then mark the **trust boundaries**: the lines where data or control passes between parties that trust each other differently.
+- Start from the path one document takes, not from a list of attacks. Name every element that receives, stores or moves the data.
+- Then mark the **trust boundaries**: the lines where data or control passes between parties that trust each other differently.
 
 ```mermaid
 flowchart LR
@@ -65,9 +72,10 @@ Elements people forget are the ones that cause incidents: caches, queues, logs, 
 
 ## Walk each element for what can go wrong
 
-With the diagram drawn, walk each element and boundary with a checklist. **STRIDE** is a common one: spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege. Use it as a prompt, not a form to fill in.
+- With the diagram drawn, walk each element and boundary with a checklist. **STRIDE** is a common one: spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege.
+- Use it as a prompt, not a form to fill in.
 
-An upload service has its own threats, because the input is a whole file chosen by someone else.
+- An upload service has its own threats, because the input is a whole file chosen by someone else.
 
 | Element | What can go wrong | Control |
 | --- | --- | --- |
@@ -82,13 +90,13 @@ An upload service has its own threats, because the input is a whole file chosen 
 
 *Table 1: Threats along the document service, element by element, with the control for each.*
 
-The support console row is an access design question as much as a threat. Time-limited, approved access is set out in [service accounts and least privilege](/learn/fde-deploying-in-the-estate/networks-and-identity/service-accounts-and-least-privilege#when-someone-asks-for-admin-rights).
+- The support console row is an access design question as much as a threat. Time-limited, approved access is set out in [service accounts and least privilege](/learn/fde-deploying-in-the-estate/networks-and-identity/service-accounts-and-least-privilege#when-someone-asks-for-admin-rights).
 
-Prompt injection through documents is canonical in [threat model each request path](/learn/production-ai/security-tenancy-prompt-injection/threat-model-each-request-path). This lesson takes the deployment's view of it: a boundary on the diagram with a control outside the model.
+- Prompt injection through documents is canonical in [threat model each request path](/learn/production-ai/security-tenancy-prompt-injection/threat-model-each-request-path). This lesson takes the deployment's view of it: a boundary on the diagram with a control outside the model.
 
 ## The cache that crosses tenants
 
-Caches cross tenants more easily than databases, because a cache key is written once in code and rarely reviewed. The database had a tenant column and a row-level policy. The cache had neither. Isolation across components is covered in [tenancy and isolation](/learn/fde-deploying-in-the-estate/deployment-models-and-environments/tenancy-and-isolation). Here the question is what each key design leaks.
+- Caches cross tenants more easily than databases, because a cache key is written once in code and rarely reviewed. The database had a tenant column and a row-level policy. The cache had neither. Isolation across components is covered in [tenancy and isolation](/learn/fde-deploying-in-the-estate/deployment-models-and-environments/tenancy-and-isolation). Here the question is what each key design leaks.
 
 <div class="learning-widget evidence-switcher" data-comparison id="cache-key-switcher">
 <p class="widget-intro">Two customers both have a document numbered 4812. Sandling uploaded a receipt. The other customer uploaded an invoice. Sandling's analyst asks for document 4812, page 1. Choose a cache key to see what the analyst receives.</p>
@@ -103,11 +111,12 @@ Caches cross tenants more easily than databases, because a cache key is written 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The fix has three parts. Build every key from the authenticated tenant in one shared function. Add a test that writes the same document number for two tenants and asserts each reads its own result. Then flush the cache, because entries written under the old scheme stay valid until they expire.
+- The fix has three parts. Build every key from the authenticated tenant in one shared function. Add a test that writes the same document number for two tenants and asserts each reads its own result.
+- Then flush the cache, because entries written under the old scheme stay valid until they expire.
 
-The incident response follows the same order as any exposure. Contain it by disabling the cache or flushing it. Use logs to find every cross-tenant read during the exposure window. Tell the affected customers what was exposed and when. Fix the key and add the test. Running the incident itself, with a customer watching, is covered in [incidents with a customer watching](/learn/fde-deploying-in-the-estate/operating-after-go-live/incidents-with-a-customer-watching).
+- The incident response follows the same order as any exposure. Contain it by disabling the cache or flushing it. Use logs to find every cross-tenant read during the exposure window. Tell the affected customers what was exposed and when. Fix the key and add the test. Running the incident itself, with a customer watching, is covered in [incidents with a customer watching](/learn/fde-deploying-in-the-estate/operating-after-go-live/incidents-with-a-customer-watching).
 
-Telling customers is a legal duty as well as good practice. When the data is personal data, your contract and data protection law usually set who tells whom and how fast. Under the GDPR, for example, a processor must tell the controller (here, each affected customer) without undue delay, and the controller must tell its regulator within 72 hours of becoming aware, unless the breach is unlikely to put people at risk. The customer decides on that notification. Your job is to give its security team the facts early: what was exposed, for which tenants, over which window, and what you have contained. Ransomware that reaches personal data triggers the same duty, and restoring from a clean copy is covered in [backups, RTO, RPO and restore drills](/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills).
+- Telling customers is a legal duty as well as good practice. When the data is personal data, your contract and data protection law usually set who tells whom and how fast. Under the GDPR, for example, a processor must tell the controller (here, each affected customer) without undue delay, and the controller must tell its regulator within 72 hours of becoming aware, unless the breach is unlikely to put people at risk. The customer decides on that notification. Your job is to give its security team the facts early: what was exposed, for which tenants, over which window, and what you have contained. Ransomware that reaches personal data triggers the same duty, and restoring from a clean copy is covered in [backups, RTO, RPO and restore drills](/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills).
 
 ## Turn threats into controls, owners and evidence
 
@@ -120,7 +129,8 @@ A threat list helps a reviewer only when each row ends in a decision. For each t
 
 Sandling's reviewer accepted the model with two open items, each with an owner and a date. One was the parser sandbox, then in progress. The other was a quarterly review of support console access.
 
-Answer the fourth question, "did we do a good enough job", by re-running the model whenever the data flow changes. A new store, a new third party or a new export path means a new row. The cache existed for months because nobody revisited the diagram when it was added.
+- Answer the fourth question, "did we do a good enough job", by re-running the model whenever the data flow changes. A new store, a new third party or a new export path means a new row.
+- The cache existed for months because nobody revisited the diagram when it was added.
 
 ## Limits of this lesson
 

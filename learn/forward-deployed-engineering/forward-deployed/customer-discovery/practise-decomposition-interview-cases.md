@@ -47,7 +47,7 @@ A fixed output list makes practice comparable across cases. It also exposes the 
 
 ## Knowledge and search cases
 
-Taught in [decomposing a solution into workstreams](decomposing-a-solution-into-workstreams.md) and [success metrics and evaluation data](success-metrics-and-evaluation-data.md).
+- Taught in [decomposing a solution into workstreams](decomposing-a-solution-into-workstreams.md) and [success metrics and evaluation data](success-metrics-and-evaluation-data.md).
 
 <details>
 <summary>Practice question 1. "A global enterprise wants an assistant that answers employee questions from internal documents, policies and wikis."</summary>
@@ -80,7 +80,7 @@ Taught in [decomposing a solution into workstreams](decomposing-a-solution-into-
 
 ## Workflow and operations cases
 
-Taught in [success metrics and evaluation data](success-metrics-and-evaluation-data.md) and [choosing the first use case](choosing-the-first-use-case.md).
+- Taught in [success metrics and evaluation data](success-metrics-and-evaluation-data.md) and [choosing the first use case](choosing-the-first-use-case.md).
 
 <details>
 <summary>Practice question 4. "A company wants to transcribe calls, summarise them, extract actions and update its CRM."</summary>
@@ -116,7 +116,7 @@ Taught in [success metrics and evaluation data](success-metrics-and-evaluation-d
 
 Taught in [decomposing a solution into workstreams](decomposing-a-solution-into-workstreams.md).
 
-Five cases suit candidates with a cloud data platform background. Each one tests whether data engineering can be connected to AI delivery. Practise each with the six outputs.
+- Five cases suit candidates with a cloud data platform background. Each one tests whether data engineering can be connected to AI delivery. Practise each with the six outputs.
 
 | Case | What to connect |
 |---|---|
@@ -132,9 +132,9 @@ Five cases suit candidates with a cloud data platform background. Each one tests
 
 ## Discovery-first cases
 
-Taught in [observing the work](observing-the-work.md), [stakeholder and workflow maps](stakeholder-and-workflow-maps.md) and [choosing the first use case](choosing-the-first-use-case.md).
+- Taught in [observing the work](observing-the-work.md), [stakeholder and workflow maps](stakeholder-and-workflow-maps.md) and [choosing the first use case](choosing-the-first-use-case.md).
 
-These four cases test whether you find the real problem before decomposing a solution. The customers are fictional.
+- These four cases test whether you find the real problem before decomposing a solution. The customers are fictional.
 
 <details>
 <summary>Practice question 7. "Our legal team wants a chatbot that answers questions about our contracts."</summary>
@@ -178,7 +178,7 @@ These four cases test whether you find the real problem before decomposing a sol
 
 ## Worked example: scoring one practice run
 
-Take practice question 5, the prototype scaling to 100,000 users, and check a 45-minute attempt against the six outputs.
+- Take practice question 5, the prototype scaling to 100,000 users, and check a 45-minute attempt against the six outputs.
 
 | Output | What the run produced |
 |---|---|
@@ -191,7 +191,7 @@ Take practice question 5, the prototype scaling to 100,000 users, and check a 45
 
 *Table 2: One practice run checked against the six outputs.*
 
-All six outputs are present, so the run passes. If the metrics had been missing, the next practice session would start there.
+- All six outputs are present, so the run passes. If the metrics had been missing, the next practice session would start there.
 
 ## References
 

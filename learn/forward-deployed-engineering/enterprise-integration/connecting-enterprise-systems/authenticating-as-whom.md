@@ -17,7 +17,11 @@ tags: [integration, OAuth, service accounts, scopes, tokens, refresh]
 
 ## Start with the assistant that saw everything
 
-Coverack Insurance, a commercial insurer, wanted an assistant for its broker-support staff that answered questions about policies and renewals from the customer relationship management (CRM) system. To get going quickly, Omar, the forward deployed engineer, connected it with one integration account, and the CRM administrator gave that account a role that could read every account, "so it never hits a permission error". Coverack's 40 largest clients were restricted in the CRM to the key-accounts team. In week three, a support assistant in her first month asked about one of them by name, and the assistant returned the renewal premium, the claims history and a note about a pricing dispute: an account she could not have opened in the CRM's own screens. The CRM checked permissions on every call, but it checked them for the integration account, which could see everything. Call this **the assistant that saw everything**.
+- Coverack Insurance, a commercial insurer, wanted an assistant for its broker-support staff that answered questions about policies and renewals from the customer relationship management (CRM) system.
+- To get going quickly, Omar, the forward deployed engineer, connected it with one integration account, and the CRM administrator gave that account a role that could read every account, "so it never hits a permission error".
+- Coverack's 40 largest clients were restricted in the CRM to the key-accounts team.
+- In week three, a support assistant in her first month asked about one of them by name, and the assistant returned the renewal premium, the claims history and a note about a pricing dispute: an account she could not have opened in the CRM's own screens.
+- The CRM checked permissions on every call, but it checked them for the integration account, which could see everything. Call this **the assistant that saw everything**.
 
 > **What you'll learn**
 >
@@ -46,7 +50,8 @@ The switcher replays Coverack's question with each identity.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The scenario is illustrative. Its point: when the connector runs as the user, the customer's system keeps doing the permission checks it already does well. When it runs as a service account, your code must reproduce those checks, and it rarely reproduces all of them.
+- The scenario is illustrative. Its point: when the connector runs as the user, the customer's system keeps doing the permission checks it already does well.
+- When it runs as a service account, your code must reproduce those checks, and it rarely reproduces all of them.
 
 ## Scopes ask for less
 
@@ -60,7 +65,7 @@ For a service account, the role assigned in the customer's system matters more t
 
 ## Choose the identity per call
 
-Coverack's mistake was choosing one identity for the whole connector. Choose it for each kind of call.
+- Coverack's mistake was choosing one identity for the whole connector. Choose it for each kind of call.
 
 | Call | Identity | Why |
 |---|---|---|
@@ -71,13 +76,15 @@ Coverack's mistake was choosing one identity for the whole connector. Choose it 
 
 *Table 1: Identity by kind of call.*
 
-The last row is the hard one. If the connector copies records into your own index, the customer's permission checks no longer run. Store who may see each record with it, refresh those permissions on a schedule, and filter every answer for the person asking.
+- The last row is the hard one. If the connector copies records into your own index, the customer's permission checks no longer run.
+- Store who may see each record with it, refresh those permissions on a schedule, and filter every answer for the person asking.
 
 ## Tokens expire, and refreshes collide
 
-Access tokens are short-lived, often an hour. A stolen one stops working soon. A delegated connection uses its refresh token to get a new access token without asking the user to sign in again.
+- Access tokens are short-lived, often an hour. A stolen one stops working soon. A delegated connection uses its refresh token to get a new access token without asking the user to sign in again.
 
-Many identity providers now **rotate** refresh tokens. Each refresh returns a new refresh token and invalidates the old one. If the old one is presented again, the provider treats it as a possible theft and may revoke the whole chain, as the OAuth security best practice describes. That protection creates a race inside your own connector, shown in Figure 1.
+- Many identity providers now **rotate** refresh tokens. Each refresh returns a new refresh token and invalidates the old one.
+- If the old one is presented again, the provider treats it as a possible theft and may revoke the whole chain, as the OAuth security best practice describes. That protection creates a race inside your own connector, shown in Figure 1.
 
 ```mermaid
 sequenceDiagram
@@ -97,7 +104,8 @@ sequenceDiagram
 
 *Figure 1: Two workers refresh the same connection at once. With rotation, the second refresh looks like a stolen token.*
 
-At Coverack, after Omar moved user questions to delegated access, eight workers shared each user's connection. Every hour, a few users were logged out of the assistant with no explanation. The cause was two workers seeing the same expired token within milliseconds of each other.
+- At Coverack, after Omar moved user questions to delegated access, eight workers shared each user's connection. Every hour, a few users were logged out of the assistant with no explanation.
+- The cause was two workers seeing the same expired token within milliseconds of each other.
 
 ## Refresh safely
 
@@ -111,7 +119,7 @@ The cure is to make one refresh per connection happen at a time, and to make eve
 
 Service accounts have a milder form of the same problem. Many workers fetching new tokens at once waste requests against the provider's limits. One shared token cache, refreshed early, solves both.
 
-Tokens are secrets. Store them encrypted, keep them out of logs, and delete a user's tokens when they leave. The [secrets and leaks](../../fde-deploying-in-the-estate/networks-and-identity/secrets-and-leaks.md) lesson covers storage and rotation.
+- Tokens are secrets. Store them encrypted, keep them out of logs, and delete a user's tokens when they leave. The [secrets and leaks](../../fde-deploying-in-the-estate/networks-and-identity/secrets-and-leaks.md) lesson covers storage and rotation.
 
 ## Limits of this lesson
 

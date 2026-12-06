@@ -3,7 +3,11 @@
 
 ## Start with the fork nobody upgraded
 
-Tilford Software had built a connector between its platform and Wenlow Water's asset-management system. Craven Council ran the same asset product, but an older version with 14 extra fields. To meet Craven's date, Owen, a Tilford forward deployed engineer, copied the connector code into a separate Craven branch and changed the field names in the code. Five months later, a platform release changed the interface every connector uses. The main connector was updated and tested against Wenlow, but the Craven branch sat outside the release pipeline and nobody tested it. When Craven upgraded, its connector failed without raising an alert, and for two days 640 repair jobs never reached the asset system. The copy had saved a week. It cost two days of lost data, an apology to Craven's director and a month of rework. Call this **the quiet fork**.
+- Tilford Software had built a connector between its platform and Wenlow Water's asset-management system. Craven Council ran the same asset product, but an older version with 14 extra fields.
+- To meet Craven's date, Owen, a Tilford forward deployed engineer, copied the connector code into a separate Craven branch and changed the field names in the code.
+- Five months later, a platform release changed the interface every connector uses. The main connector was updated and tested against Wenlow, but the Craven branch sat outside the release pipeline and nobody tested it.
+- When Craven upgraded, its connector failed without raising an alert, and for two days 640 repair jobs never reached the asset system. The copy had saved a week. It cost two days of lost data, an apology to Craven's director and a month of rework.
+- Call this **the quiet fork**.
 
 > **What you'll learn**
 >
@@ -25,7 +29,7 @@ Every customer differs from the next. The question is where each difference live
 
 *Table 1: Four homes for a customer difference. Choose the highest row that can hold it.*
 
-Ask the questions in Figure 1 in order. Stop at the first yes.
+- Ask the questions in Figure 1 in order. Stop at the first yes.
 
 ```mermaid
 flowchart TD
@@ -40,7 +44,7 @@ flowchart TD
 
 *Figure 1: Where a difference should live. A fork is the last answer, never the first.*
 
-The Twelve-Factor App guidance on storing configuration outside the code applies here. So does feature-flag practice, which lets one code base behave differently per customer without copies.
+- The Twelve-Factor App guidance on storing configuration outside the code applies here. So does feature-flag practice, which lets one code base behave differently per customer without copies.
 
 ## Connectors and deployment templates across customers
 
@@ -52,7 +56,7 @@ Two connectors to the same product can differ in ways that look small: the produ
 
 Then add a **contract test** per customer: run each customer's mapping against the shared core on every release, with a recorded sample of their data. A release that breaks Craven fails in Tilford's pipeline, not in Craven's estate.
 
-Deployment works the same way. A **deployment template** describes the infrastructure each customer gets: network, sizes, single sign-on provider and region, with those as parameters. Version the template like code. Customers start from a released version and change only parameters. The site's [config, compute and Kubernetes choices](/learn/fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices) lesson covers configuration per environment in depth.
+- Deployment works the same way. A **deployment template** describes the infrastructure each customer gets: network, sizes, single sign-on provider and region, with those as parameters. Version the template like code. Customers start from a released version and change only parameters. The site's [config, compute and Kubernetes choices](/learn/fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices) lesson covers configuration per environment in depth.
 
 ## A request for a permanent fork
 
@@ -73,7 +77,8 @@ The [one platform, many customers](/learn/fde-case-drills/end-to-end-engagements
 
 ## When a shared upgrade breaks one customer
 
-A release can work for every customer but one, because each customer exercises different configuration and data. The response has an order. The walkthrough steps through it for a later release that broke Craven's connector after it had moved onto the shared core.
+- A release can work for every customer but one, because each customer exercises different configuration and data. The response has an order.
+- The walkthrough steps through it for a later release that broke Craven's connector after it had moved onto the shared core.
 
 <div class="walkthrough learning-widget" id="upgrade-walkthrough">
 <p class="widget-intro">A Tilford release breaks Craven's connector and no other customer's. Each step shows what to do and why it comes in that order.</p>
@@ -82,7 +87,7 @@ A release can work for every customer but one, because each customer exercises d
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Tell the customer what happened, what you changed and when the fixed release reaches them. The site's [roll out changes gradually](/learn/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually) lesson covers canary releases in depth.
+- The walkthrough is a scripted illustration. Tell the customer what happened, what you changed and when the fixed release reaches them. The site's [roll out changes gradually](/learn/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually) lesson covers canary releases in depth.
 
 ## A customer whose validation lags
 

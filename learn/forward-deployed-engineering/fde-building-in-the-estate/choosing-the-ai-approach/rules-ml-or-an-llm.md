@@ -17,7 +17,10 @@ tags: [baselines, rules, classical ML, LLMs, evaluation]
 
 ## Start with the inbox nobody measured
 
-Brookmere Water, a regional utility, asks for "AI to sort the customer inbox": about 9,000 messages a month that agents move into six queues (billing, meter readings, payment plans, moving home, complaints, and supply and leaks). A previous vendor's LLM classifier looked accurate in the demo, then a burst-main report sat in the billing queue for a day. When Priya, the forward deployed engineer brought in to replace it, asks whether the old process would have caught that report, nobody can say, because nobody had measured the old process. Call this **AI before baseline**: a model arrived before anyone knew what it had to beat.
+- Brookmere Water, a regional utility, asks for "AI to sort the customer inbox": about 9,000 messages a month that agents move into six queues (billing, meter readings, payment plans, moving home, complaints, and supply and leaks).
+- A previous vendor's LLM classifier looked accurate in the demo, then a burst-main report sat in the billing queue for a day.
+- When Priya, the forward deployed engineer brought in to replace it, asks whether the old process would have caught that report, nobody can say, because nobody had measured the old process.
+- Call this **AI before baseline**: a model arrived before anyone knew what it had to beat.
 
 > **What you'll learn**
 >
@@ -28,9 +31,10 @@ Brookmere Water, a regional utility, asks for "AI to sort the customer inbox": a
 
 ## Three families of mechanism
 
-A **rule** is logic a person wrote down: if the message mentions "no water", send it to supply and leaks. **Classical machine learning (ML)** learns a mapping from labelled examples, usually over structured features such as account age or past arrears. A **large language model (LLM)** reads open text and produces text, and it can follow a written instruction without task-specific training.
+- A **rule** is logic a person wrote down: if the message mentions "no water", send it to supply and leaks. **Classical machine learning (ML)** learns a mapping from labelled examples, usually over structured features such as account age or past arrears.
+- A **large language model (LLM)** reads open text and produces text, and it can follow a written instruction without task-specific training.
 
-Table 1 compares them on the questions a customer will ask you.
+- Table 1 compares them on the questions a customer will ask you.
 
 | Question | Rules | Classical ML | LLM |
 | --- | --- | --- | --- |
@@ -42,11 +46,12 @@ Table 1 compares them on the questions a customer will ask you.
 
 *Table 1: The three mechanisms compared on what they need, how they fail and what they cost.*
 
-The table shows no winner. Each column is the right answer to a different kind of decision, and the next step is finding out which kind Brookmere has.
+- The table shows no winner. Each column is the right answer to a different kind of decision, and the next step is finding out which kind Brookmere has.
 
 ## Build the baseline before the model
 
-A **baseline** is a measured result that a new mechanism must beat on the same data. Google's Rules of Machine Learning opens with the same advice: launching with a heuristic first is normal, and the heuristic often gets you a large share of the benefit.
+- A **baseline** is a measured result that a new mechanism must beat on the same data.
+- Google's Rules of Machine Learning opens with the same advice: launching with a heuristic first is normal, and the heuristic often gets you a large share of the benefit.
 
 You need three baselines, measured on one labelled sample:
 
@@ -68,7 +73,7 @@ flowchart LR
 
 *Figure 1: Measure three baselines on one sample before testing a candidate model. Compare per category, not only overall.*
 
-At Brookmere, two senior agents labelled 600 messages from the last quarter. The team lead settled their 31 disagreements. Supply and leaks made up 24 of the 600, or 4%. Table 2 holds the results.
+- At Brookmere, two senior agents labelled 600 messages from the last quarter. The team lead settled their 31 disagreements. Supply and leaks made up 24 of the 600, or 4%. Table 2 holds the results.
 
 | Mechanism | Overall accuracy | Supply and leaks found | Who pays |
 | --- | --- | --- | --- |
@@ -79,13 +84,14 @@ At Brookmere, two senior agents labelled 600 messages from the last quarter. The
 
 *Table 2: Illustrative baselines on Brookmere's 600-message sample. Agent hours assume 40 seconds of triage per message.*
 
-Two findings stand out. The pilot LLM is slightly worse than the agents overall and worse than the rules on leaks. And the customer had never measured how often agents catch leaks, the one category with a safety consequence.
+- Two findings stand out. The pilot LLM is slightly worse than the agents overall and worse than the rules on leaks.
+- And the customer had never measured how often agents catch leaks, the one category with a safety consequence.
 
-The second finding is a failure mode of its own: the **averaged-away category**. An overall accuracy of 90% says nothing about 24 messages that matter more than the other 576 put together.
+- The second finding is a failure mode of its own: the **averaged-away category**. An overall accuracy of 90% says nothing about 24 messages that matter more than the other 576 put together.
 
 > **Pitfall:** A single accuracy number hides the rare category with the worst consequences. Report recall for that category on its own line, every time.
 
-Agreeing which metric and which bar count as success is a discovery question; the site's [success metrics and evaluation data](../../forward-deployed/customer-discovery/success-metrics-and-evaluation-data.md) lesson covers it.
+- Agreeing which metric and which bar count as success is a discovery question; the site's [success metrics and evaluation data](../../forward-deployed/customer-discovery/success-metrics-and-evaluation-data.md) lesson covers it.
 
 ## Split the request by decision type
 
@@ -117,7 +123,7 @@ The walkthrough applies the ladder to Brookmere's request.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The stepper is a scripted illustration. Its numbers come from Table 2 and are illustrative.
+- The stepper is a scripted illustration. Its numbers come from Table 2 and are illustrative.
 
 ## Compare one model against rules plus a model
 
@@ -125,7 +131,7 @@ Brookmere's team proposed two designs. Both read the same 600 messages.
 
 ### Approach A: one LLM for everything
 
-Every message goes to the LLM, which returns one of six queues. Figure 3 shows the path.
+- Every message goes to the LLM, which returns one of six queues. Figure 3 shows the path.
 
 ```mermaid
 flowchart LR
@@ -135,11 +141,11 @@ flowchart LR
 
 *Figure 3: Approach A. One model reads every message and picks the queue, including supply and leaks.*
 
-The design is simple to build and explain. Leak detection now depends on the prompt, and a prompt change made for billing can quietly change leak recall.
+- The design is simple to build and explain. Leak detection now depends on the prompt, and a prompt change made for billing can quietly change leak recall.
 
 ### Approach B: rules first, then the LLM
 
-Safety rules read every message first. A rule match goes straight to supply and leaks. Everything else goes to the LLM, which may also answer "unsure". Figure 4 shows the path.
+- Safety rules read every message first. A rule match goes straight to supply and leaks. Everything else goes to the LLM, which may also answer "unsure". Figure 4 shows the path.
 
 ```mermaid
 flowchart LR
@@ -152,7 +158,7 @@ flowchart LR
 
 *Figure 4: Approach B. Deterministic rules own the safety decision. The LLM sorts the rest and can decline.*
 
-The switcher shows what each design did with the 24 leak messages and the full sample.
+- The switcher shows what each design did with the 24 leak messages and the full sample.
 
 <div class="learning-widget evidence-switcher" id="design-switcher">
 <p class="widget-intro">Compare the same 600 messages under each design.</p>
@@ -165,7 +171,9 @@ The switcher shows what each design did with the 24 leak messages and the full s
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Approach B wins on the decision that carries risk, and token cost does not separate them. At an illustrative $3 per million input tokens and $15 per million output tokens, 700 input and 20 output tokens per message cost about $0.0024, or about $22 for 9,000 messages. Check the provider's current price list before quoting a figure.
+- Approach B wins on the decision that carries risk, and token cost does not separate them.
+- At an illustrative $3 per million input tokens and $15 per million output tokens, 700 input and 20 output tokens per message cost about $0.0024, or about $22 for 9,000 messages.
+- Check the provider's current price list before quoting a figure.
 
 > **Key distinction:** Cost per call rarely decides the mechanism at this volume. What decides it is the recall on the costly category and whether the customer can explain a wrong decision.
 

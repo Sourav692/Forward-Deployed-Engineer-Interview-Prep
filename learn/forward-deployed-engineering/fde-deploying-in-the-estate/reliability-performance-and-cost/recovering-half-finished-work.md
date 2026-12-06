@@ -17,7 +17,11 @@ tags: [reliability, retries, idempotency, dead-letter queues, compensation]
 
 ## Start with the paid-but-pending order
 
-Mossgiel Retail, a clothing chain, takes online orders through three services: stock, payments and orders. Checkout reserves stock, charges the card, then marks the order paid. On a busy Saturday the orders database stalled for 40 seconds. The payment provider charged 312 customers, but the step that marks orders paid timed out, so those orders stayed "pending" with their stock still reserved. Customers saw a charge and no confirmation, and many pressed "Pay" again. The web app, the API gateway and the order service each retried, and some customers were charged twice. On Monday Ceri, the forward deployed engineer, got the finance team's list of complaints and had to work out, order by order, how far each checkout had got. Call this **the paid-but-pending order**: work that finished in one system and not the next, with no record of which steps ran.
+- Mossgiel Retail, a clothing chain, takes online orders through three services: stock, payments and orders. Checkout reserves stock, charges the card, then marks the order paid.
+- On a busy Saturday the orders database stalled for 40 seconds. The payment provider charged 312 customers, but the step that marks orders paid timed out, so those orders stayed "pending" with their stock still reserved.
+- Customers saw a charge and no confirmation, and many pressed "Pay" again. The web app, the API gateway and the order service each retried, and some customers were charged twice.
+- On Monday Ceri, the forward deployed engineer, got the finance team's list of complaints and had to work out, order by order, how far each checkout had got.
+- Call this **the paid-but-pending order**: work that finished in one system and not the next, with no record of which steps ran.
 
 > **What you'll learn**
 >
@@ -29,7 +33,8 @@ Mossgiel Retail, a clothing chain, takes online orders through three services: s
 
 ## Where a workflow can stop halfway
 
-A **partial failure** leaves some steps done and others not. In a single database you would wrap the steps in one transaction. Across three services and a payment provider, there is no shared transaction. Each step commits on its own.
+- A **partial failure** leaves some steps done and others not. In a single database you would wrap the steps in one transaction. Across three services and a payment provider, there is no shared transaction.
+- Each step commits on its own.
 
 ```mermaid
 flowchart LR
@@ -42,9 +47,10 @@ flowchart LR
 
 *Figure 1: Mossgiel's checkout. Each step commits on its own. Each failure point needs its own way forward or back.*
 
-The hardest case is a **timeout**. A timeout does not mean the call failed. It means you do not know. The payment provider may have charged the card and the reply was lost. Before you retry or undo anything, find out what happened, by asking the other system for the result under a known key.
+- The hardest case is a **timeout**. A timeout does not mean the call failed. It means you do not know. The payment provider may have charged the card and the reply was lost.
+- Before you retry or undo anything, find out what happened, by asking the other system for the result under a known key.
 
-Record each step's state in the order record (reserved, charged, paid, shipped) with the provider's reference. Then a reconciliation job can find orders stuck between states and finish them. The T1.5 lesson on [recoverable data syncs](../../../start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md) covers reconciliation in depth.
+- Record each step's state in the order record (reserved, charged, paid, shipped) with the provider's reference. Then a reconciliation job can find orders stuck between states and finish them. The T1.5 lesson on [recoverable data syncs](../../../start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md) covers reconciliation in depth.
 
 ## Duplicates and events out of order
 
@@ -56,11 +62,12 @@ Most queues and webhook senders deliver **at least once**. A message can arrive 
 
 When the event carries a full snapshot of the record, the newest version wins and older ones can be dropped. When events carry changes ("add 5 units"), you cannot drop one. Apply them in sequence and hold any that arrive early.
 
-The T1.5 lesson on [duplicates in both directions](../../../start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md) covers deduplication stores in depth, and [the webhook receiver](../../enterprise-integration/receiving-webhooks-safely/the-webhook-receiver.md) applies both rules at a partner's front door.
+- The T1.5 lesson on [duplicates in both directions](../../../start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md) covers deduplication stores in depth, and [the webhook receiver](../../enterprise-integration/receiving-webhooks-safely/the-webhook-receiver.md) applies both rules at a partner's front door.
 
 ## Retries that help and retries that hurt
 
-A retry is worth it when the failure is **transient** and the operation is **safe to repeat**. Retry timeouts, connection resets, 429 and 503 responses. Do not retry a 400 or a declined card, because the next attempt fails the same way.
+- A retry is worth it when the failure is **transient** and the operation is **safe to repeat**. Retry timeouts, connection resets, 429 and 503 responses.
+- Do not retry a 400 or a declined card, because the next attempt fails the same way.
 
 Three controls keep retries safe:
 
@@ -76,9 +83,11 @@ Three controls keep retries safe:
 
 ## Circuit breakers and dead-letter queues
 
-A **circuit breaker** stops calls to a dependency that keeps failing. After a threshold of failures it opens, and calls fail at once. After a cool-down it lets one trial call through, the half-open state. If that call succeeds it closes.
+- A **circuit breaker** stops calls to a dependency that keeps failing. After a threshold of failures it opens, and calls fail at once. After a cool-down it lets one trial call through, the half-open state.
+- If that call succeeds it closes.
 
-A breaker that reopens again and again is telling you the dependency is not healthy yet, or the trial lets full traffic back too quickly. Lengthen the cool-down, let a small share of traffic through before closing, and check the dependency's own health signal.
+- A breaker that reopens again and again is telling you the dependency is not healthy yet, or the trial lets full traffic back too quickly.
+- Lengthen the cool-down, let a small share of traffic through before closing, and check the dependency's own health signal.
 
 A **dead-letter queue** holds messages that failed after their retries. It stops one bad message from blocking the queue. Replaying it needs care:
 
@@ -91,7 +100,8 @@ A replay tool with filters, a rate cap and an audit trail is built in [keeping a
 
 ## Finishing or undoing the work
 
-When a step cannot complete, earlier steps need a **compensating action**: a new action that undoes the business effect. A refund compensates a charge. Releasing stock compensates a reservation. You cannot delete a charge, and an email already sent stays sent.
+- When a step cannot complete, earlier steps need a **compensating action**: a new action that undoes the business effect. A refund compensates a charge. Releasing stock compensates a reservation.
+- You cannot delete a charge, and an email already sent stays sent.
 
 The walkthrough recovers Mossgiel's 312 stuck orders.
 
@@ -102,7 +112,7 @@ The walkthrough recovers Mossgiel's 312 stuck orders.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-Run every repair through the same idempotent code paths as live traffic. A repair script that writes to tables directly skips the checks that keep the data consistent. For durable workflow engines that record each step, see [durability and idempotency](../../../production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md).
+- Run every repair through the same idempotent code paths as live traffic. A repair script that writes to tables directly skips the checks that keep the data consistent. For durable workflow engines that record each step, see [durability and idempotency](../../../production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md).
 
 ## Limits of this lesson
 

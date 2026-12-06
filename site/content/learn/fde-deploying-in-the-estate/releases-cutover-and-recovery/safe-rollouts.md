@@ -3,7 +3,11 @@
 
 ## Start with the one-way release
 
-Thornbury Freight takes bookings for lorry collections through a system extended by a team that Bisi, the forward deployed engineer, leads. A release moved collection slots out of a text column on the bookings table into a new `slots` reference table, copied the data across and dropped the old column. It went to a canary at 10% of traffic for two hours, and error rate and latency stayed flat. The new code rejected bookings whose slot text matched no row in the new table, such as "AM, gate 3", with a polite validation message instead of an error, and completed bookings in the canary fell from 92 in every 100 attempts to 84. A dispatcher noticed. Bisi's team tried to roll back, and the old code crashed at startup because the column it read no longer existed: the release had removed its own rollback. Call this **the one-way release**: a change that is judged on the wrong signals and cannot be undone once it starts.
+- Thornbury Freight takes bookings for lorry collections through a system extended by a team that Bisi, the forward deployed engineer, leads.
+- A release moved collection slots out of a text column on the bookings table into a new `slots` reference table, copied the data across and dropped the old column. It went to a canary at 10% of traffic for two hours, and error rate and latency stayed flat.
+- The new code rejected bookings whose slot text matched no row in the new table, such as "AM, gate 3", with a polite validation message instead of an error, and completed bookings in the canary fell from 92 in every 100 attempts to 84.
+- A dispatcher noticed. Bisi's team tried to roll back, and the old code crashed at startup because the column it read no longer existed: the release had removed its own rollback.
+- Call this **the one-way release**: a change that is judged on the wrong signals and cannot be undone once it starts.
 
 > **What you'll learn**
 >
@@ -14,7 +18,8 @@ Thornbury Freight takes bookings for lorry collections through a system extended
 
 ## Deploy is not release
 
-A **deploy** puts new code on servers. A **release** exposes new behaviour to users. Keeping them apart lets you deploy at any time and release on a decision. A **feature flag** is a runtime switch the code checks to choose between old and new behaviour.
+- A **deploy** puts new code on servers. A **release** exposes new behaviour to users. Keeping them apart lets you deploy at any time and release on a decision.
+- A **feature flag** is a runtime switch the code checks to choose between old and new behaviour.
 
 Flags come in kinds, and each is managed differently:
 
@@ -26,7 +31,7 @@ Three rules keep flags safe. The default when the flag service is unreachable is
 
 ## Canaries judged on business outcomes
 
-A **canary** sends a small share of real traffic to the new version and compares it with the rest. The comparison is only as good as its metrics. Error rates and latency catch crashes. They miss a change that works, technically, and does the wrong thing for the business.
+- A **canary** sends a small share of real traffic to the new version and compares it with the rest. The comparison is only as good as its metrics. Error rates and latency catch crashes. They miss a change that works, technically, and does the wrong thing for the business.
 
 For each canary, pick one business metric that the change could hurt, and compare canary against control over the same period:
 
@@ -39,9 +44,11 @@ For each canary, pick one business metric that the change could hurt, and compar
 
 *Table 1: Canary signals for a booking change. The outcome rows caught the fault that the first two missed.*
 
-Size the canary so the business metric means something. Thornbury's 10% canary saw about 600 booking attempts an hour. Completion normally varies by about 2 points hour to hour, so a fall of 8 points within the first hour is a clear signal, and a fall of 1 point is noise. Run the canary long enough to cover a full workflow, including any step that happens hours later, and halt it automatically when a guardrail is crossed.
+- Size the canary so the business metric means something. Thornbury's 10% canary saw about 600 booking attempts an hour.
+- Completion normally varies by about 2 points hour to hour, so a fall of 8 points within the first hour is a clear signal, and a fall of 1 point is noise.
+- Run the canary long enough to cover a full workflow, including any step that happens hours later, and halt it automatically when a guardrail is crossed.
 
-The site's [roll out changes gradually](/learn/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually) lesson covers canary stages and automated canary decisions in depth.
+- The site's [roll out changes gradually](/learn/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually) lesson covers canary stages and automated canary decisions in depth.
 
 ## What rollback restores, and what blocks it
 
@@ -56,7 +63,8 @@ The test is simple: before the release, ask "if we roll back one hour in, does t
 
 ## Expand and contract
 
-The way to keep rollback open through a schema change is **expand and contract**, also called parallel change. You expand the schema so old and new code both work, move the data and the code across, and contract only when nothing needs the old shape. Figure 1 shows the overlap.
+- The way to keep rollback open through a schema change is **expand and contract**, also called parallel change.
+- You expand the schema so old and new code both work, move the data and the code across, and contract only when nothing needs the old shape. Figure 1 shows the overlap.
 
 ```mermaid
 flowchart LR
@@ -72,7 +80,7 @@ flowchart LR
 
 *Figure 1: Each step keeps at least the previous code version working. Rollback stays possible until the contract step.*
 
-The walkthrough applies it to a new required field. Thornbury needs a customs reference on every cross-border booking.
+- The walkthrough applies it to a new required field. Thornbury needs a customs reference on every cross-border booking.
 
 <div class="walkthrough learning-widget" id="required-field-walkthrough">
 <p class="widget-intro">Add a required customs reference to bookings while old and new code both serve traffic. Each step shows the change, which versions still work and the check before moving on.</p>
@@ -81,11 +89,12 @@ The walkthrough applies it to a new required field. Thornbury needs a customs re
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The same steps would have saved the slot release. Create the `slots` table, write both the text column and the slot reference, backfill references and list the free-text slots that match nothing, switch reads, and drop the text column weeks later, in its own release.
+- The same steps would have saved the slot release.
+- Create the `slots` table, write both the text column and the slot reference, backfill references and list the free-text slots that match nothing, switch reads, and drop the text column weeks later, in its own release.
 
 ## Changes that survive a rolling deploy
 
-A **rolling deploy** replaces instances a few at a time, so for minutes or hours two versions serve together against one database and one queue. Every change must be safe for both.
+- A **rolling deploy** replaces instances a few at a time, so for minutes or hours two versions serve together against one database and one queue. Every change must be safe for both.
 
 | Change | Safe while two versions run? | Safe way |
 | --- | --- | --- |
@@ -97,7 +106,7 @@ A **rolling deploy** replaces instances a few at a time, so for minutes or hours
 
 *Table 2: Schema and message changes during a rolling deploy.*
 
-Readiness checks decide when each new instance takes traffic during the roll. [Config, compute and Kubernetes choices](/learn/fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices) covers what they should test.
+- Readiness checks decide when each new instance takes traffic during the roll. [Config, compute and Kubernetes choices](/learn/fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices) covers what they should test.
 
 ## Limits of this lesson
 

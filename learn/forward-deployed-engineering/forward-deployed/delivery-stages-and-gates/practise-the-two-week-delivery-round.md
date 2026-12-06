@@ -17,9 +17,10 @@ tags: [practice, interview, two-week delivery, stage gates, delivery framework, 
 
 ## How to use this practice
 
-The prompt, from the DevRev interview preparation guide: design a delivery framework that takes a customer from scoping doc to deployed AI agent in under two weeks.
+- The prompt, from the DevRev interview preparation guide: design a delivery framework that takes a customer from scoping doc to deployed AI agent in under two weeks.
 
-Seven boxes in a row are easy to draw in an hour. The round is won by showing which boxes are enforced gates and naming openly which parts are not built. Read the 60-minute plan first. Then answer each follow-up question aloud before opening the outline.
+- Seven boxes in a row are easy to draw in an hour. The round is won by showing which boxes are enforced gates and naming openly which parts are not built. Read the 60-minute plan first.
+- Then answer each follow-up question aloud before opening the outline.
 
 Northwind Logistics and its figures are fictional.
 
@@ -79,15 +80,19 @@ Then scope out loud: the pipeline is a state machine with role-gated checkpoints
 
 **Close with what to build first.** Summarise in three sentences: every transition sits behind a role-gated decision, not a status field. Assets are pulled before anything is built, and that ratio is tracked. The risk mitigations are checks in code, with the missing one named. Then give the forward-deployed close. Rolling this out internally, week one is not all seven stages. Pick the two gates most often skipped under deadline pressure, which in the author's experience are the golden-set sign-off and the rollback test, and make only those structurally unskippable. That proves the risky claim, that gates as code change behaviour, before anyone debates the other five.
 
-Good questions to ask the interviewer: what the real accelerator library looks like today, whether code, templates or tribal knowledge; where two weeks has broken down, and at which gate; who owns go/no-go in practice; and how many engagements one FDA usually carries. With a laptop, show the gate table and the negative-control case rather than live-coding. The strongest evidence is the decision trace: which gate blocked, who owned it, what evidence was missing, and how the plan recovered.
+- Good questions to ask the interviewer: what the real accelerator library looks like today, whether code, templates or tribal knowledge; where two weeks has broken down, and at which gate; who owns go/no-go in practice; and how many engagements one FDA usually carries.
+- With a laptop, show the gate table and the negative-control case rather than live-coding. The strongest evidence is the decision trace: which gate blocked, who owned it, what evidence was missing, and how the plan recovered.
 
 ## Worked example: the first eight minutes
 
 Taught in [delivery as a repeatable process](delivery-as-a-repeatable-process.md).
 
-The interviewer reads the prompt. The candidate opens with the framing: operating model, gates as code. They ask whether two weeks is a hard SLA. Suppose the interviewer says it is a target, so a failed gate will slip the date rather than abort. They ask who owns go/no-go. Suppose the answer is the customer's sponsor, so the final gate's allowed role is the executive sponsor. They state the provisioning layer is out of scope.
+- The interviewer reads the prompt. The candidate opens with the framing: operating model, gates as code. They ask whether two weeks is a hard SLA.
+- Suppose the interviewer says it is a target, so a failed gate will slip the date rather than abort. They ask who owns go/no-go.
+- Suppose the answer is the customer's sponsor, so the final gate's allowed role is the executive sponsor. They state the provisioning layer is out of scope.
 
-Then they anchor on Northwind's two metrics and note intake would refuse anything vaguer. Eight minutes in, the interviewer knows the design's shape, its scope boundary and the first high-signal idea, before a single box is drawn. Every remaining phase builds on answers already given.
+- Then they anchor on Northwind's two metrics and note intake would refuse anything vaguer.
+- Eight minutes in, the interviewer knows the design's shape, its scope boundary and the first high-signal idea, before a single box is drawn. Every remaining phase builds on answers already given.
 
 ## Framing and reuse
 

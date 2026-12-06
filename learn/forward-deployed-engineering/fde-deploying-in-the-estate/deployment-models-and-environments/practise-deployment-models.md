@@ -17,7 +17,8 @@ tags: [practice, interview, deployment models, isolation, disconnected install, 
 
 ## How to use this practice
 
-These questions ask you to produce something: a comparison, a matrix, a plan, a diagnosis or a calculation. Answer aloud as if at a whiteboard, writing the key items down. Then compare with the outline. Where the work is a file, such as an image definition or a set of manifests, describe its contents line by line instead of writing it out.
+- These questions ask you to produce something: a comparison, a matrix, a plan, a diagnosis or a calculation. Answer aloud as if at a whiteboard, writing the key items down. Then compare with the outline.
+- Where the work is a file, such as an image definition or a set of manifests, describe its contents line by line instead of writing it out.
 
 Every customer and figure below is fictional.
 
@@ -79,7 +80,7 @@ Taught in [disconnected and hybrid installs](disconnected-and-hybrid-installs.md
 
 ## Linux and containers
 
-Taught in [Linux processes, permissions and limits](linux-processes-permissions-and-limits.md) and [containers and persistent data](containers-and-persistent-data.md).
+- Taught in [Linux processes, permissions and limits](linux-processes-permissions-and-limits.md) and [containers and persistent data](containers-and-persistent-data.md).
 
 <details>
 <summary>Practice question 5. On Alston's server the service logs "Permission denied" on some writes and "Too many open files" at month-end. Walk through your diagnosis.</summary>

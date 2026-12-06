@@ -17,9 +17,12 @@ tags: [planning, milestones, critical path, ownership, scope change, decision lo
 
 ## Start with the integration saved for last
 
-Pellar Logistics, a freight company, approved its FDE's six-week plan for a dispatch dashboard. The plan was a tidy ticket list. Screens came first because they were easy to show. The connection to Pellar's ageing route-planning system sat in week six.
+- Pellar Logistics, a freight company, approved its FDE's six-week plan for a dispatch dashboard. The plan was a tidy ticket list. Screens came first because they were easy to show.
+- The connection to Pellar's ageing route-planning system sat in week six.
 
-In week six the route system turned out to accept updates only in nightly batches. Every screen built on live updates needed rework. The date moved by a month, and nobody had seen it coming, because nothing in the first five weeks had touched the risk. Call this **the last-week integration**: a plan ordered by what is easy to show instead of by what could break it.
+- In week six the route system turned out to accept updates only in nightly batches. Every screen built on live updates needed rework.
+- The date moved by a month, and nobody had seen it coming, because nothing in the first five weeks had touched the risk.
+- Call this **the last-week integration**: a plan ordered by what is easy to show instead of by what could break it.
 
 > **What you'll learn**
 >
@@ -27,7 +30,7 @@ In week six the route system turned out to accept updates only in nightly batche
 > - Protect the critical path and give engineers end-to-end ownership.
 > - Run the project with four light documents and spot the signs of drift.
 
-An estimate says how much work exists. A plan says how the team will remove risk step by step until a usable release ships. The plan rests on the range from [Estimates People Can Trust](estimates-people-can-trust.md) and is run with a few light documents and decision-making meetings.
+- An estimate says how much work exists. A plan says how the team will remove risk step by step until a usable release ships. The plan rests on the range from [Estimates People Can Trust](estimates-people-can-trust.md) and is run with a few light documents and decision-making meetings.
 
 ## Make each milestone prove something
 
@@ -42,7 +45,7 @@ The hardest integration sits in the first milestone on purpose. Risk found in we
 
 ## Protect the critical path
 
-Some work can run in parallel. Some blocks everything behind it. The chain of blocking work is the **critical path**, shown in Figure 1.
+- Some work can run in parallel. Some blocks everything behind it. The chain of blocking work is the **critical path**, shown in Figure 1.
 
 ```mermaid
 flowchart LR
@@ -55,19 +58,21 @@ flowchart LR
 
 *Figure 1: A critical path with parallel work beside it. Solid arrows block. Dotted work can slip without moving the date, so it never displaces the solid chain.*
 
-Connect the riskiest dependency early, keep the path visible to everyone, and never let optional polish displace work on it. Parallel work saves calendar time but not total effort.
+- Connect the riskiest dependency early, keep the path visible to everyone, and never let optional polish displace work on it. Parallel work saves calendar time but not total effort.
 
 ## Give engineers a whole outcome
 
-Do not slice work so finely that everyone owns a layer and nobody owns a result. One engineer can own booking from the user's click through to confirmation and support visibility. Another can own payment through to reconciliation and alerts. Ownership of an outcome is what makes someone notice when the pieces do not join.
+- Do not slice work so finely that everyone owns a layer and nobody owns a result. One engineer can own booking from the user's click through to confirmation and support visibility.
+- Another can own payment through to reconciliation and alerts. Ownership of an outcome is what makes someone notice when the pieces do not join.
 
-Ownership for the lead is not controlling every file. Agree interfaces early, give engineers meaningful slices, review the riskiest work closely, and decide fast enough that nobody waits.
+- Ownership for the lead is not controlling every file. Agree interfaces early, give engineers meaningful slices, review the riskiest work closely, and decide fast enough that nobody waits.
 
 ## Price every scope change
 
-Change is normal. Silent change breaks plans. When scope rises, time rises, the team grows, or quality and risk shift. Nothing else stays fixed. Say it in those terms: it can be added, but it needs a later date, more people, or something removed. The lesson on [managing change and scope creep](../requirements-and-solution-design/managing-change-and-scope-creep.md) covers the change-impact note and the logs behind it.
+- Change is normal. Silent change breaks plans. When scope rises, time rises, the team grows, or quality and risk shift. Nothing else stays fixed. Say it in those terms: it can be added, but it needs a later date, more people, or something removed. The lesson on [managing change and scope creep](../requirements-and-solution-design/managing-change-and-scope-creep.md) covers the change-impact note and the logs behind it.
 
-Keep a short decision log for choices that change the shape of the project: hosted against custom, manual against automated, one customer against broad rollout, data design, safety limits. A few sentences of reasoning per decision is enough.
+- Keep a short decision log for choices that change the shape of the project: hosted against custom, manual against automated, one customer against broad rollout, data design, safety limits.
+- A few sentences of reasoning per decision is enough.
 
 ## Run the project with four light documents
 
@@ -82,7 +87,7 @@ Heavy process is not needed. Four documents usually are.
 
 *Table 1: Four documents that run a project. The brief is the one most people read.*
 
-Keep the brief to one page. It names the project and owner, the problem and who feels it, the measurable target, what is in and out, the level of done, the main assumptions, the biggest risks, the estimate range with team shape, and the rollout plan.
+- Keep the brief to one page. It names the project and owner, the problem and who feels it, the measurable target, what is in and out, the level of done, the main assumptions, the biggest risks, the estimate range with team shape, and the rollout plan.
 
 **Use meetings to decide, not to report.** Write the needed decision down beforehand. Leave with a decision, an owner and the next checkpoint. If nothing needs deciding, send a document instead. A good outcome reads:
 
@@ -97,7 +102,7 @@ If a line of the brief cannot be filled in, discovery is not finished. Go back t
 
 ## Worked example: planning the class-booking MVP
 
-Take the three-to-five-week booking MVP. The walkthrough steps through its four milestones.
+- Take the three-to-five-week booking MVP. The walkthrough steps through its four milestones.
 
 <div class="walkthrough learning-widget" id="milestone-walkthrough">
 <p class="widget-intro">Plan the booking MVP milestone by milestone. Each step shows what it delivers and what it proves.</p>
@@ -106,7 +111,9 @@ Take the three-to-five-week booking MVP. The walkthrough steps through its four 
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-One engineer owns booking end to end. Another owns payment through reconciliation. When the studio asks for door access mid-project, the decision log records the choice: door access waits for a later phase, because adding it would push the date by the integration's unknown size. The plan absorbed a change without hiding its cost.
+- One engineer owns booking end to end. Another owns payment through reconciliation.
+- When the studio asks for door access mid-project, the decision log records the choice: door access waits for a later phase, because adding it would push the date by the integration's unknown size.
+- The plan absorbed a change without hiding its cost.
 
 ## Limits of this lesson
 

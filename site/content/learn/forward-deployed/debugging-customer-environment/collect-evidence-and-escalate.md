@@ -3,7 +3,11 @@
 
 ## Start with the escalation that bounced
 
-Salcombe Clinics, a group of outpatient clinics, runs an assistant its FDE built to read scanned referral letters and draft appointment requests. One week some PDF uploads started to hang: the progress bar reached the end and the spinner kept turning, with no error in the browser or the service's logs. The FDE asked Salcombe's IT team for a browser network capture of a failing upload, a copy of a patient's letter and a staff password "so I can log in and try", and suggested switching off the proxy's TLS inspection for an hour. Salcombe's information governance lead refused all four. Meanwhile the FDE escalated to the product team with one line, "Uploads hanging at Salcombe, please look." Answering the product team's eleven questions took two days. Call this **the escalation that bounced**: evidence asked for in ways the customer could not allow, and an escalation that carried none of it.
+- Salcombe Clinics, a group of outpatient clinics, runs an assistant its FDE built to read scanned referral letters and draft appointment requests.
+- One week some PDF uploads started to hang: the progress bar reached the end and the spinner kept turning, with no error in the browser or the service's logs.
+- The FDE asked Salcombe's IT team for a browser network capture of a failing upload, a copy of a patient's letter and a staff password "so I can log in and try", and suggested switching off the proxy's TLS inspection for an hour.
+- Salcombe's information governance lead refused all four. Meanwhile the FDE escalated to the product team with one line, "Uploads hanging at Salcombe, please look." Answering the product team's eleven questions took two days.
+- Call this **the escalation that bounced**: evidence asked for in ways the customer could not allow, and an escalation that carried none of it.
 
 > **What you'll learn**
 >
@@ -16,7 +20,8 @@ Salcombe Clinics, a group of outpatient clinics, runs an assistant its FDE built
 
 ## The upload that hangs without an error
 
-A hang with no error is a request that left one place and never arrived anywhere that could answer it. Something on the path is holding it, dropping it or waiting for it. The plan is to find where the bytes stop.
+- A hang with no error is a request that left one place and never arrived anywhere that could answer it. Something on the path is holding it, dropping it or waiting for it.
+- The plan is to find where the bytes stop.
 
 <div class="walkthrough learning-widget" id="upload-walkthrough">
 <p class="widget-intro">Some PDF uploads at Salcombe hang at 100% with no error. Each step shows what to do and what it found.</p>
@@ -42,11 +47,12 @@ sequenceDiagram
 
 *Figure 1: Where the bytes stopped. The large upload never reached your side, so your logs had nothing to show.*
 
-Two lessons generalise. First, silence in your logs is evidence: the request did not reach you, so look upstream. Second, a hang is partly your bug even when the limit is theirs. Code that waits forever turns any fault on the path into a mystery. Every network call needs a timeout and an error the user can read.
+- Two lessons generalise. First, silence in your logs is evidence: the request did not reach you, so look upstream. Second, a hang is partly your bug even when the limit is theirs.
+- Code that waits forever turns any fault on the path into a mystery. Every network call needs a timeout and an error the user can read.
 
 ## A privacy-safe evidence packet
 
-You need evidence from an estate you do not control, holding data you may not see. Ask for metadata that locates the fault, not content that shows it.
+- You need evidence from an estate you do not control, holding data you may not see. Ask for metadata that locates the fault, not content that shows it.
 
 | Ask for | Never ask for |
 | --- | --- |
@@ -59,11 +65,11 @@ You need evidence from an estate you do not control, holding data you may not se
 
 *Table 1: What a privacy-safe evidence packet holds. Metadata locates most faults without exposing anyone's data.*
 
-If a capture or log is needed, ask the customer's staff to produce it and to redact it before it leaves their estate, or to read it with you on a call. If a secret was shared by mistake, say so at once and ask them to rotate it. The [secrets and leaks](/learn/fde-deploying-in-the-estate/networks-and-identity/secrets-and-leaks) lesson covers what to do when a credential lands in the wrong place.
+- If a capture or log is needed, ask the customer's staff to produce it and to redact it before it leaves their estate, or to read it with you on a call. If a secret was shared by mistake, say so at once and ask them to rotate it. The [secrets and leaks](/learn/fde-deploying-in-the-estate/networks-and-identity/secrets-and-leaks) lesson covers what to do when a credential lands in the wrong place.
 
 ## Workarounds you must refuse
 
-Under pressure, someone will suggest a shortcut that restores service and breaks a rule. The customer's staff may even offer it. Refuse politely, and offer a safe alternative in the same breath.
+- Under pressure, someone will suggest a shortcut that restores service and breaks a rule. The customer's staff may even offer it. Refuse politely, and offer a safe alternative in the same breath.
 
 | Tempting workaround | Why it is forbidden | Safe alternative |
 | --- | --- | --- |
@@ -75,11 +81,11 @@ Under pressure, someone will suggest a shortcut that restores service and breaks
 
 *Table 2: Shortcuts that create a second incident. Each has a safe alternative that answers the same question.*
 
-Work inside the customer's controls, even when it is slower. A fix that breaks a control becomes a security incident, and you own it.
+- Work inside the customer's controls, even when it is slower. A fix that breaks a control becomes a security incident, and you own it.
 
 ## A failed partner call, from the request ID
 
-Many faults are one failed call to a partner's API. A **request ID** identifies one call, set by your service, the partner or both. It joins your logs, traces and the partner's logs while holding no personal data.
+- Many faults are one failed call to a partner's API. A **request ID** identifies one call, set by your service, the partner or both. It joins your logs, traces and the partner's logs while holding no personal data.
 
 When Salcombe's bookings through a partner's scheduling API began failing, the screen showed "Booking failed (ref 9c41e2)". Work from that reference in this order.
 
@@ -110,7 +116,7 @@ Salcombe's second escalation followed this shape. The product team approved spli
 
 ## The first customer update
 
-The customer needs to hear from you before the cause is known. The first update after the evidence request says what you need, why you need it and what you will not ask for.
+- The customer needs to hear from you before the cause is known. The first update after the evidence request says what you need, why you need it and what you will not ask for.
 
 | Part | Salcombe's first update |
 | --- | --- |
@@ -122,7 +128,7 @@ The customer needs to hear from you before the cause is known. The first update 
 
 *Table 3: A first update that asks for evidence safely and gives staff something to do meanwhile.*
 
-Naming what you will not ask for builds trust with the customer's security and governance staff. They will help faster when they know you respect their rules.
+- Naming what you will not ask for builds trust with the customer's security and governance staff. They will help faster when they know you respect their rules.
 
 ## Limits of this lesson
 

@@ -17,7 +17,10 @@ tags: [scoping, estimation, states, workflows, hidden work, AI products, evaluat
 
 ## Start with the afternoon demo
 
-Lantern Learning, a training company, asked its FDE for an AI mock-interview assistant. The FDE wired one chat screen to a model in an afternoon, and it gave sensible feedback on three test answers. The sponsor left the demo with "two weeks to launch". Two weeks later nobody could say whether the feedback was good: the same answer got praise one day and criticism the next, learners were shown stale course material, and support could not reset a learner's session without a developer. Call this **the demo-sized estimate**: sizing a product by what the demo shows instead of by what sits underneath it.
+- Lantern Learning, a training company, asked its FDE for an AI mock-interview assistant. The FDE wired one chat screen to a model in an afternoon, and it gave sensible feedback on three test answers.
+- The sponsor left the demo with "two weeks to launch".
+- Two weeks later nobody could say whether the feedback was good: the same answer got praise one day and criticism the next, learners were shown stale course material, and support could not reset a learner's session without a developer.
+- Call this **the demo-sized estimate**: sizing a product by what the demo shows instead of by what sits underneath it.
 
 > **What you'll learn**
 >
@@ -27,13 +30,15 @@ Lantern Learning, a training company, asked its FDE for an AI mock-interview ass
 > - Tell predictable logic from judgement and answer the seven questions every AI estimate must cover.
 > - Plan document lookup and the test set as work of their own.
 
-A demo shows two things: the surface and, for AI, the first model call. The project is everything beneath them. Once the goal and level of done are set, as in [Problem, Goal, and Definition of Done](problem-goal-and-definition-of-done.md), dig through the product first and then through the AI.
+- A demo shows two things: the surface and, for AI, the first model call. The project is everything beneath them. Once the goal and level of done are set, as in [Problem, Goal, and Definition of Done](problem-goal-and-definition-of-done.md), dig through the product first and then through the AI.
 
 ## Dig from surfaces down to workflows
 
-Tempo Studios, a chain of fitness studios, shows the product half of the problem. Its team counted six screens for a class-booking product (schedule, class detail, booking, checkout, account and admin) and quoted three weeks at two or three days a screen. The screens were finished on time. The product could not run, because the waitlist, refunds and cancellations lived underneath them.
+- Tempo Studios, a chain of fitness studios, shows the product half of the problem.
+- Its team counted six screens for a class-booking product (schedule, class detail, booking, checkout, account and admin) and quoted three weeks at two or three days a screen. The screens were finished on time.
+- The product could not run, because the waitlist, refunds and cancellations lived underneath them.
 
-Work through four layers, top to bottom. The walkthrough takes Tempo's booking product through each one.
+- Work through four layers, top to bottom. The walkthrough takes Tempo's booking product through each one.
 
 <div class="walkthrough learning-widget" id="layers-walkthrough">
 <p class="widget-intro">Dig through the four layers of a class-booking product. Each step shows what the layer holds and what it adds to the estimate.</p>
@@ -42,7 +47,7 @@ Work through four layers, top to bottom. The walkthrough takes Tempo's booking p
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-Then break the workflow on purpose. Two people grab the last seat at once. Payment succeeds but saving the booking fails. The instructor cancels an hour before class. These are not edge cases. They are part of the product, and Figure 1 shows where they sit.
+- Then break the workflow on purpose. Two people grab the last seat at once. Payment succeeds but saving the booking fails. The instructor cancels an hour before class. These are not edge cases. They are part of the product, and Figure 1 shows where they sit.
 
 ```mermaid
 flowchart LR
@@ -57,7 +62,7 @@ flowchart LR
 
 ## Judge complexity by interaction, not size
 
-A page count is a poor proxy for effort. A project is hard when many rules, systems and failure paths interact. A content platform and a booking platform of similar size show the difference.
+- A page count is a poor proxy for effort. A project is hard when many rules, systems and failure paths interact. A content platform and a booking platform of similar size show the difference.
 
 | Question | Content platform | Booking platform |
 |---|---|---|
@@ -80,7 +85,7 @@ Six properties quietly inflate an estimate:
 
 ## Count the work the demo hides
 
-A demo shows the happy path. The production project also contains everything that keeps the service safe and runnable, and that hidden work often decides whether the system can be trusted.
+- A demo shows the happy path. The production project also contains everything that keeps the service safe and runnable, and that hidden work often decides whether the system can be trusted.
 
 Before committing to a date, check:
 
@@ -100,7 +105,8 @@ Before committing to a date, check:
 
 ## Separate predictable logic from judgement
 
-Everything above applies to an AI product too. AI then adds two jobs that ordinary software estimates leave out: keeping unpredictable behaviour within bounds, and proving that behaviour is good enough. "The model can do it" marks the start of that work, not its end.
+- Everything above applies to an AI product too. AI then adds two jobs that ordinary software estimates leave out: keeping unpredictable behaviour within bounds, and proving that behaviour is good enough.
+- "The model can do it" marks the start of that work, not its end.
 
 Two kinds of logic sit in an AI product:
 
@@ -123,7 +129,10 @@ An AI estimate is incomplete until it can answer seven questions:
 
 Each answer adds work. Data access, action boundaries, a human fallback, tracing, cost control, failure handling and a way to improve bad answers all surround the model call.
 
-The three levels of done from lesson 1 sit further apart for AI than for ordinary software. Lantern's assistant as a prototype (one screen, one prompt, a fixed flow) is a few days. As an MVP, with login, saved sessions, document lookup and a scoring guide, it is several weeks. In production, with a test set, tracing, versioned prompts, regression tests, cost controls and a fallback, it is one to several months. The model call is the same at all three levels. The jump is the work of controlling and proving behaviour.
+- The three levels of done from lesson 1 sit further apart for AI than for ordinary software. Lantern's assistant as a prototype (one screen, one prompt, a fixed flow) is a few days.
+- As an MVP, with login, saved sessions, document lookup and a scoring guide, it is several weeks.
+- In production, with a test set, tracing, versioned prompts, regression tests, cost controls and a fallback, it is one to several months. The model call is the same at all three levels.
+- The jump is the work of controlling and proving behaviour.
 
 ## Treat document lookup as data work
 
@@ -141,7 +150,8 @@ If nobody owns updates, the system drifts out of date without anyone noticing. T
 
 ## Write the tests before the pilot
 
-Agree sample cases and expected behaviour before real users arrive. Include clean examples, unclear requests, missing information, unsafe requests and cases that should go to a human. After launch, turn each important failure into a new test. AI quality comes from the loop in Figure 2, not from a perfect prompt.
+- Agree sample cases and expected behaviour before real users arrive. Include clean examples, unclear requests, missing information, unsafe requests and cases that should go to a human.
+- After launch, turn each important failure into a new test. AI quality comes from the loop in Figure 2, not from a perfect prompt.
 
 ```mermaid
 flowchart LR
@@ -155,11 +165,11 @@ flowchart LR
 
 > **Pitfall:** An AI demo with no test set is a project with no definition of good. It can look excellent on the day and still have no way to show it is improving or regressing.
 
-Which measures belong in that test set is covered in [success metrics and evaluation data](../customer-discovery/success-metrics-and-evaluation-data.md). For how big it must be, see [golden sets and sample size](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md).
+- Which measures belong in that test set is covered in [success metrics and evaluation data](../customer-discovery/success-metrics-and-evaluation-data.md). For how big it must be, see [golden sets and sample size](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md).
 
 ## Worked example: the resume-feedback page
 
-A manager asks for a page where people upload a resume and receive AI feedback. It looks like one screen and one model call. Dig under it with both halves of this lesson.
+- A manager asks for a page where people upload a resume and receive AI feedback. It looks like one screen and one model call. Dig under it with both halves of this lesson.
 
 | Area | Hidden work |
 |---|---|
@@ -173,9 +183,10 @@ A manager asks for a page where people upload a resume and receive AI feedback. 
 
 *Table 2: The work behind one upload button.*
 
-That is more than a dozen tasks behind a single upload button, and the estimate must be built from this list, not from the screen.
+- That is more than a dozen tasks behind a single upload button, and the estimate must be built from this list, not from the screen.
 
-Lantern's three surprises map onto the same list. Feedback that changed from day to day was judgement with no test set. Stale course material was document lookup with no owner. A session support could not reset was admin tooling nobody counted. An honest first answer would have asked which level of done the sponsor wanted, then sized that level from the list.
+- Lantern's three surprises map onto the same list. Feedback that changed from day to day was judgement with no test set. Stale course material was document lookup with no owner.
+- A session support could not reset was admin tooling nobody counted. An honest first answer would have asked which level of done the sponsor wanted, then sized that level from the list.
 
 ## Limits of this lesson
 

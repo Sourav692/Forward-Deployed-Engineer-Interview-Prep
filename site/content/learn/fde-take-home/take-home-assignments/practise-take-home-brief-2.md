@@ -19,7 +19,8 @@ Open each outline only after you have written your own. They are one sound answe
 
 ## The brief
 
-Brora Mutual sells home insurance in three tiers: Essentials, Standard and Plus. Forty contact-centre agents answer policyholders' questions about cover. To answer, an agent searches three policy wordings, one per tier and about 20 pages each, plus a 12-page claims FAQ. Long holds while agents search are the top complaint in customer surveys.
+- Brora Mutual sells home insurance in three tiers: Essentials, Standard and Plus. Forty contact-centre agents answer policyholders' questions about cover.
+- To answer, an agent searches three policy wordings, one per tier and about 20 pages each, plus a 12-page claims FAQ. Long holds while agents search are the top complaint in customer surveys.
 
 The head of customer operations writes:
 
@@ -102,7 +103,7 @@ Taught in [delivering the submission](/learn/fde-take-home/take-home-assignments
 
 ## Defend the submission
 
-Taught in [defending your take-home](/learn/fde-take-home/take-home-assignments/defending-your-take-home). Answer each question aloud before opening it.
+- Taught in [defending your take-home](/learn/fde-take-home/take-home-assignments/defending-your-take-home). Answer each question aloud before opening it.
 
 <details>
 <summary>Practice question 1. One tier's wording fits in the model's context. Why retrieve clauses at all?</summary>

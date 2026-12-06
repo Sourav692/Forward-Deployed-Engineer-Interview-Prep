@@ -3,7 +3,12 @@
 
 ## Start with the queue nobody watched
 
-Dunmore Pharmacy, a chain of 40 pharmacies, had an FDE build an assistant that sorts repeat-prescription requests and drafts replies for pharmacists to approve. After twelve weeks the sponsor signed off, and the FDE moved to another customer after a 90-minute handover call and a wiki page. Six weeks later a doctors' practice system changed one field's format, and the assistant began putting those requests in an "unclassified" queue nobody watched. About 210 a day landed there, and nine days passed before a pharmacist noticed the phones ringing about late prescriptions. Asked who owned the system, pharmacy operations said IT, IT said the business, and the vendor said the field mapping was customer configuration. Call this **the orphaned system**: a working system with no single person accountable for keeping it working.
+- Dunmore Pharmacy, a chain of 40 pharmacies, had an FDE build an assistant that sorts repeat-prescription requests and drafts replies for pharmacists to approve.
+- After twelve weeks the sponsor signed off, and the FDE moved to another customer after a 90-minute handover call and a wiki page.
+- Six weeks later a doctors' practice system changed one field's format, and the assistant began putting those requests in an "unclassified" queue nobody watched.
+- About 210 a day landed there, and nine days passed before a pharmacist noticed the phones ringing about late prescriptions.
+- Asked who owned the system, pharmacy operations said IT, IT said the business, and the vendor said the field mapping was customer configuration.
+- Call this **the orphaned system**: a working system with no single person accountable for keeping it working.
 
 > **What you'll learn**
 >
@@ -24,9 +29,10 @@ A handover is complete when the receiving team can run the system without the FD
 
 *Table 1: Operate, monitor, fix. Each row is checked by watching the team do it, not by asking whether they read the page.*
 
-Dunmore's team could operate the system. Nobody could monitor it, because no alert existed for the queue that mattered. Nobody had practised the fix, because the FDE had always done it.
+- Dunmore's team could operate the system. Nobody could monitor it, because no alert existed for the queue that mattered. Nobody had practised the fix, because the FDE had always done it.
 
-Google's Site Reliability Engineering (SRE) book describes a production readiness review, in which the team that will run a service checks its reliability needs before taking it on. A field handover borrows the same idea: the receiver inspects the system before accepting it.
+- Google's Site Reliability Engineering (SRE) book describes a production readiness review, in which the team that will run a service checks its reliability needs before taking it on.
+- A field handover borrows the same idea: the receiver inspects the system before accepting it.
 
 ## Customer duties and support boundaries
 
@@ -51,11 +57,11 @@ flowchart LR
 
 *Figure 1: The support route agreed at Dunmore after the incident. Each box is a named person or desk with a response time.*
 
-The site's [where the role ends](/learn/fde-in-the-field/fde-role-and-boundaries/where-the-role-ends) lesson explains why the FDE must not remain the hidden support desk. This lesson covers how to make the alternative real. Keeping that boundary while you cover several customers at once is part of [capacity and cross-team delivery](/learn/fde-in-the-field/field-to-product/capacity-and-cross-team-delivery).
+- The site's [where the role ends](/learn/fde-in-the-field/fde-role-and-boundaries/where-the-role-ends) lesson explains why the FDE must not remain the hidden support desk. This lesson covers how to make the alternative real. Keeping that boundary while you cover several customers at once is part of [capacity and cross-team delivery](/learn/fde-in-the-field/field-to-product/capacity-and-cross-team-delivery).
 
 ## The handover checklist
 
-The checklist turns the three verbs and the support split into items someone can tick. Each item has an owner on the receiving side who confirms it.
+- The checklist turns the three verbs and the support split into items someone can tick. Each item has an owner on the receiving side who confirms it.
 
 | Area | Items |
 | --- | --- |
@@ -70,11 +76,13 @@ The checklist turns the three verbs and the support split into items someone can
 
 *Table 2: A handover checklist. The last row is the one that proves the others.*
 
-Runbooks are worth a note. Write them for the failures that have happened or are likely, in the order a tired person needs them: the symptom, how to confirm it, the fix, how to check it worked and when to escalate.
+- Runbooks are worth a note.
+- Write them for the failures that have happened or are likely, in the order a tired person needs them: the symptom, how to confirm it, the fix, how to check it worked and when to escalate.
 
 ## Hand over in stages
 
-One call at the end cannot transfer the skill to fix a system. Move responsibility in steps, while the FDE is still there to catch mistakes. The walkthrough shows the plan Dunmore used when it later added a second assistant.
+- One call at the end cannot transfer the skill to fix a system. Move responsibility in steps, while the FDE is still there to catch mistakes.
+- The walkthrough shows the plan Dunmore used when it later added a second assistant.
 
 <div class="walkthrough learning-widget" id="handover-walkthrough">
 <p class="widget-intro">Four stages over about four weeks. Each shows who does the work, who watches and what must be true to move on.</p>
@@ -83,7 +91,7 @@ One call at the end cannot transfer the skill to fix a system. Move responsibili
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. The logged questions in stage 3 are the best runbook material you will get, because they are what the owners did not know.
+- The walkthrough is a scripted illustration. The logged questions in stage 3 are the best runbook material you will get, because they are what the owners did not know.
 
 ## When the engagement is ending with no owner
 

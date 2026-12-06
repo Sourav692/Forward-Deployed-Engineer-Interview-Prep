@@ -17,7 +17,8 @@ tags: [practice, interview, operator UI, review queue, testing, acceptance]
 
 ## How to use this practice
 
-These questions ask you to produce something: a screen design, a test plan, a list of fixtures, an experiment or a release plan. Answer aloud as if at a whiteboard, writing the key items down. Then compare with the outline.
+- These questions ask you to produce something: a screen design, a test plan, a list of fixtures, an experiment or a release plan. Answer aloud as if at a whiteboard, writing the key items down.
+- Then compare with the outline.
 
 Every customer and figure below is fictional.
 

@@ -17,11 +17,12 @@ tags: [take-home, walking skeleton, evaluation, testing, time box]
 
 ## Start with the infrastructure detour
 
-A candidate scopes the Whitby Outdoor brief well. The slice is drafting replies with policy citations, a hand-off list and a 30-email evaluation, as in [scoping the brief](scoping-the-brief.md).
+- A candidate scopes the Whitby Outdoor brief well. The slice is drafting replies with policy citations, a hand-off list and a 30-email evaluation, as in [scoping the brief](scoping-the-brief.md).
 
-Then they open a tutorial for a vector database. Six policy pages need chunking, embedding and an index, they reason, because that is how retrieval systems are built. They add an orchestration framework they have not used before. At the two-hour mark the index works, the framework throws a version error, and no email has produced a draft. The evaluation and the README share the last 40 minutes.
+- Then they open a tutorial for a vector database. Six policy pages need chunking, embedding and an index, they reason, because that is how retrieval systems are built. They add an orchestration framework they have not used before.
+- At the two-hour mark the index works, the framework throws a version error, and no email has produced a draft. The evaluation and the README share the last 40 minutes.
 
-Call this **the infrastructure detour**: spending the build time on parts the slice does not need, with tools you are learning on the clock, while the path from input to output never runs.
+- Call this **the infrastructure detour**: spending the build time on parts the slice does not need, with tools you are learning on the clock, while the path from input to output never runs.
 
 > **What you'll learn**
 >
@@ -33,7 +34,8 @@ Call this **the infrastructure detour**: spending the build time on parts the sl
 
 ## Get a walking skeleton running first
 
-A walking skeleton is the thinnest version of the whole path that runs from end to end. Every part exists, and most are crude. *The Pragmatic Programmer* calls the same idea tracer bullets: code that goes all the way to the target first, so you can see where it lands and adjust.
+- A walking skeleton is the thinnest version of the whole path that runs from end to end.
+- Every part exists, and most are crude. *The Pragmatic Programmer* calls the same idea tracer bullets: code that goes all the way to the target first, so you can see where it lands and adjust.
 
 For Whitby, the skeleton in the first hour looks like this:
 
@@ -59,7 +61,8 @@ flowchart LR
 
 ## Choose the simplest tools that meet the slice
 
-Use what you already know. A take-home is not the place to learn a framework, because each hour spent on its errors is an hour not spent on the slice. Then size each part to the data in the pack, not to an imagined production load.
+- Use what you already know. A take-home is not the place to learn a framework, because each hour spent on its errors is an hour not spent on the slice.
+- Then size each part to the data in the pack, not to an imagined production load.
 
 | Part | Simplest choice for Whitby | When you would need more |
 | --- | --- | --- |
@@ -71,11 +74,12 @@ Use what you already know. A take-home is not the place to learn a framework, be
 
 *Table 1: Size each part to the pack. The right-hand column is your answer when the follow-up asks "how would this scale?"*
 
-Choosing the simple option is not a gap if you can say when you would switch. Write the right-hand column into the README as next steps.
+- Choosing the simple option is not a gap if you can say when you would switch. Write the right-hand column into the README as next steps.
 
 ## Start the evaluation in the first hour
 
-Label ten emails as soon as the skeleton runs. For each, write down what a correct reply must contain, which policy section applies and whether the email must go to a person. Run the skeleton against them. Grow the set to 30 during the third hour.
+- Label ten emails as soon as the skeleton runs. For each, write down what a correct reply must contain, which policy section applies and whether the email must go to a person.
+- Run the skeleton against them. Grow the set to 30 during the third hour.
 
 Split the checks by what can judge them.
 
@@ -86,17 +90,17 @@ Record results in a table every time you change the prompt. If a change lifts on
 
 ## Test the deterministic parts
 
-Not every part of an AI feature is uncertain. Hand-off rules, citation checks, input parsing and output validation behave the same way every time, so they get ordinary unit tests.
+- Not every part of an AI feature is uncertain. Hand-off rules, citation checks, input parsing and output validation behave the same way every time, so they get ordinary unit tests.
 
-Keep every model call behind one function. Tests can then replace it with a fixed response and check what your code does with good output, malformed output and an empty reply. Those three cases catch a failure reviewers often meet when they run a submission: a crash on output the code did not expect.
+- Keep every model call behind one function. Tests can then replace it with a fixed response and check what your code does with good output, malformed output and an empty reply. Those three cases catch a failure reviewers often meet when they run a submission: a crash on output the code did not expect.
 
-A short test suite that runs in seconds says more than a long one that needs an API key. Mark any test that calls the real model and keep it out of the default run.
+- A short test suite that runs in seconds says more than a long one that needs an API key. Mark any test that calls the real model and keep it out of the default run.
 
 ## Decide at the two-hour checkpoint
 
-Stop at the end of the second hour and ask one question: does the path run from input to output on the labelled emails? Then decide what to do about the part that is behind.
+- Stop at the end of the second hour and ask one question: does the path run from input to output on the labelled emails? Then decide what to do about the part that is behind.
 
-The comparison shows three choices for a common Whitby problem. Customers write order numbers as "WO-10482", "10482" or "order #10482", and the lookup handles only the first.
+- The comparison shows three choices for a common Whitby problem. Customers write order numbers as "WO-10482", "10482" or "order #10482", and the lookup handles only the first.
 
 <div class="learning-widget evidence-switcher" id="checkpoint-switcher">
 <p class="widget-intro">At two hours, order lookup handles one format of order number in three. Choose a decision to see what the last two hours look like.</p>
@@ -111,13 +115,15 @@ The comparison shows three choices for a common Whitby problem. Customers write 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Narrowing fits this case because the working part is safe and the rest has a fallback. The rule underneath all three is the same: protect the evaluation and the write-up, because they carry the evidence.
+- Narrowing fits this case because the working part is safe and the rest has a fallback. The rule underneath all three is the same: protect the evaluation and the write-up, because they carry the evidence.
 
 ## Commit as you go
 
-Commit at each working step with a message that says what changed and why. Small commits let you roll back a bad prompt change in seconds, and the history shows a reviewer how you worked. Some reviewers read it.
+- Commit at each working step with a message that says what changed and why. Small commits let you roll back a bad prompt change in seconds, and the history shows a reviewer how you worked.
+- Some reviewers read it.
 
-Keep secrets out from the first commit. Read keys from environment variables, include an example settings file with empty values, and add the real one to the ignore list before you create it. A key that reaches the history stays there even after you delete the file.
+- Keep secrets out from the first commit. Read keys from environment variables, include an example settings file with empty values, and add the real one to the ignore list before you create it.
+- A key that reaches the history stays there even after you delete the file.
 
 ## Limits of this lesson
 

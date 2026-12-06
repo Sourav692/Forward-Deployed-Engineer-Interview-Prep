@@ -17,7 +17,10 @@ tags: [decomposition, workstreams, agents, read and write, debugging]
 
 ## Start with the box labelled "the AI"
 
-Castlegate Retail, an online retailer, signed off a support assistant from a one-page plan with three boxes: the customer, "the AI" and the order system. The FDE on the engagement estimated six weeks. By week four the middle box had come apart. Nobody owned customer authentication, nobody had planned how a conversation summary reached the CRM, and when the order system timed out, the assistant retried and issued the same refund twice. Call this **the one-box design**: a plan that names the model and hides the work around it.
+- Castlegate Retail, an online retailer, signed off a support assistant from a one-page plan with three boxes: the customer, "the AI" and the order system. The FDE on the engagement estimated six weeks.
+- By week four the middle box had come apart.
+- Nobody owned customer authentication, nobody had planned how a conversation summary reached the CRM, and when the order system timed out, the assistant retried and issued the same refund twice.
+- Call this **the one-box design**: a plan that names the model and hides the work around it.
 
 > **What you'll learn**
 >
@@ -28,9 +31,9 @@ Castlegate Retail, an online retailer, signed off a support assistant from a one
 
 ## Follow the workflow, not the model
 
-Decomposition is not listing technologies. It is cutting the workflow into steps that each have one job, one owner and one way to fail. It starts only after [the discovery conversation](the-discovery-conversation.md) has fixed the user and the outcome.
+- Decomposition is not listing technologies. It is cutting the workflow into steps that each have one job, one owner and one way to fail. It starts only after [the discovery conversation](the-discovery-conversation.md) has fixed the user and the outcome.
 
-Decompose along the path a request takes through the business. A customer-support agent shows the shape, in Figure 1.
+- Decompose along the path a request takes through the business. A customer-support agent shows the shape, in Figure 1.
 
 ```mermaid
 flowchart LR
@@ -48,7 +51,8 @@ flowchart LR
 
 *Figure 1: A customer-support agent decomposed along the business workflow. The model sits in intent classification, retrieval and the recommendation. The rest is integration, identity and record-keeping, and the write step sits behind a gate.*
 
-The model appears in only some of those steps. Most of them are integration, identity and record-keeping work. A part that is not on the diagram never gets an owner or an estimate. So the decomposition is also the first draft of the work plan.
+- The model appears in only some of those steps. Most of them are integration, identity and record-keeping work. A part that is not on the diagram never gets an owner or an estimate.
+- So the decomposition is also the first draft of the work plan.
 
 Document processing follows the same rule. A bank extracting data from millions of documents needs these parts:
 
@@ -62,7 +66,7 @@ Around those sit the operational questions: batch or online, idempotency, retrie
 
 ## Separate reading from acting
 
-Every component either reads something or changes something. Keep the two apart. A wrong read produces a bad draft. A wrong write issues a refund, restarts a service or updates a customer record.
+- Every component either reads something or changes something. Keep the two apart. A wrong read produces a bad draft. A wrong write issues a refund, restarts a service or updates a customer record.
 
 The design principle for workflow agents is plain: assume the model will sometimes make the wrong decision, and design so the blast radius is limited. That turns into concrete parts:
 
@@ -76,7 +80,7 @@ The design principle for workflow agents is plain: assume the model will sometim
 
 ## Split a complaint into layers
 
-Decomposition is also how to debug. "Answers are unreliable" or "responses are slow" each cover several distinct failures, and each layer needs its own measurement. For a RAG assistant, separate retrieval, context assembly, synthesis, prompt, output format, evaluation and user experience, and measure retrieval first (recall@k, precision@k) before judging the answer. For latency, first ask which latency (time to first token, between tokens, total or perceived), then time each hop on the request path. [Component and trajectory metrics](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md) and [latency: prefill, decode, streaming and the tail](../../../production-ai-engineering/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail.md) teach each layer in depth.
+- Decomposition is also how to debug. "Answers are unreliable" or "responses are slow" each cover several distinct failures, and each layer needs its own measurement. For a RAG assistant, separate retrieval, context assembly, synthesis, prompt, output format, evaluation and user experience, and measure retrieval first (recall@k, precision@k) before judging the answer. For latency, first ask which latency (time to first token, between tokens, total or perceived), then time each hop on the request path. [Component and trajectory metrics](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md) and [latency: prefill, decode, streaming and the tail](../../../production-ai-engineering/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail.md) teach each layer in depth.
 
 ## Name the kind of problem before the fix
 
@@ -91,11 +95,11 @@ Decomposition is also how to debug. "Answers are unreliable" or "responses are s
 
 *Table 1: Four kinds of answer problem and where each fix lives.*
 
-Fine-tuning addresses only the second row. Proposing it for the other three spends weeks on the wrong layer.
+- Fine-tuning addresses only the second row. Proposing it for the other three spends weeks on the wrong layer.
 
 ## Worked example: an agent across Salesforce, SAP, Jira and email
 
-A customer wants an agent that reads incoming requests and acts across Salesforce, SAP, Jira and email. Decompose it before choosing a framework. The walkthrough builds the decomposition in four passes.
+- A customer wants an agent that reads incoming requests and acts across Salesforce, SAP, Jira and email. Decompose it before choosing a framework. The walkthrough builds the decomposition in four passes.
 
 <div class="walkthrough learning-widget" data-stepper id="agent-walkthrough">
 <p class="widget-intro">Decompose the cross-system agent one pass at a time. Each step shows what is added and the failure it prevents.</p>
@@ -104,9 +108,10 @@ A customer wants an agent that reads incoming requests and acts across Salesforc
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The refund answer came from the decomposition rather than from instinct. Step 3 had already placed every write behind a gate.
+- The refund answer came from the decomposition rather than from instinct. Step 3 had already placed every write behind a gate.
 
-Castlegate's three gaps map onto Figure 1 the same way. Customer authentication becomes its own component with an owner. The CRM summary becomes a drawn step with an estimate. The refund becomes an idempotent write behind the approval gate: after a timeout, the retry checks for the first refund before acting.
+- Castlegate's three gaps map onto Figure 1 the same way. Customer authentication becomes its own component with an owner. The CRM summary becomes a drawn step with an estimate.
+- The refund becomes an idempotent write behind the approval gate: after a timeout, the retry checks for the first refund before acting.
 
 ## Limits of this lesson
 

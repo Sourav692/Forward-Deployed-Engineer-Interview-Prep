@@ -21,9 +21,11 @@ The Whitby Outdoor brief from [how take-homes are scored](how-take-homes-are-sco
 
 > "We'd like a tool that reads each incoming email, looks up the order, drafts a reply in our tone of voice and sends it when it is confident. My team should see a dashboard of what came in."
 
-The pack holds 150 anonymised emails, six policy pages and a file of 40 sample orders. The suggested time is four hours.
+- The pack holds 150 anonymised emails, six policy pages and a file of 40 sample orders. The suggested time is four hours.
 
-A candidate reads the quote as a feature list and starts on all five items at once. At the four-hour mark the order lookup works for some emails, the dashboard has two charts with test data, auto-send has no threshold, and no email goes from inbox to a correct draft. Every part has started and none is finished. Call this **the everything slice**: treating each line of the brief as a requirement, and ending with five partial features instead of one working path.
+- A candidate reads the quote as a feature list and starts on all five items at once.
+- At the four-hour mark the order lookup works for some emails, the dashboard has two charts with test data, auto-send has no threshold, and no email goes from inbox to a correct draft.
+- Every part has started and none is finished. Call this **the everything slice**: treating each line of the brief as a requirement, and ending with five partial features instead of one working path.
 
 > **What you'll learn**
 >
@@ -34,7 +36,7 @@ A candidate reads the quote as a feature list and starts on all five items at on
 
 ## Read the brief for four things
 
-Read the brief three times before you plan. Each time, look for something different and write it down.
+- Read the brief three times before you plan. Each time, look for something different and write it down.
 
 | What to find | Question to ask | Whitby Outdoor |
 | --- | --- | --- |
@@ -45,13 +47,15 @@ Read the brief three times before you plan. Each time, look for something differ
 
 *Table 1: Four things to find in any brief, applied to the Whitby Outdoor brief.*
 
-The hidden test matters most. Briefs written as customer requests can contain one request that a careful engineer should push back on, or a constraint that rules out the obvious design. Here, "sends it when it is confident" is the trap. Nothing in the pack lets you measure confidence, so automatic sending cannot be justified in four hours.
+- The hidden test matters most. Briefs written as customer requests can contain one request that a careful engineer should push back on, or a constraint that rules out the obvious design.
+- Here, "sends it when it is confident" is the trap. Nothing in the pack lets you measure confidence, so automatic sending cannot be justified in four hours.
 
 ## Ask, or write down your assumptions
 
-Some teams let you email questions. Use it once, early, with three or four short questions that change your design. For Whitby: "May the tool send replies, or only draft them?" and "Which emails must always reach a person?"
+- Some teams let you email questions. Use it once, early, with three or four short questions that change your design.
+- For Whitby: "May the tool send replies, or only draft them?" and "Which emails must always reach a person?"
 
-If you cannot ask, or the answer does not arrive in time, decide and write the assumption down. Each assumption gets three parts.
+- If you cannot ask, or the answer does not arrive in time, decide and write the assumption down. Each assumption gets three parts.
 
 | Assumption | Why I made it | What changes if it is wrong |
 | --- | --- | --- |
@@ -61,11 +65,11 @@ If you cannot ask, or the answer does not arrive in time, decide and write the a
 
 *Table 2: An assumption log. Reviewers score a stated, reasoned assumption as judgement. An unstated one looks like a gap.*
 
-This log goes into your README. It also gives you answers ready for the follow-up, when the interviewer asks "What if the customer wanted auto-send?"
+- This log goes into your README. It also gives you answers ready for the follow-up, when the interviewer asks "What if the customer wanted auto-send?"
 
 ## Cut to one thin slice
 
-A thin slice is the smallest path from real input to useful output that a user could try. Run each feature through two tests, as Figure 1 shows.
+- A thin slice is the smallest path from real input to useful output that a user could try. Run each feature through two tests, as Figure 1 shows.
 
 ```mermaid
 flowchart TD
@@ -79,7 +83,8 @@ flowchart TD
 
 *Figure 1: Two tests for every feature. Anything that fails either one becomes a named next step, not a half-built feature.*
 
-For Whitby, the slice is: read an email, retrieve the relevant policy section, draft a reply that cites it, and flag the email for a person when it is a warranty claim, a legal threat or outside the policies. Order lookup passes the first test only for "where is my order?" emails, so a reduced version uses the sample orders file for those. The dashboard and auto-send fail the first test. Both become next steps, with one line each on how you would build them.
+- For Whitby, the slice is: read an email, retrieve the relevant policy section, draft a reply that cites it, and flag the email for a person when it is a warranty claim, a legal threat or outside the policies.
+- Order lookup passes the first test only for "where is my order?" emails, so a reduced version uses the sample orders file for those. The dashboard and auto-send fail the first test. Both become next steps, with one line each on how you would build them.
 
 Two habits keep the slice honest.
 
@@ -88,7 +93,7 @@ Two habits keep the slice honest.
 
 ## Budget the hours before you build
 
-Divide the time box before you write code, and write the plan down. For four hours, a split like this works.
+- Divide the time box before you write code, and write the plan down. For four hours, a split like this works.
 
 | Block | Time | What it covers |
 | --- | --- | --- |
@@ -99,7 +104,7 @@ Divide the time box before you write code, and write the plan down. For four hou
 
 *Table 3: A four-hour budget. The blocks add up to 240 minutes. Write-up and evaluation get protected time.*
 
-Set a checkpoint at the end of the second hour. If the path does not run from email to draft by then, cut further. Lesson 3, [building under the clock](building-under-the-clock.md), covers what to cut at that checkpoint.
+- Set a checkpoint at the end of the second hour. If the path does not run from email to draft by then, cut further. Lesson 3, [building under the clock](building-under-the-clock.md), covers what to cut at that checkpoint.
 
 The walkthrough runs the whole scoping pass for the Whitby brief.
 
@@ -110,7 +115,7 @@ The walkthrough runs the whole scoping pass for the Whitby brief.
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration of one sound scoping pass, not the only one.
+- The walkthrough is a scripted illustration of one sound scoping pass, not the only one.
 
 ## Limits of this lesson
 

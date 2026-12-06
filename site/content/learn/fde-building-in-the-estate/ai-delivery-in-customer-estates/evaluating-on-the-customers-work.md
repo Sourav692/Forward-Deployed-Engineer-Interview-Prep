@@ -3,7 +3,11 @@
 
 ## Start with the exam the team wrote
 
-Brisco Utilities built an assistant that helps contact-centre agents answer billing questions. Imran, the forward deployed engineer, and the project team wrote 300 test questions, each with one clear answer in one document; the assistant scored 92%, and the sponsor approved the rollout. Within a month agents rated it poorly and many stopped using it. Their real questions were long, had several parts, mixed two accounts or concerned a disputed bill where the answer depended on the customer's history, and a sample of 200 of them scored 64%. Call this **the exam the team wrote for itself**: the test set measured what the team expected people to ask.
+- Brisco Utilities built an assistant that helps contact-centre agents answer billing questions.
+- Imran, the forward deployed engineer, and the project team wrote 300 test questions, each with one clear answer in one document; the assistant scored 92%, and the sponsor approved the rollout.
+- Within a month agents rated it poorly and many stopped using it.
+- Their real questions were long, had several parts, mixed two accounts or concerned a disputed bill where the answer depended on the customer's history, and a sample of 200 of them scored 64%.
+- Call this **the exam the team wrote for itself**: the test set measured what the team expected people to ask.
 
 > **What you'll learn**
 >
@@ -37,9 +41,10 @@ A system can produce good answers and still fail the business. Measure at three 
 
 *Table 1: Three levels of success at Brisco. The sponsor signed for the third.*
 
-Agreeing these measures and their bars with the sponsor is discovery work, covered in [success metrics and evaluation data](/learn/forward-deployed/customer-discovery/success-metrics-and-evaluation-data).
+- Agreeing these measures and their bars with the sponsor is discovery work, covered in [success metrics and evaluation data](/learn/forward-deployed/customer-discovery/success-metrics-and-evaluation-data).
 
-When output quality rises and the business outcome does not move, look outside the model. At Brisco, agents re-checked every answer in the billing system because early answers had been wrong. Handling time fell only after trust returned.
+- When output quality rises and the business outcome does not move, look outside the model. At Brisco, agents re-checked every answer in the billing system because early answers had been wrong.
+- Handling time fell only after trust returned.
 
 ## Retrieval and answer accuracy together
 
@@ -51,7 +56,7 @@ A retrieval-augmented generation (RAG) answer can fail at retrieval, at generati
 
 If the stages failed independently, end-to-end accuracy would be about 0.88 × 0.90 = 79%. The measured 78% is close, and the gap is worth a look. Always measure end to end directly, because stages interact.
 
-The same labelled set lets you compare retrieval designs. Brisco ran keyword, vector and hybrid search on 300 labelled questions. Hit rates were 71%, 80% and 88%, and hybrid search went live.
+- The same labelled set lets you compare retrieval designs. Brisco ran keyword, vector and hybrid search on 300 labelled questions. Hit rates were 71%, 80% and 88%, and hybrid search went live.
 
 Figure 1 shows how to attribute a single failure.
 
@@ -68,13 +73,15 @@ flowchart TD
 
 *Figure 1: Attributing a failure stage by stage. Each answer sends the fix to the stage that broke.*
 
-This needs the trace of every stage stored with each case. See [component and trajectory metrics](/learn/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics).
+- This needs the trace of every stage stored with each case. See [component and trajectory metrics](/learn/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics).
 
 ## Judges that prefer long answers
 
-An **LLM judge** is a large language model (LLM) that scores another model's output. It is cheap and fast, and it has known biases. Research on judges reports a preference for longer answers and for the answer shown first.
+- An **LLM judge** is a large language model (LLM) that scores another model's output. It is cheap and fast, and it has known biases.
+- Research on judges reports a preference for longer answers and for the answer shown first.
 
-Brisco found this. Two team leaders labelled 150 answers as acceptable or not. The judge agreed with them on 71% of cases. Where a short correct answer was compared with a longer one, the judge preferred the longer one in 68% of pairs, including some that were wrong.
+- Brisco found this. Two team leaders labelled 150 answers as acceptable or not. The judge agreed with them on 71% of cases.
+- Where a short correct answer was compared with a longer one, the judge preferred the longer one in 68% of pairs, including some that were wrong.
 
 Calibrate before trusting a judge:
 
@@ -87,7 +94,7 @@ After a rubric and swapped positions, agreement reached 87%. People also need a 
 
 ## Rare, costly regressions
 
-An average can rise while the cases that matter most get worse. Brisco tagged 25 cases about disconnections and vulnerable customers. The switcher compares two releases.
+- An average can rise while the cases that matter most get worse. Brisco tagged 25 cases about disconnections and vulnerable customers. The switcher compares two releases.
 
 <div class="learning-widget evidence-switcher" id="release-switcher">
 <p class="widget-intro">Brisco's evaluation set has 600 cases, 25 of them tagged high impact. Each release ran three times, because outputs vary between runs.</p>
@@ -100,7 +107,7 @@ An average can rise while the cases that matter most get worse. Brisco tagged 25
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Make the rule explicit: a release gate checks each tagged slice on its own, with a threshold set by the business owner, such as no drop at all for high-impact cases. Run each release several times, because model outputs vary, and compare the range rather than one score. See [release gates](/learn/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost).
+- Make the rule explicit: a release gate checks each tagged slice on its own, with a threshold set by the business owner, such as no drop at all for high-impact cases. Run each release several times, because model outputs vary, and compare the range rather than one score. See [release gates](/learn/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost).
 
 ## Limits of this lesson
 

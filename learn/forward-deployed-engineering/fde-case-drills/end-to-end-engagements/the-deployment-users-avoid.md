@@ -17,13 +17,15 @@ tags: [simulation, adoption, workarounds, automation bias, trust, change managem
 
 ## Start with the request from Kirkby Freight
 
-Kirkby Freight, a fictional haulage firm, runs a control room of 45 shipment controllers over three shifts. Six weeks ago your team deployed an exception assistant. When a shipment is late, damaged or stuck, it suggests the next action: rebook with another carrier, warn the customer or escalate. On 600 past exceptions its suggestions matched senior controllers' choices 91% of the time. It has been up 99.7% of the time since launch.
+- Kirkby Freight, a fictional haulage firm, runs a control room of 45 shipment controllers over three shifts. Six weeks ago your team deployed an exception assistant.
+- When a shipment is late, damaged or stuck, it suggests the next action: rebook with another carrier, warn the customer or escalate. On 600 past exceptions its suggestions matched senior controllers' choices 91% of the time. It has been up 99.7% of the time since launch.
 
 Kirkby's head of operations writes:
 
 > "The dashboard says it works. My team leads say nobody uses it. Which is true?"
 
-Both were. Nine of the 45 controllers used the assistant daily. The rest worked from a shared spreadsheet, the exceptions tracker, edited about 220 times a day. Every technical measure was green, and the room had gone round the system. Call this **the silent bypass**: a working system that users quietly replace with the tool they had before.
+- Both were. Nine of the 45 controllers used the assistant daily. The rest worked from a shared spreadsheet, the exceptions tracker, edited about 220 times a day.
+- Every technical measure was green, and the room had gone round the system. Call this **the silent bypass**: a working system that users quietly replace with the tool they had before.
 
 > **What you'll learn**
 >
@@ -71,11 +73,12 @@ The head of operations owned the plan. Your team owned the product changes. Chan
 
 ## A constraint changes: a costly accepted suggestion
 
-In week 2 a controller accepted a suggestion to rebook a refrigerated load with a carrier that had no refrigerated trailer free. The load waited, and the customer's claim cost Kirkby £6,200. The controller had accepted it in three seconds.
+- In week 2 a controller accepted a suggestion to rebook a refrigerated load with a carrier that had no refrigerated trailer free. The load waited, and the customer's claim cost Kirkby £6,200.
+- The controller had accepted it in three seconds.
 
-The head of operations asked you to switch suggestions off. Meanwhile, the spreadsheet had gained a new tab, where team leads tracked which suggestions they did not trust.
+- The head of operations asked you to switch suggestions off. Meanwhile, the spreadsheet had gained a new tab, where team leads tracked which suggestions they did not trust.
 
-Avoidance and blind acceptance looked like opposite problems. They came from the same cause: controllers could not tell when to trust a suggestion. Some trusted none, and some trusted all.
+- Avoidance and blind acceptance looked like opposite problems. They came from the same cause: controllers could not tell when to trust a suggestion. Some trusted none, and some trusted all.
 
 ## Recover: tier by risk, check the accepts, keep the sheet's good parts
 
@@ -87,11 +90,12 @@ Switching suggestions off would have sent the room back to the spreadsheet. Inst
 
 You read the override rate as a signal. On high-cost actions, an override rate near zero meant controllers were not checking.
 
-The team leads' new tab was useful evidence. Its entries named three suggestion types that were often wrong, all involving refrigerated loads. Those became the first fixes. You thanked the team leads for it, and asked them to log distrust in the assistant from then on, with a one-click "I disagree" and a reason.
+- The team leads' new tab was useful evidence. Its entries named three suggestion types that were often wrong, all involving refrigerated loads. Those became the first fixes.
+- You thanked the team leads for it, and asked them to log distrust in the assistant from then on, with a one-click "I disagree" and a reason.
 
 ## Defend: report what changed, and what may not last
 
-At the end of week 4 you reported to the head of operations with Table 1.
+- At the end of week 4 you reported to the head of operations with Table 1.
 
 | Measure | Week 0 | Week 4 |
 | --- | --- | --- |
@@ -103,9 +107,10 @@ At the end of week 4 you reported to the head of operations with Table 1.
 
 *Table 1: Kirkby's measures before and after the intervention. Slower acceptance and more overrides on costly actions are the intended result.*
 
-You named two limits. Some of the gain may come from the attention of the four weeks, so the measures continue monthly. The remaining 35 edits a day were mostly customer-specific notes, which went on the backlog. The head of operations set a date six weeks out to make the spreadsheet read-only.
+- You named two limits. Some of the gain may come from the attention of the four weeks, so the measures continue monthly.
+- The remaining 35 edits a day were mostly customer-specific notes, which went on the backlog. The head of operations set a date six weeks out to make the spreadsheet read-only.
 
-The walkthrough replays the engagement as you would tell it in an interview, one phase per step.
+- The walkthrough replays the engagement as you would tell it in an interview, one phase per step.
 
 <div class="walkthrough learning-widget" id="kirkby-walkthrough">
 <p class="widget-intro">Step through the Kirkby engagement. Each step shows what you knew, what you decided and what you can show for it.</p>

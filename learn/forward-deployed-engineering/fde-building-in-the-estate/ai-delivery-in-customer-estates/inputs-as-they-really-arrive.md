@@ -17,7 +17,11 @@ tags: [RAG, ingestion, OCR, tables, chunking, effective dates, metadata]
 
 ## Start with the tidy old tariff
 
-Brisco Utilities, an energy and water supplier, gave its contact-centre agents an assistant that answered tariff and policy questions from 4,200 internal documents. Imran, the forward deployed engineer, built the ingestion, and the assistant scored well on questions the project team wrote. In April new standing charges took effect, but the new tariff schedule existed only as a scanned PDF: plain text extraction found no text layer and stored a near-empty page, while last year's Word schedule parsed cleanly. For two weeks the assistant quoted last year's charge with a confident citation, and 310 customers were given the wrong figure before a team leader noticed. Nothing in the model was wrong. Call this **the tidy stale answer**: the current document was unreadable and the old one was easy to read.
+- Brisco Utilities, an energy and water supplier, gave its contact-centre agents an assistant that answered tariff and policy questions from 4,200 internal documents.
+- Imran, the forward deployed engineer, built the ingestion, and the assistant scored well on questions the project team wrote.
+- In April new standing charges took effect, but the new tariff schedule existed only as a scanned PDF: plain text extraction found no text layer and stored a near-empty page, while last year's Word schedule parsed cleanly.
+- For two weeks the assistant quoted last year's charge with a confident citation, and 310 customers were given the wrong figure before a team leader noticed. Nothing in the model was wrong.
+- Call this **the tidy stale answer**: the current document was unreadable and the old one was easy to read.
 
 > **What you'll learn**
 >
@@ -39,17 +43,22 @@ A customer rarely knows what is in their own document store. Before picking a pa
 
 *Table 1: Brisco's corpus by type. The 17% that were scans held most of the tariff schedules.*
 
-Two questions follow from the table. Which types answer the most user questions? And which types fail silently? At Brisco the answer to both was the scanned tariff schedules: a small share of documents behind a large share of questions. Spend parsing effort there first.
+- Two questions follow from the table. Which types answer the most user questions? And which types fail silently?
+- At Brisco the answer to both was the scanned tariff schedules: a small share of documents behind a large share of questions. Spend parsing effort there first.
 
-Count failures you cannot see as well as those you can. A parser that returns an empty page raises no error. Add a check at ingestion: flag any page with fewer than a set number of characters, any table with a single column, and any document whose text is mostly symbols. Send those to a person or a stronger parser.
+- Count failures you cannot see as well as those you can. A parser that returns an empty page raises no error.
+- Add a check at ingestion: flag any page with fewer than a set number of characters, any table with a single column, and any document whose text is mostly symbols.
+- Send those to a person or a stronger parser.
 
 ## Scanned pages and tables
 
 **Optical character recognition (OCR)** turns an image of text into text. Run it only on pages that lack a text layer, because OCR on a page that already has text adds errors. Most OCR engines report a confidence per word or line. Keep it, and route pages with low average confidence to review.
 
-Tables need more than OCR. A tariff table read line by line becomes a stream of numbers with no headers, and the model cannot tell a standing charge from a unit rate. A **layout-aware parser** detects the table, its rows, columns and merged cells, and returns them as a structure. Cloud services such as Amazon Textract and Azure Document Intelligence do this, as do several open-source libraries. Pick one by running it on your own sample, not on the vendor's demo files.
+- Tables need more than OCR. A tariff table read line by line becomes a stream of numbers with no headers, and the model cannot tell a standing charge from a unit rate.
+- A **layout-aware parser** detects the table, its rows, columns and merged cells, and returns them as a structure. Cloud services such as Amazon Textract and Azure Document Intelligence do this, as do several open-source libraries.
+- Pick one by running it on your own sample, not on the vendor's demo files.
 
-The switcher shows the same Brisco tariff row after three parsing approaches.
+- The switcher shows the same Brisco tariff row after three parsing approaches.
 
 <div class="learning-widget evidence-switcher" id="parse-switcher">
 <p class="widget-intro">One row of the scanned April tariff: region "North West", standing charge 61.2p a day, unit rate 24.9p per kWh.</p>
@@ -64,11 +73,12 @@ The switcher shows the same Brisco tariff row after three parsing approaches.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-Check the result before trusting it. For each document type, compare 10 parsed tables cell by cell against the source. If more than one cell in 50 is wrong, try another parser or add review for that type.
+- Check the result before trusting it. For each document type, compare 10 parsed tables cell by cell against the source.
+- If more than one cell in 50 is wrong, try another parser or add review for that type.
 
 ## Versions, conflicts and effective dates
 
-Brisco kept every tariff schedule since 2019 in the same folder. Each was correct for its period. Retrieval had no way to know which period a question was about.
+- Brisco kept every tariff schedule since 2019 in the same folder. Each was correct for its period. Retrieval had no way to know which period a question was about.
 
 Record, for every document, the facts that decide whether it applies:
 
@@ -83,11 +93,14 @@ Some of these sit in the document itself, such as "Effective 1 April 2026" in a 
 
 ## Chunking by structure, with references
 
-A **chunk** is the piece of text that is embedded and retrieved. Cut chunks along the document's own structure: a policy section with its heading, a table row with its column headers, a clause with its number. Fixed-length chunks cut a rule from its exception.
+- A **chunk** is the piece of text that is embedded and retrieved.
+- Cut chunks along the document's own structure: a policy section with its heading, a table row with its column headers, a clause with its number. Fixed-length chunks cut a rule from its exception.
 
-Every chunk inherits its document's metadata, including effective dates and owner. Some documents need dates per chunk. An amendment letter that changes clause 4 from 1 June leaves clauses 1 to 3 as they were. Store the amendment's date on the chunks it changes.
+- Every chunk inherits its document's metadata, including effective dates and owner. Some documents need dates per chunk. An amendment letter that changes clause 4 from 1 June leaves clauses 1 to 3 as they were.
+- Store the amendment's date on the chunks it changes.
 
-Each chunk also needs a **reference** back to its source: document ID, version, page, section and, for tables, row and column. That reference serves three later needs. Citations point users to the exact passage. Deletions find every chunk from a removed document. Re-ingestion of an unchanged document can be skipped by comparing a content hash. Figure 1 shows the path.
+- Each chunk also needs a **reference** back to its source: document ID, version, page, section and, for tables, row and column. That reference serves three later needs. Citations point users to the exact passage.
+- Deletions find every chunk from a removed document. Re-ingestion of an unchanged document can be skipped by comparing a content hash. Figure 1 shows the path.
 
 ```mermaid
 flowchart LR
@@ -104,7 +117,7 @@ flowchart LR
 
 *Figure 1: Brisco's ingestion path after the April incident. Quality checks and metadata come before chunking, so every chunk carries its dates and its reference.*
 
-The site's retrieval-augmented generation (RAG) course covers parsers and splitters in depth. See [the document abstraction and metadata design](../../../ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/the-document-abstraction-and-metadata-design.md), [PDF and Word parser comparison](../../../ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/pdf-and-word-parser-comparison-and-element-level-parsing.md) and [splitter fundamentals](../../../ai-engineering/llm-and-retrieval/chunking-and-indexing/splitter-fundamentals-character-recursive-token-and-structure-aware.md). This lesson covers what the customer's real documents demand of those tools.
+- The site's retrieval-augmented generation (RAG) course covers parsers and splitters in depth. See [the document abstraction and metadata design](../../../ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/the-document-abstraction-and-metadata-design.md), [PDF and Word parser comparison](../../../ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/pdf-and-word-parser-comparison-and-element-level-parsing.md) and [splitter fundamentals](../../../ai-engineering/llm-and-retrieval/chunking-and-indexing/splitter-fundamentals-character-recursive-token-and-structure-aware.md). This lesson covers what the customer's real documents demand of those tools.
 
 ## Limits of this lesson
 

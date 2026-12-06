@@ -17,7 +17,10 @@ tags: [discovery, stakeholders, workflow maps, ownership, source of truth]
 
 ## Start with the step that looked redundant
 
-Halden Council, a local authority, brought in an FDE to cut the time from small-business grant application to payment, then six weeks. Every grant above £25,000 went through a legal review, and legal had approved the last 200 without a change. The FDE proposed removing the step and the grants manager agreed. Two days before go-live, the council's finance officer stopped it: a national funding scheme required that legal check, and skipping it would have put the council's funding at risk. The grants manager owned the process but not that rule, and nobody had asked who did. Call this **the invisible owner**: a person or rule with authority over a step, missing from the map.
+- Halden Council, a local authority, brought in an FDE to cut the time from small-business grant application to payment, then six weeks.
+- Every grant above £25,000 went through a legal review, and legal had approved the last 200 without a change. The FDE proposed removing the step and the grants manager agreed.
+- Two days before go-live, the council's finance officer stopped it: a national funding scheme required that legal check, and skipping it would have put the council's funding at risk.
+- The grants manager owned the process but not that rule, and nobody had asked who did. Call this **the invisible owner**: a person or rule with authority over a step, missing from the map.
 
 > **What you'll learn**
 >
@@ -29,7 +32,8 @@ Halden Council, a local authority, brought in an FDE to cut the time from small-
 
 ## Who is in the room, and what they decide
 
-A stakeholder map lists everyone who affects or is affected by the change, and what each can decide. Titles do not tell you that. Ask each person what they approve, what they can block and who they answer to.
+- A stakeholder map lists everyone who affects or is affected by the change, and what each can decide. Titles do not tell you that.
+- Ask each person what they approve, what they can block and who they answer to.
 
 | Role | Typical person at Halden | What they decide or know |
 | --- | --- | --- |
@@ -42,13 +46,15 @@ A stakeholder map lists everyone who affects or is affected by the change, and w
 
 *Table 1: A stakeholder map by role. The control owners row is the one teams most often leave empty.*
 
-Two cautions. One person can hold several roles. One role can sit with someone nobody mentioned, such as the external funder at Halden. When you meet a new person, ask, "Who else needs to agree to a change here?"
+- Two cautions. One person can hold several roles. One role can sit with someone nobody mentioned, such as the external funder at Halden.
+- When you meet a new person, ask, "Who else needs to agree to a change here?"
 
-The **RACI** convention names who is responsible, accountable, consulted and informed for each activity. Use it as a checklist, not a deliverable: the goal is one accountable person per decision.
+- The **RACI** convention names who is responsible, accountable, consulted and informed for each activity. Use it as a checklist, not a deliverable: the goal is one accountable person per decision.
 
 ## Current and proposed workflow maps
 
-A workflow map shows the path of one case through people and systems. Draw it in **swimlanes**, one lane per team, so every handoff crosses a line and stands out. BPMN, the standard notation for business processes, uses the same idea of lanes, though a whiteboard sketch is usually enough.
+- A workflow map shows the path of one case through people and systems. Draw it in **swimlanes**, one lane per team, so every handoff crosses a line and stands out.
+- BPMN, the standard notation for business processes, uses the same idea of lanes, though a whiteboard sketch is usually enough.
 
 Mark four things on the current map:
 
@@ -81,15 +87,18 @@ flowchart LR
 
 *Figure 1: Halden's current grants workflow. The dotted line is the most common exception: an application sent back for missing documents. The legal step is a control, labelled with its rule.*
 
-The proposed map uses the same lanes and shows only what changes. Halden's kept the legal check and changed what fed it: a pre-filled evidence pack and a five-day service level, agreed with legal. Showing current and proposed side by side lets each stakeholder see what moves in their lane.
+- The proposed map uses the same lanes and shows only what changes. Halden's kept the legal check and changed what fed it: a pre-filled evidence pack and a five-day service level, agreed with legal.
+- Showing current and proposed side by side lets each stakeholder see what moves in their lane.
 
 ## One owner per step, across teams
 
-Most delays sit at handoffs, because each team owns its own lane and nobody owns the line between them. Give every step and every handoff one named owner. Where a step has no owner, the case waits until someone notices.
+- Most delays sit at handoffs, because each team owns its own lane and nobody owns the line between them. Give every step and every handoff one named owner.
+- Where a step has no owner, the case waits until someone notices.
 
-When the process has no owner at all, which is common in work that grew across teams, do not appoint one yourself. Name the gap to the sponsor, propose an interim owner for the engagement, and make a permanent owner part of the handover.
+- When the process has no owner at all, which is common in work that grew across teams, do not appoint one yourself.
+- Name the gap to the sponsor, propose an interim owner for the engagement, and make a permanent owner part of the handover.
 
-The walkthrough shows how the FDE could have built Halden's map in four short sessions.
+- The walkthrough shows how the FDE could have built Halden's map in four short sessions.
 
 <div class="walkthrough learning-widget" id="map-walkthrough">
 <p class="widget-intro">Build Halden's map before proposing any change. Each step shows the session, who joins and what it catches.</p>
@@ -98,11 +107,11 @@ The walkthrough shows how the FDE could have built Halden's map in four short se
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-The walkthrough is a scripted illustration. Step 3 would have found the funder's condition in week one instead of two days before go-live.
+- The walkthrough is a scripted illustration. Step 3 would have found the funder's condition in week one instead of two days before go-live.
 
 ## When two systems disagree
 
-At Halden the CRM showed some grants as paid that the finance ledger showed as pending, because officers marked them paid when they sent the request to finance. Each team trusted its own system.
+- At Halden the CRM showed some grants as paid that the finance ledger showed as pending, because officers marked them paid when they sent the request to finance. Each team trusted its own system.
 
 Decide the **source of truth** per fact, not per system:
 
@@ -125,7 +134,9 @@ The two-week target survived, because the grants team cut the missing-documents 
 
 ## An approval that looks redundant
 
-An approval that always says yes looks like waste. Before proposing to remove it, find out why it exists. Ask for the rule, the owner of the rule and the evidence the approver checks. If the rule is real, make the step cheaper instead: prepare the evidence automatically, batch reviews, or agree a service level. If nobody can name a rule, take the proposal to the control owner, not the process owner.
+- An approval that always says yes looks like waste. Before proposing to remove it, find out why it exists. Ask for the rule, the owner of the rule and the evidence the approver checks.
+- If the rule is real, make the step cheaper instead: prepare the evidence automatically, batch reviews, or agree a service level.
+- If nobody can name a rule, take the proposal to the control owner, not the process owner.
 
 ## Limits of this lesson
 

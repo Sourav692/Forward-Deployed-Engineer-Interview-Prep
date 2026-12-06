@@ -17,7 +17,12 @@ tags: [product feedback, product requirements, evidence, customisation, prioriti
 
 ## Start with the same script written twice
 
-Hana is a forward deployed engineer at Tilford Software, whose platform routes work orders to field crews. At Wenlow Water, supervisors moved work orders one at a time whenever a crew was off sick: about 300 moves a week at two minutes each, ten hours of supervisor time. Hana wrote a bulk-reassign script in three days and filed a one-line ticket: "Wenlow wants bulk reassign. Urgent." The product team read it as one customer's preference and closed it. Two months later, another Tilford FDE wrote nearly the same script for Craven Council's highway repair teams. Support had logged 11 tickets from five customers asking to move many tasks at once, and nobody had connected them. Each field team solved the problem privately, so the product team never saw it. Call this **the invisible pattern**.
+- Hana is a forward deployed engineer at Tilford Software, whose platform routes work orders to field crews.
+- At Wenlow Water, supervisors moved work orders one at a time whenever a crew was off sick: about 300 moves a week at two minutes each, ten hours of supervisor time.
+- Hana wrote a bulk-reassign script in three days and filed a one-line ticket: "Wenlow wants bulk reassign. Urgent." The product team read it as one customer's preference and closed it.
+- Two months later, another Tilford FDE wrote nearly the same script for Craven Council's highway repair teams.
+- Support had logged 11 tickets from five customers asking to move many tasks at once, and nobody had connected them. Each field team solved the problem privately, so the product team never saw it.
+- Call this **the invisible pattern**.
 
 > **What you'll learn**
 >
@@ -28,7 +33,8 @@ Hana is a forward deployed engineer at Tilford Software, whose platform routes w
 
 ## The request and the need behind it
 
-Customers ask for solutions: "a bulk-reassign button", "an export to a spreadsheet", "a nightly email of open jobs". Each request hides a need, the job the customer is trying to get done. At Tilford, three of those requests came from the same need: move work quickly when a team is unavailable.
+- Customers ask for solutions: "a bulk-reassign button", "an export to a spreadsheet", "a nightly email of open jobs". Each request hides a need, the job the customer is trying to get done.
+- At Tilford, three of those requests came from the same need: move work quickly when a team is unavailable.
 
 Record both every time you log feedback:
 
@@ -40,7 +46,7 @@ Grouping by need, not by request, is what makes patterns visible. Five customers
 
 ## Three tests for a reusable need
 
-A need is worth taking to product when it passes three tests. None is enough alone.
+- A need is worth taking to product when it passes three tests. None is enough alone.
 
 | Test | Points to one-off | Points to reusable |
 | --- | --- | --- |
@@ -50,13 +56,16 @@ A need is worth taking to product when it passes three tests. None is enough alo
 
 *Table 1: Three tests for a reusable need. Count customers, not tickets, because one customer can file many.*
 
-At Tilford, the reassign need passed all three. Five customers had it. It came from the platform assigning work to one crew at a time. Two scripts already needed retesting at each of Tilford's four platform releases a year.
+- At Tilford, the reassign need passed all three. Five customers had it. It came from the platform assigning work to one crew at a time.
+- Two scripts already needed retesting at each of Tilford's four platform releases a year.
 
-A need can fail the spread test and still matter. One customer whose renewal depends on it is a commercial question for your account team. Name it that way, and do not dress it up as a pattern.
+- A need can fail the spread test and still matter. One customer whose renewal depends on it is a commercial question for your account team.
+- Name it that way, and do not dress it up as a pattern.
 
 ## Evidence a product team will act on
 
-Product teams weigh many requests against a fixed amount of engineering time. A one-line ticket asks them to trust you. Evidence lets them compare your request with the others. The switcher shows the same need filed two ways.
+- Product teams weigh many requests against a fixed amount of engineering time. A one-line ticket asks them to trust you. Evidence lets them compare your request with the others.
+- The switcher shows the same need filed two ways.
 
 <div class="learning-widget evidence-switcher" id="reassign-evidence-switcher">
 <p class="widget-intro">The same reassign need, as the product team at Tilford would receive it.</p>
@@ -69,7 +78,7 @@ Product teams weigh many requests against a fixed amount of engineering time. A 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The engineer-days come from the release count: two scripts, four releases a year and one day of retesting each is eight days.
+- The engineer-days come from the release count: two scripts, four releases a year and one day of retesting each is eight days.
 
 Strong evidence has these features:
 
@@ -83,7 +92,8 @@ Keep a shared field log so evidence accumulates across FDEs. A need noticed by o
 
 ## Writing the product requirement proposal
 
-A **product requirement proposal** is a short document that asks the product team to consider a need. It is not a full product requirements document, which product writes once it commits. Keep it to one page. Atlassian's guidance on requirements documents covers the longer form.
+- A **product requirement proposal** is a short document that asks the product team to consider a need. It is not a full product requirements document, which product writes once it commits. Keep it to one page.
+- Atlassian's guidance on requirements documents covers the longer form.
 
 | Section | What it holds | Tilford example |
 | --- | --- | --- |
@@ -97,7 +107,7 @@ A **product requirement proposal** is a short document that asks the product tea
 
 *Table 2: A one-page product requirement proposal. Describe the outcome and leave the design to the product team.*
 
-Figure 1 shows how complaints become a proposal and what the product team can decide.
+- Figure 1 shows how complaints become a proposal and what the product team can decide.
 
 ```mermaid
 flowchart LR

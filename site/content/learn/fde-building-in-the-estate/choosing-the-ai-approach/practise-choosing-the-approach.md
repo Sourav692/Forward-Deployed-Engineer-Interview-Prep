@@ -3,9 +3,10 @@
 
 ## How to use this practice
 
-These questions ask you to produce something: a baseline plan, a comparison, a cost, a diagnosis, a test plan or a design. Answer aloud as if at a whiteboard, and write the numbers down. Then compare with the outline.
+- These questions ask you to produce something: a baseline plan, a comparison, a cost, a diagnosis, a test plan or a design. Answer aloud as if at a whiteboard, and write the numbers down.
+- Then compare with the outline.
 
-Every customer, price and figure below is fictional. Check a provider's current prices before quoting one in a real engagement.
+- Every customer, price and figure below is fictional. Check a provider's current prices before quoting one in a real engagement.
 
 > **What you'll practise**
 >
