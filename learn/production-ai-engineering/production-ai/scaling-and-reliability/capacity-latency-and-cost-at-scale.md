@@ -72,7 +72,7 @@ Morland Estates, a fictional property manager, connected a lettings system that 
 
 With lanes, the realtime lane holds 70 of the 100 requests per second and live traffic peaks near 40. The backfill lane gets 30, so the same 1.2 million records take about 40,000 seconds, a little over 11 hours, overnight. Live updates never wait behind a backfill record. Reconciliation runs in the bulk lane too.
 
-The trade-off is idle capacity. A fixed split leaves 30 requests per second unused when there is no backfill, and the realtime lane has 30 spare even at its peak. Let the bulk lane borrow unused realtime capacity, but make realtime work always take precedence, and cap the borrowing so a spike in live traffic does not hit the partner's limit. The [backfills while live](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/customer-data-pipelines/05_Backfills_While_Live.md) lesson covers running a backfill alongside live data safely.
+The trade-off is idle capacity. A fixed split leaves 30 requests per second unused when there is no backfill, and the realtime lane has 30 spare even at its peak. Let the bulk lane borrow unused realtime capacity, but make realtime work always take precedence, and cap the borrowing so a spike in live traffic does not hit the partner's limit. The [backfills while live](../../../forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live.md) lesson covers running a backfill alongside live data safely.
 
 ## Quote the Cost That Matters
 

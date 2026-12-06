@@ -134,7 +134,7 @@ Folder prefixes used below: `02_SD` = `02_System_Design_Case_Studies`, `03_PW` =
 | Case study | One-line summary | Format | File path |
 |---|---|---|---|
 | Scoping to Deployed Agent | Take a scoping document to a deployed agent in two weeks. | Casebook (five sections) | `casebook/scoping-to-deployed-agent/casebook.md` |
-| Whiteboard: Scoping Doc to Deployed Agent in Two Weeks | Spoken whiteboard script for the two-week delivery. | Whiteboard script | `02_SD/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/04_Scoping_Doc_To_Deployed_Agent_In_Two_Weeks.md` (also: `05_FDE_Delivery_and_Scoping/Delivery_Framework/INTERVIEW_SCRIPT.md`) |
+| Whiteboard: Scoping Doc to Deployed Agent in Two Weeks | Spoken whiteboard script for the two-week delivery. | Whiteboard script | `02_SD/Classic_Design_Walkthroughs/Handbook_Casebook/whiteboard_scripts/04_Scoping_Doc_To_Deployed_Agent_In_Two_Weeks.md` (also: `archive/retired-sources/05_FDE_Delivery_and_Scoping/Delivery_Framework/INTERVIEW_SCRIPT.md`) |
 | Delivering an Agent in Two Weeks with Enforced Gates | Lesson version of the two-week delivery, with role-gated stage gates. | Lesson | `01_CT/Consolidated_Lessons/T5.4_Casebook_Classic_AI_Designs/09_Delivering_an_Agent_in_Two_Weeks_with_Enforced_Gates.md` |
 | Prioritise AI Use Cases for a Large Enterprise | Pick the use case that survives the data, the regulator and the users, not the one that impresses. | Casebook (five sections) | `casebook/prioritize-ai-use-cases/casebook.md` |
 | Scale a Prototype to Production | Turn a prototype loved by 100 users into a system that serves 100,000. | Casebook (five sections) | `casebook/scale-prototype-to-production/casebook.md` |

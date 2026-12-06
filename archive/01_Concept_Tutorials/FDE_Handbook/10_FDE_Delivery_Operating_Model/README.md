@@ -10,13 +10,13 @@ The forward-deployed engineer's unit of work is the engagement. This module is w
 
 | # | Doc | What you get | Time |
 |---|---|---|---|
-| 1 | [A Day in the Life](../../../../01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/01_A_Day_In_The_Life.md) | The three lenses — technical, customer, team — through one day; why they are interdependent; the closing line | 20 min |
-| 2 | [End-to-End AI Delivery in Six Stages](../../../../01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/02_End_To_End_AI_Delivery_Six_Stages.md) | The six-stage story; do and do not; layered depth; a worked churn answer; the senior bar | 20 min |
-| 3 | [Scoping Doc to Production in Two Weeks](../../../../01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/03_Scoping_To_Production_In_Two_Weeks.md) | Why two weeks is an asset-reuse problem; the fourteen days; intake refusal; the gate/stage state machine; the accelerator library and reuse rate; Northwind Logistics | 40 min |
-| 4 | [Gates, Risks and Metrics](../../../../01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/04_Gates_Risks_Metrics.md) | The six gates and who signs; the three deny rules; two pairs of similar gates; risks as checks; the five metrics; when a real gate is still a rubber stamp; the process's own security bar | 35 min |
-| 5 | [Cross-Team Collaboration](../../../../01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/05_Cross_Team_Collaboration.md) | RACI; a tiered cadence; conflict resolved by data contracts and phasing; the repeatable model as the outcome | 20 min |
-| 6 | [Module Reference](../../../../01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/06_Module_Reference.md) | Every function in `src/delivery_framework` | reference |
-| 7 | [Coverage Map](../../../../01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/07_Coverage_Map.md) | What is proven vs described; the scale gap as a tenancy decision | 20 min |
+| 1 | [A Day in the Life](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/01_A_Day_In_The_Life.md) | The three lenses — technical, customer, team — through one day; why they are interdependent; the closing line | 20 min |
+| 2 | [End-to-End AI Delivery in Six Stages](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/02_End_To_End_AI_Delivery_Six_Stages.md) | The six-stage story; do and do not; layered depth; a worked churn answer; the senior bar | 20 min |
+| 3 | [Scoping Doc to Production in Two Weeks](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/03_Scoping_To_Production_In_Two_Weeks.md) | Why two weeks is an asset-reuse problem; the fourteen days; intake refusal; the gate/stage state machine; the accelerator library and reuse rate; Northwind Logistics | 40 min |
+| 4 | [Gates, Risks and Metrics](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/04_Gates_Risks_Metrics.md) | The six gates and who signs; the three deny rules; two pairs of similar gates; risks as checks; the five metrics; when a real gate is still a rubber stamp; the process's own security bar | 35 min |
+| 5 | [Cross-Team Collaboration](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/05_Cross_Team_Collaboration.md) | RACI; a tiered cadence; conflict resolved by data contracts and phasing; the repeatable model as the outcome | 20 min |
+| 6 | [Module Reference](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/06_Module_Reference.md) | Every function in `src/delivery_framework` | reference |
+| 7 | [Coverage Map](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/07_Coverage_Map.md) | What is proven vs described; the scale gap as a tenancy decision | 20 min |
 
 ## Functional rehearsal
 

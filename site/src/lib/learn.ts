@@ -20,7 +20,7 @@ import type {
 import { parseReading, type ReadingDocument } from './reading'
 import { parseExercise, type Exercise } from './exercise'
 import { studyTime, type StudyTime } from './study-time'
-import { CASEBOOK, CONCEPT_TUTORIALS, DELIVERY, INTERVIEW, LEARN, PRACTICE, START_HERE } from './repo-paths'
+import { CASEBOOK, CONCEPT_TUTORIALS, INTERVIEW, LEARN, START_HERE } from './repo-paths'
 import type { ModuleInput } from '@/components/learn/progress-model'
 
 /**
@@ -390,14 +390,15 @@ const SOURCE_NOTES: [prefix: string, note: string][] = [
   [`${CASEBOOK}/`, 'From the System Design Case Studies'],
   // Consolidated lessons that moved to interview/: no source note, as before the move.
   [`${INTERVIEW}/mock-interviews/`, ''],
-  // Moved Learn groups (Start Here, Production AI Engineering): every lesson was consolidated
-  // before its move, so no note. A later move that brings in a source with a note (FDE
-  // Handbook, topic guides…) needs a more specific prefix here; the longest prefix wins.
+  // Moved Learn groups: a consolidated lesson has no note, and a lesson keeps the note its old
+  // folder gave it. The longest prefix wins.
   [`${LEARN}/`, ''],
-  [`${PRACTICE}/Problem_Decomposition_Bank/`, 'From the Problem Decomposition Bank'],
-  [`${PRACTICE}/`, 'From the Practice Worksheets'],
-  [`${DELIVERY}/Delivery_Framework/`, 'From the FDE Delivery Framework'],
-  [`${DELIVERY}/`, 'From the FDE Delivery and Scoping Guides'],
+  // The FDE track lessons came from 05_FDE_Delivery_and_Scoping/FDE_Track/; the four
+  // consolidated modules of the forward-deployed track did not.
+  [`${LEARN}/forward-deployed-engineering/`, 'From the FDE Delivery and Scoping Guides'],
+  ...['customer-discovery', 'scoping-an-fde-project', 'delivery-stages-and-gates', 'adoption-and-impact'].map(
+    (m): [string, string] => [`${LEARN}/forward-deployed-engineering/forward-deployed/${m}/`, ''],
+  ),
   [`${START_HERE}/`, 'From the Start Here Guides'],
 ]
 

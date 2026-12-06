@@ -67,7 +67,7 @@ Three costs come with it:
 - **Hot keys.** One busy entity, such as a care home with 300 repeat prescriptions under one account key, loads a single partition. Choose the key at the level that needs ordering, here the prescription, not the account.
 - **Changing the partition count moves keys.** Most brokers map a key to a partition by hashing it against the partition count. Add partitions and some keys move, so for a while two consumers can hold events for one entity. Add partitions in a quiet period, or drain first.
 
-Partitioning orders delivery. It cannot fix events that left the producer out of order. A version number on each event, applied only when newer than the stored one, is the backstop. [Recovering half-finished work](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/reliability-performance-and-cost/01_Recovering_Half_Finished_Work.md) covers version checks.
+Partitioning orders delivery. It cannot fix events that left the producer out of order. A version number on each event, applied only when newer than the stored one, is the backstop. [Recovering half-finished work](../../../forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/recovering-half-finished-work.md) covers version checks.
 
 ## A replay tool, not a replay button
 
