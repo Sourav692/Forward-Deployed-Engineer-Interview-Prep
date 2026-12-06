@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Research &amp; Reflective Planners — An Interview Guide · Forward Deployed Prep</title>
+<meta name="description" content="How research planners divide work, adapt their plan, and control cost and runaway execution — a structured interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span>Learn</span><span>/</span><span>AI Engineering</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Agent Planning · Deep Research</div>
+    <h1>Deep Research &amp; Reflective Planners</h1>
+    <p class="standfirst">How research planners divide work, adapt their plan mid-flight, and control cost and runaway execution — and how to explain all three in a system-design interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>RAG &amp; Agents Engineering course</span>
+      <span>Last updated <b>30 Nov 2026</b></span>
+      <span>Read time <b>~14 min</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">Core idea — if you remember one thing</span>
+      <p>The planner controls how much work exists — so planner limits are also <em>cost and reliability controls</em>. A prompt can <em>ask</em> for a small plan; a limit enforced in code is what <em>guarantees</em> the run stays within a cap.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two ways to plan</a>
+      <a href="#s3"><span class="n">03</span> Design A · plan-and-execute</a>
+      <a href="#s4"><span class="n">04</span> Design B · reflective planner</a>
+      <a href="#s5"><span class="n">05</span> One run + failure cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> Explaining it in an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways &amp; self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: research can grow without warning</h2></div>
+        <p>Start from the request that kicks off the lesson:</p>
+        <div class="callout blue">
+          <span class="lbl">The example task</span>
+          <p>“Research how different companies price GPU servers and write a short comparison.”</p>
+        </div>
+        <p>The system has to decide <strong>what</strong> to research, <strong>how many</strong> searches to run, <strong>how</strong> to organize the report, and <strong>when</strong> it has enough information. Nothing in that prompt bounds the work. A plan multiplies: each planned section may trigger several searches, each search may read a long page, every page read flows back through the model again.</p>
+        <p>In the lesson’s first version, <strong>one run made tens of searches and read more than 100,000 tokens</strong> — and the total became visible only after the bill arrived.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you let an agent do useful, open-ended research while keeping its work <strong>bounded, observable, and safe to stop</strong>?</p>
+        </div>
+        <p>The resolution runs through this whole page: <strong>the planner controls how much work exists, so planner limits are also cost and reliability controls.</strong> A prompt can ask for a small plan. A limit enforced in code is what guarantees the run stays within a cap.</p>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to plan research</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Design A</span>
+            <h3>Plan, then execute sections</h3>
+            <ul>
+              <li>The planner creates a report outline and marks which sections need research.</li>
+              <li>Each researched section is handled by a small, <strong>fixed workflow</strong>: create queries → search → write.</li>
+              <li>Section workflows run <strong>in parallel</strong>; completed sections are gathered and ordered into a report.</li>
+              <li>Introduction and conclusion are written <strong>after</strong> the sections, from the findings.</li>
+            </ul>
+            <p class="fitline">Best fit — the work splits into <b>known, mostly independent</b> pieces.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Design B</span>
+            <h3>Execute a step, reflect, and replan</h3>
+            <ul>
+              <li>The planner turns a question into a sequence of <strong>sub-questions</strong>.</li>
+              <li>A <strong>ReAct</strong> research agent handles one sub-question — it alternates reasoning and tool actions, such as web search.</li>
+              <li>After each step, a <strong>replanner</strong> sees the goal, completed work, and findings.</li>
+              <li>The replanner can <strong>stop with an answer</strong> or change the remaining plan.</li>
+            </ul>
+            <p class="fitline">Best fit — later steps <b>depend on what earlier steps discover</b>.</p>
+          </div>
+        </div>
+        <h3>Decision flow</h3>
+        <p class="muted">Choose the amount of flexibility the task needs:</p>
+        <ol>
+          <li>Break a broad request into research steps.</li>
+          <li>If steps are <strong>predictable and independent</strong>, run bounded section workflows in parallel.</li>
+          <li>If each result <strong>may change what to do next</strong>, run one research-agent step at a time and replan.</li>
+          <li>In <em>either</em> design, enforce step, search, and context limits <strong>in code</strong>.</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Section workflow (A)</th><th>Reflective planner (B)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What is one planned step?</strong></td><td>A report section with a research flag.</td><td>A sub-question to investigate.</td></tr>
+            <tr><td><strong>What runs inside it?</strong></td><td>A fixed query, search, and writing workflow.</td><td>A ReAct agent that chooses whether and how to search.</td></tr>
+            <tr><td><strong>How do steps run?</strong></td><td>In parallel across researched sections.</td><td>One at a time, with a replanning decision after each.</td></tr>
+            <tr><td><strong>Main advantage</strong></td><td>Predictable work and straightforward cost bounds.</td><td>Can stop early or adapt when evidence changes the next step.</td></tr>
+            <tr><td><strong>Main risk</strong></td><td>Does not reconsider the plan after writing a section.</td><td>Work and cost are less predictable; the loop needs a hard stop.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Design A: plan-and-execute with section workflows</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 215" role="img" aria-label="Design A: a planner produces an outline, code caps it, then Send fans out one bounded section builder per researched section in parallel, an append reducer gathers results, and the report is compiled">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- topic -->
+            <rect x="6" y="84" width="96" height="46" rx="8" class="dg-node"/>
+            <text x="54" y="111" text-anchor="middle" class="dg-label">topic</text>
+            <line x1="102" y1="107" x2="136" y2="107" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <!-- planner -->
+            <rect x="140" y="70" width="152" height="74" rx="8" class="dg-nodeA"/>
+            <text x="216" y="99" text-anchor="middle" class="dg-label" fill="#2F4BD8">planner</text>
+            <text x="216" y="117" text-anchor="middle" class="dg-label" fill="#2F4BD8">structured outline</text>
+            <!-- cap gate -->
+            <rect x="140" y="6" width="152" height="42" rx="8" class="dg-warn"/>
+            <text x="216" y="24" text-anchor="middle" class="dg-label" fill="#9A4A0A">cap in code:</text>
+            <text x="216" y="40" text-anchor="middle" class="dg-label" fill="#9A4A0A">validate + trim</text>
+            <line x1="216" y1="48" x2="216" y2="66" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrA)"/>
+            <!-- send -->
+            <line x1="292" y1="107" x2="334" y2="107" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <text x="313" y="97" text-anchor="middle" class="dg-label" fill="#2F4BD8">Send × n</text>
+            <!-- builders -->
+            <rect x="338" y="22" width="196" height="48" rx="8" class="dg-nodeA"/>
+            <text x="436" y="42" text-anchor="middle" class="dg-label" fill="#2F4BD8">section builder 1</text>
+            <text x="436" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">query → search → write</text>
+            <rect x="338" y="142" width="196" height="48" rx="8" class="dg-nodeA"/>
+            <text x="436" y="162" text-anchor="middle" class="dg-label" fill="#2F4BD8">section builder n</text>
+            <text x="436" y="180" text-anchor="middle" class="dg-label" fill="#2F4BD8">query → search → write</text>
+            <text x="436" y="115" text-anchor="middle" class="dg-label" fill="#8A90A0">parallel, bounded</text>
+            <!-- reducer -->
+            <line x1="534" y1="46" x2="572" y2="96" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="534" y1="166" x2="572" y2="120" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="576" y="78" width="146" height="60" rx="8" class="dg-node"/>
+            <text x="649" y="102" text-anchor="middle" class="dg-label">append reducer</text>
+            <text x="649" y="120" text-anchor="middle" class="dg-label">returns copies</text>
+            <line x1="722" y1="107" x2="756" y2="107" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="760" y="70" width="154" height="76" rx="8" class="dg-node"/>
+            <text x="837" y="96" text-anchor="middle" class="dg-label">compile report</text>
+            <text x="837" y="114" text-anchor="middle" class="dg-label">intro + conclusion</text>
+            <text x="837" y="132" text-anchor="middle" class="dg-label">written last</text>
+          </svg>
+          <figcaption>Design A — the planner decides candidate work items; the orchestrator creates one bounded branch per accepted item and joins the results.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Create a structured outline</h4>
+            <p>The planner first proposes planning queries, then searches and returns a <strong>structured outline</strong>. Each section has a name, a description, and a flag saying whether it needs research. The outline is structured data so <em>code</em> can inspect it, cap it, and route each section.</p>
+            <p class="small muted"><strong>Important boundary:</strong> the model proposes the plan; application code decides which parts are allowed to execute. <em>Interview signal:</em> mention schema validation and a code-enforced section limit before fan-out.</p>
+          </div>
+          <div class="step">
+            <h4>Run one nested section builder per researched section</h4>
+            <p>Each builder turns its section description into targeted queries, runs a fixed number of searches, keeps a bounded amount of text per result, and writes the section from those sources. This is a <strong>nested workflow</strong> — a compiled graph called as one node inside the larger report graph. Because sections are independent, the graph fans out one builder per section and collects results with an <strong>append reducer</strong>: parallel branches return updated copies and never mutate a shared section object.</p>
+            <p class="small muted"><strong>Trade-off:</strong> fixed work is easy to budget, but a section cannot decide to do more research or ask the planner to revise the outline.</p>
+          </div>
+          <div class="step">
+            <h4>Fan out dynamically with Send</h4>
+            <p>The number of sections is known only <em>after</em> the planner runs — a fixed graph edge can’t represent a branch count that changes per request. LangGraph’s <code>Send</code> starts one section-builder branch per allowed researched section at run time; the reducer gathers results and the report compiles in the planned order.</p>
+            <p class="small muted"><strong>Interview phrasing:</strong> “The planner decides the candidate work items; the orchestrator creates one bounded branch per accepted item and joins the results.”</p>
+          </div>
+          <div class="step">
+            <h4>Calculate the work before it runs</h4>
+            <p>For one researched section with the current settings: <code>2 queries × 3 results × 800 tokens</code> = <strong>4,800 source tokens</strong> per section before duplicate URLs are removed. The earlier settings allowed <code>3 × 6 × 4,000</code> = <strong>72,000</strong>. With at most 2 researched sections, that’s up to 9,600 kept tokens across builders. The example report makes at most <strong>6 searches</strong> (2 planning + 2 per section) and <strong>8 model calls</strong> (2 planning, 4 in builders, 2 for intro and conclusion).</p>
+          </div>
+        </div>
+
+        <!-- ===== signature: cost calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>The cost model, before you run it</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old">First version (3×6×4000)</button>
+              <button type="button" id="p-new" class="on">Tightened (2×3×800)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-sec">Researched sections (code-capped) <output id="o-sec">2</output></label>
+                <input type="range" id="c-sec" min="1" max="6" value="2" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-q">Queries per section <output id="o-q">2</output></label>
+                <input type="range" id="c-q" min="1" max="6" value="2" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-r">Results kept per query <output id="o-r">3</output></label>
+                <input type="range" id="c-r" min="1" max="8" value="3" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-t">Tokens kept per result <output id="o-t">800</output></label>
+                <input type="range" id="c-t" min="200" max="4000" value="800" step="100">
+              </div>
+              <div class="fine">Planning overhead is fixed: 2 planning searches and 2 planning model calls. Introduction + conclusion add 2 model calls. Duplicate URLs are removed after the ceiling is computed — the ceiling is a worst case.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-tok">4,800</span> <small>SOURCE TOKENS / SECTION (WORST CASE, PRE-DEDUP)</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Max searches</div><div class="v" id="o-s">6</div></div>
+                <div class="out-cell"><div class="k">Model calls</div><div class="v" id="o-m">8</div></div>
+                <div class="out-cell"><div class="k">Tokens, all sections</div><div class="v" id="o-tt">9,600</div></div>
+                <div class="out-cell"><div class="k">× first version</div><div class="v" id="o-x">15×</div></div>
+              </div>
+              <div class="bench" id="o-bench">Budget = sections × queries × results × tokens/section. Count real executed searches in code and assert them against this limit at the end — <b>a planned count is not proof the run stayed within budget.</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout blue">
+          <span class="lbl">Cost model</span>
+          <p>sections × queries per section × results per query × tokens kept per result. Count model calls and tool calls separately.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Design B: a reflective, dynamic planner</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 235" role="img" aria-label="Design B: a planner creates sub-questions, a ReAct agent executes one at a time, findings are recorded, and a replanner either finishes with an answer or revises the remaining plan; a hard code-level step cap forces a stop">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="70" width="110" height="52" rx="8" class="dg-node"/>
+            <text x="61" y="92" text-anchor="middle" class="dg-label">research</text>
+            <text x="61" y="108" text-anchor="middle" class="dg-label">question</text>
+            <line x1="116" y1="96" x2="148" y2="96" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <rect x="152" y="70" width="140" height="52" rx="8" class="dg-nodeB"/>
+            <text x="222" y="92" text-anchor="middle" class="dg-label" fill="#0B7A5C">planner</text>
+            <text x="222" y="110" text-anchor="middle" class="dg-label" fill="#0B7A5C">sub-questions</text>
+            <line x1="292" y1="96" x2="324" y2="96" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="328" y="64" width="190" height="64" rx="8" class="dg-nodeB"/>
+            <text x="423" y="84" text-anchor="middle" class="dg-label" fill="#0B7A5C">ReAct agent</text>
+            <text x="423" y="100" text-anchor="middle" class="dg-label" fill="#0B7A5C">execute ONE step</text>
+            <text x="423" y="116" text-anchor="middle" class="dg-label" fill="#0B7A5C">(search if needed)</text>
+            <line x1="518" y1="96" x2="548" y2="96" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="552" y="70" width="140" height="52" rx="8" class="dg-node"/>
+            <text x="622" y="92" text-anchor="middle" class="dg-label">record step</text>
+            <text x="622" y="110" text-anchor="middle" class="dg-label">+ findings</text>
+            <line x1="692" y1="96" x2="716" y2="96" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <!-- replan diamond -->
+            <polygon points="800,34 894,96 800,158 706,96" class="dg-nodeB"/>
+            <text x="800" y="88" text-anchor="middle" class="dg-label" fill="#0B7A5C">replanner</text>
+            <text x="800" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">done, or revise</text>
+            <text x="800" y="120" text-anchor="middle" class="dg-label" fill="#0B7A5C">the plan?</text>
+            <!-- final -->
+            <rect x="700" y="196" width="170" height="34" rx="8" class="dg-node"/>
+            <text x="785" y="217" text-anchor="middle" class="dg-label">final answer</text>
+            <line x1="792" y1="158" x2="786" y2="192" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="748" y="180" class="dg-label" fill="#0B7A5C">done</text>
+            <!-- loop back -->
+            <path d="M 706 96 C 600 18, 426 6, 423 60" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrD)"/>
+            <text x="470" y="28" class="dg-label" fill="#0B7A5C">revised remaining steps</text>
+            <!-- cap -->
+            <rect x="320" y="182" width="290" height="46" rx="8" class="dg-warn"/>
+            <text x="465" y="200" text-anchor="middle" class="dg-label" fill="#9A4A0A">code cap: after 6 executed steps</text>
+            <text x="465" y="218" text-anchor="middle" class="dg-label" fill="#9A4A0A">return findings + incomplete</text>
+            <line x1="423" y1="128" x2="448" y2="178" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrC)"/>
+          </svg>
+          <figcaption>Design B — one research-agent step at a time, with a replanning decision after each and a hard stop enforced in code.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Give one sub-question to a ReAct research agent</h4>
+            <p>The planner makes a list of sub-questions; the executor hands the next one to a ReAct agent. The agent can use a web-extraction tool when it needs new evidence — but if earlier findings already answer the sub-question, it may not search at all. It returns the result for that one step, and the graph records it in the completed-step history. The example bounds page text to <strong>4,000 tokens per tool call</strong> and trims agent history to <strong>50,000 tokens</strong>.</p>
+            <p class="small muted"><strong>Trade-off:</strong> the agent can choose its effort and may save searches, but the total search count is less predictable than in the fixed section workflow.</p>
+          </div>
+          <div class="step">
+            <h4>Replan using the findings so far</h4>
+            <p>The replanner sees the original question, completed steps, and their findings, and returns one of two outcomes: a <strong>shorter or revised list of remaining steps</strong>, or the <strong>final response</strong>. For example, an initial plan may include “compile the answer” — if findings already cover the question, the replanner finishes without executing it. This feedback loop makes the plan dynamic: the next action depends on what the system has learned.</p>
+            <p class="small muted"><strong>Trade-off:</strong> adaptive stopping reduces wasted work, but run length can’t be known exactly until execution ends.</p>
+          </div>
+          <div class="step">
+            <h4>Enforce a hard step cap in the graph</h4>
+            <p>The example prompt asks the planner to make no more than <strong>5 steps</strong>. The code has a stronger guard: after <strong>6 executed steps</strong>, the replan node returns the findings so far instead of asking the model for another plan. The prompt limit guides model behavior; the code limit guarantees a stop even if the model ignores the prompt or keeps proposing more work.</p>
+            <p class="small muted">When the cap is reached, the response must <strong>say the run stopped without a final answer</strong> — it must not present partial findings as a complete answer.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Safety principle</span>
+          <p>Cap loops at the <strong>control-flow boundary</strong>, not only in natural-language instructions.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Walk through one run — and its failure cases</h2></div>
+
+        <h3>Report planner: bounded parallel sections</h3>
+        <ol>
+          <li><strong>Receive the topic</strong> — prepare planning queries and gather initial web results.</li>
+          <li><strong>Build an outline</strong> — return structured sections; identify which need research.</li>
+          <li><strong>Apply caps</strong> — keep at most the first two researched sections; count every search the code actually sends.</li>
+          <li><strong>Research in parallel</strong> — each section branch runs its fixed query → search → write workflow.</li>
+          <li><strong>Finish the report</strong> — gather sections in outline order, then write the introduction and conclusion from the completed research.</li>
+        </ol>
+        <p>The notebook’s report topic: <em>“How to build agentic AI systems: design patterns and current frameworks.”</em> Call-by-call, with two researched sections kept:</p>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>Model calls</th><th>Searches</th></tr></thead>
+          <tbody>
+            <tr><td>Planner writes planning queries</td><td class="num">1</td><td class="num">0</td></tr>
+            <tr><td>Planner searches, then plans sections</td><td class="num">1</td><td class="num">2</td></tr>
+            <tr><td>Two section builders: query and write for each</td><td class="num">4 (2 per section)</td><td class="num">4 (2 per section)</td></tr>
+            <tr><td>Introduction and conclusion from completed research</td><td class="num">2</td><td class="num">0</td></tr>
+            <tr><td>Compile sections in planned order</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td><strong>Total for this example</strong></td><td class="num"><strong>8</strong></td><td class="num"><strong>At most 6</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The introduction and conclusion are written <em>after</em> research, so they summarize the findings rather than the planner’s guess.</p>
+
+        <h3>Reflective planner: sequential steps with a replan decision</h3>
+        <ol>
+          <li><strong>Plan</strong> — turn the research question into sub-questions.</li>
+          <li><strong>Execute one</strong> — let a ReAct agent answer the next sub-question, using the search tool if needed.</li>
+          <li><strong>Record</strong> — append the completed step and its findings.</li>
+          <li><strong>Reassess</strong> — produce a final answer if enough is known, or return the remaining steps.</li>
+          <li><strong>Stop safely</strong> — after the code-level step cap, return the findings with an explicit <em>incomplete</em> status.</li>
+        </ol>
+        <p>The reflective notebook’s question asks who founded Microsoft, the founder’s hometown, and the history of both. The replanner often stops <em>before</em> a final “compile the answer” step, because the findings already cover the request. And the run can use <strong>fewer searches than executed steps</strong>: the ReAct agent searches only when previous findings don’t already answer the current step.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The planner proposes too many sections</div>
+            <span class="k">Risk</span>
+            <p class="small">More sections multiply searches, text, and model calls.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Validate the structured plan and trim it in code before creating branches.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Assert that actual search count and branch count stay within the configured bounds.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The replanner never finishes</div>
+            <span class="k">Risk</span>
+            <p class="small">It keeps asking for one more lookup — an unbounded loop.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The replan node stops after 6 executed steps, regardless of the model’s next suggestion.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Swap in a stub replanner that always proposes another step; assert exactly 6 completed steps and an incomplete response.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Search returns weak evidence or fails</div>
+            <span class="k">Source behavior</span>
+            <p class="small">Failed searches are dropped from a batch with a warning, so a section can be written from fewer sources than planned.</p>
+            <div class="row"><span class="k ctl">Source limitation</span>
+            <p class="small">Neither build checks whether a result is relevant or actually supports a claim.</p></div>
+            <div class="row"><span class="k ctl">Interview improvement</span>
+            <p class="small">Preserve source IDs, surface partial-search status, and check evidence support before calling the report complete.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Why use stubs for the cap test?</span>
+          <p>Stubs make the test deterministic and free from live model calls. The graph accepts either real components or test doubles — a test double can deliberately keep proposing more work, so the test exercises the exact failure the cap must prevent.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cap the plan in code.</b> The prompt asks for a small outline, then code keeps at most the first two researched sections before fan-out — with the notebook settings, that keeps the report’s search budget to at most six searches.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count real searches.</b> Record every query actually sent and assert the observed count against the configured limit at the end. A planned search count is not proof that the executed run stayed within budget.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Return copies from parallel branches.</b> Each section builder returns its updated section; branches do not mutate shared objects. The reducer gathers those returned values.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Bound agent context.</b> The research tool keeps at most 4,000 tokens of page text per call, and the agent trims history to 50,000 tokens. The first version allowed 127,000 tokens of page text per tool call.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Overrule an endless replanner.</b> After six executed steps, the replan node returns the findings so far instead of asking the model for another plan.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Prove the stop without a live model.</b> Use a stub executor that returns canned research and a stub replanner that always proposes “look up one more thing.” Run the graph until the code-level guard fires; assert exactly six completed steps and a response that clearly says the run stopped without a final answer. The graph builder accepts real or stub components, so the same control flow is testable without live model calls.</p></div>
+        <p class="muted small" style="margin-top:14px">Because web results change, test <strong>call order, search counts, context bounds, and stop behavior</strong> instead of comparing the report to fixed expected prose.</p>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain the design in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Clarify the job</h4><p>Is the task a report with independent sections, or research where each finding changes the next question?</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Choose the pattern</h4><p>Plan-and-execute with parallel section workflows for predictable independent work; a reflective planner when later steps depend on earlier evidence.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Bound the work</h4><p>Cap sections, searches, result count, page text, agent context, retries, and total steps — in code.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Track actual usage</h4><p>Count real tool calls and tokens per request; do not infer actual spend from the proposed plan.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Handle incomplete work honestly</h4><p>Distinguish a complete, evidence-backed report from a partial result caused by a cap or failed search.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Test the dangerous path</h4><p>Make a stub replanner continue forever and prove the graph stops at the exact configured limit.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Requirements</strong></td><td>Report quality, source freshness, latency target, budget, permitted sources, and whether partial output is acceptable.</td></tr>
+            <tr><td><strong>Control flow</strong></td><td>Structured plan, bounded fan-out, state updates, deterministic join, or execute-and-replan loop.</td></tr>
+            <tr><td><strong>Cost and scale</strong></td><td>Maximum sections × queries × results × kept tokens; concurrent branch limit; per-request model and tool usage.</td></tr>
+            <tr><td><strong>Reliability</strong></td><td>Timeouts, retries with limits, failed-tool status, duplicate searches, cancellation, and a code-enforced stop.</td></tr>
+            <tr><td><strong>Quality</strong></td><td>Source relevance, evidence-to-claim support, attribution, contradictory evidence, and an explicit insufficient-evidence outcome.</td></tr>
+            <tr><td><strong>Observability</strong></td><td>Plan version, completed step count, search count, tool failures, token use, latency, and final completion status.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Do not claim the source lesson implements all of these production controls. It demonstrates section/search/text caps, a step cap, and a cap test. Evidence validation, partial-result status, concurrency limits, retries, and operational metrics are useful interview extensions to <em>propose explicitly</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>The guide is backed by two hands-on notebooks from the course repository:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Planning agent deep research</h4>
+            <p class="small muted">The bounded parallel-sections design — structured outline, capped fan-out, cost math you can assert.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/02a_planning_agent_deep_research.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/mandatory/notebook/02a_planning_agent_deep_research.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Reflective dynamic planning agent</h4>
+            <p class="small muted">The execute-and-replan design — ReAct steps, replanning from findings, and the code-level step cap.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/02b_reflective_dynamic_planning_agent.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p07_advanced_agents/m25_planning_reflection_reasoning/optional/notebook/02b_reflective_dynamic_planning_agent.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>To run all notebooks as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages the notebook imports and set the API keys it requires.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Notebook runs issue <strong>live web searches and use your Tavily quota</strong>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with five lines</h2>
+          <ol>
+            <li>A planner’s output determines how much downstream work can happen.</li>
+            <li>Use a fixed nested workflow when cost and execution shape should be predictable.</li>
+            <li>Use a nested ReAct agent plus replanning when evidence should change what happens next.</li>
+            <li>Prompts guide the model; application code enforces hard limits. Count actual searches and bound source text, context, branches, and steps.</li>
+            <li>Stopping safely is not the same as producing a complete, verified answer.</li>
+          </ol>
+        </div>
+        <p class="muted" style="margin-top:8px">Parallelize independent sections; execute dependent research steps sequentially.</p>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the section planner need dynamic fan-out instead of one fixed edge per section?</summary>
+          <div class="a"><p>The planner decides at run time how many researched sections exist. The graph uses one <code>Send</code> per allowed section to start a builder, then an append reducer gathers results. Code must cap the plan <em>before</em> fan-out so the model cannot create unlimited branches.</p></div>
+        </details>
+        <details>
+          <summary>How many searches and model calls are in the example report, and why?</summary>
+          <div class="a"><p>At most <strong>6 searches</strong>: 2 for planning and 2 for each of 2 researched sections. <strong>8 model calls</strong> when the template introduction and conclusion are included: 2 for planning, 2 per researched section, and 1 each for the introduction and conclusion. These counts depend on the stated notebook settings and outline — they are not universal planner costs.</p></div>
+        </details>
+        <details>
+          <summary>What prevents an endless replan loop, and how would you test it?</summary>
+          <div class="a"><p>A code-level cap in the replan node stops after <strong>6 executed steps</strong> and returns the findings so far. To test it: use a stub executor and a replanner that always proposes one more step; assert exactly 6 completed steps and an explicit incomplete result — without any model calls.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Deep Research &amp; Reflective Planners · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics →</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var sec=document.getElementById('c-sec'),q=document.getElementById('c-q'),
+      r=document.getElementById('c-r'),t=document.getElementById('c-t');
+  var oSec=document.getElementById('o-sec'),oQ=document.getElementById('o-q'),
+      oR=document.getElementById('o-r'),oT=document.getElementById('o-t'),
+      oTok=document.getElementById('o-tok'),oS=document.getElementById('o-s'),
+      oM=document.getElementById('o-m'),oTT=document.getElementById('o-tt'),
+      oX=document.getElementById('o-x'),oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  var fmt=function(n){return n.toLocaleString('en-US');};
+  function render(){
+    var S=+sec.value,Q=+q.value,R=+r.value,T=+t.value;
+    oSec.textContent=S;oQ.textContent=Q;oR.textContent=R;oT.textContent=fmt(T);
+    var perSection=Q*R*T, total=S*perSection;
+    var searches=2+S*Q, models=2+2*S+2;
+    oTok.textContent=fmt(perSection);
+    oS.textContent=searches;
+    oM.textContent=models;
+    oTT.textContent=fmt(total);
+    oX.textContent=(perSection>0&&perSection!==72000)?(72000/perSection).toFixed(1)+'× old':(perSection===72000?'same':'—');
+    oBench.innerHTML='Budget = sections × queries × results × tokens/section = '
+      +S+' × '+Q+' × '+R+' × '+fmt(T)+' = <b>'+fmt(total)+' source tokens</b> (worst case, pre-dedup). '
+      +'Count real executed searches in code and assert them against this limit at the end — <b>a planned count is not proof the run stayed within budget.</b>';
+    pOld.classList.toggle('on',Q===3&&R===6&&T===4000);
+    pNew.classList.toggle('on',Q===2&&R===3&&T===800);
+  }
+  [sec,q,r,t].forEach(function(el){el.addEventListener('input',render);});
+  pOld.addEventListener('click',function(){q.value=3;r.value=6;t.value=4000;render();});
+  pNew.addEventListener('click',function(){q.value=2;r.value=3;t.value=800;render();});
+  render();
+})();
+</script>
+</body>
+</html>
