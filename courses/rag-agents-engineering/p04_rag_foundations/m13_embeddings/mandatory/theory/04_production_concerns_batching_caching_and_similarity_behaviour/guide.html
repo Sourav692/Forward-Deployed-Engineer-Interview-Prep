@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Production concerns: batching, caching and similarity behaviour — Forward Deployed Prep</title>
+<meta name="description" content="How an embedding cache keys vectors, why its namespace is part of correctness, and why indexing uses batched calls: an interview guide for lesson 4 of T5.4.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* first mechanism */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* second mechanism */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}code{white-space:normal;overflow-wrap:anywhere}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1100px){.crumbs .c-mid{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}.crumbs{gap:6px}.topbar .wrap{gap:8px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-mid">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide c-mid">/</span><span>T5.4<span class="c-wide"> Embeddings &amp; Model Selection</span></span><span class="c-wide">/</span><span class="c-wide">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.4 · Lesson 4</div>
+    <h1>Production concerns: batching, caching and similarity behaviour</h1>
+    <p class="standfirst">A cache makes re-indexing cost only the edit, and its namespace keeps two models’ vectors apart. This guide covers how an embedding cache keys vectors, five indexing runs traced through it, batched against per-chunk calls, and how to explain a nightly re-index in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.4 Embeddings &amp; Model Selection</b></span>
+      <span>Built on <b>LangChain cache-backed embeddings</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The cache key is <em>namespace plus a hash of the text</em>. Put the model name and dimensions in the namespace, or a model swap silently returns the old model’s vectors.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Cache and batch</a>
+      <a href="#s3"><span class="n">03</span> The embedding cache</a>
+      <a href="#s4"><span class="n">04</span> Batching</a>
+      <a href="#s5"><span class="n">05</span> Five runs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a re-index that finishes too fast</h2></div>
+        <p>Lessons 1 to 3 of T5.4 chose a metric, a model and its dimensions. This lesson is about running that choice every day: re-indexing as the handbook changes, without paying for the same vectors twice or mixing two models’ vectors in one index.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>The Larkspur team swaps embedding models and re-indexes the handbook. The job finishes in seconds, having sent none of the 12 chunks to the new model, and retrieval quality collapses. The cache answered every request with the old model’s vectors, because both models wrote to the same cache keys.</p>
+        </div>
+        <p>Every re-run of an indexing notebook, and every re-ingest after a change elsewhere in the pipeline, embeds the whole corpus again and pays for it again, for vectors identical to the ones you already had. A cache fixes the cost; set up carelessly, it breaks correctness.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Design the embedding step of a nightly re-index. How do you avoid paying for unchanged chunks, keep a model swap from mixing vector spaces, and keep a large corpus from taking hours?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two production concerns</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Concern A</span>
+            <h3>Caching: never pay twice</h3>
+            <ul>
+              <li>A key-value store wraps the embedding model.</li>
+              <li>Text it has seen comes back from the store.</li>
+              <li>Only new text reaches the model, and only new text is billed.</li>
+              <li>The namespace keeps two models’ vectors apart.</li>
+            </ul>
+            <p class="fitline">Saves: <b>repeat API calls</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Concern B</span>
+            <h3>Batching: one request, many texts</h3>
+            <ul>
+              <li><code>embed_documents</code> sends many texts in one request.</li>
+              <li><code>embed_query</code> sends one.</li>
+              <li>Looping the query method pays one round trip per chunk.</li>
+              <li>The two paths agree to numerical noise, not bit for bit.</li>
+            </ul>
+            <p class="fitline">Saves: <b>network round trips</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Index with <code>embed_documents</code></strong> in batches; use <code>embed_query</code> for questions.</li>
+          <li><strong>Wrap the model in a cache</strong> whose namespace names the model and its dimensions.</li>
+          <li><strong>Leave query caching off</strong>, the default: few questions repeat word for word.</li>
+          <li><strong>Decide where stale entries go</strong> before the store grows: expiry or a per-model namespace you can delete.</li>
+        </ol>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Concern A: the embedding cache</h2></div>
+        <p>LangChain’s cache-backed embeddings wrap an embedding model with a key-value store. Each lookup builds a key from the namespace and a hash of the text, so an entry matches only the exact text under the exact namespace.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 62 920 152" role="img" aria-label="One cache lookup: chunk text becomes a key made of the namespace plus the SHA-256 hash of the text. If the key is in the store, the vector comes back with no API call. If not, the embedding model is called and billed, the vector is written to the store, then returned.">
+            <defs>
+              <marker id="cG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="cI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="cN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="72" width="110" height="60" rx="8" class="dg-node"/>
+            <text x="61" y="106" text-anchor="middle" class="dg-label">chunk text</text>
+            <line x1="116" y1="102" x2="142" y2="102" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#cG)"/>
+            <!-- "+ sha256 of text" 16 => 139.2 -->
+            <rect x="146" y="72" width="200" height="60" rx="8" class="dg-nodeA"/>
+            <text x="246" y="97" text-anchor="middle" class="dg-label" fill="#2F4BD8">key = namespace</text>
+            <text x="246" y="115" text-anchor="middle" class="dg-label" fill="#2F4BD8">+ sha256 of text</text>
+            <line x1="346" y1="102" x2="376" y2="102" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#cI)"/>
+            <!-- "the store?" -->
+            <rect x="380" y="72" width="150" height="60" rx="8" class="dg-node"/>
+            <text x="455" y="97" text-anchor="middle" class="dg-label">key in</text>
+            <text x="455" y="115" text-anchor="middle" class="dg-label">the store?</text>
+            <!-- yes -->
+            <line x1="530" y1="102" x2="762" y2="102" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#cI)"/>
+            <text x="646" y="92" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes: no API call</text>
+            <!-- vector -->
+            <rect x="766" y="72" width="146" height="60" rx="8" class="dg-node"/>
+            <text x="839" y="106" text-anchor="middle" class="dg-label">vector</text>
+            <!-- no -->
+            <path d="M 455 132 L 455 180 L 562 180" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#cN)"/>
+            <text x="476" y="164" text-anchor="middle" class="dg-label" fill="#0B7A5C">no</text>
+            <!-- "embedding model" 15 => 132 -->
+            <rect x="566" y="152" width="170" height="56" rx="8" class="dg-nodeB"/>
+            <text x="651" y="175" text-anchor="middle" class="dg-label" fill="#0B7A5C">embedding model</text>
+            <text x="651" y="193" text-anchor="middle" class="dg-label" fill="#0B7A5C">billed</text>
+            <path d="M 736 180 L 839 180 L 839 136" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#cN)"/>
+            <text x="800" y="204" text-anchor="middle" class="dg-label" fill="#0B7A5C">write to store</text>
+          </svg>
+          <figcaption>One cache lookup. Only a miss reaches the billed model.</figcaption>
+        </figure>
+
+        <h3>The five settings, as the notebook sets them</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>In the notebook</th><th>Why it matters</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Underlying model</strong></td><td><code>text-embedding-3-small</code></td><td>The model that is called, and billed, on a miss</td></tr>
+            <tr><td><strong>Store</strong></td><td>A local file store in a folder</td><td>One file per vector; any other byte store, such as Redis, can serve a cache shared between workers</td></tr>
+            <tr><td><strong>Namespace</strong></td><td>A fixed label, <code>exercise</code> (the lesson 1 notebook uses the model name)</td><td>Keeps two models’ vectors under different keys, if the label names the model</td></tr>
+            <tr><td><strong>Key encoder</strong></td><td>SHA-256</td><td>The default, SHA-1, raises a warning</td></tr>
+            <tr><td><strong>Query caching</strong></td><td>Off, the default</td><td>Few questions repeat word for word</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>A fixed label such as <code>exercise</code> keeps the demo’s keys apart from other caches, but it does not change when the model does. The rule this lesson uses is the model name <em>and</em> its dimensions setting in the namespace, such as <code>text-embedding-3-small</code> at 1536.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Concern B: batching</h2></div>
+        <p>The document method sends many texts in one request, and the query method sends one. Looping the query method over a corpus pays one network round trip per chunk, and on a real corpus that is the difference between minutes and hours. We call this <strong>per-chunk round trips</strong>.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="Two ways to embed N chunks: a loop of embed_query makes one round trip per chunk; embed_documents sends many texts in one request. For the same text the two paths give vectors with cosine about 1.0 that are not bit-identical.">
+            <defs>
+              <marker id="dG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="dN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- row 1 -->
+            <rect x="6" y="14" width="120" height="56" rx="8" class="dg-node"/>
+            <text x="66" y="46" text-anchor="middle" class="dg-label">N chunks</text>
+            <line x1="126" y1="42" x2="162" y2="42" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#dG)"/>
+            <rect x="166" y="14" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="266" y="37" text-anchor="middle" class="dg-label">loop of</text>
+            <text x="266" y="55" text-anchor="middle" class="dg-label">embed_query</text>
+            <line x1="366" y1="42" x2="402" y2="42" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#dG)"/>
+            <rect x="406" y="14" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="506" y="37" text-anchor="middle" class="dg-label">one round trip</text>
+            <text x="506" y="55" text-anchor="middle" class="dg-label">per chunk</text>
+            <!-- row 2 -->
+            <rect x="6" y="128" width="120" height="56" rx="8" class="dg-node"/>
+            <text x="66" y="160" text-anchor="middle" class="dg-label">N chunks</text>
+            <line x1="126" y1="156" x2="162" y2="156" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#dN)"/>
+            <!-- "embed_documents" 15 => 132 -->
+            <rect x="166" y="128" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="266" y="151" text-anchor="middle" class="dg-label" fill="#0B7A5C">embed_documents</text>
+            <text x="266" y="169" text-anchor="middle" class="dg-label" fill="#0B7A5C">batched</text>
+            <line x1="366" y1="156" x2="402" y2="156" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#dN)"/>
+            <rect x="406" y="128" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="506" y="151" text-anchor="middle" class="dg-label" fill="#0B7A5C">many texts</text>
+            <text x="506" y="169" text-anchor="middle" class="dg-label" fill="#0B7A5C">in one request</text>
+            <!-- merge -->
+            <path d="M 606 42 L 630 42 L 630 86 L 652 86" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#dG)"/>
+            <path d="M 606 156 L 630 156 L 630 114 L 652 114" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#dN)"/>
+            <!-- "vectors for the same text" 25 => 204 -->
+            <rect x="656" y="56" width="258" height="88" rx="8" class="dg-node"/>
+            <text x="785" y="82" text-anchor="middle" class="dg-label">vectors for the same text</text>
+            <text x="785" y="100" text-anchor="middle" class="dg-label">cosine about 1.0</text>
+            <text x="785" y="118" text-anchor="middle" class="dg-label">not bit-identical</text>
+          </svg>
+          <figcaption>Index with the batched document method; the two paths agree to numerical noise.</figcaption>
+        </figure>
+
+        <p>The lesson 1 notebook of T5.4 runs both paths on the same six texts and compares the vectors:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Comparison</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cosine between the two vectors for the same text</strong></td><td>About 1.0: semantically identical</td></tr>
+            <tr><td><strong>Exact equality</strong></td><td>Not bit-identical: a batched request and a single request take different paths through the server</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Never compare vectors for equality</span>
+          <p>The difference is numerical noise. Never use exact equality to decide whether two vectors came from the same text; the cache’s hash of the text does that job. For an asymmetric model the two methods differ on purpose, which is one more reason to keep the two calls separate (lesson 3 of T5.4).</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Five indexing runs, and the failure cases</h2></div>
+        <p>The 12 chunks of the T5.1 interactive lab were run through the real cache-backed embeddings, with a SHA-256 key encoder, a local file store and a counting stand-in for the API (LangChain’s deterministic fake embedding, so the counts are exact and free):</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Run</th><th>Texts sent to the model</th><th>Keys in the store</th><th>What it shows</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Index the 12 chunks</strong></td><td class="num">12 of 12</td><td class="num">12</td><td>The first index costs what it would cost without a cache</td></tr>
+            <tr><td><strong>2. Index the same 12 again</strong></td><td>0 of 12, identical vectors</td><td class="num">12</td><td>Re-running is free for unchanged text</td></tr>
+            <tr><td><strong>3. Edit one chunk</strong> (“100 GB” to “200 GB”)</td><td class="num">1 of 12</td><td class="num">13</td><td>Re-indexing costs the edit; the pre-edit vector stays</td></tr>
+            <tr><td><strong>4. A second model under its own namespace</strong></td><td class="num">12 of 12</td><td class="num">25</td><td>A namespaced model swap pays once and mixes nothing</td></tr>
+            <tr><td><strong>5. A second model, both with no namespace</strong></td><td>0 of 12: every vector is the first model’s</td><td>12, shared by both</td><td>The second model gets the first model’s vectors with no error</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Shared namespace</div>
+            <span class="k">Risk</span>
+            <p class="small">The cache defaults to an empty namespace. After a model swap it returns the old model’s vectors: an index mixing two vector spaces, the silent mismatch from lesson 1 of T5.4.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Namespace the cache by model name and dimensions.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">A model swap should send every chunk to the new model, as run 4 does (12 of 12).</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Stale entries</div>
+            <span class="k">Risk</span>
+            <p class="small">Old entries stay until you clear them. After the one-chunk edit the store holds 13 keys, including the pre-edit vector.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Give the store a home you can delete or expire.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Expire on a schedule, or delete a namespace when its model is retired.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Per-chunk round trips</div>
+            <span class="k">Risk</span>
+            <p class="small">Looping <code>embed_query</code> over the corpus pays one network round trip per chunk.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Index with batched <code>embed_documents</code>.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Compare by cosine, never exact equality: the two paths are not bit-identical.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: the Larkspur nightly re-index</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Namespace the cache by model and dimensions</b>, such as <code>text-embedding-3-small</code> at 1536. A model swap then starts a fresh set of keys.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Embed in batches</b> with the document method, never a loop of single calls.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Expect only edited chunks to reach the model.</b> After a one-chunk edit, 1 of 12 texts is billed. When T5.3’s chunking changes only some chunks, only those are embedded again.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Expire the store</b> on a schedule, or delete a namespace when its model is retired, to clear stale entries.</p></div>
+        <div class="choice"><span class="tick">5</span><p><b>Use a shared byte store</b>, such as Redis, once more than one worker indexes.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Key on the text’s hash.</b> Unchanged text hits the cache, and only edits are billed.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat the namespace as part of correctness.</b> Model name and dimensions, never the empty default.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use SHA-256 as the key encoder.</b> The SHA-1 default raises a warning.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Leave query caching off.</b> Few questions repeat word for word.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Batch the index, single-call the question.</b> The document method for chunks, the query method for questions.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count calls with a deterministic fake.</b> A counting stand-in gives exact, free numbers for what reaches the model.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the cost</h4><p>Every re-run re-embeds the whole corpus and pays again for identical vectors.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Describe the cache</h4><p>A byte store keyed on namespace plus a SHA-256 hash of the text; only misses reach the model.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Trace the edit</h4><p>One chunk changed: 1 of 12 texts sent, 13 keys stored, the old vector still there.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the trap</h4><p>A shared empty namespace: 0 of 12 sent after a model swap, two vector spaces in one index.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Batch the index</h4><p><code>embed_documents</code> for chunks; a loop of <code>embed_query</code> pays a round trip per chunk.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Operate it</h4><p>Expire the store or delete retired namespaces; move to a shared byte store for several workers.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cost control</strong></td><td>Hash-keyed cache, so a re-index pays for edited chunks only.</td></tr>
+            <tr><td><strong>Correctness</strong></td><td>Namespace by model and dimensions; the empty default mixes vector spaces with no error.</td></tr>
+            <tr><td><strong>Throughput</strong></td><td>Batched document calls instead of per-chunk round trips.</td></tr>
+            <tr><td><strong>Numerical behaviour</strong></td><td>Batched and single vectors agree at cosine about 1.0 but are not bit-identical.</td></tr>
+            <tr><td><strong>Operations</strong></td><td>Stale entries, expiry, and a shared byte store such as Redis for several workers.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The five-run counts come from a stand-in model: the real cache class with a deterministic fake embedding, so the counts are exact but timings and the real bill are not part of the replay. The batching comparison is the notebook’s description, since it ships without outputs; treat “about 1.0” as its claim and expect timing to vary with load. A file store is one machine’s cache, and its expiry policy is a decision you would propose, not one the lesson makes.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Embeddings deep dive</h4>
+            <p class="small muted">One text and one vector, batch embeddings, cosine similarity search and caching to avoid repeat API calls.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/04a_embeddings_deep_dive.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m13_embeddings/mandatory/notebook/04a_embeddings_deep_dive.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook calls the OpenAI embeddings API with your key. It writes its cache to a temporary folder, and the cache is discarded when the cell ends.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>An embedding cache keys each vector on namespace plus a hash of the text, so re-indexing after an edit pays only for the changed chunks. Old entries stay until you clear them.</li>
+            <li>Put the model name and dimensions in the cache namespace. The default empty namespace silently returns the old model’s vectors after a model swap.</li>
+            <li>Embed the corpus with batched <code>embed_documents</code>, not a loop of <code>embed_query</code>. The two paths differ by numerical noise: never compare vectors for exact equality.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why should an indexing job call embed_documents on a batch instead of looping embed_query, and why not compare the two outputs for exact equality?</summary>
+          <div class="a"><p><code>embed_documents</code> sends many texts in one request, while looping <code>embed_query</code> pays one network round trip per chunk, the difference between minutes and hours on a real corpus. The two paths return vectors that are semantically identical (cosine about 1.0) but not bit-identical, because they take different paths through the server. Deciding whether two vectors came from the same text is the cache’s job.</p></div>
+        </details>
+        <details>
+          <summary>You edit one of the 12 Larkspur chunks from 100 GB to 200 GB and re-index through the cache. How many texts reach the model, and how many keys are stored?</summary>
+          <div class="a"><p>One of 12 texts reaches the model, and the store holds 13 keys. The edited text hashes to a new key, and the pre-edit vector stays in the store, which grows until you clear it.</p></div>
+        </details>
+        <details>
+          <summary>After you swap embedding models, re-indexing sends zero texts to the model and retrieval quality collapses. What is wrong?</summary>
+          <div class="a"><p>Both models share the cache’s default empty namespace, so the cache returns the first model’s vectors for the second model’s requests. The index now mixes two vector spaces, with no error. Put the model name and its dimensions setting in the namespace.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T5.4: lesson 5 compares embedding models on a managed platform with automatic judges, and shows why one metric is not enough.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Production concerns: batching, caching and similarity behaviour · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -17,7 +17,7 @@ for (const f of files) {
   if (!/<title>[^<]+ — Forward Deployed Prep<\/title>/.test(html)) probs.push('title must be "<Lesson> — Forward Deployed Prep"')
   const dashes = (text.match(/—/g) || []).length; if (dashes > 2) probs.push(`em dashes in body: ${dashes} (max 2)`)
   const ban = [...new Set((text.match(BANNED) || []).map((s) => s.toLowerCase()))]; if (ban.length) probs.push('banned: ' + ban.join(', '))
-  for (const w of ['Databricks', 'TODO', 'TBD', 'XXX', 'Lorem']) if (text.includes(w)) probs.push('forbidden text: ' + w)
+  for (const w of ['Databricks', 'databricks', 'Unity Catalog', 'Genie', 'Mosaic AI', 'Lakehouse', 'TODO', 'TBD', 'XXX', 'Lorem']) if (text.includes(w)) probs.push('forbidden text: ' + w)
   if (/\bM\d{2}\b|Lesson \d{2}\.\d|Part [IVX]+\b/.test(text)) probs.push('course numbering left (M25 / Lesson 25.x / Part VII): ' + text.match(/\bM\d{2}\b|Lesson \d{2}\.\d|Part [IVX]+\b/)[0])
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]); const dup = ids.filter((x, i) => ids.indexOf(x) !== i); if (dup.length) probs.push('duplicate ids: ' + [...new Set(dup)].join(','))
   const load = html.replace(/<link[^>]+fonts\.(googleapis|gstatic)\.com[^>]*>/g, '').match(/<(?!a\b)\w+\b[^>]*\s(?:src|href|srcset|data)\s*=\s*["']?(?:https?:)?\/\/|url\(\s*["']?(?:https?:)?\/\/|@import/i)

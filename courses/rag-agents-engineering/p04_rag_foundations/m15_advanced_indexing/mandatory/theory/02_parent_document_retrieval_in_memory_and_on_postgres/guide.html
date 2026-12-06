@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent-document retrieval, in memory and on Postgres — Forward Deployed Prep</title>
+<meta name="description" content="How a parent-document retriever searches small children and returns their parents, how to size both, the silent failures in a custom docstore, and how to explain it in an interview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}code{white-space:normal;overflow-wrap:anywhere}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:900px){.crumbs .c-wide{display:none}}
+@media(max-width:600px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">RAG Foundations: Ingestion &amp; Indexing</span><span class="c-wide">/</span><span class="c-mid">T5.6</span><span class="c-wide">Advanced Indexing Strategies</span><span class="c-mid">/</span><span class="c-mid">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T5.6 · Lesson 2</div>
+    <h1>Parent-document retrieval, in memory and on Postgres</h1>
+    <p class="standfirst">Search small children, return the larger parent each one was cut from, and keep both halves of the index in step. This guide covers how the retriever turns ranked children into parents, how to size both, the silent failures in a hand-written docstore, and how to explain the design in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T5 RAG Foundations: Ingestion &amp; Indexing</b></span>
+      <span>Module <b>T5.6 Advanced Indexing Strategies</b></span>
+      <span>Lesson <b>2 of T5.6</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The child decides <em>what can be matched</em>; the parent decides <em>what the model reads and what each question costs</em>. Persist both halves together, or a restart returns nothing and raises no error.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Children and parents</a>
+      <a href="#s3"><span class="n">03</span> Index time</a>
+      <a href="#s4"><span class="n">04</span> Query time</a>
+      <a href="#s5"><span class="n">05</span> Sizes and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: the sharpest match cuts the answer</h2></div>
+        <p>Lesson 1 of T5.6 wrote a summary to serve as the search key. Parent-document retrieval gets a sharp key with no LLM call, by cutting the text into pieces of two sizes.</p>
+        <div class="callout blue">
+          <span class="lbl">The opening example</span>
+          <p>At a child size of 150 characters, the best match for the Larkspur refund question is a child that ends at “…as long as the account has used less”. Sent to the model alone, it gives the 30-day rule without the 100 GB condition.</p>
+        </div>
+        <p>Small chunks match sharply because one vector stands for one idea. The same smallness is what drops the condition that decides the answer. Parent-document retrieval keeps that sharp child as the key and sends its parent instead.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you keep small-chunk precision at search time while giving the model enough surrounding text to answer, without paying for the whole document on every question?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two sizes, two stores</h2></div>
+        <p>Parent-document retrieval splits along size instead of meaning. The vector store holds the children. The <strong>docstore</strong> holds the parents, keyed by id, and each child carries its parent’s id in its metadata (<code>doc_id</code> by default).</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">The child: search key</span>
+            <h3>Small chunk, embedded</h3>
+            <ul>
+              <li>Cut by <code>child_splitter</code> from each parent.</li>
+              <li>Stored in the vector store with its parent’s <code>doc_id</code>.</li>
+              <li>Decides what a question can match.</li>
+            </ul>
+            <p class="fitline">Size it near <b>the length of the evidence</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">The parent: payload</span>
+            <h3>Larger chunk, returned</h3>
+            <ul>
+              <li>Cut by <code>parent_splitter</code>; without one, each original document is the parent.</li>
+              <li>Stored in the docstore under a <code>uuid</code>.</li>
+              <li>Decides what the model reads and what each question costs.</li>
+            </ul>
+            <p class="fitline">Size it near <b>a section</b>.</p>
+          </div>
+        </div>
+        <h3>The two shapes in notebook 02a</h3>
+        <p>Notebook 02a runs both shapes on two LangChain blog posts:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>Parents</th><th>What comes back</th></tr></thead>
+          <tbody>
+            <tr><td>Only <code>child_splitter</code> at 400</td><td>The two whole posts; the docstore lists two keys</td><td>Every answer arrives as a full post</td></tr>
+            <tr><td><code>parent_splitter</code> at 2000, <code>child_splitter</code> at 400</td><td>2,000-character sections, ten of them for these two posts</td><td>A section, fed to a <code>RetrievalQA</code> “stuff” chain</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The ten sections were counted by rerunning the splitter.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Index time: add_documents splits and keeps the books</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="Index time: a 2,184-character handbook page is split by a 600-character parent splitter into 5 parents with a uuid each, stored in the docstore; each parent is split by a 150-character child splitter into 19 children carrying doc_id, stored in the vector store">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="20" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="86" y="43" text-anchor="middle" class="dg-label">handbook page</text>
+            <text x="86" y="61" text-anchor="middle" class="dg-label">2,184 characters</text>
+            <line x1="166" y1="48" x2="206" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="210" y="20" width="220" height="56" rx="8" class="dg-nodeB"/>
+            <text x="320" y="43" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">parent_splitter, 600</text>
+            <text x="320" y="61" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">5 parents, a uuid each</text>
+            <line x1="430" y1="48" x2="666" y2="48" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="670" y="20" width="244" height="56" rx="8" class="dg-nodeB"/>
+            <text x="792" y="43" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">docstore</text>
+            <text x="792" y="61" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">uuid → parent</text>
+            <line x1="320" y1="76" x2="320" y2="118" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="210" y="122" width="220" height="56" rx="8" class="dg-nodeA"/>
+            <text x="320" y="145" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">child_splitter, 150</text>
+            <text x="320" y="163" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">19 children + doc_id</text>
+            <line x1="430" y1="150" x2="666" y2="150" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <text x="548" y="140" text-anchor="middle" class="dg-label">doc_id = parent uuid</text>
+            <rect x="670" y="122" width="244" height="56" rx="8" class="dg-nodeA"/>
+            <text x="792" y="145" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">vector store</text>
+            <text x="792" y="163" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">child embeddings</text>
+          </svg>
+          <figcaption>Indexing the Larkspur page at child 150 and parent 600; the counts are the lab’s.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Split the page into parents</h4>
+            <p><code>ParentDocumentRetriever.add_documents</code> runs the <code>parent_splitter</code> first. At 600 characters the 2,184-character Larkspur page becomes 5 parents, and each gets a <code>uuid</code> as its docstore key.</p>
+          </div>
+          <div class="step">
+            <h4>Split each parent into children</h4>
+            <p>The <code>child_splitter</code> at 150 cuts the parents into 19 children. Every child carries its parent’s id in <code>doc_id</code>, and only the children are embedded.</p>
+          </div>
+          <div class="step">
+            <h4>Write both halves</h4>
+            <p>Parents go to the docstore, children to the vector store. The docstore is any <code>BaseStore</code>: four methods, <code>mget</code>, <code>mset</code>, <code>mdelete</code> and <code>yield_keys</code>.</p>
+            <p class="small muted"><strong>Trade-off:</strong> the notebooks use <code>InMemoryStore</code>, which disappears when the process stops, while a vector store such as Chroma can persist on disk.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Query time: ranked children become a short list of parents</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 210" role="img" aria-label="Query time: search the 19 children, collect parent ids in rank order without repeats, fetch them with one docstore.mget call, drop any id the docstore did not return, and send about 203 tokens to the model">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="40" width="200" height="74" rx="8" class="dg-nodeA"/>
+            <text x="106" y="63" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">1 search children</text>
+            <text x="106" y="81" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">#5 (0.630)</text>
+            <text x="106" y="99" text-anchor="middle" class="dg-label" style="fill:#2F4BD8">#2 (0.190)</text>
+            <line x1="206" y1="77" x2="236" y2="77" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="240" y="40" width="200" height="74" rx="8" class="dg-node"/>
+            <text x="340" y="63" text-anchor="middle" class="dg-label">2 parent ids</text>
+            <text x="340" y="81" text-anchor="middle" class="dg-label">rank order, no repeats</text>
+            <text x="340" y="99" text-anchor="middle" class="dg-label">P2, then P1</text>
+            <line x1="440" y1="77" x2="470" y2="77" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <rect x="474" y="40" width="200" height="74" rx="8" class="dg-nodeB"/>
+            <text x="574" y="63" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">3 docstore.mget</text>
+            <text x="574" y="81" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">one call, one value</text>
+            <text x="574" y="99" text-anchor="middle" class="dg-label" style="fill:#0B7A5C">per id, same order</text>
+            <line x1="674" y1="77" x2="704" y2="77" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrE)"/>
+            <rect x="708" y="40" width="206" height="74" rx="8" class="dg-node"/>
+            <text x="811" y="63" text-anchor="middle" class="dg-label">4 drop missing ids</text>
+            <text x="811" y="81" text-anchor="middle" class="dg-label">model reads about</text>
+            <text x="811" y="99" text-anchor="middle" class="dg-label">203 tokens</text>
+            <line x1="811" y1="114" x2="811" y2="150" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrC)"/>
+            <rect x="600" y="154" width="314" height="48" rx="8" class="dg-node"/>
+            <text x="757" y="174" text-anchor="middle" class="dg-label">missing parent: removed with no</text>
+            <text x="757" y="191" text-anchor="middle" class="dg-label">error, looks like an empty result</text>
+          </svg>
+          <figcaption>The refund question at child 150 and parent 600, top 2 children as in the lab.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Similarity search over the children</h4>
+            <p>The question is compared with the 19 children only. Child #5 ranks first (0.630 in the lab), the one that ends at “…as long as the account has used less”. Child #2, about billing cycles, ranks second (0.190).</p>
+          </div>
+          <div class="step">
+            <h4>Parent ids in rank order, without repeats</h4>
+            <p>The retriever reads each child’s <code>doc_id</code> in rank order and skips an id it has already seen. Two children from one parent yield that parent once. Here the list is P2 (from child #5), then P1 (from child #2).</p>
+          </div>
+          <div class="step">
+            <h4>One docstore.mget call</h4>
+            <p>The list of ids goes to the docstore in one call. The contract is one value per id, in the same order, with nothing for an id the store does not hold. P2 comes back at about 131 tokens with the whole refund sentence, P1 at about 72.</p>
+          </div>
+          <div class="step">
+            <h4>Missing parents dropped</h4>
+            <p>Any id the docstore did not return is removed without an error. Here both parents exist, and the model reads about 203 tokens in place of the two children. Across the three golden questions that averages 206 tokens, against 53 for the children alone.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Where silent failures hide</span>
+          <p>Stage 4. A missing parent and an empty result look the same to the caller.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Choosing sizes, and the failure cases</h2></div>
+        <p>The <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/theory/02_parent_document_retrieval_in_memory_and_on_postgres/interactive/search-small-return-large-lab.html" target="_blank" rel="noopener">interactive lab</a> runs a port of <code>ParentDocumentRetriever</code> on the Larkspur page with TF-IDF standing in for embeddings and the top 2 children per question, as in the T5.1 baseline. On all 242 slider settings and all three golden questions it returns the same children, scores and parents as the real retriever (<code>InMemoryVectorStore</code> with scikit-learn TF-IDF vectors): 0 mismatches, scores within 2e-16.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Child / parent</th><th>Children, parents</th><th>Whole answers: children only</th><th>Whole answers: parents</th><th>Mean tokens: children / parents</th></tr></thead>
+          <tbody>
+            <tr><td class="num">150 / 600</td><td class="num">19, 5</td><td class="num">0 of 3</td><td class="num">3 of 3</td><td class="num">53 / 206</td></tr>
+            <tr><td class="num">150 / 400</td><td class="num">19, 8</td><td class="num">0 of 3</td><td class="num">2 of 3</td><td class="num">53 / 155</td></tr>
+            <tr><td class="num">200 / 800</td><td class="num">16, 4</td><td class="num">1 of 3</td><td class="num">3 of 3</td><td class="num">79 / 182</td></tr>
+            <tr><td class="num">400 / 2000 (02a)</td><td class="num">9, 2</td><td class="num">2 of 3</td><td class="num">3 of 3</td><td class="num">165 / 478</td></tr>
+            <tr><td class="num">400 / whole page</td><td class="num">8, 1</td><td class="num">2 of 3</td><td class="num">3 of 3</td><td class="num">164 / 546</td></tr>
+            <tr><td class="num">400 / 400</td><td class="num">8, 8</td><td class="num">2 of 3</td><td class="num">2 of 3</td><td class="num">164 / 164</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">“Children only” is plain chunking at the child size: the same two matches sent as they are. Tokens use the four-characters-per-token rule.</p>
+        <ul>
+          <li><strong>Small children match sharply and cut answers.</strong> At 150, child #5 is the best match for the refund question and stops before the 100 GB condition. Its parent holds the whole sentence.</li>
+          <li><strong>A parent boundary can cut an answer too.</strong> With parents of 400 characters, the outage answer (“The credits are not added automatically. You claim them…”) falls across two parents, and no child size gets it back whole.</li>
+          <li><strong>Parents cost tokens on every question.</strong> The notebook’s 2,000-character parents return most of this short page: 478 tokens on average against 165 for the children. With no parent splitter, every question costs 546 tokens, the whole page.</li>
+          <li><strong>Children from one parent return it once.</strong> At 200 / 800 both outage matches come from the same parent, and the model reads it once, at 196 tokens.</li>
+          <li><strong>A parent no larger than its child is plain chunking.</strong> At 400 / 400 each parent yields one child identical to itself, and the two columns match.</li>
+        </ul>
+        <div class="callout blue">
+          <span class="lbl">Across every setting</span>
+          <p>Across the 217 settings where parents are larger than children, the children alone contain the whole answer in 394 of the 651 question and setting pairs; their parents contain it in 613. Size the child near the length of the evidence (the refund sentence is 141 characters) and the parent near a section, then check on the golden set that no parent boundary cuts an answer.</p>
+        </div>
+
+        <h3>Moving to Postgres, and three defects to check first</h3>
+        <p>A restart with an in-memory docstore leaves children whose parents are gone, and <code>invoke</code> returns nothing for them, without an error. We call these <strong>orphaned children</strong>. Optional notebook 02b moves both halves into Postgres: <code>PGVector</code> for the children and a custom <code>PostgresStore</code> that keeps each parent as JSONB in a <code>docstore</code> table. Check its store before you copy it:</p>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Unordered mget</div>
+            <span class="k">Risk</span>
+            <p class="small">The contract is one value per key, in key order, with <code>None</code> for a missing key. 02b returns rows in database order and skips missing keys, so the best parent can arrive second.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Return parents in key order; <code>MultiVectorRetriever</code> relies on it to keep them ranked.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Silent store error</div>
+            <span class="k">Risk</span>
+            <p class="small">Every method logs exceptions and carries on; <code>mget</code> then returns an empty list. A database outage looks like a question with no context.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Raise on errors in a docstore you write yourself.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Run-minted ids</div>
+            <span class="k">Risk</span>
+            <p class="small">As in T5.5, <code>add_documents(docs, ids=None)</code> gives every parent a fresh <code>uuid4</code> on each call. Running ingestion twice stores every parent and child twice.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass stable ids, one per parent after the parent splitter, and delete a document’s children and parents together when it changes.</p></div>
+          </div>
+        </div>
+        <p class="muted small">The three defects come from reading the store’s code; the lesson did not reproduce them against a database.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Children near the evidence.</b> The refund sentence is 141 characters, and children of 150 to 200 match it sharply.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Parents near a section.</b> 600 or 800 keeps all three golden answers whole; 400 cuts the outage answer.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Persist both halves.</b> An in-memory docstore beside a persisted vector store produces orphaned children after a restart.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write a docstore that honours the contract.</b> Return parents in key order and raise on errors.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Give parents stable ids.</b> Delete a page’s children and parents together when it changes, so re-ingestion does not duplicate every chunk.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the trade-off</h4><p>Small chunks match sharply and cut answers; large chunks answer and blur the match.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Split by size</h4><p>Children as keys in the vector store, parents as payloads in a docstore, joined by <code>doc_id</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Walk the query</h4><p>Search children, collect parent ids in rank order without repeats, one <code>mget</code>, drop missing ids.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Size both with data</h4><p>Child near the evidence, parent near a section, then check that no parent boundary cuts an answer.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Price the parents</h4><p>Parents cost tokens on every question: 206 against 53 on average at 150 / 600.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Make the store durable</h4><p>Persist both halves, keep <code>mget</code> ordered, surface errors and use stable ids.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Data model</strong></td><td>Children in the vector store, parents in a <code>BaseStore</code>, the parent id in each child’s metadata.</td></tr>
+            <tr><td><strong>Sizing</strong></td><td>Child length against evidence length; parent length against section length; golden-set check for cut answers.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Tokens per question grow with the parent size, up to the whole page when there is no parent splitter.</td></tr>
+            <tr><td><strong>Durability</strong></td><td>In-memory docstore lost on restart; orphaned children return nothing.</td></tr>
+            <tr><td><strong>Correctness</strong></td><td><code>mget</code> key order, errors raised rather than logged, stable ids for re-ingestion.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The size table comes from a lab that uses scikit-learn TF-IDF on one 2,184-character page and three questions, with tokens estimated at four characters per token. An embedding model ranks children differently, so 150 / 600 says where to start testing, not which sizes win. “Answers whole” checks whether the returned text contains the golden sentence, not what the model then writes. The Postgres defects were read from code, not run.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Parent-document retrieval</h4>
+            <p class="small muted">Both shapes on two blog posts: whole posts as parents, then 2,000-character parents with 400-character children.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/02a_parent_document_retrieval.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/mandatory/notebook/02a_parent_document_retrieval.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Parent-document retriever on Postgres</h4>
+            <p class="small muted"><code>PGVector</code> for the children and a custom <code>PostgresStore</code> for the parents. Check its three defects first.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/optional/notebook/02b_parent_document_retriever_postgres.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p04_rag_foundations/m15_advanced_indexing/optional/notebook/02b_parent_document_retriever_postgres.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live model calls against your API keys, and the optional notebook needs a running Postgres database.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Parent-document retrieval searches small children and returns their larger parents from a docstore. Persist the docstore with the vectors, or a restart silently returns nothing.</li>
+            <li>Before copying a custom docstore, check that <code>mget</code> keeps key order, surfaces errors and uses stable ids, so ingestion does not duplicate every chunk.</li>
+            <li>Size the child near the length of the evidence and the parent near a section. Parents cost tokens on every question, and a parent boundary can still cut an answer.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>At query time, how does the parent-document retriever turn matching children into the text the model reads?</summary>
+          <div class="a"><p>It runs a similarity search over the children, collects their parent ids in rank order without repeats, fetches those parents with <code>docstore.mget</code>, and drops any id the docstore does not return. Children from one parent therefore return it once: at 200 / 800 both outage matches come from the same parent, and the model reads it once.</p></div>
+        </details>
+        <details>
+          <summary>At child size 150 and parent size 600, what does the model get for the refund question from the children alone, and what from their parents?</summary>
+          <div class="a"><p>The best child ends at “…as long as the account has used less”. Sent alone, it gives the 30-day rule without the 100 GB condition. Its parent holds the whole sentence. In the lab table the children answer 0 of 3 questions whole and the parents 3 of 3, at 53 against 206 tokens on average.</p></div>
+        </details>
+        <details>
+          <summary>After a restart, the retriever returns nothing for questions it answered before, and raises no error. What happened?</summary>
+          <div class="a"><p>The docstore was an <code>InMemoryStore</code>, which disappears when the process stops, while the vector store persisted the children. <code>invoke</code> drops parent ids the docstore does not return, so every hit vanishes silently. Persist both halves, as notebook 02b does with <code>PGVector</code> and a Postgres docstore, after checking its <code>mget</code> order, error handling and ids.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T5.6: lesson 3, hierarchical indices, uses the larger unit earlier, to decide where to search before any chunk competes.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Parent-document retrieval · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>
