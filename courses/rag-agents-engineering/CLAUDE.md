@@ -164,3 +164,7 @@ Phases 0 to 6 turned the 45-module v1 course into the 46-module v2 course in par
 - `uv run pytest -q`: offline, no API keys needed.
 - `uv run python scripts/check_links.py`: every relative link in Markdown and notebook markdown resolves.
 - CI (`.github/workflows/ci.yml`) runs the tests, rebuilds, and fails if the build changes or adds any file.
+
+## Interview guides
+
+Every theory lesson folder (`<pNN>/<mNN>/<mandatory|optional>/theory/<NN_slug>/`) holds a `guide.html` beside its README: the lesson's interview guide on the site. A new theory lesson ships its guide in the same PR, and a changed lesson gets its guide updated. Build it with the `fdp-lesson-page-builder` skill; the full rules are under "Content pipeline" in the repository root `CLAUDE.md`.
