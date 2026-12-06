@@ -2814,7 +2814,7 @@ export const INTERVIEW_ROUNDS: InterviewRound[] = [
     planned: 'a timed build with an AI pair, reviewing and testing generated code, and explaining your checks',
   },
   {
-    slug: 'archive/ai-system-design',
+    slug: 'ai-system-design',
     title: 'AI System Design',
     summary: 'An end-to-end AI system on a whiteboard: retrieval, agents, evaluation, scale, security and cost.',
     format: '45 to 60 minutes, whiteboard',

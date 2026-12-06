@@ -199,6 +199,9 @@ export function buildTable(files = trackedFiles()) {
     byDir.set(d, [...(byDir.get(d) ?? []), f])
   }
   const filesUnder = (dir) => files.filter((f) => under(f, dir))
+  // A move PR leaves a stub README.md in each top-level folder it empties (plan step 3); it
+  // stays where it is until Part D deletes it.
+  const isStub = (f) => CONTENT_ROOTS.some((r) => f === `${r}/README.md` && filesUnder(r).length === 1)
 
   /** file → { to, area, why } */
   const moves = new Map()
@@ -209,7 +212,7 @@ export function buildTable(files = trackedFiles()) {
   const renamed = new Map()
 
   const claim = (file, to, area, why) => {
-    if (isPlaced(file)) return
+    if (isPlaced(file) || isStub(file)) return
     const had = moves.get(file)
     if (had) {
       if (had.to !== to) conflicts.push(`${file}: ${had.area} puts it at ${had.to}; ${area} wanted ${to}`)
@@ -307,9 +310,6 @@ export function buildTable(files = trackedFiles()) {
   claimTree(SD_COURSE, `courses/${STAFF_TRACK}`, STAFF_TRACK, 'course source (decision 6)')
 
   // Files that are not sources: stem siblings, linked attachments, then whole-folder leftovers.
-  // A move PR leaves a stub README.md in each top-level folder it empties (plan step 3); it
-  // stays where it is until Part D deletes it.
-  const isStub = (f) => CONTENT_ROOTS.some((r) => f === `${r}/README.md` && filesUnder(r).length === 1)
   const leftovers = () => files.filter((f) => CONTENT_ROOTS.some((r) => under(f, r)) && !moves.has(f) && !isStub(f))
   for (const f of leftovers()) {
     const stem = posix.join(posix.dirname(f), stemOf(posix.basename(f)))
@@ -421,6 +421,9 @@ function apply(area, table) {
     const abs = join(REPO, data)
     const before = readFileSync(abs, 'utf8')
     const after = before.replace(/(['"`])([0-9A-Za-z_][^'"`\n]*?)(\/?)\1/g, (whole, q, p, slash) => {
+      // A bare word is an id, not a path: the round slug 'ai-system-design' shares its name
+      // with an archived top-level folder.
+      if (!p.includes('/') && !slash) return whole
       const to = mapPath(p)
       if (!to) return whole
       strings++
@@ -498,8 +501,9 @@ function selfTest() {
   assert.deepEqual(leftoverHome('00_Start_Here/CASE_STUDY_INDEX.xlsx', null), ['archive/00_Start_Here/CASE_STUDY_INDEX.xlsx', 'company-prep', 'unlisted file, archived'])
   // A stub README alone in an emptied folder stays put; beside other files it is archived.
   assert.equal(buildTable(['04_Behavioral_and_Leadership/README.md']).moves.has('04_Behavioral_and_Leadership/README.md'), false)
+  assert.equal(buildTable(['06_Coding_Round_Prep/README.md']).moves.has('06_Coding_Round_Prep/README.md'), false)
   assert.equal(buildTable(['07_Last_Day_Revision/README.md', '07_Last_Day_Revision/x.md']).moves.has('07_Last_Day_Revision/README.md'), true)
-  console.log('repo-layout self-test: 19 checks passed')
+  console.log('repo-layout self-test: 20 checks passed')
 }
 
 // ------------------------------------------------------------------ main
