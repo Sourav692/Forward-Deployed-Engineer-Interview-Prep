@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conditional edges and LLM nodes — Forward Deployed Prep</title>
+<meta name="description" content="How a router picks the next node, how a route fails loudly or silently, and what changes when a chat model runs inside a node: an interview guide for lesson 2 of T4.3.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A: first mechanism */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B: second mechanism */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1200px){.crumbs .c-track{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:440px){.crumbs .c-narrow{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-track">LLM Application Frameworks</span><span class="c-wide c-track">/</span><span class="c-wide">T4.3</span><span class="c-wide c-track">LangGraph Core: Graphs, State &amp; Control Flow</span><span class="c-wide">/</span><span class="c-narrow">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.3 · Lesson 2</div>
+    <h1>Conditional edges and LLM nodes</h1>
+    <p class="standfirst">A router function picks the next node, and LangGraph trusts whatever name it returns. This guide covers how a route fails loudly or silently, why a router’s writes vanish, what changes when a chat model runs inside a node, and how to explain the routing choice in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.3 LangGraph Core: Graphs, State &amp; Control Flow</b></span>
+      <span>Measured on <b>LangGraph 1.2.18</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Always pass the destination list: with it an unknown route <em>fails loudly</em>, without it the run ends silently with no answer and no error.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Edge and model node</a>
+      <a href="#s3"><span class="n">03</span> Conditional edges</a>
+      <a href="#s4"><span class="n">04</span> A chat model in a node</a>
+      <a href="#s5"><span class="n">05</span> Planted failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a router with a blind spot</h2></div>
+        <p>Lesson 1 of T4.3 followed the refund question through the Larkspur support graph and stopped at step 3, where a conditional edge read <code>route</code> and picked the billing handler. That step is where most routing bugs live.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A customer asks <em>Can I export my data after I cancel my plan?</em> It is a question about data: the customer wants the export page and the 30-day retention window. The graph sends it to billing, and the billing node answers from the cancellation page. Every step ran, nothing raised, and the answer is about the wrong thing.</p>
+        </div>
+        <p>The one-line reason: the router is plain code that checks its rules in order, and LangGraph trusts whatever name it returns.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A graph branches on a decision made at run time. How do you make a wrong route fail where you can see it, keep the routing step testable, and decide whether keywords or a model should make the call?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two moving parts: the route and the model call</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Mechanism A</span>
+            <h3>The conditional edge</h3>
+            <ul>
+              <li>After its source node finishes, LangGraph calls a router on the state.</li>
+              <li>The run goes to the node whose name the router returns.</li>
+              <li>Registered with the source node, the router and, optionally, the destination list.</li>
+              <li>The router only reads: its writes to state are thrown away.</li>
+            </ul>
+            <p class="fitline">Decides: <b>which node runs next</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Mechanism B</span>
+            <h3>A chat model inside a node</h3>
+            <ul>
+              <li>An ordinary node: reads the messages, calls the model, returns the reply.</li>
+              <li><code>add_messages</code> appends the reply under <code>messages</code>.</li>
+              <li>Three ways to run it: <code>invoke</code>, and <code>stream</code> in two modes.</li>
+              <li>No memory between <code>invoke</code> calls.</li>
+            </ul>
+            <p class="fitline">Decides: <b>what the answer says</b>, or the route label.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule: where the routing decision lives</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Router</th><th>Strength</th><th>Main risk</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Keyword rules in the router</strong></td><td>fast, free, testable without a model</td><td>rule-order capture; misses paraphrases</td></tr>
+            <tr><td><strong>Model label written by <code>classify</code></strong></td><td>handles meaning and paraphrase</td><td>a model call per question; labels drift with the prompt</td></tr>
+            <tr><td><strong>Fallback branch (<code>human</code>)</strong></td><td>turns a gap into a handoff</td><td>hides a rising miss rate unless you count it</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The three combine well: a model label, a router that reads it, and a fallback whose rate you count. Whichever decides, the edge still passes a destination list. With a model label, the model call sits in a node, where it can be retried and traced, and the edge stays testable without a model. T7.3 builds its routing workflow this way, and T9.3 does the same at a larger scale, routing each question between knowledge bases.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Mechanism A: conditional edges</h2></div>
+        <p><strong>A conditional edge is an edge whose target is chosen at run time: after its source node finishes, LangGraph calls a routing function on the state and goes to the node whose name it returns.</strong> A fixed edge always goes from A to B. The Larkspur router reads the words of the question and checks two rule sets in order, billing words first (<em>refund</em>, <em>cancel</em>, <em>plan</em>), then technical words (<em>outage</em>, <em>export</em>, <em>data</em>), with <code>human</code> as the fallback.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 300" role="img" aria-label="What LangGraph does with the name a router returns. If a destination list was passed and the name is in it, the node runs; if not in it, a KeyError is raised at run time. If no destination list was passed and a node has that name, it runs; otherwise a warning is logged and the run ends with no error, the silent dead end.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- router: "router returns" 14 => 124.8 -->
+            <rect x="6" y="120" width="150" height="60" rx="8" class="dg-node"/>
+            <text x="81" y="145" text-anchor="middle" class="dg-label">router returns</text>
+            <text x="81" y="163" text-anchor="middle" class="dg-label">a name</text>
+            <line x1="156" y1="150" x2="192" y2="150" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- d1: "list passed?" 12 => 110.4 -->
+            <rect x="196" y="120" width="170" height="60" rx="8" class="dg-node"/>
+            <text x="281" y="145" text-anchor="middle" class="dg-label">destination</text>
+            <text x="281" y="163" text-anchor="middle" class="dg-label">list passed?</text>
+            <!-- yes branch -->
+            <path d="M 366 135 L 400 135 L 400 70 L 436 70" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="418" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes</text>
+            <!-- no branch -->
+            <path d="M 366 165 L 400 165 L 400 230 L 436 230" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <text x="418" y="252" text-anchor="middle" class="dg-label">no</text>
+            <!-- K: "the list?" -->
+            <rect x="440" y="40" width="160" height="60" rx="8" class="dg-nodeA"/>
+            <text x="520" y="65" text-anchor="middle" class="dg-label" fill="#2F4BD8">name in</text>
+            <text x="520" y="83" text-anchor="middle" class="dg-label" fill="#2F4BD8">the list?</text>
+            <!-- M: "a node with" -->
+            <rect x="440" y="200" width="160" height="60" rx="8" class="dg-node"/>
+            <text x="520" y="225" text-anchor="middle" class="dg-label">a node with</text>
+            <text x="520" y="243" text-anchor="middle" class="dg-label">that name?</text>
+            <!-- K outcomes -->
+            <line x1="600" y1="60" x2="676" y2="30" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="630" y="34" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes</text>
+            <rect x="680" y="8" width="234" height="44" rx="8" class="dg-nodeA"/>
+            <text x="797" y="34" text-anchor="middle" class="dg-label" fill="#2F4BD8">node runs</text>
+            <line x1="600" y1="82" x2="676" y2="98" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="636" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">no</text>
+            <!-- "KeyError: 'humid'" 17 => 146.4 ; "loud, at run time" 17 -->
+            <rect x="680" y="74" width="234" height="52" rx="8" class="dg-nodeA"/>
+            <text x="797" y="96" text-anchor="middle" class="dg-label" fill="#2F4BD8">KeyError: 'humid'</text>
+            <text x="797" y="114" text-anchor="middle" class="dg-label" fill="#2F4BD8">loud, at run time</text>
+            <!-- M outcomes -->
+            <line x1="600" y1="220" x2="676" y2="194" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <text x="630" y="196" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="680" y="172" width="234" height="44" rx="8" class="dg-node"/>
+            <text x="797" y="198" text-anchor="middle" class="dg-label">node runs</text>
+            <line x1="600" y1="242" x2="676" y2="258" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <text x="636" y="270" text-anchor="middle" class="dg-label">no</text>
+            <!-- "warning logged, run ends" 24 => 196.8 -->
+            <rect x="680" y="236" width="234" height="58" rx="8" class="dg-node"/>
+            <text x="797" y="259" text-anchor="middle" class="dg-label">warning logged, run ends</text>
+            <text x="797" y="278" text-anchor="middle" class="dg-label">silent dead end</text>
+          </svg>
+          <figcaption>What happens to the name a router returns. Only the top branch can fail loudly.</figcaption>
+        </figure>
+
+        <h3>Routes from three routers</h3>
+        <p class="muted small">The notebook’s weather and comic-book routers rerun on LangGraph 1.2.18, with the lab’s Larkspur router beside them.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Router</th><th>Input</th><th>Route taken</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Comic books</td><td>Batman</td><td><code>node_dc</code></td><td>on the DC list</td></tr>
+            <tr><td>Comic books</td><td>avengers</td><td><code>node_marvel</code></td><td>on the Marvel list</td></tr>
+            <tr><td>Comic books</td><td>Venom</td><td><code>node_others</code></td><td>on neither list: the fallback</td></tr>
+            <tr><td>Weather</td><td>humid</td><td>none: <code>ValueError</code></td><td>the router raises for anything but rainy or sunny</td></tr>
+            <tr><td>Larkspur</td><td><em>Will I get credits after an outage?</em></td><td><code>technical</code></td><td><em>outage</em> is a technical word</td></tr>
+            <tr><td>Larkspur</td><td><em>Can I export my data after I cancel my plan?</em></td><td><code>billing</code></td><td><em>cancel</em> and <em>plan</em> match the billing rule first</td></tr>
+            <tr><td>Larkspur</td><td><em>Can I pay by bank transfer?</em></td><td><code>human</code></td><td>no rule matches</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Pass the destination list</h4>
+            <p>It turns a bad name into an exception, and it is what lets the drawn graph show its branches. A silent dead end returns a final state with no <code>answer</code>, and the error logs stay empty.</p>
+          </div>
+          <div class="step">
+            <h4>Keep the router read-only</h4>
+            <p>It runs between nodes, and LangGraph 1.2.18 throws away any change it makes to <code>state</code>. A retry counter or a reason for the route must be written by a node, such as <code>classify</code>, before the router runs.</p>
+          </div>
+          <div class="step">
+            <h4>Give the router a fallback</h4>
+            <p>The comic router’s <code>node_others</code> and Larkspur’s <code>human</code> turn a gap in the rules into a handoff instead of an error: <em>Can I pay by bank transfer?</em> reaches a person.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Mechanism B: a chat model inside a node</h2></div>
+        <p><strong>A node that calls a chat model is an ordinary node: it reads the messages from state, calls the model, and returns the reply under <code>messages</code> for <code>add_messages</code> to append.</strong> The chatbot notebook builds the smallest such graph: one <code>chatbot</code> node between <code>START</code> and <code>END</code>, on <code>gpt-4o-mini</code>. Its replies change from run to run; with a stub in place of the model, the same graph shows its mechanics exactly.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Two separate invoke calls on the chatbot graph. The first sends q1; the chatbot node calls the model, which reads q1 and the state returns q1 and reply 1. The second sends q2; the model reads q2 only, because nothing from the first call carries over. Passing history by hand sends 2n minus 1 messages on turn n; T4.4 adds a checkpointer instead.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- row 1; boxes w=180; widest "returns q1, reply 1" 19 => 160.8 -->
+            <rect x="6" y="20" width="180" height="56" rx="8" class="dg-node"/>
+            <text x="96" y="52" text-anchor="middle" class="dg-label">invoke(q1)</text>
+            <line x1="186" y1="48" x2="242" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="246" y="20" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="336" y="43" text-anchor="middle" class="dg-label" fill="#0B7A5C">chatbot node</text>
+            <text x="336" y="61" text-anchor="middle" class="dg-label" fill="#0B7A5C">gpt-4o-mini</text>
+            <line x1="426" y1="48" x2="482" y2="48" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <rect x="486" y="20" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="576" y="43" text-anchor="middle" class="dg-label" fill="#0B7A5C">model reads</text>
+            <text x="576" y="61" text-anchor="middle" class="dg-label" fill="#0B7A5C">[q1]</text>
+            <line x1="666" y1="48" x2="722" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="726" y="20" width="188" height="56" rx="8" class="dg-node"/>
+            <text x="820" y="43" text-anchor="middle" class="dg-label">state returned</text>
+            <text x="820" y="61" text-anchor="middle" class="dg-label">q1, reply 1</text>
+            <!-- divider -->
+            <line x1="6" y1="104" x2="914" y2="104" stroke="#DCE0E8" stroke-width="1.5" stroke-dasharray="6 5"/>
+            <text x="460" y="96" text-anchor="middle" class="dg-label">nothing carries over between invoke calls</text>
+            <!-- row 2 -->
+            <rect x="6" y="122" width="180" height="56" rx="8" class="dg-node"/>
+            <text x="96" y="154" text-anchor="middle" class="dg-label">invoke(q2)</text>
+            <line x1="186" y1="150" x2="242" y2="150" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="246" y="122" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="336" y="145" text-anchor="middle" class="dg-label" fill="#0B7A5C">chatbot node</text>
+            <text x="336" y="163" text-anchor="middle" class="dg-label" fill="#0B7A5C">gpt-4o-mini</text>
+            <line x1="426" y1="150" x2="482" y2="150" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <rect x="486" y="122" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="576" y="145" text-anchor="middle" class="dg-label" fill="#0B7A5C">model reads</text>
+            <text x="576" y="163" text-anchor="middle" class="dg-label" fill="#0B7A5C">[q2] only</text>
+            <line x1="666" y1="150" x2="722" y2="150" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="726" y="122" width="188" height="56" rx="8" class="dg-node"/>
+            <text x="820" y="145" text-anchor="middle" class="dg-label">state returned</text>
+            <text x="820" y="163" text-anchor="middle" class="dg-label">q2, reply 2</text>
+            <text x="576" y="200" text-anchor="middle" class="dg-label">q1 is gone</text>
+            <text x="460" y="236" text-anchor="middle" class="dg-label">by hand, turn n resends 2n − 1 messages; T4.4 adds a checkpointer</text>
+          </svg>
+          <figcaption>Two <code>invoke</code> calls. Each one starts from the input you pass.</figcaption>
+        </figure>
+
+        <h3>One run through each call</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Call</th><th>What comes back</th><th>Size</th></tr></thead>
+          <tbody>
+            <tr><td><code>invoke</code></td><td>the final state, once the run ends</td><td>2 messages: the question and the reply</td></tr>
+            <tr><td><code>stream</code>, <code>stream_mode="values"</code></td><td>the full state after each step</td><td>1 message, then 2</td></tr>
+            <tr><td><code>stream</code>, <code>stream_mode="updates"</code></td><td>what each node returned, keyed by node name</td><td>one event: <code>chatbot</code> with its 1 new message</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">With a stub model on LangGraph 1.2.18. <code>values</code> suits watching a list grow; <code>updates</code> is smaller and names the node that made each change, which makes it the mode for debugging which node wrote what.</p>
+
+        <h3>The forgetful chatbot</h3>
+        <p>The notebook asks two questions in separate calls, then asks <em>What did we discuss so far?</em> in a third, and the model has nothing to report. The workaround from lesson 1’s basics notebook passes the first call’s final messages plus the new question. It works, and the caller carries the cost:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Turn</th><th>Messages sent to the graph</th><th>Messages the model reads</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>1 (q1)</td><td class="num">1</td></tr>
+            <tr><td class="num">2</td><td>3 (q1, reply 1, q2)</td><td class="num">3</td></tr>
+            <tr><td class="num">3</td><td>5</td><td class="num">5</td></tr>
+            <tr><td class="num"><em>n</em></td><td>2<em>n</em> − 1</td><td>2<em>n</em> − 1</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Counted from the pattern, one question and one reply per turn. T4.4 moves the job into the graph with a checkpointer that saves state per conversation thread.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Planted failures and the export question</h2></div>
+        <p>The weather router was changed to return the weather word as the node name, then each failure was planted on LangGraph 1.2.18:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Planted case</th><th>What LangGraph did</th><th>Named failure</th></tr></thead>
+          <tbody>
+            <tr><td>Router returns <code>humid</code>; destination list <code>rainy</code>, <code>sunny</code> passed</td><td><code>KeyError: 'humid'</code> at run time</td><td>loud, as it should be</td></tr>
+            <tr><td>Router returns <code>humid</code>; no destination list</td><td>logs “wrote to unknown channel branch:to:humid, ignoring it”, ends the run, no error</td><td><strong>silent dead end</strong></td></tr>
+            <tr><td>No destination list, then draw the graph</td><td>the drawing shows <code>weather_node</code> going straight to <code>END</code>, no branches</td><td>invisible branches</td></tr>
+            <tr><td>Router sets a counter in <code>state</code> before returning</td><td>the next node still reads the old value, 0</td><td><strong>lost router write</strong></td></tr>
+            <tr><td>Question matches two rule sets</td><td>the first rule set wins</td><td><strong>rule-order capture</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Silent dead end</div>
+            <span class="k">Risk</span>
+            <p class="small">The router returns a name no node has, and no destination list was passed. The run ends with no <code>answer</code>, and the error logs stay empty.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass the destination list, which turns the bad name into a <code>KeyError</code>.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Draw the graph: with the list, the branches appear.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Lost router write</div>
+            <span class="k">Risk</span>
+            <p class="small">A router sets a counter or a reason in <code>state</code>. LangGraph 1.2.18 throws it away; the next node reads 0.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Write it from a node such as <code>classify</code> before the router runs.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Assert the value in the final state, not inside the router.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Rule-order capture</div>
+            <span class="k">Risk</span>
+            <p class="small">A question matches two rule sets and the first one checked wins, even when the question is really about the second.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A model label written by <code>classify</code>, read by a one-line router.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Measure it against a labelled set of Larkspur questions before each change.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: the export question</h3>
+        <div class="steps">
+          <div class="step">
+            <h4><code>classify</code> checks the billing rule first</h4>
+            <p>It splits <em>Can I export my data after I cancel my plan?</em> into words. <em>cancel</em> and <em>plan</em> match, and it writes <code>route</code> as billing. The technical words <em>export</em> and <em>data</em> are never checked.</p>
+          </div>
+          <div class="step">
+            <h4>The conditional edge reads <code>route</code></h4>
+            <p>It sends the run to <code>billing</code>.</p>
+          </div>
+          <div class="step">
+            <h4><code>billing</code> answers the wrong question</h4>
+            <p>It finds its best page among the billing pages, <em>cancel</em>, and answers that cancelling stops the next charge. The customer gets no word about the export page or the 30-day retention window.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Why reordering does not fix it</span>
+          <p>Swapping the rules only moves the capture: billing questions that mention <em>data</em> would then go to technical. The fix is a router that reads meaning, a model label written by <code>classify</code>, measured against a labelled set of Larkspur questions before each change.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Always pass the destination list.</b> A bad name becomes a <code>KeyError</code>, and the drawn graph shows its branches.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the router a pure read.</b> Anything the route needs, such as a counter or a reason, is written by a node first.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Add a fallback route.</b> A gap in the rules becomes a handoff to <code>human</code>, and you count how often it fires.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put the model call in a node, not the router.</b> It can be retried and traced there, and the edge stays testable without a model.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Debug with <code>stream_mode="updates"</code>.</b> It names the node behind each change.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Do not hand-carry history for long.</b> Resending grows as 2<em>n</em> − 1 per turn; a checkpointer takes the job over in T4.4.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Define the edge</h4><p>After the source node, LangGraph calls a router on the state and goes where it says.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Show the name check</h4><p>With a destination list, an unknown name raises <code>KeyError</code>; without one, a logged warning and a silent end.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the router traps</h4><p>Lost router write and rule-order capture, with the export question as the example.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Place the model call</h4><p>In <code>classify</code>, writing a label; the router stays a one-line read with a <code>human</code> fallback.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Explain the stream modes</h4><p><code>values</code> for the full state per step, <code>updates</code> for what each node returned.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Admit the memory gap</h4><p>No memory between <code>invoke</code> calls; hand-passed history grows as 2<em>n</em> − 1 until a checkpointer replaces it.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Control flow</strong></td><td>Fixed against conditional edges; destination list; fallback branch.</td></tr>
+            <tr><td><strong>Failure modes</strong></td><td>Silent dead end, invisible branches, lost router write, rule-order capture.</td></tr>
+            <tr><td><strong>Routing strategy</strong></td><td>Keywords, model label or fallback, and the risk each carries.</td></tr>
+            <tr><td><strong>Observability</strong></td><td><code>stream_mode="updates"</code> to see which node wrote what.</td></tr>
+            <tr><td><strong>Conversation state</strong></td><td>Each <code>invoke</code> starts fresh; checkpointer per thread in T4.4.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The route tables come from the notebook routers rerun on LangGraph 1.2.18, a stub weather graph with each failure planted, and the chatbot graph with a stub in place of <code>gpt-4o-mini</code>, which shows mechanics but not what the real model says. The Larkspur router is the lab’s keyword router, not a trained classifier. The 2<em>n</em> − 1 growth is counted, not run; tool calls or system messages would add to it. A model-label router is a design you would propose and measure.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API key it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Conditional routing</h4>
+            <p class="small muted">The weather router and the comic-book router with its fallback branch.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/02a_Conditional_Routing.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/02a_Conditional_Routing.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>LLM-powered chatbot</h4>
+            <p class="small muted">One <code>chatbot</code> node on <code>gpt-4o-mini</code>, its stream modes and the forgetful third question.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/02b_LLM_Powered_Chatbot.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/02b_LLM_Powered_Chatbot.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Interactive</span>
+            <h4>Reducer lab</h4>
+            <p class="small muted">Prints the route and answer source for its four Larkspur questions, the export question included.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/theory/01_state_graphs_and_reducers/interactive/reducer-lab.html" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The chatbot notebook makes live model calls against your API key. The warning text for an unknown route is LangGraph 1.2.18’s; check it again after an upgrade.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Always pass the destination list to a conditional edge. With it an unknown route fails loudly; without it the run ends silently and the drawing shows no branches.</li>
+            <li>A router only reads state, and checks its rules in order. Write anything the route needs from a node, and add a fallback route such as <code>human</code> for questions no rule matches.</li>
+            <li>A graph keeps no memory between <code>invoke</code> calls. Use <code>stream_mode="updates"</code> to see which node changed what, and a checkpointer for conversation history.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The chatbot answers one question, and a second invoke asks it what was discussed so far. Why can it not say?</summary>
+          <div class="a"><p>The graph keeps no memory between calls. Each <code>invoke</code> starts from the input you pass, and the second question reaches the model on its own. Passing the first run’s messages plus the new one works around it, at the cost of resending the history every turn; T4.4 replaces that with a checkpointer that saves state per thread.</p></div>
+        </details>
+        <details>
+          <summary>The Larkspur router gets the question about exporting data after cancelling a plan. Which node answers it, and why?</summary>
+          <div class="a"><p>The billing node, from the cancellation page. The router checks the billing words first, and <em>cancel</em> and <em>plan</em> match before the technical rule sees <em>export</em> and <em>data</em>. This is rule-order capture: the order of the rules decides the close calls, even when the question is really about data.</p></div>
+        </details>
+        <details>
+          <summary>You leave the destination list out of the conditional edge, and a run whose router returns an unknown name ends with no error and no answer. What happened?</summary>
+          <div class="a"><p>LangGraph 1.2.18 logged “wrote to unknown channel branch:to:humid, ignoring it” and ended the run: a silent dead end. The drawn graph also shows no branches. With the destination list passed, the same route fails loudly with <code>KeyError: 'humid'</code>. Pass the list, and add a fallback route such as <code>human</code> so a router gap becomes a handoff.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T4.3: lesson 3, state schemas and validation, asks what happens when the question arrives as a number, and which schemas catch it before a node runs.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Conditional edges and LLM nodes · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

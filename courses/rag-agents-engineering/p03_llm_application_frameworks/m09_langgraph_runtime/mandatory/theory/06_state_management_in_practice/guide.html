@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>State management in practice — Forward Deployed Prep</title>
+<meta name="description" content="How LangGraph reducers keep parallel writes and audit trails safe, and how to stop a resumed, crashed or retried node from paying a customer twice: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+.mark{white-space:nowrap}
+.nb-grid.one{grid-template-columns:1fr}
+@media(max-width:1199px){.crumbs .c-track{display:none}}
+@media(max-width:959px){.crumbs .c-mt{display:none}}
+@media(max-width:700px){.crumbs{gap:6px}.crumbs .c-wide{display:none}code{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:960px){.nb-grid{grid-template-columns:1fr}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-track">LLM Application Frameworks</span><span class="c-wide c-track">/</span><span>T4.4<span class="c-mt"> LangGraph Runtime: Persistence, HITL &amp; Streaming</span></span><span class="c-wide">/</span><span class="c-wide">Lesson 6</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.4 · Lesson 6</div>
+    <h1>State management in practice</h1>
+    <p class="standfirst">How reducers keep parallel writes and audit trails safe, and how to stop a resumed, crashed or retried node from paying a customer twice. This guide covers the ambiguous write, the three ways a node runs again, the two guards and how to explain them in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.4 LangGraph Runtime: Persistence, HITL &amp; Streaming</b></span>
+      <span>Checked on <b>LangGraph 1.2.18</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The checkpointer guarantees <em>the graph’s state</em>. Idempotency guarantees <em>the world’s state</em>. A production workflow needs both, because a durable workflow re-executes code.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two halves of correctness</a>
+      <a href="#s3"><span class="n">03</span> Reducers and parallel writes</a>
+      <a href="#s4"><span class="n">04</span> Resume and side effects</a>
+      <a href="#s5"><span class="n">05</span> Counted runs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: paid twice, notified twice</h2></div>
+        <p>Lesson 5 of T4.4 made nodes retry and loops stop. Every lesson in this module has ended on the same warning: some code runs twice. This lesson counts it.</p>
+        <p>Finance at Larkspur reports two problems with <code>refund-99</code>:</p>
+        <ul>
+          <li><strong>The customer was refunded twice.</strong></li>
+          <li><strong>The billing team got two approval requests for it.</strong> The approval itself was given once.</li>
+        </ul>
+        <p>The state-management notebook builds the refund agent this module has followed, with a deterministic stub in place of the model and stub tools. It runs without an API key.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How does state stay correct when several nodes write it, and how does the outside world stay correct when nodes run more than once?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves of correctness</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Inside the graph</span>
+            <h3>Reducers decide how writes land</h3>
+            <ul>
+              <li>The state schema is the contract between steps.</li>
+              <li>Each field’s reducer decides how a node’s partial update lands on it.</li>
+              <li>No reducer: overwrite. <code>operator.add</code>: accumulate. <code>add_messages</code>: merge chat messages by id.</li>
+            </ul>
+            <p class="fitline">Protected by: <b>reducers and the checkpointer</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Outside the graph</span>
+            <h3>Guards make re-execution harmless</h3>
+            <ul>
+              <li>Resume, crash recovery and retries all run a node again.</li>
+              <li>The checkpointer cannot take back a refund sent or an email delivered.</li>
+              <li>Keep side effects off the resumed path, and send external writes with an idempotency key.</li>
+            </ul>
+            <p class="fitline">Protected by: <b>node placement and idempotency keys</b>.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Graph state (A)</th><th>Outside world (B)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What can go wrong?</strong></td><td>Two writes to one field in one step; an audit trail overwritten or pruned.</td><td>A notice sent twice; a refund applied twice.</td></tr>
+            <tr><td><strong>What protects it?</strong></td><td>A reducer per field; separate fields for audit and context.</td><td>Side effects in their own node; an idempotency key per intended effect.</td></tr>
+            <tr><td><strong>Who guarantees it?</strong></td><td>LangGraph and the checkpointer.</td><td>Your code and the receiver that remembers the key.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout blue">
+          <span class="lbl">Key distinction</span>
+          <p>The checkpointer guarantees the graph’s state. Idempotency guarantees the world’s state.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Reducers and parallel writes</h2></div>
+        <p>The notebook makes nodes <code>a</code> then <code>b</code> each return <code>1</code> for two fields, and adds a parallel case:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Reducer</th><th>Two nodes in a row each write</th><th>Two parallel nodes write in one step</th></tr></thead>
+          <tbody>
+            <tr><td>None (<code>plain: int</code>)</td><td>the last write wins: <code>1</code></td><td><code>InvalidUpdateError</code></td></tr>
+            <tr><td><code>operator.add</code> (<code>summed</code>)</td><td>the writes add up: <code>2</code></td><td>the writes add up</td></tr>
+            <tr><td><code>add_messages</code></td><td>appended, matched by id</td><td>appended; <code>RemoveMessage(id=...)</code> deletes</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">The notebook’s reducer, fan-out and pruning cells, run offline.</p>
+
+        <h3>Planted failure: two reviewers, one field</h3>
+        <p>A missing reducer only fails when writes collide in one step. The notebook fans out two reviewers from <code>START</code>, and both return <code>risk</code>:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Two reviewers fan out from START in one super-step and both write risk; with no reducer the step fails with InvalidUpdateError, with operator.add the scores sum to risk_score 3 and both reviewers' events are kept">
+            <defs>
+              <marker id="a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="10" y="88" width="90" height="44" rx="22" class="dg-node"/>
+            <text x="55" y="114" text-anchor="middle" class="dg-label">START</text>
+            <line x1="100" y1="100" x2="146" y2="62" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a6a)"/>
+            <line x1="100" y1="120" x2="146" y2="158" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a6a)"/>
+            <rect x="150" y="30" width="140" height="52" rx="8" class="dg-node"/>
+            <text x="220" y="52" text-anchor="middle" class="dg-label">rev_a</text>
+            <text x="220" y="70" text-anchor="middle" class="dg-label">risk 1</text>
+            <rect x="150" y="138" width="140" height="52" rx="8" class="dg-node"/>
+            <text x="220" y="160" text-anchor="middle" class="dg-label">rev_b</text>
+            <text x="220" y="178" text-anchor="middle" class="dg-label">risk 2</text>
+            <line x1="290" y1="56" x2="336" y2="96" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a6a)"/>
+            <line x1="290" y1="164" x2="336" y2="124" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a6a)"/>
+            <rect x="340" y="80" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="435" y="105" text-anchor="middle" class="dg-label">one super-step:</text>
+            <text x="435" y="123" text-anchor="middle" class="dg-label">two writes, one key</text>
+            <line x1="530" y1="100" x2="576" y2="58" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a6a)"/>
+            <line x1="530" y1="120" x2="576" y2="162" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a6b)"/>
+            <rect x="580" y="22" width="330" height="60" rx="8" class="dg-node" style="stroke-dasharray:5 4"/>
+            <text x="745" y="47" text-anchor="middle" class="dg-label">no reducer on risk</text>
+            <text x="745" y="65" text-anchor="middle" class="dg-label">InvalidUpdateError: run stops</text>
+            <rect x="580" y="138" width="330" height="60" rx="8" class="dg-nodeA"/>
+            <text x="745" y="163" text-anchor="middle" class="dg-label" fill="#2F4BD8">operator.add on risk_score</text>
+            <text x="745" y="181" text-anchor="middle" class="dg-label" fill="#2F4BD8">sum is 3, both events kept</text>
+          </svg>
+          <figcaption>Two reviewers in one super-step write the same field. Without a reducer LangGraph cannot choose; with one, the merge is deterministic.</figcaption>
+        </figure>
+
+        <p>LangGraph cannot choose between the two values and stops with <em>At key 'risk': Can receive only one value per step. Use an Annotated key to handle multiple values.</em> The lesson calls this the <strong>ambiguous write</strong>. Give the field a reducer and the merge is deterministic. The notebook’s fixed version sums the reviewers’ scores into <code>risk_score</code>, and the merged result is 3 with both reviewers’ events kept.</p>
+
+        <h3>The audit trail and the context window</h3>
+        <p>Two list fields in the refund agent use reducers for opposite purposes:</p>
+        <div class="steps">
+          <div class="step">
+            <h4><code>events</code>: the audit trail, never pruned</h4>
+            <p>Annotated with <code>operator.add</code>. Every node appends a line, nothing overwrites it, and the checkpoint history from lesson 1 of T4.4 records when each line arrived.</p>
+          </div>
+          <div class="step">
+            <h4><code>messages</code>: what the model sees, trimmed to fit</h4>
+            <p>Annotated with <code>add_messages</code>. The notebook’s trimming node sends <code>RemoveMessage</code> updates to fit the context window: after a node adds 5 transcript messages, the trimmer keeps the last 2, and the audit log records “pruned 3 old messages”.</p>
+          </div>
+        </div>
+        <p>Keeping the two apart means the model’s context can shrink while the record of what happened never does. Lesson 3 of T4.4 showed one way to break this: a directly added subgraph that declares the same <code>events</code> key echoes the parent’s entries into it twice.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Resume and side effects</h2></div>
+        <p><strong>A durable workflow re-executes code.</strong> The run resumes after an approval, a worker restarts after a crash, a <code>RetryPolicy</code> tries again. The checkpointer makes the state safe across all three. It cannot take back what a node already did to the outside world.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Three paths to a second run and their guards: approval resumes interrupt, the interrupted node runs from its first line, guarded by moving the notice into its own node; a crash then invoke with no input runs the failed node again, guarded by an idempotency key; a RetryPolicy runs the node again inside the same call, guarded by an idempotency key">
+            <defs>
+              <marker id="a6c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="120" y="20" text-anchor="middle" class="dg-label" fill="#8A90A0">trigger</text>
+            <text x="440" y="20" text-anchor="middle" class="dg-label" fill="#8A90A0">what runs again</text>
+            <text x="765" y="20" text-anchor="middle" class="dg-label" fill="#8A90A0">guard</text>
+            <!-- row 1 -->
+            <rect x="10" y="32" width="220" height="56" rx="8" class="dg-node"/>
+            <text x="120" y="56" text-anchor="middle" class="dg-label">approval resumes</text>
+            <text x="120" y="74" text-anchor="middle" class="dg-label">interrupt()</text>
+            <line x1="230" y1="60" x2="296" y2="60" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a6c)"/>
+            <rect x="300" y="32" width="280" height="56" rx="8" class="dg-nodeB"/>
+            <text x="440" y="56" text-anchor="middle" class="dg-label" fill="#0B7A5C">the interrupted node</text>
+            <text x="440" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">runs from its first line</text>
+            <line x1="580" y1="60" x2="626" y2="60" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a6c)"/>
+            <rect x="630" y="32" width="280" height="56" rx="8" class="dg-node"/>
+            <text x="770" y="56" text-anchor="middle" class="dg-label">notice in its own</text>
+            <text x="770" y="74" text-anchor="middle" class="dg-label">notify node before the gate</text>
+            <!-- row 2 -->
+            <rect x="10" y="108" width="220" height="56" rx="8" class="dg-node"/>
+            <text x="120" y="132" text-anchor="middle" class="dg-label">crash, then</text>
+            <text x="120" y="150" text-anchor="middle" class="dg-label">invoke with no input</text>
+            <line x1="230" y1="136" x2="296" y2="136" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a6c)"/>
+            <rect x="300" y="108" width="280" height="56" rx="8" class="dg-nodeB"/>
+            <text x="440" y="132" text-anchor="middle" class="dg-label" fill="#0B7A5C">the failed node</text>
+            <text x="440" y="150" text-anchor="middle" class="dg-label" fill="#0B7A5C">runs again</text>
+            <line x1="580" y1="136" x2="626" y2="136" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a6c)"/>
+            <rect x="630" y="108" width="280" height="56" rx="8" class="dg-node"/>
+            <text x="770" y="132" text-anchor="middle" class="dg-label">idempotency key</text>
+            <text x="770" y="150" text-anchor="middle" class="dg-label">refund:refund-99</text>
+            <!-- row 3 -->
+            <rect x="10" y="184" width="220" height="56" rx="8" class="dg-node"/>
+            <text x="120" y="208" text-anchor="middle" class="dg-label">RetryPolicy</text>
+            <text x="120" y="226" text-anchor="middle" class="dg-label">catches an error</text>
+            <line x1="230" y1="212" x2="296" y2="212" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a6c)"/>
+            <rect x="300" y="184" width="280" height="56" rx="8" class="dg-nodeB"/>
+            <text x="440" y="208" text-anchor="middle" class="dg-label" fill="#0B7A5C">the node runs again</text>
+            <text x="440" y="226" text-anchor="middle" class="dg-label" fill="#0B7A5C">inside the same call</text>
+            <line x1="580" y1="212" x2="626" y2="212" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a6c)"/>
+            <rect x="630" y="184" width="280" height="56" rx="8" class="dg-node"/>
+            <text x="770" y="208" text-anchor="middle" class="dg-label">idempotency key</text>
+            <text x="770" y="226" text-anchor="middle" class="dg-label">refund:refund-99</text>
+          </svg>
+          <figcaption>Three paths to a second run. Earlier nodes keep their checkpointed results on all three; the guard decides whether the second run reaches the outside world.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Resume after <code>interrupt()</code></h4>
+            <p>Re-runs the interrupted node from its first line (lesson 2 of T4.4). Nodes before it do not run again.</p>
+          </div>
+          <div class="step">
+            <h4>Resume after a crash</h4>
+            <p>Invoke with no input on the same thread, once the cause is fixed. The failed node runs again, and <code>triage</code> and <code>assess</code> keep their checkpointed results. The low-risk refund takes 2 client calls: the first raises <code>ConnectionError</code> and leaves the thread parked at <code>execute</code>, the second finishes.</p>
+          </div>
+          <div class="step">
+            <h4>A <code>RetryPolicy</code></h4>
+            <p>Re-runs the node inside the same call (lesson 5 of T4.4). The caller sees no error. The provider sees two requests. The notebook’s flaky provider succeeds on its third attempt under a three-attempt policy.</p>
+          </div>
+        </div>
+
+        <h3>The two guards</h3>
+        <div class="steps">
+          <div class="step">
+            <h4>Keep side effects off the resumed path</h4>
+            <p>With guards off, the approval notice is sent inside <code>human_gate</code> above <code>interrupt()</code>, and the billing team gets it again when the gate resumes: the <strong>double-run gate</strong>. Moved into its own <code>notify</code> node before the gate, it runs once. The graph gains a node and one checkpoint (8 instead of 7), and the client still makes 2 calls.</p>
+          </div>
+          <div class="step">
+            <h4>Make external writes idempotent</h4>
+            <p>A 503 before the provider refunds is harmless to retry. A lost response after it refunds is not: with guards off the customer is refunded twice, the <strong>lost-response double charge</strong>. With guards on, the call carries the key <code>refund:refund-99</code>; the provider recognises the second request and returns the stored result.</p>
+          </div>
+        </div>
+
+        <p>An <strong>idempotency key</strong> is a name for one intended effect that the receiver remembers. The notebook’s <code>EXECUTION_LEDGER</code> does the same check in process:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Call</th><th>Key</th><th>Ledger before</th><th>Returned</th></tr></thead>
+          <tbody>
+            <tr><td>first</td><td><code>refund:order-99:v1</code></td><td>empty</td><td>executed: refunded $42.00</td></tr>
+            <tr><td>duplicate</td><td><code>refund:order-99:v1</code></td><td>holds the first result</td><td>skipped (already executed): refunded $42.00</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Safety principle</span>
+          <p>The key has to name the intended effect, not the attempt. A key built from a timestamp or a retry counter changes on every run and dedups nothing.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Counting what reaches the outside world</h2></div>
+        <p>The lesson’s interactive lab counts approval notices and refunds for each combination of request, fault and guards. Its headline numbers for the high-risk refund <code>refund-99</code>, from the lab’s recorded runs:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Fault in <code>execute</code></th><th>Guards off: notices, refunds</th><th>Guards on: notices, refunds</th></tr></thead>
+          <tbody>
+            <tr><td>None</td><td class="num">2, 1</td><td class="num">1, 1</td></tr>
+            <tr><td>503, crash then <code>invoke(None)</code></td><td class="num">2, 1</td><td class="num">1, 1</td></tr>
+            <tr><td>503, <code>RetryPolicy</code></td><td class="num">2, 1</td><td class="num">1, 1</td></tr>
+            <tr><td>Response lost, <code>RetryPolicy</code></td><td class="num">2, 2</td><td class="num">1, 1</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The guards-off column holds both of finance’s problems. The notice doubles on every row, faults or not. The refund doubles only on the last row, where the provider applied the refund and the response never came back.</p>
+
+        <h3>Fixing refund-99</h3>
+        <ol>
+          <li><strong>Read the history.</strong> Read <code>refund-99</code>’s checkpoint history beside the provider’s log. <code>human_gate</code> ran twice and <code>execute</code> ran twice, and the provider applied two refunds.</li>
+          <li><strong>Move the notice.</strong> Move the approval notice out of <code>human_gate</code> into a <code>notify</code> node before it. The gate keeps only the <code>interrupt()</code> call and the decision.</li>
+          <li><strong>Key every refund.</strong> Send every refund with the key <code>refund:&lt;thread id&gt;</code>, so a retry, a crash resume or a replay asks the provider for the same refund and gets the stored result.</li>
+          <li><strong>Keep the audit trail.</strong> Keep <code>events</code> as the append-only audit trail and record the reviewer’s decision in it on resume.</li>
+          <li><strong>Check in the lab.</strong> Set <em>Response lost, RetryPolicy</em> and turn the guards on: both counts drop to 1 with the same number of client calls.</li>
+        </ol>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The ambiguous write</div>
+            <span class="k">Risk</span>
+            <p class="small">Two parallel nodes write a field with no reducer, and the step fails with <code>InvalidUpdateError</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Give every field that parallel nodes write a reducer, such as <code>operator.add</code>.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Fan out two reviewers and assert the merged score (3 in the notebook).</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The double-run gate</div>
+            <span class="k">Risk</span>
+            <p class="small">A notice sent above <code>interrupt()</code> is sent again when the gate resumes, on every high-risk refund.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A <code>notify</code> node before the gate; the gate keeps only <code>interrupt()</code> and the decision.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Count notices per run: 1, with 8 checkpoints instead of 7 and still 2 client calls.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The lost-response double charge</div>
+            <span class="k">Risk</span>
+            <p class="small">The provider applies the refund, the response is lost, and a retry refunds again.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">An idempotency key that names the effect, such as <code>refund:refund-99</code>.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Plant a lost response and assert one refund, as the lab does with guards on.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <p>These are the notebook’s closing rules, with the reducer habits from this lesson.</p>
+        <div class="choice"><span class="tick">✓</span><p><b>Workers stay stateless.</b> State lives in the checkpointer, not in the worker process.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>A reducer for every field parallel nodes write.</b> The merge becomes deterministic instead of an error.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>An append-only audit field.</b> The <code>events</code> field is the audit log, kept apart from the pruned <code>messages</code> list.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>An explicit graph with the human gate as a waiting state.</b> The gate holds only <code>interrupt()</code> and the decision.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Every side effect can run twice without harm.</b> Its own node off the resumed path, and a key that names the intended effect.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Split the guarantee</h4><p>Graph state versus the world’s state: the checkpointer covers one, idempotency the other.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the reducers</h4><p>Overwrite, <code>operator.add</code>, <code>add_messages</code>; a reducer on any field written in parallel.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Separate audit from context</h4><p>An append-only <code>events</code> field; a trimmed <code>messages</code> field for the model.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>List the re-runs</h4><p>Resume after an interrupt, resume after a crash, a retry. Say which node runs again in each.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Apply the two guards</h4><p>Side effects in their own node before the gate; external writes with a key that names the effect.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Prove it with counts</h4><p>Plant each fault and count notices and refunds with guards off and on.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>State schema</strong></td><td>Reducers per field; parallel writes in one super-step; <code>InvalidUpdateError</code> and its fix.</td></tr>
+            <tr><td><strong>Memory and context</strong></td><td><code>RemoveMessage</code> trimming for the context window; an audit trail that is never pruned.</td></tr>
+            <tr><td><strong>Durability</strong></td><td>What the checkpointer saves; which node re-runs after an interrupt, a crash or a retry.</td></tr>
+            <tr><td><strong>Side effects</strong></td><td>The double-run gate; the lost-response double charge; idempotency keys that name the effect.</td></tr>
+            <tr><td><strong>Operations</strong></td><td>Reading checkpoint history beside the provider’s log; a shared deduplication store.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lab’s counts were recorded with LangGraph 1.2.18, not rerun for the lesson, and its faults are planted in a stub provider: a real payment provider’s idempotency rules (how long it keeps a key, what it returns) were not tested. The notebook’s ledger lives in memory; a real deduplication store has to outlive the process and be shared by every worker, which is an extension to propose. <code>refund-99</code> is the module’s label: the notebook’s agent runs on the thread <code>order-42</code> and refunds <code>order-99</code> in its ledger demo.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>The notebook uses a deterministic stub in place of the model and stub tools, so it runs without an API key. In Colab, install the packages its first cell imports; to run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid one">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>LangGraph state management</h4>
+            <p class="small muted">Reducers, the parallel-reviewer fan-out, message trimming, the refund agent with its human gate, and the <code>EXECUTION_LEDGER</code> idempotency demo.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/06a_LangGraph_State_Management.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/06a_LangGraph_State_Management.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The resume and side-effects lab sits on the lesson page itself: set a fault, toggle the guards, and watch the notice and refund counts.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Give any field that parallel nodes write a reducer, or the step fails with <code>InvalidUpdateError</code>. An <code>operator.add</code> list makes an audit trail that nothing overwrites, kept apart from the pruned <code>messages</code> list.</li>
+            <li>Nodes run again after an interrupt, a crash or a retry. The checkpointer protects the state, never what a node already did outside the graph.</li>
+            <li>Move side effects off the resumed path into their own node, and send external writes with an idempotency key that names the effect, such as <code>refund:refund-99</code>.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Two reviewers fan out from the start node and both return risk, and the run stops. Why, and what fixes it?</summary>
+          <div class="a"><p>The <code>risk</code> field has no reducer: LangGraph cannot choose between two writes in one step and raises “Can receive only one value per step”. Give the field a reducer, such as <code>operator.add</code>, and the merge is deterministic. The notebook’s fixed version sums the two scores to 3.</p></div>
+        </details>
+        <details>
+          <summary>In the lab, refund-99’s provider applies the refund and the response is lost, then a RetryPolicy retries. How many refunds does the customer get with guards off, and with guards on?</summary>
+          <div class="a"><p>Two with guards off, one with guards on. With guards on the call carries the key <code>refund:refund-99</code>. The provider recognises the second request and returns the stored result. A 503 before the refund is harmless to retry either way.</p></div>
+        </details>
+        <details>
+          <summary>The billing team gets every high-risk approval notice twice, even with no faults. What causes it, and what is the fix?</summary>
+          <div class="a"><p>The notice is sent inside <code>human_gate</code> above <code>interrupt()</code>, and a resume re-runs that node from its first line. Move the notice into its own <code>notify</code> node before the gate, where it runs once. The graph gains a node and one checkpoint (8 instead of 7), and the client still makes 2 calls.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T4.4: the module’s interview questions.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>State management in practice · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

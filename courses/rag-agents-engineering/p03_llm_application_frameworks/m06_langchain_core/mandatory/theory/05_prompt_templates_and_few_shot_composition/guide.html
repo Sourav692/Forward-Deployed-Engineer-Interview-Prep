@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt templates and few-shot composition — Forward Deployed Prep</title>
+<meta name="description" content="Prompts as functions of named slots: which template mistakes raise, which pass without a word, and how examples, parts and saved files fit in. An interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:1100px){.crumbs .c-wide{display:none}}
+@media(max-width:600px){.crumbs .c-ph{display:none}}
+.mark{white-space:nowrap;flex:none}
+@media(max-width:600px){.topbar .wrap{gap:8px}.crumbs{gap:6px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">LLM Application Frameworks</span><span class="c-wide">/</span><span>T4.1<span class="c-wide"> LangChain Core: Models, Prompts &amp; Parsers</span></span><span class="c-ph">/</span><span class="c-ph">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.1 · Lesson 5</div>
+    <h1>Prompt templates and few-shot composition</h1>
+    <p class="standfirst">Prompts as functions of named slots: which template mistakes raise, which pass without a word, and how examples, parts and saved files fit in. This guide covers the two template classes, the Larkspur answer prompt, the four planted mistakes, few-shot blocks, composition with <code>+</code> and saving templates as data, with how to explain each in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.1 LangChain Core: Models, Prompts &amp; Parsers</b></span>
+      <span>Traced on <b>langchain-core 1.7.0</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A prompt template is a function from named variables to a prompt. A loud mistake stops the first request; a <em>silent slot</em> ships. Print <em>input_variables</em> and one formatted prompt before any model sees it.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two halves</a>
+      <a href="#s3"><span class="n">03</span> Templates and slots</a>
+      <a href="#s4"><span class="n">04</span> Few-shot and composition</a>
+      <a href="#s5"><span class="n">05</span> The build and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a refactor breaks the prompt on a brace</h2></div>
+        <p>Lesson 4 of T4.1 ended with the app holding a list of messages per conversation. Something still has to put the passages, the question and the format rules into that list on every call.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>The first Larkspur version builds the prompt with string concatenation. It works until someone adds an example answer, <code>{"answer": ..., "citations": [...]}</code>, to the system text, and the next refactor swaps concatenation for a format call. The prompt now fails on a key named <code>"answer"</code>, and the error points at the wrong line.</p>
+        </div>
+        <p><strong>A prompt template is a function from named variables to a prompt.</strong> Its <code>{slots}</code> are filled with Python’s <code>str.format</code> syntax. That syntax is where the opening bug comes from: every literal brace in the text is read as a slot.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you build a prompt from rules, history, examples and the live question so that a wrong or missing value fails loudly, and the prompt can be reviewed and versioned like code?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves of the lesson</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Part A</span>
+            <h3>Templates: slots and when they fill</h3>
+            <ul>
+              <li><code>PromptTemplate</code> for one string, <code>ChatPromptTemplate</code> for role-tagged messages.</li>
+              <li><code>.partial()</code> fills a slot once, at build time.</li>
+              <li><code>MessagesPlaceholder</code> takes a whole message list at call time.</li>
+              <li>Four planted mistakes: two raise, two pass silently.</li>
+            </ul>
+            <p class="fitline">Answers: <b>why the prompt broke, and what fails quietly</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Part B</span>
+            <h3>Few-shot, composition and saving</h3>
+            <ul>
+              <li>Few-shot classes keep examples as data, not as text with doubled braces.</li>
+              <li>Templates compose with <code>+</code>; variables merge.</li>
+              <li><code>dumps</code> and <code>loads</code> save a template as JSON.</li>
+              <li><code>allowed_objects</code> names the classes you trust.</li>
+            </ul>
+            <p class="fitline">Answers: <b>how to show the format and version the prompt</b>.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Part A: templates</th><th>Part B: few-shot and composition</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Planted failure</strong></td><td>Literal JSON braces, and the silent slot.</td><td>Examples written into one string with every brace doubled.</td></tr>
+            <tr><td><strong>Where the fix lives</strong></td><td>Double literal braces; print <code>input_variables</code> once.</td><td>Examples as a list of dicts in a few-shot template.</td></tr>
+            <tr><td><strong>What to check</strong></td><td>The slot list before and after <code>.partial()</code>.</td><td>The merged variables after <code>+</code>, and the classes passed to <code>loads</code>.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Part A: templates, slots and the answer prompt</h2></div>
+        <p>Templates come in two kinds:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Class</th><th>Produces</th><th>Use with</th></tr></thead>
+          <tbody>
+            <tr><td><code>PromptTemplate</code></td><td>a <code>StringPromptValue</code>: one string</td><td>completion models, or one human message</td></tr>
+            <tr><td><code>ChatPromptTemplate</code></td><td>a <code>ChatPromptValue</code>: a list of role-tagged messages</td><td>chat models, and anything with a system prompt or history</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Both work with a chat model, because a string becomes one <code>HumanMessage</code> (lesson 4 of T4.1). <code>ChatPromptTemplate.from_template("Explain {topic}")</code> is exactly <code>from_messages([("human", "Explain {topic}")])</code>; the lesson ran the notebook’s comparison and the two produce the same messages. Use <code>from_messages</code> whenever there is a system prompt.</p>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Call</th><th>Takes</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>.format()</code></td><td>keyword arguments</td><td>a plain string</td></tr>
+            <tr><td><code>.format_prompt()</code></td><td>keyword arguments</td><td>a <code>PromptValue</code></td></tr>
+            <tr><td><code>.invoke()</code></td><td>a dict</td><td>a <code>PromptValue</code>; this is the call an LCEL chain makes for you</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Three ways to fill a template, from notebook 05a.</p>
+
+        <h3>The Larkspur answer prompt</h3>
+        <p>The answer prompt has three messages: a system message with the rules and a <code>{format_instructions}</code> slot for the parser’s text, a <code>MessagesPlaceholder</code> named <code>history</code> for the conversation so far, and a human message with <code>{passages}</code> and <code>{question}</code>. Slots fill at two different times:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 190" role="img" aria-label="Build time: .partial fills format_instructions once into the answer template; at call time history, passages and question arrive and the template returns a ChatPromptValue">
+            <defs>
+              <marker id="a5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="4" y="40" width="250" height="56" rx="8" class="dg-nodeA"/>
+            <text x="129" y="63" text-anchor="middle" class="dg-label" fill="#2F4BD8">Build time</text>
+            <text x="129" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">.partial(format_instructions)</text>
+            <line x1="254" y1="68" x2="276" y2="68" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a5a)"/>
+            <rect x="280" y="40" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="365" y="73" text-anchor="middle" class="dg-label" fill="#171A21">Answer template</text>
+            <line x1="450" y1="68" x2="472" y2="68" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a5a)"/>
+            <rect x="476" y="40" width="240" height="56" rx="8" class="dg-nodeA"/>
+            <text x="596" y="63" text-anchor="middle" class="dg-label" fill="#2F4BD8">Call time</text>
+            <text x="596" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">history, passages, question</text>
+            <line x1="716" y1="68" x2="738" y2="68" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a5a)"/>
+            <rect x="742" y="40" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="827" y="73" text-anchor="middle" class="dg-label" fill="#171A21">ChatPromptValue</text>
+            <text x="129" y="128" text-anchor="middle" class="dg-label">filled once,</text>
+            <text x="129" y="146" text-anchor="middle" class="dg-label">callers never pass it</text>
+            <text x="596" y="128" text-anchor="middle" class="dg-label">arrive with every call;</text>
+            <text x="596" y="146" text-anchor="middle" class="dg-label">history is a message list</text>
+            <text x="365" y="128" text-anchor="middle" class="dg-label">4 slots as built,</text>
+            <text x="365" y="146" text-anchor="middle" class="dg-label">3 after .partial()</text>
+          </svg>
+          <figcaption>Slots fill at two times: once when the chain is built, the rest with every call.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Template</th><th><code>input_variables</code></th></tr></thead>
+          <tbody>
+            <tr><td>as built</td><td><code>format_instructions</code>, <code>history</code>, <code>passages</code>, <code>question</code></td></tr>
+            <tr><td>after <code>.partial(format_instructions=...)</code></td><td><code>history</code>, <code>passages</code>, <code>question</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The answer prompt’s slots before and after <code>.partial()</code>, built with <code>langchain-core</code> 1.7.0.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Write the rules as a system message</h4>
+            <p>The rules and the <code>{format_instructions}</code> slot live in the system message, built with <code>from_messages</code>. Any example JSON in the rules has its braces doubled.</p>
+          </div>
+          <div class="step">
+            <h4>Fill fixed slots at build time</h4>
+            <p><code>.partial()</code> fills a slot once, so callers never pass it. Lesson 6 of T4.1 fills <code>format_instructions</code> from an output parser this way.</p>
+          </div>
+          <div class="step">
+            <h4>Pass the conversation through a placeholder</h4>
+            <p><code>MessagesPlaceholder</code> takes a whole list of messages at call time, which is where the history from lesson 4 of T4.1 goes.</p>
+          </div>
+        </div>
+
+        <h3>Planted failures: four template mistakes</h3>
+        <p>Two of these mistakes raise and two pass without a word. The lesson planted each one on the course environment:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Mistake</th><th>What happens</th><th>Loud or silent</th></tr></thead>
+          <tbody>
+            <tr><td>A typo in the <code>input_variables</code> you pass (<code>output_langauge</code>)</td><td>The list is recomputed from the template text and the typo disappears. Only <code>validate_template=True</code> raises, with a Pydantic validation error.</td><td>silent</td></tr>
+            <tr><td>A variable left out at format time</td><td><code>KeyError</code> names it (<code>'output_language'</code>).</td><td>loud</td></tr>
+            <tr><td>Literal JSON braces in a template, <code>{"answer": ...}</code></td><td><code>"answer"</code> becomes a variable, and formatting raises <code>KeyError('"answer"')</code>. Double the braces: <code>{{"answer": ...}}</code>.</td><td>loud</td></tr>
+            <tr><td><code>.partial()</code> for a slot the template does not have</td><td>Ignored without an error: <code>input_variables</code> is unchanged and the value never reaches the model. Lesson 6 of T4.1 finds this in a course notebook.</td><td>silent</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Pitfall: the silent slot</span>
+          <p>The lesson’s name for the quiet pair: a value you meant to send, or a check you meant to run, that LangChain drops without telling you. Printing <code>input_variables</code> and the formatted messages once, before the first model call, catches both. The opening refactor bug is the third row: double the braces in any example JSON.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Part B: few-shot, composition and saving</h2></div>
+        <p>Examples in the prompt steer both the answer and its format. The optional notebook 05b first writes nine labelled restaurant reviews (three restaurants, three sentiments each) straight into one template string, with every JSON brace doubled. The few-shot classes keep examples as data instead:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Class</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>FewShotPromptTemplate</code></td><td>Formats a list of example dicts with an <code>example_prompt</code> and adds a <code>suffix</code> holding the real input. Adding an example is appending a dict.</td></tr>
+            <tr><td><code>FewShotChatMessagePromptTemplate</code></td><td>Turns each example into a human message and an AI reply, and slots the block into a <code>ChatPromptTemplate</code> between the system prompt and the question. The optional template notebook in lesson 7 of T4.1 builds one.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>For Larkspur, one or two examples of a question, its passages and the exact JSON answer show the model the citation format better than a description of it. In the chat version, the block sits here:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 170" role="img" aria-label="Message order of a few-shot answer prompt: system rules and format, then the few-shot block of human and AI pairs, then history in a MessagesPlaceholder, then the human message with passages and question">
+            <defs>
+              <marker id="a5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <text x="230" y="26" text-anchor="middle" class="dg-label" fill="#0B7A5C">examples come before the real conversation</text>
+            <line x1="20" y1="36" x2="440" y2="36" stroke="#0B7A5C" stroke-width="1" stroke-dasharray="4 4"/>
+            <rect x="20" y="56" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="115" y="81" text-anchor="middle" class="dg-label" fill="#171A21">system</text>
+            <text x="115" y="100" text-anchor="middle" class="dg-label">rules and format</text>
+            <line x1="210" y1="86" x2="246" y2="86" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a5b)"/>
+            <rect x="250" y="56" width="190" height="60" rx="8" class="dg-nodeB"/>
+            <text x="345" y="81" text-anchor="middle" class="dg-label" fill="#0B7A5C">few-shot block</text>
+            <text x="345" y="100" text-anchor="middle" class="dg-label" fill="#0B7A5C">human and AI pairs</text>
+            <line x1="440" y1="86" x2="476" y2="86" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a5b)"/>
+            <rect x="480" y="56" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="575" y="81" text-anchor="middle" class="dg-label" fill="#171A21">history</text>
+            <text x="575" y="100" text-anchor="middle" class="dg-label">MessagesPlaceholder</text>
+            <line x1="670" y1="86" x2="706" y2="86" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a5b)"/>
+            <rect x="710" y="56" width="190" height="60" rx="8" class="dg-nodeA"/>
+            <text x="805" y="81" text-anchor="middle" class="dg-label" fill="#2F4BD8">human</text>
+            <text x="805" y="100" text-anchor="middle" class="dg-label" fill="#2F4BD8">passages and question</text>
+            <text x="460" y="150" text-anchor="middle" class="dg-label">fixed at build time on the left, filled per call on the right</text>
+          </svg>
+          <figcaption>The message order of a few-shot answer prompt.</figcaption>
+        </figure>
+        <p class="muted small">Notebook 05b also writes the examples as <strong>chain-of-thought</strong> pairs, where each example shows the reasoning before the JSON answer.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Compose templates with <code>+</code></h4>
+            <p>Adding two <code>PromptTemplate</code> objects concatenates the text and merges the variables. The lesson ran it: a passages part plus a question part gives one <code>PromptTemplate</code> with <code>passages</code> and <code>question</code>. <code>ChatPromptTemplate</code> objects add the same way, message list to message list.</p>
+          </div>
+          <div class="step">
+            <h4>Partial the example slots</h4>
+            <p>The notebook builds its sentiment prompt from three parts (an introduction, a worked example and the request) and gets one template with 6 variables; <code>.partial()</code> on the five example slots leaves only <code>input</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Fill a named slot by hand</h4>
+            <p><code>PipelinePromptTemplate</code>, the 0.x class for this, is in neither <code>langchain-core</code> 1.7.0 nor <code>langchain-classic</code>. The one thing <code>+</code> does not do is place a part into a named slot of a larger template; for that, fill a final template with the formatted parts yourself.</p>
+          </div>
+        </div>
+
+        <h3>Saving templates</h3>
+        <p>A template is data, so it can be versioned like code. In 1.x, <code>dumps</code> and <code>loads</code> from <code>langchain_core.load</code> save and restore it as JSON:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>What the lesson saw on the course environment</th></tr></thead>
+          <tbody>
+            <tr><td><code>dumps</code> on the joke template</td><td><span class="num">235</span> characters with the keys <code>lc</code>, <code>type</code>, <code>id</code>, <code>kwargs</code> and <code>name</code></td></tr>
+            <tr><td><code>loads</code> with <code>allowed_objects=[PromptTemplate]</code></td><td>a <code>PromptTemplate</code> back, and a warning that <code>loads</code> is in beta</td></tr>
+            <tr><td><code>loads</code> without <code>allowed_objects</code></td><td>a warning that the default will change, asking for an explicit list</td></tr>
+            <tr><td>the older <code>.save()</code></td><td>still runs, with a warning that it was deprecated in <code>langchain-core</code> 1.2.21 and will be removed in 2.0.0</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">Security boundary</span>
+          <p><code>allowed_objects</code> is a security boundary. Deserialising rebuilds objects from the file’s contents, and you name the classes you trust.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Building the answer prompt, and the failure cases</h2></div>
+        <p>For Larkspur, the prompt comes together in this order:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>What the app does</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>Write the system rules as a <code>ChatPromptTemplate</code> message, with <code>{format_instructions}</code> as a slot and every literal brace doubled.</td><td>Undoubled JSON braces become variables.</td></tr>
+            <tr><td class="num">2</td><td>Add one or two worked examples as a few-shot block.</td><td>Showing the citation format beats describing it.</td></tr>
+            <tr><td class="num">3</td><td>Add a <code>history</code> placeholder and a human message with <code>{passages}</code> and <code>{question}</code>.</td><td>History arrives as a message list per call.</td></tr>
+            <tr><td class="num">4</td><td>Fill <code>format_instructions</code> with <code>.partial()</code>, then print <code>input_variables</code> and one formatted prompt.</td><td>Catches the silent slot.</td></tr>
+            <tr><td class="num">5</td><td>Save the template with <code>dumps</code> next to the code.</td><td>A prompt change shows up in review.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Literal JSON braces</div>
+            <span class="k">Risk</span>
+            <p class="small">An example answer in the system text turns <code>"answer"</code> into a variable, and formatting raises <code>KeyError</code> from the wrong line.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Double every literal brace, or keep examples as data in a few-shot template.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Format the template once with sample values before the first model call.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The typo that disappears</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>output_langauge</code> in the <code>input_variables</code> you pass is dropped when the list is recomputed from the text.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>validate_template=True</code>, which raises a Pydantic validation error.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Print <code>input_variables</code> and compare it with the names you meant.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The partial that goes nowhere</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>.partial()</code> for a slot the template lacks is ignored, so the value never reaches the model.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Give the template the slot before filling it.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check that <code>input_variables</code> shrank, and read one formatted prompt.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use <code>from_messages</code> whenever there is a system prompt.</b> Rules, history and the question each keep their role.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Fill fixed slots at build time.</b> <code>.partial()</code> for the format instructions, so no caller can forget them.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep examples as data.</b> Adding an example is appending a dict, with no braces to double.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Print before the first call.</b> <code>input_variables</code> and one formatted prompt catch both silent mistakes.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Version the prompt with the code.</b> Save it with <code>dumps</code>, and load it with an explicit <code>allowed_objects</code> list.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Define the template</h4><p>A function from named variables to a <code>PromptValue</code>, with slots in <code>str.format</code> syntax.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Pick the class</h4><p><code>ChatPromptTemplate.from_messages</code> for anything with a system prompt or history.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Split the fill times</h4><p><code>.partial()</code> at build time, a <code>MessagesPlaceholder</code> and the question per call.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the silent slot</h4><p>Two of four mistakes pass without an error; print the slot list and one prompt to catch them.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Show, then compose</h4><p>A few-shot block between system and history; compose parts with <code>+</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Treat the prompt as code</h4><p>Save with <code>dumps</code>; <code>allowed_objects</code> is the trust boundary on load.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Prompt structure</strong></td><td>System rules with a format slot, history placeholder, human message with passages and question.</td></tr>
+            <tr><td><strong>Failure modes</strong></td><td>Literal braces and missing variables raise; a typo in <code>input_variables</code> and an unused partial do not.</td></tr>
+            <tr><td><strong>Output format</strong></td><td>One or two worked examples as human and AI pairs.</td></tr>
+            <tr><td><strong>Change control</strong></td><td>Templates saved as JSON next to the code, reviewed like code.</td></tr>
+            <tr><td><strong>Security</strong></td><td>Deserialising rebuilds objects; name the trusted classes.</td></tr>
+            <tr><td><strong>Upgrades</strong></td><td>Re-run the four planted mistakes after a library upgrade.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Every table on this page was run on <code>langchain-core</code> 1.7.0 without a model. That one or two worked examples teach the citation format better than a description is the usual advice, and the lesson did not measure it on Larkspur questions. A later release could start warning on an unused partial or a stray input variable, and the saved format is tied to the library version that wrote it, since <code>loads</code> is in beta and <code>.save()</code> is deprecated for removal in 2.0.0. Present a test that formats every template in CI as an extension you would add.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Prompt templates</h4>
+            <p class="small muted">The two template classes, the three fill calls and <code>.partial()</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/05a_Prompt_Templates.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/05a_Prompt_Templates.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Few-shot composition and serialisation</h4>
+            <p class="small muted">The nine labelled reviews, few-shot classes, composition with <code>+</code>, and <code>dumps</code> and <code>loads</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/optional/notebook/05b_Few_Shot_Composition_and_Serialization.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/optional/notebook/05b_Few_Shot_Composition_and_Serialization.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Cells that call a model use your API keys. The template mistakes themselves need no model: format the template and read the error or the slot list.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Use <code>ChatPromptTemplate.from_messages</code> whenever there is a system prompt or history. Fill fixed slots once with <code>.partial()</code> and pass history through a <code>MessagesPlaceholder</code>.</li>
+            <li>Double literal JSON braces in templates, and print <code>input_variables</code> and the formatted messages once before the first call, since a typo or an unused partial fails silently.</li>
+            <li>Keep few-shot examples as data in a few-shot template, compose templates with <code>+</code>, and save them with <code>dumps</code> and <code>loads</code>, naming the classes you trust.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>In the Larkspur answer prompt, why do the input variables drop from four names to three after calling partial for the format instructions?</summary>
+          <div class="a"><p><code>.partial()</code> fills the <code>format_instructions</code> slot once, at build time, so callers never pass it. What remains is <code>history</code>, <code>passages</code> and <code>question</code>; <code>history</code> is a <code>MessagesPlaceholder</code> that takes a whole message list at call time.</p></div>
+        </details>
+        <details>
+          <summary>You want the model to return Larkspur answers in an exact JSON citation format. Should you describe the format or show it, and what must you watch for?</summary>
+          <div class="a"><p>Show it. One or two examples of a question, its passages and the exact JSON answer show the citation format better than a description; <code>FewShotChatMessagePromptTemplate</code> adds each as a human message and an AI reply. Examples written inside a template string need their braces doubled, or <code>"answer"</code> becomes a variable and formatting raises <code>KeyError</code>.</p></div>
+        </details>
+        <details>
+          <summary>Two of the four template mistakes pass without an error. Which two, and how do you catch them?</summary>
+          <div class="a"><p>A typo in the <code>input_variables</code> you pass, which is recomputed from the template text unless <code>validate_template=True</code>, and <code>.partial()</code> for a slot the template does not have, which is ignored. Printing <code>input_variables</code> and the formatted messages once, before the first model call, catches both.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Prompt templates and few-shot composition · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>
