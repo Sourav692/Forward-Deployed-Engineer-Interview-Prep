@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Output parsers — Forward Deployed Prep</title>
+<meta name="description" content="A parser cannot make a reply good; it decides whether a bad reply raises or reaches your code looking fine. An interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:1100px){.crumbs .c-wide{display:none}}
+@media(max-width:600px){.crumbs .c-ph{display:none}}
+.mark{white-space:nowrap;flex:none}
+@media(max-width:600px){.topbar .wrap{gap:8px}.crumbs{gap:6px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">LLM Application Frameworks</span><span class="c-wide">/</span><span>T4.1<span class="c-wide"> LangChain Core: Models, Prompts &amp; Parsers</span></span><span class="c-ph">/</span><span class="c-ph">Lesson 6</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.1 · Lesson 6</div>
+    <h1>Output parsers</h1>
+    <p class="standfirst">A parser cannot make a reply good; it decides whether a bad reply raises or reaches your code looking fine. This guide covers the parser’s two jobs, the JSON repair path, a bench of eight replies through four parsers, the repaired truncation and the dropped partial, with how to explain each in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.1 LangChain Core: Models, Prompts &amp; Parsers</b></span>
+      <span>Checked on <b>langchain-core 1.7.0, Pydantic 2.14.1</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A parser decides <em>which failures you see</em>. It never turns a bad reply into a good one: a stricter schema moves bad replies from “returned” to “raised”, where a retry can catch them.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two jobs</a>
+      <a href="#s3"><span class="n">03</span> Parsing and repair</a>
+      <a href="#s4"><span class="n">04</span> The schema decides</a>
+      <a href="#s5"><span class="n">05</span> Truncation and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a cut-off answer reaches the customer</h2></div>
+        <p>Lesson 5 of T4.1 left a <code>{format_instructions}</code> slot in the Larkspur answer prompt. An output parser fills it, and then reads what comes back.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>The refund assistant asks for a JSON answer with a list of cited passages. One reply stops at the token limit, mid-citation. <code>JsonOutputParser</code> returns a dict for it without an error, and the citations list ends in <code>"refund-win"</code>, a passage id that does not exist. The bad answer reaches the customer because nothing raised.</p>
+        </div>
+        <p><strong>An output parser is the last step of a chain, <code>prompt | llm | parser</code>, and it works in two places.</strong> Before the call, <code>get_format_instructions()</code> returns text that goes into the prompt. After it, <code>parse()</code> turns the reply text into a Python value or raises <code>OutputParserException</code>.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your RAG answer must come back as JSON with valid citations. Which parser do you use, which bad replies does it stop, and which does it let through looking fine?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>One parser, two jobs</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Job A · after the call</span>
+            <h3>Parse: a value or an exception</h3>
+            <ul>
+              <li>Four parsers, from plain text to a validated Pydantic model.</li>
+              <li><code>JsonOutputParser</code> repairs before it gives up.</li>
+              <li>A parser only checks what the schema states.</li>
+              <li>A reply can be valid JSON and still wrong.</li>
+            </ul>
+            <p class="fitline">Answers: <b>why the truncated reply passed</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Job B · before the call</span>
+            <h3>Instruct: the schema in the prompt</h3>
+            <ul>
+              <li><code>get_format_instructions()</code> writes text for a <code>{format_instructions}</code> slot.</li>
+              <li>Filled with <code>.partial()</code> or <code>partial_variables</code>.</li>
+              <li>Sent as input tokens on every call.</li>
+              <li>Useless if the slot is missing.</li>
+            </ul>
+            <p class="fitline">Answers: <b>why a chain works only sometimes</b>.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Parser</th><th>Returns</th><th>Raises when</th></tr></thead>
+          <tbody>
+            <tr><td><code>StrOutputParser</code></td><td>the reply text</td><td>never</td></tr>
+            <tr><td><code>CommaSeparatedListOutputParser</code></td><td>a list of strings</td><td>never; <code>"Sure: a, b"</code> becomes <code>['Sure: a', 'b']</code></td></tr>
+            <tr><td><code>JsonOutputParser</code></td><td>whatever JSON it finds, usually a dict</td><td>it finds no JSON it can repair</td></tr>
+            <tr><td><code>PydanticOutputParser</code></td><td>an instance of your model</td><td>no JSON, or the JSON fails the model’s validation</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The four parsers in notebook 06a.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Job A: how the JSON parser repairs</h2></div>
+        <p><code>JsonOutputParser</code> is more forgiving than its name suggests. In <code>langchain-core</code> 1.7.0 it tries these steps in order:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 300" role="img" aria-label="Repair path: strip whitespace and backticks; if a json code fence is inside, parse its contents; otherwise parse the text; if incomplete, close strings and brackets and drop trailing characters; if it parses now a value is returned, otherwise raise">
+            <defs>
+              <marker id="a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="a6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="10" y="30" width="160" height="54" rx="8" class="dg-nodeA"/>
+            <text x="90" y="53" text-anchor="middle" class="dg-label" fill="#2F4BD8">Strip whitespace</text>
+            <text x="90" y="71" text-anchor="middle" class="dg-label" fill="#2F4BD8">and backticks</text>
+            <line x1="170" y1="57" x2="206" y2="57" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a6a)"/>
+            <rect x="210" y="30" width="170" height="54" rx="8" class="dg-node"/>
+            <text x="295" y="53" text-anchor="middle" class="dg-label" fill="#171A21">A json code fence</text>
+            <text x="295" y="71" text-anchor="middle" class="dg-label" fill="#171A21">inside?</text>
+            <line x1="380" y1="57" x2="426" y2="57" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a6a)"/>
+            <text x="403" y="48" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="430" y="30" width="170" height="54" rx="8" class="dg-nodeA"/>
+            <text x="515" y="53" text-anchor="middle" class="dg-label" fill="#2F4BD8">Parse the fence</text>
+            <text x="515" y="71" text-anchor="middle" class="dg-label" fill="#2F4BD8">contents</text>
+            <line x1="600" y1="57" x2="736" y2="57" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a6b)"/>
+            <rect x="740" y="30" width="170" height="54" rx="8" class="dg-nodeB"/>
+            <text x="825" y="62" text-anchor="middle" class="dg-label" fill="#0B7A5C">Value returned</text>
+            <line x1="295" y1="84" x2="295" y2="126" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a6a)"/>
+            <text x="312" y="110" class="dg-label">no</text>
+            <rect x="210" y="130" width="170" height="50" rx="8" class="dg-nodeA"/>
+            <text x="295" y="160" text-anchor="middle" class="dg-label" fill="#2F4BD8">Parse the text</text>
+            <line x1="380" y1="155" x2="426" y2="155" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a6a)"/>
+            <rect x="430" y="130" width="170" height="50" rx="8" class="dg-node"/>
+            <text x="515" y="160" text-anchor="middle" class="dg-label" fill="#171A21">Incomplete?</text>
+            <line x1="600" y1="145" x2="760" y2="88" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a6b)"/>
+            <text x="690" y="134" text-anchor="middle" class="dg-label">no</text>
+            <line x1="515" y1="180" x2="515" y2="216" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a6a)"/>
+            <text x="532" y="203" class="dg-label">yes</text>
+            <rect x="390" y="220" width="250" height="64" rx="8" class="dg-nodeA"/>
+            <text x="515" y="246" text-anchor="middle" class="dg-label" fill="#2F4BD8">Close strings and brackets,</text>
+            <text x="515" y="264" text-anchor="middle" class="dg-label" fill="#2F4BD8">drop trailing characters</text>
+            <line x1="640" y1="252" x2="676" y2="252" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a6a)"/>
+            <rect x="680" y="227" width="120" height="50" rx="8" class="dg-node"/>
+            <text x="740" y="257" text-anchor="middle" class="dg-label" fill="#171A21">Parses now?</text>
+            <line x1="760" y1="227" x2="815" y2="88" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a6b)"/>
+            <text x="806" y="170" class="dg-label">yes</text>
+            <line x1="800" y1="252" x2="826" y2="252" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a6b)"/>
+            <rect x="830" y="227" width="80" height="50" rx="8" class="dg-node"/>
+            <text x="870" y="257" text-anchor="middle" class="dg-label" fill="#171A21">Raise</text>
+            <text x="845" y="215" text-anchor="middle" class="dg-label">no</text>
+          </svg>
+          <figcaption>The repair path. A reply raises only when no amount of closing and trimming yields JSON.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Strip and look for a fence</h4>
+            <p>Whitespace and backticks go first. A json code fence inside the reply is parsed on its own, so a trailing note after the fence is dropped.</p>
+          </div>
+          <div class="step">
+            <h4>Parse, then repair</h4>
+            <p>Incomplete JSON has its strings and brackets closed and trailing characters dropped. This is the step that turns a truncated reply into a dict.</p>
+          </div>
+          <div class="step">
+            <h4>Validate, for the Pydantic parser only</h4>
+            <p><code>PydanticOutputParser</code> runs that same JSON step, then validates the result against the schema. A parser only checks what the schema states, and a reply can be valid JSON and still wrong.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Eight replies, four parsers: the schema decides</h2></div>
+        <p>The lesson’s interactive lab runs eight representative replies to the Larkspur refund question through four parsers. The replies are hand-written, since no model was called. The parsers are JavaScript ports of the library code; the lesson re-checked them against <code>langchain-core</code> 1.7.0 and Pydantic 2.14.1 on every truncation of the eight replies (535 distinct texts, four parsers each) and found no disagreement.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 270" role="img" aria-label="Stacked bars of the eight replies per parser. StrOutputParser: 8 unusable. JsonOutputParser: 3 usable, 4 unusable, 1 raised. Pydantic with list of str ids: 3 usable, 2 unusable, 3 raised. Pydantic with Literal ids: 3 usable, 5 raised">
+            <rect x="300" y="14" width="14" height="14" class="dg-nodeB"/>
+            <text x="320" y="26" class="dg-label">usable</text>
+            <rect x="420" y="14" width="14" height="14" class="dg-node"/>
+            <text x="440" y="26" class="dg-label">returned, unusable</text>
+            <rect x="620" y="14" width="14" height="14" class="dg-nodeA"/>
+            <text x="640" y="26" class="dg-label">raised (a retry can catch it)</text>
+
+            <text x="280" y="82" text-anchor="end" class="dg-label" fill="#171A21">StrOutputParser</text>
+            <rect x="300" y="60" width="560" height="34" rx="4" class="dg-node"/>
+            <text x="580" y="82" text-anchor="middle" class="dg-label">8</text>
+
+            <text x="280" y="132" text-anchor="end" class="dg-label" fill="#171A21">JsonOutputParser</text>
+            <rect x="300" y="110" width="210" height="34" rx="4" class="dg-nodeB"/>
+            <text x="405" y="132" text-anchor="middle" class="dg-label" fill="#0B7A5C">3</text>
+            <rect x="510" y="110" width="280" height="34" rx="4" class="dg-node"/>
+            <text x="650" y="132" text-anchor="middle" class="dg-label">4</text>
+            <rect x="790" y="110" width="70" height="34" rx="4" class="dg-nodeA"/>
+            <text x="825" y="132" text-anchor="middle" class="dg-label" fill="#2F4BD8">1</text>
+
+            <text x="280" y="182" text-anchor="end" class="dg-label" fill="#171A21">Pydantic, list[str] ids</text>
+            <rect x="300" y="160" width="210" height="34" rx="4" class="dg-nodeB"/>
+            <text x="405" y="182" text-anchor="middle" class="dg-label" fill="#0B7A5C">3</text>
+            <rect x="510" y="160" width="140" height="34" rx="4" class="dg-node"/>
+            <text x="580" y="182" text-anchor="middle" class="dg-label">2</text>
+            <rect x="650" y="160" width="210" height="34" rx="4" class="dg-nodeA"/>
+            <text x="755" y="182" text-anchor="middle" class="dg-label" fill="#2F4BD8">3</text>
+
+            <text x="280" y="232" text-anchor="end" class="dg-label" fill="#171A21">Pydantic, Literal ids</text>
+            <rect x="300" y="210" width="210" height="34" rx="4" class="dg-nodeB"/>
+            <text x="405" y="232" text-anchor="middle" class="dg-label" fill="#0B7A5C">3</text>
+            <rect x="510" y="210" width="350" height="34" rx="4" class="dg-nodeA"/>
+            <text x="685" y="232" text-anchor="middle" class="dg-label" fill="#2F4BD8">5</text>
+          </svg>
+          <figcaption>The lab’s counts for eight replies. The usable column never moves; only where the bad replies land does.</figcaption>
+        </figure>
+        <p class="muted small">“Usable” is the lab’s own rule: an answer string and at least one citation that names one of the three passages.</p>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Reply</th><th><code>JsonOutputParser</code></th><th><code>list[str]</code> ids</th><th><code>Literal</code> ids</th></tr></thead>
+          <tbody>
+            <tr><td>Clean JSON, fenced, trailing note (three replies)</td><td>usable</td><td>usable</td><td>usable</td></tr>
+            <tr><td>Prose before unfenced JSON</td><td>raised</td><td>raised</td><td>raised</td></tr>
+            <tr><td>Truncated mid-citation</td><td>unusable</td><td>unusable</td><td>raised</td></tr>
+            <tr><td>No <code>citations</code> key</td><td>unusable</td><td>raised</td><td>raised</td></tr>
+            <tr><td><code>citations</code> as a string</td><td>unusable</td><td>raised</td><td>raised</td></tr>
+            <tr><td>Invented id <code>handbook-p4</code></td><td>unusable</td><td>unusable</td><td>raised</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The usable count never moves</h4>
+            <p>A stricter parser produces no extra good answers. It moves bad ones from the returned column to the raised column, where a retry or a fallback can catch them.</p>
+          </div>
+          <div class="step">
+            <h4><code>JsonOutputParser</code> raises on one reply only</h4>
+            <p>The one with prose before unfenced JSON. The trailing note is dropped by the repair step, and the truncated reply comes back as an ordinary dict.</p>
+          </div>
+          <div class="step">
+            <h4><code>list[str]</code> stops shape errors, not made-up ids</h4>
+            <p><code>"refund-win"</code> (a truncated id) and <code>"handbook-p4"</code> (an invented one) are strings and pass. The lesson calls this <strong>the stringly-typed citation</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>A <code>Literal</code> of the passage ids raises on all five</h4>
+            <p>The schema now states the rule the lab grades by.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Field</th><th>Type</th><th>Description sent to the model</th></tr></thead>
+          <tbody>
+            <tr><td><code>answer</code></td><td>string</td><td>The answer, using only the passages</td></tr>
+            <tr><td><code>citations</code></td><td>list of <code>Literal["refund-window", "refund-timing", "billing"]</code></td><td>Ids of the passages the answer uses</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The <code>CitedAnswer</code> schema behind the <code>Literal</code> row. The <code>list[str]</code> row differs only in the item type.</p>
+        <div class="callout green">
+          <span class="lbl">Live pipelines</span>
+          <p>The three ids are fixed here because the lab has one question. In a live pipeline the retrieved ids change per question. Either build the <code>Literal</code> per request or check the ids against the retrieved set right after parsing. The check has to exist somewhere.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The repaired truncation, the dropped partial, and the failures</h2></div>
+        <p>Truncation is where the repair step matters most. The lab cuts the clean 124-character reply at each of its 125 lengths, as a <code>max_tokens</code> limit would:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Parser</th><th>Raised</th><th>Unusable</th><th>Usable</th></tr></thead>
+          <tbody>
+            <tr><td><code>JsonOutputParser</code></td><td class="num">1</td><td class="num">120</td><td class="num">4</td></tr>
+            <tr><td><code>PydanticOutputParser</code>, <code>list[str]</code> ids</td><td class="num">107</td><td class="num">14</td><td class="num">4</td></tr>
+            <tr><td><code>PydanticOutputParser</code>, <code>Literal</code> ids</td><td class="num">120</td><td class="num">1</td><td class="num">4</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Every cut of the clean reply, from 0 characters to all 124.</p>
+        <p><code>JsonOutputParser</code> raises only on the empty cut and returns a dict for the other 124. The lesson calls that <strong>the repaired truncation</strong>: a reply the model never finished arrives as a value that looks complete. With <code>list[str]</code>, 14 cuts get through as unusable answers, such as a citation cut to <code>"refund-t"</code>. With <code>Literal</code> ids, the one unusable cut is <code>"citations": []</code>, cut just after the bracket, which no <code>Literal</code> can catch. A <code>min_length=1</code> on the list would catch it, at the cost of refusing an honest “the handbook does not say” with no citations.</p>
+
+        <h3>Check that the instructions arrive</h3>
+        <p>Format instructions only help if they reach the model. The prompt needs a <code>{format_instructions}</code> slot, filled with <code>.partial()</code> or <code>partial_variables</code>, as notebook 06a does. The instructions are long, and they are sent as input tokens on every call:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Parser</th><th>Format instructions</th></tr></thead>
+          <tbody>
+            <tr><td><code>StrOutputParser</code></td><td>none; the prompt has to ask for JSON in its own words</td></tr>
+            <tr><td><code>PydanticOutputParser</code>, <code>list[str]</code> ids</td><td class="num">748 characters</td></tr>
+            <tr><td><code>PydanticOutputParser</code>, <code>Literal</code> ids</td><td class="num">803 characters</td></tr>
+            <tr><td><code>JsonOutputParser(pydantic_object=...)</code></td><td class="num">1,301 characters</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Format instruction length for the two-field schema, from the lab.</p>
+        <p>The optional parsers demo notebook (07f) in lesson 7 of T4.1 shows the silent version of this mistake, <strong>the dropped partial</strong>. Its <code>PydanticOutputParser</code> example calls <code>.partial(format_instructions=...)</code> on a template with no <code>{format_instructions}</code> slot. LangChain ignores the value without an error (the silent slot from lesson 5 of T4.1), and the model never sees the schema. The chain works only when the model happens to produce matching JSON from the one-line request.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The repaired truncation</div>
+            <span class="k">Risk</span>
+            <p class="small">A reply cut by the token limit is closed into valid JSON and returned as a complete-looking dict.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A <code>Literal</code> schema for ids; watch <code>finish_reason</code> (lesson 2 of T4.1).</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Cut a clean reply at every length, as the lab does.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The stringly-typed citation</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>list[str]</code> passes <code>"refund-win"</code> and <code>"handbook-p4"</code>, ids that name no passage.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Build the <code>Literal</code> from the retrieved ids, or check ids against the retrieved set after parsing.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Feed a reply with an invented id and expect a raise.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The dropped partial</div>
+            <span class="k">Risk</span>
+            <p class="small">The schema is partialled into a template with no slot, and the model never sees it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Put <code>{format_instructions}</code> in the system message.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Print the formatted prompt once and look for the schema.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use <code>PydanticOutputParser</code> with <code>CitedAnswer</code>.</b> Build the <code>Literal</code> from the retrieved passage ids, or check the ids right after parsing.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put <code>{format_instructions}</code> in the system message.</b> Fill it with <code>.partial()</code> and print one formatted prompt.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat <code>OutputParserException</code> as a signal.</b> Log the raw reply, retry once, then fall back.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Watch <code>finish_reason</code>.</b> A truncated reply is the case the repair step hides best.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>State every rule in the schema.</b> The parser knows only what the schema says; the app’s rule has to be written there.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the two jobs</h4><p>Format instructions before the call, <code>parse()</code> after it.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Admit the repair step</h4><p><code>JsonOutputParser</code> closes brackets and drops trailing text, so truncation comes back as a dict.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Say what strictness buys</h4><p>No extra good answers; bad ones move from returned to raised.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Type the ids</h4><p>A <code>Literal</code> of passage ids, or a check against the retrieved set.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Check the instructions arrive</h4><p>A <code>{format_instructions}</code> slot, 748 to 1,301 characters of input on every call.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Handle the raise</h4><p>Log the raw reply, retry once, then fall back.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Parser choice</strong></td><td>Four parsers by what they return and when they raise.</td></tr>
+            <tr><td><strong>Truncation</strong></td><td>The repaired truncation; <code>finish_reason</code>; a <code>Literal</code> schema.</td></tr>
+            <tr><td><strong>Citation integrity</strong></td><td>The stringly-typed citation; ids checked against the retrieved set.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Format instructions sent as input tokens on every call.</td></tr>
+            <tr><td><strong>Error handling</strong></td><td><code>OutputParserException</code> as a signal for a retry and a fallback.</td></tr>
+            <tr><td><strong>Trade-off</strong></td><td><code>min_length=1</code> catches an empty citation list but refuses an honest “the handbook does not say”.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The eight replies are hand-written and representative, not a sample of one model’s output, so the tables count kinds of failure, not their frequency. “Usable” is the lab’s rule; a different app rule would move rows between columns. The <code>Literal</code> schema is fixed to the lab’s three ids, and a later repair step could change the truncation rows. Present a per-request <code>Literal</code> and a measured failure rate on real replies as extensions you would add.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook and the lab</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Output parsers</h4>
+            <p class="small muted">The four parsers, format instructions and a <code>{format_instructions}</code> slot filled with <code>partial_variables</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/06a_Output_Parser.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/06a_Output_Parser.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Interactive lab</span>
+            <h4>Parser bench</h4>
+            <p class="small muted">Eight replies and every truncation through four parsers, in the browser, with no model or key.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/mandatory/theory/06_output_parsers/interactive/parser-bench-lab.html" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook calls live models against your API keys, and each call carries the format instructions as input tokens. The lab runs locally and calls nothing.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A parser adds format instructions to the prompt and turns the reply into a value or raises. <code>JsonOutputParser</code> repairs truncated JSON and returns broken replies as ordinary dicts.</li>
+            <li>A stricter schema does not make more good answers. It turns bad ones into errors a retry can catch, so state every rule in the schema, such as <code>Literal</code> passage ids, or check ids against the retrieved set.</li>
+            <li>Format instructions help only if they reach the model. Give the prompt a <code>{format_instructions}</code> slot and print the formatted prompt once to confirm the schema is there.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>In the lab, moving from the JSON parser to the Pydantic parser with Literal ids leaves the usable count at three. What does the stricter parser change?</summary>
+          <div class="a"><p>It moves bad replies from the returned column to the raised column. The three good replies pass every parser that reads fields; a stricter schema produces no extra good answers, but a raised error is one a retry or a fallback can catch, while an unusable dict goes downstream unnoticed.</p></div>
+        </details>
+        <details>
+          <summary>A reply cites handbook-p4, an id that is not among the three passages. Which of the lab’s parsers stop it?</summary>
+          <div class="a"><p>Only <code>PydanticOutputParser</code> with <code>Literal</code> ids. <code>JsonOutputParser</code> returns it as an ordinary dict, and with <code>list[str]</code> the invented id is still a string, so it passes. The schema has to state the rule, or the ids have to be checked against the retrieved set right after parsing.</p></div>
+        </details>
+        <details>
+          <summary>A chain with the Pydantic parser works on some questions and fails on others. Its template has no format instructions slot. What went wrong?</summary>
+          <div class="a"><p>The <code>.partial(format_instructions=...)</code> call was ignored without an error, so the model never saw the schema. The chain works only when the model happens to produce matching JSON from the one-line request. Printing the formatted prompt once shows whether the schema is in it.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Output parsers · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

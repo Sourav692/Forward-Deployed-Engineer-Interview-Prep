@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LangChain introduction and the 1.x package split — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Where every LangChain class lives in 1.x, and how the exception class on an old import tells you what moved: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:1100px){.crumbs .c-wide{display:none}}
+@media(max-width:600px){.crumbs .c-ph{display:none}}
+.mark{white-space:nowrap;flex:none}
+@media(max-width:600px){.topbar .wrap{gap:8px}.crumbs{gap:6px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">LLM Application Frameworks</span><span class="c-wide">/</span><span>T4.1<span class="c-wide"> LangChain Core: Models, Prompts &amp; Parsers</span></span><span class="c-ph">/</span><span class="c-ph">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.1 · Lesson 1</div>
+    <h1>LangChain introduction and the 1.x package split</h1>
+    <p class="standfirst">Where every LangChain class lives in 1.x, and how the exception class on an old import tells you whether a module moved, a name moved or a package is missing. This guide covers the four kinds of package, the three parts of every chain, a migration order you can defend, and how to explain it in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.1 LangChain Core: Models, Prompts &amp; Parsers</b></span>
+      <span>Checked on <b>langchain 1.4.7, langchain-core 1.7.0</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>LangChain 1.0 split code by <em>how fast it changes and who owns it</em>. When an old import fails, read the exception class before you search: <em>ModuleNotFoundError</em> names a path, <em>ImportError</em> names a symbol.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two halves of a migration</a>
+      <a href="#s3"><span class="n">03</span> The package split</a>
+      <a href="#s4"><span class="n">04</span> Reading an import error</a>
+      <a href="#s5"><span class="n">05</span> The refund script and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: an old script stops on its first line</h2></div>
+        <p>Module T2.2 called the provider SDKs directly, and modules T3.1 and T3.2 wrote the prompts those calls send. This module wraps both in LangChain, the framework most notebooks in the course are written in.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>The Larkspur Cloud support assistant has a script from an older LangChain tutorial. It imports <code>LLMChain</code> from <code>langchain.chains</code>, <code>HumanMessage</code> from <code>langchain.schema</code> and the prompt hub from <code>langchain</code>. On the course environment (<code>langchain</code> 1.4.7, <code>langchain-core</code> 1.7.0) the script stops on its first line.</p>
+        </div>
+        <p>The old path has no shim that forwards it and no warning that names the new one. The reason is a change in where code lives. Through the 0.x releases, the <code>langchain</code> package held the whole ecosystem: chains, agents, memory, retrievers, every provider integration and the prompt hub. Installing it pulled in all of that, and a break in any one integration could break the import.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You inherit 0.x LangChain code that fails on 1.x. How do you find where each class went, tell a moved module from a moved name from a missing package, and avoid migrating to a design that 1.x retired?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves of a migration</h2></div>
+        <p>The lesson splits the job in two. Knowing where each class lives is half of a migration. The other half is reading the error when an old path fails.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Part A</span>
+            <h3>Know where code lives</h3>
+            <ul>
+              <li>Version 1.0 split one package into four kinds of package.</li>
+              <li>The split follows <strong>how fast each part changes and who owns it</strong>.</li>
+              <li>Every other package builds on <code>langchain-core</code>.</li>
+              <li>A chain's template and parser come from <code>langchain-core</code>; only the model comes from outside it.</li>
+            </ul>
+            <p class="fitline">Use it for: <b>writing new imports</b> and placing each part of a chain.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Part B</span>
+            <h3>Read the error, then fix</h3>
+            <ul>
+              <li>Old code fails on 1.x in two different ways.</li>
+              <li><strong>The exception class says what moved</strong>: a module, a name, or neither.</li>
+              <li>A third message means the replacement package is not installed.</li>
+              <li>Some classes still import from <code>langchain-classic</code> and should be replaced anyway.</li>
+            </ul>
+            <p class="fitline">Use it for: <b>fixing old code</b> in the right order.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Part A: the package split</th><th>Part B: the import error</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What you look at</strong></td><td>The package that owns a class.</td><td>The exception class an old import raises.</td></tr>
+            <tr><td><strong>What it tells you</strong></td><td>Which package to import from and depend on.</td><td>Whether a module moved, a name moved or a package is missing.</td></tr>
+            <tr><td><strong>What it cannot tell you</strong></td><td>Whether old code still runs.</td><td>Whether the moved class is the design 1.x recommends.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Part A: the four kinds of package</h2></div>
+        <p>Version 1.0 split the surface by how fast each part changes and who owns it:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Package</th><th>Holds</th><th>Changes</th></tr></thead>
+          <tbody>
+            <tr><td><code>langchain-core</code></td><td>messages, documents, prompts, output parsers, <code>Runnable</code></td><td>rarely, deliberately</td></tr>
+            <tr><td><code>langchain</code></td><td>the agent loop and short re-exports such as <code>init_chat_model</code></td><td>with the agent API</td></tr>
+            <tr><td><code>langchain-openai</code>, <code>langchain-groq</code>, …</td><td>one provider each</td><td>at that provider’s pace</td></tr>
+            <tr><td><code>langchain-classic</code></td><td>retired chains, retrievers, indexing, the hub</td><td>frozen</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 232" role="img" aria-label="Dependency direction in LangChain 1.x: langchain, the partner packages and langchain-classic all build on langchain-core">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="40" y="16" width="220" height="78" rx="8" class="dg-node"/>
+            <text x="150" y="40" text-anchor="middle" class="dg-label" fill="#171A21">langchain</text>
+            <text x="150" y="60" text-anchor="middle" class="dg-label">agent loop,</text>
+            <text x="150" y="78" text-anchor="middle" class="dg-label">re-exports</text>
+            <rect x="350" y="16" width="220" height="78" rx="8" class="dg-node"/>
+            <text x="460" y="40" text-anchor="middle" class="dg-label" fill="#171A21">langchain-openai,</text>
+            <text x="460" y="60" text-anchor="middle" class="dg-label" fill="#171A21">langchain-groq, …</text>
+            <text x="460" y="78" text-anchor="middle" class="dg-label">one provider each</text>
+            <rect x="660" y="16" width="220" height="78" rx="8" class="dg-node"/>
+            <text x="770" y="40" text-anchor="middle" class="dg-label" fill="#171A21">langchain-classic</text>
+            <text x="770" y="60" text-anchor="middle" class="dg-label">retired chains,</text>
+            <text x="770" y="78" text-anchor="middle" class="dg-label">hub, memory (frozen)</text>
+            <line x1="150" y1="94" x2="380" y2="146" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="460" y1="94" x2="460" y2="146" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="770" y1="94" x2="540" y2="146" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <text x="250" y="132" text-anchor="middle" class="dg-label" fill="#2F4BD8">builds on</text>
+            <rect x="300" y="150" width="320" height="76" rx="8" class="dg-nodeA"/>
+            <text x="460" y="174" text-anchor="middle" class="dg-label" fill="#2F4BD8">langchain-core</text>
+            <text x="460" y="194" text-anchor="middle" class="dg-label" fill="#2F4BD8">messages, prompts,</text>
+            <text x="460" y="212" text-anchor="middle" class="dg-label" fill="#2F4BD8">parsers, Runnable</text>
+          </svg>
+          <figcaption>The dependency direction. A partner package can change at its provider’s pace without touching the base types.</figcaption>
+        </figure>
+
+        <h3>The three parts of every chain</h3>
+        <p>The first notebook already shows the shape every later chain keeps: a template, a model and a parser joined with LCEL’s <code>|</code>. Each part comes from a known package.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Prompt template, from <code>langchain-core</code></h4>
+            <p>The template classes, the message classes and all four output parsers in this module import from <code>langchain-core</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Chat model, from a partner package</h4>
+            <p>The model class comes from a partner package (<code>langchain_openai.ChatOpenAI</code>), or from <code>init_chat_model</code> in <code>langchain</code> when the provider is named in a string. It is the one part of the chain from outside <code>langchain-core</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Output parser, from <code>langchain-core</code></h4>
+            <p>The notebook then grows the chain into a pipeline of three chains: details, then a one-sentence summary, then the summary’s sentiment, each fed by the one before.</p>
+            <p class="small muted">Module T4.2 covers the pipe itself, and lessons 2 to 7 of T4.1 cover the three parts.</p>
+          </div>
+        </div>
+        <div class="callout blue">
+          <span class="lbl">Interview signal</span>
+          <p>Say why the split exists, not only what moved: installing 0.x <code>langchain</code> pulled in every integration, so one broken integration could break the import. The base types now change rarely and deliberately.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Part B: reading an import error</h2></div>
+        <p>Old code fails on 1.x in two different ways, and <strong>the exception class says what moved</strong>. The lesson ran the notebook’s import audit and the hub import on the course environment:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Old import</th><th>Error on 1.x</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td><code>langchain.chains</code></td><td><code>ModuleNotFoundError</code></td><td><code>langchain_classic.chains</code>, or rewrite as an LCEL chain (T4.2)</td></tr>
+            <tr><td><code>langchain.schema</code></td><td><code>ModuleNotFoundError</code></td><td><code>langchain_core.messages</code>, <code>.documents</code> or <code>.output_parsers</code></td></tr>
+            <tr><td><code>langchain.text_splitter</code></td><td><code>ModuleNotFoundError</code></td><td><code>langchain_text_splitters</code></td></tr>
+            <tr><td><code>langchain.memory</code></td><td><code>ModuleNotFoundError</code></td><td><code>langchain_classic.memory</code>, or better a checkpointer</td></tr>
+            <tr><td><code>langchain.llms</code></td><td><code>ModuleNotFoundError</code></td><td>the provider’s partner package</td></tr>
+            <tr><td><code>langchain.retrievers</code>, <code>langchain.indexes</code></td><td><code>ModuleNotFoundError</code></td><td><code>langchain_classic</code></td></tr>
+            <tr><td><code>from langchain import hub</code></td><td><code>ImportError: cannot import name 'hub'</code></td><td><code>langchain_classic</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The seven 0.x module paths the notebook audits, plus the hub. All seven raise <code>ModuleNotFoundError</code>; only the hub raises <code>ImportError</code>.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 244" role="img" aria-label="Diagnosing an old import: if no module named langchain.X, the module moved; if cannot import name from langchain, the name moved to langchain_classic; if no module named langchain_classic, the package is missing and needs adding as a dependency">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="20" y="16" width="340" height="56" rx="8" class="dg-node"/>
+            <text x="190" y="49" text-anchor="middle" class="dg-label" fill="#171A21">No module named 'langchain.X'?</text>
+            <rect x="20" y="96" width="340" height="56" rx="8" class="dg-node"/>
+            <text x="190" y="129" text-anchor="middle" class="dg-label" fill="#171A21">cannot import name from 'langchain'?</text>
+            <rect x="20" y="176" width="340" height="56" rx="8" class="dg-node"/>
+            <text x="190" y="209" text-anchor="middle" class="dg-label" fill="#171A21">No module named 'langchain_classic'?</text>
+            <line x1="190" y1="72" x2="190" y2="92" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="204" y="87" class="dg-label">no</text>
+            <line x1="190" y1="152" x2="190" y2="172" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="204" y="167" class="dg-label">no</text>
+            <line x1="360" y1="44" x2="516" y2="44" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="438" y="36" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <line x1="360" y1="124" x2="516" y2="124" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="438" y="116" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <line x1="360" y1="204" x2="516" y2="204" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="438" y="196" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <rect x="520" y="16" width="370" height="56" rx="8" class="dg-nodeB"/>
+            <text x="705" y="39" text-anchor="middle" class="dg-label" fill="#0B7A5C">ModuleNotFoundError</text>
+            <text x="705" y="57" text-anchor="middle" class="dg-label" fill="#0B7A5C">module moved: find its new package</text>
+            <rect x="520" y="96" width="370" height="56" rx="8" class="dg-nodeB"/>
+            <text x="705" y="119" text-anchor="middle" class="dg-label" fill="#0B7A5C">ImportError</text>
+            <text x="705" y="137" text-anchor="middle" class="dg-label" fill="#0B7A5C">name moved: import from langchain_classic</text>
+            <rect x="520" y="176" width="370" height="56" rx="8" class="dg-nodeB"/>
+            <text x="705" y="199" text-anchor="middle" class="dg-label" fill="#0B7A5C">ModuleNotFoundError</text>
+            <text x="705" y="217" text-anchor="middle" class="dg-label" fill="#0B7A5C">package missing: add the dependency</text>
+          </svg>
+          <figcaption>Diagnosing an old import. Each “no” moves one question down.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4><code>ModuleNotFoundError</code>: the module is gone</h4>
+            <p>The old path no longer exists. Find the package that holds the class now, from the table above.</p>
+          </div>
+          <div class="step">
+            <h4><code>ImportError</code>: the name is gone</h4>
+            <p>The package still exists and no longer exports the name. The hub is the example: <code>cannot import name 'hub'</code>, so import it from <code>langchain_classic</code>.</p>
+          </div>
+          <div class="step">
+            <h4><code>No module named 'langchain_classic'</code>: not installed</h4>
+            <p>This looks like the first message and means something else: the replacement package is not installed in this environment. Listing it in a requirements file is not the same as installing it. Declare it in the project’s dependencies and sync.</p>
+          </div>
+          <div class="step">
+            <h4>Short paths are aliases, not copies</h4>
+            <p><code>langchain.messages.HumanMessage is langchain_core.messages.HumanMessage</code> returns <code>True</code> on the course environment. The notebook reads a <code>False</code> as two LangChain installs on <code>sys.path</code>, a broken environment that no import change will fix.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Moved is not recommended</span>
+          <p>Memory is the one place where the moved class is the wrong answer. <code>ConversationBufferMemory</code> still imports from <code>langchain_classic.memory</code>, and the old app would run again after a one-line change. The 1.x replacement is a LangGraph checkpointer with a <code>thread_id</code> (modules T4.4 and T10.1), which stores each conversation outside the process. The lesson calls the shortcut <strong>the moved-class migration</strong>: the import works, and the design it carries is the one 1.x retired.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The refund script, step by step, and its failure cases</h2></div>
+        <p>For the Larkspur script, the error classes give the order of work:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>Error seen</th><th>Fix</th><th>Needs classic?</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td><code>ModuleNotFoundError</code> on <code>langchain.schema</code></td><td>Import <code>HumanMessage</code> from <code>langchain_core.messages</code>.</td><td>No</td></tr>
+            <tr><td class="num">2</td><td><code>ModuleNotFoundError</code> on <code>langchain.chains</code></td><td>Rewrite <code>LLMChain</code> as template, model and parser joined with <code>|</code>.</td><td>No</td></tr>
+            <tr><td class="num">3</td><td><code>ImportError</code> on <code>hub</code></td><td>Import it from <code>langchain_classic</code>; add that package to the dependencies if the next error says it is missing.</td><td>Yes</td></tr>
+            <tr><td class="num">4</td><td>Any conversation memory</td><td>Move it to a checkpointer, not to <code>langchain_classic.memory</code>.</td><td>No</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout blue">
+          <span class="lbl">Key distinction</span>
+          <p>A <code>ModuleNotFoundError</code> names a path, an <code>ImportError</code> names a symbol. Fix the path for the first and the import source for the second.</p>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The moved-class migration</div>
+            <span class="k">Risk</span>
+            <p class="small">Changing the import to <code>langchain_classic.memory</code> makes the app run with the design 1.x retired.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Replace conversation memory with a LangGraph checkpointer and a <code>thread_id</code>; rewrite retired chains in LCEL.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Review each <code>langchain_classic</code> import and ask whether a 1.x replacement exists.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The package is listed, not installed</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>No module named 'langchain_classic'</code> looks like a moved module and sends you hunting for a new path.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Declare the package in the project’s dependencies and sync the environment.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Re-run the import; the error should change or clear.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Two LangChain installs</div>
+            <span class="k">Risk</span>
+            <p class="small">The alias identity check returns <code>False</code>: two installs on <code>sys.path</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Fix the environment. No import change will fix it.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">The notebook’s identity check returns <code>True</code>.</p></div>
+          </div>
+        </div>
+        <p class="muted small">Retired chains are a milder case of the moved-class migration. <code>langchain_classic.chains</code> still runs them, and module T4.2 rewrites them as LCEL.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Import base types from <code>langchain-core</code>.</b> Messages, prompts, parsers and <code>Runnable</code> change rarely there, and the short paths in <code>langchain</code> are aliases of the same classes.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read the exception class first.</b> It sorts every failure into a moved module, a moved name or a missing package before you open any documentation.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Audit imports in a notebook.</b> The lesson’s audit tries seven 0.x module paths plus the hub and records each error class, so the evidence is from your environment and not a blog post.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Rewrite before you reach for classic.</b> <code>LLMChain</code> becomes template, model and parser joined with <code>|</code>, which needs no classic package.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Re-run the audit after an upgrade.</b> A later release can add a forwarding shim or remove a classic module, so the table is a dated observation.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the reason for the split</h4><p>In 0.x one package held every integration, and a break in one could break the import.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the four kinds of package</h4><p><code>langchain-core</code>, <code>langchain</code>, one partner package per provider, and the frozen <code>langchain-classic</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Place the chain’s parts</h4><p>Template and parser from <code>langchain-core</code>; the model from a partner package or <code>init_chat_model</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Read the error</h4><p>Path versus symbol versus missing package, in that order.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Refuse the moved-class migration</h4><p>Memory goes to a checkpointer with a <code>thread_id</code>; retired chains become LCEL.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Say what the audit does not prove</h4><p>An import that succeeds says nothing about behaviour, and the results belong to one set of versions.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Dependencies</strong></td><td>Depend on <code>langchain-core</code> plus the partner packages you use; add <code>langchain-classic</code> only for what has no 1.x replacement.</td></tr>
+            <tr><td><strong>Migration order</strong></td><td>Error class first, then the new package or a rewrite, then the dependency file.</td></tr>
+            <tr><td><strong>Design</strong></td><td>Conversation state in a checkpointer with a <code>thread_id</code>; chains in LCEL.</td></tr>
+            <tr><td><strong>Environment health</strong></td><td>The alias identity check; a <code>False</code> means two installs on <code>sys.path</code>.</td></tr>
+            <tr><td><strong>Upgrades</strong></td><td>Re-run the import audit after every upgrade instead of trusting a table.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Every error class on this page was observed on <code>langchain</code> 1.4.7, <code>langchain-core</code> 1.7.0 and <code>langchain-classic</code> 1.0.8. The audit proves only that a path imports or fails: a class imported from <code>langchain_classic</code> can still behave differently from its 0.x version. Replacing <code>ConversationBufferMemory</code> with a checkpointer is the course’s recommendation, following the 1.x migration guide, and the library does not enforce it. Present behaviour tests after a migration as an extension you would add.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>LangChain introduction</h4>
+            <p class="small muted">A template, a model and a parser joined with <code>|</code>, grown into a pipeline of three chains.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/01a_LangChain_Introduction.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/01a_LangChain_Introduction.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Package split and imports</h4>
+            <p class="small muted">The import audit, the alias identity check and <code>init_chat_model</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/01b_Package_Split_and_Imports_LangChain_v1.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m06_langchain_core/mandatory/notebook/01b_Package_Split_and_Imports_LangChain_v1.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The chains call a live model against your API key. The import audit depends on the installed versions, so its results can differ from the table on a newer release.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Version 1.0 split LangChain by pace of change. Prompts, messages, parsers and <code>Runnable</code> live in <code>langchain-core</code>, each provider in its own package, and retired chains and the hub in the frozen <code>langchain-classic</code>.</li>
+            <li>Read the exception class. <code>ModuleNotFoundError</code> means the module moved, <code>ImportError</code> means the package no longer exports the name, and a missing <code>langchain_classic</code> means it is not installed.</li>
+            <li>Not every old class should simply move. Replace conversation memory with a LangGraph checkpointer and a <code>thread_id</code>, and rewrite retired chains in LCEL.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why did version 1.0 split the single langchain package into several packages?</summary>
+          <div class="a"><p>In 0.x, installing <code>langchain</code> pulled in every provider integration, and a break in any one of them could break the import. Version 1.0 split the surface by how fast each part changes and who owns it: <code>langchain-core</code> changes rarely, each partner package moves at its provider’s pace, and <code>langchain-classic</code> is frozen.</p></div>
+        </details>
+        <details>
+          <summary>Old code runs <code>from langchain import hub</code> on 1.x. Which error do you expect, and where should hub come from now?</summary>
+          <div class="a"><p><code>ImportError: cannot import name 'hub' from 'langchain'</code>. The package still exists but no longer exports the name, so import it from <code>langchain_classic</code>. Compare <code>langchain.chains</code>, where the module itself is gone and the error is <code>ModuleNotFoundError</code>.</p></div>
+        </details>
+        <details>
+          <summary>A 0.x app keeps chat history in ConversationBufferMemory. Is changing its import path the right migration?</summary>
+          <div class="a"><p>It runs, but it is not the recommended answer. The class still imports from <code>langchain_classic.memory</code>; the 1.x replacement is a LangGraph checkpointer with a <code>thread_id</code> (modules T4.4 and T10.1). Memory is the one place where moving the import is not the fix.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>LangChain introduction and the 1.x package split · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

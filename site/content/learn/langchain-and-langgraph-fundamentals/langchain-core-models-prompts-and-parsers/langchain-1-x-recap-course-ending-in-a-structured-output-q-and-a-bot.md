@@ -13,6 +13,11 @@
 > - **Diagnose** a batch that loses every answer when one input fails.
 > - **Copy** the bot design that always returns the same type to its caller.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-1-x-recap-course-ending-in-a-structured-output-q-and-a-bot.html
+title: LangChain 1.x recap course, ending in a structured-output Q&amp;A bot
+```
+
 Lesson 6 of T4.1 put the schema in the prompt and checked the reply afterwards. The parser could refuse a bad reply; it could not stop the model from writing one.
 
 Larkspur's assistant still pays for that design on every call. The format instructions for `CitedAnswer` run to 803 characters of input, and a reply that opens with a sentence of prose before the JSON still raises, as the lesson 6 of T4.1 lab shows. The rule that the reply must be JSON lives only in the prompt, where the model may ignore it.

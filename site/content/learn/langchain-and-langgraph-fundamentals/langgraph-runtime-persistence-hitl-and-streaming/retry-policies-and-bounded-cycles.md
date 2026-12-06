@@ -13,6 +13,11 @@
 > - **Build** a loop guard from three parts: a counter in a node, a cap in the router, and a `recursion_limit`.
 > - **Diagnose** a loop whose counter never grows.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/retry-policies-and-bounded-cycles.html
+title: Retry policies and bounded cycles
+```
+
 [Lesson 4 of T4.4](/learn/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/async-and-streaming) showed a caller what a run is doing while it runs. This lesson is about runs that go wrong in two different ways.
 
 Larkspur's refund graph calls a payment provider that sometimes answers 503 for a few seconds. One failed call should not fail the refund, and nobody wants retry code inside every node. The support chat has the opposite problem: a node rewrites the customer reply until a tone checker passes it, and on a bad day the checker never passes. Without a guard, that loop calls the model until something outside the graph stops it. The desk needs retries that are short, bounded and aimed at the right errors, and loops that end whether or not the model gets it right.

@@ -13,6 +13,11 @@
 > - **Diagnose** a broken pipe by invoking each step alone and reading the type it returns.
 > - **Predict** what `batch` and `stream` do before you rely on them.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-and-the-runnable-interface.html
+title: LCEL and the Runnable interface
+```
+
 [T4.1](/learn/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-core-models-prompts-and-parsers-overview) built the pieces of a LangChain app one at a time: a chat model, a prompt template, an output parser. Each had its own way of being called. The Larkspur Cloud support assistant needs all of them at once, plus a retriever over the handbook, and the first version of its refund chain fails with `AttributeError: 'AIMessage' object has no attribute 'upper'`. Nothing in that message says which of the four steps broke. This lesson gives every step the same shape, and that shape is what lets you find the broken step in one pass.
 
 **A Runnable is any LangChain component that takes one input and returns one output through a fixed set of methods.** A prompt template, a chat model, an output parser, a retriever and a chain built from them all have the same methods. Code that runs one of them runs any of them. **LCEL**, the LangChain Expression Language, is the pipe syntax that joins Runnables into a chain; lesson 2 of T4.2 opens it up. The methods every Runnable shares:

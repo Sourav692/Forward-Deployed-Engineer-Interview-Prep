@@ -14,6 +14,11 @@
 > - **Choose** among approve or reject, edit then continue, edit state while paused, and tool-call review.
 > - **Diagnose** a gate that approves whatever the reviewer types.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/interrupts-and-human-in-the-loop.html
+title: Interrupts and human-in-the-loop
+```
+
 [Lesson 1 of T4.4](checkpointing-and-threads.md) gave every refund a thread and a saved snapshot after each step. This lesson uses that saved state to stop a run on purpose.
 
 `refund-99` is a prorated annual refund, and Larkspur's policy says a person in billing approves every high-risk refund. The approval can take two days. A worker that blocks inside `invoke` for two days is a worker serving nobody else, and a deploy in the meantime kills the run. The graph has to do three jobs: stop at the gate and show the reviewer what to decide, give the worker back while it waits, and continue from the gate with the reviewer's answer, on whichever worker picks it up.

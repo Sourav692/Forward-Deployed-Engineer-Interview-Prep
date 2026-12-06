@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nodes, runtime context and Command — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="What a LangGraph node can ask for besides the state, and how it writes and routes in one return with Command: an interview guide for lesson 4 of T4.3.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A: first mechanism */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B: second mechanism */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1200px){.crumbs .c-track{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+@media(max-width:440px){.crumbs .c-narrow{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-track">LLM Application Frameworks</span><span class="c-wide c-track">/</span><span class="c-wide">T4.3</span><span class="c-wide c-track">LangGraph Core: Graphs, State &amp; Control Flow</span><span class="c-wide">/</span><span class="c-narrow">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.3 · Lesson 4</div>
+    <h1>Nodes, runtime context and Command</h1>
+    <p class="standfirst">A node can ask for more than the state: the run’s config or a typed runtime context. And with <code>Command</code> it can write and route in one return. This guide covers both, the traps each one hides, and how to choose between a conditional edge and <code>Command</code> in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.3 LangGraph Core: Graphs, State &amp; Control Flow</b></span>
+      <span>Measured on <b>LangGraph 1.2.18</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Dependencies go in runtime context, which the graph uses and <em>never hands back</em>. Route with <code>Command</code> only when the deciding node must also write, and never beside a static edge.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Inputs and returns</a>
+      <a href="#s3"><span class="n">03</span> Runtime context</a>
+      <a href="#s4"><span class="n">04</span> Command</a>
+      <a href="#s5"><span class="n">05</span> Planted failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a route with no reason</h2></div>
+        <p>Lesson 3 of T4.3 made the Larkspur state check its input. The nodes still take one argument, the state, and that leaves two jobs undone.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>The triage team wants each route logged with the reason for it, such as “matched <em>refund</em>”. A router’s writes are thrown away (lesson 2 of T4.3), so <code>classify</code> writes the reason and a separate router reads <code>route</code>: two pieces of code that must agree. And <code>classify</code> should check the customer’s plan in the account database. The first attempt put the database client into the input state, where it came back out in every result.</p>
+        </div>
+        <p>The one-line reason: a node had only the state to work with, and could only write, never route.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A node needs a database client that is not part of the data, and it must record why it chose a route as well as choose it. Where does the client travel, and how does one node write and route without two functions that must stay in sync?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two extensions: more inputs, one more kind of return</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Mechanism A</span>
+            <h3>Signatures and runtime context</h3>
+            <ul>
+              <li>A node declares a second parameter to get more than the state.</li>
+              <li><code>config: RunnableConfig</code> for per-call settings such as <code>thread_id</code>.</li>
+              <li><code>runtime: Runtime[Ctx]</code> for typed dependencies: clients, identity.</li>
+              <li>Neither appears in the final state.</li>
+            </ul>
+            <p class="fitline">Answers: <b>what the node can reach</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Mechanism B</span>
+            <h3>Command</h3>
+            <ul>
+              <li>A value a node returns instead of a dict.</li>
+              <li><code>update</code> is merged into the state like any return.</li>
+              <li><code>goto</code> names the node that runs next.</li>
+              <li>Nothing checks the target; a test must.</li>
+            </ul>
+            <p class="fitline">Answers: <b>write and route in one return</b>.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Signature</th><th>The node also gets</th><th>Larkspur use</th></tr></thead>
+          <tbody>
+            <tr><td><code>f(state)</code></td><td>nothing</td><td><code>classify</code> reads the question</td></tr>
+            <tr><td><code>f(state, config: RunnableConfig)</code></td><td><code>config["configurable"]</code></td><td>the <code>thread_id</code> for logs</td></tr>
+            <tr><td><code>f(state, runtime: Runtime[Ctx])</code></td><td><code>runtime.context</code></td><td>the customer’s plan, a database client</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>The decision rule: conditional edge or Command</h3>
+        <ol>
+          <li><strong>Must the deciding node also write?</strong> If not, use a conditional edge: the router is testable alone and the destination list names every target at build time.</li>
+          <li><strong>If it must, is the target in a parent graph?</strong> If not, return <code>Command</code> with <code>update</code> and <code>goto</code>.</li>
+          <li><strong>If it is</strong>, return <code>Command</code> with <code>graph=Command.PARENT</code>, the handoff T11.1 uses between agents.</li>
+        </ol>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Mechanism A: node signatures and runtime context</h2></div>
+        <p><strong>Runtime context is a typed set of dependencies the caller passes on each call: connections, clients, the caller’s identity.</strong> The graph declares its shape with a <code>context_schema</code>, and each <code>invoke</code> passes values in a <code>context</code> argument.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 260" role="img" aria-label="The caller invokes the graph with state, config and context. The graph passes the node the state always, config's configurable values such as thread_id, and runtime.context with the plan and a database client. The node returns a partial update, and only the final state goes back to the caller.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- caller: "config, context)" 16 => 139.2 -->
+            <rect x="6" y="88" width="180" height="84" rx="8" class="dg-node"/>
+            <text x="96" y="114" text-anchor="middle" class="dg-label">caller</text>
+            <text x="96" y="134" text-anchor="middle" class="dg-label">invoke(state,</text>
+            <text x="96" y="152" text-anchor="middle" class="dg-label">config, context)</text>
+            <line x1="186" y1="130" x2="222" y2="130" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="226" y="100" width="110" height="60" rx="8" class="dg-node"/>
+            <text x="281" y="134" text-anchor="middle" class="dg-label">graph</text>
+            <!-- fan to channels -->
+            <line x1="336" y1="118" x2="386" y2="46" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <line x1="336" y1="130" x2="386" y2="130" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <line x1="336" y1="142" x2="386" y2="214" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- channels w=230; "plan, database client" 21 => 175.2 ; "config['configurable']" 22 => 182.4 -->
+            <rect x="390" y="18" width="230" height="56" rx="8" class="dg-node"/>
+            <text x="505" y="41" text-anchor="middle" class="dg-label">state</text>
+            <text x="505" y="59" text-anchor="middle" class="dg-label">always</text>
+            <rect x="390" y="102" width="230" height="56" rx="8" class="dg-nodeA"/>
+            <text x="505" y="125" text-anchor="middle" class="dg-label" fill="#2F4BD8">config["configurable"]</text>
+            <text x="505" y="143" text-anchor="middle" class="dg-label" fill="#2F4BD8">thread_id for logs</text>
+            <rect x="390" y="186" width="230" height="56" rx="8" class="dg-nodeA"/>
+            <text x="505" y="209" text-anchor="middle" class="dg-label" fill="#2F4BD8">runtime.context</text>
+            <text x="505" y="227" text-anchor="middle" class="dg-label" fill="#2F4BD8">plan, database client</text>
+            <!-- into node -->
+            <line x1="620" y1="46" x2="666" y2="118" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <line x1="620" y1="130" x2="666" y2="130" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <line x1="620" y1="214" x2="666" y2="142" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <rect x="670" y="100" width="100" height="60" rx="8" class="dg-node"/>
+            <text x="720" y="134" text-anchor="middle" class="dg-label">node</text>
+            <line x1="770" y1="130" x2="796" y2="130" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- out: "state only" 10 => 96 -->
+            <rect x="800" y="100" width="114" height="60" rx="8" class="dg-node"/>
+            <text x="857" y="125" text-anchor="middle" class="dg-label">final</text>
+            <text x="857" y="143" text-anchor="middle" class="dg-label">state only</text>
+            <text x="857" y="190" text-anchor="middle" class="dg-label">back to caller</text>
+          </svg>
+          <figcaption>Config and context reach the node beside the state, and only the state comes back.</figcaption>
+        </figure>
+
+        <p>The node patterns notebook chains one node of each kind and invokes the graph with a state of <code>input</code> “World”, a config holding <code>thread_id</code> “user-1234” and a context holding <code>user_id</code> “alice_smith”. The plain node writes “Hello, World!”, the config node reads the thread id, and the runtime node reads the user id. None of the config or context values appears in the final state.</p>
+
+        <h3>Defaults, overrides and absent context</h3>
+        <p class="muted small">The runtime context notebook uses a dataclass: <code>user_agent</code> has no default and is required, while <code>docs_url</code> and <code>db_connection</code> default to a docs address and a MySQL connection string. Its two calls and two planted ones, on LangGraph 1.2.18:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Call</th><th>What the node saw</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>user_agent</code> “Default-Run” only</td><td>the default MySQL connection</td><td>runs</td></tr>
+            <tr><td><code>user_agent</code> “Override-Run” and a Postgres <code>db_connection</code></td><td>the Postgres connection</td><td>runs</td></tr>
+            <tr><td>no <code>context</code> at all</td><td><code>runtime.context</code> is <code>None</code></td><td><code>AttributeError: 'NoneType' object has no attribute 'user_agent'</code> in the node</td></tr>
+            <tr><td>an empty <code>context</code></td><td>nothing: the call fails before the node</td><td><code>TypeError</code>, missing <code>user_agent</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The returned state in the first two rows holds <code>input</code> and <code>result</code> and nothing from the context. That is the property you want for a database client: the graph uses it and never hands it back.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Mechanism B: Command</h2></div>
+        <p><strong><code>Command</code> is a value a node returns instead of a dict to do two jobs at once: <code>update</code> is merged into the state like any node’s return, and <code>goto</code> names the node that runs next.</strong> The Command notebook’s <code>check_temp_node</code> sends a reading above 90 to <code>warn_user</code> with <code>warning_sent</code> set, and anything else to <code>success</code>. No edge leaves the node, and none leaves either handler, which end the run.</p>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Input temperature</th><th><code>goto</code></th><th>Final state</th></tr></thead>
+          <tbody>
+            <tr><td class="num">100</td><td><code>warn_user</code></td><td>status “Routing to warning handler...”, <code>warning_sent</code> true, action “Warning Notification sent”</td></tr>
+            <tr><td class="num">40</td><td><code>success</code></td><td>status “Routing to success handler...”, action “Temperature Safety Confirmed”</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Left: with a conditional edge, classify returns route, a router reads route and the run goes to billing; two functions must agree on every route name, and the destination list names every target at build time. Right: with Command, classify returns Command with update and goto, and the run goes to billing; a typo in goto is a silent dead end, and goto adds to static edges, so both handlers can run and raise InvalidUpdateError.">
+            <defs>
+              <marker id="arrI2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="223" y="18" text-anchor="middle" class="dg-label" fill="#2F4BD8">conditional edge</text>
+            <text x="697" y="18" text-anchor="middle" class="dg-label" fill="#0B7A5C">Command</text>
+            <line x1="460" y1="6" x2="460" y2="244" stroke="#DCE0E8" stroke-width="1.5" stroke-dasharray="6 5"/>
+            <!-- left: "returns {route}" 15 => 132 -->
+            <rect x="6" y="36" width="144" height="60" rx="8" class="dg-nodeA"/>
+            <text x="78" y="61" text-anchor="middle" class="dg-label" fill="#2F4BD8">classify</text>
+            <text x="78" y="79" text-anchor="middle" class="dg-label" fill="#2F4BD8">returns {route}</text>
+            <line x1="150" y1="66" x2="176" y2="66" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <rect x="180" y="36" width="124" height="60" rx="8" class="dg-nodeA"/>
+            <text x="242" y="61" text-anchor="middle" class="dg-label" fill="#2F4BD8">router</text>
+            <text x="242" y="79" text-anchor="middle" class="dg-label" fill="#2F4BD8">reads route</text>
+            <line x1="304" y1="66" x2="330" y2="66" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <rect x="334" y="36" width="110" height="60" rx="8" class="dg-node"/>
+            <text x="389" y="70" text-anchor="middle" class="dg-label">billing</text>
+            <text x="223" y="124" text-anchor="middle" class="dg-label">two functions share every route name</text>
+            <text x="223" y="144" text-anchor="middle" class="dg-label">typo: KeyError, with the list passed</text>
+            <!-- "destination list names" 22 => 182.4 -->
+            <rect x="6" y="168" width="438" height="60" rx="8" class="dg-nodeA"/>
+            <text x="225" y="193" text-anchor="middle" class="dg-label" fill="#2F4BD8">destination list names every target</text>
+            <text x="225" y="211" text-anchor="middle" class="dg-label" fill="#2F4BD8">at build time; router testable alone</text>
+            <!-- right: "Command(update, goto)" 21 => 175.2 -->
+            <rect x="476" y="36" width="270" height="60" rx="8" class="dg-nodeB"/>
+            <text x="611" y="61" text-anchor="middle" class="dg-label" fill="#0B7A5C">classify returns</text>
+            <text x="611" y="79" text-anchor="middle" class="dg-label" fill="#0B7A5C">Command(update, goto)</text>
+            <line x1="746" y1="66" x2="782" y2="66" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <rect x="786" y="36" width="128" height="60" rx="8" class="dg-node"/>
+            <text x="850" y="70" text-anchor="middle" class="dg-label">billing</text>
+            <text x="697" y="124" text-anchor="middle" class="dg-label">one return writes and routes</text>
+            <text x="697" y="144" text-anchor="middle" class="dg-label">typo in goto: silent dead end</text>
+            <!-- "goto adds to static edges:" 26 ; "InvalidUpdateError on a hot reading" 35 => 276 -->
+            <rect x="476" y="168" width="438" height="60" rx="8" class="dg-nodeB"/>
+            <text x="695" y="193" text-anchor="middle" class="dg-label" fill="#0B7A5C">goto adds to static edges: never</text>
+            <text x="695" y="211" text-anchor="middle" class="dg-label" fill="#0B7A5C">combine them, or both handlers run</text>
+          </svg>
+          <figcaption>A conditional edge splits writing and routing across two functions. <code>Command</code> does both in one return, and nothing checks its target.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The <code>Literal</code> annotation only draws</h4>
+            <p>The return annotation <code>Command[Literal["warn_user", "success"]]</code> looks like a check, and the notebook calls it compile-time safety. On LangGraph 1.2.18 it only draws the graph.</p>
+          </div>
+          <div class="step">
+            <h4>A misspelled <code>goto</code> fails silently</h4>
+            <p>It is the silent dead end from lesson 2 of T4.3, reached by a different road: the run ends with an empty answer and no error.</p>
+          </div>
+          <div class="step">
+            <h4><code>goto</code> adds to static edges</h4>
+            <p>It does not replace them. A static edge from the same node means two handlers can run in one step: double dispatch.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">The same object returns later</span>
+          <p><code>Command</code> carries <code>resume</code> for a paused run in T4.4. With <code>graph=Command.PARENT</code> it hands work from one agent to another in T11.1.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Planted failures and classify with a reason</h2></div>
+        <p>One planted case per assumption about <code>Command</code>, on LangGraph 1.2.18:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Planted case</th><th>What happened</th><th>Named failure</th></tr></thead>
+          <tbody>
+            <tr><td><code>Literal</code> annotation removed</td><td>routing still works; the drawing shows the node going straight to <code>END</code></td><td>invisible branches</td></tr>
+            <tr><td><code>goto</code> names a real node missing from the <code>Literal</code></td><td>that node runs</td><td>no check</td></tr>
+            <tr><td><code>goto</code> names a node that does not exist</td><td>logs “wrote to unknown channel branch:to:nowhere, ignoring it”; the run ends with no handler output</td><td><strong>silent dead end</strong></td></tr>
+            <tr><td>static edge to <code>success</code> added; reading 95</td><td><code>warn_user</code> and <code>success</code> run in the same step, both write <code>final_action_performed</code>: <code>InvalidUpdateError</code></td><td><strong>double dispatch</strong></td></tr>
+            <tr><td>same static edge; reading 40</td><td>runs: <code>goto</code> and the edge name the same node</td><td>hidden until a hot reading</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Absent context</div>
+            <span class="k">Risk</span>
+            <p class="small">The graph starts without the dependency and fails only when a node reads it: <code>AttributeError</code> on <code>NoneType</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass <code>context</code> on every call, with every field that has no default.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">An empty context fails early with <code>TypeError</code>; a missing one does not.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Silent dead end</div>
+            <span class="k">Risk</span>
+            <p class="small">A <code>goto</code> to a node that does not exist is logged and ignored. The run ends with no answer and no error.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Do not trust the <code>Literal</code> annotation; it only draws.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">One question per route; assert every run ends with an <code>answer</code> key.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Double dispatch</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>goto</code> plus a static edge runs two handlers in one step; both write the same key and the run raises <code>InvalidUpdateError</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">No static edge from a node that returns <code>Command</code>.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Test the hot reading, not only the cool one: 40 passes, 95 fails.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: classify with a reason</h3>
+        <p class="muted">In this design <code>classify</code> takes the runtime parameter and returns a <code>Command</code>. No notebook builds it; it applies the lesson to the running example.</p>
+        <div class="choice"><span class="tick">1</span><p><b>The call.</b> The widget invokes the graph with the question as state, the conversation’s <code>thread_id</code> in config, and the customer id and database client as context.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b><code>classify</code> decides and records.</b> It reads the customer’s plan through the client in <code>runtime.context</code>, matches <em>refund</em>, and returns <code>Command</code> with <code>route</code> billing and the reason “matched <em>refund</em>” as the update, and <code>billing</code> as the <code>goto</code>.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b><code>billing</code> answers.</b> The final state holds the route and its reason for the triage log. The client and customer id appear nowhere in it.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>The guard.</b> A test runs one question per route and asserts that every run ends with an <code>answer</code> key, so a misspelled <code>goto</code> fails the test instead of shipping.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pass clients through runtime context.</b> The graph uses them and never returns them.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make required context fields required.</b> A dataclass field with no default turns an empty context into an early <code>TypeError</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put per-call settings in config.</b> The <code>thread_id</code> for logs travels in <code>config["configurable"]</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use <code>Command</code> when the decider must write.</b> The route and its reason leave one function together, so nothing has to stay in sync.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the <code>Literal</code> annotation for the drawing.</b> Without it the graph draws no branches; with it, still nothing is checked.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Test every route end to end.</b> One question per route, each run asserted to end with an answer.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>List the signatures</h4><p><code>state</code>; plus <code>config</code>; plus <code>runtime</code>. Declared, not configured.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Place the dependency</h4><p>The database client in runtime context, typed by a <code>context_schema</code>, never in state.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name absent context</h4><p>No <code>context</code> means <code>None</code> and a failure only when a node reads it.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Introduce Command</h4><p><code>update</code> plus <code>goto</code> in one return: the route and its reason together.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Name the traps</h4><p>The <code>Literal</code> only draws, an unknown <code>goto</code> is ignored, and <code>goto</code> plus a static edge double-dispatches.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Give the choice</h4><p>Pure read: conditional edge. Decider writes: <code>Command</code>. Target in a parent: <code>graph=Command.PARENT</code>.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Dependency injection</strong></td><td><code>context_schema</code>, the <code>context</code> argument, defaults and overrides.</td></tr>
+            <tr><td><strong>Per-call settings</strong></td><td><code>config["configurable"]</code> and <code>thread_id</code>.</td></tr>
+            <tr><td><strong>Control flow</strong></td><td>Conditional edge against <code>Command</code>, and the three-question choice.</td></tr>
+            <tr><td><strong>Failure modes</strong></td><td>Absent context, silent dead end, double dispatch, invisible branches.</td></tr>
+            <tr><td><strong>Testing</strong></td><td>One question per route, assert an <code>answer</code>; test the hot reading.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The tables come from the notebooks’ graphs and planted variations of them, rerun on LangGraph 1.2.18; none of the three notebooks calls a model. The route reason, the database client in context and the per-route test are a design for the running example. The notebook’s own text calls the <code>Literal</code> annotation compile-time safety, which this version does not provide.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Node patterns</h4>
+            <p class="small muted">One node of each signature: plain, config and runtime.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04a_Node_Patterns.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04a_Node_Patterns.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Runtime context</h4>
+            <p class="small muted">A dataclass context with a required <code>user_agent</code>, defaults and an override.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04b_Runtime_Context.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04b_Runtime_Context.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Command objects</h4>
+            <p class="small muted">The temperature node that writes and routes in one return.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04c_Command_Objects.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m08_langgraph_core/mandatory/notebook/04c_Command_Objects.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>None of the three notebooks calls a model. The annotation and unknown-<code>goto</code> behaviour were observed on LangGraph 1.2.18; retest after an upgrade.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A node gets extra inputs by declaring them: <code>config</code> for per-call settings, <code>runtime</code> for typed context. Absent context fails only when a node reads it.</li>
+            <li><code>Command(update=..., goto=...)</code> lets a node write and route in one return. Its <code>Literal</code> annotation only draws the graph, and a <code>goto</code> to an unknown node is silently ignored.</li>
+            <li>Use a conditional edge when routing is a pure read of state, and <code>Command</code> when the deciding node must also write. Never combine <code>goto</code> with a static edge from the same node.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>When should a node return a Command instead of leaving the route to a conditional edge?</summary>
+          <div class="a"><p>When the node that decides must also write, such as the route with the reason for it, or when the target lies outside the current graph. When routing is a pure read of state, a conditional edge is better: the router is testable alone and the destination list names every target at build time.</p></div>
+        </details>
+        <details>
+          <summary>The temperature node that returns a Command also gets a static edge to success, and a reading of 95 arrives. What happens?</summary>
+          <div class="a"><p>The run fails. A reading above 90 makes the node <code>goto</code> <code>warn_user</code>, and <code>goto</code> adds to static edges, so <code>warn_user</code> and <code>success</code> run in the same step. Both write <code>final_action_performed</code>, and LangGraph raises <code>InvalidUpdateError</code>: double dispatch. A reading of 40 passes, which is why the bug hides.</p></div>
+        </details>
+        <details>
+          <summary>A node reads user_agent from runtime context and fails with an AttributeError on NoneType. What went wrong?</summary>
+          <div class="a"><p>The graph was invoked with no <code>context</code>, and <code>runtime.context</code> was <code>None</code>. On LangGraph 1.2.18 absent context fails when a node reads it, not when the graph starts. Pass it in the <code>context</code> argument and include <code>user_agent</code>, which has no default; an empty context raises <code>TypeError</code> for it.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T4.3: lesson 5, input/output schemas and configuration, decides what a caller may send and receive, and where per-call settings such as the reply language go.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Nodes, runtime context and Command · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

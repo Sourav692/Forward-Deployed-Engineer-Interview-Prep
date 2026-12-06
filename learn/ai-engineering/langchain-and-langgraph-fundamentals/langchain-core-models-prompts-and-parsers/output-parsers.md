@@ -13,6 +13,11 @@
 > - **Diagnose** a truncated reply that `JsonOutputParser` repaired into an ordinary dict.
 > - **Choose** a schema that states the rule your app grades by.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/output-parsers.html
+title: Output parsers
+```
+
 Lesson 5 of T4.1 left a `{format_instructions}` slot in the Larkspur answer prompt. An output parser fills it, and then reads what comes back.
 
 The refund assistant asks for a JSON answer with a list of cited passages. One reply stops at the token limit, mid-citation. `JsonOutputParser` returns a dict for it without an error, and the citations list ends in `"refund-win"`, a passage id that does not exist. The bad answer reaches the customer because nothing raised.

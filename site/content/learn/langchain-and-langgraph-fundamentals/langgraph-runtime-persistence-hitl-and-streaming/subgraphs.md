@@ -13,6 +13,11 @@
 > - **Trace** an interrupt inside a subgraph and count which nodes run again on resume.
 > - **Choose** between a subgraph and plain nodes for a piece of the refund desk.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/subgraphs.html
+title: Subgraphs
+```
+
 [Lesson 2 of T4.4](/learn/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/interrupts-and-human-in-the-loop) paused the refund graph at a gate and resumed it. The gate was one node of one graph. Real teams split the work further.
 
 Larkspur's eligibility rules (annual or monthly plan, days since purchase, outbound traffic under 100 GB) grow into a small agent of their own: it looks up the account, checks the rules, loops on a tool when data is missing, and keeps working notes. The refund graph needs its verdict, not its notes. Copying its nodes into the refund graph would mix two teams' state into one schema and make every eligibility change a refund-graph change. The desk wants to build, test and own that agent separately, then drop it in as one step.

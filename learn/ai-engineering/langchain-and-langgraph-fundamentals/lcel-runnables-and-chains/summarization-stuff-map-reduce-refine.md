@@ -13,6 +13,11 @@
 > - **Diagnose** when chunks are too small and when the reduce step itself overflows.
 > - **Build** a router that sends short inputs to stuff and long ones to map-reduce.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/summarization-stuff-map-reduce-refine.html
+title: Summarisation: stuff, map-reduce, refine
+```
+
 Lesson 4 of T4.2 left one legacy call to replace: `load_summarize_chain(llm, chain_type=...)`, which hid three strategies behind one string. Larkspur's weekly digest summarises handbook changes. In a quiet week that is one section of 1,111 characters; in a release week it is the whole handbook, 2,746 characters across refunds, outages, exports and server sizing, and a real handbook runs far longer than one prompt can hold. A model reads a finite context window. The digest needs a way to summarise text that does not fit, and a way to avoid paying for that when the text does fit.
 
 Notebook 05b writes each strategy out in a few lines of LCEL:

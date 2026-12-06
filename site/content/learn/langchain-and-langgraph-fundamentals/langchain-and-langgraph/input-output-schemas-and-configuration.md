@@ -13,6 +13,11 @@
 > - **Diagnose** a leaked internal key and an unchecked output.
 > - **Choose** between state, config and runtime context for each value a node needs.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langchain-and-langgraph/input-output-schemas-and-configuration.html
+title: Input/output schemas and configuration
+```
+
 Lesson 4 of T4.3 gave `classify` a route reason in state and a database client in runtime context. Every key in state still goes back to whoever called the graph.
 
 Here is what that costs. The Larkspur widget receives the whole final state: the messages, `route`, the route reason and a counter of model calls. A widget developer starts reading `route` to choose an icon. Months later the graph team renames `route` during a refactor, no test in the graph fails, and the widget breaks in production. The key was never meant for callers, and nothing said so.

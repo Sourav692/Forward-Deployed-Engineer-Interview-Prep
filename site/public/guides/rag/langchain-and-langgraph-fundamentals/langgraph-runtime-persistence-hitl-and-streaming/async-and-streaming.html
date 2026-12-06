@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Async and streaming — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="What a caller sees while a LangGraph run is in flight, which stream mode fits which screen, and why async nodes let one process serve many conversations: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+.mark{white-space:nowrap}
+.nb-grid.one{grid-template-columns:1fr}
+@media(max-width:1199px){.crumbs .c-track{display:none}}
+@media(max-width:959px){.crumbs .c-mt{display:none}}
+@media(max-width:700px){.crumbs{gap:6px}.crumbs .c-wide{display:none}code{white-space:normal;overflow-wrap:anywhere}}
+@media(max-width:960px){.nb-grid{grid-template-columns:1fr}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide c-track">LLM Application Frameworks</span><span class="c-wide c-track">/</span><span>T4.4<span class="c-mt"> LangGraph Runtime: Persistence, HITL &amp; Streaming</span></span><span class="c-wide">/</span><span class="c-wide">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T4.4 · Lesson 4</div>
+    <h1>Async and streaming</h1>
+    <p class="standfirst">What a caller can see while a graph runs, which stream mode fits which screen, and why async nodes let one process serve many conversations. This guide covers the seven stream modes, the leaking grader, the blocked worker and how to explain the two switches in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T4 LLM Application Frameworks</b></span>
+      <span>Module <b>T4.4 LangGraph Runtime: Persistence, HITL &amp; Streaming</b></span>
+      <span>Checked on <b>LangGraph 1.2.18</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Streaming changes <em>what the user sees</em> during the run. Async changes <em>how many runs one process can hold</em>. They are separate switches, and a chat endpoint usually wants both: <code style="background:#2A2F3A;border-color:#4A5060;color:#F0F1F4">astream</code> with <code style="background:#2A2F3A;border-color:#4A5060;color:#F0F1F4">messages</code> and <code style="background:#2A2F3A;border-color:#4A5060;color:#F0F1F4">updates</code>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two switches</a>
+      <a href="#s3"><span class="n">03</span> Stream modes</a>
+      <a href="#s4"><span class="n">04</span> Async nodes</a>
+      <a href="#s5"><span class="n">05</span> The refund chat and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a support chat that goes silent</h2></div>
+        <p>Lesson 3 of T4.4 nested one graph inside another. Every graph so far returned its result once, at the end of <code>invoke</code>.</p>
+        <p>Larkspur’s support chat runs a graph that triages the message, retrieves handbook passages, grades them and writes the answer. With <code>invoke</code>, three things go wrong at once:</p>
+        <ul>
+          <li><strong>The screen stays empty.</strong> The customer stares at an empty box until the last node finishes, then the whole reply appears at once.</li>
+          <li><strong>A pause is invisible.</strong> If the refund branch pauses for billing, the chat shows nothing at all, because the caller only learns about the pause when <code>invoke</code> returns.</li>
+          <li><strong>One worker per conversation.</strong> One worker process blocks on each conversation for its full length, model calls included.</li>
+        </ul>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>The desk needs to show progress and text while the run is in flight, show an approval card when it pauses, and serve many customers from one process. Which of those does streaming solve, and which does async solve?</p>
+        </div>
+        <p>The first two are streaming problems: they are about what the caller can see. The third is an async problem: it is about what the server does while it waits.</p>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two independent switches</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Switch A</span>
+            <h3>Streaming: chunks while the graph runs</h3>
+            <ul>
+              <li>Call <code>stream</code> (or <code>astream</code>) instead of <code>invoke</code>.</li>
+              <li><code>stream_mode</code> decides what one chunk is: the whole state, one node’s update, a model token, a checkpoint.</li>
+              <li>The installed LangGraph 1.2.18 has <strong>seven modes</strong>; pass a list to get several from one run.</li>
+            </ul>
+            <p class="fitline">Solves: <b>what the user sees</b> during the run.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Switch B</span>
+            <h3>Async: free the event loop while waiting</h3>
+            <ul>
+              <li>Write the node as <code>async def</code> and await its slow calls, such as <code>await model.ainvoke(...)</code>.</li>
+              <li>Run the graph with <code>await graph.ainvoke(...)</code> or <code>async for chunk in graph.astream(...)</code>.</li>
+              <li>While one run waits on a model or tool, the loop runs other conversations.</li>
+            </ul>
+            <p class="fitline">Solves: <b>how many runs one process holds</b>.</p>
+          </div>
+        </div>
+        <h3>The two-by-two</h3>
+        <p class="muted">Neither switch implies the other. <code>stream</code> works synchronously, and <code>ainvoke</code> returns once at the end like <code>invoke</code>.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Returns once</th><th>Yields chunks</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Blocks the worker</strong></td><td><code>invoke</code></td><td><code>stream</code></td></tr>
+            <tr><td><strong>Frees the event loop while waiting</strong></td><td><code>ainvoke</code></td><td><code>astream</code> (what a chat endpoint usually wants)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <h3>Decision rule</h3>
+        <ol>
+          <li>If the user must see text, progress or a pause before the run ends, stream, and pick the mode for the screen.</li>
+          <li>If one process must serve many conversations that spend most of their time waiting on models and tools, make the nodes async.</li>
+          <li>A chat endpoint usually needs both: <code>astream</code> with <code>updates</code> for labels and <code>messages</code> for text.</li>
+        </ol>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Stream modes: what one chunk is</h2></div>
+        <p>The lesson counted the chunks for one run of the four-node low-risk refund <code>refund-17</code> (triage, assess, execute, done) with stub nodes, offline:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Mode</th><th>One chunk is</th><th>Chunks on refund-17</th></tr></thead>
+          <tbody>
+            <tr><td><code>values</code></td><td>the whole state, once at the start and after each step</td><td class="num">5</td></tr>
+            <tr><td><code>updates</code></td><td><code>{node: what it returned}</code>, after each node</td><td class="num">4</td></tr>
+            <tr><td><code>checkpoints</code></td><td>a snapshot in the shape <code>get_state()</code> returns</td><td class="num">6</td></tr>
+            <tr><td><code>tasks</code></td><td>a node starting, then finishing with its result or error</td><td class="num">8</td></tr>
+            <tr><td><code>debug</code></td><td>checkpoints and tasks together, with step and timestamp</td><td class="num">14</td></tr>
+            <tr><td><code>messages</code></td><td><code>(message chunk, metadata)</code> from a chat model inside a node</td><td class="num">per token</td></tr>
+            <tr><td><code>custom</code></td><td>whatever a node writes with <code>StreamWriter</code></td><td class="num">per write</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">The stub nodes call no model and write nothing custom, so the last two modes are empty for this graph.</p>
+        <p>The counts follow from the run. Four nodes give four <code>updates</code>. <code>values</code> adds the starting state for five. <code>checkpoints</code> matches the six snapshots of lesson 1 of T4.4. <code>tasks</code> reports a start and a finish for each node, eight in all, and <code>debug</code> carries both streams, six plus eight.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="Picking a stream mode: if the screen shows model text as it is typed, use messages filtered by node; otherwise if it shows which step just finished, use updates; otherwise if it renders the whole state, use values; otherwise use checkpoints or debug">
+            <defs>
+              <marker id="a4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- questions -->
+            <rect x="10" y="20" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="110" y="44" text-anchor="middle" class="dg-label">show model text</text>
+            <text x="110" y="62" text-anchor="middle" class="dg-label">as it is typed?</text>
+            <rect x="250" y="20" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="350" y="44" text-anchor="middle" class="dg-label">show which step</text>
+            <text x="350" y="62" text-anchor="middle" class="dg-label">just finished?</text>
+            <rect x="490" y="20" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="590" y="44" text-anchor="middle" class="dg-label">render the</text>
+            <text x="590" y="62" text-anchor="middle" class="dg-label">whole state?</text>
+            <!-- no arrows -->
+            <line x1="210" y1="48" x2="246" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a4a)"/>
+            <text x="228" y="40" text-anchor="middle" class="dg-label">no</text>
+            <line x1="450" y1="48" x2="486" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a4a)"/>
+            <text x="468" y="40" text-anchor="middle" class="dg-label">no</text>
+            <line x1="690" y1="48" x2="726" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a4a)"/>
+            <text x="708" y="40" text-anchor="middle" class="dg-label">no</text>
+            <rect x="730" y="20" width="180" height="56" rx="8" class="dg-node"/>
+            <text x="820" y="44" text-anchor="middle" class="dg-label">checkpoints</text>
+            <text x="820" y="62" text-anchor="middle" class="dg-label">or debug</text>
+            <text x="820" y="100" text-anchor="middle" class="dg-label" fill="#8A90A0">audits, debugging</text>
+            <!-- yes arrows -->
+            <line x1="110" y1="76" x2="110" y2="144" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a4b)"/>
+            <text x="124" y="114" class="dg-label" fill="#2F4BD8">yes</text>
+            <line x1="350" y1="76" x2="350" y2="144" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a4b)"/>
+            <text x="364" y="114" class="dg-label" fill="#2F4BD8">yes</text>
+            <line x1="590" y1="76" x2="590" y2="144" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a4b)"/>
+            <text x="604" y="114" class="dg-label" fill="#2F4BD8">yes</text>
+            <!-- answers -->
+            <rect x="10" y="148" width="200" height="60" rx="8" class="dg-nodeA"/>
+            <text x="110" y="173" text-anchor="middle" class="dg-label" fill="#2F4BD8">messages</text>
+            <text x="110" y="191" text-anchor="middle" class="dg-label" fill="#2F4BD8">filtered by node</text>
+            <rect x="250" y="148" width="200" height="60" rx="8" class="dg-nodeA"/>
+            <text x="350" y="173" text-anchor="middle" class="dg-label" fill="#2F4BD8">updates</text>
+            <text x="350" y="191" text-anchor="middle" class="dg-label" fill="#2F4BD8">progress labels</text>
+            <rect x="490" y="148" width="200" height="60" rx="8" class="dg-nodeA"/>
+            <text x="590" y="173" text-anchor="middle" class="dg-label" fill="#2F4BD8">values</text>
+            <text x="590" y="191" text-anchor="middle" class="dg-label" fill="#2F4BD8">whole-state client</text>
+          </svg>
+          <figcaption>Picking a stream mode for a screen: ask three questions in order. Audits and debugging fall through to the last box.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Progress labels: <code>updates</code></h4>
+            <p>Each chunk names the node that just finished, so node names map straight to labels such as “checking eligibility” or “waiting for approval”. When the run pauses, the last chunk is <code>{"__interrupt__": ...}</code>. The lesson streamed the high-risk <code>refund-99</code> and the final chunk’s only key was <code>__interrupt__</code>: the client’s cue to show an approval card.</p>
+          </div>
+          <div class="step">
+            <h4>A typing effect: <code>messages</code></h4>
+            <p>The async-and-streaming notebook prints each token as it arrives and adds the <code>AIMessageChunk</code> objects together with <code>+</code> to rebuild the full reply. <code>streaming=True</code> on the model makes the provider send tokens as they are generated, which <code>messages</code> mode then passes through.</p>
+          </div>
+          <div class="step">
+            <h4>Whole-state clients and audits: <code>values</code>, <code>checkpoints</code>, <code>debug</code></h4>
+            <p>A client that redraws the whole screen takes <code>values</code>; each chunk repeats everything before it. Audits and debugging take <code>checkpoints</code> or <code>debug</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Several modes from one run</h4>
+            <p>Pass a list and each chunk arrives as a <code>(mode, chunk)</code> pair. On the refund run, <code>updates</code> and <code>values</code> together yielded <strong>9 pairs</strong>, the 4 and the 5 from the table. A chat endpoint usually asks for <code>updates</code> and <code>messages</code> together: labels from one, text from the other.</p>
+          </div>
+        </div>
+
+        <h3>Three clients, one paused run</h3>
+        <p>What three clients receive from the same high-risk run, <code>refund-99</code>, which pauses at the billing gate:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Mode</th><th>Chunks up to the pause</th><th>What they hold</th></tr></thead>
+          <tbody>
+            <tr><td><code>updates</code></td><td class="num">3</td><td>One for <code>triage</code>, one for <code>assess</code> with the high risk, then one whose only key is <code>__interrupt__</code>. The last chunk is the cue for an approval card.</td></tr>
+            <tr><td><code>values</code></td><td class="num">4</td><td>The starting state, the state after <code>triage</code>, the state after <code>assess</code>, and a final chunk holding the same state plus <code>__interrupt__</code>.</td></tr>
+            <tr><td><code>messages</code></td><td class="num">0</td><td>The stub nodes call no chat model and return no messages. With a model inside <code>triage</code> or <code>assess</code>, its tokens would stream here, which is where the leaking grader comes from.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Async nodes: one process, many conversations</h2></div>
+        <p><strong>An async node is a node written as <code>async def</code> that awaits its slow calls.</strong> The notebook’s async graph has the same shape as its synchronous one: only the node and the call change. A synchronous <code>invoke</code> holds its worker for the whole run, model calls included. An async node hands the event loop back while it waits on the model or a tool, and the loop runs other conversations in the gap.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="Two refund runs sharing one event loop: the loop runs refund-17 triage, then refund-99 triage while refund-17 awaits the model, then continues refund-17 while refund-99 awaits, then continues refund-99">
+            <defs>
+              <marker id="a4c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <!-- row labels -->
+            <rect x="4" y="22" width="108" height="40" rx="8" class="dg-node"/>
+            <text x="58" y="47" text-anchor="middle" class="dg-label">event loop</text>
+            <rect x="4" y="86" width="108" height="40" rx="8" class="dg-node"/>
+            <text x="58" y="111" text-anchor="middle" class="dg-label">refund-17</text>
+            <rect x="4" y="150" width="108" height="40" rx="8" class="dg-node"/>
+            <text x="58" y="175" text-anchor="middle" class="dg-label">refund-99</text>
+            <!-- loop row -->
+            <rect x="130" y="22" width="180" height="40" rx="6" class="dg-node"/>
+            <text x="220" y="47" text-anchor="middle" class="dg-label">refund-17 triage</text>
+            <rect x="316" y="22" width="180" height="40" rx="6" class="dg-node"/>
+            <text x="406" y="47" text-anchor="middle" class="dg-label">refund-99 triage</text>
+            <rect x="502" y="22" width="180" height="40" rx="6" class="dg-node"/>
+            <text x="592" y="47" text-anchor="middle" class="dg-label">refund-17 continue</text>
+            <rect x="688" y="22" width="180" height="40" rx="6" class="dg-node"/>
+            <text x="778" y="47" text-anchor="middle" class="dg-label">refund-99 continue</text>
+            <!-- run A -->
+            <rect x="130" y="86" width="180" height="40" rx="6" class="dg-nodeB"/>
+            <text x="220" y="111" text-anchor="middle" class="dg-label" fill="#0B7A5C">run triage</text>
+            <rect x="316" y="86" width="180" height="40" rx="6" fill="none" stroke="#0B7A5C" stroke-dasharray="5 4"/>
+            <text x="406" y="111" text-anchor="middle" class="dg-label" fill="#0B7A5C">await model call</text>
+            <rect x="502" y="86" width="180" height="40" rx="6" class="dg-nodeB"/>
+            <text x="592" y="111" text-anchor="middle" class="dg-label" fill="#0B7A5C">reply, continue</text>
+            <!-- run B -->
+            <rect x="316" y="150" width="180" height="40" rx="6" class="dg-nodeB"/>
+            <text x="406" y="175" text-anchor="middle" class="dg-label" fill="#0B7A5C">run triage</text>
+            <rect x="502" y="150" width="180" height="40" rx="6" fill="none" stroke="#0B7A5C" stroke-dasharray="5 4"/>
+            <text x="592" y="175" text-anchor="middle" class="dg-label" fill="#0B7A5C">await model call</text>
+            <rect x="688" y="150" width="180" height="40" rx="6" class="dg-nodeB"/>
+            <text x="778" y="175" text-anchor="middle" class="dg-label" fill="#0B7A5C">reply, continue</text>
+            <!-- time axis -->
+            <line x1="130" y1="216" x2="880" y2="216" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a4c)"/>
+            <text x="130" y="234" class="dg-label" fill="#8A90A0">time: each await frees the loop for the other run</text>
+          </svg>
+          <figcaption>Two refund runs sharing one event loop. The dashed boxes are waits on the model provider, and the loop fills them with the other run.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Write the node as <code>async def</code></h4>
+            <p>Await slow calls inside it, such as <code>await model.ainvoke(...)</code>. Run the graph with <code>await graph.ainvoke(...)</code> for one result, or <code>async for chunk in graph.astream(...)</code> for chunks.</p>
+          </div>
+          <div class="step">
+            <h4>Serve from an async handler</h4>
+            <p>A FastAPI handler built on <code>astream</code> can serve other Larkspur customers while one customer’s answer is still being written. The opposite is the <strong>blocked worker</strong>: a synchronous handler whose process does nothing else while a model call is in flight.</p>
+          </div>
+          <div class="step">
+            <h4>Keep the checkpointer</h4>
+            <p>Checkpoints work the same. The notebook’s async graph is compiled with <code>MemorySaver</code>, and a second <code>ainvoke</code> on the same thread sees the first turn. The lesson’s offline async run kept both turns’ events on one thread.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">What async does not do</span>
+          <p>Async does not stream by itself: <code>ainvoke</code> still returns once. And the lesson ran no load test, so the diagram shows how an event loop shares time, not how many conversations one process serves.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The refund chat, and three ways it goes wrong</h2></div>
+
+        <h3>The desk’s chat endpoint</h3>
+        <ol>
+          <li><strong>Async handler, two modes.</strong> It calls <code>astream</code> on the refund graph with the thread id from the session and the modes <code>updates</code> and <code>messages</code>.</li>
+          <li><strong>Labels from <code>updates</code>.</strong> Each chunk maps a node name to a label: <code>triage</code> to “reading your request”, <code>assess</code> to “checking the refund rules”.</li>
+          <li><strong>Text from <code>messages</code>, filtered.</strong> A chunk is rendered only when its <code>langgraph_node</code> is the reply node. Grader and tool text never reach the customer.</li>
+          <li><strong>Pause from the last chunk.</strong> If the last <code>updates</code> chunk is <code>__interrupt__</code>, the chat shows “waiting for billing” and the handler returns. Billing’s approval later resumes the thread from another request.</li>
+        </ol>
+
+        <h3>Planted failure: the leaking grader</h3>
+        <p><code>messages</code> mode streams from every chat-model call inside every node, not only the node that writes the answer. The lesson built a three-node graph (a grader, a node that returns a finished message, and an answer node) with a fake chat model that replies “yes relevant” to the grader and a handbook sentence to the answer node, and streamed it:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Node</th><th>What the stream yielded</th><th>Kind</th></tr></thead>
+          <tbody>
+            <tr><td><code>grader</code></td><td>“yes”, “ ”, “relevant”</td><td>token chunks</td></tr>
+            <tr><td><code>note</code></td><td>one whole message</td><td>the message the node returned, not streamed</td></tr>
+            <tr><td><code>answer</code></td><td>“Refunds”, “ ”, “within”, …</td><td>token chunks</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">Offline run with <code>GenericFakeChatModel</code>, which splits on spaces. A real model splits tokens differently.</p>
+
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The leaking grader</div>
+            <span class="k">Risk</span>
+            <p class="small">The customer sees “yes relevant” flash up before the answer, because the grader’s model call streams too.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Every chunk carries metadata; render only chunks whose <code>langgraph_node</code> is the answer node.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Stream a graph with a fake grader and assert no grader tokens reach the rendered output.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Whole messages slip through</div>
+            <span class="k">Risk</span>
+            <p class="small">A node that returns a message without streaming it (a tool result, a canned reply) still shows up in <code>messages</code> mode, as one whole message.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The same node filter. The notebook’s weather agent skips only the human message, so the tool’s weather report prints too.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Include a node that returns a finished message in the test graph and check it is filtered.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The blocked worker</div>
+            <span class="k">Risk</span>
+            <p class="small">A synchronous handler holds its process for the whole run, model calls included, so the endpoint slows as conversations grow.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>async def</code> nodes that await model and tool calls, served by an <code>astream</code> handler.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">The lesson did not load-test this. Propose a concurrency test before claiming a capacity number.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pick the mode for the screen.</b> <code>updates</code> for progress labels and pauses, <code>messages</code> for a typing effect, <code>values</code> for whole-state clients, <code>checkpoints</code> or <code>debug</code> for audits.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Ask for two modes, not two runs.</b> A list of modes yields <code>(mode, chunk)</code> pairs from one run: labels from <code>updates</code> and text from <code>messages</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Filter on <code>langgraph_node</code> before rendering.</b> Only the answer node’s text reaches the screen; grader and tool output stay internal.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat <code>__interrupt__</code> as a UI event.</b> When the last <code>updates</code> chunk is the interrupt, show the approval card and return; resume the thread from another request.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make nodes async where they wait.</b> Await model and tool calls so the event loop serves other conversations in the gap.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the checkpointer on the async graph.</b> The same thread id carries turns across <code>ainvoke</code> calls, as the notebook shows with <code>MemorySaver</code>.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Split the question</h4><p>“Make the agent feel fast” is two questions: what the user sees during the run, and how many runs one process holds.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Pick the stream mode</h4><p>Name the screen, then the mode: <code>updates</code> for labels, <code>messages</code> for text, <code>values</code> for whole state.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Combine modes</h4><p>One run, a list of modes, <code>(mode, chunk)</code> pairs. Labels and text from the same stream.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Filter what renders</h4><p><code>messages</code> streams every model call in every node; filter on <code>langgraph_node</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Handle the pause</h4><p>The interrupt arrives as the last <code>updates</code> chunk; show the card, return, resume later on the same thread.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Add async for capacity</h4><p><code>async def</code> nodes and an <code>astream</code> handler, so waits on providers free the loop.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>User experience</strong></td><td>Progress labels from node names, a typing effect from tokens, an approval card on <code>__interrupt__</code>.</td></tr>
+            <tr><td><strong>API shape</strong></td><td><code>stream</code> versus <code>invoke</code>; <code>stream_mode</code> as a string or a list; <code>astream</code> for an async handler.</td></tr>
+            <tr><td><strong>Correctness of what renders</strong></td><td>The leaking grader, whole messages from tool nodes, filtering on <code>langgraph_node</code> metadata.</td></tr>
+            <tr><td><strong>Server capacity</strong></td><td>Blocked worker versus a shared event loop; async nodes awaiting models and tools.</td></tr>
+            <tr><td><strong>State across turns</strong></td><td>The checkpointer works the same for async runs; the thread id comes from the session.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The chunk counts and the leaking-grader table come from offline runs on LangGraph 1.2.18 with stub nodes and a fake model; a real provider splits tokens differently and adds latency. Nothing in the lesson measured how many conversations one process serves, and the notebook’s streaming cells were read, not run. A load test, rate limits and backpressure are extensions to propose, not results to quote.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid one">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Async and streaming</h4>
+            <p class="small muted">Token streaming with <code>AIMessageChunk</code> assembly, the weather agent’s print loop, and an async graph compiled with <code>MemorySaver</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/04a_Async_and_Streaming.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p03_llm_application_frameworks/m09_langgraph_runtime/mandatory/notebook/04a_Async_and_Streaming.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook’s streaming cells call a hosted model against your API key.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Choose the stream mode for the screen: <code>updates</code> for progress labels and pauses, <code>messages</code> for a typing effect, <code>values</code> for whole-state clients, <code>checkpoints</code> or <code>debug</code> for audits. Ask for a list of modes to get <code>(mode, chunk)</code> pairs.</li>
+            <li><code>messages</code> mode streams tokens from every model call in every node, plus whole messages that nodes return. Filter on <code>metadata["langgraph_node"]</code> before you render.</li>
+            <li>Async nodes free the event loop while waiting on models and tools, so one process serves many conversations. Streaming is a separate choice, and a chat endpoint usually wants both.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>A RAG graph streamed in messages mode shows the grader’s “yes relevant” before the answer. Why, and how do you stop it reaching the screen?</summary>
+          <div class="a"><p><code>messages</code> mode streams tokens from every chat-model call inside every node, not only the one that writes the answer. Each chunk’s metadata names its node in <code>langgraph_node</code>. Render a chunk only when that is the answer node.</p></div>
+        </details>
+        <details>
+          <summary>The Larkspur client shows progress labels and must show an approval card when the refund run pauses. Which stream mode fits, and how does it know to show the card?</summary>
+          <div class="a"><p><code>updates</code>. Each chunk is <code>{node: what it returned}</code>, which names the node that just finished: the low-risk refund yields 4 of them. When the run pauses, the last chunk is <code>{"__interrupt__": ...}</code>, and that tells the client to show the approval card.</p></div>
+        </details>
+        <details>
+          <summary>A FastAPI chat endpoint calls invoke synchronously and slows down as conversations grow. What does making the nodes async change, and what does it not change?</summary>
+          <div class="a"><p>A synchronous <code>invoke</code> holds its worker for the whole run, model calls included. An <code>async def</code> node hands the event loop back while it waits on the model or a tool, and the handler serves other customers meanwhile. Async does not stream by itself: <code>ainvoke</code> still returns once, and a chat endpoint usually wants <code>astream</code> with <code>messages</code> and <code>updates</code>.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T4.4: lesson 5, retry policies and bounded cycles, turns to runs that fail or loop: how a node retries and how a cycle is made to stop.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Async and streaming · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

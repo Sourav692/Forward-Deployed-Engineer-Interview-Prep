@@ -14,6 +14,11 @@
 > - **Count**, with the lab, how many notices and refunds reach the outside world for each fault.
 > - **Apply** the two guards that make re-execution harmless: side effects off the resumed path, and idempotency keys.
 
+```guide
+src: /guides/rag/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/state-management-in-practice.html
+title: State management in practice
+```
+
 [Lesson 5 of T4.4](/learn/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/retry-policies-and-bounded-cycles) made nodes retry and loops stop. Every lesson in this module has ended on the same warning: some code runs twice. This lesson counts it.
 
 Finance at Larkspur reports two problems with `refund-99`. The customer was refunded twice, and the billing team got two approval requests for it. The approval itself was given once. The state-management notebook builds the refund agent this module has followed, with a deterministic stub in place of the model and stub tools. It runs without an API key, and every result on this page comes from running its code or the lab's recorded runs. The page answers two questions: how state stays correct when several nodes write it, and how the outside world stays correct when nodes run more than once.
