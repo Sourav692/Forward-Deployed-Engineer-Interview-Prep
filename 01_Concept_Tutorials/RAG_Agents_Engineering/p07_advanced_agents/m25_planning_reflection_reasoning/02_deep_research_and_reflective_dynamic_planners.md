@@ -13,7 +13,7 @@
 > - **A reflective planner** that hands each step to a ReAct research agent and replans after every step.
 > - **Caps in code** on sections, searches, page text and steps, each proved without trusting the prompt.
 
-The first version of the report notebook had no cap on sections. One report ran tens of web searches and read well over 100k tokens, and nothing in the graph said so until the bill arrived. The planner had decided how much work existed, and every step it planned was now a workflow of its own.
+The planner decides how much work exists, and every step it plans is a workflow of its own with live web searches. Without caps, one report can run tens of searches and read well over 100k tokens, and nothing in the graph says so until the bill arrives. The report notebook, *Planning agent deep research*, caps that work in code.
 
 Lesson 1 of T8.1 planned single searches. This project makes each planned step bigger: a report section that a nested workflow researches and writes, or a sub-question that a whole ReAct agent answers before a replanner decides what is left.
 
@@ -101,8 +101,8 @@ The report planner's cost is multiplicative: sections × queries per section × 
 
 | Setting | Queries | Results each | Raw tokens kept per source | Upper bound per section |
 |---|---|---|---|---|
-| First version | 3 | 6 | 4,000 | 72,000 tokens |
-| Current knobs | 2 | 3 | 800 | 4,800 tokens |
+| Without caps | 3 | 6 | 4,000 | 72,000 tokens |
+| Notebook caps | 2 | 3 | 800 | 4,800 tokens |
 
 *Table 3: Source text one section writer may read, before duplicate URLs are removed.*
 
@@ -111,7 +111,7 @@ The report planner's cost is multiplicative: sections × queries per section × 
 | **Cap the plan in code** | The prompt can ask for fewer sections. Only code keeps the first two researched sections and guarantees the 6-search bound the run then checks |
 | **Count real searches** | A log of every query sent turns the cost claim into an assertion at the end of the run |
 | **Return copies from parallel branches** | Each section builder returns an updated section, and branches never mutate shared objects |
-| **Bound the agent's context** | The research tool keeps 4,000 tokens of page text per call (the first version allowed 127,000), and the agent trims its history to 50,000 tokens |
+| **Bound the agent's context** | The research tool keeps 4,000 tokens of page text per call (without the cap, one call could keep 127,000), and the agent trims its history to 50,000 tokens |
 | **Overrule the replanner at a step cap** | After 6 executed steps the replan node stops with the findings so far, whatever the model wants |
 
 *Table 4: Five choices and what each protects against.*
