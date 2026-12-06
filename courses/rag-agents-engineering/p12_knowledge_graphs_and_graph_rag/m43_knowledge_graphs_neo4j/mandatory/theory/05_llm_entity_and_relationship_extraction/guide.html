@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLM entity and relationship extraction — Forward Deployed Prep</title>
+<meta name="description" content="Why every tuple an LLM extracts from text is a candidate fact that needs a source check, an identity and a place for its conditions before it becomes an edge: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Knowledge Graphs &amp; GraphRAG</span><span class="c-mid">/</span><span>T13.2</span><span class="c-mid">Knowledge Graphs with Neo4j</span><span class="c-sm">/</span><span class="c-sm">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T13.2 · Lesson 5</div>
+    <h1>LLM entity and relationship extraction</h1>
+    <p class="standfirst">A model reading prose proposes entities and relationship tuples. Every tuple is a candidate fact until a source check, an identity and a place for its conditions turn it into an edge. This guide covers the notebook’s pipeline, the checks it leaves out, four planted failures and how to explain the design in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T13 Knowledge Graphs &amp; GraphRAG</b></span>
+      <span>Module <b>T13.2 Knowledge Graphs with Neo4j</b></span>
+      <span>Stack <b>LLM extraction, NetworkX</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>An extracted tuple is a <em>candidate fact</em>. It becomes an edge only after a support check against its passage, a type check and identity resolution, and it is stored with its source and its conditions.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Tuples and checks</a>
+      <a href="#s3"><span class="n">03</span> The notebook pipeline</a>
+      <a href="#s4"><span class="n">04</span> From candidate to edge</a>
+      <a href="#s5"><span class="n">05</span> Planted failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a sentence that loses its condition</h2></div>
+        <p>Lessons 2 to 4 of T13.2 started from a CSV, where every column already had a meaning. Most of Larkspur’s knowledge is prose: the handbook, policy updates, incident notes. To get a graph from prose, a model reads the text and proposes entities and relationships.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>The handbook says <em>“EU Team may support exports after approval.”</em> The extractor returns <code>(EU Team, supports, Export)</code>. The assistant from lesson 3 of T13.2 now tells customers that EU Team supports exports, with no approval step, and the graph looks clean.</p>
+        </div>
+        <p><strong>LLM extraction</strong> asks a model to read a passage and return the entities it names and relationship tuples of the form (subject, relation, object). Each tuple is a <strong>candidate fact</strong>: the model’s reading of the passage, which may be right, partial or invented. Nothing in the output proves the passage supports it.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>The failure is quiet: a plausible tuple, a clean-looking graph and a changed policy. What stands between a model’s output and an edge your assistant will answer from?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves: producing tuples and checking them</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Stage A</span>
+            <h3>Extraction: candidate tuples</h3>
+            <ul>
+              <li>Chunk the text by whole lines.</li>
+              <li>Ask the model for an entity list and a relationship list.</li>
+              <li>Parse the reply and plot the result.</li>
+              <li>What the notebook implements, end to end.</li>
+            </ul>
+            <p class="fitline">Produces: <b>the model’s reading</b>, right, partial or invented.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Stage B</span>
+            <h3>The checks: candidate to edge</h3>
+            <ul>
+              <li>Support: the passage states the tuple, conditions included.</li>
+              <li>Types: allowed labels and an allowed relation between them.</li>
+              <li>Identity: each name resolves to one entity, or a new one on purpose.</li>
+              <li>Provenance: the source travels with the edge.</li>
+            </ul>
+            <p class="fitline">Produces: <b>an assertion you can audit</b> and delete with its source.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">A tuple becomes an edge only after it passes, in order:</p>
+        <ol>
+          <li><strong>Does the passage support it?</strong> A schema-valid tuple can still be unsupported. Reject it or send it to review.</li>
+          <li><strong>Are the types allowed?</strong> The subject and object have allowed labels, and the relation is an allowed type between them, such as <code>Plan SUPPORTS Feature</code>.</li>
+          <li><strong>Does each name resolve?</strong> To one existing entity, or to a new one on purpose; an ambiguous name goes to review rather than a guess.</li>
+          <li><strong>Store it with provenance:</strong> passage identifier, source version and the extraction configuration (model and prompt).</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>What the notebook does</th><th>What it does not do</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Chunk</strong></td><td>groups whole lines until a word threshold of 2,665</td><td>split inside a line</td></tr>
+            <tr><td><strong>Extract</strong></td><td>asks the model for an <code>Entities:</code> list and a <code>Relationships:</code> list of tuples, with one worked example in the prompt</td><td>check any tuple against the text</td></tr>
+            <tr><td><strong>Parse</strong></td><td>splits the reply on those two headers and reads each list as a Python literal</td><td>recover from any other reply shape</td></tr>
+            <tr><td><strong>Aggregate and plot</strong></td><td>removes exact duplicate entity names, draws a directed graph with NetworkX</td><td>resolve aliases, or write anything to Neo4j</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Stage A: the notebook’s extraction pipeline</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="The notebook pipeline: a text file of 402 rows and 6,090 words is chunked by whole lines at a threshold of 2,665 words, a model extracts an Entities list and a Relationships list, a parser splits on the headers and reads literals with literal_eval, and a set of names feeds a NetworkX DiGraph. Underneath, what each step leaves out: no support check, other reply shapes fail, no alias resolution.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <text x="468" y="22" text-anchor="middle" class="dg-label" fill="#2F4BD8">what the notebook does</text>
+            <!-- file: "6,090 words" 11 => 103.2 -->
+            <rect x="40" y="40" width="130" height="84" rx="8" class="dg-node"/>
+            <text x="105" y="68" text-anchor="middle" class="dg-label">text file</text>
+            <text x="105" y="86" text-anchor="middle" class="dg-label">402 rows</text>
+            <text x="105" y="104" text-anchor="middle" class="dg-label">6,090 words</text>
+            <line x1="170" y1="82" x2="190" y2="82" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- chunk: "threshold 2,665" 15 => 132 -->
+            <rect x="194" y="40" width="150" height="84" rx="8" class="dg-nodeA"/>
+            <text x="269" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">chunk</text>
+            <text x="269" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">whole lines</text>
+            <text x="269" y="104" text-anchor="middle" class="dg-label" fill="#2F4BD8">threshold 2,665</text>
+            <line x1="344" y1="82" x2="364" y2="82" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- extract: "Relationships:" 14 => 124.8 -->
+            <rect x="368" y="40" width="150" height="84" rx="8" class="dg-nodeA"/>
+            <text x="443" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">model extracts</text>
+            <text x="443" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">Entities:</text>
+            <text x="443" y="104" text-anchor="middle" class="dg-label" fill="#2F4BD8">Relationships:</text>
+            <line x1="518" y1="82" x2="538" y2="82" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- parse: "split on headers" 16 => 139.2 -->
+            <rect x="542" y="40" width="160" height="84" rx="8" class="dg-nodeA"/>
+            <text x="622" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">parse</text>
+            <text x="622" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">split on headers</text>
+            <text x="622" y="104" text-anchor="middle" class="dg-label" fill="#2F4BD8">literal_eval</text>
+            <line x1="702" y1="82" x2="722" y2="82" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- aggregate: "NetworkX DiGraph" 16 => 139.2 -->
+            <rect x="726" y="40" width="170" height="84" rx="8" class="dg-nodeA"/>
+            <text x="811" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">aggregate, plot</text>
+            <text x="811" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">set of names</text>
+            <text x="811" y="104" text-anchor="middle" class="dg-label" fill="#2F4BD8">NetworkX DiGraph</text>
+            <!-- gaps -->
+            <line x1="443" y1="124" x2="443" y2="156" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="363" y="160" width="160" height="44" rx="8" class="dg-node"/>
+            <text x="443" y="187" text-anchor="middle" class="dg-label">no support check</text>
+            <line x1="622" y1="124" x2="622" y2="156" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="537" y="160" width="170" height="44" rx="8" class="dg-node"/>
+            <text x="622" y="187" text-anchor="middle" class="dg-label">other shapes fail</text>
+            <line x1="811" y1="124" x2="811" y2="156" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="721" y="160" width="180" height="44" rx="8" class="dg-node"/>
+            <text x="811" y="187" text-anchor="middle" class="dg-label">no alias resolution</text>
+            <text x="632" y="228" text-anchor="middle" class="dg-label">what each step leaves out</text>
+          </svg>
+          <figcaption>The notebook’s pipeline from a text file to a plotted graph. Nothing is written to Neo4j.</figcaption>
+        </figure>
+
+        <h3>The input is not prose</h3>
+        <p>The notebook’s file is a tab-separated question and answer set from a Wikipedia factoid collection: 402 rows about eight subjects (Abraham Lincoln, Alessandro Volta, Amedeo Avogadro, Anders Celsius, Calvin Coolidge, Canada, Egypt and Finland), 6,090 words in all. The same question often appears twice, with answers like “yes” and “Yes.”.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Count</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Rows</strong></td><td class="num">402</td></tr>
+            <tr><td><strong>Words</strong></td><td class="num">6,090</td></tr>
+            <tr><td><strong>Answers “yes”</strong></td><td class="num">87</td></tr>
+            <tr><td><strong>Answers “no”</strong></td><td class="num">30</td></tr>
+            <tr><td><strong>Answers <code>NULL</code> (never answered)</strong></td><td class="num">131</td></tr>
+            <tr><td><strong>Chunks at 2,665 words</strong></td><td class="num">3, of 2,659, 2,657 and 774 words</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Counted with the notebook’s own functions on its asset.</p>
+
+        <h3>One row through the pipeline</h3>
+        <div class="steps">
+          <div class="step">
+            <h4>The row</h4>
+            <p>Subject <code>Abraham_Lincoln</code>, question “Did his mother die of pneumonia?”, answer “no”.</p>
+          </div>
+          <div class="step">
+            <h4>Chunk</h4>
+            <p>It lands in the first of 3 chunks. The row stays one line, all six tab-separated columns, so the question, the “no” and the subject sit side by side.</p>
+          </div>
+          <div class="step">
+            <h4>Extract</h4>
+            <p>A plausible tuple: <code>(Abraham Lincoln's mother, died of, pneumonia)</code>. “His” is resolved from the subject column, and the tuple states what the answer denies. This stage is illustrative, not a recorded model reply.</p>
+          </div>
+          <div class="step">
+            <h4>Parse and plot</h4>
+            <p>The parser accepts it because the shape is right. The graph gets an edge from the mother to pneumonia, with no record of the “no”.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">The negated fact</span>
+          <p>A tuple taken from the question text asserts exactly what the answer denies. Only a check against the full row catches it, and the 30 “no” rows are 30 chances for it on this file.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Stage B: from candidate to edge</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 236" role="img" aria-label="From candidate to edge: a source passage yields a candidate tuple of subject, relation and object. A support check, with conditions kept, sends failures to rejection or review. Passing tuples get a type check such as Plan SUPPORTS Feature, then identity resolution with ids and context, and are stored as an assertion with passage id, version, model and prompt.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrN2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- passage: "source passage" 14 => 124.8 -->
+            <rect x="6" y="30" width="150" height="70" rx="8" class="dg-node"/>
+            <text x="81" y="60" text-anchor="middle" class="dg-label">source passage</text>
+            <text x="81" y="78" text-anchor="middle" class="dg-label">handbook text</text>
+            <line x1="156" y1="65" x2="180" y2="65" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- candidate: "(subj, rel, obj)" 16 => 139.2 -->
+            <rect x="184" y="30" width="170" height="70" rx="8" class="dg-nodeA"/>
+            <text x="269" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">candidate tuple</text>
+            <text x="269" y="78" text-anchor="middle" class="dg-label" fill="#2F4BD8">(subj, rel, obj)</text>
+            <line x1="354" y1="65" x2="378" y2="65" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <!-- support: "conditions kept" 15 => 132 -->
+            <rect x="382" y="30" width="170" height="70" rx="8" class="dg-nodeB"/>
+            <text x="467" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">support check</text>
+            <text x="467" y="78" text-anchor="middle" class="dg-label" fill="#0B7A5C">conditions kept</text>
+            <line x1="552" y1="65" x2="576" y2="65" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <text x="564" y="54" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <!-- types: "Plan SUPPORTS" 13 => 117.6 -->
+            <rect x="580" y="30" width="150" height="70" rx="8" class="dg-nodeB"/>
+            <text x="655" y="51" text-anchor="middle" class="dg-label" fill="#0B7A5C">type check</text>
+            <text x="655" y="69" text-anchor="middle" class="dg-label" fill="#0B7A5C">Plan SUPPORTS</text>
+            <text x="655" y="87" text-anchor="middle" class="dg-label" fill="#0B7A5C">Feature</text>
+            <line x1="730" y1="65" x2="754" y2="65" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <!-- identity: "resolve identity" 16 => 139.2 -->
+            <rect x="758" y="30" width="156" height="70" rx="8" class="dg-nodeB"/>
+            <text x="836" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">resolve identity</text>
+            <text x="836" y="78" text-anchor="middle" class="dg-label" fill="#0B7A5C">ids + context</text>
+            <!-- reject: "or send to review" 17 => 146.4 -->
+            <line x1="467" y1="100" x2="467" y2="146" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG2)"/>
+            <text x="482" y="128" text-anchor="start" class="dg-label">no</text>
+            <rect x="382" y="150" width="170" height="64" rx="8" class="dg-node"/>
+            <text x="467" y="177" text-anchor="middle" class="dg-label">reject</text>
+            <text x="467" y="195" text-anchor="middle" class="dg-label">or send to review</text>
+            <!-- store: "passage id, version" 19 => 160.8 -->
+            <line x1="836" y1="100" x2="836" y2="132" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <rect x="680" y="136" width="234" height="84" rx="8" class="dg-node"/>
+            <text x="797" y="160" text-anchor="middle" class="dg-label">store the assertion</text>
+            <text x="797" y="178" text-anchor="middle" class="dg-label">passage id, version,</text>
+            <text x="797" y="196" text-anchor="middle" class="dg-label">model and prompt</text>
+          </svg>
+          <figcaption>The path from a passage to a stored assertion. The support check comes before identity, and the source travels with the edge.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Support: the passage states the tuple</h4>
+            <p>Conditions included. Structured output removes shape errors; it does not make a tuple true, so the support check still applies to a schema-valid tuple.</p>
+          </div>
+          <div class="step">
+            <h4>Types: allowed labels and relations</h4>
+            <p>The subject and object have allowed labels, and the relation is an allowed type between them, such as <code>Plan SUPPORTS Feature</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Identity: names are not identities</h4>
+            <p>The notebook removes duplicate entities by putting names in a set, which merges only exact repeats. “EU Team” and “EU team” stay two entities; “Team” and “EU Team” stay two as well, and here they might really be two products. Resolve names with the plan id from the catalogue, the document the name appears in and the region it is linked to. When a name could be two entities, send it to review.</p>
+          </div>
+          <div class="step">
+            <h4>Provenance: keep the source with the edge</h4>
+            <p>Store the passage identifier, the source version and the extraction configuration (model and prompt). The assertion can then be audited, and deleted with its source.</p>
+          </div>
+        </div>
+
+        <h3>Keep conditions on the assertion</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Handbook sentence</th><th>Naive tuple</th><th>What the graph needs</th></tr></thead>
+          <tbody>
+            <tr><td>EU Team supports exports.</td><td>(EU Team, supports, Export)</td><td>a <code>SUPPORTS</code> edge</td></tr>
+            <tr><td>EU Team may support exports after approval.</td><td>(EU Team, supports, Export)</td><td>a conditional assertion: <code>SUPPORTS</code> with an approval condition, or a separate <code>REQUIRES_APPROVAL_FOR</code> edge</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Two policies, one flattened tuple. Ask the extractor for conditions as a field and store them on the assertion; a query for “which plans support export” can then exclude, or flag, the conditional ones.</p>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>A schema-valid tuple answers “is the shape right?”. The support check answers “does the passage say this, with its conditions?”. Only the second protects the policy.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Planted failures and how to catch them</h2></div>
+
+        <h3>The brittle parser</h3>
+        <p>The notebook’s parser expects the literal headers <code>Entities:</code> and <code>Relationships:</code> and Python-literal lists after them. The lesson ran its own function on five written replies:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Model reply</th><th>Parser result</th></tr></thead>
+          <tbody>
+            <tr><td>Both headers, clean lists</td><td>entities and tuples parsed</td></tr>
+            <tr><td>A note after the relationships list</td><td><code>SyntaxError</code></td></tr>
+            <tr><td>No <code>Relationships:</code> header</td><td><code>IndexError</code></td></tr>
+            <tr><td>Reply wrapped in a code fence</td><td><code>SyntaxError</code></td></tr>
+            <tr><td>Headers in lower case</td><td><code>IndexError</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Models add commentary and fences often enough that this matters. In the notebook one failure stops the whole loop: the chunks after it are never extracted. Use structured output to remove shape errors, treat any parse failure as a failed extraction, and keep the input chunk for review instead of dropping it.</p>
+
+        <h3>Three failures that reach the graph</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The dropped condition</div>
+            <span class="k">Risk</span>
+            <p class="small">“EU Team may support exports after approval” becomes an unconditional <code>SUPPORTS</code> edge, identical to “EU Team supports exports”.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Extract conditions as a field and store them on the assertion.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Golden question: does EU Team reach Export with its approval condition intact?</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The negated fact</div>
+            <span class="k">Risk</span>
+            <p class="small">A tuple taken from the question text of a “no” row asserts exactly what the answer denies. The file has 30 such rows.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Run the support check against the full row or passage, not the question alone.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Sample extracted tuples from “no” rows and check each against its answer.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The overwritten edge</div>
+            <span class="k">Risk</span>
+            <p class="small">A NetworkX directed graph holds at most one edge per ordered pair. Adding <code>SUPPORTS</code> then <code>REQUIRES_APPROVAL_FOR</code> between EU Team and Export leaves 1 edge, labelled <code>REQUIRES_APPROVAL_FOR</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Use a multigraph or Neo4j relationships, which allow several between the same nodes.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Count assertions per node pair before and after loading.</p></div>
+          </div>
+        </div>
+        <p class="muted small">The edge-label map used for drawing has the same one-per-pair key, so the plot hides the loss as well.</p>
+
+        <h3>Chunk boundaries</h3>
+        <p>The chunker adds whole lines until the next line would reach the threshold. A chunk reaches the threshold only when one line reaches it on its own. With the notebook’s 2,665 words that never happens on this file. At a 50-word threshold it makes 148 chunks, and 2 of them reach or pass 50 words, because the longest line has 75. Test the boundary before treating the threshold as a hard maximum.</p>
+        <p>Boundaries also split references. A pronoun at the top of a chunk points to a name in the chunk before it; in this file even one row needs its subject column to resolve “his”. The optional notebook lays out the stages that handle this as separate tasks (named entity recognition, coreference clustering and resolution, then relationship extraction and graph building). Its cells are empty scaffolding for you to fill.</p>
+
+        <h3>Evaluate the stages separately</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Score entity resolution errors</b> apart from relation extraction errors, because they have different fixes.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Inspect pronouns and aliases at chunk boundaries</b> specifically.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Check the paths your golden questions use.</b> For Larkspur: does EU Team reach Export and the EU region, with its approval condition intact?</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Call it a candidate fact.</b> Nothing in the model’s output proves the passage supports the tuple, so nothing is an edge until it is checked.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check support before identity.</b> There is no point resolving a name in a tuple the passage does not state.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep conditions on the assertion.</b> “After approval” is part of the fact, not decoration.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Resolve identity with ids and context,</b> not a string set, and send ambiguous names to review.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Store provenance.</b> Passage identifier, source version, model and prompt, so the assertion can be audited and deleted with its source.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Fail an extraction, not the run.</b> Keep a malformed chunk for review and carry on with the rest.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Frame the output</h4><p>Extraction returns entities and (subject, relation, object) tuples: candidate facts, not verified edges.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Walk the pipeline</h4><p>Chunk by whole lines, extract two lists, parse on headers, aggregate and plot.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the gate</h4><p>Support, types, identity, then store with provenance. Support comes first.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Show the dropped condition</h4><p>Two sentences, one tuple, a changed policy. Conditions are a field on the assertion.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>List the planted failures</h4><p>Brittle parser, string dedup, overwritten edge, negated fact.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Evaluate by stage</h4><p>Entity errors apart from relation errors, then the golden-question paths.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Output format</strong></td><td>Structured output removes shape errors, not false tuples; a parse failure is a failed extraction with the chunk kept.</td></tr>
+            <tr><td><strong>Chunking</strong></td><td>Whole lines up to a threshold; the threshold is not a hard maximum; references split at boundaries.</td></tr>
+            <tr><td><strong>Entity resolution</strong></td><td>Ids and context over string sets; review for names that could be two entities.</td></tr>
+            <tr><td><strong>Graph model</strong></td><td>Conditional assertions, and a representation that keeps several predicates per pair.</td></tr>
+            <tr><td><strong>Governance</strong></td><td>Passage id, source version, model and prompt on every assertion; delete with the source.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>No model was called for the lesson’s evidence. The parser results come from written replies, and the tuple in the row walkthrough is illustrative; a real model’s error rate on this file is unmeasured. The file counts are exact, but how many “no” rows a model turns into negated facts depends on the model and prompt. The optional notebook’s coreference and entity recognition stages are empty cells. The support check, type check and provenance store are designs you would propose; the notebook implements none of them.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Entity and relationship extraction</h4>
+            <p class="small muted">Chunks the factoid file, extracts entities and tuples with a model, parses the reply and plots a NetworkX graph.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/mandatory/notebook/05a_entity_relationship_extraction.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/mandatory/notebook/05a_entity_relationship_extraction.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Create a knowledge graph from text</h4>
+            <p class="small muted">Scaffolding for named entity recognition, coreference resolution, relationship extraction and graph building. The cells are empty for you to fill.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/optional/notebook/05b_create_kg_from_text.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/optional/notebook/05b_create_kg_from_text.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The extraction notebook makes one live model call per chunk against your API key. A parse failure stops the loop, so later chunks are not extracted until you handle it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Four lines to keep</h2>
+          <ol>
+            <li>LLM extraction produces candidate facts. Check each tuple against its passage, validate types, resolve identity and store the passage identifier, source version and extraction configuration with it.</li>
+            <li>Keep conditions such as “after approval” as part of the assertion. Flattening them into an unconditional edge changes the policy.</li>
+            <li>A string set does not resolve aliases, and a one-edge-per-pair graph overwrites a second predicate. Use identifiers and context for identity and a representation that keeps every assertion.</li>
+            <li>Treat malformed model output as a failed extraction: the notebook’s parser fails on a trailing note, a code fence or a missing header.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why treat every extracted tuple as a candidate fact rather than an edge ready for the graph?</summary>
+          <div class="a"><p>Nothing in the model’s output proves the passage supports the tuple. Each one needs a support check, type validation and identity resolution before it is stored with its passage identifier and source version. Even a schema-valid tuple from structured output still needs the support check.</p></div>
+        </details>
+        <details>
+          <summary>The handbook says EU Team may support exports after approval. What must extraction keep, and what happens if it does not?</summary>
+          <div class="a"><p>It must keep the approval condition as part of the assertion. Flattened into an unconditional <code>SUPPORTS</code> edge, the sentence becomes identical to “EU Team supports exports”, which changes the policy.</p></div>
+        </details>
+        <details>
+          <summary>A plan and a feature have two different extracted predicates, but the plotted graph shows only one. What caused the loss?</summary>
+          <div class="a"><p>The notebook’s directed graph holds one edge per ordered pair of nodes, so the second tuple overwrote the first. Use a multigraph or Neo4j relationships, which keep several assertions between the same pair.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T13.2: lesson 6, end-to-end knowledge-graph RAG, assembles extraction, the graph and text retrieval into one system.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>LLM entity and relationship extraction · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

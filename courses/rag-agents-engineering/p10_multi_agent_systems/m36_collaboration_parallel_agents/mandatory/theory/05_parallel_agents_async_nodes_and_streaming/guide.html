@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parallel agents, async nodes and streaming — Forward Deployed Prep</title>
+<meta name="description" content="How LangGraph runs parallel branches in supersteps, joins that wait for every branch, reducers for shared keys, Send for run-time fan-out, streaming modes and concurrency caps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Multi-Agent Systems</span><span class="c-mid">/</span><span>T11.2</span><span class="c-mid">Collaboration, Control &amp; Parallel Agents</span><span class="c-sm">/</span><span class="c-sm">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T11.2 · Lesson 5</div>
+    <h1>Parallel agents, async nodes and streaming</h1>
+    <p class="standfirst">Parallel branches overlap their waits, superstep by superstep, and a join or a shared key set up wrong answers from half the evidence. This guide covers supersteps and the barrier, joins that wait for every branch, reducers, <code>Send</code>, streaming modes and concurrency caps, and when parallelism buys nothing.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T11 Multi-Agent Systems</b></span>
+      <span>Module <b>T11.2 Collaboration, Control &amp; Parallel Agents</b></span>
+      <span>Replayed on <b>LangGraph 1.2.18</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Parallel agents <em>overlap their waits and run no faster</em>. The slowest branch sets the pace of each superstep, and a join that does not wait for every branch <em>answers from half the evidence</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> One at a time or together</a>
+      <a href="#s3"><span class="n">03</span> Supersteps and the barrier</a>
+      <a href="#s4"><span class="n">04</span> Joins, reducers and Send</a>
+      <a href="#s5"><span class="n">05</span> Streaming, caps and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a four-part refund question</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur’s assistant receives a compound question: “I’m cancelling my annual plan after this week’s outages. <strong>Can I get a full refund, how long will it take, can I still export my data, and do I get credits for the outages?</strong>”</p>
+        </div>
+        <p>It splits into four sub-questions with independent evidence. Answered one at a time, the reply takes as long as every model call added together. Answered in parallel with the wrong join, the first reply goes out with nothing about outage credits.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you answer independent parts of a request at the same time, join them so the reply sees every part, keep shared state consistent when branches write together, and stay under a provider’s rate limit?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>One at a time, or together</h2></div>
+        <p>The pattern is map-reduce: split the question, answer the parts in parallel (map), then combine them (reduce). An agent spends almost all of its time waiting, for a model, a search or a database.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Sequential</span>
+            <h3>One branch after another</h3>
+            <ul>
+              <li>Each wait starts when the previous one ends.</li>
+              <li>Three agents that each wait one second take 3 s.</li>
+              <li>The lab’s compound question lands at 5.7 s with every node in a chain.</li>
+            </ul>
+            <p class="fitline">Right when <b>each step needs the previous output</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Parallel</span>
+            <h3>A fan-out in one superstep</h3>
+            <ul>
+              <li>Several edges out of one node put their targets in the same superstep.</li>
+              <li>The same three agents take 1 s together, because the waits overlap; nothing runs faster.</li>
+              <li>The lab’s question lands at 3.4 s, or 2.7 s once every branch is one node long.</li>
+            </ul>
+            <p class="fitline">Right when <b>the parts have independent evidence</b>.</p>
+          </div>
+        </div>
+        <p class="muted small">The async notebook measures this with a one-second sleep standing in for a model call, and a scratch run prints 3.00 s and 1.00 s.</p>
+
+        <h3>When parallelism buys nothing</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Case</th><th>Why there is nothing to win</th></tr></thead>
+          <tbody>
+            <tr><td><strong>A chain</strong></td><td>If the writer needs the researcher’s output, it cannot start early. Three dependent one-second steps take about 3 s, async or not.</td></tr>
+            <tr><td><strong>A single agent</strong></td><td>One agent waiting is one wait. Streaming can still show progress, but there is no time to win.</td></tr>
+            <tr><td><strong>Fast local work</strong></td><td>Arithmetic and string handling are work, not waiting. Async adds overhead to them.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Whole runs can overlap too: gathering three complete team runs on one event loop takes 1.50 s in a scratch run, against about 4.5 s one after another. Inside a running event loop, such as a notebook, await the graph directly: starting a second loop there fails.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Supersteps and the barrier</h2></div>
+        <p>LangGraph runs a graph in <strong>supersteps</strong>. In each superstep it runs every node that the previous superstep triggered, waits for all of them, applies their state updates together, and only then works out what runs next. Fan-out targets run in parallel: <code>async def</code> nodes on the event loop, plain <code>def</code> nodes in a thread pool.</p>
+        <p>The parallel notebook proves the layout with model-free stub nodes and a debug stream that reports the superstep of every task. A scratch run on a planner, three searchers and a report gives superstep 1: <code>plan</code>; superstep 2: <code>search_db</code>, <code>search_docs</code>, <code>search_web</code>; superstep 3: <code>report</code>.</p>
+
+        <h3>The lab’s graph and its stub latencies</h3>
+        <p>A planner fans out to four branches. Three of the four sub-questions are answered directly. The outage one first rewrites “outages” into the handbook’s own words (availability, service credits), because TF-IDF missed that evidence in T5.1, so its branch is one node longer than the rest.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Node</th><th>plan</th><th>refund_window</th><th>refund_timing</th><th>export</th><th>rewrite</th><th>credits</th><th>synth</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Seconds</strong></td><td class="num">0.4</td><td class="num">1.0</td><td class="num">0.8</td><td class="num">1.2</td><td class="num">0.5</td><td class="num">1.0</td><td class="num">0.8</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 252" role="img" aria-label="Timeline of the lab with a list-edge join: plan from 0 to 0.4 seconds; refund_window to 1.4, refund_timing to 1.2, export to 1.6 and rewrite to 0.9 all start at 0.4; rewrite then waits 0.7 seconds for the superstep to end at 1.6; credits runs from 1.6 to 2.6; synth from 2.6 to 3.4, when the answer lands">
+            <!-- superstep boundaries: 210 px per second from x=150 -->
+            <line x1="234" y1="22" x2="234" y2="212" stroke="#8A90A0" stroke-dasharray="3 4"/>
+            <line x1="486" y1="22" x2="486" y2="212" stroke="#8A90A0" stroke-dasharray="3 4"/>
+            <line x1="696" y1="22" x2="696" y2="212" stroke="#8A90A0" stroke-dasharray="3 4"/>
+            <line x1="864" y1="22" x2="864" y2="212" stroke="#8A90A0" stroke-dasharray="3 4"/>
+            <text x="192" y="16" text-anchor="middle" class="dg-label" fill="#8A90A0">step 1</text>
+            <text x="360" y="16" text-anchor="middle" class="dg-label" fill="#8A90A0">superstep 2</text>
+            <text x="591" y="16" text-anchor="middle" class="dg-label" fill="#8A90A0">superstep 3</text>
+            <text x="780" y="16" text-anchor="middle" class="dg-label" fill="#8A90A0">superstep 4</text>
+            <!-- row labels -->
+            <text x="140" y="44" text-anchor="end" class="dg-label">plan</text>
+            <text x="140" y="70" text-anchor="end" class="dg-label">refund_window</text>
+            <text x="140" y="96" text-anchor="end" class="dg-label">refund_timing</text>
+            <text x="140" y="122" text-anchor="end" class="dg-label">export</text>
+            <text x="140" y="148" text-anchor="end" class="dg-label">rewrite</text>
+            <text x="140" y="174" text-anchor="end" class="dg-label">credits</text>
+            <text x="140" y="200" text-anchor="end" class="dg-label">synth</text>
+            <!-- bars -->
+            <rect x="150" y="30" width="84" height="20" rx="4" class="dg-node"/>
+            <text x="192" y="44" text-anchor="middle" class="dg-label">0.4 s</text>
+            <rect x="234" y="56" width="210" height="20" rx="4" class="dg-nodeA"/>
+            <text x="339" y="70" text-anchor="middle" class="dg-label" fill="#2F4BD8">1.0 s</text>
+            <rect x="234" y="82" width="168" height="20" rx="4" class="dg-nodeA"/>
+            <text x="318" y="96" text-anchor="middle" class="dg-label" fill="#2F4BD8">0.8 s, first to stream</text>
+            <rect x="234" y="108" width="252" height="20" rx="4" class="dg-nodeA"/>
+            <text x="360" y="122" text-anchor="middle" class="dg-label" fill="#2F4BD8">1.2 s, slowest</text>
+            <rect x="234" y="134" width="105" height="20" rx="4" class="dg-nodeA"/>
+            <text x="286" y="148" text-anchor="middle" class="dg-label" fill="#2F4BD8">0.5 s</text>
+            <!-- barrier tax: "waits 0.7 s" 11 => 103.2 -->
+            <rect x="339" y="134" width="147" height="20" rx="4" fill="none" stroke="#8A90A0" stroke-dasharray="4 3"/>
+            <text x="412" y="148" text-anchor="middle" class="dg-label">waits 0.7 s</text>
+            <rect x="486" y="160" width="210" height="20" rx="4" class="dg-nodeA"/>
+            <text x="591" y="174" text-anchor="middle" class="dg-label" fill="#2F4BD8">1.0 s</text>
+            <rect x="696" y="186" width="168" height="20" rx="4" class="dg-nodeB"/>
+            <text x="780" y="200" text-anchor="middle" class="dg-label" fill="#0B7A5C">0.8 s, runs once</text>
+            <!-- axis -->
+            <line x1="150" y1="222" x2="880" y2="222" stroke="#8A90A0" stroke-width="1"/>
+            <text x="150" y="240" text-anchor="middle" class="dg-label">0 s</text>
+            <text x="360" y="240" text-anchor="middle" class="dg-label">1 s</text>
+            <text x="570" y="240" text-anchor="middle" class="dg-label">2 s</text>
+            <text x="780" y="240" text-anchor="middle" class="dg-label">3 s</text>
+            <text x="864" y="240" text-anchor="middle" class="dg-label" fill="#0B7A5C">3.4 s</text>
+          </svg>
+          <figcaption>The lab’s schedule with a list-edge join. Stub latencies, not model calls. The dashed box is the barrier tax on the outage branch.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Superstep 1: plan</h4>
+            <p><code>plan</code> runs from 0.0 to 0.4 s, writes four sub-questions and triggers four branches: the three answers and <code>rewrite</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Superstep 2: four branches at once</h4>
+            <p>From 0.4 s, <code>refund_timing</code> runs to 1.2 s, <code>refund_window</code> to 1.4 s, <code>export</code> to 1.6 s and <code>rewrite</code> to 0.9 s. The first sub-answer, <code>refund_timing</code>, streams at 1.2 s. The superstep ends at 1.6 s, when the slowest node, <code>export</code>, finishes.</p>
+          </div>
+          <div class="step">
+            <h4>The barrier</h4>
+            <p><code>rewrite</code> finished at 0.9 s, but <code>credits</code> cannot start until the superstep ends at 1.6 s. That is 0.7 s spent waiting for work the outage branch does not depend on: the <strong>barrier tax</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Superstep 3: credits alone</h4>
+            <p><code>credits</code> runs from 1.6 to 2.6 s. The state now holds all four sub-answers.</p>
+          </div>
+          <div class="step">
+            <h4>Superstep 4: synth</h4>
+            <p><code>synth</code> runs from 2.6 to 3.4 s, once, with all four answers. The answer lands at 3.4 s, against 5.7 s for the same nodes one at a time.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">The fix: keep every branch one node long</span>
+          <p>Moving the rewrite inside the credits agent makes <code>credits</code> a 1.5 s node that starts with the others. Four branches of one node each, three supersteps: <code>credits</code> finishes at 1.9 s, and the answer lands at 2.7 s instead of 3.4 s.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Joins, reducers and Send</h2></div>
+        <p>A <strong>join</strong> is a node with several incoming branches. The parallel notebook builds one unequal-branch graph three ways: branch <code>a</code> is one node long, branch <code>b1</code> then <code>b2</code> is two.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 222" role="img" aria-label="Three join styles on the same unequal branches. Separate edges: the join runs twice and its first run sees only a. List edge: a wait in front of the join opens when a and b2 have finished, and the join runs once. defer=True: the same separate edges, with the join held until nothing else is left, running once">
+            <defs>
+              <marker id="e2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="e2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- panel 1: separate edges -->
+            <text x="150" y="18" text-anchor="middle" class="dg-label" fill="#171A21">separate edges</text>
+            <rect x="16" y="40" width="48" height="32" rx="6" class="dg-node"/>
+            <text x="40" y="61" text-anchor="middle" class="dg-label">a</text>
+            <rect x="16" y="104" width="48" height="32" rx="6" class="dg-node"/>
+            <text x="40" y="125" text-anchor="middle" class="dg-label">b1</text>
+            <rect x="96" y="104" width="48" height="32" rx="6" class="dg-node"/>
+            <text x="120" y="125" text-anchor="middle" class="dg-label">b2</text>
+            <line x1="64" y1="120" x2="92" y2="120" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#e2g)"/>
+            <rect x="190" y="70" width="100" height="40" rx="6" class="dg-node"/>
+            <text x="240" y="95" text-anchor="middle" class="dg-label">join</text>
+            <line x1="64" y1="56" x2="186" y2="84" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#e2g)"/>
+            <line x1="144" y1="120" x2="186" y2="100" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#e2g)"/>
+            <text x="150" y="172" text-anchor="middle" class="dg-label">join runs 2 times;</text>
+            <text x="150" y="190" text-anchor="middle" class="dg-label">the first run sees only a</text>
+            <!-- panel 2: list edge -->
+            <text x="460" y="18" text-anchor="middle" class="dg-label" fill="#171A21">list edge</text>
+            <rect x="322" y="40" width="48" height="32" rx="6" class="dg-node"/>
+            <text x="346" y="61" text-anchor="middle" class="dg-label">a</text>
+            <rect x="322" y="104" width="48" height="32" rx="6" class="dg-node"/>
+            <text x="346" y="125" text-anchor="middle" class="dg-label">b1</text>
+            <rect x="398" y="104" width="48" height="32" rx="6" class="dg-node"/>
+            <text x="422" y="125" text-anchor="middle" class="dg-label">b2</text>
+            <line x1="370" y1="120" x2="394" y2="120" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#e2g)"/>
+            <rect x="482" y="70" width="64" height="40" rx="6" class="dg-nodeB"/>
+            <text x="514" y="95" text-anchor="middle" class="dg-label" fill="#0B7A5C">wait</text>
+            <line x1="370" y1="56" x2="478" y2="84" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#e2g)"/>
+            <line x1="446" y1="120" x2="478" y2="100" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#e2g)"/>
+            <rect x="566" y="70" width="34" height="40" rx="6" class="dg-nodeB"/>
+            <text x="583" y="95" text-anchor="middle" class="dg-label" fill="#0B7A5C">J</text>
+            <line x1="546" y1="90" x2="562" y2="90" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#e2n)"/>
+            <text x="460" y="172" text-anchor="middle" class="dg-label">join J runs once, sees a + b2;</text>
+            <text x="460" y="190" text-anchor="middle" class="dg-label">never runs if a named node is skipped</text>
+            <!-- panel 3: defer -->
+            <text x="770" y="18" text-anchor="middle" class="dg-label" fill="#171A21">defer=True</text>
+            <rect x="632" y="40" width="48" height="32" rx="6" class="dg-node"/>
+            <text x="656" y="61" text-anchor="middle" class="dg-label">a</text>
+            <rect x="632" y="104" width="48" height="32" rx="6" class="dg-node"/>
+            <text x="656" y="125" text-anchor="middle" class="dg-label">b1</text>
+            <rect x="712" y="104" width="48" height="32" rx="6" class="dg-node"/>
+            <text x="736" y="125" text-anchor="middle" class="dg-label">b2</text>
+            <line x1="680" y1="120" x2="708" y2="120" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#e2g)"/>
+            <!-- "deferred" 8 => 81.6 -->
+            <rect x="806" y="66" width="104" height="48" rx="6" class="dg-nodeB"/>
+            <text x="858" y="86" text-anchor="middle" class="dg-label" fill="#0B7A5C">join</text>
+            <text x="858" y="103" text-anchor="middle" class="dg-label" fill="#0B7A5C">deferred</text>
+            <line x1="680" y1="56" x2="802" y2="82" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#e2g)"/>
+            <line x1="760" y1="120" x2="802" y2="102" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#e2g)"/>
+            <text x="770" y="172" text-anchor="middle" class="dg-label">join runs once, sees a + b2;</text>
+            <text x="770" y="190" text-anchor="middle" class="dg-label">held until nothing else is left</text>
+            <line x1="306" y1="30" x2="306" y2="200" stroke="#DCE0E8"/>
+            <line x1="614" y1="30" x2="614" y2="200" stroke="#DCE0E8"/>
+          </svg>
+          <figcaption>One graph, three join styles. Run counts from a scratch run of the notebook’s join graphs.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Separate edges: the join runs per finished predecessor</h4>
+            <p>In the notebook the join runs 2 times, seeing <code>a</code>, then <code>a</code> + <code>b2</code>. Supersteps: {a, b1}, {b2, join}, {join}. In the lab, the synthesizer runs in superstep 3 with 3 of 4 sub-answers and writes a reply with nothing about outage credits, then runs again after <code>credits</code>. This is the <strong>half-evidence answer</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>A list edge: wait for every named node</h4>
+            <p>1 run, seeing <code>a</code> + <code>b2</code>. Supersteps: {a, b1}, {b2}, {join}. Use it when you know the predecessors at build time. If a conditional edge skips one of them, the join never runs. In the lab: one synthesizer run with all four answers, at 3.4 s.</p>
+          </div>
+          <div class="step">
+            <h4><code>defer=True</code>: hold the join until the run goes quiet</h4>
+            <p>The same separate edges, with the join held until the run has nothing else to do: 1 run, seeing <code>a</code> + <code>b2</code>, with the same supersteps as the list edge. It also suits branches chosen at run time, and there is no list of predecessors to maintain.</p>
+          </div>
+        </div>
+        <p>A model-free test that counts the synthesizer’s runs keeps a fixed join fixed.</p>
+
+        <h3>Reducers for shared keys</h3>
+        <p>Nodes of one superstep write their updates together when it ends. If two of them write the same key and the key has no reducer, LangGraph cannot choose a winner. It raises <code>InvalidUpdateError</code> with the message “At key 'findings': Can receive only one value per step.” A <strong>reducer</strong> in the state schema says how to combine the writes:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Key type</th><th>Reducer</th><th>What two parallel writes become</th></tr></thead>
+          <tbody>
+            <tr><td>List</td><td><code>operator.add</code></td><td>One list: every branch appends its sub-answer</td></tr>
+            <tr><td>Counter</td><td><code>operator.add</code></td><td>The sum</td></tr>
+            <tr><td>Dict</td><td>A dict merge, or <code>operator.or_</code></td><td>One dict keyed by branch</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The notebook runs the same two nodes against both schemas: the plain one raises, the reduced one keeps both writes. The combined list comes out in the same order on every run, because LangGraph applies a superstep’s writes in a fixed order. A key that only one node per superstep writes needs no reducer.</p>
+
+        <h3>Fan-out sized at run time: <code>Send</code></h3>
+        <p>Fixed edges cannot express a fan-out whose size is known only at run time: one branch per document, or one per sub-question when the decomposer (T6.2) returns three for one question and five for the next. A routing function that returns a list of <code>Send</code> objects can. Each <code>Send</code> names a node and a private input for it, and all the runs land in one superstep.</p>
+        <p>An <code>operator.add</code> reducer collects the results. Branches can finish in any order, and the reduce step sorts them by their tag before combining. The parallel notebook maps an LLM summary over three documents this way and counts one map branch per document. A fourth document adds a fourth branch with no change to the graph.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Streaming, concurrency caps and failure cases</h2></div>
+        <p>Making nodes <code>async def</code> and awaiting the graph changes nothing about which nodes are parallel. Edges from one source decide that, and a chain of async nodes still runs in order. What async adds is overlap on one event loop, and <code>astream</code> lets you watch it.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stream mode</th><th>Emits</th><th>Use it for</th></tr></thead>
+          <tbody>
+            <tr><td><code>updates</code></td><td>One event per node, as that node finishes</td><td>Progress: “the refund branch is done”</td></tr>
+            <tr><td><code>values</code></td><td>The full state: the input, then once per superstep</td><td>Debugging the shared state</td></tr>
+            <tr><td><code>messages</code></td><td>Model output token by token, tagged with the node</td><td>Showing two agents writing at once</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <p>In the async notebook three agents wired to <code>START</code> sleep 1.0, 1.5 and 0.5 s. A scratch run gives:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Time</th><th><code>updates</code> reports</th><th><code>values</code> reports</th></tr></thead>
+          <tbody>
+            <tr><td class="num">0.0 s</td><td></td><td>State with 0 notes</td></tr>
+            <tr><td class="num">0.5 s</td><td>hydro finished</td><td></td></tr>
+            <tr><td class="num">1.0 s</td><td>solar finished</td><td></td></tr>
+            <tr><td class="num">1.5 s</td><td>wind finished</td><td>State with 3 notes</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p><code>updates</code> reports in finish order, which is the proof the agents ran together; the team takes 1.50 s against 3.0 s for the sum. <code>values</code> stays silent between the two snapshots, because all three agents share one superstep. In the lab, with the rewrite inside the agent, <code>updates</code> streams the first sub-answer at 1.2 s, while <code>values</code> stays silent until <code>credits</code> ends the superstep at 1.9 s.</p>
+
+        <h3>The lab’s schedule at seven settings</h3>
+        <p class="muted small">The lesson’s interactive lab runs the lab’s graph with the stub latencies above and draws every superstep. Its schedule matches LangGraph 1.2.18 running the same graph with sleeps.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting in the lab</th><th>Answer lands</th><th>Synthesizer runs</th><th>Supersteps</th></tr></thead>
+          <tbody>
+            <tr><td>One at a time, rewrite as its own node</td><td class="num">5.7 s</td><td class="num">1</td><td class="num">7</td></tr>
+            <tr><td>In parallel, rewrite as its own node, separate edges</td><td class="num">3.4 s</td><td>2 (the first saw 3 of 4)</td><td class="num">4</td></tr>
+            <tr><td>In parallel, rewrite as its own node, list edge or <code>defer=True</code></td><td class="num">3.4 s</td><td class="num">1</td><td class="num">4</td></tr>
+            <tr><td>In parallel, rewrite inside the agent</td><td class="num">2.7 s</td><td class="num">1</td><td class="num">3</td></tr>
+            <tr><td>In parallel, rewrite inside the agent, <code>max_concurrency</code> 2</td><td class="num">3.7 s</td><td class="num">1</td><td class="num">3</td></tr>
+            <tr><td>In parallel, rewrite inside the agent, <code>max_concurrency</code> 1</td><td class="num">5.7 s</td><td class="num">1</td><td class="num">3</td></tr>
+            <tr><td>In parallel, rewrite as its own node, separate edges, <code>max_concurrency</code> 1</td><td class="num">6.5 s</td><td class="num">2</td><td class="num">4</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p><code>max_concurrency</code> in the run config caps how many tasks run at once, which keeps you under a provider’s rate limit. LangGraph starts a superstep’s tasks in node-name order: at a cap of 2, <code>credits</code> and <code>export</code> start first and the refund branches wait. At a cap of 1 the parallel graph takes as long as the chain, and with separate edges longer (6.5 s), because the synthesizer still runs twice.</p>
+
+        <h3>Three failures, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The half-evidence answer</div>
+            <span class="k">Risk</span>
+            <p class="small">With separate edges the synthesizer runs with 3 of 4 sub-answers and replies with nothing about outage credits.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A list edge when predecessors are known at build time, or <code>defer=True</code>.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">A model-free test that counts the synthesizer’s runs.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Two writes, one key</div>
+            <span class="k">Risk</span>
+            <p class="small">Parallel nodes write the same key with no reducer, and LangGraph raises <code>InvalidUpdateError</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A reducer in the state schema: <code>operator.add</code> for lists and counters, a merge or <code>operator.or_</code> for dicts.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Run the same two nodes against both schemas, as the notebook does.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The barrier tax</div>
+            <span class="k">Risk</span>
+            <p class="small">A two-node branch waits for the slowest node of the superstep: 0.7 s for the outage branch.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep every branch one node long by moving the rewrite inside the agent.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Read the superstep layout from a debug stream: three supersteps and 2.7 s in the lab.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Prove the superstep layout without a model.</b> Stub nodes and a debug stream that reports each task’s superstep show what is actually parallel.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep branches the same length.</b> Fold a preparatory step into its branch’s node so the barrier does not hold it back.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Join so the synthesizer runs once.</b> A list edge for predecessors known at build time, <code>defer=True</code> for branches chosen at run time, and a test that counts runs.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Give every shared key a reducer.</b> Any key that several nodes write in one superstep needs one, or the run raises <code>InvalidUpdateError</code>.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use <code>Send</code> for run-time fan-out, then sort by tag.</b> Branches finish in any order; the reduce step restores a fixed order before combining.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cap concurrency for rate limits.</b> <code>max_concurrency</code> in the run config, knowing that tasks start in node-name order.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Waits overlap, work does not speed up</h4><p>Three one-second waits take 1 s together against 3 s in sequence.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Supersteps and the barrier</h4><p>The slowest node ends the superstep; uneven branches pay a barrier tax.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Pick the join</h4><p>Separate edges give the half-evidence answer; a list edge or <code>defer=True</code> runs the join once.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Reducers on shared keys</h4><p>Otherwise <code>InvalidUpdateError</code>; the write order is fixed.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Run-time fan-out</h4><p><code>Send</code> per sub-question or document, collected with <code>operator.add</code> and sorted by tag.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Observe and throttle</h4><p><code>updates</code> for progress, <code>values</code> for state, <code>messages</code> for tokens; <code>max_concurrency</code> for rate limits.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Latency</strong></td><td>Overlapping waits, the slowest branch per superstep, the barrier tax, 5.7 s to 3.4 s to 2.7 s in the lab.</td></tr>
+            <tr><td><strong>Correctness</strong></td><td>Join style and the half-evidence answer; reducers and <code>InvalidUpdateError</code>.</td></tr>
+            <tr><td><strong>Dynamic fan-out</strong></td><td><code>Send</code> with a private input per branch, one superstep, sort by tag in the reduce step.</td></tr>
+            <tr><td><strong>Rate limits</strong></td><td><code>max_concurrency</code>, node-name start order, and the cost at a cap of 1.</td></tr>
+            <tr><td><strong>Observability</strong></td><td>Stream modes, debug stream for superstep layout, run counts in model-free tests.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lab and the streaming and schedule tables use fixed sleeps, not model calls. Real calls vary, and the slowest branch’s tail sets p95. The superstep layout, the streaming table and the join counts come from running the notebooks’ model-free cells with LangGraph 1.2.18; the schedule table was rerun with sleep nodes at half scale and matched the lab at every row. Token streaming in <code>messages</code> mode needs a model and is not replayed.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Parallel agents</h4>
+            <p class="small muted">Superstep layout with stub nodes, three join styles, reducers against <code>InvalidUpdateError</code>, and map-reduce with <code>Send</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05a_parallel_agents.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05a_parallel_agents.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Async multi-agent streaming</h4>
+            <p class="small muted">Async nodes, sequential against parallel timing, the <code>updates</code>, <code>values</code> and <code>messages</code> stream modes.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05b_async_multi_agent_streaming.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/mandatory/notebook/05b_async_multi_agent_streaming.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The map-reduce summary and the <code>messages</code> stream mode call a model against your API key; the stub and sleep cells make no model calls. Inside a notebook, await the graph directly rather than starting a second event loop.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Parallel agents overlap their waits and run no faster: three one-second waits take 1 s together against 3 s in sequence. A chain, a single agent or fast local work gains nothing.</li>
+            <li>LangGraph runs fan-out targets in one superstep and waits for all of them before the next. Keep branches the same length, and join with a list edge or <code>defer=True</code> so the join runs once with every input.</li>
+            <li>Give any key that several nodes write in one superstep a reducer, or LangGraph raises <code>InvalidUpdateError</code>. Use <code>Send</code> for fan-outs sized at run time, and <code>max_concurrency</code> to stay under rate limits.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Three agents that each wait one second finish in about one second together. Why, and what does making nodes async not change?</summary>
+          <div class="a"><p>The waits overlap, and nothing runs faster. Edges from one source put nodes in the same superstep, and that is what makes them parallel. Making nodes <code>async def</code> adds overlap on one event loop but does not change which nodes are parallel. A chain of async nodes still runs in order.</p></div>
+        </details>
+        <details>
+          <summary>In the lab, moving the rewrite inside the credits node brings the answer from 3.4 s to 2.7 s. Where does the saving come from?</summary>
+          <div class="a"><p>As its own node, <code>rewrite</code> finishes at 0.9 s, but <code>credits</code> cannot start until the superstep ends at 1.6 s, when <code>export</code> finishes. The outage branch pays a 0.7 s barrier tax for work it does not depend on. Inside one node, every branch is one node long and that wait disappears.</p></div>
+        </details>
+        <details>
+          <summary>The synthesizer writes a reply with nothing about outage credits, then runs a second time. What causes this, and how do you fix it?</summary>
+          <div class="a"><p>The join uses separate edges, and it runs once for every superstep in which a predecessor finished. Its first run saw 3 of 4 sub-answers. Use a list edge when the predecessors are known at build time, or <code>defer=True</code> when branches are chosen at run time. A list edge never runs if a conditional edge skips one of its named nodes.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next: T11.3 builds full multi-agent applications on these pieces.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Parallel agents, async nodes and streaming · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>
