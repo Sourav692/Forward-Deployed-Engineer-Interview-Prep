@@ -83,4 +83,4 @@ This project gives a *provably enforced* answer to the actual ask — determinis
 - What does the no-LLM choice buy, and what does it cost? Name one row for each.
 - Which Module 04 function is directly reusable here, and for what?
 
-**Next →** [Module 06 · Cross-Cutting Concerns](../06_Cross_Cutting_Concerns/README.md)
+**Next →** [Module 06 · Cross-Cutting Concerns](../../../archive/01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/README.md)

@@ -57,9 +57,9 @@ Two of those sections deserve a word.
 
 **Linear.** Start at Module 00, end at Module 11. Roughly 35–45 hours of reading and interview practice. This is the right path if you are new to the field or want the complete picture.
 
-**By role.** The [root README](../README.md) gives three tracks. They skip nothing essential; they reorder to reach your role's core material sooner. The FDE track, for example, goes to Module 02 (system design) and Module 10 (delivery) before the deep technical modules, because an FDE's first day is a scoping conversation, not a chunking strategy.
+**By role.** The [root README](../../../archive/01_Concept_Tutorials/FDE_Handbook/README.md) gives three tracks. They skip nothing essential; they reorder to reach your role's core material sooner. The FDE track, for example, goes to Module 02 (system design) and Module 10 (delivery) before the deep technical modules, because an FDE's first day is a scoping conversation, not a chunking strategy.
 
-**By question.** You have a specific gap — "how does ABAC differ from RBAC?", "when is multi-agent justified?" — and want the answer. Use [Appendix A · Glossary](../99_Appendices/A_Glossary.md), which links every term to the document that explains it.
+**By question.** You have a specific gap — "how does ABAC differ from RBAC?", "when is multi-agent justified?" — and want the answer. Use [Appendix A · Glossary](../../../archive/01_Concept_Tutorials/FDE_Handbook/99_Appendices/A_Glossary.md), which links every term to the document that explains it.
 
 ## Labs and implementation references
 

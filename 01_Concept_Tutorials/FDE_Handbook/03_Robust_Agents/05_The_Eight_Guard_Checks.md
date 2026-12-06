@@ -115,4 +115,4 @@ The source material's direct answer, worth learning close to verbatim:
 - Trace a proposed destructive call with a malformed argument through the pipeline diagram. Where does it stop?
 - Argue, in one sentence, why no check can be dropped on the grounds that another covers it.
 
-**Next →** [Module 04 · Enterprise RAG](../04_Enterprise_RAG/README.md)
+**Next →** [Module 04 · Enterprise RAG](../../../archive/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/README.md)

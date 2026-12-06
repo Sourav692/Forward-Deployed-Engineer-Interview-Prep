@@ -1344,4 +1344,4 @@ graph LR
 
 ---
 
-**Next →** [Module 07 · Multi-Agent Systems](../07_Multi_Agent_Systems/README.md)
+**Next →** [Module 07 · Multi-Agent Systems](../../../archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/README.md)

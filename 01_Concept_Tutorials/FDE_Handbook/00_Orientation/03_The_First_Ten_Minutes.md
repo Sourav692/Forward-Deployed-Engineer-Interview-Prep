@@ -89,4 +89,4 @@ If you find yourself twenty minutes in with a question in one of these rows unan
 - Why is "visibly adapting" a stronger signal than asking more questions?
 - Which question in the list is most often forgotten, and what does forgetting it cost?
 
-**Next →** [Module 01 · LLM Systems Foundations](../01_LLM_Systems_Foundations/README.md)
+**Next →** [Module 01 · LLM Systems Foundations](../../../archive/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/README.md)

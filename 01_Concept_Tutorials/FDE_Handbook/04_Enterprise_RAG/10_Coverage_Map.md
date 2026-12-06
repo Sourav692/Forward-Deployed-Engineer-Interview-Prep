@@ -102,4 +102,4 @@ This project gives a *provably correct, runnable* answer for the single hardest 
 - What distinguishes a 🟡 from a ❌, and give one example of each.
 - Why is per-group partitioning left unbuilt even though it is named in the source guide?
 
-**Next →** [Module 05 · Agentic Workflow Platforms](../05_Agentic_Workflow_Platforms/README.md)
+**Next →** [Module 05 · Agentic Workflow Platforms](../../../archive/01_Concept_Tutorials/FDE_Handbook/05_Agentic_Workflow_Platforms/README.md)

@@ -2586,7 +2586,7 @@ export const MODULES: CurriculumModule[] = [
     interviewProbe: 'Coding rounds',
     commonMistakes: ['No tests in the AI-assisted round'],
     lessons: [],
-    holdNote: 'Paused by the owner (5 October 2026). Build later from `06_Coding_Round_Prep/AI_Assisted_Coding_Round` and the Blitzy 01 drills.',
+    holdNote: 'Paused by the owner (5 October 2026). Build later from `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round` and the Blitzy 01 drills.',
     seeAlso: [],
   },
   {
@@ -2814,7 +2814,7 @@ export const INTERVIEW_ROUNDS: InterviewRound[] = [
     planned: 'a timed build with an AI pair, reviewing and testing generated code, and explaining your checks',
   },
   {
-    slug: 'ai-system-design',
+    slug: 'archive/ai-system-design',
     title: 'AI System Design',
     summary: 'An end-to-end AI system on a whiteboard: retrieval, agents, evaluation, scale, security and cost.',
     format: '45 to 60 minutes, whiteboard',
@@ -3283,7 +3283,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'code-review-bug-drills',
     title: 'Code Review Bug Drills (Round 1)',
-    source: '08_Company_Specific_Prep/Blitzy/01_Code_Review_Bug_Drills.md',
+    source: 'company-prep/blitzy/01_Code_Review_Bug_Drills.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8061,7 +8061,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'coverage-and-gaps',
     title: 'Blitzy FDE Prep — Repo Coverage vs. Gaps',
-    source: '08_Company_Specific_Prep/Blitzy/00_Coverage_And_Gaps.md',
+    source: 'company-prep/blitzy/00_Coverage_And_Gaps.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8069,7 +8069,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'blitzy-product-and-demo-brief',
     title: 'Blitzy Product, Autonomous Codegen & Demo Brief',
-    source: '08_Company_Specific_Prep/Blitzy/02_Blitzy_Product_And_Demo_Brief.md',
+    source: 'company-prep/blitzy/02_Blitzy_Product_And_Demo_Brief.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8077,7 +8077,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'questions-to-ask-interviewer',
     title: 'Questions to Ask the Blitzy Interviewer',
-    source: '08_Company_Specific_Prep/Blitzy/03_Questions_To_Ask_Interviewer.md',
+    source: 'company-prep/blitzy/03_Questions_To_Ask_Interviewer.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8085,7 +8085,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'incident-triage-and-customer-comms',
     title: 'Intermittent Failure Triage + Customer Comms (Round 1, P1)',
-    source: '08_Company_Specific_Prep/Blitzy/04_Incident_Triage_And_Customer_Comms.md',
+    source: 'company-prep/blitzy/04_Incident_Triage_And_Customer_Comms.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8093,7 +8093,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'cto-trust-and-vision-to-roadmap',
     title: 'CTO Trust + Exec Vision → Engineering Roadmap (Round 2, P1)',
-    source: '08_Company_Specific_Prep/Blitzy/05_CTO_Trust_And_Vision_To_Roadmap.md',
+    source: 'company-prep/blitzy/05_CTO_Trust_And_Vision_To_Roadmap.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8101,7 +8101,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'brownfield-integration-and-testing',
     title: 'Integrating a New Service into an Existing Stack + Testing Strategy (Round 1, P2)',
-    source: '08_Company_Specific_Prep/Blitzy/06_Brownfield_Integration_And_Testing.md',
+    source: 'company-prep/blitzy/06_Brownfield_Integration_And_Testing.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8109,7 +8109,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'enterprise-sdlc-agile-crossfunctional',
     title: 'Enterprise SDLC, Agile/Scrum & Cross-Functional Delivery (Round 2, P2)',
-    source: '08_Company_Specific_Prep/Blitzy/07_Enterprise_SDLC_Agile_CrossFunctional.md',
+    source: 'company-prep/blitzy/07_Enterprise_SDLC_Agile_CrossFunctional.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8117,7 +8117,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scaling-spikes-and-graceful-degradation',
     title: 'Traffic Spikes & Graceful Degradation: One-Pager (Round 1)',
-    source: '08_Company_Specific_Prep/Blitzy/08_Scaling_Spikes_And_Graceful_Degradation.md',
+    source: 'company-prep/blitzy/08_Scaling_Spikes_And_Graceful_Degradation.md',
     home: 'company-loops',
     kind: 'live',
     publish: 'own',
@@ -8125,7 +8125,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'interview-centric-guide',
     title: 'OpenAI and Anthropic: interview-centric guide (shared pack)',
-    source: '08_Company_Specific_Prep/OpenAI_Anthropic_Pack/INTERVIEW_CENTRIC_GUIDE.md',
+    source: 'archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/INTERVIEW_CENTRIC_GUIDE.md',
     home: 'company-loops',
     kind: 'sync',
     publish: 'own',
@@ -8133,7 +8133,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'openai-applied-ai-engineer-coverage-gap-analysis',
     title: 'OpenAI Applied AI Engineer — Decomp Round: Coverage & Gap Analysis',
-    source: '08_Company_Specific_Prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.md',
+    source: 'archive/08_Company_Specific_Prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.md',
     home: 'company-loops',
     kind: 'sync',
     publish: 'own',

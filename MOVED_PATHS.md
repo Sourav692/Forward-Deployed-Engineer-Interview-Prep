@@ -1074,3 +1074,226 @@ The repository was reorganised to mirror the site in December 2026. Each table l
 | `03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/README.md` | `archive/retired-sources/03_Practice_Worksheets_and_Keys/Mock_Interviews/Full_Mock_Interviews/README.md` |
 | `01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/README.md` | `archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T8.2_Mock_Interviews_and_Scorecards/README.md` |
 | `07_Last_Day_Revision/README.md` | `archive/retired-sources/07_Last_Day_Revision/README.md` |
+
+## company-prep
+
+| Old path | New path |
+|---|---|
+| `08_Company_Specific_Prep/Blitzy/00_Coverage_And_Gaps.md` | `company-prep/blitzy/00_Coverage_And_Gaps.md` |
+| `08_Company_Specific_Prep/Blitzy/01_Code_Review_Bug_Drills.ipynb` | `company-prep/blitzy/01_Code_Review_Bug_Drills.ipynb` |
+| `08_Company_Specific_Prep/Blitzy/01_Code_Review_Bug_Drills.md` | `company-prep/blitzy/01_Code_Review_Bug_Drills.md` |
+| `08_Company_Specific_Prep/Blitzy/02_Blitzy_Product_And_Demo_Brief.md` | `company-prep/blitzy/02_Blitzy_Product_And_Demo_Brief.md` |
+| `08_Company_Specific_Prep/Blitzy/03_Questions_To_Ask_Interviewer.md` | `company-prep/blitzy/03_Questions_To_Ask_Interviewer.md` |
+| `08_Company_Specific_Prep/Blitzy/04_Incident_Triage_And_Customer_Comms.md` | `company-prep/blitzy/04_Incident_Triage_And_Customer_Comms.md` |
+| `08_Company_Specific_Prep/Blitzy/05_CTO_Trust_And_Vision_To_Roadmap.md` | `company-prep/blitzy/05_CTO_Trust_And_Vision_To_Roadmap.md` |
+| `08_Company_Specific_Prep/Blitzy/06_Brownfield_Integration_And_Testing.md` | `company-prep/blitzy/06_Brownfield_Integration_And_Testing.md` |
+| `08_Company_Specific_Prep/Blitzy/07_Enterprise_SDLC_Agile_CrossFunctional.md` | `company-prep/blitzy/07_Enterprise_SDLC_Agile_CrossFunctional.md` |
+| `08_Company_Specific_Prep/Blitzy/08_Scaling_Spikes_And_Graceful_Degradation.md` | `company-prep/blitzy/08_Scaling_Spikes_And_Graceful_Degradation.md` |
+| `08_Company_Specific_Prep/Blitzy/Final_Round/00_Final_Round_Runbook.md` | `company-prep/blitzy/Final_Round/00_Final_Round_Runbook.md` |
+| `08_Company_Specific_Prep/Blitzy/Final_Round/01_Engineering_Fit_And_Technical_Aptitude.md` | `company-prep/blitzy/Final_Round/01_Engineering_Fit_And_Technical_Aptitude.md` |
+| `08_Company_Specific_Prep/Blitzy/Final_Round/02_Ownership_Story_Workbook.md` | `company-prep/blitzy/Final_Round/02_Ownership_Story_Workbook.md` |
+| `08_Company_Specific_Prep/Blitzy/Final_Round/03_Executive_Communication_And_Scope.md` | `company-prep/blitzy/Final_Round/03_Executive_Communication_And_Scope.md` |
+| `08_Company_Specific_Prep/Blitzy/Final_Round/04_Final_Round_Mock_Interview.md` | `company-prep/blitzy/Final_Round/04_Final_Round_Mock_Interview.md` |
+| `08_Company_Specific_Prep/Blitzy/Final_Round/05_Blitzy_Migration_Evaluation_Quick_Reference.md` | `company-prep/blitzy/Final_Round/05_Blitzy_Migration_Evaluation_Quick_Reference.md` |
+| `08_Company_Specific_Prep/Blitzy/Final_Round/06_Technical_Aptitude_Mock_QA.md` | `company-prep/blitzy/Final_Round/06_Technical_Aptitude_Mock_QA.md` |
+| `08_Company_Specific_Prep/Blitzy/Final_Round/07_Blitzy_Video_Talking_Points.md` | `company-prep/blitzy/Final_Round/07_Blitzy_Video_Talking_Points.md` |
+| `08_Company_Specific_Prep/Blitzy/Final_Round/08_Ownership_Mock_QA.md` | `company-prep/blitzy/Final_Round/08_Ownership_Mock_QA.md` |
+| `08_Company_Specific_Prep/Blitzy/Final_Round/Mail.md` | `company-prep/blitzy/Final_Round/Mail.md` |
+| `08_Company_Specific_Prep/Blitzy/README.md` | `company-prep/blitzy/README.md` |
+| `08_Company_Specific_Prep/Blitzy/drills_verify.py` | `company-prep/blitzy/drills_verify.py` |
+| `99_Reference_Library/Callbacks/Callbacks in AI Agents — LangGraph + OpenAI Tutorial.pdf` | `archive/99_Reference_Library/Callbacks/Callbacks in AI Agents — LangGraph + OpenAI Tutorial.pdf` |
+| `99_Reference_Library/FDE_Interview_Book/3. GenAI_Architecture_Pattern.md` | `archive/99_Reference_Library/FDE_Interview_Book/3. GenAI_Architecture_Pattern.md` |
+| `99_Reference_Library/FDE_Interview_Book/Link.md` | `archive/99_Reference_Library/FDE_Interview_Book/Link.md` |
+| `99_Reference_Library/Study_Guides_Reference/AI_Engineer_Interview_Kit_RAG_Agents_Production_Failure_Scenarios_FINAL.pdf` | `archive/99_Reference_Library/Study_Guides_Reference/AI_Engineer_Interview_Kit_RAG_Agents_Production_Failure_Scenarios_FINAL.pdf` |
+| `99_Reference_Library/Study_Guides_Reference/Async Operation in AI Agents.pdf` | `archive/99_Reference_Library/Study_Guides_Reference/Async Operation in AI Agents.pdf` |
+| `99_Reference_Library/Supplementary_Resources/AI_System_Design_15_Architecture_Guide_v1.pdf` | `archive/99_Reference_Library/Supplementary_Resources/AI_System_Design_15_Architecture_Guide_v1.pdf` |
+| `99_Reference_Library/Supplementary_Resources/Agent_Evaluation_Playbook_Sketchnote.excalidraw` | `archive/99_Reference_Library/Supplementary_Resources/Agent_Evaluation_Playbook_Sketchnote.excalidraw` |
+| `99_Reference_Library/Supplementary_Resources/Agent_System_Design_Sketchnote.excalidraw` | `archive/99_Reference_Library/Supplementary_Resources/Agent_System_Design_Sketchnote.excalidraw` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/01_clean_connector_data.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/01_clean_connector_data.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/01_clean_connector_data_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/01_clean_connector_data_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/02_validate_before_running.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/02_validate_before_running.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/02_validate_before_running_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/02_validate_before_running_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/03_text_safety_filters.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/03_text_safety_filters.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/03_text_safety_filters_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/03_text_safety_filters_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/04_model_call_plumbing.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/04_model_call_plumbing.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/04_model_call_plumbing_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/04_model_call_plumbing_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/README.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_1_Python_Fundamentals/README.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/01_prepare_documents_for_rag.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/01_prepare_documents_for_rag.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/01_prepare_documents_for_rag_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/01_prepare_documents_for_rag_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/02_compare_and_match_records.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/02_compare_and_match_records.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/02_compare_and_match_records_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/02_compare_and_match_records_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/03_access_control_and_audit.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/03_access_control_and_audit.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/03_access_control_and_audit_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/03_access_control_and_audit_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/04_support_and_ops_signals.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/04_support_and_ops_signals.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/04_support_and_ops_signals_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/04_support_and_ops_signals_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/README.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_2_Enterprise_Data_Processing/README.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/01_rank_and_search.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/01_rank_and_search.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/01_rank_and_search_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/01_rank_and_search_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/02_index_health.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/02_index_health.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/02_index_health_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/02_index_health_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/03_access_and_context.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/03_access_and_context.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/03_access_and_context_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/03_access_and_context_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/04_debug_and_evaluate.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/04_debug_and_evaluate.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/04_debug_and_evaluate_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/04_debug_and_evaluate_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/README.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_3_RAG_and_Retrieval/README.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/01_tenant_limits_and_cost.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/01_tenant_limits_and_cost.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/01_tenant_limits_and_cost_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/01_tenant_limits_and_cost_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/02_retries_and_failures.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/02_retries_and_failures.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/02_retries_and_failures_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/02_retries_and_failures_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/03_safe_caching.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/03_safe_caching.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/03_safe_caching_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/03_safe_caching_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/04_queues_and_batch_reports.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/04_queues_and_batch_reports.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/04_queues_and_batch_reports_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/04_queues_and_batch_reports_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/README.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_4_Production_GenAI_Systems/README.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/01_agent_action_guardrails.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/01_agent_action_guardrails.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/01_agent_action_guardrails_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/01_agent_action_guardrails_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/02_answer_quality_and_fallback.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/02_answer_quality_and_fallback.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/02_answer_quality_and_fallback_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/02_answer_quality_and_fallback_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/03_incident_investigation.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/03_incident_investigation.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/03_incident_investigation_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/03_incident_investigation_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/04_workflows_and_deadlines.ipynb` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/04_workflows_and_deadlines.ipynb` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/04_workflows_and_deadlines_THEORY.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/04_workflows_and_deadlines_THEORY.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/README.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/Level_5_Senior_FDE_Scenarios/README.md` |
+| `06_Coding_Round_Prep/50_Coding_Problems/README.md` | `archive/06_Coding_Round_Prep/50_Coding_Problems/README.md` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/AI_PROMPT_PLAYBOOK.md` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/AI_PROMPT_PLAYBOOK.md` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/LIBRARY_MAP.md` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/LIBRARY_MAP.md` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/MOCK_PROBLEM_AGENTIC.md` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/MOCK_PROBLEM_AGENTIC.md` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/README.md` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/README.md` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/ROADMAP_7_DAY.md` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/ROADMAP_7_DAY.md` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/RUBRIC.md` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/RUBRIC.md` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/SOURCES_AND_CONFIDENCE.md` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/SOURCES_AND_CONFIDENCE.md` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/VERBAL_QA.md` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/VERBAL_QA.md` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/agentic/agent.py` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/agentic/agent.py` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/agentic/fake_llm.py` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/agentic/fake_llm.py` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/agentic/solution/agent.py` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/agentic/solution/agent.py` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/agentic/test_agent.py` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/agentic/test_agent.py` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/LEDGER_PROBLEM.md` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/LEDGER_PROBLEM.md` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/ledger.py` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/ledger.py` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/solution/ledger.py` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/solution/ledger.py` |
+| `06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/test_ledger.py` | `archive/06_Coding_Round_Prep/AI_Assisted_Coding_Round/ledger_drill/test_ledger.py` |
+| `08_Company_Specific_Prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.html` | `archive/08_Company_Specific_Prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.html` |
+| `08_Company_Specific_Prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.md` | `archive/08_Company_Specific_Prep/OpenAI_Applied/OpenAI_Applied_AI_Engineer_Coverage_Gap_Analysis.md` |
+| `08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/OpenAI Applied_Engineer_Problem_Decomposition_Questions.html` | `archive/08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/OpenAI Applied_Engineer_Problem_Decomposition_Questions.html` |
+| `08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/OpenAI Applied_Engineer_Problem_Decomposition_Questions.md` | `archive/08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/OpenAI Applied_Engineer_Problem_Decomposition_Questions.md` |
+| `08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/openai_decomposition_interview_prep.html` | `archive/08_Company_Specific_Prep/OpenAI_Applied/Sample_Questions/openai_decomposition_interview_prep.html` |
+| `08_Company_Specific_Prep/OpenAI_Anthropic_Pack/INTERVIEW_CENTRIC_GUIDE.md` | `archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/INTERVIEW_CENTRIC_GUIDE.md` |
+| `08_Company_Specific_Prep/OpenAI_Anthropic_Pack/OpenAI_Anthropic_Condensed_Plan.xlsx` | `archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/OpenAI_Anthropic_Condensed_Plan.xlsx` |
+| `08_Company_Specific_Prep/OpenAI_Anthropic_Pack/README.md` | `archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/README.md` |
+| `08_Company_Specific_Prep/OpenAI_Anthropic_Pack/worked_solutions/solutions.py` | `archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/worked_solutions/solutions.py` |
+| `08_Company_Specific_Prep/OpenAI_Anthropic_Pack/worked_solutions/test_solutions.py` | `archive/08_Company_Specific_Prep/OpenAI_Anthropic_Pack/worked_solutions/test_solutions.py` |
+| `ai-system-design/12_stages_system_design.md` | `archive/ai-system-design/12_stages_system_design.md` |
+| `ai-system-design/INSTALL-CLAUDE-CODE.md` | `archive/ai-system-design/INSTALL-CLAUDE-CODE.md` |
+| `ai-system-design/INSTALL-CODEX.md` | `archive/ai-system-design/INSTALL-CODEX.md` |
+| `ai-system-design/START-HERE.md` | `archive/ai-system-design/START-HERE.md` |
+| `ai-system-design/Staff_AI_System_Design_Complete_Roadmap.docx` | `archive/ai-system-design/Staff_AI_System_Design_Complete_Roadmap.docx` |
+| `ai-system-design/Staff_AI_System_Design_Complete_Roadmap.html` | `archive/ai-system-design/Staff_AI_System_Design_Complete_Roadmap.html` |
+| `ai-system-design/Staff_AI_System_Design_Topic_Map.docx` | `archive/ai-system-design/Staff_AI_System_Design_Topic_Map.docx` |
+| `ai-system-design/index.html` | `archive/ai-system-design/index.html` |
+| `ai-system-design/target-architecture.png` | `archive/ai-system-design/target-architecture.png` |
+| `test.md` | `archive/test.md` |
+| `00_Start_Here/CASE_STUDY_INDEX.xlsx` | `archive/00_Start_Here/CASE_STUDY_INDEX.xlsx` |
+| `01_Concept_Tutorials/Agentic_System_Design_Book/README.md` | `archive/01_Concept_Tutorials/Agentic_System_Design_Book/README.md` |
+| `01_Concept_Tutorials/Agentic_System_Design_Book/ch05_tool_use_agent_computer_interface.html` | `archive/01_Concept_Tutorials/Agentic_System_Design_Book/ch05_tool_use_agent_computer_interface.html` |
+| `01_Concept_Tutorials/Agentic_System_Design_Book/ch06_orchestration_context_engineering.html` | `archive/01_Concept_Tutorials/Agentic_System_Design_Book/ch06_orchestration_context_engineering.html` |
+| `01_Concept_Tutorials/Agentic_System_Design_Book/ch07_knowledge_memory_retrieval.html` | `archive/01_Concept_Tutorials/Agentic_System_Design_Book/ch07_knowledge_memory_retrieval.html` |
+| `01_Concept_Tutorials/Agentic_System_Design_Book/ch08_learning_in_agentic_systems.html` | `archive/01_Concept_Tutorials/Agentic_System_Design_Book/ch08_learning_in_agentic_systems.html` |
+| `01_Concept_Tutorials/Agentic_System_Design_Book/ch12_validation_and_measurement.html` | `archive/01_Concept_Tutorials/Agentic_System_Design_Book/ch12_validation_and_measurement.html` |
+| `01_Concept_Tutorials/Agentic_System_Design_Book/ch23_system_design_patterns.html` | `archive/01_Concept_Tutorials/Agentic_System_Design_Book/ch23_system_design_patterns.html` |
+| `01_Concept_Tutorials/Agentic_System_Design_Book/ch27_technical_interview.html` | `archive/01_Concept_Tutorials/Agentic_System_Design_Book/ch27_technical_interview.html` |
+| `01_Concept_Tutorials/Agentic_System_Design_Book/ch27_technical_interview.md` | `archive/01_Concept_Tutorials/Agentic_System_Design_Book/ch27_technical_interview.md` |
+| `01_Concept_Tutorials/Agentic_System_Design_Book/ch28_system_design_interview.html` | `archive/01_Concept_Tutorials/Agentic_System_Design_Book/ch28_system_design_interview.html` |
+| `01_Concept_Tutorials/Agentic_System_Design_Book/ch28_system_design_interview.md` | `archive/01_Concept_Tutorials/Agentic_System_Design_Book/ch28_system_design_interview.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/README.md` | `archive/01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/README.md` | `archive/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/README.md` | `archive/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/README.md` | `archive/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/README.md` | `archive/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/README.md` | `archive/01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/README.md` |
+| `01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/README.md` | `archive/01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/README.md` |
+| `01_Concept_Tutorials/Cost_and_Latency_Optimization/03_GenAI_FDE_Cost_Latency_Optimization_Playbook.pdf` | `archive/01_Concept_Tutorials/Cost_and_Latency_Optimization/03_GenAI_FDE_Cost_Latency_Optimization_Playbook.pdf` |
+| `01_Concept_Tutorials/Cost_and_Latency_Optimization/Cost_Latency_Drills_FULL_PLAYBOOK.html` | `archive/01_Concept_Tutorials/Cost_and_Latency_Optimization/Cost_Latency_Drills_FULL_PLAYBOOK.html` |
+| `01_Concept_Tutorials/Cost_and_Latency_Optimization/Cost_Latency_Drills_S15_S16.html` | `archive/01_Concept_Tutorials/Cost_and_Latency_Optimization/Cost_Latency_Drills_S15_S16.html` |
+| `01_Concept_Tutorials/Cost_and_Latency_Optimization/README.md` | `archive/01_Concept_Tutorials/Cost_and_Latency_Optimization/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/00_Orientation/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/00_Orientation/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/02_System_Design_Fundamentals/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/05_Agentic_Workflow_Platforms/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/05_Agentic_Workflow_Platforms/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/01-entry-security.mmd` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/01-entry-security.mmd` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/02-smart-lookup.mmd` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/02-smart-lookup.mmd` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/03-agent-pipeline.mmd` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/03-agent-pipeline.mmd` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/04-llm-gateway.mmd` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/04-llm-gateway.mmd` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/05-output-eval.mmd` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/05-output-eval.mmd` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/06-storage.mmd` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/06-storage.mmd` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/07-observability.mmd` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/07-observability.mmd` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/08-red-team.mmd` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/08-red-team.mmd` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/09-infra-cicd.mmd` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/09-infra-cicd.mmd` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/ARCHITECTURE.mmd` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/ARCHITECTURE.mmd` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/architecture.html` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/architecture.html` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/platform-architecture.html` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/platform-architecture.html` |
+| `01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/platform-architecture.png` | `archive/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/diagrams/platform-architecture.png` |
+| `01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/stories/Enterprise_RAG_Conversational_Guide.md` | `archive/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/stories/Enterprise_RAG_Conversational_Guide.md` |
+| `01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/stories/Enterprise_RAG_DeepDive_15-20min.md` | `archive/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/stories/Enterprise_RAG_DeepDive_15-20min.md` |
+| `01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/stories/STAR_Stories_Technical_Build_Projects.html` | `archive/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/stories/STAR_Stories_Technical_Build_Projects.html` |
+| `01_Concept_Tutorials/FDE_Handbook/99_Appendices/A_Glossary.md` | `archive/01_Concept_Tutorials/FDE_Handbook/99_Appendices/A_Glossary.md` |
+| `01_Concept_Tutorials/FDE_Handbook/99_Appendices/B_Source_Map.md` | `archive/01_Concept_Tutorials/FDE_Handbook/99_Appendices/B_Source_Map.md` |
+| `01_Concept_Tutorials/FDE_Handbook/99_Appendices/C_Interview_QA_Log.md` | `archive/01_Concept_Tutorials/FDE_Handbook/99_Appendices/C_Interview_QA_Log.md` |
+| `01_Concept_Tutorials/FDE_Handbook/99_Appendices/D_Progress_Checklist.md` | `archive/01_Concept_Tutorials/FDE_Handbook/99_Appendices/D_Progress_Checklist.md` |
+| `01_Concept_Tutorials/FDE_Handbook/99_Appendices/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/99_Appendices/README.md` |
+| `01_Concept_Tutorials/FDE_Handbook/README.md` | `archive/01_Concept_Tutorials/FDE_Handbook/README.md` |
+| `01_Concept_Tutorials/GenAI_Engineering_Modules/Module_03_Production_RAG_Systems_Architecture.md` | `archive/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_03_Production_RAG_Systems_Architecture.md` |
+| `01_Concept_Tutorials/GenAI_Engineering_Modules/Module_04_RAG_Use_Cases.md` | `archive/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_04_RAG_Use_Cases.md` |
+| `01_Concept_Tutorials/GenAI_Engineering_Modules/Module_05_Agent_Fundamentals_Architecture.md` | `archive/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_05_Agent_Fundamentals_Architecture.md` |
+| `01_Concept_Tutorials/GenAI_Engineering_Modules/Module_06_Agent_Frameworks_Ecosystem.md` | `archive/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_06_Agent_Frameworks_Ecosystem.md` |
+| `01_Concept_Tutorials/GenAI_Engineering_Modules/Module_07_Agent_Production_Systems.md` | `archive/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_07_Agent_Production_Systems.md` |
+| `01_Concept_Tutorials/GenAI_Engineering_Modules/Module_08_Agent_Use_Case_Design.md` | `archive/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_08_Agent_Use_Case_Design.md` |
+| `01_Concept_Tutorials/GenAI_Engineering_Modules/Module_11_GenAI_System_Design.md` | `archive/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_11_GenAI_System_Design.md` |
+| `01_Concept_Tutorials/GenAI_Engineering_Modules/README.md` | `archive/01_Concept_Tutorials/GenAI_Engineering_Modules/README.md` |
+| `01_Concept_Tutorials/Production_and_Platform_Judgment/00-first-ten-minutes.html` | `archive/01_Concept_Tutorials/Production_and_Platform_Judgment/00-first-ten-minutes.html` |
+| `01_Concept_Tutorials/Production_and_Platform_Judgment/README.md` | `archive/01_Concept_Tutorials/Production_and_Platform_Judgment/README.md` |
+| `01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/INTERVIEW_DRILL_HUB.html` | `archive/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/INTERVIEW_DRILL_HUB.html` |
+| `01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/agent_fundamentals_and_advanced_agentic_systems_INTERVIEW_TUTORIAL.html` | `archive/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/agent_fundamentals_and_advanced_agentic_systems_INTERVIEW_TUTORIAL.html` |
+| `01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/chunking/chunking-lab-and-drills.html` | `archive/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/chunking/chunking-lab-and-drills.html` |
+| `01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/chunking/chunking-reference-by-doc-type.html` | `archive/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/chunking/chunking-reference-by-doc-type.html` |
+| `01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/multi_agent/multi_agent_coordination_patterns.html` | `archive/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/multi_agent/multi_agent_coordination_patterns.html` |
+| `01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/multi_agent/multi_agent_coordination_patterns.md` | `archive/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/multi_agent/multi_agent_coordination_patterns.md` |
+| `01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/multi_agent/multi_agent_systems_qa_reference.html` | `archive/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/multi_agent/multi_agent_systems_qa_reference.html` |
+| `01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/parent_document_retrieval_INTERVIEW_TUTORIAL.html` | `archive/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/parent_document_retrieval_INTERVIEW_TUTORIAL.html` |
+| `01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/retrieval_strategies/rag_retrieval_strategies.html` | `archive/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/retrieval_strategies/rag_retrieval_strategies.html` |
+| `01_Concept_Tutorials/System_Design_Fundamentals/1. System Design Overview.html` | `archive/01_Concept_Tutorials/System_Design_Fundamentals/1. System Design Overview.html` |
+| `01_Concept_Tutorials/System_Design_Fundamentals/1. System Design Overview.md` | `archive/01_Concept_Tutorials/System_Design_Fundamentals/1. System Design Overview.md` |
+| `01_Concept_Tutorials/System_Design_Fundamentals/2. System Design Components.html` | `archive/01_Concept_Tutorials/System_Design_Fundamentals/2. System Design Components.html` |
+| `01_Concept_Tutorials/System_Design_Fundamentals/2. System Design Components.md` | `archive/01_Concept_Tutorials/System_Design_Fundamentals/2. System Design Components.md` |
+| `01_Concept_Tutorials/System_Design_Fundamentals/3. System Design Principles.html` | `archive/01_Concept_Tutorials/System_Design_Fundamentals/3. System Design Principles.html` |
+| `01_Concept_Tutorials/System_Design_Fundamentals/3. System Design Principles.md` | `archive/01_Concept_Tutorials/System_Design_Fundamentals/3. System Design Principles.md` |
+| `01_Concept_Tutorials/System_Design_Fundamentals/4. Monolith vs Microservice Architecture.html` | `archive/01_Concept_Tutorials/System_Design_Fundamentals/4. Monolith vs Microservice Architecture.html` |
+| `01_Concept_Tutorials/System_Design_Fundamentals/4. Monolith vs Microservice Architecture.md` | `archive/01_Concept_Tutorials/System_Design_Fundamentals/4. Monolith vs Microservice Architecture.md` |
+| `01_Concept_Tutorials/System_Design_Fundamentals/README.md` | `archive/01_Concept_Tutorials/System_Design_Fundamentals/README.md` |
+| `01_Concept_Tutorials/System_Design_Fundamentals/index.html` | `archive/01_Concept_Tutorials/System_Design_Fundamentals/index.html` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/README.md` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/README.md` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/5. Enterprise AI Assistant Design.html` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/5. Enterprise AI Assistant Design.html` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/5. Enterprise AI Assistant Design.md` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/5. Enterprise AI Assistant Design.md` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/6. Customer Support AI Assistant Design.html` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/6. Customer Support AI Assistant Design.html` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/6. Customer Support AI Assistant Design.md` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/6. Customer Support AI Assistant Design.md` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/7. AI Powered Coding Assistant Design.html` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/7. AI Powered Coding Assistant Design.html` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/7. AI Powered Coding Assistant Design.md` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/7. AI Powered Coding Assistant Design.md` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/8. AI Powered Recruiting Platform Design.html` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/8. AI Powered Recruiting Platform Design.html` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/8. AI Powered Recruiting Platform Design.md` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/8. AI Powered Recruiting Platform Design.md` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/AI Logistics Exception-Handling Assistant Design.html` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/AI Logistics Exception-Handling Assistant Design.html` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/AI Logistics Exception-Handling Assistant Design.md` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/AI Logistics Exception-Handling Assistant Design.md` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/Agentic Coverage Map.html` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/Agentic Coverage Map.html` |
+| `02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/Mock - AI Exception-Handling Assistant.md` | `archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/System_Design_Course/Mock - AI Exception-Handling Assistant.md` |
+| `05_FDE_Delivery_and_Scoping/Delivery_and_Collaboration/10. Cross Team Collaboration.html` | `archive/05_FDE_Delivery_and_Scoping/Delivery_and_Collaboration/10. Cross Team Collaboration.html` |
+| `05_FDE_Delivery_and_Scoping/Delivery_and_Collaboration/10. Cross Team Collaboration.md` | `archive/05_FDE_Delivery_and_Scoping/Delivery_and_Collaboration/10. Cross Team Collaboration.md` |
+| `05_FDE_Delivery_and_Scoping/Delivery_and_Collaboration/9. Proj Delivery.html` | `archive/05_FDE_Delivery_and_Scoping/Delivery_and_Collaboration/9. Proj Delivery.html` |
+| `05_FDE_Delivery_and_Scoping/Delivery_and_Collaboration/9. Proj Delivery.md` | `archive/05_FDE_Delivery_and_Scoping/Delivery_and_Collaboration/9. Proj Delivery.md` |
+| `05_FDE_Delivery_and_Scoping/FDE_Track/README.md` | `archive/05_FDE_Delivery_and_Scoping/FDE_Track/README.md` |
+| `05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Complete-Guide.pdf` | `archive/05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Complete-Guide.pdf` |
+| `05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Phase-Infographics.pdf` | `archive/05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Phase-Infographics.pdf` |
+| `08_Company_Specific_Prep/02_50_GenAI_FDE_Python_Problems_With_Reference_Solutions.pdf` | `archive/08_Company_Specific_Prep/02_50_GenAI_FDE_Python_Problems_With_Reference_Solutions.pdf` |

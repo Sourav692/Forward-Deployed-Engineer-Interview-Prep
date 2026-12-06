@@ -101,4 +101,4 @@ Every arrow is a place a bad change can be stopped, and every stop is automatic.
 - What does the Databricks bundle include that a typical application bundle would not?
 - Walk the assembled pipeline and name the module that owns each stop.
 
-**Next →** [Module 09 · AI System Design Casebook](../../../02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/README.md)
+**Next →** [Module 09 · AI System Design Casebook](../../../archive/02_System_Design_Case_Studies/Classic_Design_Walkthroughs/Handbook_Casebook/README.md)

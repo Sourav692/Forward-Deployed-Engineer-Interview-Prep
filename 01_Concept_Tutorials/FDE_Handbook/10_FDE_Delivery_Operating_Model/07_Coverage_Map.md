@@ -89,4 +89,4 @@ This project gives a *provably enforced* answer to the part of the delivery-fram
 - Deliver the scale-gap answer without notes, including the tenancy point.
 - Which Module 04 artefact would close the biggest 🟡, and how?
 
-**Next →** [Module 11 · Telling the Story](../11_Telling_The_Story/README.md)
+**Next →** [Module 11 · Telling the Story](../../../archive/01_Concept_Tutorials/FDE_Handbook/11_Telling_The_Story/README.md)
