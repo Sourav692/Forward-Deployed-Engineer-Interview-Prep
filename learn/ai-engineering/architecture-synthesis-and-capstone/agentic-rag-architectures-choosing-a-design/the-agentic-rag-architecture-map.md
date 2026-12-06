@@ -13,6 +13,11 @@
 > - **Explain** what that unit leaves out: index-time work, tokens per call and parts to test.
 > - **Count** a stacked design component by component, so a review can remove one and know what it saves.
 
+```guide
+src: /guides/rag/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/the-agentic-rag-architecture-map.html
+title: The agentic RAG architecture map
+```
+
 [T14.1](../../fine-tuning-and-model-adaptation/fine-tuning-fundamentals/fine-tuning-fundamentals-overview.md) asked whether a requirement needs retrieval or a fine-tuned model. This module assumes retrieval and asks which retrieval architecture.
 
 Picture Larkspur's design review. The support assistant answers from the handbook, and three engineers each bring a proposal for the outage question, *What happens if my server goes down?* One wants Self-RAG, one a supervisor over billing, operations and data agents, one GraphRAG. Each argues in the vocabulary of the module that taught it: reflection tokens, handoffs, communities. Nobody can say which proposal costs more, or which part of the pipeline each one changes.

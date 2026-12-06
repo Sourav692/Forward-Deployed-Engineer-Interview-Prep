@@ -13,6 +13,11 @@
 > - **Diagnose** a sweep whose grader, not the model, sets the ceiling.
 > - **Recognise** a task where effort is the wrong lever, and name the real fix.
 
+```guide
+src: /guides/rag/ai-engineering-foundations/llm-provider-apis-and-model-selection/reasoning-effort-levers-and-cost.html
+title: Reasoning-effort levers and cost
+```
+
 Someone sets `reasoning_effort` to `high` everywhere, reasoning that more thinking cannot hurt. On the representative sweep below that costs $48.40 more per 10,000 answers than `medium` and gets no extra problem right. The dial has a price per step, and most of the steps are not worth paying for.
 
 `reasoning_effort` changes one thing: how many reasoning tokens the model is willing to spend before it commits to an answer. The model, the prompt and the output format stay the same. More reasoning tokens mean more latency and more cost at the output rate, and a better answer only when the task had something to deliberate about. The notebook sweeps `o4-mini` at `low`, `medium` and `high`; the installed `openai` 2.54.0 also types `none`, `minimal`, `xhigh` and `max`, and the notebook says to trim the list to what your model accepts.

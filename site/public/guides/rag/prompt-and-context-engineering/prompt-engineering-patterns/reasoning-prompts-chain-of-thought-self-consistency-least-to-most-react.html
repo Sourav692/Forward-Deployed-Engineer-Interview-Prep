@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reasoning prompts: chain-of-thought, self-consistency, least-to-most, ReAct — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="When to ask a model for its steps, when a self-consistency vote helps or hurts, and when reasoning needs a tool: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+.mark{white-space:nowrap}
+@media(max-width:960px){.nb-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.crumbs .c-wide{display:none}}
+@media(max-width:600px){.crumbs .c-mid{display:none}.crumbs{gap:6px}.topbar .wrap{gap:10px}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Prompt &amp; Context Engineering</span><span class="c-wide">/</span><span>T3.1</span><span class="c-wide">Prompt Engineering Patterns</span><span class="c-mid">/</span><span class="c-mid">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T3.1 · Lesson 2</div>
+    <h1>Reasoning prompts</h1>
+    <p class="standfirst">Chain-of-thought, least-to-most, self-consistency and ReAct: when to ask a model for its steps, when sampling several answers and voting helps or hurts, and when reasoning needs a tool.</p>
+    <div class="meta-row">
+      <span>Track <b>T3 Prompt &amp; Context Engineering</b></span>
+      <span>Module <b>T3.1 Prompt Engineering Patterns</b></span>
+      <span>Notebook <b>02a</b></span>
+      <span>Based on <b>Wei, Zhou, Wang and Yao</b> (2022)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A vote <em>amplifies whatever answer is most common</em>, right or wrong, and reasoning cannot supply a fact the model lacks. Pick the cheapest prompt that covers the question, and reach for a tool when a step needs a lookup.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Four reasoning prompts</a>
+      <a href="#s3"><span class="n">03</span> CoT and least-to-most</a>
+      <a href="#s4"><span class="n">04</span> Self-consistency and ReAct</a>
+      <a href="#s5"><span class="n">05</span> Planted failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a question that needs steps</h2></div>
+        <p>Lesson 1 of T3.1 shaped the reply with examples, personas and templates, each asking for an answer straight away. Some questions need intermediate steps first, and some need facts the model does not have.</p>
+        <div class="callout blue">
+          <span class="lbl">The example question</span>
+          <p>“Can I get a refund after 45 days?”</p>
+        </div>
+        <p>An assistant that answers in one breath tends to grab the nearest rule it remembers, the 30-day full refund, and reply “No”. The Larkspur handbook has more to say. Monthly plans are never refundable. An annual plan gets a full refund within 30 days, and after day 30 it gets the unused whole months back, minus a <strong>15% early-termination fee</strong>. The right answer depends on the plan and on the start date, and the start date is not in the handbook at all.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Which reasoning prompt does a question need, what does each extra call buy, and when does sampling more answers make the result worse?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Four reasoning prompts in two families</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Reasoning on the page, one call</h3>
+            <ul>
+              <li><strong>Chain-of-thought (CoT)</strong> asks the model to write its reasoning before the answer.</li>
+              <li><strong>Least-to-most</strong> breaks the problem into subproblems and answers them in order.</li>
+              <li>The steps are on the page for you to check.</li>
+            </ul>
+            <p class="fitline">Best fit: skipped steps, or <b>rules applied out of order</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>More calls: votes and tools</h3>
+            <ul>
+              <li><strong>Self-consistency</strong> samples several CoT paths and keeps the answer most reach.</li>
+              <li><strong>ReAct</strong> alternates reasoning with tool calls until it can answer.</li>
+              <li>Both cost more calls; ReAct needs a stop.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>errors that scatter</b>, or <b>facts the model lacks</b>.</p>
+          </div>
+        </div>
+        <h3>Decision flow</h3>
+        <p class="muted">The cheapest prompt that covers the question wins:</p>
+        <ol>
+          <li>Needs facts the model lacks? Use <strong>ReAct with a tool</strong>.</li>
+          <li>Several dependent subproblems? Use <strong>least-to-most</strong>.</li>
+          <li>Short answer, with errors that scatter? Use <strong>self-consistency</strong>.</li>
+          <li>Otherwise, plain <strong>chain-of-thought</strong>.</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Prompt</th><th>Calls per question</th><th>Fixes</th><th>Main risk</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Chain-of-thought</strong></td><td>1</td><td>skipped steps</td><td>copied mistake in examples</td></tr>
+            <tr><td><strong>Least-to-most</strong></td><td>1</td><td>rules applied out of order</td><td>a subproblem that needs data</td></tr>
+            <tr><td><strong>Self-consistency</strong></td><td>N + 1 with an LLM aggregator, N with a code vote</td><td>slips that land on different answers</td><td>confident wrong vote</td></tr>
+            <tr><td><strong>ReAct</strong></td><td>one per round, up to the iteration limit</td><td>missing facts</td><td>runaway loop</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Chain-of-thought and least-to-most</h2></div>
+        <p>Notebook 02a uses one test question for every variant: from a game summary, <em>How many yards was the shortest valid field goal?</em> The summary has a 35-yard field goal and a 31-yard one that was blocked. The right answer is <strong>35</strong>; a model that skips the word “blocked” says 31.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Variant</th><th>What the prompt adds</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Zero-shot CoT</strong></td><td>one instruction: <em>Think step-by-step to get to your answer. Show your step-by-step reasoning and then the answer.</em></td></tr>
+            <tr><td><strong>Few-shot CoT</strong></td><td>worked examples with numbered steps (<em>Step 1: Roger started with 5 balls.</em>) for the model to copy</td></tr>
+            <tr><td><strong>Least-to-most</strong></td><td>an instruction to <em>break down the problem first into sub problems, answer each sub problem sequentially</em>, plus one worked example</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 170" role="img" aria-label="Least-to-most decomposition of the refund question: which plan, inside the 30-day window, rule after day 30, unused whole months, then the refund amount. Subproblems 1 and 4 need a lookup in the account or billing system">
+            <defs>
+              <marker id="b1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="10" y="40" width="150" height="56" rx="8" class="dg-nodeB"/>
+            <text x="85" y="64" text-anchor="middle" class="dg-label" fill="#0B7A5C">1. monthly or</text>
+            <text x="85" y="82" text-anchor="middle" class="dg-label" fill="#0B7A5C">annual plan?</text>
+            <line x1="160" y1="68" x2="192" y2="68" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <rect x="196" y="40" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="271" y="64" text-anchor="middle" class="dg-label" fill="#2F4BD8">2. inside the</text>
+            <text x="271" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">30-day window?</text>
+            <line x1="346" y1="68" x2="378" y2="68" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <rect x="382" y="40" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="457" y="64" text-anchor="middle" class="dg-label" fill="#2F4BD8">3. rule after</text>
+            <text x="457" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">day 30</text>
+            <line x1="532" y1="68" x2="564" y2="68" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <rect x="568" y="40" width="150" height="56" rx="8" class="dg-nodeB"/>
+            <text x="643" y="64" text-anchor="middle" class="dg-label" fill="#0B7A5C">4. unused</text>
+            <text x="643" y="82" text-anchor="middle" class="dg-label" fill="#0B7A5C">whole months</text>
+            <line x1="718" y1="68" x2="750" y2="68" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <rect x="754" y="40" width="156" height="56" rx="8" class="dg-node"/>
+            <text x="832" y="73" text-anchor="middle" class="dg-label">refund amount</text>
+            <text x="85" y="120" text-anchor="middle" class="dg-label" fill="#0B7A5C">handbook + account</text>
+            <text x="271" y="120" text-anchor="middle" class="dg-label">handbook</text>
+            <text x="457" y="120" text-anchor="middle" class="dg-label">handbook</text>
+            <text x="643" y="120" text-anchor="middle" class="dg-label" fill="#0B7A5C">billing system</text>
+            <text x="364" y="154" text-anchor="middle" class="dg-label" fill="#0B7A5C">green: needs a lookup that reasoning alone cannot make</text>
+          </svg>
+          <figcaption>The refund question as a chain of subproblems. Each answer feeds the next; two of them need data outside the prompt.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Check every step of every worked example</h4>
+            <p>In few-shot CoT the model copies the reasoning of the examples as well as their format. Two examples in notebook 02a contain a wrong step:</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Example</th><th>Step as written</th><th>What is wrong</th></tr></thead>
+              <tbody>
+                <tr><td>Keystrokes to type 1 to 500</td><td><em>9 + 90 + 401 = 1392 keystrokes</em></td><td>those three numbers add up to 500, the count of numbers; the keystrokes are 9 × 1 + 90 × 2 + 401 × 3 = 1,392</td></tr>
+                <tr><td>Longest field goal (least-to-most)</td><td><em>28-yard, 57-yard and 59-yard which are all valid goals</em></td><td>its own text says the 28-yard kick was blocked; the answer, 59, survives only because the blocked kick was not the longest</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>The field goal example teaches the exact mistake the test question checks for: counting a blocked kick as valid. This is the <strong>copied mistake</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Decompose the refund question</h4>
+            <p>Least-to-most fits questions that combine rules. Subproblem 1: monthly plans are not refundable, annual plans continue (handbook, plus the customer’s account). Subproblem 2: day 45 is outside the 30-day window (handbook). Subproblem 3: after day 30, prorated to the unused whole months minus a 15% early-termination fee (handbook). Subproblem 4: the unused months depend on the purchase date (billing system).</p>
+            <p class="small muted"><strong>Limit:</strong> subproblems 1 and 4 need a lookup, and a reasoning prompt has no way to make one. ReAct, in section 04, adds that.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Self-consistency and ReAct</h2></div>
+        <p><strong>Self-consistency samples several chain-of-thought paths for the same question and keeps the answer most of them reach</strong> (Wang et al., 2022). One path can slip; if the slips land on different answers, the right answer still collects the most votes.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Self-consistency in notebook 02a: three gpt-4o-mini paths at temperatures 0, 0.5 and 0.9 feed an aggregator call at temperature 0 that takes the majority vote and returns the answer; a code vote does the same with one call fewer">
+            <defs>
+              <marker id="b2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="88" width="120" height="44" rx="8" class="dg-node"/>
+            <text x="70" y="114" text-anchor="middle" class="dg-label">problem</text>
+            <line x1="130" y1="104" x2="216" y2="48" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <line x1="130" y1="110" x2="216" y2="110" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <line x1="130" y1="116" x2="216" y2="172" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="220" y="22" width="190" height="52" rx="8" class="dg-nodeB"/>
+            <text x="315" y="44" text-anchor="middle" class="dg-label" fill="#0B7A5C">CoT path 1</text>
+            <text x="315" y="62" text-anchor="middle" class="dg-label" fill="#0B7A5C">temperature 0</text>
+            <rect x="220" y="84" width="190" height="52" rx="8" class="dg-nodeB"/>
+            <text x="315" y="106" text-anchor="middle" class="dg-label" fill="#0B7A5C">CoT path 2</text>
+            <text x="315" y="124" text-anchor="middle" class="dg-label" fill="#0B7A5C">temperature 0.5</text>
+            <rect x="220" y="146" width="190" height="52" rx="8" class="dg-nodeB"/>
+            <text x="315" y="168" text-anchor="middle" class="dg-label" fill="#0B7A5C">CoT path 3</text>
+            <text x="315" y="186" text-anchor="middle" class="dg-label" fill="#0B7A5C">temperature 0.9</text>
+            <line x1="410" y1="48" x2="496" y2="100" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <line x1="410" y1="110" x2="496" y2="110" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <line x1="410" y1="172" x2="496" y2="120" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="500" y="80" width="200" height="60" rx="8" class="dg-node"/>
+            <text x="600" y="104" text-anchor="middle" class="dg-label">aggregator call</text>
+            <text x="600" y="122" text-anchor="middle" class="dg-label">majority vote, temp 0</text>
+            <line x1="700" y1="110" x2="776" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="780" y="88" width="130" height="44" rx="8" class="dg-node"/>
+            <text x="845" y="114" text-anchor="middle" class="dg-label">answer</text>
+            <text x="600" y="168" text-anchor="middle" class="dg-label" fill="#8A90A0">4 calls where plain CoT makes 1;</text>
+            <text x="600" y="186" text-anchor="middle" class="dg-label" fill="#8A90A0">a code vote does it with 3</text>
+          </svg>
+          <figcaption>Self-consistency in notebook 02a: three sampled <code>gpt-4o-mini</code> paths and an LLM call that merges them.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Sample three paths and aggregate</h4>
+            <p>Notebook 02a runs three CoT chains in parallel, all <code>gpt-4o-mini</code>, at temperatures 0, 0.5 and 0.9. A fourth call at temperature 0 reads the three paths and is told to <em>aggregate, take the majority vote as needed</em>. The aggregator is itself a model call, and it can be talked round by a confident wrong path. For short answers that compare as strings or numbers, counting the votes in code does the same job with one call fewer.</p>
+          </div>
+          <div class="step">
+            <h4>Work out when the vote helps</h4>
+            <p>The lesson’s interactive lab treats each path as an independent draw that is right with probability <code>p</code> and otherwise gives one of <code>W</code> equally likely wrong answers, then counts how often the most common answer is the right one, with ties split at random. The calculator below runs the same exact computation.</p>
+          </div>
+        </div>
+
+        <!-- ===== calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Does a majority vote help?</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old">Yes/no grader</button>
+              <button type="button" id="p-new" class="on">Scattered errors</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-p">One path right (p) <output id="o-p">0.40</output></label>
+                <input type="range" id="c-p" min="0.1" max="0.9" value="0.4" step="0.05">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-w">Distinct wrong answers (W) <output id="o-w">4</output></label>
+                <input type="range" id="c-w" min="1" max="6" value="4" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-n">Paths sampled (N) <output id="o-n">15</output></label>
+                <input type="range" id="c-n" min="1" max="15" value="15" step="1">
+              </div>
+              <div class="fine">Independent paths are the best case. Paths from one model share its blind spots and agree on the same wrong answer more often, which shrinks the gain.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-acc">0.780</span> <small>VOTE ACCURACY</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">One path</div><div class="v" id="o-one">0.400</div></div>
+                <div class="out-cell"><div class="k">Change</div><div class="v" id="o-d">+38.0 pts</div></div>
+                <div class="out-cell"><div class="k">Calls, LLM aggregator</div><div class="v" id="o-ca">16</div></div>
+                <div class="out-cell"><div class="k">Calls, code vote</div><div class="v" id="o-cc">15</div></div>
+              </div>
+              <div class="bench" id="o-bench">The vote amplifies whatever answer is most common.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>One path right</th><th>Wrong answers</th><th>N = 1</th><th>N = 3</th><th>N = 5</th><th>N = 15</th></tr></thead>
+          <tbody>
+            <tr><td class="num">0.60</td><td>1 (yes/no)</td><td class="num">0.600</td><td class="num">0.648</td><td class="num">0.683</td><td class="num">0.787</td></tr>
+            <tr><td class="num">0.40</td><td>1 (yes/no)</td><td class="num">0.400</td><td class="num">0.352</td><td class="num">0.317</td><td class="num">0.213</td></tr>
+            <tr><td class="num">0.40</td><td>4</td><td class="num">0.400</td><td class="num">0.460</td><td class="num">0.549</td><td class="num">0.780</td></tr>
+            <tr><td class="num">0.60</td><td>4</td><td class="num">0.600</td><td class="num">0.720</td><td class="num">0.835</td><td class="num">0.987</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Vote accuracy from the lesson’s lab at these settings, checked against a Python port of its formula.</p>
+        <ul>
+          <li><strong>A vote amplifies whatever answer is most common.</strong> If one path is right more often than any single wrong answer, more paths help. If not, the vote makes the wrong answer look certain: the <strong>confident wrong vote</strong>. A yes/no grader right 40% of the time drops to 0.213 with 15 votes.</li>
+          <li><strong>Scattered errors are where voting pays.</strong> With four distinct wrong answers, a path right only 40% of the time still wins the vote 78% of the time at N = 15. A computed figure such as a prorated refund behaves like this; a yes/no grade never does.</li>
+          <li><strong>On two labels, use an odd N.</strong> An even N can split evenly, and a split is a coin flip. N = 4 scores exactly what N = 3 scores (0.648 at <code>p</code> = 0.60) for one more call.</li>
+        </ul>
+
+        <h3>ReAct: reasoning with a tool</h3>
+        <p><strong>ReAct prompts the model to alternate reasoning with actions</strong> (Yao et al., 2022): a Thought, an Action with its input, the Observation the action returns, and another Thought, until it can write a Final Answer. Notebook 02a puts that format in its system prompt, one labelled line per part:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Line</th><th>What the prompt asks for</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Thought</strong></td><td>what to do next</td></tr>
+            <tr><td><strong>Action</strong></td><td>the action to take: break the task down, use trained knowledge, or call the tool <code>search_web</code></td></tr>
+            <tr><td><strong>Action Input</strong></td><td>the input to the action</td></tr>
+            <tr><td><strong>Observation</strong></td><td>the result of the action</td></tr>
+            <tr><td><strong>(repeat)</strong></td><td>Thought, Action, Action Input and Observation can repeat N times</td></tr>
+            <tr><td><strong>Final Answer</strong></td><td>the answer to the original question, after <em>I now know the final answer</em></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The tool, <code>search_web</code>, takes the top five DuckDuckGo results, fetches each page and returns its text. The agent is <code>gpt-4o</code> built with <code>create_tool_calling_agent</code> and run by <code>AgentExecutor</code>. That combination changes what the format means:</p>
+        <ul>
+          <li><strong>The Action is a tool call, not text.</strong> The model returns a structured tool call with the tool name and arguments; the agent runs it and feeds the result back as a tool message. Nothing parses an <code>Action:</code> line, and the <code>PAUSE</code> the system prompt mentions has no effect.</li>
+          <li><strong>The Thought lines are guidance.</strong> The model may write them, or may call the tool straight away.</li>
+          <li><strong>The loop needs a stop.</strong> <code>AgentExecutor</code> ends the run when the model replies without a tool call, or after <code>max_iterations</code> (15 by default).</li>
+        </ul>
+        <div class="callout green">
+          <span class="lbl">Safety principle</span>
+          <p>The format in the prompt asks the model to stop; the iteration limit in the executor is what makes it stop. The right end of a runaway loop is an “I don’t know”, not a sixteenth search.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Planted failures, and a Larkspur run</h2></div>
+        <p>Each rule of the agent shows up as a failure you can plant. The lesson read this behaviour from the installed agent code and the notebook’s tool, with no model call.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Planted case</th><th>What the agent returns</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Reply text says <code>Action: search_web</code> but carries no tool call</td><td>that text, as the final answer</td><td>a reply with no tool call ends the run</td></tr>
+            <tr><td>The search keeps returning the same pages and the model keeps searching</td><td><em>Agent stopped due to iteration limit or time limit.</em> after 15 rounds</td><td>the default stop forces an end</td></tr>
+            <tr><td>One result page never responds</td><td>the tool hangs</td><td>the fetch has no timeout</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The second case is the <strong>runaway loop</strong>. It usually means the evidence is not where the agent is looking.</p>
+        <p>For Larkspur the tool is a handbook search. <em>Can I export my data after I cancel my plan?</em> takes one round: the search returns the <code>export</code> and <code>retention</code> chunks, and the answer is to export from Settings, then Data, within 30 days of cancelling. The refund question takes two tools, the handbook for the rules and the customer’s billing record for the plan and purchase date. T7.1 and T7.2 build this loop in LangGraph.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Copied mistake</div>
+            <span class="k">Risk</span>
+            <p class="small">A worked example counts a blocked kick as valid, and the model copies the reasoning.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Check each worked step, not only each final answer.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Recompute every step of every example against its own text.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Confident wrong vote</div>
+            <span class="k">Risk</span>
+            <p class="small">One wrong answer is more common than the right one, and 15 votes lock it in at 0.213.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Vote only where errors scatter; use an odd N on two labels; count votes in code.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Compare single-path and vote accuracy on labelled cases.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Runaway loop</div>
+            <span class="k">Risk</span>
+            <p class="small">The agent keeps searching the same pages until the limit stops it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>max_iterations</code> (15 by default) ends the run; return “I don’t know”.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Plant a tool that returns the same pages and assert the stop message.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One test question for every variant.</b> The field goal question, with its blocked kick, separates a careful path from a careless one.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Audit worked examples by hand.</b> Two of the notebook’s examples contain a wrong step; one teaches the exact mistake the test checks for.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count votes in code for short answers.</b> It does the aggregator’s job with one call fewer and cannot be talked round.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Compute the vote before paying for it.</b> The exact formula tells you whether N paths help or hurt at your accuracy and error spread.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Know what stops the agent.</b> A reply with no tool call, or <code>max_iterations</code>. Not the <code>PAUSE</code> in the prompt.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Give tools to the subproblems that need data.</b> The plan and purchase date come from the account and billing system, not from reasoning.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Classify the question</h4><p>Missing facts, dependent subproblems, a short answer, or none of these.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Pick the cheapest prompt</h4><p>CoT at one call; least-to-most at one call; votes and tools cost more.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Check the examples</h4><p>Few-shot CoT copies reasoning, so every worked step must be right.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Justify any vote</h4><p>It helps when errors scatter and hurts a weak yes/no grader.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Add tools for lookups</h4><p>The action is a structured tool call; a reply without one ends the run.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Bound the loop</h4><p>An iteration limit, a fetch timeout, and an honest “I don’t know”.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Reasoning quality</strong></td><td>Steps on the page, the copied mistake, least-to-most for rules applied in order.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>1 call for CoT; N + 1 or N for self-consistency; one per round for ReAct.</td></tr>
+            <tr><td><strong>Voting</strong></td><td>Amplifies the most common answer; scattered errors; odd N on two labels; independence is the best case.</td></tr>
+            <tr><td><strong>Tools</strong></td><td>Subproblems that need data; structured tool calls; a handbook search and a billing lookup.</td></tr>
+            <tr><td><strong>Reliability</strong></td><td>Iteration limit, missing fetch timeout, the stop message, the runaway loop.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Notebook 02a ships without outputs, so the lesson quotes no answer to the field goal question. The vote table is exact for a model of independent paths, not a measurement on real samples, and the refund decomposition is hand-written. A fetch timeout and a code vote are improvements to propose, not things the notebook implements. For a measured case where wrong answers clustered on one value, point to lesson 6 of T8.1.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs the notebook in your browser: install the packages its first cell imports and set the API key it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Advanced prompt engineering patterns</h4>
+            <p class="small muted">Zero-shot and few-shot CoT, least-to-most, self-consistency at three temperatures, and a ReAct agent with <code>search_web</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/02a_advanced_prompt_engineering_patterns.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/02a_advanced_prompt_engineering_patterns.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Lab</span>
+            <h4>Self-consistency vote lab</h4>
+            <p class="small muted">The interactive page behind the vote table: pick p, W and N and watch the curve.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/theory/02_reasoning_prompts_chain_of_thought_self_consistency_least_to_most_react/interactive/self-consistency-vote-lab.html" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live model calls against your API key, and the ReAct agent fetches live web pages through DuckDuckGo search.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Chain-of-thought puts the reasoning on the page before the answer. In few-shot form the model copies the examples’ reasoning, so check every step of every example, not only the final answers.</li>
+            <li>Self-consistency votes over several paths and amplifies the most common answer. It pays when errors scatter, as computed figures do, and makes a weak yes/no grader worse.</li>
+            <li>In a tool-calling agent the action is a structured tool call, a reply with none ends the run, and an iteration limit stops a runaway loop. Use ReAct when a subproblem needs a lookup that reasoning alone cannot supply.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the least-to-most example in notebook 02a make the field goal test harder to pass?</summary>
+          <div class="a"><p>In few-shot chain-of-thought the model copies the reasoning of the examples, not only their format. That example lists a 28-yard kick as valid although its own text says it was blocked; its answer survives only because that kick was not the longest. It teaches the exact mistake the test checks for: counting the blocked 31-yard kick and answering 31 instead of 35.</p></div>
+        </details>
+        <details>
+          <summary>A yes/no grader path is right 40% of the time. What does a 15-path majority vote score, and how would four distinct wrong answers change that?</summary>
+          <div class="a"><p>0.213, worse than a single path’s 0.400: the one wrong answer is more common than the right one, and the vote amplifies it. With four equally likely wrong answers the same 40% path wins the vote 78% of the time (0.780), because no single wrong answer gathers enough votes. These figures assume independent paths, the best case.</p></div>
+        </details>
+        <details>
+          <summary>A ReAct agent built with create_tool_calling_agent replies with text that says Action: search_web, but no search runs. Why?</summary>
+          <div class="a"><p>The action is a structured tool call, not text, and nothing parses an <code>Action:</code> line. <code>AgentExecutor</code> takes a reply with no tool call as the final answer, even if its text says <code>Action:</code>, and ends the run there.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T3.1: lesson 3 runs the same tasks across four model APIs and scores each one.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Reasoning prompts: chain-of-thought, self-consistency, least-to-most, ReAct · Interview guide</span>
+    <span>Source lesson · RAG &amp; Agents Engineering course</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var cp=document.getElementById('c-p'),cw=document.getElementById('c-w'),cn=document.getElementById('c-n');
+  var oP=document.getElementById('o-p'),oW=document.getElementById('o-w'),oN=document.getElementById('o-n'),
+      oAcc=document.getElementById('o-acc'),oOne=document.getElementById('o-one'),oD=document.getElementById('o-d'),
+      oCa=document.getElementById('o-ca'),oCc=document.getElementById('o-cc'),oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  var FACT=[1]; for(var i=1;i<=15;i++) FACT[i]=FACT[i-1]*i;
+  // Exact plurality-vote accuracy, ported from the lesson's lab. Each of N independent paths is right
+  // with probability p, otherwise gives one of W wrong answers with probability (1 - p) / W each.
+  // A tie for first place is split at random among the tied answers.
+  function voteAcc(N,p,W){
+    var q=(1-p)/W, total=0;
+    for(var c=0;c<=N;c++){
+      var base=FACT[N]/FACT[c]*Math.pow(p,c)*Math.pow(q,N-c);
+      (function rec(i,left,den,mw,tm){
+        if(i===W){
+          if(left!==0) return;
+          if(c>mw) total+=base/den;
+          else if(c===mw) total+=base/den/(tm+1);
+          return;
+        }
+        var lo=(i===W-1)?left:0;
+        for(var k=lo;k<=left;k++){
+          var nm=k>mw?k:mw, nt=k>mw?1:(k===mw?tm+1:tm);
+          rec(i+1,left-k,den*FACT[k],nm,nt);
+        }
+      })(0,N-c,1,-1,0);
+    }
+    return total;
+  }
+  function render(){
+    var P=Math.round(+cp.value*100)/100,W=+cw.value,N=+cn.value;
+    oP.textContent=P.toFixed(2);oW.textContent=W;oN.textContent=N;
+    var a=voteAcc(N,P,W), d=a-P;
+    oAcc.textContent=a.toFixed(3);
+    oOne.textContent=P.toFixed(3);
+    oD.textContent=(d>=0?'+':'−')+Math.abs(d*100).toFixed(1)+' pts';
+    oCa.textContent=N===1?1:N+1;
+    oCc.textContent=N;
+    oBench.innerHTML=(d<-1e-9?'<b>The vote hurts:</b> a single wrong answer is more common than the right one, and '+N+' paths make it look certain.'
+      :(d>1e-9?'<b>The vote helps:</b> the right answer is more common than any single wrong one.':'No change: one path, or a tie that splits evenly.'))
+      +' Paths from one model share blind spots, so a real vote gains less.';
+    pOld.classList.toggle('on',P===0.4&&W===1&&N===15);
+    pNew.classList.toggle('on',P===0.4&&W===4&&N===15);
+  }
+  [cp,cw,cn].forEach(function(el){el.addEventListener('input',render);});
+  pOld.addEventListener('click',function(){cp.value=0.4;cw.value=1;cn.value=15;render();});
+  pNew.addEventListener('click',function(){cp.value=0.4;cw.value=4;cn.value=15;render();});
+  render();
+})();
+</script>
+
+</body>
+</html>

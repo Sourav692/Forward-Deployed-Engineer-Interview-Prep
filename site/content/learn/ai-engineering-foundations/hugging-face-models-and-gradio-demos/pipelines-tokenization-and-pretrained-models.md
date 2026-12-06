@@ -13,6 +13,11 @@
 > - **Measure** text in the embedding model's own tokens, and predict what truncation drops.
 > - **Compare** greedy decoding, beam search and sampling.
 
+```guide
+src: /guides/rag/ai-engineering-foundations/hugging-face-models-and-gradio-demos/pipelines-tokenization-and-pretrained-models.html
+title: Pipelines, tokenization and pretrained models
+```
+
 A Larkspur FAQ page holds the answer to *How fast does support answer a ticket?*, yet retrieval scores it 0.229 against that question, far below a chunk that holds the answer alone. No error was raised anywhere. The answer sat past the embedding model's token limit and never reached the model.
 
 A **pipeline**, `pipeline()` from `transformers`, loads a tokenizer and a model from one Hub repo and runs three steps on every call: pre-processing (the tokenizer turns text into token ids), the forward pass (the model turns ids into numbers) and post-processing (those numbers become a label, a span or generated text). Notebook `02a` runs it for sentiment, named entities, question answering and translation; `01b` uses it to label 1,066 movie reviews and computes accuracy against the dataset's labels.

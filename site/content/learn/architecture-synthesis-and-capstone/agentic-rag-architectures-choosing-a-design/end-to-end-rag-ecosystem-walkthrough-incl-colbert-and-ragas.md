@@ -13,6 +13,11 @@
 > - **Compute** what ColBERT stores per passage against one dense vector.
 > - **Diagnose** a wrong answer with stage metrics: retrieval, generation or the whole pipeline.
 
+```guide
+src: /guides/rag/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/end-to-end-rag-ecosystem-walkthrough-incl-colbert-and-ragas.html
+title: End-to-end RAG ecosystem walkthrough (incl. ColBERT and RAGAS)
+```
+
 Lesson 1 of T15.1 put every architecture on one map and priced it in model calls. This lesson walks the stack those architectures share and adds the two pieces a design review still needs: one more retrieval option and a way to score a whole pipeline.
 
 Start with the failure that makes evaluation necessary. Larkspur's assistant gives a wrong answer to *What happens if my server goes down?*, and a reviewer marks it wrong. That verdict alone cannot say whether retrieval missed the outage chunks or the model misread good ones, and the fix differs for each.

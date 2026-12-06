@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>End-to-end RAG ecosystem walkthrough (incl. ColBERT and RAGAS) — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="The whole RAG stack in one notebook, ColBERT late interaction and its storage cost, and the stage metrics that locate a failure: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:1100px){.crumbs .c-mid{display:none}}
+@media(max-width:600px){.crumbs .c-wide{display:none}.topbar .wrap{gap:8px}.crumbs{gap:6px}}
+code.wrap{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Architecture Decisions</span><span class="c-wide">/</span><span>T15.1</span><span class="c-mid">Architecture Synthesis: Choosing a System Design</span><span class="c-wide">/</span><span class="c-wide">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T15.1 · Lesson 2</div>
+    <h1>End-to-end RAG ecosystem walkthrough (incl. ColBERT and RAGAS)</h1>
+    <p class="standfirst">The whole RAG stack in one notebook, one retrieval upgrade that adds no model calls, and the stage metrics that say which part failed. This guide covers late interaction and its storage bill, end-to-end evaluation with RAGAS, deepeval and hand-written judges, and how to explain both in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T15 Architecture Decisions</b></span>
+      <span>Module <b>T15.1 Architecture Synthesis: Choosing a System Design</b></span>
+      <span>Based on <b>ColBERT</b> (SIGIR 2020) and <b>Ragas</b> (2023)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A wrong answer only tells you <em>that</em> the pipeline failed. Stage metrics on a fixed golden set tell you <em>where</em>: context recall for retrieval, faithfulness for generation, correctness for the whole pipeline. Fix that stage, then re-run every question.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> The stack in one notebook</a>
+      <a href="#s3"><span class="n">03</span> Late interaction</a>
+      <a href="#s4"><span class="n">04</span> End-to-end evaluation</a>
+      <a href="#s5"><span class="n">05</span> Diagnosing the outage answer</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a wrong answer nobody can place</h2></div>
+        <p>Lesson 1 of T15.1 put every architecture on one map and priced it in model calls. This lesson walks the stack those architectures share and adds the two pieces a design review still needs: <strong>one more retrieval option</strong> and <strong>a way to score a whole pipeline</strong>.</p>
+        <div class="callout blue">
+          <span class="lbl">The failure</span>
+          <p>Larkspur's assistant gives a wrong answer to <em>What happens if my server goes down?</em>, and a reviewer marks it wrong.</p>
+        </div>
+        <p>That verdict alone cannot say whether retrieval missed the outage chunks or the model misread good ones, and the fix differs for each. A team that guesses wrong spends its effort on the stage that was working.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your RAG system gives a wrong answer. How do you find which stage failed, and how do you compare candidate fixes on equal terms?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>The stack in one notebook, and the two new pieces</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">New piece A</span>
+            <h3>Late interaction (ColBERT)</h3>
+            <ul>
+              <li>One contextual vector per token, for the question and the passage.</li>
+              <li>Scored with <strong>MaxSim</strong>: each question token's best match, summed.</li>
+              <li>Changes retrieval without adding a model call; the cost moves into storage.</li>
+            </ul>
+            <p class="fitline">On the map: an <b>entry-level</b> change.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">New piece B</span>
+            <h3>End-to-end evaluation</h3>
+            <ul>
+              <li>Scores the whole pipeline on a fixed question set.</li>
+              <li>A metric for each stage as well as for the final answer.</li>
+              <li>Hand-written judges, deepeval, grouse and RAGAS.</li>
+            </ul>
+            <p class="fitline">Use it to <b>locate</b> a failure and to <b>compare</b> architectures.</p>
+          </div>
+        </div>
+
+        <h3>What the notebook covers, and where it is taught in depth</h3>
+        <p>The notebook's recap note says what is new: the early parts are a refresher of earlier modules, the parts it owns are RAPTOR, ColBERT and agentic self-correction, and the evaluation sections are pointers. Of those three, <strong>only ColBERT runs as code</strong>; RAPTOR and self-correction are described and linked out.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Notebook part</th><th>What it builds</th><th>Taught in depth</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Basic RAG</strong></td><td>load, split, embed, retrieve, generate</td><td>T5.1</td></tr>
+            <tr><td><strong>Query transformations</strong></td><td>multi-query, RAG-Fusion, decomposition, step-back, HyDE</td><td>T6.2</td></tr>
+            <tr><td><strong>Routing and query construction</strong></td><td>logical and semantic routing, a metadata filter written from the question</td><td>T6.2, T9.3</td></tr>
+            <tr><td><strong>Indexing</strong></td><td>multi-representation indexing, RAPTOR (described), ColBERT</td><td>T5.6, T13.1, this lesson</td></tr>
+            <tr><td><strong>Retrieval and generation</strong></td><td>Cohere reranking, CRAG and Self-RAG (described), long context</td><td>T6.3, T9.2</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>judges written from scratch, deepeval, grouse, RAGAS</td><td>this lesson</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Unsaved verdicts</span>
+          <p>The notebook ships without outputs. Sentences such as "The output is remarkable" after the rerank cell, or "<code>faithfulness</code> and <code>context_recall</code> are perfect" after the RAGAS cell, describe a run that is not saved with it. Treat them as expectations to check on your own run.</p>
+        </div>
+        <p>Its long-context section argues for the hybrid the earlier modules reach as well: retrieval picks the few passages that matter, and a long-context model reads them. The T5.1 interview questions cover when sending the whole corpus instead is right and when it breaks.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Late interaction: score token by token</h2></div>
+        <p><strong>Late interaction scores a question against a passage token by token, after both have been encoded separately.</strong> A single-vector retriever (T5.4) turns a passage into one embedding and the question into another, and scores the pair with cosine similarity.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 340" role="img" aria-label="Top: late interaction. The question and the passage each keep one vector per token; MaxSim takes each question token's best match and the matches are summed into a score. Bottom: single vector. The question and the passage are each pooled into one vector and compared by cosine, which loses which part of the passage matched.">
+            <defs>
+              <marker id="m2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="m2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <text x="12" y="22" class="dg-label" fill="#0B7A5C">late interaction (ColBERT)</text>
+            <rect x="12" y="40" width="200" height="48" rx="8" class="dg-nodeB"/>
+            <text x="112" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">question</text>
+            <text x="112" y="77" text-anchor="middle" class="dg-label" fill="#0B7A5C">1 vector per token</text>
+            <rect x="12" y="104" width="200" height="48" rx="8" class="dg-nodeB"/>
+            <text x="112" y="124" text-anchor="middle" class="dg-label" fill="#0B7A5C">passage</text>
+            <text x="112" y="141" text-anchor="middle" class="dg-label" fill="#0B7A5C">1 vector per token</text>
+            <line x1="212" y1="64" x2="286" y2="86" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m2a)"/>
+            <line x1="212" y1="128" x2="286" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m2a)"/>
+            <rect x="290" y="60" width="260" height="72" rx="8" class="dg-nodeB"/>
+            <text x="420" y="82" text-anchor="middle" class="dg-label" fill="#0B7A5C">MaxSim</text>
+            <text x="420" y="100" text-anchor="middle" class="dg-label" fill="#0B7A5C">best match per</text>
+            <text x="420" y="118" text-anchor="middle" class="dg-label" fill="#0B7A5C">question token</text>
+            <line x1="550" y1="96" x2="596" y2="96" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m2a)"/>
+            <rect x="600" y="72" width="120" height="48" rx="8" class="dg-nodeB"/>
+            <text x="660" y="100" text-anchor="middle" class="dg-label" fill="#0B7A5C">sum</text>
+            <line x1="720" y1="96" x2="766" y2="96" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m2a)"/>
+            <rect x="770" y="72" width="138" height="48" rx="8" class="dg-node"/>
+            <text x="839" y="100" text-anchor="middle" class="dg-label">score</text>
+
+            <line x1="12" y1="180" x2="908" y2="180" stroke="#DCE0E8" stroke-width="1" stroke-dasharray="4 4"/>
+            <text x="12" y="202" class="dg-label" fill="#2F4BD8">single vector (bi-encoder)</text>
+            <rect x="12" y="216" width="200" height="48" rx="8" class="dg-nodeA"/>
+            <text x="112" y="236" text-anchor="middle" class="dg-label" fill="#2F4BD8">question</text>
+            <text x="112" y="253" text-anchor="middle" class="dg-label" fill="#2F4BD8">1 pooled vector</text>
+            <rect x="12" y="280" width="200" height="48" rx="8" class="dg-nodeA"/>
+            <text x="112" y="300" text-anchor="middle" class="dg-label" fill="#2F4BD8">passage</text>
+            <text x="112" y="317" text-anchor="middle" class="dg-label" fill="#2F4BD8">1 pooled vector</text>
+            <line x1="212" y1="240" x2="286" y2="262" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m2b)"/>
+            <line x1="212" y1="304" x2="286" y2="284" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m2b)"/>
+            <rect x="290" y="236" width="260" height="72" rx="8" class="dg-nodeA"/>
+            <text x="420" y="266" text-anchor="middle" class="dg-label" fill="#2F4BD8">cosine</text>
+            <text x="420" y="284" text-anchor="middle" class="dg-label" fill="#2F4BD8">loses which part matched</text>
+            <line x1="550" y1="272" x2="766" y2="272" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m2b)"/>
+            <rect x="770" y="248" width="138" height="48" rx="8" class="dg-node"/>
+            <text x="839" y="276" text-anchor="middle" class="dg-label">score</text>
+          </svg>
+          <figcaption>Late interaction keeps every token vector and sums each question token's best match; a single-vector retriever compares one pooled vector per side.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>See what one vector loses: the one-point blur</h4>
+            <p>The notebook calls single-vector retrieval a "bag-of-words" approach, but the embedding model reads the tokens in context and pools them, so word order and phrasing count. What a single vector loses is <strong>which part of the passage matched</strong>. A 180-token passage that mentions the answer once is one point in space, pulled toward everything else it says. The lesson calls that the <strong>one-point blur</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Score with MaxSim</h4>
+            <p>ColBERT (Khattab and Zaharia, SIGIR 2020) keeps a contextual vector for every token of the passage and every token of the question. For each question token, take its highest similarity with any passage token, then sum over the question tokens. So "down" can match "outage" even when the rest of the passage is about something else; a pooled vector would have averaged that match away.</p>
+          </div>
+          <div class="step">
+            <h4>Run it in the notebook</h4>
+            <p>The notebook runs ColBERT on a Wikipedia page about Hayao Miyazaki, fetched at run time. It loads the pretrained ColBERTv2 model, splits the page into passages of up to 180 tokens and indexes every token, then asks <em>What animation studio did Miyazaki found?</em> for the top three passages. It finally wraps the index as a LangChain retriever.</p>
+            <p class="small muted"><strong>The architecture point:</strong> the rest of a chain does not change when the retriever does.</p>
+          </div>
+        </div>
+
+        <h3>MaxSim on the outage question (illustrative)</h3>
+        <p>The lesson traces MaxSim on two handbook passages. The similarities are made up to show the arithmetic; only the arithmetic is real.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question token</th><th>Best in <code>incidents</code></th><th>Sim.</th><th>Best in <code>sizing</code></th><th>Sim.</th></tr></thead>
+          <tbody>
+            <tr><td>server</td><td>server</td><td class="num">0.92</td><td>server</td><td class="num">0.90</td></tr>
+            <tr><td>goes</td><td>outage</td><td class="num">0.48</td><td>scale</td><td class="num">0.30</td></tr>
+            <tr><td>down</td><td>outage</td><td class="num">0.81</td><td>reduce</td><td class="num">0.42</td></tr>
+            <tr><td><strong>MaxSim score</strong></td><td></td><td class="num"><strong>2.21</strong></td><td></td><td class="num"><strong>1.62</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">Both passages match "server"; the outage passage wins on the tokens that carry the question's meaning.</p>
+
+        <h3>Where each retrieval model spends its work</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Model</th><th>Index time</th><th>Query time</th><th>Trade-off</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Bi-encoder</strong> (dense, T5.4)</td><td>one vector per passage</td><td>one vector for the question, one cosine per passage</td><td>loses which part of the passage matched</td></tr>
+            <tr><td><strong>Late interaction</strong> (ColBERT)</td><td>one vector per passage token</td><td>one vector per question token, then a maximum and a sum</td><td>keeps which token matched, at a storage cost</td></tr>
+            <tr><td><strong>Cross-encoder reranker</strong> (T6.3)</td><td>nothing</td><td>the model reads every question and passage pair together</td><td>too slow for a whole index; used to rerank a short candidate list</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>T6.5 Multimodal RAG uses the same scoring on page images, where every image patch gets a vector.</p>
+
+        <h3>The bill moves into storage</h3>
+        <p>ColBERTv2 stores 128 dimensions per token vector (Santhanam et al., NAACL 2022). For one passage, a <code>text-embedding-3-small</code> vector stores 1,536 numbers; a ColBERTv2 passage of 180 tokens stores up to 180 × 128 = 23,040, which is 15 times as many before compression.</p>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Numbers stored per passage</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old" class="on">ColBERTv2 (180 × 128)</button>
+              <button type="button" id="p-new">ColSmol page (1,139 × 128)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-tok">Token vectors per passage <output id="o-tokin">180</output></label>
+                <input type="range" id="c-tok" min="1" max="1200" value="180" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-dim">Dimensions per token vector <output id="o-dim">128</output></label>
+                <input type="range" id="c-dim" min="32" max="512" value="128" step="32">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-one">Dimensions of one dense vector <output id="o-one">1,536</output></label>
+                <input type="range" id="c-one" min="256" max="3072" value="1536" step="256">
+              </div>
+              <div class="fine">Counts are before compression. ColBERTv2 shrinks each token vector to a centroid id plus a residual of 1 or 2 bits per dimension.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-late">23,040</span> <small>NUMBERS PER PASSAGE, LATE INTERACTION</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">One dense vector</div><div class="v" id="o-dense">1,536</div></div>
+                <div class="out-cell"><div class="k">Ratio</div><div class="v" id="o-ratio">15×</div></div>
+                <div class="out-cell"><div class="k">Model calls added</div><div class="v">0</div></div>
+                <div class="out-cell"><div class="k">Retrievals per question</div><div class="v">1</div></div>
+              </div>
+              <div class="bench" id="o-bench">Storage = token vectors × dimensions per token = 180 × 128 = <b>23,040 numbers</b>, against 1,536 for one dense vector.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout blue">
+          <span class="lbl">On the architecture map</span>
+          <p>Late interaction is an <strong>entry-level</strong> change: it replaces the retriever and keeps one retrieval and one model call per question. Weigh it against the other retrieval upgrades on the same golden set. BM25 in a hybrid (T6.1) already catches exact codes, where dense retrieval ranked the E-4021 chunk 5th, and a cross-encoder reranks a wide candidate list at a measured latency.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>End-to-end evaluation: a metric for each stage</h2></div>
+        <p><strong>End-to-end evaluation scores the whole pipeline on a fixed question set, with a metric for each stage as well as for the final answer.</strong> The notebook names three properties of a good RAG answer:</p>
+        <ul>
+          <li><strong>Faithfulness:</strong> the answer can be derived from the retrieved context.</li>
+          <li><strong>Correctness:</strong> the answer matches a reference answer.</li>
+          <li><strong>Contextual relevancy:</strong> the retrieved context fits the question.</li>
+        </ul>
+        <p>Each one judges a different stage, which is what makes them useful for choosing an architecture. An end-to-end score says the outage answer is wrong; a stage score says whether retrieval or generation made it wrong.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="The pipeline question, retrieve, context, generate, answer. Retrieval metrics (context recall, contextual relevancy) read the context. Generation and end-to-end metrics (faithfulness, correctness) read the answer.">
+            <defs>
+              <marker id="m3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="m3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="m3c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="12" y="30" width="120" height="48" rx="8" class="dg-node"/>
+            <text x="72" y="58" text-anchor="middle" class="dg-label">question</text>
+            <line x1="132" y1="54" x2="176" y2="54" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#m3a)"/>
+            <rect x="180" y="30" width="130" height="48" rx="8" class="dg-node"/>
+            <text x="245" y="58" text-anchor="middle" class="dg-label">retrieve</text>
+            <line x1="310" y1="54" x2="354" y2="54" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#m3a)"/>
+            <rect x="358" y="30" width="130" height="48" rx="8" class="dg-node"/>
+            <text x="423" y="58" text-anchor="middle" class="dg-label">context</text>
+            <line x1="488" y1="54" x2="532" y2="54" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#m3a)"/>
+            <rect x="536" y="30" width="130" height="48" rx="8" class="dg-node"/>
+            <text x="601" y="58" text-anchor="middle" class="dg-label">generate</text>
+            <line x1="666" y1="54" x2="710" y2="54" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#m3a)"/>
+            <rect x="714" y="30" width="130" height="48" rx="8" class="dg-node"/>
+            <text x="779" y="58" text-anchor="middle" class="dg-label">answer</text>
+            <line x1="423" y1="78" x2="423" y2="140" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#m3b)"/>
+            <rect x="303" y="144" width="240" height="64" rx="8" class="dg-nodeA"/>
+            <text x="423" y="170" text-anchor="middle" class="dg-label" fill="#2F4BD8">retrieval stage</text>
+            <text x="423" y="188" text-anchor="middle" class="dg-label" fill="#2F4BD8">context recall, relevancy</text>
+            <line x1="779" y1="78" x2="779" y2="140" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#m3c)"/>
+            <rect x="634" y="144" width="274" height="64" rx="8" class="dg-nodeB"/>
+            <text x="771" y="170" text-anchor="middle" class="dg-label" fill="#0B7A5C">generation and end to end</text>
+            <text x="771" y="188" text-anchor="middle" class="dg-label" fill="#0B7A5C">faithfulness, correctness</text>
+          </svg>
+          <figcaption>Retrieval metrics read the context; generation and end-to-end metrics read the answer. Faithfulness compares the answer with the context, correctness with a reference.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Judges written from scratch</h4>
+            <p>A strong chat model, asked for structured output, returns a score from 0 to 1. The correctness prompt compares the answer with a reference; the faithfulness prompt asks whether the answer can be deduced from the context, with few-shot examples.</p>
+          </div>
+          <div class="step">
+            <h4>deepeval</h4>
+            <p>A correctness judge and a faithfulness metric run over two test cases. A contextual relevancy metric is imported and never used. grouse cannot share this environment and needs a separate one, as the course's dependency notes say.</p>
+          </div>
+          <div class="step">
+            <h4>RAGAS</h4>
+            <p>Three questions, each with a generated answer, the retrieved contexts and a reference answer, are scored on four metrics. With the locked <code>ragas</code> 0.4.3 and <code>langchain-community</code> 0.4.2 the cell cannot start: <code>import ragas</code> raises <code class="wrap">ModuleNotFoundError: No module named 'langchain_community.chat_models.vertexai'</code>.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Definition drift</span>
+          <p>The from-scratch faithfulness judge plants an edge case. The answer "6" to <em>what is 3+3?</em>, with the context "6", is <strong>unfaithful</strong> under its rule, because the context states the number but not the sum. That is stricter than "the context does not contradict it". Two tools can both report "faithfulness" and mean different tests. Write down which definition each score uses before comparing two architectures on it.</p>
+        </div>
+
+        <h3>Each metric, the stage it reads, and whether it needs a label</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Metric</th><th>Stage it judges</th><th>Needs a reference answer</th></tr></thead>
+          <tbody>
+            <tr><td><code>context_recall</code> (RAGAS)</td><td>retrieval</td><td>yes</td></tr>
+            <tr><td><code>ContextualRelevancyMetric</code> (deepeval)</td><td>retrieval</td><td>no</td></tr>
+            <tr><td><code>faithfulness</code> (RAGAS, deepeval, from scratch)</td><td>generation, against the retrieved context</td><td>no</td></tr>
+            <tr><td><code>answer_relevancy</code> (RAGAS)</td><td>the answer, against the question</td><td>no</td></tr>
+            <tr><td><code>answer_correctness</code> (RAGAS), GEval correctness</td><td>the whole pipeline</td><td>yes</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Using it to choose an architecture</h3>
+        <p>Run every candidate over the <strong>same golden set</strong> and record one row each: the stage metrics, model calls and retrievals per question, and latency. Retrieval metrics such as recall@k need no judge; the T5.1 baseline row is computed from the golden set's labelled evidence chunks. The judged metrics cost model calls at evaluation time, one or more per metric per question, which is a reason to keep the golden set fixed and small enough to run on every change.</p>
+        <div class="callout green">
+          <span class="lbl">Report per question</span>
+          <p>A mean over a few questions can hide one question that changed completely. The lesson calls this the <strong>blurred mean</strong>. Report per question as well as the mean.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Diagnose the outage answer, stage by stage</h2></div>
+        <p>Back to the wrong outage answer. The T15.1 lab records what each retriever returned for it, and those counts are enough to locate the fault.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>What you look at</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. End to end</strong></td><td>The verdict</td><td>The answer is wrong. Nothing yet about where.</td></tr>
+            <tr><td><strong>2. Retrieval</strong></td><td>TF-IDF top 2</td><td><code>reboot</code> and <code>sizing</code>; recall 0.00. The handbook says "outage", the question says "goes down".</td></tr>
+            <tr><td><strong>3. Generation</strong></td><td>Faithfulness</td><td>Beside the point here: a faithful answer to the wrong chunks is still wrong.</td></tr>
+            <tr><td><strong>4. Fix the stage</strong></td><td>Dense retrieval</td><td><code>incidents</code> and <code>sla</code>, recall 1.00, for the same single retrieval and single model call.</td></tr>
+            <tr><td><strong>5. Re-run the set</strong></td><td>Export question</td><td>Dense recall falls to 0.50 at k = 2: <code>cancel</code> outranks <code>export</code>.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Only the per-question rows show that the swap helped one question and hurt another. Lesson 3 of T15.1 uses exactly this pattern, failing stage first, to choose between architectures.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Unsaved verdicts</div>
+            <span class="k">Risk</span>
+            <p class="small">The notebook has no saved outputs, so its claims about results ("perfect" scores, a "remarkable" rerank) cannot be seen.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Treat each claim as an expectation and check it on your own run.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Definition drift</div>
+            <span class="k">Risk</span>
+            <p class="small">Two tools both report "faithfulness" and test different things; the from-scratch judge marks "6" for <em>what is 3+3?</em> unfaithful.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Write down which definition each score uses before comparing architectures on it.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The blurred mean</div>
+            <span class="k">Risk</span>
+            <p class="small">A mean over a few questions hides one question that changed completely, such as export recall falling to 0.50.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Report per question as well as the mean, on a fixed golden set.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Locate before you fix.</b> Read a retrieval metric before touching generation. On the outage question, recall 0.00 puts the fault in retrieval, and faithfulness is beside the point.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Swap the retriever behind one interface.</b> The notebook wraps the ColBERT index as a LangChain retriever, so the rest of the chain does not change when the retriever does.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Price the storage of a retrieval upgrade.</b> ColBERT adds no model call but stores up to 23,040 numbers for a 180-token passage against 1,536 for one dense vector.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Name the metric's definition.</b> Record which faithfulness rule each judge applies; the from-scratch judge is stricter than "does not contradict".</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Prefer judge-free retrieval metrics where you can.</b> recall@k comes straight from labelled evidence chunks; judged metrics cost one or more model calls per metric per question.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep one golden set for every candidate.</b> Record stage metrics, model calls, retrievals and latency per question, and re-run the whole set after each change.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Separate the stages</h4><p>A wrong answer has two suspects: retrieval missed the evidence, or generation misread it. The fixes differ.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name three metrics</h4><p>A retrieval metric (context recall), a generation metric (faithfulness) and an end-to-end metric (correctness).</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Fix the golden set</h4><p>Same questions for every candidate, reported per question as well as the mean.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Offer late interaction</h4><p>One vector per token, MaxSim scoring; between a bi-encoder and a cross-encoder, with no extra model call.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>State its cost</h4><p>180 × 128 = 23,040 numbers per passage, 15 times one 1,536-dimension vector before compression.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Check the whole set</h4><p>Dense retrieval fixed outage recall and cut export recall to 0.50. Only per-question rows show both.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Retrieval models</strong></td><td>Bi-encoder, late interaction, cross-encoder: what each computes at index time and at query time.</td></tr>
+            <tr><td><strong>Storage</strong></td><td>Token vectors × dimensions; ColBERTv2 compression to a centroid id plus a 1 or 2 bit residual per dimension.</td></tr>
+            <tr><td><strong>Metrics</strong></td><td>Context recall and relevancy for retrieval, faithfulness for generation, correctness for the whole pipeline; which need a reference.</td></tr>
+            <tr><td><strong>Judges</strong></td><td>Structured-output scores from 0 to 1; the faithfulness definition each judge uses.</td></tr>
+            <tr><td><strong>Evaluation cost</strong></td><td>One or more model calls per judged metric per question; keep the golden set small enough to run on every change.</td></tr>
+            <tr><td><strong>Reporting</strong></td><td>Per question and mean, with model calls, retrievals and latency next to the stage metrics.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook has no saved outputs, and its ColBERT cells use a Wikipedia page while the RAGAS cells use three questions about a novel, so neither measures retrieval on the Larkspur handbook. RAGAS does not import in the course environment as locked, and grouse needs its own environment. The MaxSim similarities are illustrative. The outage and export counts come from the T15.1 lab's recorded runs. Running ColBERT over the handbook golden set, and wiring stage metrics into a regression check on every change, are extensions to propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>RAG ecosystem</h4>
+            <p class="small muted">The whole stack in one notebook: query transformations, routing, indexing with ColBERT, Cohere reranking, long context, and the evaluation sections.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p14_architecture_decisions/m46_architecture_synthesis/mandatory/notebook/02a_rag_ecosystem.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p14_architecture_decisions/m46_architecture_synthesis/mandatory/notebook/02a_rag_ecosystem.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook reads <code>OPENAI_API_KEY</code>, <code>COHERE_API_KEY</code> and <code>LANGCHAIN_API_KEY</code>, and fetches the Miyazaki page from Wikipedia at run time. In the locked course environment the RAGAS cell stops at <code>import ragas</code>, and grouse needs a separate environment.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>ColBERT keeps a vector per token and scores with MaxSim, which tells it which part of a passage matched. It still costs one retrieval and one model call, but stores about 15 times more numbers before compression.</li>
+            <li>Use stage metrics to locate a failure: context recall and relevancy judge retrieval, faithfulness judges generation, and correctness judges the whole pipeline.</li>
+            <li>Run every candidate on the same fixed golden set, report per question as well as the mean, and write down which faithfulness definition a judge uses.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What does a single-vector retriever lose that ColBERT's late interaction keeps?</summary>
+          <div class="a"><p>Which part of the passage matched. A 180-token passage that mentions the answer once becomes one point, pulled toward everything else it says. ColBERT keeps a contextual vector for every token and scores with MaxSim: for each question token, its best similarity with any passage token, summed over the question tokens.</p></div>
+        </details>
+        <details>
+          <summary>How many numbers does ColBERTv2 store for a 180-token passage before compression, against one <code>text-embedding-3-small</code> vector?</summary>
+          <div class="a"><p>180 × 128 = 23,040 numbers, against 1,536: 15 times as many. ColBERTv2 then shrinks each token vector to a centroid id plus a residual of 1 or 2 bits per dimension.</p></div>
+        </details>
+        <details>
+          <summary>An end-to-end correctness score says the outage answer is wrong. Which metrics tell you whether retrieval or generation caused it?</summary>
+          <div class="a"><p>The stage metrics. Context recall (it needs a reference answer) and contextual relevancy judge retrieval; recall@k needs no judge at all, only the labelled evidence chunks. Faithfulness judges generation against the retrieved context. With TF-IDF the outage recall is 0.00, which puts the fault in retrieval.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>End-to-end RAG ecosystem walkthrough · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var tok=document.getElementById('c-tok'),dim=document.getElementById('c-dim'),one=document.getElementById('c-one');
+  var oTokin=document.getElementById('o-tokin'),oDim=document.getElementById('o-dim'),oOne=document.getElementById('o-one'),
+      oLate=document.getElementById('o-late'),oDense=document.getElementById('o-dense'),oRatio=document.getElementById('o-ratio'),
+      oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  var fmt=function(n){return n.toLocaleString('en-US');};
+  function render(){
+    var T=+tok.value,D=+dim.value,O=+one.value;
+    oTokin.textContent=fmt(T);oDim.textContent=D;oOne.textContent=fmt(O);
+    var late=T*D, r=late/O;
+    oLate.textContent=fmt(late);
+    oDense.textContent=fmt(O);
+    oRatio.textContent=(r>=10?Math.round(r):r.toFixed(1))+'×';
+    oBench.innerHTML='Storage = token vectors × dimensions per token = '+fmt(T)+' × '+D+' = <b>'+fmt(late)+' numbers</b>, against '+fmt(O)+' for one dense vector. Retrieval and model calls per question stay the same.';
+    pOld.classList.toggle('on',T===180&&D===128);
+    pNew.classList.toggle('on',T===1139&&D===128);
+  }
+  [tok,dim,one].forEach(function(el){el.addEventListener('input',render);});
+  pOld.addEventListener('click',function(){tok.value=180;dim.value=128;one.value=1536;render();});
+  pNew.addEventListener('click',function(){tok.value=1139;dim.value=128;one.value=1536;render();});
+  render();
+})();
+</script>
+</body>
+</html>

@@ -13,6 +13,11 @@
 > - **Diagnose** a few-shot prompt whose examples only cover easy boundaries.
 > - **Choose** among persona, flipped interaction, directional stimulus, template and meta language for a given step.
 
+```guide
+src: /guides/rag/prompt-and-context-engineering/prompt-engineering-patterns/core-prompt-patterns.html
+title: Core prompt patterns
+```
+
 [T2.3](/learn/ai-engineering-foundations/hugging-face-models-and-gradio-demos/hugging-face-models-and-gradio-demos-overview) called hosted models and wrapped one in a demo. This module looks at the text we send them. Every LLM step in a RAG pipeline is a prompt: the query rewrite, the relevance grade, the route and the final answer. A **prompt pattern** is a reusable way to write one of those steps.
 
 Take the Larkspur Cloud support assistant from [T5.1](/learn/llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview). After retrieval, a grading prompt reads each retrieved chunk and answers yes or no: does this passage answer the question? A customer asks *How long does a refund take?* The grader sees the `billing` chunk, which talks about when plans are charged, and says yes. It sees the chunk that says refunds *take 5 to 10 business days to appear on your statement*, and says no, because the passage never uses the words "how long".

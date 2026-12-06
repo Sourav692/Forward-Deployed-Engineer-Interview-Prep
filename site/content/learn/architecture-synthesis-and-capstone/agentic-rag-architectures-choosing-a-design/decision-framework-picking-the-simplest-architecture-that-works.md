@@ -13,6 +13,11 @@
 > - **Set** a complexity budget in model calls per question, and count what the calls leave out.
 > - **Justify** each component of a design against a simpler alternative, with the failure it fixes and the calls it adds.
 
+```guide
+src: /guides/rag/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/decision-framework-picking-the-simplest-architecture-that-works.html
+title: Decision framework: picking the simplest architecture that works
+```
+
 Lesson 1 of T15.1 priced every architecture in model calls, and lesson 2 of T15.1 showed how stage metrics locate a failure. This lesson puts the two together into a way of choosing.
 
 Here is the failure it prevents. Larkspur's assistant answers *What happens if my server goes down?* wrongly with TF-IDF retrieval. A team reads that as a reasoning problem and adopts Self-RAG. In the [T9.2](/learn/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/self-correcting-rag-crag-and-self-rag-overview) lab Self-RAG spends 14 model calls on three passes over the same chunks and still misses, because TF-IDF never returns the outage evidence: the handbook says "outage", the question says "goes down". We call this a **loop over a miss**: a self-correcting loop paying again and again to work around a retrieval failure it cannot fix.

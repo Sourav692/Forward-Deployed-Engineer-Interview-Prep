@@ -13,6 +13,11 @@
 > - **Read** a stored evaluation set for the runaway answer that a missing end token causes.
 > - **Design** a comparison between a fine-tuned model and the [T5.1](/learn/llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview) RAG baseline on the same questions.
 
+```guide
+src: /guides/rag/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/evaluation.html
+title: Evaluation
+```
+
 Lesson 5 of T14.1 ended with a held-out loss, and a loss says the model fits unseen rows of the same kind. The Larkspur support lead asks a different question: does the fine-tuned assistant answer better than the one in production? A team that answers with "0 exact matches" has measured something, but not that. This page shows what each method measures, and why the first failure in this notebook is visible by reading one answer.
 
 ## Evaluation

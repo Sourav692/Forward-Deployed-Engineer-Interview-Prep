@@ -13,6 +13,11 @@
 > - **Compare** Chat Completions with the Responses API on state, storage and billing.
 > - **Design** a provider wrapper that fails loudly on a model it does not know.
 
+```guide
+src: /guides/rag/ai-engineering-foundations/llm-provider-apis-and-model-selection/calling-commercial-llm-apis-openai-and-gemini.html
+title: Calling commercial LLM APIs: OpenAI and Gemini
+```
+
 The Larkspur generator answers *How long does a refund take?*, then the customer asks *And for annual plans?* The second answer comes back confused about what "annual plans" refers to. Nothing failed: the API simply received the second question alone. Every fact about the conversation has to travel in the request.
 
 A **chat completion** is one HTTP call. The request names a model and carries the conversation as a list of messages, each a `role` and a `content`; the response carries the model's reply and a count of the tokens it used. Notebook 01a sends one user message to `gpt-4o` with a temperature of 0.1 and reads the reply from the first choice:

@@ -13,6 +13,11 @@
 > - **Apply** three habits: load the model once, fail with a message, style through `launch()`.
 > - **Explain** why a demo is not a production service.
 
+```guide
+src: /guides/rag/ai-engineering-foundations/hugging-face-models-and-gradio-demos/building-demos-with-gradio.html
+title: Building demos with Gradio
+```
+
 The Larkspur support lead wants to try the ticket tagger before anyone builds a service around it. They do not run notebooks. A demo page with a ticket box and a Tag button lets them, provided each click is fast and an empty box gives a clear message instead of a stack trace.
 
 **Gradio** turns a Python function into a web page. The function stays ordinary Python; Gradio draws an input component for each argument, an output component for each return value, and calls the function when the user acts. `launch()` serves the page at `http://localhost:7860`, or the next free port above it.
