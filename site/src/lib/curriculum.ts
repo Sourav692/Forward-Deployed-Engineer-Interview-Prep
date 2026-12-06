@@ -3251,7 +3251,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'a-day-in-the-life',
     title: 'A Day in the Life of a Senior FDE',
-    source: '01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/01_A_Day_In_The_Life.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/01_A_Day_In_The_Life.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'excluded',
@@ -5845,7 +5845,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'what-an-fde-owns',
     title: 'What an FDE Owns',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/fde-role-and-boundaries/01_What_an_FDE_Owns.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/what-an-fde-owns.md',
     home: 'fde-role-and-boundaries',
     kind: 'sync',
     publish: 'own',
@@ -5853,7 +5853,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-role-across-companies',
     title: 'The Role Across Companies',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/fde-role-and-boundaries/02_The_Role_Across_Companies.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/the-role-across-companies.md',
     home: 'fde-role-and-boundaries',
     kind: 'sync',
     publish: 'own',
@@ -5861,7 +5861,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'where-the-role-ends',
     title: 'Where the Role Ends',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/fde-role-and-boundaries/03_Where_the_Role_Ends.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/where-the-role-ends.md',
     home: 'fde-role-and-boundaries',
     kind: 'sync',
     publish: 'own',
@@ -5869,7 +5869,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'judgement-under-uncertainty',
     title: 'Judgement Under Uncertainty',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/fde-role-and-boundaries/04_Judgement_Under_Uncertainty.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/judgement-under-uncertainty.md',
     home: 'fde-role-and-boundaries',
     kind: 'sync',
     publish: 'own',
@@ -5877,7 +5877,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'escalate-pause-or-stop',
     title: 'Escalate, Pause or Stop',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/fde-role-and-boundaries/05_Escalate_Pause_or_Stop.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/escalate-pause-or-stop.md',
     home: 'fde-role-and-boundaries',
     kind: 'sync',
     publish: 'own',
@@ -5885,7 +5885,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-the-role-questions',
     title: 'Practise the Role Questions',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/fde-role-and-boundaries/06_Practise_the_Role_Questions.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/practise-the-role-questions.md',
     home: 'fde-role-and-boundaries',
     kind: 'sync',
     publish: 'own',
@@ -5893,7 +5893,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-fde-role-and-boundaries-decomposition',
     title: 'Practise Breaking Down the Unknown',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/fde-role-and-boundaries/07_Practise_Breaking_Down_the_Unknown.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/practise-fde-role-and-boundaries-decomposition.md',
     home: 'fde-role-and-boundaries',
     kind: 'sync',
     publish: 'own',
@@ -5902,7 +5902,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-discovery-conversation',
     title: 'The Discovery Conversation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.1_Customer_Discovery_and_Problem_Decomposition/01_The_Discovery_Conversation.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/customer-discovery/the-discovery-conversation.md',
     home: 'customer-discovery',
     kind: 'sync',
     publish: 'own',
@@ -5910,7 +5910,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'decomposing-a-solution-into-workstreams',
     title: 'Decomposing a Solution Into Workstreams',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.1_Customer_Discovery_and_Problem_Decomposition/02_Decomposing_a_Solution_Into_Workstreams.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/customer-discovery/decomposing-a-solution-into-workstreams.md',
     home: 'customer-discovery',
     kind: 'sync',
     publish: 'own',
@@ -5918,7 +5918,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'success-metrics-and-evaluation-data',
     title: 'Success Metrics and Evaluation Data',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.1_Customer_Discovery_and_Problem_Decomposition/03_Success_Metrics_and_Evaluation_Data.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/customer-discovery/success-metrics-and-evaluation-data.md',
     home: 'customer-discovery',
     kind: 'sync',
     publish: 'own',
@@ -5926,7 +5926,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'choosing-the-first-use-case',
     title: 'Choosing the First Use Case',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.1_Customer_Discovery_and_Problem_Decomposition/04_Choosing_the_First_Use_Case.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/customer-discovery/choosing-the-first-use-case.md',
     home: 'customer-discovery',
     kind: 'sync',
     publish: 'own',
@@ -5934,7 +5934,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-decomposition-interview-cases',
     title: 'Practise Decomposition Interview Cases',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.1_Customer_Discovery_and_Problem_Decomposition/05_Practise_Decomposition_Interview_Cases.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/customer-discovery/practise-decomposition-interview-cases.md',
     home: 'customer-discovery',
     kind: 'sync',
     publish: 'own',
@@ -5942,7 +5942,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'observing-the-work',
     title: 'Observing the Work',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.1_Customer_Discovery_and_Problem_Decomposition/06_Observing_the_Work.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/customer-discovery/observing-the-work.md',
     home: 'customer-discovery',
     kind: 'sync',
     publish: 'own',
@@ -5950,7 +5950,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'stakeholder-and-workflow-maps',
     title: 'Stakeholder and Workflow Maps',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.1_Customer_Discovery_and_Problem_Decomposition/07_Stakeholder_and_Workflow_Maps.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/customer-discovery/stakeholder-and-workflow-maps.md',
     home: 'customer-discovery',
     kind: 'sync',
     publish: 'own',
@@ -5958,7 +5958,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-discovery-questions-1',
     title: 'Practise Discovery Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.1_Customer_Discovery_and_Problem_Decomposition/08_Practise_Discovery_Questions.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/customer-discovery/practise-discovery-questions-1.md',
     home: 'customer-discovery',
     kind: 'sync',
     publish: 'own',
@@ -5966,7 +5966,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'fde-problem-decomposition-question-bank',
     title: 'FDE Problem Decomposition Question Bank',
-    source: '03_Practice_Worksheets_and_Keys/Problem_Decomposition_Bank/FDE_Problem_Decomposition_Question_Bank.md',
+    source: 'archive/retired-sources/03_Practice_Worksheets_and_Keys/Problem_Decomposition_Bank/FDE_Problem_Decomposition_Question_Bank.md',
     home: 'customer-discovery',
     kind: 'sync',
     publish: 'excluded',
@@ -6056,7 +6056,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'problem-goal-and-definition-of-done',
     title: 'Problem, Goal, and Definition of Done',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/01_Problem_Goal_and_Definition_of_Done.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/problem-goal-and-definition-of-done.md',
     home: 'scoping-an-fde-project',
     kind: 'sync',
     publish: 'credited',
@@ -6066,7 +6066,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-system-behind-the-screens',
     title: 'Sizing the Work a Demo Hides',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/02_Sizing_the_Work_a_Demo_Hides.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/the-system-behind-the-screens.md',
     home: 'scoping-an-fde-project',
     kind: 'sync',
     publish: 'credited',
@@ -6076,7 +6076,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'shrinking-to-a-first-release',
     title: 'Shrinking to a First Release',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/04_Shrinking_to_a_First_Release.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/shrinking-to-a-first-release.md',
     home: 'scoping-an-fde-project',
     kind: 'sync',
     publish: 'credited',
@@ -6086,7 +6086,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'estimates-people-can-trust',
     title: 'Estimates People Can Trust',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/05_Estimates_People_Can_Trust.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/estimates-people-can-trust.md',
     home: 'scoping-an-fde-project',
     kind: 'sync',
     publish: 'credited',
@@ -6096,7 +6096,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'from-estimate-to-build-plan',
     title: 'From Estimate to Build Plan',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/06_From_Estimate_to_Build_Plan.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/from-estimate-to-build-plan.md',
     home: 'scoping-an-fde-project',
     kind: 'sync',
     publish: 'credited',
@@ -6106,7 +6106,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scoping-in-practice',
     title: 'Scoping in Practice',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/07_Scoping_in_Practice.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/scoping-in-practice.md',
     home: 'scoping-an-fde-project',
     kind: 'sync',
     publish: 'credited',
@@ -6116,7 +6116,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'baselines-value-and-roi',
     title: 'Baselines, Value and ROI',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/08_Baselines_Value_and_ROI.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/baselines-value-and-roi.md',
     home: 'scoping-an-fde-project',
     kind: 'sync',
     publish: 'own',
@@ -6124,7 +6124,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'build-buy-configure-or-no-ai',
     title: 'Build, Buy, Configure or No AI',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/09_Build_Buy_Configure_or_No_AI.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/build-buy-configure-or-no-ai.md',
     home: 'scoping-an-fde-project',
     kind: 'sync',
     publish: 'own',
@@ -6132,7 +6132,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-scoping-and-value-questions',
     title: 'Practise Scoping and Value Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.2_Scoping_an_FDE_Project/10_Practise_Scoping_and_Value_Questions.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/practise-scoping-and-value-questions.md',
     home: 'scoping-an-fde-project',
     kind: 'sync',
     publish: 'own',
@@ -6140,7 +6140,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'requirements-you-can-test',
     title: 'Requirements You Can Test',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/requirements-and-solution-design/01_Requirements_You_Can_Test.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/requirements-you-can-test.md',
     home: 'requirements-and-solution-design',
     kind: 'sync',
     publish: 'own',
@@ -6148,7 +6148,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'managing-change-and-scope-creep',
     title: 'Managing Change and Scope Creep',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/requirements-and-solution-design/02_Managing_Change_and_Scope_Creep.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/managing-change-and-scope-creep.md',
     home: 'requirements-and-solution-design',
     kind: 'sync',
     publish: 'own',
@@ -6156,7 +6156,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'technical-readiness-before-you-commit',
     title: 'Technical Readiness Before You Commit',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/requirements-and-solution-design/03_Technical_Readiness_Before_You_Commit.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/technical-readiness-before-you-commit.md',
     home: 'requirements-and-solution-design',
     kind: 'sync',
     publish: 'own',
@@ -6164,7 +6164,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'from-requirements-to-architecture',
     title: 'From Requirements to Architecture',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/requirements-and-solution-design/04_From_Requirements_to_Architecture.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/from-requirements-to-architecture.md',
     home: 'requirements-and-solution-design',
     kind: 'sync',
     publish: 'own',
@@ -6172,7 +6172,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'decision-records-and-design-reviews',
     title: 'Decision Records and Design Reviews',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/requirements-and-solution-design/05_Decision_Records_and_Design_Reviews.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews.md',
     home: 'requirements-and-solution-design',
     kind: 'sync',
     publish: 'own',
@@ -6180,7 +6180,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-requirements-and-design-1',
     title: 'Practise Requirements and Design',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/requirements-and-solution-design/06_Practise_Requirements_and_Design.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/practise-requirements-and-design-1.md',
     home: 'requirements-and-solution-design',
     kind: 'sync',
     publish: 'own',
@@ -6188,7 +6188,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-judgement-calls',
     title: 'Practise Judgement Calls',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/judgement-cases/01_Practise_Judgement_Calls.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/judgement-cases/practise-judgement-calls.md',
     home: 'judgement-cases',
     kind: 'sync',
     publish: 'own',
@@ -6196,7 +6196,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'etl-elt-batch-or-stream',
     title: 'ETL, ELT, Batch or Stream',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/customer-data-pipelines/01_ETL_ELT_Batch_or_Stream.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/etl-elt-batch-or-stream.md',
     home: 'customer-data-pipelines',
     kind: 'sync',
     publish: 'own',
@@ -6204,7 +6204,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'incremental-loads-and-watermarks',
     title: 'Incremental Loads and Watermarks',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/customer-data-pipelines/02_Incremental_Loads_and_Watermarks.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/incremental-loads-and-watermarks.md',
     home: 'customer-data-pipelines',
     kind: 'sync',
     publish: 'own',
@@ -6212,7 +6212,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'duplicates-and-entity-resolution',
     title: 'Duplicates and Entity Resolution',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/customer-data-pipelines/03_Duplicates_and_Entity_Resolution.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/duplicates-and-entity-resolution.md',
     home: 'customer-data-pipelines',
     kind: 'sync',
     publish: 'own',
@@ -6220,7 +6220,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'schema-drift-and-late-data',
     title: 'Schema Drift and Late Data',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/customer-data-pipelines/04_Schema_Drift_and_Late_Data.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/schema-drift-and-late-data.md',
     home: 'customer-data-pipelines',
     kind: 'sync',
     publish: 'own',
@@ -6228,7 +6228,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'backfills-while-live',
     title: 'Backfills While Live',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/customer-data-pipelines/05_Backfills_While_Live.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live.md',
     home: 'customer-data-pipelines',
     kind: 'sync',
     publish: 'own',
@@ -6236,7 +6236,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-customer-data-pipelines',
     title: 'Practise Customer Data Pipelines',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/customer-data-pipelines/06_Practise_Customer_Data_Pipelines.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/practise-customer-data-pipelines.md',
     home: 'customer-data-pipelines',
     kind: 'sync',
     publish: 'own',
@@ -6244,7 +6244,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'rules-ml-or-an-llm',
     title: 'Rules, Classical ML or an LLM',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/choosing-the-ai-approach/01_Rules_ML_or_an_LLM.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/rules-ml-or-an-llm.md',
     home: 'choosing-the-ai-approach',
     kind: 'sync',
     publish: 'own',
@@ -6252,7 +6252,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'picking-a-model-for-a-customer',
     title: 'Picking a Model for a Customer',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/choosing-the-ai-approach/02_Picking_a_Model_for_a_Customer.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/picking-a-model-for-a-customer.md',
     home: 'choosing-the-ai-approach',
     kind: 'sync',
     publish: 'own',
@@ -6260,7 +6260,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'hosted-or-open-weight',
     title: 'Hosted or Open-weight',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/choosing-the-ai-approach/03_Hosted_or_Open_Weight.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/hosted-or-open-weight.md',
     home: 'choosing-the-ai-approach',
     kind: 'sync',
     publish: 'own',
@@ -6268,7 +6268,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'self-hosted-inference-capacity',
     title: 'Self-hosted Inference Capacity',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/choosing-the-ai-approach/04_Self_Hosted_Inference_Capacity.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/self-hosted-inference-capacity.md',
     home: 'choosing-the-ai-approach',
     kind: 'sync',
     publish: 'own',
@@ -6276,7 +6276,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'prompting-rag-or-fine-tuning',
     title: 'Prompting, RAG or Fine-tuning',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/choosing-the-ai-approach/05_Prompting_RAG_or_Fine_Tuning.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/prompting-rag-or-fine-tuning.md',
     home: 'choosing-the-ai-approach',
     kind: 'sync',
     publish: 'own',
@@ -6284,7 +6284,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'workflow-or-agent',
     title: 'Workflow or Agent',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/choosing-the-ai-approach/06_Workflow_or_Agent.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/workflow-or-agent.md',
     home: 'choosing-the-ai-approach',
     kind: 'sync',
     publish: 'own',
@@ -6292,7 +6292,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-choosing-the-approach',
     title: 'Practise Choosing the Approach',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/choosing-the-ai-approach/07_Practise_Choosing_the_Approach.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/practise-choosing-the-approach.md',
     home: 'choosing-the-ai-approach',
     kind: 'sync',
     publish: 'own',
@@ -6300,7 +6300,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'inputs-as-they-really-arrive',
     title: 'Inputs as They Really Arrive',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/ai-delivery-in-customer-estates/01_Inputs_as_They_Really_Arrive.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/inputs-as-they-really-arrive.md',
     home: 'ai-delivery-in-customer-estates',
     kind: 'sync',
     publish: 'own',
@@ -6308,7 +6308,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'extraction-you-can-trust',
     title: 'Extraction You Can Trust',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/ai-delivery-in-customer-estates/02_Extraction_You_Can_Trust.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/extraction-you-can-trust.md',
     home: 'ai-delivery-in-customer-estates',
     kind: 'sync',
     publish: 'own',
@@ -6316,7 +6316,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'permissions-deletions-and-citations',
     title: 'Permissions, Deletions and Citations',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/ai-delivery-in-customer-estates/03_Permissions_Deletions_and_Citations.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/permissions-deletions-and-citations.md',
     home: 'ai-delivery-in-customer-estates',
     kind: 'sync',
     publish: 'own',
@@ -6324,7 +6324,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'agents-that-touch-business-systems',
     title: 'Agents That Touch Business Systems',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/ai-delivery-in-customer-estates/04_Agents_That_Touch_Business_Systems.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems.md',
     home: 'ai-delivery-in-customer-estates',
     kind: 'sync',
     publish: 'own',
@@ -6332,7 +6332,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'evaluating-on-the-customers-work',
     title: 'Evaluating on the Customer\'s Work',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/ai-delivery-in-customer-estates/05_Evaluating_on_the_Customers_Work.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/evaluating-on-the-customers-work.md',
     home: 'ai-delivery-in-customer-estates',
     kind: 'sync',
     publish: 'own',
@@ -6340,7 +6340,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'untrusted-content-in-customer-data',
     title: 'Untrusted Content in Customer Data',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/ai-delivery-in-customer-estates/06_Untrusted_Content_in_Customer_Data.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/untrusted-content-in-customer-data.md',
     home: 'ai-delivery-in-customer-estates',
     kind: 'sync',
     publish: 'own',
@@ -6348,7 +6348,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'voice-and-multimodal-in-operations',
     title: 'Voice and Multimodal in Operations',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/ai-delivery-in-customer-estates/07_Voice_and_Multimodal_in_Operations.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/voice-and-multimodal-in-operations.md',
     home: 'ai-delivery-in-customer-estates',
     kind: 'sync',
     publish: 'own',
@@ -6356,7 +6356,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-ai-delivery',
     title: 'Practise AI Delivery',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/ai-delivery-in-customer-estates/08_Practise_AI_Delivery.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/practise-ai-delivery.md',
     home: 'ai-delivery-in-customer-estates',
     kind: 'sync',
     publish: 'own',
@@ -6364,7 +6364,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-ai-engineering-in-the-field-1',
     title: 'Practise AI Engineering in the Field',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/ai-delivery-in-customer-estates/09_Practise_AI_Engineering_in_the_Field.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/practise-ai-engineering-in-the-field-1.md',
     home: 'ai-delivery-in-customer-estates',
     kind: 'sync',
     publish: 'own',
@@ -6372,7 +6372,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'stabilise-the-customer-first',
     title: 'Stabilise the Customer First',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/debugging-customer-environment/01_Stabilise_the_Customer_First.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/debugging-customer-environment/stabilise-the-customer-first.md',
     home: 'debugging-customer-environment',
     kind: 'sync',
     publish: 'own',
@@ -6380,7 +6380,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'build-the-change-timeline',
     title: 'Build the Change Timeline',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/debugging-customer-environment/02_Build_the_Change_Timeline.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/debugging-customer-environment/build-the-change-timeline.md',
     home: 'debugging-customer-environment',
     kind: 'sync',
     publish: 'own',
@@ -6388,7 +6388,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'isolate-the-failing-boundary',
     title: 'Isolate the Failing Boundary',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/debugging-customer-environment/03_Isolate_the_Failing_Boundary.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/debugging-customer-environment/isolate-the-failing-boundary.md',
     home: 'debugging-customer-environment',
     kind: 'sync',
     publish: 'own',
@@ -6396,7 +6396,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'collect-evidence-and-escalate',
     title: 'Collect Evidence and Escalate',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/debugging-customer-environment/04_Collect_Evidence_and_Escalate.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/debugging-customer-environment/collect-evidence-and-escalate.md',
     home: 'debugging-customer-environment',
     kind: 'sync',
     publish: 'own',
@@ -6404,7 +6404,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-debugging-customer-environment',
     title: 'Practise Debugging in the Customer\'s Environment',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/forward-deployed/debugging-customer-environment/05_Practise_Debugging_Customer_Environment.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/debugging-customer-environment/practise-debugging-customer-environment.md',
     home: 'debugging-customer-environment',
     kind: 'sync',
     publish: 'own',
@@ -6452,7 +6452,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'crm-erp-and-ticketing-systems',
     title: 'CRM, ERP and Ticketing Systems',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/connecting-enterprise-systems/01_CRM_ERP_and_Ticketing_Systems.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/crm-erp-and-ticketing-systems.md',
     home: 'connecting-enterprise-systems',
     kind: 'sync',
     publish: 'own',
@@ -6460,7 +6460,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'authenticating-as-whom',
     title: 'Authenticating as Whom',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/connecting-enterprise-systems/02_Authenticating_as_Whom.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/authenticating-as-whom.md',
     home: 'connecting-enterprise-systems',
     kind: 'sync',
     publish: 'own',
@@ -6468,7 +6468,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'legacy-feeds-soap-sftp-and-csv',
     title: 'Legacy Feeds: SOAP, SFTP and CSV',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/connecting-enterprise-systems/03_Legacy_Feeds_SOAP_SFTP_and_CSV.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/legacy-feeds-soap-sftp-and-csv.md',
     home: 'connecting-enterprise-systems',
     kind: 'sync',
     publish: 'own',
@@ -6476,7 +6476,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'rate-limits-backlogs-and-two-way-sync',
     title: 'Rate Limits, Backlogs and Two-way Sync',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/connecting-enterprise-systems/04_Rate_Limits_Backlogs_and_Two_Way_Sync.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync.md',
     home: 'connecting-enterprise-systems',
     kind: 'sync',
     publish: 'own',
@@ -6484,7 +6484,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-connecting-enterprise-systems',
     title: 'Practise Connecting Enterprise Systems',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/connecting-enterprise-systems/05_Practise_Connecting_Enterprise_Systems.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/practise-connecting-enterprise-systems.md',
     home: 'connecting-enterprise-systems',
     kind: 'sync',
     publish: 'own',
@@ -6492,7 +6492,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'designing-a-retailer-marketplace-integration',
     title: 'Designing a Retailer Marketplace Integration',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/a-worked-partner-integration/01_Designing_a_Retailer_Marketplace_Integration.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/a-worked-partner-integration/designing-a-retailer-marketplace-integration.md',
     home: 'a-worked-partner-integration',
     kind: 'sync',
     publish: 'own',
@@ -6500,7 +6500,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-integration-design-interview',
     title: 'The Integration Design Interview',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/a-worked-partner-integration/02_The_Integration_Design_Interview.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/a-worked-partner-integration/the-integration-design-interview.md',
     home: 'a-worked-partner-integration',
     kind: 'sync',
     publish: 'own',
@@ -6508,7 +6508,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-webhook-receiver',
     title: 'The Webhook Receiver',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/receiving-webhooks-safely/01_The_Webhook_Receiver.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/receiving-webhooks-safely/the-webhook-receiver.md',
     home: 'receiving-webhooks-safely',
     kind: 'sync',
     publish: 'own',
@@ -6516,7 +6516,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-receiving-webhooks',
     title: 'Practise Receiving Webhooks',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/receiving-webhooks-safely/02_Practise_Receiving_Webhooks.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/receiving-webhooks-safely/practise-receiving-webhooks.md',
     home: 'receiving-webhooks-safely',
     kind: 'sync',
     publish: 'own',
@@ -6524,7 +6524,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'how-take-homes-are-scored',
     title: 'How Take-homes Are Scored',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-take-home/take-home-assignments/01_How_Take_Homes_Are_Scored.md',
+    source: 'learn/forward-deployed-engineering/fde-take-home/take-home-assignments/how-take-homes-are-scored.md',
     home: 'take-home-assignments',
     kind: 'sync',
     publish: 'own',
@@ -6532,7 +6532,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scoping-the-brief',
     title: 'Scoping the Brief',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-take-home/take-home-assignments/02_Scoping_the_Brief.md',
+    source: 'learn/forward-deployed-engineering/fde-take-home/take-home-assignments/scoping-the-brief.md',
     home: 'take-home-assignments',
     kind: 'sync',
     publish: 'own',
@@ -6540,7 +6540,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'building-under-the-clock',
     title: 'Building Under the Clock',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-take-home/take-home-assignments/03_Building_Under_the_Clock.md',
+    source: 'learn/forward-deployed-engineering/fde-take-home/take-home-assignments/building-under-the-clock.md',
     home: 'take-home-assignments',
     kind: 'sync',
     publish: 'own',
@@ -6548,7 +6548,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'delivering-the-submission',
     title: 'Delivering the Submission',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-take-home/take-home-assignments/04_Delivering_the_Submission.md',
+    source: 'learn/forward-deployed-engineering/fde-take-home/take-home-assignments/delivering-the-submission.md',
     home: 'take-home-assignments',
     kind: 'sync',
     publish: 'own',
@@ -6556,7 +6556,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'defending-your-take-home',
     title: 'Defending Your Take-home',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-take-home/take-home-assignments/05_Defending_Your_Take_Home.md',
+    source: 'learn/forward-deployed-engineering/fde-take-home/take-home-assignments/defending-your-take-home.md',
     home: 'take-home-assignments',
     kind: 'sync',
     publish: 'own',
@@ -6564,7 +6564,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-take-home-brief-1',
     title: 'Practise Take-home Brief 1',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-take-home/take-home-assignments/06_Practise_Take_Home_Brief_1.md',
+    source: 'learn/forward-deployed-engineering/fde-take-home/take-home-assignments/practise-take-home-brief-1.md',
     home: 'take-home-assignments',
     kind: 'sync',
     publish: 'own',
@@ -6572,7 +6572,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-take-home-brief-2',
     title: 'Practise Take-home Brief 2',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-take-home/take-home-assignments/07_Practise_Take_Home_Brief_2.md',
+    source: 'learn/forward-deployed-engineering/fde-take-home/take-home-assignments/practise-take-home-brief-2.md',
     home: 'take-home-assignments',
     kind: 'sync',
     publish: 'own',
@@ -6580,7 +6580,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'an-api-partners-build-against',
     title: 'An API Partners Build Against',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/partner-apis-and-bulk-transfer/01_An_API_Partners_Build_Against.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/partner-apis-and-bulk-transfer/an-api-partners-build-against.md',
     home: 'partner-apis-and-bulk-transfer',
     kind: 'sync',
     publish: 'own',
@@ -6588,7 +6588,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'moving-large-datasets',
     title: 'Moving Large Datasets',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/partner-apis-and-bulk-transfer/02_Moving_Large_Datasets.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/partner-apis-and-bulk-transfer/moving-large-datasets.md',
     home: 'partner-apis-and-bulk-transfer',
     kind: 'sync',
     publish: 'own',
@@ -6596,7 +6596,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-partner-apis-and-bulk-transfer',
     title: 'Practise Partner APIs and Bulk Transfer',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/partner-apis-and-bulk-transfer/03_Practise_Partner_APIs_and_Bulk_Transfer.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/partner-apis-and-bulk-transfer/practise-partner-apis-and-bulk-transfer.md',
     home: 'partner-apis-and-bulk-transfer',
     kind: 'sync',
     publish: 'own',
@@ -6604,7 +6604,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'owners-before-boxes',
     title: 'Owners Before Boxes',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/framing-an-integration/01_Owners_Before_Boxes.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/framing-an-integration/owners-before-boxes.md',
     home: 'framing-an-integration',
     kind: 'sync',
     publish: 'own',
@@ -6612,7 +6612,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'choosing-the-transport',
     title: 'Choosing the Transport',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/framing-an-integration/02_Choosing_the_Transport.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/framing-an-integration/choosing-the-transport.md',
     home: 'framing-an-integration',
     kind: 'sync',
     publish: 'own',
@@ -6620,7 +6620,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-framing-an-integration',
     title: 'Practise Framing an Integration',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/framing-an-integration/03_Practise_Framing_an_Integration.md',
+    source: 'learn/forward-deployed-engineering/enterprise-integration/framing-an-integration/practise-framing-an-integration.md',
     home: 'framing-an-integration',
     kind: 'sync',
     publish: 'own',
@@ -6628,7 +6628,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'pilots-that-predict-production',
     title: 'Pilots That Predict Production',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/08_Pilots_That_Predict_Production.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/pilots-that-predict-production.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'own',
@@ -6636,7 +6636,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'handover-and-ownership',
     title: 'Handover and Ownership',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/09_Handover_and_Ownership.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/handover-and-ownership.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'own',
@@ -6644,7 +6644,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'onboarding-a-new-customer-integration',
     title: 'Onboarding a New Customer Integration',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/11_Onboarding_a_New_Customer_Integration.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/onboarding-a-new-customer-integration.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'own',
@@ -6652,7 +6652,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-pilots-and-handover',
     title: 'Practise Pilots and Handover',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/10_Practise_Pilots_and_Handover.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/practise-pilots-and-handover.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'own',
@@ -6660,7 +6660,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'training-and-champions',
     title: 'Training and Champions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.5_Adoption_and_Business_Impact/04_Training_and_Champions.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/training-and-champions.md',
     home: 'adoption-and-impact',
     kind: 'sync',
     publish: 'own',
@@ -6668,7 +6668,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'measuring-trust-and-overrides',
     title: 'Measuring Trust and Overrides',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.5_Adoption_and_Business_Impact/05_Measuring_Trust_and_Overrides.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/measuring-trust-and-overrides.md',
     home: 'adoption-and-impact',
     kind: 'sync',
     publish: 'own',
@@ -6676,7 +6676,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-adoption-and-value',
     title: 'Practise Adoption and Value',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.5_Adoption_and_Business_Impact/07_Practise_Adoption_and_Value.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/practise-adoption-and-value.md',
     home: 'adoption-and-impact',
     kind: 'sync',
     publish: 'own',
@@ -6684,7 +6684,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'reading-an-unfamiliar-codebase',
     title: 'Reading an Unfamiliar Codebase',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/working-in-customer-code/01_Reading_an_Unfamiliar_Codebase.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/reading-an-unfamiliar-codebase.md',
     home: 'working-in-customer-code',
     kind: 'sync',
     publish: 'own',
@@ -6692,7 +6692,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'choosing-the-language-and-keeping-code-maintainable',
     title: 'Choosing the Language and Keeping Code Maintainable',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/working-in-customer-code/02_Choosing_the_Language_and_Keeping_Code_Maintainable.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/choosing-the-language-and-keeping-code-maintainable.md',
     home: 'working-in-customer-code',
     kind: 'sync',
     publish: 'own',
@@ -6700,7 +6700,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'reproduce-isolate-fix',
     title: 'Reproduce, Isolate, Fix',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/working-in-customer-code/03_Reproduce_Isolate_Fix.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/reproduce-isolate-fix.md',
     home: 'working-in-customer-code',
     kind: 'sync',
     publish: 'own',
@@ -6708,7 +6708,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'data-handling-for-real-exports',
     title: 'Data Handling for Real Exports',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/working-in-customer-code/04_Data_Handling_for_Real_Exports.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/data-handling-for-real-exports.md',
     home: 'working-in-customer-code',
     kind: 'sync',
     publish: 'own',
@@ -6716,7 +6716,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'concurrency-without-surprises',
     title: 'Concurrency Without Surprises',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/working-in-customer-code/05_Concurrency_Without_Surprises.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/concurrency-without-surprises.md',
     home: 'working-in-customer-code',
     kind: 'sync',
     publish: 'own',
@@ -6724,7 +6724,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'reviewing-ai-generated-changes',
     title: 'Reviewing AI-generated Changes',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/working-in-customer-code/06_Reviewing_AI_Generated_Changes.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/reviewing-ai-generated-changes.md',
     home: 'working-in-customer-code',
     kind: 'sync',
     publish: 'own',
@@ -6732,7 +6732,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-customer-code',
     title: 'Practise Working in Customer Code',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/working-in-customer-code/07_Practise_Customer_Code.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/practise-customer-code.md',
     home: 'working-in-customer-code',
     kind: 'sync',
     publish: 'own',
@@ -6740,7 +6740,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'screens-built-around-decisions',
     title: 'Screens Built Around Decisions',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/building-for-operators/01_Screens_Built_Around_Decisions.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/screens-built-around-decisions.md',
     home: 'building-for-operators',
     kind: 'sync',
     publish: 'own',
@@ -6748,7 +6748,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'honest-async-ux',
     title: 'Honest Async Interfaces',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/building-for-operators/02_Honest_Async_Interfaces.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/honest-async-ux.md',
     home: 'building-for-operators',
     kind: 'sync',
     publish: 'own',
@@ -6756,7 +6756,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'human-review-and-approval',
     title: 'Human Review and Approval',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/building-for-operators/03_Human_Review_and_Approval.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/human-review-and-approval.md',
     home: 'building-for-operators',
     kind: 'sync',
     publish: 'own',
@@ -6764,7 +6764,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'testing-what-the-customer-will-break',
     title: 'Testing What the Customer Will Break',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/building-for-operators/04_Testing_What_the_Customer_Will_Break.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/testing-what-the-customer-will-break.md',
     home: 'building-for-operators',
     kind: 'sync',
     publish: 'own',
@@ -6772,7 +6772,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'acceptance-with-the-customer',
     title: 'Acceptance with the Customer',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/building-for-operators/05_Acceptance_with_the_Customer.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/acceptance-with-the-customer.md',
     home: 'building-for-operators',
     kind: 'sync',
     publish: 'own',
@@ -6780,7 +6780,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-building-for-operators',
     title: 'Practise Building for Operators',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/building-for-operators/06_Practise_Building_for_Operators.md',
+    source: 'learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/practise-building-for-operators.md',
     home: 'building-for-operators',
     kind: 'sync',
     publish: 'own',
@@ -6860,7 +6860,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'saas-customer-cloud-or-on-prem',
     title: 'SaaS, Customer Cloud or On-premises',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/deployment-models-and-environments/01_SaaS_Customer_Cloud_or_On_Prem.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/saas-customer-cloud-or-on-prem.md',
     home: 'deployment-models-and-environments',
     kind: 'sync',
     publish: 'own',
@@ -6868,7 +6868,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'tenancy-and-isolation',
     title: 'Tenancy and Isolation',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/deployment-models-and-environments/02_Tenancy_and_Isolation.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/tenancy-and-isolation.md',
     home: 'deployment-models-and-environments',
     kind: 'sync',
     publish: 'own',
@@ -6876,7 +6876,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'disconnected-and-hybrid-installs',
     title: 'Disconnected and Hybrid Installs',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/deployment-models-and-environments/03_Disconnected_and_Hybrid_Installs.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/disconnected-and-hybrid-installs.md',
     home: 'deployment-models-and-environments',
     kind: 'sync',
     publish: 'own',
@@ -6884,7 +6884,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'linux-processes-permissions-and-limits',
     title: 'Linux Processes, Permissions and Limits',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/deployment-models-and-environments/04_Linux_Processes_Permissions_and_Limits.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/linux-processes-permissions-and-limits.md',
     home: 'deployment-models-and-environments',
     kind: 'sync',
     publish: 'own',
@@ -6892,7 +6892,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'containers-and-persistent-data',
     title: 'Containers and Persistent Data',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/deployment-models-and-environments/05_Containers_and_Persistent_Data.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/containers-and-persistent-data.md',
     home: 'deployment-models-and-environments',
     kind: 'sync',
     publish: 'own',
@@ -6900,7 +6900,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'config-compute-and-kubernetes-choices',
     title: 'Config, Compute and Kubernetes Choices',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/deployment-models-and-environments/06_Config_Compute_and_Kubernetes_Choices.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices.md',
     home: 'deployment-models-and-environments',
     kind: 'sync',
     publish: 'own',
@@ -6908,7 +6908,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-deployment-models',
     title: 'Practise Deployment Models',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/deployment-models-and-environments/07_Practise_Deployment_Models.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/practise-deployment-models.md',
     home: 'deployment-models-and-environments',
     kind: 'sync',
     publish: 'own',
@@ -6916,7 +6916,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'following-a-request-through-the-network',
     title: 'Following a Request Through the Network',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/networks-and-identity/01_Following_a_Request_Through_the_Network.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/networks-and-identity/following-a-request-through-the-network.md',
     home: 'networks-and-identity',
     kind: 'sync',
     publish: 'own',
@@ -6924,7 +6924,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'sso-oidc-and-tokens',
     title: 'SSO, OIDC and Tokens',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/networks-and-identity/02_SSO_OIDC_and_Tokens.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/networks-and-identity/sso-oidc-and-tokens.md',
     home: 'networks-and-identity',
     kind: 'sync',
     publish: 'own',
@@ -6932,7 +6932,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'service-accounts-and-least-privilege',
     title: 'Service Accounts and Least Privilege',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/networks-and-identity/03_Service_Accounts_and_Least_Privilege.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/networks-and-identity/service-accounts-and-least-privilege.md',
     home: 'networks-and-identity',
     kind: 'sync',
     publish: 'own',
@@ -6940,7 +6940,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'secrets-and-leaks',
     title: 'Secrets and Leaks',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/networks-and-identity/04_Secrets_and_Leaks.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/networks-and-identity/secrets-and-leaks.md',
     home: 'networks-and-identity',
     kind: 'sync',
     publish: 'own',
@@ -6948,7 +6948,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-networks-and-identity',
     title: 'Practise Networks and Identity',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/networks-and-identity/05_Practise_Networks_and_Identity.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/networks-and-identity/practise-networks-and-identity.md',
     home: 'networks-and-identity',
     kind: 'sync',
     publish: 'own',
@@ -6956,7 +6956,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'threat-modelling-a-deployment',
     title: 'Threat Modelling a Deployment',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/security-reviews-and-compliance/01_Threat_Modelling_a_Deployment.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/security-reviews-and-compliance/threat-modelling-a-deployment.md',
     home: 'security-reviews-and-compliance',
     kind: 'sync',
     publish: 'own',
@@ -6964,7 +6964,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'encryption-keys-and-audit-evidence',
     title: 'Encryption, Keys and Audit Evidence',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/security-reviews-and-compliance/02_Encryption_Keys_and_Audit_Evidence.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/security-reviews-and-compliance/encryption-keys-and-audit-evidence.md',
     home: 'security-reviews-and-compliance',
     kind: 'sync',
     publish: 'own',
@@ -6972,7 +6972,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'residency-retention-and-deletion',
     title: 'Residency, Retention and Deletion',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/security-reviews-and-compliance/03_Residency_Retention_and_Deletion.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/security-reviews-and-compliance/residency-retention-and-deletion.md',
     home: 'security-reviews-and-compliance',
     kind: 'sync',
     publish: 'own',
@@ -6980,7 +6980,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-the-security-review',
     title: 'Practise the Security Review',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/security-reviews-and-compliance/04_Practise_the_Security_Review.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/security-reviews-and-compliance/practise-the-security-review.md',
     home: 'security-reviews-and-compliance',
     kind: 'sync',
     publish: 'own',
@@ -6988,7 +6988,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'builds-you-can-reproduce-and-promote',
     title: 'Builds You Can Reproduce and Promote',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/releases-cutover-and-recovery/01_Builds_You_Can_Reproduce_and_Promote.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/builds-you-can-reproduce-and-promote.md',
     home: 'releases-cutover-and-recovery',
     kind: 'sync',
     publish: 'own',
@@ -6996,7 +6996,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'safe-rollouts',
     title: 'Safe Rollouts',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/releases-cutover-and-recovery/02_Safe_Rollouts.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/safe-rollouts.md',
     home: 'releases-cutover-and-recovery',
     kind: 'sync',
     publish: 'own',
@@ -7004,7 +7004,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'migrating-live-data',
     title: 'Migrating Live Data',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/releases-cutover-and-recovery/03_Migrating_Live_Data.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/migrating-live-data.md',
     home: 'releases-cutover-and-recovery',
     kind: 'sync',
     publish: 'own',
@@ -7012,7 +7012,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'cutover-and-rollback-decisions',
     title: 'Cutover and Rollback Decisions',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/releases-cutover-and-recovery/04_Cutover_and_Rollback_Decisions.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/cutover-and-rollback-decisions.md',
     home: 'releases-cutover-and-recovery',
     kind: 'sync',
     publish: 'own',
@@ -7020,7 +7020,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'backups-rto-rpo-and-restore-drills',
     title: 'Backups, RTO, RPO and Restore Drills',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/releases-cutover-and-recovery/05_Backups_RTO_RPO_and_Restore_Drills.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills.md',
     home: 'releases-cutover-and-recovery',
     kind: 'sync',
     publish: 'own',
@@ -7028,7 +7028,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-releases-and-cutover',
     title: 'Practise Releases and Cutover',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/releases-cutover-and-recovery/06_Practise_Releases_and_Cutover.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/practise-releases-and-cutover.md',
     home: 'releases-cutover-and-recovery',
     kind: 'sync',
     publish: 'own',
@@ -7036,7 +7036,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'telemetry-the-customer-can-use',
     title: 'Telemetry the Customer Can Use',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/operating-after-go-live/01_Telemetry_the_Customer_Can_Use.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/operating-after-go-live/telemetry-the-customer-can-use.md',
     home: 'operating-after-go-live',
     kind: 'sync',
     publish: 'own',
@@ -7044,7 +7044,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'slos-and-alerts-that-match-impact',
     title: 'SLOs and Alerts that Match Impact',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/operating-after-go-live/02_SLOs_and_Alerts_That_Match_Impact.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/operating-after-go-live/slos-and-alerts-that-match-impact.md',
     home: 'operating-after-go-live',
     kind: 'sync',
     publish: 'own',
@@ -7052,7 +7052,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'incidents-with-a-customer-watching',
     title: 'Incidents with a Customer Watching',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/operating-after-go-live/03_Incidents_With_a_Customer_Watching.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/operating-after-go-live/incidents-with-a-customer-watching.md',
     home: 'operating-after-go-live',
     kind: 'sync',
     publish: 'own',
@@ -7060,7 +7060,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'maintenance-and-drift',
     title: 'Maintenance and Drift',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/operating-after-go-live/04_Maintenance_and_Drift.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/operating-after-go-live/maintenance-and-drift.md',
     home: 'operating-after-go-live',
     kind: 'sync',
     publish: 'own',
@@ -7068,7 +7068,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-operating-after-go-live',
     title: 'Practise Operating After Go-live',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/operating-after-go-live/05_Practise_Operating_After_Go_Live.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/operating-after-go-live/practise-operating-after-go-live.md',
     home: 'operating-after-go-live',
     kind: 'sync',
     publish: 'own',
@@ -7076,7 +7076,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'recovering-half-finished-work',
     title: 'Recovering Half-finished Work',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/reliability-performance-and-cost/01_Recovering_Half_Finished_Work.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/recovering-half-finished-work.md',
     home: 'reliability-performance-and-cost',
     kind: 'sync',
     publish: 'own',
@@ -7084,7 +7084,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'latency-queues-and-load-tests',
     title: 'Latency, Queues and Load Tests',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/reliability-performance-and-cost/02_Latency_Queues_and_Load_Tests.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/latency-queues-and-load-tests.md',
     home: 'reliability-performance-and-cost',
     kind: 'sync',
     publish: 'own',
@@ -7092,7 +7092,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'finding-the-real-bottleneck',
     title: 'Finding the Real Bottleneck',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/reliability-performance-and-cost/03_Finding_the_Real_Bottleneck.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/finding-the-real-bottleneck.md',
     home: 'reliability-performance-and-cost',
     kind: 'sync',
     publish: 'own',
@@ -7100,7 +7100,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ai-cost-per-successful-task',
     title: 'AI Cost Per Successful Task',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/reliability-performance-and-cost/04_AI_Cost_per_Successful_Task.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/ai-cost-per-successful-task.md',
     home: 'reliability-performance-and-cost',
     kind: 'sync',
     publish: 'own',
@@ -7108,7 +7108,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-reliability-performance-and-cost-1',
     title: 'Practise Reliability, Performance and Cost',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/reliability-performance-and-cost/05_Practise_Reliability_Performance_and_Cost_1.md',
+    source: 'learn/forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/practise-reliability-performance-and-cost-1.md',
     home: 'reliability-performance-and-cost',
     kind: 'sync',
     publish: 'own',
@@ -7116,7 +7116,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'reusable-need-or-one-off',
     title: 'Reusable Need or One-Off',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/field-to-product/01_Reusable_Need_or_One_Off.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/field-to-product/reusable-need-or-one-off.md',
     home: 'field-to-product',
     kind: 'sync',
     publish: 'own',
@@ -7124,7 +7124,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'configure-template-or-custom',
     title: 'Configure, Template or Custom',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/field-to-product/02_Configure_Template_or_Custom.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/field-to-product/configure-template-or-custom.md',
     home: 'field-to-product',
     kind: 'sync',
     publish: 'own',
@@ -7132,7 +7132,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'capacity-and-cross-team-delivery',
     title: 'Capacity and Cross-Team Delivery',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/field-to-product/03_Capacity_and_Cross_Team_Delivery.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/field-to-product/capacity-and-cross-team-delivery.md',
     home: 'field-to-product',
     kind: 'sync',
     publish: 'own',
@@ -7140,7 +7140,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-field-to-product',
     title: 'Practise From One Customer to Many',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/field-to-product/04_Practise_From_One_Customer_to_Many.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/field-to-product/practise-field-to-product.md',
     home: 'field-to-product',
     kind: 'sync',
     publish: 'own',
@@ -7148,7 +7148,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'beyond-one-engagement',
     title: 'Beyond One Engagement',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/staff-fde-leadership/01_Beyond_One_Engagement.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/staff-fde-leadership/beyond-one-engagement.md',
     home: 'staff-fde-leadership',
     kind: 'sync',
     publish: 'own',
@@ -7156,7 +7156,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'growing-other-fdes',
     title: 'Growing Other FDEs',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/staff-fde-leadership/02_Growing_Other_FDEs.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/staff-fde-leadership/growing-other-fdes.md',
     home: 'staff-fde-leadership',
     kind: 'sync',
     publish: 'own',
@@ -7164,7 +7164,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'platform-investment-from-field-evidence',
     title: 'Platform Investment from Field Evidence',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/staff-fde-leadership/03_Platform_Investment_from_Field_Evidence.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/staff-fde-leadership/platform-investment-from-field-evidence.md',
     home: 'staff-fde-leadership',
     kind: 'sync',
     publish: 'own',
@@ -7172,7 +7172,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'career-growth-from-fde-to-staff',
     title: 'Career Growth from FDE to Staff',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/staff-fde-leadership/04_Career_Growth_from_FDE_to_Staff.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/staff-fde-leadership/career-growth-from-fde-to-staff.md',
     home: 'staff-fde-leadership',
     kind: 'sync',
     publish: 'own',
@@ -7180,7 +7180,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-staff-questions',
     title: 'Practise Staff Questions',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/staff-fde-leadership/05_Practise_Staff_Questions.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/staff-fde-leadership/practise-staff-questions.md',
     home: 'staff-fde-leadership',
     kind: 'sync',
     publish: 'own',
@@ -7188,7 +7188,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'one-design-three-audiences',
     title: 'One Design, Three Audiences',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/stakeholder-communication/01_One_Design_Three_Audiences.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/one-design-three-audiences.md',
     home: 'stakeholder-communication',
     kind: 'sync',
     publish: 'own',
@@ -7196,7 +7196,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'workshops-and-reviews-that-decide',
     title: 'Workshops and Reviews that Decide',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/stakeholder-communication/02_Workshops_and_Reviews_That_Decide.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/workshops-and-reviews-that-decide.md',
     home: 'stakeholder-communication',
     kind: 'sync',
     publish: 'own',
@@ -7204,7 +7204,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'demos-that-tell-the-truth',
     title: 'Demos that Tell the Truth',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/stakeholder-communication/03_Demos_That_Tell_the_Truth.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/demos-that-tell-the-truth.md',
     home: 'stakeholder-communication',
     kind: 'sync',
     publish: 'own',
@@ -7212,7 +7212,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'updates-decision-notes-and-bad-news',
     title: 'Updates, Decision Notes and Bad News',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/stakeholder-communication/04_Updates_Decision_Notes_and_Bad_News.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/updates-decision-notes-and-bad-news.md',
     home: 'stakeholder-communication',
     kind: 'sync',
     publish: 'own',
@@ -7220,7 +7220,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'negotiating-scope-and-deadlines',
     title: 'Negotiating Scope and Deadlines',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/stakeholder-communication/05_Negotiating_Scope_and_Deadlines.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/negotiating-scope-and-deadlines.md',
     home: 'stakeholder-communication',
     kind: 'sync',
     publish: 'own',
@@ -7228,7 +7228,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-stakeholder-communication',
     title: 'Practise Stakeholder Communication',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-in-the-field/stakeholder-communication/06_Practise_Stakeholder_Communication.md',
+    source: 'learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/practise-stakeholder-communication.md',
     home: 'stakeholder-communication',
     kind: 'sync',
     publish: 'own',
@@ -7236,7 +7236,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-vague-ai-for-operations-request',
     title: 'The Vague AI for Operations Request',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/01_The_Vague_AI_for_Operations_Request.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/the-vague-ai-for-operations-request.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7244,7 +7244,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'three-systems-one-customer',
     title: 'Three Systems, One Customer',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/02_Three_Systems_One_Customer.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/three-systems-one-customer.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7252,7 +7252,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'spreadsheets-to-an-approvals-app',
     title: 'Spreadsheets to an Approvals App',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/03_Spreadsheets_to_an_Approvals_App.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/spreadsheets-to-an-approvals-app.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7260,7 +7260,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'a-permission-aware-knowledge-assistant',
     title: 'A Permission-aware Knowledge Assistant',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/04_A_Permission_Aware_Knowledge_Assistant.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/a-permission-aware-knowledge-assistant.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7268,7 +7268,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'an-agent-that-changes-accounts',
     title: 'An Agent That Changes Accounts',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/05_An_Agent_That_Changes_Accounts.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/an-agent-that-changes-accounts.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7276,7 +7276,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'shipping-into-a-locked-down-network',
     title: 'Shipping Into a Locked-down Network',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/06_Shipping_Into_a_Locked_Down_Network.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/shipping-into-a-locked-down-network.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7284,7 +7284,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-incident-with-two-suspects',
     title: 'The Incident with Two Suspects',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/07_The_Incident_With_Two_Suspects.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/the-incident-with-two-suspects.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7292,7 +7292,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'prototype-to-production',
     title: 'Prototype to Production',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/08_Prototype_to_Production.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/prototype-to-production.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7300,7 +7300,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-live-migration-cutover',
     title: 'The Live Migration Cutover',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/09_The_Live_Migration_Cutover.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/the-live-migration-cutover.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7308,7 +7308,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-deployment-users-avoid',
     title: 'The Deployment Users Avoid',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/10_The_Deployment_Users_Avoid.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/the-deployment-users-avoid.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7316,7 +7316,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'one-platform-many-customers',
     title: 'One Platform, Many Customers',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/11_One_Platform_Many_Customers.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/one-platform-many-customers.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7324,7 +7324,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-engagement-that-is-failing',
     title: 'The Engagement That Is Failing',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/12_The_Engagement_That_Is_Failing.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/the-engagement-that-is-failing.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7332,7 +7332,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'a-six-week-support-assistant',
     title: 'A Six-week Support Assistant',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/13_A_Six_Week_Support_Assistant.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/a-six-week-support-assistant.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7340,7 +7340,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'document-processing-in-a-legacy-estate',
     title: 'Document Processing in a Legacy Estate',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/14_Document_Processing_in_a_Legacy_Estate.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/document-processing-in-a-legacy-estate.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7348,7 +7348,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'defending-your-engagement-in-the-interview',
     title: 'Defending Your Engagement in the Interview',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/end-to-end-engagements/15_Defending_Your_Engagement_in_the_Interview.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/end-to-end-engagements/defending-your-engagement-in-the-interview.md',
     home: 'end-to-end-engagements',
     kind: 'sync',
     publish: 'own',
@@ -7356,7 +7356,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-case-drills-1',
     title: 'Practise Case Drills',
-    source: '05_FDE_Delivery_and_Scoping/FDE_Track/fde-case-drills/case-drills/01_Practise_Case_Drills_1.md',
+    source: 'learn/forward-deployed-engineering/fde-case-drills/case-drills/practise-case-drills-1.md',
     home: 'case-drills',
     kind: 'sync',
     publish: 'own',
@@ -7364,7 +7364,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'telling-a-delivery-story-in-six-stages',
     title: 'Telling a Delivery Story in Six Stages',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/01_Telling_a_Delivery_Story_in_Six_Stages.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/telling-a-delivery-story-in-six-stages.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'own',
@@ -7372,7 +7372,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'delivery-as-a-repeatable-process',
     title: 'Delivery as a Repeatable Process',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/02_Delivery_as_a_Repeatable_Process.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/delivery-as-a-repeatable-process.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'credited',
@@ -7382,7 +7382,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'role-gated-stage-gates',
     title: 'Role-Gated Stage Gates',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/03_Role_Gated_Stage_Gates.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/role-gated-stage-gates.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'credited',
@@ -7392,7 +7392,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'risk-checks-and-delivery-metrics',
     title: 'Risk Checks and Delivery Metrics',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/04_Risk_Checks_and_Delivery_Metrics.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/risk-checks-and-delivery-metrics.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'credited',
@@ -7402,7 +7402,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'securing-the-delivery-process',
     title: 'Securing the Delivery Process',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/05_Securing_the_Delivery_Process.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/securing-the-delivery-process.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'own',
@@ -7410,7 +7410,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'cross-team-ownership-and-cadence',
     title: 'Cross-Team Ownership and Cadence',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/06_Cross_Team_Ownership_and_Cadence.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/cross-team-ownership-and-cadence.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'own',
@@ -7418,7 +7418,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-the-two-week-delivery-round',
     title: 'Practise the Two-Week Delivery Round',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/07_Practise_the_Two_Week_Delivery_Round.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/practise-the-two-week-delivery-round.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'credited',
@@ -7428,7 +7428,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'rolling-out-with-a-way-back',
     title: 'Rolling Out With a Way Back',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.5_Adoption_and_Business_Impact/01_Rolling_Out_With_a_Way_Back.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/rolling-out-with-a-way-back.md',
     home: 'adoption-and-impact',
     kind: 'sync',
     publish: 'credited',
@@ -7438,7 +7438,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'proving-business-impact',
     title: 'Proving Business Impact',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.5_Adoption_and_Business_Impact/02_Proving_Business_Impact.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/proving-business-impact.md',
     home: 'adoption-and-impact',
     kind: 'sync',
     publish: 'credited',
@@ -7448,7 +7448,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'diagnosing-low-adoption',
     title: 'Diagnosing Low Adoption',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T6.5_Adoption_and_Business_Impact/03_Diagnosing_Low_Adoption.md',
+    source: 'learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/diagnosing-low-adoption.md',
     home: 'adoption-and-impact',
     kind: 'sync',
     publish: 'own',
@@ -7456,7 +7456,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scoping-an-fde-project-complete-guide',
     title: 'Scoping an FDE Project, End to End: A Beginner\'s Guide',
-    source: '05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Complete-Guide.md',
+    source: 'archive/retired-sources/05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Complete-Guide.md',
     home: 'scoping-an-fde-project',
     kind: 'sync',
     publish: 'excluded',
@@ -7464,7 +7464,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scoping-roll-out-and-prove-the-result',
     title: 'Roll Out, Operate, and Prove the Result',
-    source: '05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Complete-Guide.md',
+    source: 'archive/retired-sources/05_FDE_Delivery_and_Scoping/Scoping_An_FDE_Project/Scoping-an-FDE-Project-Complete-Guide.md',
     home: 'adoption-and-impact',
     kind: 'sync',
     publish: 'excluded',
@@ -7472,7 +7472,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'readme',
     title: 'FDE Delivery Framework: Scoping to Production',
-    source: '05_FDE_Delivery_and_Scoping/Delivery_Framework/README.md',
+    source: 'archive/retired-sources/05_FDE_Delivery_and_Scoping/Delivery_Framework/README.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'excluded',
@@ -7480,7 +7480,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'theory',
     title: 'Delivery Framework — Theory',
-    source: '05_FDE_Delivery_and_Scoping/Delivery_Framework/docs/01-theory.md',
+    source: 'archive/retired-sources/05_FDE_Delivery_and_Scoping/Delivery_Framework/docs/01-theory.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'excluded',
@@ -7488,7 +7488,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'architecture-end-to-end',
     title: 'End-to-End Architecture',
-    source: '05_FDE_Delivery_and_Scoping/Delivery_Framework/docs/02-architecture-end-to-end.md',
+    source: 'archive/retired-sources/05_FDE_Delivery_and_Scoping/Delivery_Framework/docs/02-architecture-end-to-end.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'excluded',
@@ -7496,7 +7496,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'security-gate-depth-and-tenant-scale',
     title: 'What a security gate should actually verify, and what "one engagement at a time" hides',
-    source: '05_FDE_Delivery_and_Scoping/Delivery_Framework/docs/05-security-gate-depth-and-tenant-scale.md',
+    source: 'archive/retired-sources/05_FDE_Delivery_and_Scoping/Delivery_Framework/docs/05-security-gate-depth-and-tenant-scale.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'excluded',
@@ -7504,7 +7504,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'interview-script',
     title: 'Whiteboard Script — Scoping Doc to Deployed Agent in Under 2 Weeks',
-    source: '05_FDE_Delivery_and_Scoping/Delivery_Framework/INTERVIEW_SCRIPT.md',
+    source: 'archive/retired-sources/05_FDE_Delivery_and_Scoping/Delivery_Framework/INTERVIEW_SCRIPT.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'excluded',
@@ -7512,7 +7512,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'end-to-end-ai-delivery-six-stages',
     title: 'End-to-End AI Delivery in Six Stages',
-    source: '01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/02_End_To_End_AI_Delivery_Six_Stages.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/02_End_To_End_AI_Delivery_Six_Stages.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'excluded',
@@ -7520,7 +7520,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'scoping-to-production-in-two-weeks',
     title: 'Scoping Doc to Production in Two Weeks',
-    source: '01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/03_Scoping_To_Production_In_Two_Weeks.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/03_Scoping_To_Production_In_Two_Weeks.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'excluded',
@@ -7528,7 +7528,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'gates-risks-metrics',
     title: 'Gates, Risks and Metrics',
-    source: '01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/04_Gates_Risks_Metrics.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/04_Gates_Risks_Metrics.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'excluded',
@@ -7536,7 +7536,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'cross-team-collaboration',
     title: 'Cross-Team Collaboration',
-    source: '01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/05_Cross_Team_Collaboration.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/10_FDE_Delivery_Operating_Model/05_Cross_Team_Collaboration.md',
     home: 'delivery-stages-and-gates',
     kind: 'sync',
     publish: 'excluded',

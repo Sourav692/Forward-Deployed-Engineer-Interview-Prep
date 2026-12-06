@@ -127,7 +127,7 @@ The two directions need two stores:
 
 *Table 2: The inbound and outbound records. The first stops you applying a repeat. The second stops you causing one.*
 
-Ordering is a separate problem. A repeated event and an out-of-order event need different fixes. [Recovering half-finished work](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/reliability-performance-and-cost/01_Recovering_Half_Finished_Work.md) covers version checks, and the next lesson covers ordering per entity. Webhook signatures and freshness checks are in [the webhook receiver](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/receiving-webhooks-safely/01_The_Webhook_Receiver.md).
+Ordering is a separate problem. A repeated event and an out-of-order event need different fixes. [Recovering half-finished work](../../../forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/recovering-half-finished-work.md) covers version checks, and the next lesson covers ordering per entity. Webhook signatures and freshness checks are in [the webhook receiver](../../../forward-deployed-engineering/enterprise-integration/receiving-webhooks-safely/the-webhook-receiver.md).
 
 Go deeper on idempotency keys inside one workflow in [durability and idempotency](../../../production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md), and on a scoped key for an API's own clients in [build the MVP: learn and design](../../../../01_Concept_Tutorials/AI_System_Design_Course/01_mvp/02_learn_and_design.md). When to retry at all is in [retries and fallbacks](../../../production-ai-engineering/production-ai/robust-agents/retries-and-fallbacks.md).
 

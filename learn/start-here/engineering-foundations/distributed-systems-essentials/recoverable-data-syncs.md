@@ -59,7 +59,7 @@ flowchart LR
 
 *Figure 1: A recoverable sync. Four paths feed one processor, and reconciliation checks the result against the source.*
 
-Running a backfill alongside the live load needs a clear boundary so the two never write the same records. That is taught in [backfills while live](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/customer-data-pipelines/05_Backfills_While_Live.md). Connector choices for each enterprise system, including file feeds and rate limits, are in [connecting enterprise systems](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/connecting-enterprise-systems/01_CRM_ERP_and_Ticketing_Systems.md). Choosing between webhooks, polling and REST at a partner's boundary is in [choosing the transport](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/framing-an-integration/02_Choosing_the_Transport.md).
+Running a backfill alongside the live load needs a clear boundary so the two never write the same records. That is taught in [backfills while live](../../../forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live.md). Connector choices for each enterprise system, including file feeds and rate limits, are in [connecting enterprise systems](../../../forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/crm-erp-and-ticketing-systems.md). Choosing between webhooks, polling and REST at a partner's boundary is in [choosing the transport](../../../forward-deployed-engineering/enterprise-integration/framing-an-integration/choosing-the-transport.md).
 
 ## Incremental reads and change data capture
 
@@ -75,7 +75,7 @@ An **incremental read** asks the source for records changed since a saved point.
 
 Lowick's billing system was a vendor's software as a service, with no database access. Lowick added a five-minute incremental read by modified time, using the pair cursor and the overlap. It would have caught the Sunday gap within five minutes of the sender's maintenance ending.
 
-Sizing the overlap, pages that end inside a tied second and the changes a cursor never sees are taught in [incremental loads and watermarks](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/customer-data-pipelines/02_Incremental_Loads_and_Watermarks.md). Moving a whole live database to a new system with a bulk copy and change capture is [migrating live data](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/fde-deploying-in-the-estate/releases-cutover-and-recovery/03_Migrating_Live_Data.md).
+Sizing the overlap, pages that end inside a tied second and the changes a cursor never sees are taught in [incremental loads and watermarks](../../../forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/incremental-loads-and-watermarks.md). Moving a whole live database to a new system with a bulk copy and change capture is [migrating live data](../../../forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/migrating-live-data.md).
 
 ## Checkpoints advance only after commit
 
@@ -121,7 +121,7 @@ One processor means one set of rules to test. Two code paths drift apart, and th
 
 ## Limits of this lesson
 
-- **One-way sync.** Two systems that both edit the same record need field ownership and conflict rules, taught in [rate limits, backlogs and two-way sync](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/connecting-enterprise-systems/04_Rate_Limits_Backlogs_and_Two_Way_Sync.md).
+- **One-way sync.** Two systems that both edit the same record need field ownership and conflict rules, taught in [rate limits, backlogs and two-way sync](../../../forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync.md).
 - **Source access decides the method.** CDC needs database access. Many vendor systems offer only an API with a modified-time filter.
 - **Fictional data.** Lowick Energy, its vendor and the figures are illustrative.
 

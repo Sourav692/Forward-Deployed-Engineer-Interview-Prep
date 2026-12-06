@@ -129,7 +129,7 @@ The client can learn about progress in three ways:
 
 *Table 3: Three ways to report job progress. Many APIs offer polling as the baseline and add one of the others.*
 
-The operator's screen is in [honest async interfaces](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/fde-building-in-the-estate/building-for-operators/02_Honest_Async_Interfaces.md).
+The operator's screen is in [honest async interfaces](../../../forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/honest-async-ux.md).
 
 ## When a stream drops halfway
 

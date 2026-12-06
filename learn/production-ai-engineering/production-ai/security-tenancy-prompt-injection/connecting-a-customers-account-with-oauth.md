@@ -66,7 +66,7 @@ sequenceDiagram
 
 ## Check Scopes Against the Grant
 
-A **scope** limits what a token may do. Request the fewest scopes the feature needs. The [authenticating as whom](../../../../05_FDE_Delivery_and_Scoping/FDE_Track/enterprise-integration/connecting-enterprise-systems/02_Authenticating_as_Whom.md) lesson covers choosing scopes and choosing between a user's identity and a service account. This section covers the step teams skip: checking what was granted.
+A **scope** limits what a token may do. Request the fewest scopes the feature needs. The [authenticating as whom](../../../forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/authenticating-as-whom.md) lesson covers choosing scopes and choosing between a user's identity and a service account. This section covers the step teams skip: checking what was granted.
 
 The user or an administrator can grant fewer scopes than you requested. Some consent screens let the user untick a permission. Some organisations block certain scopes by policy. The OAuth specification requires the token response to list the granted scopes whenever they differ from the request. If your code assumes the request was granted in full, the first sign of a narrower grant is a permission error deep inside a sync job.
 

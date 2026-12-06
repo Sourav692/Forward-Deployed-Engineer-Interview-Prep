@@ -124,4 +124,4 @@ The panel is checking three things. Does your spoken answer match what you wrote
 
 Before the call, reread your submission, prepare a one-line answer for each risk, and bring your open questions. The follow-up is often the right moment to ask them.
 
-For a coded take-home, the [take-home assignments](../../05_FDE_Delivery_and_Scoping/FDE_Track/fde-take-home/take-home-assignments/01_How_Take_Homes_Are_Scored.md) module covers scoping, building and delivering it, and [defending your take-home](../../05_FDE_Delivery_and_Scoping/FDE_Track/fde-take-home/take-home-assignments/05_Defending_Your_Take_Home.md) covers its follow-up session.
+For a coded take-home, the [take-home assignments](../../learn/forward-deployed-engineering/fde-take-home/take-home-assignments/how-take-homes-are-scored.md) module covers scoping, building and delivering it, and [defending your take-home](../../learn/forward-deployed-engineering/fde-take-home/take-home-assignments/defending-your-take-home.md) covers its follow-up session.
