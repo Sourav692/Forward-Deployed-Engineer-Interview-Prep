@@ -13,6 +13,11 @@
 > - **Estimate** the memory an index needs from its row count, dimension and dtype.
 > - **Diagnose** a mean that silently skips failed evaluation runs.
 
+```guide
+src: /guides/rag/ai-engineering-foundations/python-and-data-toolkit-refresher/numpy-pandas-and-matplotlib.html
+title: NumPy, pandas and Matplotlib
+```
+
 A teammate tests a cosine-similarity function on three toy chunks, sees sensible scores, and ships it. On the real index it either crashes or, on the toy data, quietly ranks the wrong chunk first. Both outcomes come from one missing argument. This page explains the array and table habits that catch it.
 
 A **NumPy array** holds numbers of one dtype in a fixed shape. Arithmetic then runs on the whole array in compiled code instead of a Python loop. Notebook 03a covers creation (`np.array`, `np.zeros`, `np.arange`, `np.linspace`), indexing and boolean masks, `reshape` and `.T`, ufuncs, aggregation along an `axis`, broadcasting, `@` for matrix products and `np.linalg`. Retrieval code uses a handful of these on one object: the embedding matrix.

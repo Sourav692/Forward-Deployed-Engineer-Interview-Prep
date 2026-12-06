@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instruction tuning — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How a prompt template turns request and response pairs into training text, and why the serving prompt has to match it: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Fine-Tuning &amp; Model Adaptation</span><span class="c-wide">/</span><span class="c-wide">T14.1 Fine-Tuning &amp; Model Adaptation</span><span class="c-wide">/</span><span>Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T14.1 · Lesson 3</div>
+    <h1>Instruction tuning</h1>
+    <p class="standfirst">A prompt template turns each request and response into training text, and the serving prompt has to match that text exactly. This guide follows an Alpaca row into one line of training data, shows how training and serving drift apart, and gives the three rules that keep them in step.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T14 Fine-Tuning &amp; Model Adaptation</b></span>
+      <span>Module <b>T14.1 Fine-Tuning &amp; Model Adaptation</b></span>
+      <span>Data <b>tatsu-lab/alpaca, lamini_docs</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A model learns the <em>exact surface form</em> of its training text. Write <em>one template in code</em>, import it in the data script and the serving code, and mark where the answer starts and ends.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Training and serving</a>
+      <a href="#s3"><span class="n">03</span> Hydrating a row</a>
+      <a href="#s4"><span class="n">04</span> The template at inference</a>
+      <a href="#s5"><span class="n">05</span> Planted drift and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: answers that begin mid-sentence</h2></div>
+        <p>Lesson 2 of T14.1 stored each example as a prompt field and an answer field. What sits between and around those fields, the headers, blank lines and end marker, is the part this lesson is about.</p>
+        <div class="callout blue">
+          <span class="lbl">The scenario</span>
+          <p>A Larkspur engineer fine-tunes on rows that read <code>### Question:</code> … <code>### Answer:</code> and then serves the bare customer question. The answers start mid-sentence.</p>
+        </div>
+        <p>It is the same <strong>format mismatch</strong> the Llama 2 chat model showed in lesson 1 of T14.1 without its <code>[INST]</code> wrapper, when it finished the user’s sentence (“on command.”) before answering. Nothing errors. The model is doing exactly what its training text taught it.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you turn request and response pairs into training text, and how do you guarantee that the prompt sent in production has the same shape as the text the model was trained on?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves of one contract: training text and serving prompt</h2></div>
+        <p><strong>Instruction tuning is fine-tuning on pairs of a request and a good response.</strong> It is the first step that turned the base Llama 2 of lesson 1 into the chat model. What it teaches is a pattern: text shaped like a request is followed by text shaped like an answer, and then the answer ends.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Training side</span>
+            <h3>Hydrate each row into training text</h3>
+            <ul>
+              <li>A <strong>prompt template</strong> turns each request and response into text.</li>
+              <li>Filling a template with a row’s values is what the notebook calls <strong>hydrating</strong> the prompt.</li>
+              <li>The row’s <code>input</code> field picks which template to use.</li>
+              <li>Each hydrated row becomes one JSON line.</li>
+            </ul>
+            <p class="fitline">Decides: <b>the shape the model learns</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Serving side</span>
+            <h3>Send a prompt in the same shape</h3>
+            <ul>
+              <li>The model learns the exact surface form of its training text.</li>
+              <li>The prompt at inference has to match it.</li>
+              <li>When it does not, the lesson calls it <strong>template drift</strong>.</li>
+              <li>An end token tells the model, and your decoder, that the answer is over.</li>
+            </ul>
+            <p class="fitline">Decides: <b>whether the model sees a familiar shape</b>.</p>
+          </div>
+        </div>
+        <h3>The fields of an Alpaca row</h3>
+        <p>The notebook streams the first five rows of <code>tatsu-lab/alpaca</code>, an instruction dataset where every row has three fields:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Field</th><th>Holds</th><th>In the five rows shown</th></tr></thead>
+          <tbody>
+            <tr><td><code>instruction</code></td><td>The request</td><td>Five different tasks, from “Give three tips for staying healthy.” to “Describe a time when you had to make a difficult decision.”</td></tr>
+            <tr><td><code>input</code></td><td>Optional context for the request</td><td>Empty in all five</td></tr>
+            <tr><td><code>output</code></td><td>The answer</td><td>One response per row</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Training side: hydrating an Alpaca row</h2></div>
+        <p>The notebook keeps two templates. Both open with a one-sentence preamble and use <code>###</code> headers to mark the parts.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Part of the template</th><th>With input</th><th>Without input</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Preamble</strong></td><td>“Below is an instruction that describes a task, paired with an input that provides further context. Write a response that appropriately completes the request.”</td><td>“Below is an instruction that describes a task. Write a response that appropriately completes the request.”</td></tr>
+            <tr><td><code>### Instruction:</code></td><td>The row’s <code>instruction</code></td><td>The row’s <code>instruction</code></td></tr>
+            <tr><td><code>### Input:</code></td><td>The row’s <code>input</code></td><td>Left out</td></tr>
+            <tr><td><code>### Response:</code></td><td>Where the answer begins</td><td>Where the answer begins</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Hydrating an Alpaca row: the row's instruction, input and output go to a test of whether input is empty; if yes the template without input is filled, if no the template with input; either way the notebook writes one JSON line with the hydrated prompt as input and the answer as output">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="10" y="78" width="200" height="64" rx="8" class="dg-node"/>
+            <text x="110" y="104" text-anchor="middle" class="dg-label">Alpaca row</text>
+            <text x="110" y="122" text-anchor="middle" class="dg-label">instruction, input, output</text>
+            <line x1="210" y1="110" x2="246" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <polygon points="330,62 410,110 330,158 250,110" class="dg-node"/>
+            <text x="330" y="106" text-anchor="middle" class="dg-label">input</text>
+            <text x="330" y="122" text-anchor="middle" class="dg-label">empty?</text>
+            <line x1="380" y1="86" x2="456" y2="48" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <text x="410" y="56" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes</text>
+            <line x1="380" y1="134" x2="456" y2="172" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="410" y="174" text-anchor="middle" class="dg-label">no</text>
+            <rect x="460" y="16" width="200" height="64" rx="8" class="dg-nodeA"/>
+            <text x="560" y="42" text-anchor="middle" class="dg-label" fill="#2F4BD8">Template</text>
+            <text x="560" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">without input</text>
+            <rect x="460" y="140" width="200" height="64" rx="8" class="dg-node"/>
+            <text x="560" y="166" text-anchor="middle" class="dg-label">Template</text>
+            <text x="560" y="184" text-anchor="middle" class="dg-label">with input</text>
+            <line x1="660" y1="48" x2="696" y2="96" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="660" y1="172" x2="696" y2="126" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <rect x="700" y="72" width="210" height="76" rx="8" class="dg-node"/>
+            <text x="805" y="98" text-anchor="middle" class="dg-label">JSONL line</text>
+            <text x="805" y="116" text-anchor="middle" class="dg-label">input: prompt</text>
+            <text x="805" y="134" text-anchor="middle" class="dg-label">output: answer</text>
+          </svg>
+          <figcaption>Hydrating an Alpaca row. All five rows in the notebook take the upper branch.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Read the row</h4>
+            <p>The first row’s <code>instruction</code> is “Give three tips for staying healthy.”, its <code>input</code> is empty, and its <code>output</code> is three numbered tips, beginning “1.Eat a balanced diet”.</p>
+          </div>
+          <div class="step">
+            <h4>Pick a template</h4>
+            <p>Is <code>input</code> empty? Yes, so the notebook uses the template without input: the shorter preamble and no <code>### Input:</code> block.</p>
+          </div>
+          <div class="step">
+            <h4>Fill the template</h4>
+            <p>The prompt is the preamble, a blank line, <code>### Instruction:</code>, the instruction, a blank line and <code>### Response:</code>. The answer is left out of the prompt: it is stored separately.</p>
+          </div>
+          <div class="step">
+            <h4>Write one JSON line</h4>
+            <p>The notebook writes <code>alpaca_processed.jsonl</code>, with the hydrated prompt as <code>input</code> and the row’s answer, unchanged, as <code>output</code>.</p>
+            <p class="small muted"><strong>Naming trap:</strong> the written keys collide with Alpaca’s own <code>input</code> field. Read them as “model input” and “model output”.</p>
+          </div>
+        </div>
+
+        <h3>The same shape for Larkspur</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Larkspur field</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td><code>instruction</code></td><td><em>Does a reboot change my server IP address?</em></td></tr>
+            <tr><td><code>input</code></td><td>Empty, so the template without input applies</td></tr>
+            <tr><td><code>output</code></td><td>An answer that opens with <em>Yes</em> or <em>No</em> and states the policy in a sentence</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">A Larkspur support exchange mapped onto the Alpaca fields (illustrative).</p>
+
+        <h3>Base against fine-tuned, same architecture</h3>
+        <p>The notebook ends by asking the first <code>lamini/lamini_docs</code> test question, <em>Can Lamini generate technical documentation or user manuals for software projects?</em>, to two models with the same architecture and tokenizer: the base <code>EleutherAI/pythia-70m</code>, and <code>lamini/lamini_docs_finetuned</code>, which is pythia-70m after fine-tuning on that dataset. Any difference between the two answers comes from the training rows alone. The notebook ships without saved outputs; the two answers appear only when you run it.</p>
+        <div class="callout">
+          <span class="lbl">A length setting that counts the prompt</span>
+          <p>The notebook’s <code>inference</code> helper passes <code>max_output_tokens=100</code> to <code>generate</code> as <code>max_length</code>, which counts the prompt as well as the answer. The test question is 15 tokens, so each model can add at most 85.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Serving side: the template at inference</h2></div>
+        <p>A model trained on hydrated rows learns their exact characters, which makes the serving prompt part of the training contract. Template drift is what happens when the training rows used one shape and the serving code sends another.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="One template in code, imported by both the data script that writes training rows and the serving code that builds the inference prompt; both reach the model in the same shape, and the answer starts at the Answer header and stops at the end token">
+            <defs>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="10" y="88" width="210" height="64" rx="8" class="dg-nodeB"/>
+            <text x="115" y="114" text-anchor="middle" class="dg-label" fill="#0B7A5C">One template in code</text>
+            <text x="115" y="132" text-anchor="middle" class="dg-label" fill="#0B7A5C">imported by both</text>
+            <line x1="220" y1="106" x2="286" y2="54" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <line x1="220" y1="134" x2="286" y2="186" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="290" y="20" width="220" height="64" rx="8" class="dg-node"/>
+            <text x="400" y="46" text-anchor="middle" class="dg-label">Data script</text>
+            <text x="400" y="64" text-anchor="middle" class="dg-label">training rows</text>
+            <rect x="290" y="156" width="220" height="64" rx="8" class="dg-node"/>
+            <text x="400" y="182" text-anchor="middle" class="dg-label">Serving code</text>
+            <text x="400" y="200" text-anchor="middle" class="dg-label">inference prompt</text>
+            <line x1="400" y1="88" x2="400" y2="152" stroke="#8A90A0" stroke-width="1" stroke-dasharray="4 3"/>
+            <text x="412" y="124" class="dg-label" fill="#8A90A0">must match</text>
+            <line x1="510" y1="52" x2="566" y2="108" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrE)"/>
+            <line x1="510" y1="188" x2="566" y2="132" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrE)"/>
+            <rect x="570" y="92" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="645" y="116" text-anchor="middle" class="dg-label">Model</text>
+            <text x="645" y="134" text-anchor="middle" class="dg-label">same shape</text>
+            <line x1="720" y1="120" x2="746" y2="120" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="750" y="64" width="160" height="112" rx="8" class="dg-nodeB"/>
+            <text x="830" y="90" text-anchor="middle" class="dg-label" fill="#0B7A5C">answer starts at</text>
+            <text x="830" y="108" text-anchor="middle" class="dg-label" fill="#0B7A5C">### Answer:</text>
+            <text x="830" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">and stops at</text>
+            <text x="830" y="154" text-anchor="middle" class="dg-label" fill="#0B7A5C">&lt;|endoftext|&gt;</text>
+          </svg>
+          <figcaption>One formatting function feeds both sides, so the serving prompt cannot drift from the training text.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Spot the accidental match in the module’s own data</h4>
+            <p>Lesson 4 of T14.1 builds <code>### Question:</code> / <code>### Answer:</code> prompts, but the <code>lamini/lamini_docs</code> copy that lesson 5 of T14.1 trains on carries none of them. Every one of its 1,260 training rows decodes to the bare question followed immediately by the bare answer (<code style="white-space:normal">…from Lamini models?There are several metrics…</code>), with no separator and no end token.</p>
+            <p class="small muted">The inference helper then sends the bare question, which matches that training text, so the two stay consistent by accident.</p>
+          </div>
+          <div class="step">
+            <h4>One template, in code, used by both</h4>
+            <p>Write the formatting function once and import it in the data script and the serving code. Many tokenizers now ship such a function as a chat template.</p>
+          </div>
+          <div class="step">
+            <h4>Mark where the answer starts and where it ends</h4>
+            <p>A header such as <code>### Answer:</code> tells the model to start answering; an end token (<code>&lt;|endoftext|&gt;</code> for Pythia) tells it, and your decoder, that the answer is over.</p>
+          </div>
+          <div class="step">
+            <h4>Check the tokenized row, not the string</h4>
+            <p>Decode a few prepared rows before training. Lesson 4 of T14.1 shows what to look for.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">The rule with the loudest consequence</span>
+          <p>The end token is the rule the module’s data breaks. Lesson 4 of T14.1 shows where it has to be added, and lesson 6 of T14.1 shows what a model trained without it does.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Planted drift, and the failure cases</h2></div>
+        <p>Changing either side alone breaks the accidental match. Each planted case below changes one side:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Training text</th><th>Serving prompt</th><th>What the model sees</th></tr></thead>
+          <tbody>
+            <tr><td>Bare question + bare answer</td><td>Bare question</td><td>A match by accident: the answer follows directly</td></tr>
+            <tr><td>Bare question + bare answer</td><td><code>### Question:</code> … <code>### Answer:</code></td><td>Headers it never saw; template drift</td></tr>
+            <tr><td><code>### Question:</code> … <code>### Answer:</code> + answer</td><td>Bare question</td><td>No cue that an answer should start; it may continue the question</td></tr>
+            <tr><td>Template + answer + end token</td><td>Same template</td><td><strong>A clean start and a learned stop</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Only the last row is a match by design. The cases are reasoned from the training text, not measured on a model.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Headers added at serving only</div>
+            <span class="k">Risk</span>
+            <p class="small">The model trained on bare text now sees <code>### Answer:</code> headers it was never trained on.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">One formatting function, imported by the data script and the serving code.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Render a training row and a serving prompt for the same question and diff them up to the answer.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">No cue to start answering</div>
+            <span class="k">Risk</span>
+            <p class="small">Trained on the template, served the bare question: the model may continue the question, as Llama 2 chat did without <code>[INST]</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Serve with the same header that opens the answer in training.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check that answers start at the first token rather than finishing the user’s sentence.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">No learned stop</div>
+            <span class="k">Risk</span>
+            <p class="small">Training rows with no end token teach nothing about where an answer ends.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Append <code>&lt;|endoftext|&gt;</code> to every training text.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Decode a few tokenized rows and confirm each ends with the end token.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Limits of this evidence</span>
+          <p>The Alpaca rows were streamed from the Hub, and the <code>lamini/lamini_docs</code> rows were decoded with the Pythia tokenizer from the local cache. Neither model was run, so the pythia-70m and fine-tuned answers are not quoted. The notebook’s Llama 2 cells use the same recorded outputs as lesson 1 of T14.1.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pick the template from the data.</b> The row’s <code>input</code> field selects the variant, so rows without context do not carry an empty <code>### Input:</code> block.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Store the answer apart from the prompt.</b> The hydrated prompt and the unchanged answer go into separate keys of one JSON line.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One formatting function for both sides.</b> The data script and the serving code import the same code; a chat template shipped with the tokenizer serves the same purpose.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Mark both ends of the answer.</b> A header opens it and an end token closes it, for the model and for the decoder.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Decode before you train.</b> Check a few tokenized rows, not the strings you meant to write.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Know what your length limit counts.</b> A <code>max_length</code> of 100 with a 15-token question leaves at most 85 tokens of answer.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Define the pattern</h4><p>Instruction tuning teaches: request-shaped text, then answer-shaped text, then the answer ends.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Show the template</h4><p>Preamble, <code>###</code> headers, and a variant for rows with no input.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the contract</h4><p>The model learns exact characters, so the serving prompt is part of training.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Diagnose drift</h4><p>Answers starting mid-sentence point to a serving prompt shaped unlike the training text.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Give the three rules</h4><p>One shared template, start and end markers, decode tokenized rows.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Compare fairly</h4><p>Base and tuned models with the same architecture and tokenizer, so the training rows explain any difference.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Data</strong></td><td>Request and response pairs; Alpaca’s <code>instruction</code>, <code>input</code> and <code>output</code> fields.</td></tr>
+            <tr><td><strong>Formatting</strong></td><td>Templates with and without input; hydrated prompt and answer in one JSON line.</td></tr>
+            <tr><td><strong>Serving</strong></td><td>The inference prompt matches the training text exactly; one shared function.</td></tr>
+            <tr><td><strong>Stopping</strong></td><td>An end token in every training row so the model and the decoder know where the answer ends.</td></tr>
+            <tr><td><strong>Testing</strong></td><td>Decode tokenized rows; diff a training row against a serving prompt for the same question.</td></tr>
+            <tr><td><strong>Generation limits</strong></td><td>Whether <code>max_length</code> counts the prompt as well as the answer.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson hydrates Alpaca rows and decodes <code>lamini_docs</code> rows; it runs neither model, and the drift table is reasoned, not measured. A drift test in CI or a measured comparison of templated against bare serving are extensions to <em>propose explicitly</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Two notebooks from the course repository back this lesson:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Instruction tuning: lab</h4>
+            <p class="small muted">Alpaca rows, the two templates, <code>alpaca_processed.jsonl</code>, and pythia-70m against its fine-tuned version.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/03_instruction_tuning/03a_instruction_tuning_lab.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/03_instruction_tuning/03a_instruction_tuning_lab.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Instruction tuning: lecture</h4>
+            <p class="small muted">The lecture version of the same walk-through.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/03_instruction_tuning/03b_instruction_tuning_lecture.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/03_instruction_tuning/03b_instruction_tuning_lecture.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>To run them as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook ships without saved outputs, so the pythia-70m and fine-tuned answers appear only when you run it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Instruction tuning trains on request and response pairs. A prompt template turns each row into training text, with a variant for rows that have no <code>input</code>.</li>
+            <li>A model learns the exact surface form of its training text, and the inference prompt must match it. Changing the training format or the serving prompt alone causes template drift.</li>
+            <li>Write one formatting function that the data script and the serving code both import, mark where the answer starts and ends, and decode a few tokenized rows before training.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What pattern does instruction tuning teach a base model?</summary>
+          <div class="a"><p>That text shaped like a request is followed by text shaped like an answer, and then the answer ends. It is fine-tuning on pairs of a request and a good response, and it was the first step that turned base Llama 2 into the chat model.</p></div>
+        </details>
+        <details>
+          <summary>An Alpaca row has an empty input field. Which template does the notebook fill, and what does the output line look like?</summary>
+          <div class="a"><p>The template without input, which has a shorter preamble and no <code>### Input:</code> block, filled with the row’s <code>instruction</code>. The notebook writes one object per line to <code>alpaca_processed.jsonl</code>: the hydrated prompt as <code>input</code> and the answer as <code>output</code>. A Larkspur row has the same shape, with the customer’s question as the instruction.</p></div>
+        </details>
+        <details>
+          <summary>The lesson 5 model trained on the bare question followed by the bare answer. You add a ### Answer: header to the serving prompt only. What goes wrong?</summary>
+          <div class="a"><p>Template drift: the model now sees headers it was never trained on. Training and inference matched only by accident, and changing either side alone breaks that. Keep one formatting function in code that both the data script and the serving code import, and mark where the answer starts and ends.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Instruction tuning · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · T14.1 Fine-Tuning &amp; Model Adaptation</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics →</a></span>
+  </div>
+</footer>
+</body>
+</html>

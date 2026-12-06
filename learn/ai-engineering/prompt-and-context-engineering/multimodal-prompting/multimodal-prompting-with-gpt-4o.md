@@ -13,6 +13,11 @@
 > - **Explain** how a video becomes sampled frames plus a transcript when the API takes no video.
 > - **Choose** a frame gap from the shortest event you need the model to see.
 
+```guide
+src: /guides/rag/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-with-gpt-4o.html
+title: Multimodal prompting with GPT-4o
+```
+
 Lesson 1 of T3.2 sent images, PDFs and recordings to Gemini as a list of parts. The OpenAI Chat Completions API uses the same idea with a different envelope, and it takes no video file at all.
 
 A Larkspur customer records a 90-second screen capture of the data export and asks support whether the export finished. The answer is on screen for 1.2 seconds, as an "Export ready" toast. A pipeline that samples one frame every 2 seconds can send 45 frames and still never show the model that toast. This lesson builds up to that failure from single images.

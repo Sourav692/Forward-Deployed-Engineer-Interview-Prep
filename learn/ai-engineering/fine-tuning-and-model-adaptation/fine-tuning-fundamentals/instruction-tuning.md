@@ -13,6 +13,11 @@
 > - **Diagnose** template drift, where the serving prompt no longer matches the training text.
 > - **Apply** three rules that keep training and inference in step.
 
+```guide
+src: /guides/rag/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/instruction-tuning.html
+title: Instruction tuning
+```
+
 Lesson 2 of T14.1 stored each example as a prompt field and an answer field. What sits between and around those fields, the headers, blank lines and end marker, is the part this lesson is about. A Larkspur engineer who fine-tunes on rows that read `### Question:` … `### Answer:` and then serves the bare customer question gets answers that start mid-sentence. It is the same **format mismatch** the Llama 2 chat model showed in lesson 1 of T14.1 without its `[INST]` wrapper.
 
 ## Instruction tuning

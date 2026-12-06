@@ -13,6 +13,11 @@
 > - **Configure** where the cache lives and stop a server from calling the Hub.
 > - **Diagnose** an accuracy figure that silently depends on a hard-coded split size.
 
+```guide
+src: /guides/rag/ai-engineering-foundations/hugging-face-models-and-gradio-demos/hub-setup-datasets-and-models.html
+title: Hub setup, datasets and models
+```
+
 In an illustrative case, the Larkspur retriever embeds the handbook with `all-MiniLM-L6-v2` on a laptop in March and on a server in June. The two indexes disagree on a handful of questions, though both loaded "the same model". The owner had pushed a new commit in between, and both machines asked for whatever `main` pointed to that day.
 
 The **Hugging Face Hub** stores models, datasets and Spaces as git repositories named `owner/name`, such as `sentence-transformers/all-MiniLM-L6-v2`. Every change to a repo is a commit with a 40-character hash, and branch names such as `main` point to the latest one. Notebook 01a logs in with `notebook_login()`, which saves an access token; scripts and servers read the same token from the `HF_TOKEN` environment variable. Public models download without a token, but gated models need one, and anonymous requests get lower rate limits (the library prints a warning saying so).

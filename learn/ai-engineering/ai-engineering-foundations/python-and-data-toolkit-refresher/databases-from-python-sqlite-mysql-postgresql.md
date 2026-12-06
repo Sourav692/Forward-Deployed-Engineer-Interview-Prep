@@ -13,6 +13,11 @@
 > - **Predict** what a failed write inside a transaction leaves behind.
 > - **Choose** where credentials live and what the application's database user may do.
 
+```guide
+src: /guides/rag/ai-engineering-foundations/python-and-data-toolkit-refresher/databases-from-python-sqlite-mysql-postgresql.html
+title: Databases from Python: SQLite, MySQL, PostgreSQL
+```
+
 A support assistant answers *How fast do you reply on my plan?* by looking up the customer's plan in a table. One customer's account holds a plan name with a quote and `OR '1'='1` in it, and the assistant answers with every plan's terms. The lookup was correct; the way the value reached the database was not.
 
 RAG systems keep structured facts in tables because a lookup beats a similarity search when the answer is one exact value. The Larkspur handbook says support tickets are answered within 4 hours on business plans and within 24 hours on starter plans. As a table, `plans` has two rows: `business` with 4 support hours and `starter` with 24.

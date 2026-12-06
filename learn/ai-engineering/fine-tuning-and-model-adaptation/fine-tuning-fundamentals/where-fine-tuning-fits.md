@@ -13,6 +13,11 @@
 > - **Choose** between the text-only and the question-and-answer storage formats for a training example.
 > - **Spot** the characters a careless join drops between a stored question and its answer.
 
+```guide
+src: /guides/rag/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/where-fine-tuning-fits.html
+title: Where fine-tuning fits
+```
+
 Lesson 1 of T14.1 showed a base model continuing *Tell me how to train my dog to sit* with more requests, and a chat model with the same architecture answering it. This page places those two models on one timeline. A Larkspur engineer who has read that comparison sometimes concludes the house style needs a model trained from scratch on the handbook. The comparison below shows why that is the wrong stage.
 
 ## Pre-training, then fine-tuning

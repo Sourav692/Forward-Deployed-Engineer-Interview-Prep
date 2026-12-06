@@ -13,6 +13,11 @@
 > - **Explain** why a base model continues text while a chat model with the same architecture answers it.
 > - **Diagnose** the format mismatch that appears when a model is prompted without the wrapper it was trained on.
 
+```guide
+src: /guides/rag/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/why-fine-tune.html
+title: Why fine-tune
+```
+
 The modules before this one never touched a model's weights. [T3.1](../../prompt-and-context-engineering/prompt-engineering-patterns/prompt-engineering-patterns-overview.md) shaped behaviour with instructions and examples, and [T5.1](../../llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview.md) put the Larkspur Cloud handbook in an index so each answer could quote it. This module changes the weights themselves, and the first job is knowing when that is the right tool.
 
 The Larkspur support lead brings two complaints to one meeting. The assistant's answers wander before they reach the point, and it cheerfully discusses *What do you think of Mars?* when it should decline. The same week, the policy team shortens the refund window. A team that reaches for fine-tuning to fix all three ends up with a model that opens crisply, declines Mars, and quotes the old refund window until someone retrains it. We call that **baked-in staleness**: a fact trained into the weights that the world has since changed.

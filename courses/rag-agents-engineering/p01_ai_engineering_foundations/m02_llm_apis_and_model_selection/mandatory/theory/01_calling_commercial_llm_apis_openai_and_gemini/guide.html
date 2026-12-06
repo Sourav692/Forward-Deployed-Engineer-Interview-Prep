@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calling commercial LLM APIs: OpenAI and Gemini — Forward Deployed Prep</title>
+<meta name="description" content="What a chat completion carries, how the Responses API changes state and storage, and a provider wrapper that fails loudly: an interview guide for lesson 1 of T2.2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">AI Engineering Foundations</span><span class="c-wide">/</span><span>T2.2</span><span class="c-wide">LLM Provider APIs &amp; Model Selection</span><span class="c-wide">/</span><span class="c-wide">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T2.2 · Lesson 1</div>
+    <h1>Calling commercial LLM APIs: OpenAI and Gemini</h1>
+    <p class="standfirst">One stateless call, two API shapes, two SDKs, and the wrapper that keeps the rest of your code unchanged. This guide covers what a chat completion carries, how the Responses API changes state and storage, and how to put providers behind one function that fails loudly.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T2 AI Engineering Foundations</b></span>
+      <span>Module <b>T2.2 LLM Provider APIs &amp; Model Selection</b></span>
+      <span>Notebook <b>01a</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The API <em>remembers nothing</em>: every fact about the conversation travels in the request and is billed as input. Put every provider behind one function, and make it raise on a model it does not know.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two OpenAI APIs</a>
+      <a href="#s3"><span class="n">03</span> One chat completion</a>
+      <a href="#s4"><span class="n">04</span> Responses and state</a>
+      <a href="#s5"><span class="n">05</span> Two SDKs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a follow-up the API never saw coming</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>The Larkspur generator answers <em>How long does a refund take?</em>, then the customer asks <em>And for annual plans?</em> The second answer comes back confused about what “annual plans” refers to. Nothing failed: the API simply received the second question alone.</p>
+        </div>
+        <p>A <strong>chat completion</strong> is one HTTP call. The request names a model and carries the conversation as a list of messages, each a <code>role</code> and a <code>content</code>; the response carries the model’s reply and a count of the tokens it used. Every fact about the conversation has to travel in the request.</p>
+        <p>That one property shapes everything else in the lesson: what a long conversation costs, which API holds the history, who stores it, and why the code that makes the call belongs behind a single function.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your assistant calls a hosted model. How do you carry a conversation across stateless calls, read what each call costs, decide who keeps the history, and switch provider without rewriting the code that calls the model?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two OpenAI APIs for the same call</h2></div>
+        <p>The notebook uses Chat Completions, which OpenAI still supports. For new projects, OpenAI’s migration guide recommends its newer <strong>Responses API</strong>. The installed <code>openai</code> 2.54.0 supports both.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Chat Completions: your code holds the history</h3>
+            <ul>
+              <li>Send <code>messages</code>, a list of role and content.</li>
+              <li>Read <code>response.choices[0].message.content</code>.</li>
+              <li>Resend every earlier turn on each call.</li>
+              <li>Stored by OpenAI by default only on new accounts.</li>
+            </ul>
+            <p class="fitline">Used by <b>notebook 01a</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Responses: OpenAI can hold it</h3>
+            <ul>
+              <li>Send <code>input</code>; standing instructions go in <code>instructions</code>.</li>
+              <li>Read <code>response.output_text</code>.</li>
+              <li>Resend every turn, or pass <code>previous_response_id</code>.</li>
+              <li>Stored by default; <code>store=False</code> turns it off.</li>
+            </ul>
+            <p class="fitline">Recommended by OpenAI <b>for new projects</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">Ask in this order:</p>
+        <ol>
+          <li><strong>Do you need hosted tools?</strong> Web search, code execution and image generation run only on the Responses API.</li>
+          <li><strong>Is customer data under a retention policy?</strong> Set <code>store=False</code> and resend the history yourself, whichever API you call.</li>
+          <li><strong>Is it new code?</strong> Follow the migration guide’s recommendation and start on Responses.</li>
+          <li>Otherwise Chat Completions keeps working, and the notebook’s calls stay valid.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Chat Completions</th><th>Responses</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Send</strong></td><td><code>messages</code>, a list of role and content</td><td><code>input</code>, a string or a list of items; standing instructions go in <code>instructions</code></td></tr>
+            <tr><td><strong>Read the reply</strong></td><td><code>response.choices[0].message.content</code></td><td><code>response.output_text</code>, the text items of <code>output</code> joined</td></tr>
+            <tr><td><strong>Cap the reply</strong></td><td><code>max_tokens</code></td><td><code>max_output_tokens</code></td></tr>
+            <tr><td><strong>Usage</strong></td><td><code>prompt_tokens</code>, <code>completion_tokens</code></td><td><code>input_tokens</code>, <code>output_tokens</code>, with hidden reasoning in <code>output_tokens_details.reasoning_tokens</code></td></tr>
+            <tr><td><strong>Conversation state</strong></td><td>You resend every turn</td><td>Resend every turn, or pass <code>previous_response_id</code> and OpenAI keeps the history</td></tr>
+            <tr><td><strong>Stored by OpenAI</strong></td><td>By default only on new accounts</td><td>By default; <code>store=False</code> turns it off</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The same call in both OpenAI APIs, field by field.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>One chat completion, field by field</h2></div>
+        <p>Notebook 01a sends one user message to <code>gpt-4o</code> with a temperature of 0.1 and reads the reply from the first choice.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="-45 0 920 220" role="img" aria-label="One chat completion: a request carrying the model, messages with role and content, temperature and max_tokens goes to the model; the response carries choices[0].message.content and usage with prompt_tokens and completion_tokens. Nothing is kept between calls.">
+            <defs>
+              <marker id="a1G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a1I" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- request: "messages: role + content" 24 => 196.8 -->
+            <rect x="10" y="20" width="250" height="110" rx="8" class="dg-nodeA"/>
+            <text x="135" y="46" text-anchor="middle" class="dg-label" fill="#2F4BD8">request</text>
+            <text x="135" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">model</text>
+            <text x="135" y="88" text-anchor="middle" class="dg-label" fill="#2F4BD8">messages: role + content</text>
+            <text x="135" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">temperature, max_tokens</text>
+            <line x1="260" y1="75" x2="326" y2="75" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1I)"/>
+            <!-- model: "gpt-4o" 6 => 67.2 -->
+            <rect x="330" y="45" width="150" height="60" rx="8" class="dg-node"/>
+            <text x="405" y="70" text-anchor="middle" class="dg-label">model</text>
+            <text x="405" y="88" text-anchor="middle" class="dg-label">gpt-4o</text>
+            <line x1="480" y1="75" x2="546" y2="75" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1I)"/>
+            <!-- response: "choices[0].message.content" 26 => 211.2 -->
+            <rect x="550" y="20" width="270" height="110" rx="8" class="dg-nodeA"/>
+            <text x="685" y="46" text-anchor="middle" class="dg-label" fill="#2F4BD8">response</text>
+            <text x="685" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">choices[0].message.content</text>
+            <text x="685" y="88" text-anchor="middle" class="dg-label" fill="#2F4BD8">usage: prompt_tokens,</text>
+            <text x="685" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">completion_tokens</text>
+            <!-- stateless note: "nothing is kept between calls" 29 => 232.8 -->
+            <rect x="290" y="158" width="340" height="50" rx="8" class="dg-node"/>
+            <text x="460" y="178" text-anchor="middle" class="dg-label">stateless:</text>
+            <text x="460" y="196" text-anchor="middle" class="dg-label">nothing is kept between calls</text>
+            <line x1="405" y1="105" x2="405" y2="154" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a1G)"/>
+          </svg>
+          <figcaption>The fields of one chat completion request and its response.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Roles set who is speaking</h4>
+            <p><code>system</code> sets standing instructions, <code>user</code> is the question, <code>assistant</code> is an earlier reply. For the Larkspur generator the system message says to answer only from the handbook excerpts, and the user message holds the excerpts and the customer’s question.</p>
+          </div>
+          <div class="step">
+            <h4>The call is stateless</h4>
+            <p>The API remembers nothing between calls. A follow-up question works only if you send the earlier turns again, so every turn of a long conversation pays for all the turns before it.</p>
+          </div>
+          <div class="step">
+            <h4>Sampling parameters shape the reply</h4>
+            <p><code>temperature</code> controls randomness, and the notebook uses 0.1 for repeatable answers. <code>max_tokens</code> caps the reply; lesson 2’s notebook sets 1,000. Reasoning models are stricter: the routing lesson in T7.3 records that o-series models reject a custom temperature.</p>
+          </div>
+          <div class="step">
+            <h4><code>usage</code> is the bill</h4>
+            <p><code>prompt_tokens</code> and <code>completion_tokens</code> are what the provider bills. In the installed <code>openai</code> 2.54.0, <code>reasoning_tokens</code>, under <code>usage.completion_tokens_details</code>, reports how many of the completion tokens were hidden reasoning. Lesson 3 of T2.2 is about that field.</p>
+          </div>
+        </div>
+
+        <div class="callout blue">
+          <span class="lbl">Keys stay out of the code</span>
+          <p>The notebook reads the key with <code>getpass</code> and sets it on the SDK’s module-level client. Lessons 3 and 4 create a client object instead, which reads <code>OPENAI_API_KEY</code> from the environment loaded from <code>.env</code>. Either way the key stays out of the code and out of the notebook’s saved state.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>The Responses API: who keeps the history</h2></div>
+        <p>The follow-up turn shows the difference in state. Under Chat Completions your code holds the conversation. Under the Responses API with <code>previous_response_id</code>, OpenAI holds it.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 320" role="img" aria-label="The annual-plans follow-up in each API. Chat Completions: your code sends the system message, the refund question, reply 1 and the annual question, and every earlier turn is billed as input. Responses with previous_response_id: your code sends the instructions again, the annual question and the previous response id; OpenAI storage supplies the earlier turns, which are still billed as input, and responses are stored unless store=False.">
+            <defs>
+              <marker id="a2I" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="a2N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="10" y="16" class="dg-label" fill="#2F4BD8">CHAT COMPLETIONS: YOUR CODE HOLDS THE HISTORY</text>
+            <!-- your code: "keeps turns" 11 => 103 -->
+            <rect x="10" y="50" width="130" height="60" rx="8" class="dg-node"/>
+            <text x="75" y="75" text-anchor="middle" class="dg-label">your code</text>
+            <text x="75" y="93" text-anchor="middle" class="dg-label">keeps turns</text>
+            <line x1="140" y1="80" x2="170" y2="80" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2I)"/>
+            <!-- request: "refund question" 15 => 132 -->
+            <rect x="174" y="28" width="210" height="104" rx="8" class="dg-nodeA"/>
+            <text x="279" y="48" text-anchor="middle" class="dg-label" fill="#2F4BD8">request carries:</text>
+            <text x="279" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">system message</text>
+            <text x="279" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">refund question</text>
+            <text x="279" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">reply 1</text>
+            <text x="279" y="120" text-anchor="middle" class="dg-label" fill="#2F4BD8">annual question</text>
+            <line x1="384" y1="80" x2="414" y2="80" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2I)"/>
+            <!-- api: "Chat Completions" 16 => 139.2 -->
+            <rect x="418" y="50" width="170" height="60" rx="8" class="dg-nodeA"/>
+            <text x="503" y="75" text-anchor="middle" class="dg-label" fill="#2F4BD8">Chat Completions</text>
+            <text x="503" y="93" text-anchor="middle" class="dg-label" fill="#2F4BD8">API</text>
+            <line x1="588" y1="80" x2="618" y2="80" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2I)"/>
+            <rect x="622" y="50" width="110" height="60" rx="8" class="dg-node"/>
+            <text x="677" y="85" text-anchor="middle" class="dg-label">reply 2</text>
+            <!-- billed: "every earlier turn" 18 => 153.6 -->
+            <rect x="748" y="50" width="164" height="60" rx="8" class="dg-node"/>
+            <text x="830" y="75" text-anchor="middle" class="dg-label">billed as input:</text>
+            <text x="830" y="93" text-anchor="middle" class="dg-label">every earlier turn</text>
+
+            <text x="10" y="168" class="dg-label" fill="#0B7A5C">RESPONSES WITH previous_response_id: OPENAI HOLDS IT</text>
+            <!-- your code: "sends new turn" 14 => 124.8 -->
+            <rect x="10" y="200" width="130" height="60" rx="8" class="dg-node"/>
+            <text x="75" y="225" text-anchor="middle" class="dg-label">your code</text>
+            <text x="75" y="243" text-anchor="middle" class="dg-label">sends new turn</text>
+            <line x1="140" y1="230" x2="170" y2="230" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2N)"/>
+            <!-- request: "previous_response_id" 20 => 168 -->
+            <rect x="174" y="182" width="210" height="96" rx="8" class="dg-nodeB"/>
+            <text x="279" y="204" text-anchor="middle" class="dg-label" fill="#0B7A5C">request carries:</text>
+            <text x="279" y="222" text-anchor="middle" class="dg-label" fill="#0B7A5C">instructions again</text>
+            <text x="279" y="240" text-anchor="middle" class="dg-label" fill="#0B7A5C">annual question</text>
+            <text x="279" y="258" text-anchor="middle" class="dg-label" fill="#0B7A5C">previous_response_id</text>
+            <line x1="384" y1="215" x2="414" y2="215" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2N)"/>
+            <!-- api: "Responses API" 13 => 117.6 -->
+            <rect x="418" y="190" width="170" height="50" rx="8" class="dg-nodeB"/>
+            <text x="503" y="220" text-anchor="middle" class="dg-label" fill="#0B7A5C">Responses API</text>
+            <!-- storage: "OpenAI storage" 14 => 124.8 -->
+            <rect x="418" y="262" width="170" height="50" rx="8" class="dg-node"/>
+            <text x="503" y="282" text-anchor="middle" class="dg-label">OpenAI storage</text>
+            <text x="503" y="299" text-anchor="middle" class="dg-label">earlier turns</text>
+            <line x1="503" y1="262" x2="503" y2="244" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a2N)"/>
+            <line x1="588" y1="215" x2="618" y2="215" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2N)"/>
+            <rect x="622" y="190" width="110" height="50" rx="8" class="dg-node"/>
+            <text x="677" y="220" text-anchor="middle" class="dg-label">reply 2</text>
+            <rect x="748" y="182" width="164" height="96" rx="8" class="dg-node"/>
+            <text x="830" y="204" text-anchor="middle" class="dg-label">billed as input:</text>
+            <text x="830" y="222" text-anchor="middle" class="dg-label">every earlier turn</text>
+            <text x="830" y="244" text-anchor="middle" class="dg-label">stored unless</text>
+            <text x="830" y="262" text-anchor="middle" class="dg-label">store=False</text>
+          </svg>
+          <figcaption>The annual-plans follow-up in each API. Only the place the history lives changes; the bill does not.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4><code>previous_response_id</code> still bills the history</h4>
+            <p>The earlier turns reach the model and are billed as input tokens, so a long conversation costs what it did under Chat Completions.</p>
+          </div>
+          <div class="step">
+            <h4>Instructions do not carry over</h4>
+            <p>A call that uses <code>previous_response_id</code> must send <code>instructions</code> again; the previous response’s instructions are dropped.</p>
+          </div>
+          <div class="step">
+            <h4>Storage is a data-handling choice</h4>
+            <p>Responses are stored by default. For customer data under a retention policy, set <code>store=False</code> and resend the history yourself.</p>
+          </div>
+          <div class="step">
+            <h4>Hosted tools need it</h4>
+            <p>Web search, code execution and image generation run only on the Responses API. A lesson in T7.1 compares these hosted tools with client-side tools.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The Responses API moves where the history lives, not what it costs. Saying “OpenAI keeps the history, so the follow-up is cheaper” is the mistake an interviewer is listening for.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Two SDKs, one wrapper, and its failure cases</h2></div>
+        <p>The notebook calls Gemini through Google’s <code>google-generativeai</code> package, and the two SDKs disagree on almost every part of the call.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>OpenAI</th><th>Gemini (<code>google-generativeai</code>)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Set the key</strong></td><td><code>openai.api_key = key</code></td><td><code>genai.configure(api_key=key)</code></td></tr>
+            <tr><td><strong>Pick the model</strong></td><td><code>model="gpt-4o"</code> on each call</td><td><code>genai.GenerativeModel("gemini-2.5-pro")</code></td></tr>
+            <tr><td><strong>Send</strong></td><td><code>messages</code>, a list of role and content</td><td><code>generate_content(prompt)</code>, a string</td></tr>
+            <tr><td><strong>Read the reply</strong></td><td><code>response.choices[0].message.content</code></td><td><code>response.text</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The notebook hides the difference behind one function, <code>get_completion(prompt, model)</code>, which branches on the model name. The rest of the code calls one function, and switching provider becomes a one-argument change. LangChain (T4.1) is the general version of <code>get_completion</code>: one chat-model interface over many providers, so a RAG chain does not change when the generator does.</p>
+
+        <h3>The annual-plans turn, traced</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Chat Completions</th><th>Responses with an id</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Your request carries</strong></td><td>The system message, the refund question, reply 1 and the annual question</td><td>The instructions again, the annual question and the previous response’s id</td></tr>
+            <tr><td><strong>Billed as input</strong></td><td>Every one of those turns</td><td>Every earlier turn still, because the history reaches the model</td></tr>
+            <tr><td><strong>Who keeps the history</strong></td><td>Your code; storage by OpenAI is on by default only for new accounts</td><td>OpenAI, which stores responses by default unless you pass <code>store=False</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The follow-up is illustrative: it shows the state difference and is not a recorded conversation.</p>
+
+        <h3>Three failure cases worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The placeholder answer</div>
+            <span class="k">Risk</span>
+            <p class="small">Any model name other than exactly <code>"gpt-4o"</code> or <code>"gemini-2.5-pro"</code> returns the string <code>"LLM not configured! ..."</code> as if it were an answer. A typo such as <code>"gpt-4o-mini"</code> prints that sentence where the reply should be.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A wrapper you own raises on a model it does not know.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Call it with an unknown name and expect an exception, not a string.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The retired SDK</div>
+            <span class="k">Risk</span>
+            <p class="small">The installed <code>google-generativeai</code> 0.8.6 describes itself as legacy, with all support ended on 30 November 2025.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Use its successor, <code>google-genai</code>, which this repository also installs. The notebook’s Gemini cells show the shape of a second SDK, which is their point here.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Read the package’s own status before you copy a call from it.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The moving model name</div>
+            <span class="k">Risk</span>
+            <p class="small">The notebooks’ <code>gpt-4o</code>, <code>gpt-4o-mini</code> and <code>o4-mini</code> were current when written. In November 2026 OpenAI’s migration guide’s examples use <code>gpt-6-astra</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Take the ID from the provider’s models page and prefer a dated snapshot to an alias.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">The model behind your answers changes only when your code does.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat every call as stateless.</b> Send the history the model needs, and expect each turn of a long conversation to cost more than the one before.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Bill from <code>usage</code>.</b> Read <code>prompt_tokens</code> and <code>completion_tokens</code> (<code>input_tokens</code> and <code>output_tokens</code> on Responses) from every response.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep keys in the environment.</b> <code>OPENAI_API_KEY</code> loaded from <code>.env</code>, never in the code or a notebook’s saved state.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Set a low temperature for repeatable answers.</b> The notebook uses 0.1.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Decide storage on purpose.</b> <code>store=False</code> for customer data under a retention policy, with the history resent by your code.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One wrapper over every provider, failing loudly.</b> Switching model is a one-argument change, and an unknown model raises.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the call</h4><p>One stateless HTTP call: a model, role and content messages, a reply and <code>usage</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Explain the cost of history</h4><p>Every turn resends the earlier ones, so every turn pays for all the turns before it.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Contrast the two APIs</h4><p><code>messages</code> against <code>input</code> and <code>instructions</code>; resend against <code>previous_response_id</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Correct the cost myth</h4><p><code>previous_response_id</code> still bills the history, and instructions must be sent again.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Raise data handling</h4><p>Responses are stored by default; <code>store=False</code> for data under a retention policy.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Wrap the providers</h4><p>One function over OpenAI and Gemini that raises on an unknown model, as LangChain does at scale.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Request shape</strong></td><td>Roles <code>system</code>, <code>user</code>, <code>assistant</code>; <code>temperature</code> 0.1 for repeatability; <code>max_tokens</code> or <code>max_output_tokens</code> to cap the reply.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Billed tokens from <code>usage</code>, including hidden reasoning tokens inside the completion count.</td></tr>
+            <tr><td><strong>State</strong></td><td>Stateless calls, resent history, and what <code>previous_response_id</code> does and does not change.</td></tr>
+            <tr><td><strong>Data handling</strong></td><td>Storage defaults in each API, <code>store=False</code>, keys from the environment.</td></tr>
+            <tr><td><strong>Portability</strong></td><td>A wrapper that raises on unknown models, the retired Gemini package and its successor, dated model snapshots.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook ships without outputs and the lesson made no API calls. Field names and defaults come from the installed <code>openai</code> 2.54.0 and <code>google-generativeai</code> 0.8.6 and from OpenAI’s migration guide, read in November 2026. Model names, storage defaults and which tools need the Responses API change with provider releases, so say you would check them again. A raising wrapper is what you would propose; the notebook’s version returns a placeholder string.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs the notebook in your browser: install the packages its first cell imports and supply the API keys it asks for. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Using ChatGPT or Google Gemini</h4>
+            <p class="small muted">One OpenAI call to <code>gpt-4o</code> at temperature 0.1, one Gemini call to <code>gemini-2.5-pro</code>, and the <code>get_completion</code> wrapper over both.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/mandatory/notebook/01a_using_chatgpt_or_google_gemini.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/mandatory/notebook/01a_using_chatgpt_or_google_gemini.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live calls against your OpenAI and Google API keys and quotas. Its Gemini cells use the retired <code>google-generativeai</code> package.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A chat completion is one stateless HTTP call: a model, a list of role and content messages, and a reply with <code>usage</code>. Every turn resends the history, so long conversations cost more each turn.</li>
+            <li>Bill from <code>prompt_tokens</code> and <code>completion_tokens</code> (<code>input_tokens</code> and <code>output_tokens</code> in the Responses API, which OpenAI recommends for new code), keep the API key in the environment, and set a low <code>temperature</code> when you need repeatable answers.</li>
+            <li>Hide provider SDKs behind one function so switching model is a one-argument change, and make that function raise on a model it does not know instead of returning a placeholder string.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does each turn of a long chat conversation cost more than the turn before it?</summary>
+          <div class="a"><p>The call is stateless: the API remembers nothing between calls. A follow-up works only if you send the earlier turns again in <code>messages</code>, so every turn pays for all the turns before it in <code>prompt_tokens</code>.</p></div>
+        </details>
+        <details>
+          <summary>A colleague moves to the Responses API with previous_response_id to cut the cost of long conversations. Will it?</summary>
+          <div class="a"><p>No. The earlier turns still reach the model and are billed as input tokens, so a long conversation costs what it did under Chat Completions. The call must also send <code>instructions</code> again, and the responses are stored by default unless <code>store=False</code>.</p></div>
+        </details>
+        <details>
+          <summary>You call the notebook’s get_completion with the model name gpt-4o-mini. What comes back, and what should a wrapper you own do instead?</summary>
+          <div class="a"><p>The string <code>"LLM not configured! ..."</code>, printed where the model’s reply should be. The function branches only on exactly <code>"gpt-4o"</code> or <code>"gemini-2.5-pro"</code> and returns that sentence for anything else. Your own wrapper should raise on a model it does not know.</p></div>
+        </details>
+        <details>
+          <summary>You are starting a new Gemini integration. Should you copy the notebook’s google-generativeai calls?</summary>
+          <div class="a"><p>No. The installed <code>google-generativeai</code> 0.8.6 describes itself as legacy, with support ended on 30 November 2025; its successor is <code>google-genai</code>, which the repository also installs. One interface over both providers (<code>get_completion</code> here, LangChain in T4.1) keeps the rest of the code unchanged when you switch.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T2.2: lesson 2, open-source LLMs via Hugging Face Inference and locally, moves the same call shape to open models and asks who runs the server.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Calling commercial LLM APIs: OpenAI and Gemini · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -442,7 +442,7 @@
       "source": "learn/ai-engineering/ai-engineering-foundations/python-and-data-toolkit-refresher/numpy-pandas-and-matplotlib.md",
       "estMinutes": 10,
       "href": "/learn/ai-engineering-foundations/python-and-data-toolkit-refresher/numpy-pandas-and-matplotlib",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "databases-from-python-sqlite-mysql-postgresql",
@@ -454,7 +454,7 @@
       "source": "learn/ai-engineering/ai-engineering-foundations/python-and-data-toolkit-refresher/databases-from-python-sqlite-mysql-postgresql.md",
       "estMinutes": 8,
       "href": "/learn/ai-engineering-foundations/python-and-data-toolkit-refresher/databases-from-python-sqlite-mysql-postgresql",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "concurrency-threads-processes-the-gil-and-asyncio-22-runnable-scripts",
@@ -466,7 +466,7 @@
       "source": "learn/ai-engineering/ai-engineering-foundations/python-and-data-toolkit-refresher/concurrency-threads-processes-the-gil-and-asyncio-22-runnable-scripts.md",
       "estMinutes": 11,
       "href": "/learn/ai-engineering-foundations/python-and-data-toolkit-refresher/concurrency-threads-processes-the-gil-and-asyncio-22-runnable-scripts",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "python-and-data-toolkit-refresher-interview-questions",
@@ -502,7 +502,7 @@
       "source": "learn/ai-engineering/ai-engineering-foundations/llm-provider-apis-and-model-selection/calling-commercial-llm-apis-openai-and-gemini.md",
       "estMinutes": 9,
       "href": "/learn/ai-engineering-foundations/llm-provider-apis-and-model-selection/calling-commercial-llm-apis-openai-and-gemini",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "open-source-llms-via-hugging-face-inference-and-locally",
@@ -514,7 +514,7 @@
       "source": "learn/ai-engineering/ai-engineering-foundations/llm-provider-apis-and-model-selection/open-source-llms-via-hugging-face-inference-and-locally.md",
       "estMinutes": 8,
       "href": "/learn/ai-engineering-foundations/llm-provider-apis-and-model-selection/open-source-llms-via-hugging-face-inference-and-locally",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "reasoning-vs-non-reasoning-models",
@@ -526,7 +526,7 @@
       "source": "learn/ai-engineering/ai-engineering-foundations/llm-provider-apis-and-model-selection/reasoning-vs-non-reasoning-models.md",
       "estMinutes": 9,
       "href": "/learn/ai-engineering-foundations/llm-provider-apis-and-model-selection/reasoning-vs-non-reasoning-models",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "reasoning-effort-levers-and-cost",
@@ -538,7 +538,7 @@
       "source": "learn/ai-engineering/ai-engineering-foundations/llm-provider-apis-and-model-selection/reasoning-effort-levers-and-cost.md",
       "estMinutes": 8,
       "href": "/learn/ai-engineering-foundations/llm-provider-apis-and-model-selection/reasoning-effort-levers-and-cost",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "llm-provider-apis-and-model-selection-interview-questions",
@@ -574,7 +574,7 @@
       "source": "learn/ai-engineering/ai-engineering-foundations/hugging-face-models-and-gradio-demos/hub-setup-datasets-and-models.md",
       "estMinutes": 7,
       "href": "/learn/ai-engineering-foundations/hugging-face-models-and-gradio-demos/hub-setup-datasets-and-models",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "pipelines-tokenization-and-pretrained-models",
@@ -586,7 +586,7 @@
       "source": "learn/ai-engineering/ai-engineering-foundations/hugging-face-models-and-gradio-demos/pipelines-tokenization-and-pretrained-models.md",
       "estMinutes": 11,
       "href": "/learn/ai-engineering-foundations/hugging-face-models-and-gradio-demos/pipelines-tokenization-and-pretrained-models",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "building-demos-with-gradio",
@@ -598,7 +598,7 @@
       "source": "learn/ai-engineering/ai-engineering-foundations/hugging-face-models-and-gradio-demos/building-demos-with-gradio.md",
       "estMinutes": 8,
       "href": "/learn/ai-engineering-foundations/hugging-face-models-and-gradio-demos/building-demos-with-gradio",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "hugging-face-models-and-gradio-demos-interview-questions",
@@ -634,7 +634,7 @@
       "source": "learn/ai-engineering/prompt-and-context-engineering/prompt-engineering-patterns/core-prompt-patterns.md",
       "estMinutes": 14,
       "href": "/learn/prompt-and-context-engineering/prompt-engineering-patterns/core-prompt-patterns",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "reasoning-prompts-chain-of-thought-self-consistency-least-to-most-react",
@@ -646,7 +646,7 @@
       "source": "learn/ai-engineering/prompt-and-context-engineering/prompt-engineering-patterns/reasoning-prompts-chain-of-thought-self-consistency-least-to-most-react.md",
       "estMinutes": 14,
       "href": "/learn/prompt-and-context-engineering/prompt-engineering-patterns/reasoning-prompts-chain-of-thought-self-consistency-least-to-most-react",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "the-same-tasks-across-models",
@@ -658,7 +658,7 @@
       "source": "learn/ai-engineering/prompt-and-context-engineering/prompt-engineering-patterns/the-same-tasks-across-models.md",
       "estMinutes": 11,
       "href": "/learn/prompt-and-context-engineering/prompt-engineering-patterns/the-same-tasks-across-models",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "applied-prompting-on-business-tasks",
@@ -670,7 +670,7 @@
       "source": "learn/ai-engineering/prompt-and-context-engineering/prompt-engineering-patterns/applied-prompting-on-business-tasks.md",
       "estMinutes": 12,
       "href": "/learn/prompt-and-context-engineering/prompt-engineering-patterns/applied-prompting-on-business-tasks",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "prompt-engineering-patterns-interview-questions",
@@ -706,7 +706,7 @@
       "source": "learn/ai-engineering/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-with-gemini.md",
       "estMinutes": 10,
       "href": "/learn/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-with-gemini",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "multimodal-prompting-with-gpt-4o",
@@ -718,7 +718,7 @@
       "source": "learn/ai-engineering/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-with-gpt-4o.md",
       "estMinutes": 12,
       "href": "/learn/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-with-gpt-4o",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "exercise-financial-report-analysis",
@@ -730,7 +730,7 @@
       "source": "learn/ai-engineering/prompt-and-context-engineering/multimodal-prompting/exercise-financial-report-analysis.md",
       "estMinutes": 8,
       "href": "/learn/prompt-and-context-engineering/multimodal-prompting/exercise-financial-report-analysis",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "multimodal-prompting-interview-questions",
@@ -4006,7 +4006,7 @@
       "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/why-fine-tune.md",
       "estMinutes": 12,
       "href": "/learn/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/why-fine-tune",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "where-fine-tuning-fits",
@@ -4018,7 +4018,7 @@
       "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/where-fine-tuning-fits.md",
       "estMinutes": 9,
       "href": "/learn/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/where-fine-tuning-fits",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "instruction-tuning",
@@ -4030,7 +4030,7 @@
       "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/instruction-tuning.md",
       "estMinutes": 10,
       "href": "/learn/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/instruction-tuning",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "data-preparation",
@@ -4042,7 +4042,7 @@
       "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/data-preparation.md",
       "estMinutes": 11,
       "href": "/learn/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/data-preparation",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "training",
@@ -4054,7 +4054,7 @@
       "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/training.md",
       "estMinutes": 11,
       "href": "/learn/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/training",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "evaluation",
@@ -4066,7 +4066,7 @@
       "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/evaluation.md",
       "estMinutes": 10,
       "href": "/learn/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/evaluation",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "fine-tuning-llama-2-with-autotrain",
@@ -4078,7 +4078,7 @@
       "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/fine-tuning-llama-2-with-autotrain.md",
       "estMinutes": 12,
       "href": "/learn/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/fine-tuning-llama-2-with-autotrain",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "fine-tuning-fundamentals-interview-questions",
@@ -4114,7 +4114,7 @@
       "source": "learn/ai-engineering/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/the-agentic-rag-architecture-map.md",
       "estMinutes": 12,
       "href": "/learn/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/the-agentic-rag-architecture-map",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "end-to-end-rag-ecosystem-walkthrough-incl-colbert-and-ragas",
@@ -4126,7 +4126,7 @@
       "source": "learn/ai-engineering/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/end-to-end-rag-ecosystem-walkthrough-incl-colbert-and-ragas.md",
       "estMinutes": 14,
       "href": "/learn/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/end-to-end-rag-ecosystem-walkthrough-incl-colbert-and-ragas",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "decision-framework-picking-the-simplest-architecture-that-works",
@@ -4138,7 +4138,7 @@
       "source": "learn/ai-engineering/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/decision-framework-picking-the-simplest-architecture-that-works.md",
       "estMinutes": 13,
       "href": "/learn/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/decision-framework-picking-the-simplest-architecture-that-works",
-      "updated": "2026-11-14"
+      "updated": "2026-12-06"
     },
     {
       "slug": "agentic-rag-architectures-choosing-a-design-interview-questions",

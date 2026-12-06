@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reasoning-effort levers and cost — Forward Deployed Prep</title>
+<meta name="description" content="How to sweep reasoning effort, price each step in dollars per accuracy point, audit the grader and spot the wrong lever: an interview guide for lesson 4 of T2.2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">AI Engineering Foundations</span><span class="c-wide">/</span><span>T2.2</span><span class="c-wide">LLM Provider APIs &amp; Model Selection</span><span class="c-wide">/</span><span class="c-wide">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T2.2 · Lesson 4</div>
+    <h1>Reasoning-effort levers and cost</h1>
+    <p class="standfirst">Price each step up the effort dial in dollars per accuracy point, and stop at the knee. This guide covers what <code>reasoning_effort</code> changes, how to sweep it, the grader that can set the ceiling instead of the model, and the tasks where effort is the wrong lever.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T2 AI Engineering Foundations</b></span>
+      <span>Module <b>T2.2 LLM Provider APIs &amp; Model Selection</b></span>
+      <span>Model <b>o4-mini at low, medium, high</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Every step up the dial has <em>a price per accuracy point</em>. Stop at the last step you would pay for, and when accuracy is flat while reasoning tokens climb, stop turning the dial and fix the real cause.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two levers</a>
+      <a href="#s3"><span class="n">03</span> The effort sweep</a>
+      <a href="#s4"><span class="n">04</span> The wrong lever</a>
+      <a href="#s5"><span class="n">05</span> The sweep, priced</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: high everywhere</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Someone sets <code>reasoning_effort</code> to <code>high</code> everywhere, reasoning that more thinking cannot hurt. On the lesson’s representative sweep that costs <strong>$48.40 more per 10,000 answers</strong> than <code>medium</code> and gets no extra problem right.</p>
+        </div>
+        <p><code>reasoning_effort</code> changes one thing: how many reasoning tokens the model is willing to spend before it commits to an answer. The model, the prompt and the output format stay the same. More reasoning tokens mean more latency and more cost at the output rate, and a better answer only when the task had something to deliberate about.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your reasoning model has an effort dial. How do you decide where to set it, how do you know your measurement is measuring the model and not the answer key, and how do you spot a task that no amount of effort will fix?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two levers: turn the dial, or change the fix</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Lever A</span>
+            <h3>Sweep the effort dial</h3>
+            <ul>
+              <li>Same model, prompt and format; only reasoning tokens change.</li>
+              <li>The notebook sweeps <code>o4-mini</code> at <code>low</code>, <code>medium</code> and <code>high</code>.</li>
+              <li>Each step is priced in dollars per extra accuracy point.</li>
+              <li>Stop at the knee.</li>
+            </ul>
+            <p class="fitline">Right when the task is <b>genuinely hard</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Lever B</span>
+            <h3>Fix the real cause</h3>
+            <ul>
+              <li>A missing fact: retrieval, a tool call or a database.</li>
+              <li>An ambiguous question: a clearer prompt or a required output schema.</li>
+              <li>A mechanical task: a non-reasoning model or plain code.</li>
+            </ul>
+            <p class="fitline">Signature: <b>flat accuracy, climbing reasoning tokens</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">Ask before touching the dial:</p>
+        <ol>
+          <li><strong>Is a fact missing?</strong> Fetch it; thinking cannot produce it.</li>
+          <li><strong>Is the question ambiguous?</strong> Clarify the prompt or require a schema.</li>
+          <li><strong>Is the task mechanical?</strong> Use a non-reasoning model or code.</li>
+          <li>Only a genuinely hard task is an effort problem. Then sweep and stop at the knee.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Sweep the dial</th><th>Fix the cause</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What changes</strong></td><td>Reasoning tokens spent before answering</td><td>The data, prompt, model or code behind the answer</td></tr>
+            <tr><td><strong>When accuracy rises</strong></td><td>Only if the task had something to deliberate about</td><td>When the fix matches the failure</td></tr>
+            <tr><td><strong>Cost signal</strong></td><td>Dollars per extra accuracy point, per step</td><td>Higher effort pays more to reach the same reply</td></tr>
+            <tr><td><strong>Larkspur example</strong></td><td><em>Can I get a refund after 45 days?</em></td><td><em>How much was my last refund?</em></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Lever A: the effort sweep</h2></div>
+        <p>The sweep is six problems at three levels with one trial each: 18 calls, a few cents. The problems mix easy and hard on purpose (a train arrival time, retry backoff, the deployment puzzle from lesson 3 of T2.2, LRU eviction, a syllogism, a coin-weighing puzzle), because one question gives a coin flip, not a measurement.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="The effort sweep: 6 problems; pick an effort of low, medium or high; call o4-mini with reasoning_effort; grade by checking the expected text is in the answer; write a row per effort with accuracy, seconds, tokens and cost; loop to the next effort; then price each marginal step in dollars per extra accuracy point.">
+            <defs>
+              <marker id="d1I" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="d1G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <!-- "6 problems" 10 => 96 -->
+            <rect x="5" y="40" width="120" height="64" rx="8" class="dg-node"/>
+            <text x="65" y="76" text-anchor="middle" class="dg-label">6 problems</text>
+            <line x1="125" y1="72" x2="146" y2="72" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#d1G)"/>
+            <!-- "low, medium, high" 17 => 146.4 -->
+            <rect x="150" y="40" width="165" height="64" rx="8" class="dg-nodeA"/>
+            <text x="232" y="67" text-anchor="middle" class="dg-label" fill="#2F4BD8">pick effort</text>
+            <text x="232" y="85" text-anchor="middle" class="dg-label" fill="#2F4BD8">low, medium, high</text>
+            <line x1="315" y1="72" x2="336" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1I)"/>
+            <!-- "reasoning_effort" 16 => 139.2 -->
+            <rect x="340" y="40" width="165" height="64" rx="8" class="dg-nodeA"/>
+            <text x="422" y="67" text-anchor="middle" class="dg-label" fill="#2F4BD8">call o4-mini</text>
+            <text x="422" y="85" text-anchor="middle" class="dg-label" fill="#2F4BD8">reasoning_effort</text>
+            <line x1="505" y1="72" x2="526" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1I)"/>
+            <!-- "expected text" 13 ; "in the answer" 13 => 117.6 -->
+            <rect x="530" y="34" width="150" height="76" rx="8" class="dg-nodeA"/>
+            <text x="605" y="56" text-anchor="middle" class="dg-label" fill="#2F4BD8">grade</text>
+            <text x="605" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">expected text</text>
+            <text x="605" y="92" text-anchor="middle" class="dg-label" fill="#2F4BD8">in the answer</text>
+            <line x1="680" y1="72" x2="701" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1I)"/>
+            <!-- "accuracy, seconds," 18 => 153.6 -->
+            <rect x="705" y="30" width="180" height="84" rx="8" class="dg-node"/>
+            <text x="795" y="54" text-anchor="middle" class="dg-label">row per effort</text>
+            <text x="795" y="72" text-anchor="middle" class="dg-label">accuracy, seconds,</text>
+            <text x="795" y="90" text-anchor="middle" class="dg-label">tokens, cost</text>
+            <!-- loop back -->
+            <path d="M 740 114 L 740 140 L 232 140 L 232 108" fill="none" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#d1I)"/>
+            <text x="486" y="132" text-anchor="middle" class="dg-label" fill="#2F4BD8">next effort</text>
+            <!-- marginal: "$ per +1 point" 14 => 124.8 -->
+            <line x1="840" y1="114" x2="840" y2="154" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#d1G)"/>
+            <rect x="760" y="158" width="150" height="54" rx="8" class="dg-node"/>
+            <text x="835" y="180" text-anchor="middle" class="dg-label">marginal step</text>
+            <text x="835" y="198" text-anchor="middle" class="dg-label">$ per +1 point</text>
+          </svg>
+          <figcaption>Lever A: each level runs the same six problems, and each step up is priced against the level below.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Sweep the levels your model accepts</h4>
+            <p>The notebook sweeps <code>low</code>, <code>medium</code> and <code>high</code>. The installed <code>openai</code> 2.54.0 also types <code>none</code>, <code>minimal</code>, <code>xhigh</code> and <code>max</code>, and the notebook says to trim the list to what your model accepts.</p>
+          </div>
+          <div class="step">
+            <h4>Price each step in dollars per extra point</h4>
+            <p>The cost of this level minus the cost of the level below, divided by the accuracy gain in percentage points. A step with no accuracy gain reads <code>no gain</code>, and the notebook’s rule is that every step after one is pure cost.</p>
+          </div>
+          <div class="step">
+            <h4>Stop at the knee</h4>
+            <p>The <strong>knee</strong> is the last step whose price per point you would pay. The usual shape, in the notebook’s words, is “a step then a plateau”: a real gain from <code>low</code> to <code>medium</code>, much less from <code>medium</code> to <code>high</code>, while cost and latency keep climbing.</p>
+          </div>
+        </div>
+
+        <!-- ===== signature: knee calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Find the knee for what a point is worth</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-new" class="on">$2 per point</button>
+              <button type="button" id="p-old">$1 per point</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-v">One accuracy point is worth, per 10,000 answers <output id="o-v">$2.00</output></label>
+                <input type="range" id="c-v" min="0.10" max="3.00" value="2.00" step="0.01">
+              </div>
+              <div class="fine">Uses the lesson’s representative sweep (the table in section 5): 3, 4, 5 and 5 of 6 correct; $0.06, $11.44, $31.24 and $79.64 per 10,000 answers. Climb a step while it gains accuracy at a price per point you would pay; stop at the first step that does not.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-pick">o4-mini, medium</span> <small>THE KNEE</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Correct of 6</div><div class="v" id="o-c">5</div></div>
+                <div class="out-cell"><div class="k">Per 10,000 answers</div><div class="v" id="o-cost">$31.24</div></div>
+                <div class="out-cell"><div class="k">Next step</div><div class="v" id="o-next">no gain</div></div>
+                <div class="out-cell"><div class="k">High would add</div><div class="v" id="o-high">$48.40</div></div>
+              </div>
+              <div class="bench" id="o-bench">Step price = (cost of level − cost of level below) ÷ accuracy gain in points.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Lever B: when effort is the wrong lever</h2></div>
+        <p>The notebook’s last task cannot be solved by thinking: <em>What was the total refund value processed by our EU billing service last Tuesday?</em>, with the instruction to reply <code>INSUFFICIENT DATA</code> when the data is missing. Every level should reach the same reply, and the higher levels pay more reasoning tokens to get there. Flat accuracy with climbing reasoning tokens is the signature of the <strong>wrong lever</strong>.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="-5 0 920 220" role="img" aria-label="The fix for each kind of failure. Is a fact missing? Yes: retrieval, a tool call or a database. No: is the question ambiguous? Yes: a clearer prompt or a required output schema. No: is the task mechanical? Yes: a non-reasoning model or plain code. No: genuinely hard, now raise effort.">
+            <defs>
+              <marker id="d2G" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="d2N" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="d2I" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- "is a fact" / "missing?" -->
+            <rect x="30" y="24" width="170" height="64" rx="8" class="dg-node"/>
+            <text x="115" y="51" text-anchor="middle" class="dg-label">is a fact</text>
+            <text x="115" y="69" text-anchor="middle" class="dg-label">missing?</text>
+            <line x1="200" y1="56" x2="251" y2="56" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#d2G)"/>
+            <text x="226" y="48" text-anchor="middle" class="dg-label">no</text>
+            <!-- "question ambiguous?" 19 => 160.8 -->
+            <rect x="255" y="24" width="180" height="64" rx="8" class="dg-node"/>
+            <text x="345" y="51" text-anchor="middle" class="dg-label">is the question</text>
+            <text x="345" y="69" text-anchor="middle" class="dg-label">ambiguous?</text>
+            <line x1="435" y1="56" x2="486" y2="56" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#d2G)"/>
+            <text x="460" y="48" text-anchor="middle" class="dg-label">no</text>
+            <rect x="490" y="24" width="170" height="64" rx="8" class="dg-node"/>
+            <text x="575" y="51" text-anchor="middle" class="dg-label">is the task</text>
+            <text x="575" y="69" text-anchor="middle" class="dg-label">mechanical?</text>
+            <line x1="660" y1="56" x2="701" y2="56" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d2I)"/>
+            <text x="680" y="48" text-anchor="middle" class="dg-label">no</text>
+            <!-- "now raise effort" 16 => 139.2 -->
+            <rect x="705" y="24" width="200" height="64" rx="8" class="dg-nodeA"/>
+            <text x="805" y="51" text-anchor="middle" class="dg-label" fill="#2F4BD8">genuinely hard:</text>
+            <text x="805" y="69" text-anchor="middle" class="dg-label" fill="#2F4BD8">now raise effort</text>
+            <!-- yes branches -->
+            <line x1="115" y1="88" x2="115" y2="146" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2N)"/>
+            <text x="130" y="122" class="dg-label">yes</text>
+            <!-- "retrieval, a tool call" 22 => 182.4 -->
+            <rect x="10" y="150" width="210" height="56" rx="8" class="dg-nodeB"/>
+            <text x="115" y="174" text-anchor="middle" class="dg-label" fill="#0B7A5C">retrieval, a tool call</text>
+            <text x="115" y="192" text-anchor="middle" class="dg-label" fill="#0B7A5C">or a database</text>
+            <line x1="345" y1="88" x2="345" y2="146" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2N)"/>
+            <text x="360" y="122" class="dg-label">yes</text>
+            <!-- "a required output schema" 24 => 196.8 -->
+            <rect x="240" y="150" width="210" height="56" rx="8" class="dg-nodeB"/>
+            <text x="345" y="174" text-anchor="middle" class="dg-label" fill="#0B7A5C">a clearer prompt or</text>
+            <text x="345" y="192" text-anchor="middle" class="dg-label" fill="#0B7A5C">a required output schema</text>
+            <line x1="575" y1="88" x2="575" y2="146" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2N)"/>
+            <text x="590" y="122" class="dg-label">yes</text>
+            <!-- "a non-reasoning model" 21 => 175.2 -->
+            <rect x="470" y="150" width="210" height="56" rx="8" class="dg-nodeB"/>
+            <text x="575" y="174" text-anchor="middle" class="dg-label" fill="#0B7A5C">a non-reasoning model</text>
+            <text x="575" y="192" text-anchor="middle" class="dg-label" fill="#0B7A5C">or plain code</text>
+          </svg>
+          <figcaption>Lever B: the fix for each kind of failure. Only the last box is an effort problem.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>A missing fact: fetch it</h4>
+            <p>For the Larkspur assistant, <em>How much was my last refund?</em> is the first box: the amount lives in the billing system, and the fix is a tool call to the account API (T7.1).</p>
+          </div>
+          <div class="step">
+            <h4>Ambiguity or a mechanical task: change the prompt or the model</h4>
+            <p>A clearer prompt or a required output schema for an ambiguous question; a non-reasoning model or plain code for a mechanical one.</p>
+          </div>
+          <div class="step">
+            <h4>A genuinely hard task: now sweep</h4>
+            <p><em>Can I get a refund after 45 days?</em> is the last box, where effort is worth sweeping.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>Raising effort buys more deliberation over the same inputs. If the inputs lack the fact, every level reaches <code>INSUFFICIENT DATA</code>, and the higher ones only pay more reasoning tokens to say so.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The sweep, priced, and its failure cases</h2></div>
+        <p>The lesson’s interactive lab prices the sweep with the notebook’s own cost and marginal code, adds <code>gpt-4o-mini</code> from lesson 3 as the first rung, and scales each figure to 10,000 answers. The notebooks save no outputs, so the accuracy and reasoning-token inputs are representative: 3, 4, 5 and 5 problems right, and 250, 700 and 1,800 reasoning tokens per call. The prompt and answer tokens are counted from the notebook’s six problems.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>Correct of 6</th><th>Hidden share of output</th><th>Per 10,000 answers</th><th>Step up from the row above</th></tr></thead>
+          <tbody>
+            <tr><td><code>gpt-4o-mini</code></td><td class="num">3</td><td class="num">0.0%</td><td class="num">$0.06</td><td></td></tr>
+            <tr><td><code>o4-mini</code>, low</td><td class="num">4</td><td class="num">99.5%</td><td class="num">$11.44</td><td>+17 points, $0.68 per point</td></tr>
+            <tr><td><code>o4-mini</code>, medium</td><td class="num">5</td><td class="num">99.8%</td><td class="num">$31.24</td><td>+17 points, $1.19 per point</td></tr>
+            <tr><td><code>o4-mini</code>, high</td><td class="num">5</td><td class="num">99.9%</td><td class="num">$79.64</td><td>no gain</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The lab’s representative sweep, recomputed by running the lab’s own code.</p>
+
+        <h3>Reading the table</h3>
+        <div class="choice"><span class="tick">1</span><p><b>The knee depends on what a point is worth to you.</b> At $2 per point per 10,000 answers the lab stops at medium. Below $1.19 it stops at low, and below $0.68 the fast model wins.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>High buys nothing here.</b> Going to high costs $48.40 more per 10,000 answers than medium for no extra problem right.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Almost all output is hidden.</b> From low upwards, 99.5% or more of the output tokens are reasoning.</p></div>
+
+        <h3>Three failure cases worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The grader ceiling</div>
+            <span class="k">Risk</span>
+            <p class="small">The notebook grades by substring. Its LRU problem expects <code>c</code>, but in a 4-entry LRU cache with accesses <code>A B C D A E</code>, inserting <code>E</code> evicts <code>B</code>. A model that answers <code>B</code> is marked wrong at every level and caps at 5 of 6, while any reply containing the letter c, such as “B is evicted”, earns the point.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Check each expected answer by hand, and grade by exact match rather than by substring.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">A plateau at the same score on every level may be measuring the answer key.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The coarse ruler</div>
+            <span class="k">Risk</span>
+            <p class="small">Six problems make each one worth 17 points, so one flipped answer moves the knee.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Raise the notebook’s trial count, at linear cost, and sweep 20 or more questions drawn from real traffic.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">The knee stays put when the sample grows.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The wrong lever</div>
+            <span class="k">Risk</span>
+            <p class="small">Flat accuracy while reasoning tokens climb: the task lacks a fact, is ambiguous or is mechanical, so higher effort only pays more.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Retrieval or a tool for missing facts, a clearer prompt for ambiguity, a cheaper model or code for mechanical work.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Plot accuracy and reasoning tokens per level side by side.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Sweep, never assume.</b> The same problems at every level, priced per step, instead of one setting for everything.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Mix easy and hard problems.</b> One question gives a coin flip, not a measurement.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Price in dollars per extra point.</b> The marginal table makes the knee a business decision with a number on it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put the fast model on the first rung.</b> The step from <code>gpt-4o-mini</code> to <code>o4-mini</code> at low has a price too.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Audit the grader before the dial.</b> Exact match, with every expected answer checked by hand.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Ask what kind of failure it is first.</b> Missing fact, ambiguity and mechanical work each have a cheaper fix than effort.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Say what the dial changes</h4><p>Only how many reasoning tokens the model spends; model, prompt and format stay the same.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Describe the sweep</h4><p>Six mixed problems at <code>low</code>, <code>medium</code>, <code>high</code>, one trial each: 18 calls.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Price each step</h4><p>Cost difference divided by accuracy gain in points; <code>no gain</code> makes every later step pure cost.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Pick the knee</h4><p>$0.68 then $1.19 per point, then no gain: at $2 per point, medium; high costs $48.40 more per 10,000 answers.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Distrust the plateau</h4><p>Audit the grader, grade by exact match, and use 20 or more real questions.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Check the lever</h4><p>Flat accuracy with climbing tokens: fix the fact, the prompt or the model instead.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>The parameter</strong></td><td><code>reasoning_effort</code> values the SDK types, trimmed to what the model accepts; latency and output-rate cost rise with it.</td></tr>
+            <tr><td><strong>Experiment design</strong></td><td>Mixed problems, trial count at linear cost, 20 or more questions from real traffic.</td></tr>
+            <tr><td><strong>Cost model</strong></td><td>Dollars per extra accuracy point per step, scaled to 10,000 answers; the fast model as the first rung.</td></tr>
+            <tr><td><strong>Evaluation hygiene</strong></td><td>The grader ceiling: substring grading, a wrong answer key, exact match.</td></tr>
+            <tr><td><strong>Root cause</strong></td><td>Missing fact, ambiguity, mechanical task or genuinely hard; only the last is an effort problem.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The accuracy counts and reasoning-token figures in the sweep are representative; the notebook saves no outputs and no sweep was run for the lesson. The dollar figures follow exactly from those inputs and the notebook’s <code>PRICING</code> constants, which it tells you to replace with today’s. The LRU problem’s expected answer is wrong as committed, so a real run of the notebook caps a correct model at 5 of 6 on that problem. Present a sweep on real traffic as what you would run, not as a result you have.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs the notebook in your browser: install the packages its first cell imports and set <code>OPENAI_API_KEY</code>. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Reasoning-effort levers</h4>
+            <p class="small muted">Six problems through <code>o4-mini</code> at three effort levels, the marginal table, and the task that effort cannot solve.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/mandatory/notebook/04a_Reasoning_Effort_Levers.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/mandatory/notebook/04a_Reasoning_Effort_Levers.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The sweep makes 18 live calls against your OpenAI key, a few cents at the notebook’s prices. Fix the LRU problem’s expected answer before trusting its accuracy column.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li><code>reasoning_effort</code> changes only how many reasoning tokens the model spends. Sweep it, price each step in dollars per extra accuracy point, and stop at the last step you would pay for.</li>
+            <li>Expect a step then a plateau. Six problems make a coarse ruler, so use 20 or more real questions and audit the grader before trusting the knee.</li>
+            <li>Flat accuracy with climbing reasoning tokens means effort is the wrong lever. Fix missing facts with retrieval or a tool, ambiguity with a clearer prompt, and mechanical tasks with a cheaper model or code.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>How does the notebook price each step up the effort dial, and when does a step count as pure cost?</summary>
+          <div class="a"><p>Each step’s price is the cost of that level minus the cost of the level below, divided by the accuracy gain in percentage points: dollars per extra point. A step with no accuracy gain reads <code>no gain</code>, and every step after it is pure cost. The knee is the last step whose price per point you would pay.</p></div>
+        </details>
+        <details>
+          <summary>Using the lab’s table, which setting do you pick if one extra accuracy point is worth $1 per 10,000 answers?</summary>
+          <div class="a"><p><code>o4-mini</code> at low. The step from <code>gpt-4o-mini</code> to low costs $0.68 per point, which is under $1; the step to medium costs $1.19 per point, which is over it. High adds no gain and costs $48.40 more per 10,000 answers than medium.</p></div>
+        </details>
+        <details>
+          <summary>Your sweep plateaus at 5 of 6 on every level. What do you check before concluding the model has hit its limit?</summary>
+          <div class="a"><p>The grader. The notebook grades by substring, and its LRU problem expects <code>c</code> when inserting <code>E</code> into a 4-entry LRU cache after <code>A B C D A E</code> evicts <code>B</code>. A correct model caps at 5 of 6. Check each expected answer by hand and grade by exact match.</p></div>
+        </details>
+        <details>
+          <summary>Across low, medium and high, accuracy stays flat while reasoning tokens climb. What does that signal for a question such as last Tuesday’s EU refund total?</summary>
+          <div class="a"><p>Effort is the wrong lever: the fact is missing, so every level reaches <code>INSUFFICIENT DATA</code> and the higher ones pay more to get there. Fix it with retrieval, a tool call or a database, such as a tool call to the account API (T7.1) for a customer’s last refund.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T2.2: the module’s interview questions, which draw on all four lessons.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Reasoning-effort levers and cost · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var v=document.getElementById('c-v');
+  var oV=document.getElementById('o-v'),oPick=document.getElementById('o-pick'),oC=document.getElementById('o-c'),
+      oCost=document.getElementById('o-cost'),oNext=document.getElementById('o-next'),
+      oHigh=document.getElementById('o-high'),oBench=document.getElementById('o-bench');
+  var pNew=document.getElementById('p-new'),pOld=document.getElementById('p-old');
+  var ROWS=[{n:'gpt-4o-mini',c:3,cost:0.06},{n:'o4-mini, low',c:4,cost:11.44},
+            {n:'o4-mini, medium',c:5,cost:31.24},{n:'o4-mini, high',c:5,cost:79.64}];
+  var usd=function(x){return '$'+x.toFixed(2);};
+  function render(){
+    var V=+v.value, i=0, next='top of the dial', why='';
+    oV.textContent=usd(V);
+    while(i<ROWS.length-1){
+      var a=ROWS[i],b=ROWS[i+1],gain=(b.c-a.c)/6*100;
+      if(gain<=0){next='no gain';why='the next step, to '+b.n+', adds no accuracy, so it and every later step are pure cost';break;}
+      var price=(b.cost-a.cost)/gain;
+      if(price>V){next=usd(price)+'/pt';why='the next step, to '+b.n+', costs '+usd(price)+' per point, more than '+usd(V);break;}
+      i++;
+    }
+    var r=ROWS[i];
+    oPick.textContent=r.n;oC.textContent=r.c;oCost.textContent=usd(r.cost);oNext.textContent=next;
+    oHigh.textContent=usd(ROWS[3].cost-r.cost);
+    oBench.innerHTML='At '+usd(V)+' per point the knee is <b>'+r.n+'</b>: '+why+'. Setting high everywhere would add <b>'+usd(ROWS[3].cost-r.cost)+'</b> per 10,000 answers.';
+    pNew.classList.toggle('on',Math.abs(V-2)<0.001);
+    pOld.classList.toggle('on',Math.abs(V-1)<0.001);
+  }
+  v.addEventListener('input',render);
+  pNew.addEventListener('click',function(){v.value=2;render();});
+  pOld.addEventListener('click',function(){v.value=1;render();});
+  render();
+})();
+</script>
+</body>
+</html>

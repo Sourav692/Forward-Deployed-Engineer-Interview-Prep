@@ -13,6 +13,11 @@
 > - **Check** extracted values in code, with a tolerance for the report's own rounding.
 > - **Handle** unlabelled charts and answers the page does not contain.
 
+```guide
+src: /guides/rag/prompt-and-context-engineering/multimodal-prompting/exercise-financial-report-analysis.html
+title: Exercise: financial report analysis
+```
+
 Lessons 1 and 2 of T3.2 sent images to a model and asked it to read them. This exercise asks the harder question: how you know the reading was right.
 
 The exercise sends two page images from ABN AMRO's third-quarter 2024 report to `gemini-2.5-flash`:

@@ -13,6 +13,11 @@
 > - **Diagnose** a comparison that rests on reading replies by eye or on a tiny, leaky test set.
 > - **Adapt** a closed-domain question-answering prompt into the answer step of a RAG pipeline.
 
+```guide
+src: /guides/rag/prompt-and-context-engineering/prompt-engineering-patterns/the-same-tasks-across-models.html
+title: The same tasks across models
+```
+
 Lessons 1 and 2 of T3.1 built prompts for one model. A prompt is written against a model, though, and models change: a cheaper one appears, a provider retires an id, a team wants an open model it can host.
 
 Suppose the Larkspur team moves its support assistant from `gpt-4o-mini` to a cheaper model. Someone sends five handbook questions to the new model, reads the replies, finds them fluent and ships the change. A week later the answer step is filling gaps in the handbook with general knowledge (illustrative). No check measured whether each answer stayed inside the retrieved passages.
