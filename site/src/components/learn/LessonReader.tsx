@@ -1,5 +1,6 @@
 import { Diagram } from '@/components/Diagram'
 import { AnimatedDiagram } from '@/components/learn/AnimatedDiagram'
+import { GuideCard } from '@/components/learn/GuideCard'
 import { LabFrame } from '@/components/learn/LabFrame'
 import { WidgetProse } from '@/components/learn/LearningWidgets'
 import { formatMinutes, type LessonPage } from '@/lib/learn'
@@ -93,6 +94,8 @@ export function Chunks({ chunks }: { chunks: ReadingChunk[] }) {
           <Diagram key={i} code={chunk.code} />
         ) : chunk.kind === 'lab' ? (
           <LabFrame key={i} src={chunk.src} title={chunk.title} />
+        ) : chunk.kind === 'guide' ? (
+          <GuideCard key={i} src={chunk.src} title={chunk.title} />
         ) : chunk.kind === 'animated' ? (
           <AnimatedDiagram key={i} html={chunk.html} />
         ) : chunk.html.includes('learning-widget') ? (
