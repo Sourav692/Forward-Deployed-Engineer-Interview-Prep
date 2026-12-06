@@ -4161,7 +4161,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 5 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/01_The_Agent_Computer_Interface.md",
+      "source": "learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/the-agent-computer-interface.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/tool-design-mcp-a2a/the-agent-computer-interface",
       "updated": "2026-11-18"
@@ -4175,7 +4175,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 5 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/02_Tool_Schema_Design.md",
+      "source": "learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/tool-schema-design.md",
       "estMinutes": 5,
       "href": "/learn/production-ai/tool-design-mcp-a2a/tool-schema-design",
       "updated": "2026-11-18"
@@ -4189,7 +4189,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 5 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/03_Typed_Tool_Results_and_Teachable_Errors.md",
+      "source": "learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors",
       "updated": "2026-11-18"
@@ -4203,7 +4203,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 5 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/04_The_Tool_Gateway_and_Code_Sandboxing.md",
+      "source": "learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/the-tool-gateway-and-code-sandboxing.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/tool-design-mcp-a2a/the-tool-gateway-and-code-sandboxing",
       "updated": "2026-11-18"
@@ -4217,7 +4217,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 5 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/06_Tool_Selection_at_Scale.md",
+      "source": "learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/tool-selection-at-scale.md",
       "estMinutes": 4,
       "href": "/learn/production-ai/tool-design-mcp-a2a/tool-selection-at-scale",
       "updated": "2026-11-18"
@@ -4231,7 +4231,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 5 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.2_Tool_Design_MCP_and_A2A/07_Practise_Tool_Design_Interview_Questions.md",
+      "source": "learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/practise-tool-design-interview-questions.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/tool-design-mcp-a2a/practise-tool-design-interview-questions",
       "updated": "2026-11-18"
@@ -4245,7 +4245,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 6 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/01_Control_Placement.md",
+      "source": "learn/production-ai-engineering/production-ai/context-engineering/control-placement.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/context-engineering/control-placement",
       "updated": "2026-11-18"
@@ -4259,7 +4259,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 6 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/04_The_Four_Context_Operations.md",
+      "source": "learn/production-ai-engineering/production-ai/context-engineering/the-four-context-operations.md",
       "estMinutes": 5,
       "href": "/learn/production-ai/context-engineering/the-four-context-operations",
       "updated": "2026-11-18"
@@ -4273,7 +4273,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 6 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/05_Deterministic_Context_Assembly.md",
+      "source": "learn/production-ai-engineering/production-ai/context-engineering/deterministic-context-assembly.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/context-engineering/deterministic-context-assembly",
       "updated": "2026-11-18"
@@ -4287,7 +4287,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 6 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/06_Context_Rot_and_Sub_Agent_Isolation.md",
+      "source": "learn/production-ai-engineering/production-ai/context-engineering/context-rot-and-sub-agent-isolation.md",
       "estMinutes": 5,
       "href": "/learn/production-ai/context-engineering/context-rot-and-sub-agent-isolation",
       "updated": "2026-11-18"
@@ -4301,7 +4301,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 6 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.3_Context_Engineering_and_Orchestration/07_Practise_Context_and_Orchestration_Interview_Questions.md",
+      "source": "learn/production-ai-engineering/production-ai/context-engineering/practise-context-and-orchestration-interview-questions.md",
       "estMinutes": 5,
       "href": "/learn/production-ai/context-engineering/practise-context-and-orchestration-interview-questions",
       "updated": "2026-11-18"
@@ -4313,7 +4313,7 @@
       "module": "robust-agents",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/01_The_Confirmation_Gate_and_Memoization.md",
+      "source": "learn/production-ai-engineering/production-ai/robust-agents/the-confirmation-gate-and-memoization.md",
       "estMinutes": 9,
       "href": "/learn/production-ai/robust-agents/the-confirmation-gate-and-memoization",
       "updated": "2026-11-18"
@@ -4325,7 +4325,7 @@
       "module": "robust-agents",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/02_Retries_and_Fallbacks.md",
+      "source": "learn/production-ai-engineering/production-ai/robust-agents/retries-and-fallbacks.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/robust-agents/retries-and-fallbacks",
       "updated": "2026-11-18"
@@ -4337,7 +4337,7 @@
       "module": "robust-agents",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/04_Observability_for_Tool_Calls.md",
+      "source": "learn/production-ai-engineering/production-ai/robust-agents/observability-for-tool-calls.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/robust-agents/observability-for-tool-calls",
       "updated": "2026-11-18"
@@ -4349,7 +4349,7 @@
       "module": "robust-agents",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/05_The_Eight_Guard_Checks.md",
+      "source": "learn/production-ai-engineering/production-ai/robust-agents/the-eight-guard-checks.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/robust-agents/the-eight-guard-checks",
       "updated": "2026-11-18"
@@ -4361,7 +4361,7 @@
       "module": "robust-agents",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.5_Robust_Agents/06_Practise_Robust_Agent_Interview_Questions.md",
+      "source": "learn/production-ai-engineering/production-ai/robust-agents/practise-robust-agents.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/robust-agents/practise-robust-agents",
       "updated": "2026-11-18"
@@ -4373,7 +4373,7 @@
       "module": "agentops",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/07_Anatomy_of_a_Deployed_Multi_Agent_Platform.md",
+      "source": "learn/production-ai-engineering/production-ai/agentops/anatomy-of-a-deployed-multi-agent-platform.md",
       "estMinutes": 11,
       "href": "/learn/production-ai/agentops/anatomy-of-a-deployed-multi-agent-platform",
       "updated": "2026-11-18"
@@ -4385,7 +4385,7 @@
       "module": "agentic-workflow-platforms",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/01_Why_Workflow_Automation_Is_a_Trust_Problem.md",
+      "source": "learn/production-ai-engineering/production-ai/agentic-workflow-platforms/why-workflow-automation-is-a-trust-problem.md",
       "estMinutes": 9,
       "href": "/learn/production-ai/agentic-workflow-platforms/why-workflow-automation-is-a-trust-problem",
       "updated": "2026-11-18"
@@ -4397,7 +4397,7 @@
       "module": "agentic-workflow-platforms",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/02_Canonical_Events_and_Routing.md",
+      "source": "learn/production-ai-engineering/production-ai/agentic-workflow-platforms/canonical-events-and-routing.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/agentic-workflow-platforms/canonical-events-and-routing",
       "updated": "2026-11-18"
@@ -4409,7 +4409,7 @@
       "module": "agentic-workflow-platforms",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/03_Determinism_Over_Free_Text.md",
+      "source": "learn/production-ai-engineering/production-ai/agentic-workflow-platforms/determinism-over-free-text.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/agentic-workflow-platforms/determinism-over-free-text",
       "updated": "2026-11-18"
@@ -4421,7 +4421,7 @@
       "module": "agentic-workflow-platforms",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/04_Durability_and_Idempotency.md",
+      "source": "learn/production-ai-engineering/production-ai/agentic-workflow-platforms/durability-and-idempotency.md",
       "estMinutes": 9,
       "href": "/learn/production-ai/agentic-workflow-platforms/durability-and-idempotency",
       "updated": "2026-11-18"
@@ -4433,7 +4433,7 @@
       "module": "agentic-workflow-platforms",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/05_Approvals_and_Spend_Caps.md",
+      "source": "learn/production-ai-engineering/production-ai/agentic-workflow-platforms/approvals-and-spend-caps.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/agentic-workflow-platforms/approvals-and-spend-caps",
       "updated": "2026-11-18"
@@ -4445,7 +4445,7 @@
       "module": "agentic-workflow-platforms",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/06_Staged_Rollout.md",
+      "source": "learn/production-ai-engineering/production-ai/agentic-workflow-platforms/staged-rollout.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/agentic-workflow-platforms/staged-rollout",
       "updated": "2026-11-18"
@@ -4457,7 +4457,7 @@
       "module": "agentic-workflow-platforms",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T3.7_Agentic_Workflow_Platforms/07_Practise_Agentic_Workflow_Platform_Interview_Questions.md",
+      "source": "learn/production-ai-engineering/production-ai/agentic-workflow-platforms/practise-agentic-workflow-platforms.md",
       "estMinutes": 10,
       "href": "/learn/production-ai/agentic-workflow-platforms/practise-agentic-workflow-platforms",
       "updated": "2026-11-18"
@@ -4469,7 +4469,7 @@
       "module": "enterprise-rag-in-production",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/01_Why_Access_Control_Shapes_Enterprise_RAG.md",
+      "source": "learn/production-ai-engineering/production-ai/enterprise-rag-in-production/why-access-control-shapes-enterprise-rag.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/enterprise-rag-in-production/why-access-control-shapes-enterprise-rag",
       "updated": "2026-11-18"
@@ -4481,7 +4481,7 @@
       "module": "enterprise-rag-in-production",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/02_The_Seven_Access_Rules.md",
+      "source": "learn/production-ai-engineering/production-ai/enterprise-rag-in-production/the-seven-access-rules.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/enterprise-rag-in-production/the-seven-access-rules",
       "updated": "2026-11-18"
@@ -4493,7 +4493,7 @@
       "module": "enterprise-rag-in-production",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/03_Pushing_Policy_Into_the_Index.md",
+      "source": "learn/production-ai-engineering/production-ai/enterprise-rag-in-production/pushing-policy-into-the-index.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/enterprise-rag-in-production/pushing-policy-into-the-index",
       "updated": "2026-11-18"
@@ -4505,7 +4505,7 @@
       "module": "enterprise-rag-in-production",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/04_Permission_Aware_Ingestion.md",
+      "source": "learn/production-ai-engineering/production-ai/enterprise-rag-in-production/permission-aware-ingestion.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/enterprise-rag-in-production/permission-aware-ingestion",
       "updated": "2026-11-18"
@@ -4517,7 +4517,7 @@
       "module": "enterprise-rag-in-production",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/05_The_Security_First_Query_Graph.md",
+      "source": "learn/production-ai-engineering/production-ai/enterprise-rag-in-production/the-security-first-query-graph.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/enterprise-rag-in-production/the-security-first-query-graph",
       "updated": "2026-11-18"
@@ -4529,7 +4529,7 @@
       "module": "enterprise-rag-in-production",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/06_Output_Guardrails_and_Refusals.md",
+      "source": "learn/production-ai-engineering/production-ai/enterprise-rag-in-production/output-guardrails-and-refusals.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/enterprise-rag-in-production/output-guardrails-and-refusals",
       "updated": "2026-11-18"
@@ -4541,7 +4541,7 @@
       "module": "enterprise-rag-in-production",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.1_Enterprise_RAG_in_Production/07_Practise_Enterprise_RAG_Interview_Questions.md",
+      "source": "learn/production-ai-engineering/production-ai/enterprise-rag-in-production/practise-enterprise-rag.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/enterprise-rag-in-production/practise-enterprise-rag",
       "updated": "2026-11-18"
@@ -4555,7 +4555,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 12 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/01_The_Evaluation_Pyramid.md",
+      "source": "learn/production-ai-engineering/production-ai/evaluation-and-release-gates/the-evaluation-pyramid.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/evaluation-and-release-gates/the-evaluation-pyramid",
       "updated": "2026-11-18"
@@ -4569,7 +4569,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 12 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/02_Component_and_Trajectory_Metrics.md",
+      "source": "learn/production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics",
       "updated": "2026-11-18"
@@ -4583,7 +4583,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 12 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/03_Golden_Sets_and_Sample_Size.md",
+      "source": "learn/production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size",
       "updated": "2026-11-18"
@@ -4597,7 +4597,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 12 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/04_Validating_LLM_Judges.md",
+      "source": "learn/production-ai-engineering/production-ai/evaluation-and-release-gates/validating-llm-judges.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/evaluation-and-release-gates/validating-llm-judges",
       "updated": "2026-11-18"
@@ -4611,7 +4611,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 12 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/05_Release_Gates_Safety_Quality_and_Cost.md",
+      "source": "learn/production-ai-engineering/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost.md",
       "estMinutes": 9,
       "href": "/learn/production-ai/evaluation-and-release-gates/release-gates-safety-quality-and-cost",
       "updated": "2026-11-18"
@@ -4623,7 +4623,7 @@
       "module": "evaluation-and-release-gates",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/07_Reliability_Is_an_Evidence_System.md",
+      "source": "learn/production-ai-engineering/production-ai/evaluation-and-release-gates/reliability-is-an-evidence-system.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/evaluation-and-release-gates/reliability-is-an-evidence-system",
       "updated": "2026-11-18"
@@ -4635,7 +4635,7 @@
       "module": "evaluation-and-release-gates",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/08_Run_a_Readiness_Review.md",
+      "source": "learn/production-ai-engineering/production-ai/evaluation-and-release-gates/run-a-readiness-review.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/evaluation-and-release-gates/run-a-readiness-review",
       "updated": "2026-11-18"
@@ -4649,7 +4649,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 12 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.2_Evaluation_and_Release_Gates/06_Practise_Evaluation_Interview_Questions.md",
+      "source": "learn/production-ai-engineering/production-ai/evaluation-and-release-gates/practise-evaluation-and-release-gates.md",
       "estMinutes": 9,
       "href": "/learn/production-ai/evaluation-and-release-gates/practise-evaluation-and-release-gates",
       "updated": "2026-11-18"
@@ -4661,7 +4661,7 @@
       "module": "security-tenancy-prompt-injection",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/01_Identity_Verification_with_SSO_and_OIDC.md",
+      "source": "learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc.md",
       "estMinutes": 5,
       "href": "/learn/production-ai/security-tenancy-prompt-injection/identity-verification-with-sso-and-oidc",
       "updated": "2026-11-18"
@@ -4673,7 +4673,7 @@
       "module": "security-tenancy-prompt-injection",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/02_Secrets_and_Per_Tenant_Encryption_Keys.md",
+      "source": "learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/secrets-and-per-tenant-encryption-keys.md",
       "estMinutes": 5,
       "href": "/learn/production-ai/security-tenancy-prompt-injection/secrets-and-per-tenant-encryption-keys",
       "updated": "2026-11-18"
@@ -4685,7 +4685,7 @@
       "module": "security-tenancy-prompt-injection",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/03_Prompt_Injection_and_Egress_Control.md",
+      "source": "learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/security-tenancy-prompt-injection/prompt-injection-and-egress-control",
       "updated": "2026-11-18"
@@ -4697,7 +4697,7 @@
       "module": "security-tenancy-prompt-injection",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/04_Tenant_Isolation_Levels.md",
+      "source": "learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels.md",
       "estMinutes": 5,
       "href": "/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels",
       "updated": "2026-11-18"
@@ -4709,7 +4709,7 @@
       "module": "security-tenancy-prompt-injection",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/05_Fair_Sharing_Between_Tenants.md",
+      "source": "learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/fair-sharing-between-tenants.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/security-tenancy-prompt-injection/fair-sharing-between-tenants",
       "updated": "2026-11-18"
@@ -4721,7 +4721,7 @@
       "module": "security-tenancy-prompt-injection",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/07_Threat_Model_Each_Request_Path.md",
+      "source": "learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/threat-model-each-request-path.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/security-tenancy-prompt-injection/threat-model-each-request-path",
       "updated": "2026-11-18"
@@ -4733,7 +4733,7 @@
       "module": "security-tenancy-prompt-injection",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/08_Delegated_Authority_and_Zero_Ambient_Authority.md",
+      "source": "learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority",
       "updated": "2026-11-18"
@@ -4745,7 +4745,7 @@
       "module": "security-tenancy-prompt-injection",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/09_Tool_Poisoning_Memory_Poisoning_and_the_Supply_Chain.md",
+      "source": "learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/tool-poisoning-memory-poisoning-and-the-supply-chain.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/security-tenancy-prompt-injection/tool-poisoning-memory-poisoning-and-the-supply-chain",
       "updated": "2026-11-18"
@@ -4757,7 +4757,7 @@
       "module": "security-tenancy-prompt-injection",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/10_Policy_Lives_Outside_the_Prompt.md",
+      "source": "learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/policy-lives-outside-the-prompt.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/security-tenancy-prompt-injection/policy-lives-outside-the-prompt",
       "updated": "2026-11-18"
@@ -4769,7 +4769,7 @@
       "module": "security-tenancy-prompt-injection",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/11_Connecting_a_Customers_Account_with_OAuth.md",
+      "source": "learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/connecting-a-customers-account-with-oauth.md",
       "estMinutes": 13,
       "href": "/learn/production-ai/security-tenancy-prompt-injection/connecting-a-customers-account-with-oauth",
       "updated": "2026-11-18"
@@ -4781,7 +4781,7 @@
       "module": "security-tenancy-prompt-injection",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/06_Practise_Security_and_Tenancy_Interview_Questions.md",
+      "source": "learn/production-ai-engineering/production-ai/security-tenancy-prompt-injection/practise-security-and-tenancy.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/security-tenancy-prompt-injection/practise-security-and-tenancy",
       "updated": "2026-11-18"
@@ -4793,7 +4793,7 @@
       "module": "observability-and-diagnosis",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/01_Logs_Metrics_and_Traces.md",
+      "source": "learn/production-ai-engineering/production-ai/observability-and-diagnosis/logs-metrics-and-traces.md",
       "estMinutes": 5,
       "href": "/learn/production-ai/observability-and-diagnosis/logs-metrics-and-traces",
       "updated": "2026-11-18"
@@ -4807,7 +4807,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/02_The_Run_Trace.md",
+      "source": "learn/production-ai-engineering/production-ai/observability-and-diagnosis/the-run-trace.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/observability-and-diagnosis/the-run-trace",
       "updated": "2026-11-18"
@@ -4819,7 +4819,7 @@
       "module": "observability-and-diagnosis",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/03_Standard_Tracing_and_Customer_Facing_Dashboards.md",
+      "source": "learn/production-ai-engineering/production-ai/observability-and-diagnosis/standard-tracing-and-customer-facing-dashboards.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/observability-and-diagnosis/standard-tracing-and-customer-facing-dashboards",
       "updated": "2026-11-18"
@@ -4833,7 +4833,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/04_Production_Monitoring_Metrics_Drift_and_SLOs.md",
+      "source": "learn/production-ai-engineering/production-ai/observability-and-diagnosis/production-monitoring-metrics-drift-and-slos.md",
       "estMinutes": 11,
       "href": "/learn/production-ai/observability-and-diagnosis/production-monitoring-metrics-drift-and-slos",
       "updated": "2026-11-18"
@@ -4847,7 +4847,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/05_Diagnosing_Production_Incidents.md",
+      "source": "learn/production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/observability-and-diagnosis/diagnosing-production-incidents",
       "updated": "2026-11-18"
@@ -4859,7 +4859,7 @@
       "module": "observability-and-diagnosis",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/07_Define_Working_With_SLIs_and_SLOs.md",
+      "source": "learn/production-ai-engineering/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos",
       "updated": "2026-11-18"
@@ -4873,7 +4873,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.3_Observability_and_Diagnosis/06_Practise_Observability_and_Diagnosis_Interview_Questions.md",
+      "source": "learn/production-ai-engineering/production-ai/observability-and-diagnosis/practise-observability-and-diagnosis.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/observability-and-diagnosis/practise-observability-and-diagnosis",
       "updated": "2026-11-18"
@@ -4887,7 +4887,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/01_Why_Cost_and_Latency_Decide_Production.md",
+      "source": "learn/production-ai-engineering/production-ai/cost-and-latency/why-cost-and-latency-decide-production.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/cost-and-latency/why-cost-and-latency-decide-production",
       "updated": "2026-11-18"
@@ -4901,7 +4901,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/02_The_Eight_Cost_and_Latency_Drivers.md",
+      "source": "learn/production-ai-engineering/production-ai/cost-and-latency/the-eight-cost-and-latency-drivers.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/cost-and-latency/the-eight-cost-and-latency-drivers",
       "updated": "2026-11-18"
@@ -4915,7 +4915,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/03_Latency_Prefill_Decode_Streaming_and_the_Tail.md",
+      "source": "learn/production-ai-engineering/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail",
       "updated": "2026-11-18"
@@ -4929,7 +4929,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/04_Model_Routing_and_Prompt_Discipline.md",
+      "source": "learn/production-ai-engineering/production-ai/cost-and-latency/model-routing-and-prompt-discipline.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/cost-and-latency/model-routing-and-prompt-discipline",
       "updated": "2026-11-18"
@@ -4943,7 +4943,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/05_Caching_in_GenAI_Systems.md",
+      "source": "learn/production-ai-engineering/production-ai/cost-and-latency/caching-in-genai-systems.md",
       "estMinutes": 10,
       "href": "/learn/production-ai/cost-and-latency/caching-in-genai-systems",
       "updated": "2026-11-18"
@@ -4957,7 +4957,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/06_RAG_and_Agent_Cost_Controls.md",
+      "source": "learn/production-ai-engineering/production-ai/cost-and-latency/rag-and-agent-cost-controls.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/cost-and-latency/rag-and-agent-cost-controls",
       "updated": "2026-11-18"
@@ -4971,7 +4971,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/07_Budgets_and_Spend_Guardrails.md",
+      "source": "learn/production-ai-engineering/production-ai/cost-and-latency/budgets-and-spend-guardrails.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/cost-and-latency/budgets-and-spend-guardrails",
       "updated": "2026-11-18"
@@ -4985,7 +4985,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/08_Practise_Cost_and_Latency_Interview_Questions.md",
+      "source": "learn/production-ai-engineering/production-ai/cost-and-latency/practise-cost-and-latency.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/cost-and-latency/practise-cost-and-latency",
       "updated": "2026-11-18"
@@ -4997,7 +4997,7 @@
       "module": "scaling-and-reliability",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/01_What_Breaks_at_Twenty_Million_Documents.md",
+      "source": "learn/production-ai-engineering/production-ai/scaling-and-reliability/what-breaks-at-twenty-million-documents.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/scaling-and-reliability/what-breaks-at-twenty-million-documents",
       "updated": "2026-11-18"
@@ -5009,7 +5009,7 @@
       "module": "scaling-and-reliability",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/02_Scaling_the_Index_and_Access_Control.md",
+      "source": "learn/production-ai-engineering/production-ai/scaling-and-reliability/scaling-the-index-and-access-control.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/scaling-and-reliability/scaling-the-index-and-access-control",
       "updated": "2026-11-18"
@@ -5023,7 +5023,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/03_Capacity_Latency_and_Cost_at_Scale.md",
+      "source": "learn/production-ai-engineering/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale.md",
       "estMinutes": 9,
       "href": "/learn/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale",
       "updated": "2026-11-18"
@@ -5035,7 +5035,7 @@
       "module": "scaling-and-reliability",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md",
+      "source": "learn/production-ai-engineering/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/scaling-and-reliability/retries-circuit-breakers-and-bulkheads",
       "updated": "2026-11-18"
@@ -5047,7 +5047,7 @@
       "module": "scaling-and-reliability",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/05_Failover_Graceful_Degradation_and_Kill_Switches.md",
+      "source": "learn/production-ai-engineering/production-ai/scaling-and-reliability/failover-graceful-degradation-and-kill-switches.md",
       "estMinutes": 8,
       "href": "/learn/production-ai/scaling-and-reliability/failover-graceful-degradation-and-kill-switches",
       "updated": "2026-11-18"
@@ -5059,7 +5059,7 @@
       "module": "scaling-and-reliability",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/07_Know_Every_Store_You_Run.md",
+      "source": "learn/production-ai-engineering/production-ai/scaling-and-reliability/know-every-store-you-run.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/scaling-and-reliability/know-every-store-you-run",
       "updated": "2026-11-18"
@@ -5071,7 +5071,7 @@
       "module": "scaling-and-reliability",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/08_What_a_Model_Gateway_Owns.md",
+      "source": "learn/production-ai-engineering/production-ai/scaling-and-reliability/what-a-model-gateway-owns.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/scaling-and-reliability/what-a-model-gateway-owns",
       "updated": "2026-11-18"
@@ -5083,7 +5083,7 @@
       "module": "scaling-and-reliability",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/09_Route_From_Evidence_and_Fall_Back_With_Care.md",
+      "source": "learn/production-ai-engineering/production-ai/scaling-and-reliability/route-from-evidence-and-fall-back-with-care.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/scaling-and-reliability/route-from-evidence-and-fall-back-with-care",
       "updated": "2026-11-18"
@@ -5095,7 +5095,7 @@
       "module": "scaling-and-reliability",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/10_Direct_Provider_APIs_or_a_Managed_Platform.md",
+      "source": "learn/production-ai-engineering/production-ai/scaling-and-reliability/direct-provider-apis-or-a-managed-platform.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/scaling-and-reliability/direct-provider-apis-or-a-managed-platform",
       "updated": "2026-11-18"
@@ -5107,7 +5107,7 @@
       "module": "scaling-and-reliability",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/06_Practise_Scaling_and_Reliability_Interview_Questions.md",
+      "source": "learn/production-ai-engineering/production-ai/scaling-and-reliability/practise-scaling-and-reliability.md",
       "estMinutes": 9,
       "href": "/learn/production-ai/scaling-and-reliability/practise-scaling-and-reliability",
       "updated": "2026-11-18"
@@ -5119,7 +5119,7 @@
       "module": "agentops",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/01_Prompt_Versioning_Rollout_and_Rollback.md",
+      "source": "learn/production-ai-engineering/production-ai/agentops/prompt-versioning-rollout-and-rollback.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/agentops/prompt-versioning-rollout-and-rollback",
       "updated": "2026-11-18"
@@ -5133,7 +5133,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from the third-party *GenAI FDE Cost and Latency Optimization Playbook* (Tobias Weissmann), summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/02_Testing_Prompt_Changes.md",
+      "source": "learn/production-ai-engineering/production-ai/agentops/testing-prompt-changes.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/agentops/testing-prompt-changes",
       "updated": "2026-11-18"
@@ -5145,7 +5145,7 @@
       "module": "agentops",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/05_Channel_Adapters_and_Human_Escalation.md",
+      "source": "learn/production-ai-engineering/production-ai/agentops/channel-adapters-and-human-escalation.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/agentops/channel-adapters-and-human-escalation",
       "updated": "2026-11-18"
@@ -5157,7 +5157,7 @@
       "module": "agentops",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/06_Red_Teaming_and_Layered_Guardrails.md",
+      "source": "learn/production-ai-engineering/production-ai/agentops/red-teaming-and-layered-guardrails.md",
       "estMinutes": 9,
       "href": "/learn/production-ai/agentops/red-teaming-and-layered-guardrails",
       "updated": "2026-11-18"
@@ -5169,7 +5169,7 @@
       "module": "agentops",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/07_Infrastructure_as_Code_and_the_Release_Pipeline.md",
+      "source": "learn/production-ai-engineering/production-ai/agentops/infrastructure-as-code-and-the-release-pipeline.md",
       "estMinutes": 6,
       "href": "/learn/production-ai/agentops/infrastructure-as-code-and-the-release-pipeline",
       "updated": "2026-11-18"
@@ -5181,7 +5181,7 @@
       "module": "agentops",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/09_Govern_AI_Systems_by_Risk_Tier.md",
+      "source": "learn/production-ai-engineering/production-ai/agentops/govern-ai-systems-by-risk-tier.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/agentops/govern-ai-systems-by-risk-tier",
       "updated": "2026-11-18"
@@ -5193,7 +5193,7 @@
       "module": "agentops",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/10_The_Data_Lifecycle_Across_Every_Store.md",
+      "source": "learn/production-ai-engineering/production-ai/agentops/the-data-lifecycle-across-every-store.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/agentops/the-data-lifecycle-across-every-store",
       "updated": "2026-11-18"
@@ -5205,7 +5205,7 @@
       "module": "agentops",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.7_AgentOps/08_Practise_AgentOps_Interview_Questions.md",
+      "source": "learn/production-ai-engineering/production-ai/agentops/practise-agentops.md",
       "estMinutes": 7,
       "href": "/learn/production-ai/agentops/practise-agentops",
       "updated": "2026-11-18"
@@ -5219,7 +5219,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 8 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.8_Model_Adaptation_and_Serving/01_Four_Learning_Surfaces.md",
+      "source": "learn/production-ai-engineering/production-ai/model-adaptation-and-serving/four-learning-surfaces.md",
       "estMinutes": 5,
       "href": "/learn/production-ai/model-adaptation-and-serving/four-learning-surfaces",
       "updated": "2026-11-18"
@@ -5233,7 +5233,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 8 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.8_Model_Adaptation_and_Serving/02_The_Skill_Library_and_Its_Promotion_Gate.md",
+      "source": "learn/production-ai-engineering/production-ai/model-adaptation-and-serving/the-skill-library-and-its-promotion-gate.md",
       "estMinutes": 4,
       "href": "/learn/production-ai/model-adaptation-and-serving/the-skill-library-and-its-promotion-gate",
       "updated": "2026-11-18"
@@ -5247,7 +5247,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 8 of *Cracking Agentic AI System Design Interviews* and the third-party *GenAI FDE Cost and Latency Optimization Playbook*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.8_Model_Adaptation_and_Serving/03_When_Fine_Tuning_Earns_Its_Cost.md",
+      "source": "learn/production-ai-engineering/production-ai/model-adaptation-and-serving/when-fine-tuning-earns-its-cost.md",
       "estMinutes": 5,
       "href": "/learn/production-ai/model-adaptation-and-serving/when-fine-tuning-earns-its-cost",
       "updated": "2026-11-18"
@@ -5261,7 +5261,7 @@
       "publish": "credited",
       "credit": "Draws on ideas from Chapter 8 of *Cracking Agentic AI System Design Interviews*, summarised in our own words.",
       "rights": "permitted",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T4.8_Model_Adaptation_and_Serving/04_The_Data_Flywheel.md",
+      "source": "learn/production-ai-engineering/production-ai/model-adaptation-and-serving/the-data-flywheel.md",
       "estMinutes": 4,
       "href": "/learn/production-ai/model-adaptation-and-serving/the-data-flywheel",
       "updated": "2026-11-18"

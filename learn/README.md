@@ -6,7 +6,7 @@ Topic groups in site order.
 
 - [Start here](start-here/)
 - AI Engineering
-- Production AI Engineering
+- [Production AI Engineering](production-ai-engineering/)
 - AI System Design
 - Forward Deployed Engineering
 - Career
