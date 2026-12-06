@@ -54,6 +54,11 @@ jobs:
             exit 1
           fi
 
+      # Every synced source must sit in the folder of its site area (RMS-18), so a lesson
+      # added under an old numbered folder or the wrong group fails here.
+      - name: Sources sit in their area folders
+        run: npm run repo:layout -- --check
+
       - name: Check content
         run: npm run check:content
 
