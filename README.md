@@ -14,14 +14,13 @@ Folders are grouped by the kind of material they hold, numbered in study order.
 | Folder | What it holds |
 |---|---|
 | `learn/` | Learn lessons by topic group, track and module, in site order (`ai-engineering/` holds the RAG & Agents Engineering course pages, vendored by `npm run import:rag-theory`); each folder has a generated README index |
-| `01_Concept_Tutorials/` | Explanatory tutorials: the FDE Handbook, GenAI engineering modules, RAG and agent topic guides, the agentic system design book, system design fundamentals, production judgment, cost and latency |
 | `casebook/` | The 33 five-section casebooks shown at /design, one folder per case, with its interview view in `interview-view/` |
 | `practice/` | Fill-in worksheets with answer keys: customer discovery (`discovery/`), system design (`system-design/`), and the behavioural worksheets and story bank (`behavioural/`) |
 | `interview/` | Mock interviews with scorecards and client simulations (`mock-interviews/`), and the final-week review: eighteen rapid-review modules, memory cards and the interview execution framework (`final-week/`) |
 | `company-prep/` | Company loops: the Blitzy pack in `blitzy/` |
 | `09_Study_Plans/` | Study-plan spreadsheets and coverage maps (local only, gitignored) |
 | `courses/rag-agents-engineering/` | RAG & Agents Engineering course: 14 parts, 46 modules and their notebooks; published on the site as the AI Engineering topic |
-| `10_AI_System_Design/` | Staff AI System Design course: one enterprise AI platform grown from an MVP to a multi-region, staff-level architecture in 13 stages, with guides, browser labs, Python labs and ADRs (site track T18) |
+| `courses/staff-ai-system-design/` | Staff AI System Design course: one enterprise AI platform grown from an MVP to a multi-region, staff-level architecture in 13 stages, with guides, browser labs, Python labs and ADRs (site track T18) |
 | `archive/` | Files no site page uses, under their old paths: the AI-assisted coding-round kit, the OpenAI packs, the reference library (third-party PDFs and sketchnotes) and retired lesson sources |
 | `site/` | The deployable interactive course experience |
 

@@ -58,7 +58,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, join, posix, relative, resolve, sep } from 'node:path'
 import { githubSlug, headingAnchors, readingSlug } from './learn.mjs'
 import { wordCount } from '../src/lib/editorial.ts'
-import { SD_LESSONS } from '../src/lib/sd-course.ts'
+import { SD_COURSE_PAGES, SD_LESSONS } from '../src/lib/sd-course.ts'
+import { writeRepoIndexes } from './repo-indexes.mjs'
 import { britishText, siteLab } from './rag-theory-import.mjs'
 import { SD_COURSE, SD_COURSE_LESSONS } from '../src/lib/repo-paths.ts'
 
@@ -673,7 +674,7 @@ export function importCourse() {
   for (const file of takeaways.keys()) if (!files.has(file)) throw new Error(`${TAKEAWAYS_REL}: ${file} is not a generated lesson`)
   checkLinks(files)
   // The curriculum (site/src/lib/sd-course.ts) lists exactly these files, under these titles.
-  const listed = new Map(SD_LESSONS.map((l) => [l.source.slice(OUT_REL.length + 1), l.title]))
+  const listed = new Map(SD_LESSONS.map((l) => [SD_COURSE_PAGES[l.source], l.title]))
   for (const [file, markdown] of files) {
     const h1 = markdown.split('\n')[1].slice(2)
     if (!listed.has(file)) throw new Error(`${OUT_REL}/${file} is not a lesson in sd-course.ts`)
@@ -684,11 +685,16 @@ export function importCourse() {
     if (wordCount(markdown) > WORD_LIMIT) throw new Error(`${OUT_REL}/${file}: ${wordCount(markdown)} words, over ${WORD_LIMIT}`)
   }
 
+  // Write each file to its lesson's source, `<module>/<lesson slug>.md`, its links to the others too.
+  const target = new Map(Object.entries(SD_COURSE_PAGES).map(([source, file]) => [file, source.slice(OUT_REL.length + 1)]))
   const out = join(REPO_ROOT, OUT_REL)
   rmSync(out, { recursive: true, force: true })
   for (const [file, markdown] of files) {
-    mkdirSync(dirname(join(out, file)), { recursive: true })
-    writeFileSync(join(out, file), markdown)
+    const to = target.get(file)
+    const relinked = markdown.replace(/\]\(((?!https?:|\/)[^)#]+)(#[^)]*)?\)/g, (_, path, anchor = '') =>
+      `](${posix.relative(posix.dirname(to), target.get(posix.join(posix.dirname(file), path)))}${anchor})`)
+    mkdirSync(dirname(join(out, to)), { recursive: true })
+    writeFileSync(join(out, to), relinked)
   }
   const source = {
     course: COURSE,
@@ -696,9 +702,9 @@ export function importCourse() {
     stages: stages.map((s) => ({
       dir: s.dir,
       title: s.title,
-      lessons: s.parts.flatMap((p) => [p, ...(s.extra?.after === p.n ? [s.extra.part] : [])]).map((p) => ({ file: partFile(s, p), title: lessonTitle(s, p) })),
+      lessons: s.parts.flatMap((p) => [p, ...(s.extra?.after === p.n ? [s.extra.part] : [])]).map((p) => ({ file: target.get(partFile(s, p)), title: lessonTitle(s, p) })),
     })),
-    decisions,
+    decisions: decisions.map((d) => ({ ...d, file: target.get(d.file) })),
   }
   writeFileSync(join(out, 'source.json'), `${JSON.stringify(source, null, 2)}\n`)
   const labsOut = join(REPO_ROOT, LABS_REL)
@@ -707,6 +713,8 @@ export function importCourse() {
     mkdirSync(dirname(join(labsOut, file)), { recursive: true })
     writeFileSync(join(labsOut, file), html)
   }
+  // The folder is a track folder of learn/: put back the README indexes sync writes there.
+  writeRepoIndexes(REPO_ROOT)
   return { stages: stages.length, lessons: files.size, labs: labs.size, commit }
 }
 

@@ -20,7 +20,7 @@ import type {
 import { parseReading, type ReadingDocument } from './reading'
 import { parseExercise, type Exercise } from './exercise'
 import { studyTime, type StudyTime } from './study-time'
-import { CASEBOOK, CONCEPT_TUTORIALS, INTERVIEW, LEARN } from './repo-paths'
+import { CASEBOOK, INTERVIEW, LEARN } from './repo-paths'
 import type { ModuleInput } from '@/components/learn/progress-model'
 
 /**
@@ -379,13 +379,6 @@ export const getLessonPage = cache((trackSlug: string, moduleSlug: string, lesso
  * Consolidated lessons are written for the site, so they get no note: the author line says it.
  */
 const SOURCE_NOTES: [prefix: string, note: string][] = [
-  [`${CONCEPT_TUTORIALS}/FDE_Handbook/`, 'From the FDE Handbook'],
-  [`${CONCEPT_TUTORIALS}/RAG_and_Agent_Topic_Guides/`, 'From the RAG and Agent Topic Guides'],
-  [`${CONCEPT_TUTORIALS}/Agentic_System_Design_Book/`, 'From the Agentic System Design Book'],
-  [`${CONCEPT_TUTORIALS}/GenAI_Engineering_Modules/`, 'From the GenAI Engineering Modules'],
-  [`${CONCEPT_TUTORIALS}/Consolidated_Lessons/`, ''],
-  [`${CONCEPT_TUTORIALS}/AI_System_Design_Course/`, 'From the Staff AI System Design course'],
-  [`${CONCEPT_TUTORIALS}/`, 'From the Concept Tutorials'],
   [`${CASEBOOK}/`, 'From the System Design Case Studies'],
   // Consolidated lessons that moved to interview/: no source note, as before the move.
   [`${INTERVIEW}/mock-interviews/`, ''],
@@ -393,6 +386,7 @@ const SOURCE_NOTES: [prefix: string, note: string][] = [
   // folder gave it. The longest prefix wins.
   [`${LEARN}/`, ''],
   [`${LEARN}/ai-engineering/`, 'From the RAG & Agents Engineering course'],
+  [`${LEARN}/ai-system-design/staff-ai-system-design/`, 'From the Staff AI System Design course'],
   // The FDE track lessons came from 05_FDE_Delivery_and_Scoping/FDE_Track/; the four
   // consolidated modules of the forward-deployed track did not.
   [`${LEARN}/forward-deployed-engineering/`, 'From the FDE Delivery and Scoping Guides'],

@@ -1,7 +1,7 @@
 /** Canonical root sources. Split lessons share a case; lesson/progress IDs stay unchanged. */
-import { CONSOLIDATED_LESSONS } from '../repo-paths.ts'
+import { CLASSIC_AI_DESIGNS } from '../repo-paths.ts'
 
-const root = `${CONSOLIDATED_LESSONS}/T5.4_Casebook_Classic_AI_Designs`
+const root = CLASSIC_AI_DESIGNS
 
 export const EXPLORERS = [
   { id: 'enterprise-assistant', lessons: ['enterprise-ai-assistant-integration-layers-at-scale'], stem: 'enterprise_assistant' },

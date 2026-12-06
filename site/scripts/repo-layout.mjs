@@ -40,8 +40,6 @@ import {
   CASEBOOK_REWRITES,
   INTERVIEW_VIEW,
   REFERENCE_LIBRARY,
-  SD_COURSE,
-  SD_COURSE_LESSONS,
 } from '../src/lib/repo-paths.ts'
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -50,6 +48,9 @@ const OLD_BEHAVIOURAL = '04_Behavioral_and_Leadership'
 const OLD_PRACTICE = '03_Practice_Worksheets_and_Keys'
 // The AI Engineering import's old output folder (RAG_THEORY in repo-paths.ts before step 16).
 const RAG_THEORY = '01_Concept_Tutorials/RAG_Agents_Engineering'
+// The Staff course and its import's output before step 17 (SD_COURSE, SD_COURSE_LESSONS).
+const SD_COURSE = '10_AI_System_Design'
+const SD_COURSE_LESSONS = '01_Concept_Tutorials/AI_System_Design_Course'
 const OLD_COMPANY_PREP = '08_Company_Specific_Prep'
 
 /** The content folders the move empties (plan Facts). */
