@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Router agentic RAG over multiple knowledge bases — Forward Deployed Prep</title>
+<meta name="description" content="How a router picks a knowledge base with a closed label set and an exact metadata filter, and how a confidence floor with an all-knowledge-base fallback catches no-signal routes: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.3</span><span class="c-mid">Adaptive RAG &amp; Query Routing</span><span class="c-sm">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.3 · Lesson 1</div>
+    <h1>Router agentic RAG over multiple knowledge bases</h1>
+    <p class="standfirst">A router decides where retrieval is allowed to look, and when it chooses wrong nothing raises an error. This guide covers the closed label set, the exact metadata filter, the confidence floor with an all-knowledge-base fallback, and how to explain each in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.3 Adaptive RAG &amp; Query Routing</b></span>
+      <span>Lesson <b>1 of T9.3</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Close the label set in the schema, map each label to the <em>exact stored value</em>, and pass the filter per call. A floor with an all-KB fallback catches <em>no-signal</em> routes cheaply; confident misroutes need a better classifier and a labelled routing set.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Route or hedge</a>
+      <a href="#s3"><span class="n">03</span> Classify and filter</a>
+      <a href="#s4"><span class="n">04</span> Floor and fallback</a>
+      <a href="#s5"><span class="n">05</span> One trace and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a ticket sent to the wrong knowledge base</h2></div>
+        <p>Routing first appeared as one step inside a retrieval pipeline (T6.2 Query Transformation &amp; Routing). This module moves the router to the front of the whole graph, and its decision limits everything that runs after it.</p>
+        <div class="callout blue">
+          <span class="lbl">The example ticket</span>
+          <p>A Larkspur customer writes: “How long do you keep my data after I cancel?”</p>
+        </div>
+        <p>The retention policy sits in the <strong>general</strong> knowledge base. The router reads “data”, calls the ticket <strong>technical</strong>, and retrieval searches only the technical chunks. It finds the data-export chunk or nothing, and the customer gets a confident wrong answer or an apology.</p>
+        <p>Nothing raised an error. The router chose where retrieval was allowed to look, and the answer was somewhere else. That one failure sets three jobs:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Job</th><th>What it means</th><th>Where it breaks</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Classify</strong></td><td>Turn free text into one label from a fixed set.</td><td>An open label set lets the model say something the code has no branch for.</td></tr>
+            <tr><td><strong>Filter</strong></td><td>Turn the label into the exact metadata value the index stores.</td><td><code>General</code> against stored <code>general</code> matches nothing.</td></tr>
+            <tr><td><strong>Hedge</strong></td><td>Decide what to do when the router is unsure.</td><td>A router that must always answer sends no-signal tickets somewhere arbitrary.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you put a classifier in front of retrieval so that a wrong route is <strong>rare, visible and recoverable</strong>, when the retriever itself will never complain?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves of a router: route, then hedge</h2></div>
+        <p>The lesson builds the router in two parts. The first is what the notebook implements: a classifier that must always pick a label, and a filter that limits retrieval to one knowledge base. The second is what the notebook lacks: a confidence score and a rule for what happens below it.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Part A</span>
+            <h3>Classify into closed labels, then filter</h3>
+            <ul>
+              <li>One LLM call with structured output; the only field lists <strong>Technical, Billing, General</strong>.</li>
+              <li>A near-miss such as <code>billing</code> is rejected at parse time, before routing.</li>
+              <li>The label becomes a metadata filter on one Chroma collection, compared by cosine distance.</li>
+              <li>Retrieval returns at most <strong>3 chunks scoring 0.2 or more</strong>.</li>
+            </ul>
+            <p class="fitline">Costs <b>one search per ticket</b>; a misroute is silent.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Part B</span>
+            <h3>Score confidence, fall back below a floor</h3>
+            <ul>
+              <li>The lab scores each knowledge base by its <strong>best chunk</strong> with TF-IDF.</li>
+              <li>At or above the floor: search one knowledge base with its filter.</li>
+              <li>Below the floor: search <strong>all three</strong> with no filter.</li>
+              <li>A fallback always includes the right knowledge base, at three searches instead of one.</li>
+            </ul>
+            <p class="fitline">Catches <b>no-signal routes</b>; confident misroutes slip through.</p>
+          </div>
+        </div>
+        <h3>Decision flow</h3>
+        <ol>
+          <li>One label per ticket? Use a <strong>closed schema field</strong>. More than one? A multi-label schema, or decompose the question (T6.2).</li>
+          <li>Can the router score its own confidence? Add a <strong>floor plus all-KB fallback</strong>.</li>
+          <li>If it cannot, or the misroutes are confident ones, build a <strong>labelled routing set</strong> and improve the classifier.</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Always route</th><th>Floor and fallback</th><th>Better classifier</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Searches per ticket</strong></td><td class="num">1</td><td class="num">1.11 to 2.22 in the lab</td><td class="num">1</td></tr>
+            <tr><td><strong>Catches no-signal routes</strong></td><td>No</td><td>Yes</td><td>Sometimes</td></tr>
+            <tr><td><strong>Catches confident misroutes</strong></td><td>No</td><td>Only at high cost</td><td>Yes, if the labelled set shows it</td></tr>
+            <tr><td><strong>Main risk</strong></td><td>Silent misroute</td><td>Fallback swallows correct routes</td><td>Cost of labelling and evaluating</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The two combine: a low floor such as 0.01 catches tickets that match nothing, and the labelled set shows which confident routes need a better classifier.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Part A: classify into closed labels, then filter</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 196" role="img" aria-label="The router skeleton: a ticket goes to an LLM classifier with a closed schema field, the label is mapped to a filter value, filtered retrieval returns up to three chunks scoring 0.2 or more, and an answer is written. Under each stage, the way it fails: a near-miss label is rejected at parse, a capitalised filter matches nothing, a wrong knowledge base returns weak chunks or none.">
+            <defs>
+              <marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="40" width="110" height="64" rx="8" class="dg-node"/>
+            <text x="61" y="68" text-anchor="middle" class="dg-label">ticket</text>
+            <text x="61" y="86" text-anchor="middle" class="dg-label">free text</text>
+            <line x1="116" y1="72" x2="142" y2="72" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <rect x="146" y="40" width="200" height="64" rx="8" class="dg-nodeA"/>
+            <text x="246" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">LLM classifier</text>
+            <text x="246" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">closed schema field</text>
+            <line x1="346" y1="72" x2="372" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <rect x="376" y="40" width="190" height="64" rx="8" class="dg-nodeA"/>
+            <text x="471" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">label to filter</text>
+            <text x="471" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">lowercase the label</text>
+            <line x1="566" y1="72" x2="592" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <rect x="596" y="40" width="200" height="64" rx="8" class="dg-nodeA"/>
+            <text x="696" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">filtered retrieval</text>
+            <text x="696" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">3 chunks, 0.2 or more</text>
+            <line x1="796" y1="72" x2="822" y2="72" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <rect x="826" y="40" width="88" height="64" rx="8" class="dg-node"/>
+            <text x="870" y="77" text-anchor="middle" class="dg-label">answer</text>
+            <text x="460" y="22" text-anchor="middle" class="dg-label" fill="#8A90A0">each arrow can send the ticket the wrong way without an error</text>
+            <line x1="246" y1="104" x2="246" y2="132" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="146" y="134" width="200" height="50" rx="8" class="dg-node"/>
+            <text x="246" y="155" text-anchor="middle" class="dg-label">billing: rejected</text>
+            <text x="246" y="172" text-anchor="middle" class="dg-label">at parse, no route</text>
+            <line x1="471" y1="104" x2="471" y2="132" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="376" y="134" width="190" height="50" rx="8" class="dg-node"/>
+            <text x="471" y="155" text-anchor="middle" class="dg-label">General: matches</text>
+            <text x="471" y="172" text-anchor="middle" class="dg-label">no document</text>
+            <line x1="696" y1="104" x2="696" y2="132" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="596" y="134" width="200" height="50" rx="8" class="dg-node"/>
+            <text x="696" y="155" text-anchor="middle" class="dg-label">wrong KB: weak</text>
+            <text x="696" y="172" text-anchor="middle" class="dg-label">chunks or none</text>
+          </svg>
+          <figcaption>Part A, the router skeleton. Top row: what the notebook runs. Bottom row: how each stage fails.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Make the label set closed</h4>
+            <p><strong>A router is a classifier whose output decides where a question goes.</strong> In the 01a notebook it is one LLM call with structured output: the model must fill a schema whose only field is the category, and the field’s type lists the three allowed values, Technical, Billing and General. The parser accepts only those strings, so the routing function downstream compares against them with no defensive parsing.</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Model output</th><th>What the schema does</th><th>What reaches the router</th></tr></thead>
+              <tbody>
+                <tr><td><code>Billing</code></td><td>Accepts it</td><td>Billing</td></tr>
+                <tr><td><code>billing</code></td><td>Rejects it with a literal error</td><td>Nothing; the call fails before routing</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="small muted"><strong>The prompt is the specification.</strong> Each label gets a one-line definition, such as “Billing queries will focus more on payment and purchase related aspects”. A ticket that fits two definitions gets whichever label the model leans toward that day.</p>
+          </div>
+          <div class="step">
+            <h4>Know which routers in this module are open</h4>
+            <p>Every lesson in T9.3 puts a classifier of this kind in front of something. Five close their label set; one does not.</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Router</th><th>Labels</th><th>Field</th><th>What the label decides</th></tr></thead>
+              <tbody>
+                <tr><td>General support (lesson 1)</td><td>Technical, Billing, General</td><td>Closed</td><td>Which knowledge base filter to apply</td></tr>
+                <tr><td>General support (lesson 1)</td><td>Positive, Neutral, Negative</td><td>Closed</td><td>Escalate to a human or answer</td></tr>
+                <tr><td>Clinic (lesson 2)</td><td>Billing, Appointments, Records, Insurance</td><td>Closed</td><td>Which department’s documents to search</td></tr>
+                <tr><td>Clinic (lesson 2)</td><td>Positive, Neutral, Negative, Distress</td><td>Closed</td><td>Human support, on-call team or answer</td></tr>
+                <tr><td>Source (lesson 3)</td><td>vectordb, web_search</td><td>Closed</td><td>Vector store or web search</td></tr>
+                <tr><td>Strategy (lesson 4)</td><td>Factual, Analytical, Opinion, Contextual</td><td>Free text</td><td>Which retrieval strategy runs</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="small muted">The strategy router’s value is a key into a table of four strategies, and <code>factual</code> or <code>Factual query</code> fails the lookup with a key error. That is an <strong>open label set</strong>. A closed field turns the same mistake into a rejected parse, which you can retry or default.</p>
+          </div>
+          <div class="step">
+            <h4>Classify once or twice</h4>
+            <p>The 01a notebook classifies category and sentiment in two sequential LLM calls. One call with a two-field schema, as in the lab solution, halves the classification cost; two prompts are easier to test separately. Either way, keep the labels you route on in the schema, never in free text you parse afterwards.</p>
+            <p class="small muted">An LLM classifier is <strong>logical routing</strong>. <strong>Semantic routing</strong> compares the question with example text for each route and takes the closest; the lesson’s lab uses it with TF-IDF, because its scores can be checked exactly.</p>
+          </div>
+          <div class="step">
+            <h4>Map the label to the exact stored value</h4>
+            <p><strong>Multi-KB routing means each label selects a different knowledge base, and retrieval sees only that one.</strong> In the notebook the three knowledge bases are one Chroma collection where every document carries a <code>category</code> field in its metadata. Chroma compares metadata values exactly: the classifier returns <code>Technical</code>, the documents store <code>technical</code>, and each response node lowercases the label first.</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Filter value</th><th>What the search can return</th><th>Why</th></tr></thead>
+              <tbody>
+                <tr><td><code>general</code></td><td>The refund chunks</td><td>Matches the stored value</td></tr>
+                <tr><td><code>General</code></td><td>Nothing</td><td>Capital G matches no document</td></tr>
+                <tr><td><code>technical</code></td><td>Whatever clears 0.2 among technical chunks, or nothing</td><td>This is what a misroute retrieves</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="small muted">Lowercasing works only while labels and stored values differ by case alone. Lesson 2’s clinic needs an explicit mapping (<code>Records</code> is stored as <code>medical_records</code>). The clinic notebook also notes the other design, one vector store per category; both trust the label equally.</p>
+          </div>
+          <div class="step">
+            <h4>Pass the filter with each call</h4>
+            <p>The notebook writes the filter onto the retriever object itself, which every request shares. The fix is to pass the filter with each search call, which the LangChain retriever merges over its defaults, and leave the shared object unchanged.</p>
+            <p class="small muted">The optional modular notebook binds one response function to all three response nodes, turning three prompts into one template. A fourth knowledge base then needs one prompt entry, one node and one routing branch.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Part B: a confidence floor with an all-KB fallback</h2></div>
+        <p>The notebook’s schema has no “unsure” label, and its classifier must always answer. A router that can abstain needs a confidence score and a rule for what happens below it.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="The confidence floor: the ticket is scored against each knowledge base by its best chunk; if the best score is at or above the floor, one knowledge base is searched with its category filter, otherwise all three knowledge bases are searched with no filter.">
+            <defs>
+              <marker id="a2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="85" width="100" height="50" rx="8" class="dg-node"/>
+            <text x="56" y="115" text-anchor="middle" class="dg-label">ticket</text>
+            <line x1="106" y1="110" x2="132" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <rect x="136" y="80" width="200" height="60" rx="8" class="dg-nodeB"/>
+            <text x="236" y="105" text-anchor="middle" class="dg-label" fill="#0B7A5C">score each KB</text>
+            <text x="236" y="123" text-anchor="middle" class="dg-label" fill="#0B7A5C">by its best chunk</text>
+            <line x1="336" y1="110" x2="366" y2="110" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2n)"/>
+            <polygon points="370,110 470,40 570,110 470,180" class="dg-nodeB"/>
+            <text x="470" y="96" text-anchor="middle" class="dg-label" fill="#0B7A5C">best score</text>
+            <text x="470" y="113" text-anchor="middle" class="dg-label" fill="#0B7A5C">at or above</text>
+            <text x="470" y="130" text-anchor="middle" class="dg-label" fill="#0B7A5C">the floor?</text>
+            <line x1="570" y1="110" x2="636" y2="52" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2n)"/>
+            <text x="592" y="68" class="dg-label" fill="#0B7A5C">yes</text>
+            <line x1="570" y1="110" x2="636" y2="168" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <text x="594" y="160" class="dg-label">no</text>
+            <rect x="640" y="22" width="274" height="60" rx="8" class="dg-nodeB"/>
+            <text x="777" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">search one KB, 1 search</text>
+            <text x="777" y="65" text-anchor="middle" class="dg-label" fill="#0B7A5C">filter: category = label</text>
+            <rect x="640" y="138" width="274" height="60" rx="8" class="dg-node"/>
+            <text x="777" y="163" text-anchor="middle" class="dg-label">search all three KBs</text>
+            <text x="777" y="181" text-anchor="middle" class="dg-label">no filter, 3 searches</text>
+          </svg>
+          <figcaption>Part B, the confidence floor. Below it, the ticket searches every knowledge base.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Score each knowledge base</h4>
+            <p>The <strong>interactive lab</strong> routes eighteen Larkspur tickets with TF-IDF (scikit-learn’s weighting, the same index as the TF-IDF lab in T5.1). Each knowledge base is scored by its best chunk, and the ticket goes to the highest.</p>
+          </div>
+          <div class="step">
+            <h4>Pick a floor and pay for the fallback</h4>
+            <p>A fallback always includes the right knowledge base but costs three searches instead of one. The lab’s four presets show the trade on the eighteen tickets:</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Floor</th><th>Misrouted</th><th>Fall back</th><th>Reach the right KB</th><th>Searches per ticket</th></tr></thead>
+              <tbody>
+                <tr><td class="num">0.00, always route</td><td class="num">3</td><td class="num">0</td><td class="num">15 of 18</td><td class="num">1.00</td></tr>
+                <tr><td class="num">0.01</td><td class="num">2</td><td class="num">1</td><td class="num">16 of 18</td><td class="num">1.11</td></tr>
+                <tr><td class="num">0.30</td><td class="num">2</td><td class="num">4</td><td class="num">16 of 18</td><td class="num">1.44</td></tr>
+                <tr><td class="num">0.42</td><td class="num">0</td><td class="num">11</td><td class="num">18 of 18</td><td class="num">2.22</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="small muted">At 0.01 the dashboard ticket, which matched nothing, now searches all three. At 0.30 three correct tickets fall back and no new misroute is caught. At 0.42 eight correct tickets pay for the fallback.</p>
+          </div>
+          <div class="step">
+            <h4>Name the cause of each misroute</h4>
+            <p>The three misroutes at floor 0.00 fail for three different reasons:</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Ticket</th><th>Routed to, score</th><th>Why it misroutes</th><th>Smallest floor that catches it</th></tr></thead>
+              <tbody>
+                <tr><td><em>The dashboard keeps logging me out.</em></td><td class="num">Billing, 0.000</td><td>Shares no term with any chunk; billing is first in the list</td><td>Any floor above zero</td></tr>
+                <tr><td><em>How long do you keep my data after I cancel?</em></td><td class="num">Technical, 0.320</td><td>“data” matches the export chunk; the retention chunk scores 0.184</td><td>0.32, when three correct tickets also fall back</td></tr>
+                <tr><td><em>My server went down for an hour. Will I be compensated?</em></td><td class="num">Technical, 0.416</td><td>Reduces to the single word “server” once stop words go (“down” is one), exactly like <em>How do I restart a server that stopped responding?</em></td><td>None that spares the right ones: at 0.42, 8 correct tickets fall back with it</td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The dashboard ticket is a <strong>no-signal route</strong>, and its score says so. The outage ticket is a <strong>confident misroute</strong>: it scores as high as a correct route, and the router’s own confidence cannot find it. A floor removes no-signal routes cheaply. Confident misroutes need a better classifier (embeddings, an LLM, or several example tickets per route) and a labelled routing set to find them.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Trace the retention ticket, then the failure cases</h2></div>
+        <p>Follow the retention ticket through the lab’s router at floor 0.01, from its scores to the answer:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>What happens</th><th>What retrieval can reach</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Score</strong></td><td>Billing 0.232 (the cancel chunk); Technical 0.320 (the export chunk, through “data”); General 0.184 (the retention chunk, which says “cancelled”, not “cancel”)</td><td>Nothing yet</td></tr>
+            <tr><td><strong>2. Route</strong></td><td>Technical, the highest of the three. The correct label is General. No error is raised.</td><td>Nothing yet</td></tr>
+            <tr><td><strong>3. Floor</strong></td><td>0.320 clears the 0.01 floor and the route stands. The label, the score and the chunks are logged.</td><td>One knowledge base</td></tr>
+            <tr><td><strong>4. Retrieve</strong></td><td>Filter <code>category</code> equals technical, passed with this search call</td><td>Sizing, reboot, export, incidents; the retention chunk is outside the filter</td></tr>
+            <tr><td><strong>5. Answer</strong></td><td>How to export data, with no word on the 30-day retention window</td><td>A reopened ticket in the per-route signals</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The fix for this ticket: add it to a labelled routing set, and give the general route an example retention ticket, or use embeddings that match “cancel” to “cancelled”.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The silent misroute</div>
+            <span class="k">Risk</span>
+            <p class="small">Filtered to the wrong knowledge base, the retriever behaves correctly: it returns whatever clears the threshold, or nothing, and with no chunks the prompt makes the model apologise. Nothing records that the route was wrong.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A floor for no-signal routes; a better classifier for confident ones.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Watch downstream signals: empty retrievals, apology answers, reopened tickets, checked against a labelled routing set.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The case mismatch</div>
+            <span class="k">Risk</span>
+            <p class="small">Chroma compares metadata exactly. A filter of <code>General</code> against stored <code>general</code> returns nothing, and the model apologises.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Lowercase only while the strings differ by case alone; otherwise use an explicit label-to-value table.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Run one known question under each filter value and check that the right chunks come back.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The shared-filter race</div>
+            <span class="k">Risk</span>
+            <p class="small">The filter is written onto the shared retriever object. Two requests served at the same time can overwrite each other’s filter, and a billing ticket retrieves technical chunks.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass the filter with each search call; leave the shared retriever unchanged.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Serve two tickets with different labels concurrently and check each retrieves only its own category.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Close the label set in the schema.</b> The field’s type lists the allowed values, so code never meets a label it cannot handle, and a near-miss becomes a parse error you can retry or default.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write the label definitions carefully.</b> The one-line definitions in the prompt are the router’s whole specification; overlapping definitions make the label drift.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Map labels to stored values.</b> Lowercasing works for Technical, Billing and General. A table is safer the moment a label and its stored value differ by more than case.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pass the filter per call.</b> Never mutate a shared retriever with per-request state.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Set a low floor.</b> In the lab, 0.01 catches the ticket that matched nothing for 0.11 extra searches per ticket.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Log the route.</b> Keep the label, the score and the chunks, so a reopened ticket can be traced back to the route that caused it.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failure mode</h4><p>A wrong route raises no error; the retriever just returns weaker chunks or none.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Close the labels</h4><p>A structured-output field that lists the allowed values, so the router can only return a label the code handles.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Filter exactly</h4><p>Map each label to the stored metadata value and pass the filter with each search call.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Hedge with a floor</h4><p>Below the floor, search every knowledge base: the right one is always included, at three searches instead of one.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Separate the two misroutes</h4><p>No-signal routes show in the score; confident misroutes do not, and need a better classifier.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Measure with labelled tickets</h4><p>A labelled routing set shows which confident routes are wrong and what each floor costs.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Classifier</strong></td><td>Closed schema field, label definitions in the prompt, one call with two fields or two calls, logical versus semantic routing.</td></tr>
+            <tr><td><strong>Index layout</strong></td><td>One collection with a <code>category</code> metadata field, or one store per category; both trust the label.</td></tr>
+            <tr><td><strong>Filtering</strong></td><td>Exact metadata match, explicit label-to-value map, filter passed per call.</td></tr>
+            <tr><td><strong>Uncertainty</strong></td><td>Confidence score, floor, all-KB fallback, and its cost in searches per ticket.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Labelled routing set; misroutes split into no-signal and confident.</td></tr>
+            <tr><td><strong>Observability</strong></td><td>Label, score and chunks per route; empty retrievals, apology answers and reopened tickets per route.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The 01a notebook implements the closed label set, the lowercased filter on a shared retriever and an always-answer classifier. The confidence floor and its numbers come from the lesson’s TF-IDF lab on eighteen hand-written tickets, not the notebook’s LLM classifier, which will misroute different tickets. The notebooks ship without outputs, so the filter table follows from Chroma’s exact-match rule, not a logged run. Per-call filters, the explicit mapping for these labels and a labelled routing set are improvements to <em>propose</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Router agentic RAG</h4>
+            <p class="small muted">Category and sentiment classifiers with closed schemas, one Chroma collection filtered by <code>category</code>, and an escalation node for negative tickets.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/01a_router_agentic_rag.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/01a_router_agentic_rag.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Router agentic RAG, modular</h4>
+            <p class="small muted">One response function bound to all three response nodes, so a new knowledge base is one prompt entry, one node and one branch.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/optional/notebook/01b_router_agentic_rag_modular.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/optional/notebook/01b_router_agentic_rag_modular.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live model calls against your API keys. The floor numbers on this page come from the lesson’s interactive TF-IDF lab, not from a notebook run.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Close the router’s label set in its output schema, and code never meets a value it cannot handle. The prompt’s one-line label definitions are the router’s whole specification.</li>
+            <li>Map each label to its exact stored metadata value and pass the filter per call, not onto a shared retriever. A silent misroute leaves no trace, because the wrong knowledge base just returns weaker chunks or none.</li>
+            <li>A confidence floor with an all-KB fallback catches no-signal routes, in the lab for 0.11 extra searches per ticket. Confident misroutes need a better classifier and a labelled routing set.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why can the query-type classifier crash on a label such as factual, while the knowledge-base classifier never returns a label the code cannot handle?</summary>
+          <div class="a"><p>The knowledge-base classifier’s field lists the three allowed values, so the parsed output can only be Technical, Billing or General. The query-type classifier’s field is free text used as a key into a table of strategies, so <code>factual</code> or <code>Factual query</code> fails the lookup and crashes the request. A closed field turns the same mistake into a rejected parse instead.</p></div>
+        </details>
+        <details>
+          <summary>The outage-compensation ticket scores 0.416 for technical, the same as a genuine restart ticket. Can a confidence floor catch this misroute?</summary>
+          <div class="a"><p>Not without heavy cost. Once stop words are removed both tickets reduce to “server”, so they score the same and no floor separates them; catching it at 0.42 sends 8 correct tickets to the fallback too. It is a confident misroute, so it needs a better classifier and a labelled routing set.</p></div>
+        </details>
+        <details>
+          <summary>Under load, two requests sometimes retrieve from each other’s knowledge base. What causes this, and what is the fix?</summary>
+          <div class="a"><p>The notebook writes the category filter onto the shared retriever object, so concurrent requests overwrite each other’s filter: the shared-filter race. Pass the filter with each search call instead, which the retriever merges over its defaults, and leave the shared object unchanged.</p></div>
+        </details>
+        <details>
+          <summary>The router returns General and the documents store general. What does the search return, and when does lowercasing stop being enough?</summary>
+          <div class="a"><p>Chroma compares metadata values exactly, so <code>General</code> matches no document and the search returns nothing. Lowercasing fixes it here because the label and stored value differ by case alone. When they differ by more, as with the clinic’s <code>Records</code> stored as <code>medical_records</code>, use an explicit mapping table.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Router agentic RAG over multiple knowledge bases · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

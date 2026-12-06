@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade-offs: when correction is worth the extra calls — Forward Deployed Prep</title>
+<meta name="description" content="LLM calls per question for the baseline, CRAG and Self-RAG, where the spending goes, and when correction is worth it: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.2</span><span class="c-mid">Self-Correcting RAG: CRAG &amp; Self-RAG</span><span class="c-mid">/</span><span class="c-sm">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.2 · Lesson 3</div>
+    <h1>Trade-offs: when correction is worth the extra calls</h1>
+    <p class="standfirst">Count the calls each pipeline spends per question, then add correction only where the fix can reach the evidence. This guide covers the call formulas for the baseline, CRAG and Self-RAG, the five measured Larkspur questions, where the spending goes, and a correction policy you can defend in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.2 Self-Correcting RAG: CRAG &amp; Self-RAG</b></span>
+      <span>Based on <b>CRAG</b> (Yan et al., 2024) and <b>Self-RAG</b> (Asai et al., 2023)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Correction earns its calls when a wrong answer costs more than the extra latency and tokens, <em>and</em> when the fix it reaches for can supply the missing evidence. No check repairs <em>a chunk retrieval never returns</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Three pipelines</a>
+      <a href="#s3"><span class="n">03</span> Counting the calls</a>
+      <a href="#s4"><span class="n">04</span> When correction pays</a>
+      <a href="#s5"><span class="n">05</span> Where the calls go</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the code</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a request to check every answer</h2></div>
+        <p>Lessons 1 and 2 of T9.2 built two ways to catch a bad answer: CRAG grades the context before generation, and Self-RAG also checks the answer after it. Both are paid for in model calls, and neither was free on the questions traced there.</p>
+        <div class="callout blue">
+          <span class="lbl">The request</span>
+          <p>Larkspur's product team wants Self-RAG on every support question “to stop hallucinations”.</p>
+        </div>
+        <p>The assistant already handles most of Larkspur's support traffic. On the refund question, Self-RAG spends <strong>18 calls</strong> and still never sees the chunk that answers it. More calls bought nothing there.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Should we add Self-RAG everywhere? Answer with a count: what each pipeline spends per question, where the spending goes, and which questions the extra calls can actually fix.</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Three pipelines, three bills</h2></div>
+        <p>Every check in CRAG and Self-RAG is an LLM call, and every failed check sends the question round again. The calls can be counted from the graphs themselves:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Pipeline</th><th>LLM calls per question</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Baseline</strong></td><td>1: generate</td></tr>
+            <tr><td><strong>CRAG</strong> (LangGraph graph)</td><td>One grade per retrieved chunk, plus 1 rewrite if it falls back, plus 1 generation; the web search is a tool call on top</td></tr>
+            <tr><td><strong>Self-RAG</strong> (LangGraph graph)</td><td>1 retrieve decision, one grade per retrieved chunk on every pass, 1 rewrite per extra pass, and per generation 1 call, 1 groundedness grade (skipped with no documents) and 1 utility grade</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">CRAG</span>
+            <h3>Check the context once</h3>
+            <ul>
+              <li>Grades each retrieved chunk before generation.</li>
+              <li>Runs once: at most one rewrite and one web search.</li>
+              <li>Never checks the answer.</li>
+            </ul>
+            <p class="fitline">Main risk: <b>wrong fix, diluted majority</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Self-RAG</span>
+            <h3>Check the context and the answer, in loops</h3>
+            <ul>
+              <li>Decides whether to retrieve, then grades every chunk on every pass.</li>
+              <li>Each generation adds groundedness and utility grades.</li>
+              <li>Failed checks send the question round again.</li>
+            </ul>
+            <p class="fitline">Main risk: <b>expensive dead end, empty-context pass</b>.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Baseline</th><th>CRAG</th><th>Self-RAG</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Mean calls, <code>k = 3</code></strong></td><td class="num">1.0</td><td class="num">4.6</td><td class="num">13.4</td></tr>
+            <tr><td><strong>Mean calls, <code>k = 5</code></strong></td><td class="num">1.0</td><td class="num">5.6</td><td class="num">15.0</td></tr>
+            <tr><td><strong>Checks the context</strong></td><td>✗</td><td>✓</td><td>✓</td></tr>
+            <tr><td><strong>Checks the answer</strong></td><td>✗</td><td>✗</td><td>✓</td></tr>
+            <tr><td><strong>Repairs a wording miss</strong></td><td>✗</td><td>✗ (rewrites for the web)</td><td>Only if a rewrite changes the words</td></tr>
+            <tr><td><strong>Main risk</strong></td><td>Blind generation</td><td>Wrong fix, diluted majority</td><td>Expensive dead end, empty-context pass</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">The three pipelines compared on the Larkspur golden set.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Counting the calls along each path</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 272" role="img" aria-label="Where the calls fall: the baseline makes 1 call; CRAG makes k grades, then maybe 1 rewrite and a web search, then 1 generation; Self-RAG makes 1 decision and k grades per pass, 1 rewrite per extra pass, and 3 calls per generation for generate, ground and use, repeating per pass">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="100" width="100" height="46" rx="8" class="dg-node"/>
+            <text x="56" y="127" text-anchor="middle" class="dg-label">question</text>
+            <line x1="106" y1="123" x2="130" y2="123" stroke="#8A90A0" stroke-width="1.5"/>
+            <line x1="130" y1="38" x2="130" y2="206" stroke="#8A90A0" stroke-width="1.5"/>
+            <line x1="130" y1="38" x2="166" y2="38" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="130" y1="122" x2="166" y2="122" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="130" y1="206" x2="166" y2="206" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrG)"/>
+
+            <rect x="170" y="14" width="230" height="48" rx="8" class="dg-node"/>
+            <text x="285" y="34" text-anchor="middle" class="dg-label">baseline: generate</text>
+            <text x="285" y="51" text-anchor="middle" class="dg-label">1 call</text>
+            <text x="450" y="43" class="dg-label" fill="#8A90A0">no check on context or answer</text>
+
+            <rect x="170" y="98" width="230" height="48" rx="8" class="dg-nodeA"/>
+            <text x="285" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">CRAG: k grades</text>
+            <text x="285" y="135" text-anchor="middle" class="dg-label" fill="#2F4BD8">one per chunk</text>
+            <line x1="400" y1="122" x2="446" y2="122" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="450" y="98" width="200" height="48" rx="8" class="dg-nodeA"/>
+            <text x="550" y="118" text-anchor="middle" class="dg-label" fill="#2F4BD8">maybe 1 rewrite</text>
+            <text x="550" y="135" text-anchor="middle" class="dg-label" fill="#2F4BD8">and a web search</text>
+            <line x1="650" y1="122" x2="696" y2="122" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="700" y="98" width="214" height="48" rx="8" class="dg-nodeA"/>
+            <text x="807" y="126" text-anchor="middle" class="dg-label" fill="#2F4BD8">1 generation</text>
+
+            <rect x="170" y="182" width="230" height="48" rx="8" class="dg-nodeB"/>
+            <text x="285" y="202" text-anchor="middle" class="dg-label" fill="#0B7A5C">Self-RAG: 1 decision,</text>
+            <text x="285" y="219" text-anchor="middle" class="dg-label" fill="#0B7A5C">k grades per pass</text>
+            <line x1="400" y1="206" x2="446" y2="206" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="450" y="182" width="200" height="48" rx="8" class="dg-nodeB"/>
+            <text x="550" y="202" text-anchor="middle" class="dg-label" fill="#0B7A5C">1 rewrite</text>
+            <text x="550" y="219" text-anchor="middle" class="dg-label" fill="#0B7A5C">per extra pass</text>
+            <line x1="650" y1="206" x2="696" y2="206" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <rect x="700" y="182" width="214" height="48" rx="8" class="dg-nodeB"/>
+            <text x="807" y="202" text-anchor="middle" class="dg-label" fill="#0B7A5C">generate, ground,</text>
+            <text x="807" y="219" text-anchor="middle" class="dg-label" fill="#0B7A5C">use: 3 calls</text>
+            <path d="M 807 230 L 807 248 L 285 248 L 285 234" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrG)"/>
+            <text x="546" y="266" text-anchor="middle" class="dg-label" fill="#0B7A5C">next pass when a check fails</text>
+          </svg>
+          <figcaption>Where the calls fall. CRAG runs once; Self-RAG repeats its grading on every pass.</figcaption>
+        </figure>
+
+        <h3>The five questions, measured</h3>
+        <p>The module's interactive lab runs those graphs on the T5.1 handbook with TF-IDF retrieval, keeping up to <code>k</code> chunks with a score above zero. Its graders are stand-ins:</p>
+        <div class="steps">
+          <div class="step"><h4>Relevance agrees with the golden labels</h4><p>A perfect grader, so every route below is a routing effect, not a grading mistake.</p></div>
+          <div class="step"><h4>Groundedness says yes</h4><p>The regenerate loop never fires in these counts.</p></div>
+          <div class="step"><h4>Utility says yes only when every evidence chunk reached the generator</h4><p>A pass with one of the two evidence chunks fails utility and goes round again.</p></div>
+          <div class="step"><h4>A rewrite repeats the question unchanged</h4><p>This makes the Self-RAG figures a worst case, since a real rewrite can find the evidence and end the loop early.</p></div>
+        </div>
+        <p>The lab's counts were checked against the reference implementations' own LangGraph code with the same stand-ins: <strong>50 runs, 0 mismatches</strong>.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Baseline</th><th>CRAG, <code>k = 3</code></th><th>Self-RAG, <code>k = 3</code></th><th>CRAG, <code>k = 5</code></th><th>Self-RAG, <code>k = 5</code></th></tr></thead>
+          <tbody>
+            <tr><td><em>Can I export my data after I cancel my plan?</em></td><td class="num">1</td><td class="num">4</td><td class="num">7</td><td class="num">7 + web</td><td class="num">9</td></tr>
+            <tr><td><em>How long does a refund take?</em></td><td class="num">1</td><td class="num">4 + web</td><td class="num">18</td><td class="num">4 + web</td><td class="num">18</td></tr>
+            <tr><td><em>What happens if my server goes down?</em></td><td class="num">1</td><td class="num">5 + web</td><td class="num">14</td><td class="num">5 + web</td><td class="num">14</td></tr>
+            <tr><td><em>Does Larkspur offer GPU servers?</em> (not in the handbook)</td><td class="num">1</td><td class="num">5 + web</td><td class="num">14</td><td class="num">5 + web</td><td class="num">14</td></tr>
+            <tr><td><em>How much does the starter plan cost per month?</em> (not in the handbook)</td><td class="num">1</td><td class="num">5 + web</td><td class="num">14</td><td class="num">7 + web</td><td class="num">20</td></tr>
+            <tr><td><strong>Mean</strong></td><td class="num"><strong>1.0</strong></td><td class="num"><strong>4.6</strong></td><td class="num"><strong>13.4</strong></td><td class="num"><strong>5.6</strong></td><td class="num"><strong>15.0</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">LLM calls per question in the module's lab. “+ web” marks a web search on top of the LLM calls.</p>
+
+        <!-- ===== signature: call calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Count the calls before you add a check</h3>
+            </div>
+            <div class="calc-presets" style="flex-wrap:wrap">
+              <button type="button" id="p-e3" class="on">Export k=3</button>
+              <button type="button" id="p-e5">Export k=5</button>
+              <button type="button" id="p-rf">Refund</button>
+              <button type="button" id="p-st">Starter k=5</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-n">Chunks retrieved (score above zero) <output id="o-n">3</output></label>
+                <input type="range" id="c-n" min="1" max="5" value="3" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-r">Chunks graded relevant <output id="o-r">2</output></label>
+                <input type="range" id="c-r" min="0" max="5" value="2" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-p">Self-RAG passes (cap: 2 rewrites) <output id="o-p">1</output></label>
+                <input type="range" id="c-p" min="1" max="3" value="1" step="1">
+              </div>
+              <div class="fine">Lab stand-ins: the rewrite repeats the question, so with no relevant chunk Self-RAG always runs all 3 passes. With a relevant chunk, each pass generates and is graded; a pass that fails utility goes round again. CRAG falls back when the relevant fraction is 0.5 or below.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-sr">7</span> <small>SELF-RAG LLM CALLS</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Baseline</div><div class="v">1</div></div>
+                <div class="out-cell"><div class="k">CRAG</div><div class="v" id="o-cr">4</div></div>
+                <div class="out-cell"><div class="k">Self-RAG × baseline</div><div class="v" id="o-x">7×</div></div>
+                <div class="out-cell"><div class="k">Round trips, batched grades</div><div class="v" id="o-bt">5</div></div>
+              </div>
+              <div class="bench" id="o-bench"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout blue">
+          <span class="lbl">Call formulas</span>
+          <p>CRAG = chunks + (1 if it falls back) + 1, plus a web search on the fallback. Self-RAG = 1 + chunks × passes + (passes − 1) + 3 per generation, or 2 for the one generation with no documents. Both reproduce every LLM count in the table above.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>When correction pays</h2></div>
+        <p><strong>Correction earns its calls when a wrong answer costs more than the extra latency and tokens, and when the fix it reaches for can supply the missing evidence.</strong> Both halves matter: a check on a low-stakes question is overhead, and a check whose fix cannot reach the evidence is an <strong>expensive dead end</strong>. A short chain of questions settles most cases:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 214" role="img" aria-label="Choosing a correction design: if a wrong answer does not cost more than extra latency, use the baseline and log retrieval scores; if it does and the answer can live outside your corpus, use CRAG with a web fallback; if not and misses come from wording, rewrite and retry inside the index; otherwise use Self-RAG checks and a refusal path">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="6" y="20" width="220" height="60" rx="8" class="dg-node"/>
+            <text x="116" y="45" text-anchor="middle" class="dg-label">wrong answer costs</text>
+            <text x="116" y="63" text-anchor="middle" class="dg-label">more than latency?</text>
+            <line x1="226" y1="50" x2="266" y2="50" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="246" y="42" text-anchor="middle" class="dg-label">yes</text>
+            <line x1="116" y1="80" x2="116" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="130" y="118" class="dg-label">no</text>
+            <rect x="6" y="150" width="220" height="54" rx="8" class="dg-node"/>
+            <text x="116" y="172" text-anchor="middle" class="dg-label">baseline</text>
+            <text x="116" y="190" text-anchor="middle" class="dg-label">log retrieval scores</text>
+
+            <rect x="270" y="20" width="210" height="60" rx="8" class="dg-node"/>
+            <text x="375" y="45" text-anchor="middle" class="dg-label">can the answer live</text>
+            <text x="375" y="63" text-anchor="middle" class="dg-label">outside your corpus?</text>
+            <line x1="375" y1="80" x2="375" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="389" y="118" class="dg-label">yes</text>
+            <rect x="270" y="150" width="210" height="54" rx="8" class="dg-nodeA"/>
+            <text x="375" y="172" text-anchor="middle" class="dg-label" fill="#2F4BD8">CRAG with</text>
+            <text x="375" y="190" text-anchor="middle" class="dg-label" fill="#2F4BD8">a web fallback</text>
+            <line x1="480" y1="50" x2="520" y2="50" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="500" y="42" text-anchor="middle" class="dg-label">no</text>
+
+            <rect x="524" y="20" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="619" y="45" text-anchor="middle" class="dg-label">do misses come</text>
+            <text x="619" y="63" text-anchor="middle" class="dg-label">from wording?</text>
+            <line x1="619" y1="80" x2="619" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="633" y="118" class="dg-label">yes</text>
+            <rect x="524" y="150" width="190" height="54" rx="8" class="dg-node"/>
+            <text x="619" y="172" text-anchor="middle" class="dg-label">rewrite and retry</text>
+            <text x="619" y="190" text-anchor="middle" class="dg-label">inside the index</text>
+            <line x1="714" y1="50" x2="746" y2="50" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="730" y="42" text-anchor="middle" class="dg-label">no</text>
+
+            <rect x="750" y="20" width="164" height="60" rx="8" class="dg-nodeB"/>
+            <text x="832" y="45" text-anchor="middle" class="dg-label" fill="#0B7A5C">Self-RAG checks</text>
+            <text x="832" y="63" text-anchor="middle" class="dg-label" fill="#0B7A5C">and a refusal path</text>
+          </svg>
+          <figcaption>Choosing a correction design. Each yes or no narrows where the missing evidence can come from.</figcaption>
+        </figure>
+
+        <h3>A correction policy for Larkspur</h3>
+        <div class="steps">
+          <div class="step">
+            <h4>Billing and refund questions get a check</h4>
+            <p>A wrong refund window turns into a support ticket. A relevance grade per chunk and one groundedness check on the answer add <code>k + 1</code> calls.</p>
+          </div>
+          <div class="step">
+            <h4>The web fallback stays off</h4>
+            <p>Every Larkspur fact lives in the handbook. A question the handbook cannot answer gets a refusal and a handoff to support, never a search.</p>
+          </div>
+          <div class="step">
+            <h4>Retrieval misses are fixed in retrieval</h4>
+            <p>The outage question fails on wording. One rewrite against the index is cheaper than three Self-RAG passes or a web search.</p>
+          </div>
+          <div class="step">
+            <h4>Every loop gets a counter and a budget</h4>
+            <p><code>max_iterations</code> caps the rewrite loops in the Self-RAG graph. The regenerate loop needs a counter updated in a node (lesson 2 of T9.2), and a per-request limit on LLM calls catches the next loop nobody bounded.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Interview tip</span>
+          <p>Answer “should we add Self-RAG everywhere?” with a count. The table shows 15.0 calls per question against 1 at <code>k = 5</code>, and the refund row shows calls that changed nothing.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Where the calls go, and the failure cases</h2></div>
+        <h3>Follow the refund question through all three</h3>
+        <p>The refund row shows how retrieval shapes the count. Only two chunks score above zero for that question, <code>refund-window</code> at 0.227 and <code>reboot</code> at 0.194, so raising <code>k</code> changes nothing:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Pipeline</th><th>What it does with the same two chunks</th><th>LLM calls</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Baseline</strong></td><td>Generates from both chunks, with no check. <code>refund-window</code> describes eligibility, not how long a refund takes. A blind answer from the wrong evidence.</td><td class="num">1</td></tr>
+            <tr><td><strong>CRAG</strong></td><td>Grades both chunks and keeps <code>refund-window</code>. 1 of 2 is not more than half, so it rewrites and searches the web, which cannot see Larkspur's refund timing. The answer can mix eligibility with another company's timing.</td><td class="num">4 + search</td></tr>
+            <tr><td><strong>Self-RAG</strong></td><td>Each of three passes grades the same two chunks, generates, checks groundedness and fails utility. The cap ends the run after two rewrites, with the last answer as final.</td><td class="num">18</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The 18 break down as 1 decision, 6 grades, 2 rewrites and 9 calls for three rounds of generate, ground and use. None of the three pipelines reaches <code>refund-timing</code>, the chunk that answers the question.</p>
+
+        <h3>Three patterns, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Expensive dead end</div>
+            <span class="k">Risk</span>
+            <p class="small">The two questions the handbook cannot answer cost Self-RAG 14 to 20 calls and end with a generation that has no context. CRAG sends both to the web, which cannot see a private handbook.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A refusal path that ends the loop early.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Run the GPU and starter-plan questions and assert a refusal.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Unreachable evidence</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>refund-timing</code> shares no term with “How long does a refund take?”, so it is never retrieved and never graded. Self-RAG spends 18 calls on passes that return the same chunks.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Fix it upstream: better retrieval (T5.4, T6.1) or a rewrite that changes the words (T6.2).</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check whether the golden evidence chunk appears in the retrieved set at all.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Overhead on easy questions</div>
+            <span class="k">Risk</span>
+            <p class="small">At <code>k = 3</code> all three pipelines answer the export question from both evidence chunks. CRAG pays 4 calls and Self-RAG 7 for the context the baseline read in 1.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Add checks only where a wrong answer costs more than the extra latency.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Compare answers and call counts per question type, not one global mean.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Pitfall: the expensive dead end</span>
+          <p>A loop that looks for evidence the corpus does not hold spends its whole budget and then answers anyway. The cheapest fix is a refusal path that ends the loop early.</p>
+        </div>
+
+        <h3>Billed calls and waiting time</h3>
+        <p>Call counts measure the bill. Latency depends on how the calls are scheduled, and the reference implementations make them one after another: both graphs grade chunks in a Python loop, and <code>k</code> grades add <code>k</code> round trips of waiting.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Self-RAG, export question, <code>k = 5</code></th><th>Calls</th><th>Sequential round trips</th><th>Round trips with batched grading</th></tr></thead>
+          <tbody>
+            <tr><td>Retrieve decision</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+            <tr><td>Relevance grades</td><td class="num">5</td><td class="num">5</td><td class="num">1</td></tr>
+            <tr><td>Generate, groundedness, utility</td><td class="num">3</td><td class="num">3</td><td class="num">3</td></tr>
+            <tr><td><strong>Total</strong></td><td class="num"><strong>9</strong></td><td class="num"><strong>9</strong></td><td class="num"><strong>5</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">Illustrative: assumes every call takes one equal round trip. Batching cuts the wait from nine round trips to five and leaves the bill unchanged: all nine calls are still made.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count from the graph.</b> Every check is a call and every failed check is another round, so the bill per question can be written down before the pipeline runs.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Report per question, not one mean.</b> Self-RAG ranges from 7 to 20 calls in the lab; the mean hides that the most expensive questions are the ones the handbook cannot answer.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Fix retrieval before adding checks.</b> No check repairs a chunk retrieval never returns. The refund row is the strongest argument.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check by question type.</b> Refund and billing questions earn a relevance grade per chunk and a groundedness check; easy questions do not.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Refuse instead of searching a private corpus's gaps.</b> The web fallback stays off when every fact lives in the handbook.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Batch the grades for latency, cap the calls for cost.</b> Batching cuts the wait; only fewer calls cut the bill, so every request carries a call budget.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Write the call formulas</h4><p>Baseline 1; CRAG one grade per chunk plus rewrite and generation; Self-RAG grades on every pass plus three calls per generation.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Quote the measured means</h4><p>1.0, 4.6 and 13.4 calls at <code>k = 3</code>; 1.0, 5.6 and 15.0 at <code>k = 5</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name where the calls go</h4><p>Expensive dead end, unreachable evidence, overhead on easy questions.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Split bill from latency</h4><p>Batched grading cuts round trips; it does not cut calls.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Walk the decision chain</h4><p>Cost of a wrong answer, evidence outside the corpus, misses from wording, then Self-RAG with a refusal path.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>State the policy</h4><p>Checks on refunds, no web fallback, retrieval fixes upstream, a counter and a budget on every loop.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cost</strong></td><td>Calls per question by path, means per <code>k</code>, and the spread between easy and out-of-corpus questions.</td></tr>
+            <tr><td><strong>Latency</strong></td><td>Sequential grading in a loop; batching grades per pass.</td></tr>
+            <tr><td><strong>Quality</strong></td><td>Which misses a check can repair and which need retrieval or a rewrite against the index.</td></tr>
+            <tr><td><strong>Out-of-corpus questions</strong></td><td>Refusal and handoff to support, with no web search on a private corpus.</td></tr>
+            <tr><td><strong>Termination</strong></td><td>Counters updated in nodes and a per-request call budget.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lab's numbers are call counts under stand-in graders. It does not judge whether any pipeline's answer is right; the module's lab notebook counts refusals and hallucinated answers on an out-of-corpus run, so add it when you need accuracy next to cost. The stand-in relevance grader is perfect, while a real one makes mistakes in both directions, which changes routes and counts. The lab's rewrite repeats the question, so Self-RAG's counts are a ceiling. A grading call over one chunk is far smaller than a generation over five chunks plus six web pages: weight calls by tokens before quoting a cost in money. The latency table is illustrative.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the code</h2></div>
+        <p>This lesson has no notebook of its own. It counts the calls of the graphs built in lessons 1 and 2 of T9.2, and the module's lab adds the accuracy side.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Module notebooks</h4>
+            <p class="small muted">The CRAG and Self-RAG LangGraph graphs whose calls this lesson counts.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/mandatory/notebook" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Lab</span>
+            <h4>Module lab</h4>
+            <p class="small muted">The lab brief, data and solution notebook, including the out-of-corpus run that counts refusals.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/lab" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebooks make live LLM calls against your API keys, and the CRAG fallback runs live web searches. Every call counted on this page is one you pay for when you run them.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with five lines</h2>
+          <ol>
+            <li>Count the calls before adding correction. On the lab's golden set at <code>k = 3</code>, the mean was 1 call for the baseline, 4.6 for CRAG and 13.4 for Self-RAG.</li>
+            <li>No check repairs a chunk that retrieval never returns. Fix wording misses upstream, with better retrieval or a rewrite against the index.</li>
+            <li>Questions the corpus cannot answer cost the most. A refusal path ends the loop early.</li>
+            <li>Add correction where a wrong answer costs more than the extra latency, such as refund questions, and keep the web fallback off for a private corpus.</li>
+            <li>Give every loop a counter and a per-request call budget; batch grades to cut waiting, not the bill.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does correction cost the most on the questions where it helps the least?</summary>
+          <div class="a"><p>The two questions the handbook cannot answer are the most expensive for Self-RAG, 14 to 20 calls, and they still end with a generation that has no context to be grounded in. CRAG sends both to the web, which cannot see a private handbook. The checks spend their budget looking for evidence that does not exist, so a refusal path is the cheaper fix.</p></div>
+        </details>
+        <details>
+          <summary>At k equal to 3, all three pipelines answer the export question from both evidence chunks. How many LLM calls does each one pay?</summary>
+          <div class="a"><p>The baseline pays 1, CRAG 4 and Self-RAG 7, all for the same context. On an easy question the checks are pure overhead.</p></div>
+        </details>
+        <details>
+          <summary>Self-RAG spends 18 calls on the refund question and never retrieves the refund-timing chunk. Where should the fix go?</summary>
+          <div class="a"><p>Upstream, in retrieval. <code>refund-timing</code> shares no term with “How long does a refund take?”, so it is never retrieved and never graded, and three passes return the same chunks. Fix it with better retrieval (T5.4, T6.1) or a rewrite that changes the words (T6.2), not with more checks.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Trade-offs: when correction is worth the extra calls · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var n=document.getElementById('c-n'),r=document.getElementById('c-r'),p=document.getElementById('c-p');
+  var oN=document.getElementById('o-n'),oR=document.getElementById('o-r'),oP=document.getElementById('o-p'),
+      oSR=document.getElementById('o-sr'),oCR=document.getElementById('o-cr'),
+      oX=document.getElementById('o-x'),oBT=document.getElementById('o-bt'),oBench=document.getElementById('o-bench');
+  var presets={'p-e3':[3,2,1],'p-e5':[5,2,1],'p-rf':[2,1,3],'p-st':[5,0,3]};
+  function render(){
+    var N=+n.value;
+    if(+r.value>N) r.value=N;
+    var R=+r.value;
+    if(R===0) p.value=3;
+    var P=+p.value;
+    oN.textContent=N;oR.textContent=R;oP.textContent=P;
+    var fallback=!(R/N>0.5);
+    var crag=N+(fallback?1:0)+1;
+    var gens=R>0?3*P:2;
+    var self=1+N*P+(P-1)+gens;
+    var batched=self-N*P+P;
+    oSR.textContent=self;
+    oCR.textContent=crag+(fallback?' + web':'');
+    oX.textContent=self+'×';
+    oBT.textContent=batched;
+    oBench.innerHTML='CRAG = '+N+' grades'+(fallback?' + 1 rewrite':'')+' + 1 generation = <b>'+crag+' calls</b>'+(fallback?' plus a web search ('+R+' of '+N+' is not more than half)':'')+'. '
+      +'Self-RAG = 1 decision + '+N+' × '+P+' grades + '+(P-1)+' rewrites + '+gens+' generation-round calls = <b>'+self+' calls</b>. '
+      +'Batching each pass’s grades cuts waiting to '+batched+' round trips; <b>the bill stays at '+self+' calls.</b>';
+    for(var id in presets){var v=presets[id];document.getElementById(id).classList.toggle('on',N===v[0]&&R===v[1]&&P===v[2]);}
+  }
+  [n,r,p].forEach(function(el){el.addEventListener('input',render);});
+  Object.keys(presets).forEach(function(id){
+    document.getElementById(id).addEventListener('click',function(){var v=presets[id];n.value=v[0];r.value=v[1];p.value=v[2];render();});
+  });
+  render();
+})();
+</script>
+</body>
+</html>

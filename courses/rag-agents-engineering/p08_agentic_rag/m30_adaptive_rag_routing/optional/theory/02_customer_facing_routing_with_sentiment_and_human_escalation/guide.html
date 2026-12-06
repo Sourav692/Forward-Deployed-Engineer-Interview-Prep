@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer-facing routing with sentiment and human escalation — Forward Deployed Prep</title>
+<meta name="description" content="Checking escalation before topic, sending unhappy and emergency tickets to different teams, handing off with context and waiting with interrupt instead of a blocking form: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.3</span><span class="c-mid">Adaptive RAG &amp; Query Routing</span><span class="c-sm">/</span><span class="c-sm">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.3 · Lesson 2</div>
+    <h1>Customer-facing routing with sentiment and human escalation</h1>
+    <p class="standfirst">Some tickets need a person, not a retrieved answer. This guide covers checking who should reply before checking what the ticket is about, sending each kind of escalation to its own team, handing off with context, and waiting for the person without holding a worker.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.3 Adaptive RAG &amp; Query Routing</b></span>
+      <span>Lesson <b>2 of T9.3</b> (optional)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The order of the checks <em>is the policy</em>: escalation before topic. Wait for the person with <em>interrupt() and a checkpointer</em>, not a blocking form, and count missed and needless escalations because sentiment is only a proxy.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Route, then wait</a>
+      <a href="#s3"><span class="n">03</span> Escalation before topic</a>
+      <a href="#s4"><span class="n">04</span> Waiting for a person</a>
+      <a href="#s5"><span class="n">05</span> One trace and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: tickets that need a person</h2></div>
+        <p>Lesson 1 of T9.3 sent every ticket to a knowledge base. That assumes the right reply is always a retrieved answer. Two Larkspur tickets break the assumption:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Ticket</th><th>Topic route gives</th><th>What the customer needs</th></tr></thead>
+          <tbody>
+            <tr><td>An angry customer billed twice</td><td>The billing knowledge base, which explains double charges perfectly</td><td>A person</td></tr>
+            <tr><td>A calm customer whose production server has been down for an hour</td><td>The technical knowledge base’s restart guide</td><td>The on-call engineer, now</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A topic router sends both to retrieval and both get a polite handbook answer. The topic was right each time. The question of <strong>who should reply</strong> was never asked. This lesson adds four jobs in front of the topic route:</p>
+        <ul>
+          <li><strong>Detect</strong>: decide whether a person should handle the ticket.</li>
+          <li><strong>Direct</strong>: pick which person, since an unhappy customer and an emergency need different teams.</li>
+          <li><strong>Hand off</strong>: pass what the person needs to start without asking again.</li>
+          <li><strong>Wait</strong>: pause the graph until the person or the customer responds, without tying anything up.</li>
+        </ul>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you decide which tickets a person should answer, route them to the right team with enough context, and pause the graph for a form without holding a worker or losing the ticket on a restart?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves: route to a person, then wait for them</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Part A</span>
+            <h3>Check escalation before topic</h3>
+            <ul>
+              <li>The classifier labels <strong>sentiment as well as topic</strong>, both as closed fields.</li>
+              <li>The routing function reads sentiment first; only the rest are routed by category.</li>
+              <li>The clinic notebook has two targets: Negative to <strong>human support</strong>, Distress to the <strong>on-call team</strong>.</li>
+              <li>Each label maps to an <strong>explicit filter value</strong>, not a lowercased one.</li>
+            </ul>
+            <p class="fitline">Covers <b>detect</b> and <b>direct</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Part B</span>
+            <h3>Hand off and wait without blocking</h3>
+            <ul>
+              <li>Each form writes the contact details into the graph state for the escalation reply.</li>
+              <li>The notebook’s form <strong>polls widgets every 0.3 seconds</strong> until Submit, holding the graph open.</li>
+              <li>The replacement is LangGraph’s <code>interrupt()</code>: save state, return, resume later on the same <code>thread_id</code>.</li>
+            </ul>
+            <p class="fitline">Covers <b>hand off</b> and <b>wait</b>.</p>
+          </div>
+        </div>
+        <h3>Polling loop or interrupt</h3>
+        <p class="muted">Compare the two ways of waiting on one angry ticket while the customer takes ten minutes to fill the form:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Polling loop (notebook)</th><th>Interrupt and resume</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Worker</strong></td><td>Held for the whole ten minutes, waking every 0.3 seconds</td><td>Free as soon as the form is sent</td></tr>
+            <tr><td><strong>Restart during the wait</strong></td><td>The form and the ticket’s state are lost</td><td>The ticket resumes, with a persistent checkpointer in place of the in-memory one</td></tr>
+            <tr><td><strong>Outside a notebook</strong></td><td>The widgets have nowhere to render</td><td>The form is just data in the response</td></tr>
+            <tr><td><strong>Needs a thread_id</strong></td><td>No</td><td>Yes, to find the saved state</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Part A: escalation is checked before the topic</h2></div>
+        <p><strong>Human-in-the-loop escalation means the graph hands a ticket to a person instead of answering it, based on a check that runs before retrieval.</strong> Both routers in this module classify sentiment as well as topic, and the routing function reads sentiment first: a Negative ticket goes to escalation, and only the rest are routed by category.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 262" role="img" aria-label="The clinic router: a query is classified by department and sentiment. Negative goes to a form for name, number and email, then the human support queue. Otherwise, Distress goes to a form for name and number, then the on-call team. Everything else goes to department RAG with filtered retrieval.">
+            <defs>
+              <marker id="b1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="b1n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="105" width="90" height="46" rx="8" class="dg-node"/>
+            <text x="51" y="132" text-anchor="middle" class="dg-label">query</text>
+            <line x1="96" y1="128" x2="116" y2="128" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <rect x="120" y="100" width="180" height="56" rx="8" class="dg-nodeA"/>
+            <text x="210" y="123" text-anchor="middle" class="dg-label" fill="#2F4BD8">classify</text>
+            <text x="210" y="141" text-anchor="middle" class="dg-label" fill="#2F4BD8">dept + sentiment</text>
+            <line x1="300" y1="128" x2="314" y2="128" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <polygon points="318,128 380,78 442,128 380,178" class="dg-nodeB"/>
+            <text x="380" y="132" text-anchor="middle" class="dg-label" fill="#0B7A5C">Negative?</text>
+            <polyline points="380,78 380,33 456,33" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1n)"/>
+            <text x="390" y="56" class="dg-label" fill="#0B7A5C">yes</text>
+            <rect x="460" y="10" width="220" height="46" rx="8" class="dg-nodeB"/>
+            <text x="570" y="37" text-anchor="middle" class="dg-label" fill="#0B7A5C">form: name, number, email</text>
+            <line x1="680" y1="33" x2="706" y2="33" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1n)"/>
+            <rect x="710" y="10" width="204" height="46" rx="8" class="dg-nodeB"/>
+            <text x="812" y="37" text-anchor="middle" class="dg-label" fill="#0B7A5C">human support queue</text>
+            <line x1="442" y1="128" x2="494" y2="128" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <text x="468" y="120" text-anchor="middle" class="dg-label">no</text>
+            <polygon points="498,128 560,78 622,128 560,178" class="dg-nodeB"/>
+            <text x="560" y="132" text-anchor="middle" class="dg-label" fill="#0B7A5C">Distress?</text>
+            <polyline points="560,178 560,227 592,227" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1n)"/>
+            <text x="570" y="204" class="dg-label" fill="#0B7A5C">yes</text>
+            <rect x="596" y="204" width="160" height="46" rx="8" class="dg-nodeB"/>
+            <text x="676" y="231" text-anchor="middle" class="dg-label" fill="#0B7A5C">form: name, number</text>
+            <line x1="756" y1="227" x2="776" y2="227" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1n)"/>
+            <rect x="780" y="204" width="134" height="46" rx="8" class="dg-nodeB"/>
+            <text x="847" y="231" text-anchor="middle" class="dg-label" fill="#0B7A5C">on-call team</text>
+            <line x1="622" y1="128" x2="666" y2="128" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <text x="644" y="120" text-anchor="middle" class="dg-label">no</text>
+            <rect x="670" y="102" width="244" height="52" rx="8" class="dg-nodeA"/>
+            <text x="792" y="124" text-anchor="middle" class="dg-label" fill="#2F4BD8">department RAG</text>
+            <text x="792" y="142" text-anchor="middle" class="dg-label" fill="#2F4BD8">filtered retrieval</text>
+          </svg>
+          <figcaption>The clinic router in the optional notebook. Two sentiment checks come before any department is searched.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Read sentiment first</h4>
+            <p>The order is the policy. A negative billing ticket never reaches the billing knowledge base, however well the router would have classified it. In the 01a notebook the escalation node returns a fixed apology and notifies nobody; it marks where a real handoff goes.</p>
+          </div>
+          <div class="step">
+            <h4>Split escalation by target</h4>
+            <p>The optional clinic notebook builds that handoff for a clinic’s support desk. It routes four departments (Billing, Appointments, Records, Insurance) and four sentiments, with a rule in the sentiment prompt that Distress applies “only when the customer is facing a health emergency”. Negative goes to the support queue; Distress goes to on-call doctors. Each target gets its own form and its own message back to the customer.</p>
+            <p class="small muted">For Larkspur the same split separates an unhappy customer (support) from a production server down right now (the on-call engineer).</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Ticket</th><th>Department</th><th>Sentiment</th><th>Where it goes</th></tr></thead>
+              <tbody>
+                <tr><td>A complaint about a wrong bill</td><td>Billing</td><td>Negative</td><td>Human support form</td></tr>
+                <tr><td>Chest pain while waiting for an appointment</td><td>Appointments</td><td>Distress</td><td>On-call form</td></tr>
+                <tr><td>A request for test results</td><td>Records</td><td>Neutral</td><td>Records documents</td></tr>
+                <tr><td>A question about coverage</td><td>Insurance</td><td>Positive</td><td>Insurance documents</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="small muted">Illustrative: these are the labels the prompts are written to produce. A run depends on the model.</p>
+          </div>
+          <div class="step">
+            <h4>Map each label to an explicit filter value</h4>
+            <p>The clinic classifier returns <code>Records</code>, while the documents are stored under <code>medical_records</code>. Lowercasing the label, as in lesson 1, would produce <code>records</code> and match nothing. The department response node holds an explicit mapping instead:</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Label</th><th>Filter value</th><th>Department named in the prompt</th></tr></thead>
+              <tbody>
+                <tr><td>Billing</td><td><code>billing</code></td><td>Billing</td></tr>
+                <tr><td>Appointments</td><td><code>appointments</code></td><td>Appointments</td></tr>
+                <tr><td>Records</td><td><code>medical_records</code></td><td>Medical Records</td></tr>
+                <tr><td>Insurance</td><td><code>insurance</code></td><td>Insurance</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="small muted">Only the Records row would fail under lowercasing. An explicit table is safer than lowercasing and hoping the strings agree, because a new label with no row fails loudly at the mapping step.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Part B: hand off with context, and wait without blocking</h2></div>
+
+        <h3>The handoff carries context</h3>
+        <p>Each form writes what the person needs into the graph state, and the escalation node writes it into the reply:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Target</th><th>Form fields</th><th>State key</th><th>Reply to the customer</th></tr></thead>
+          <tbody>
+            <tr><td>Human support</td><td>Name, number, email</td><td><code>escalation_cust_info</code></td><td>Someone will email, and call if needed</td></tr>
+            <tr><td>On-call team</td><td>Name, number</td><td><code>oncall_cust_info</code></td><td>A doctor will call shortly</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The emergency form asks for less, because the callback is the point. A production handoff should also pass the query, both labels and anything already retrieved, and the person does not start from zero.</p>
+
+        <h3>Two ways to wait</h3>
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 224" role="img" aria-label="Two ways to wait. Top: the polling form, where the graph worker stays inside the form node polling UI events every 0.3 seconds until Submit. Bottom: the interrupt pattern, where the node calls interrupt, state is saved and the worker is freed, and a later call resumes on the same thread_id.">
+            <defs>
+              <marker id="b2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="6" y="22" class="dg-label" fill="#8A90A0">polling form (the notebook)</text>
+            <rect x="6" y="36" width="120" height="56" rx="8" class="dg-node"/>
+            <text x="66" y="68" text-anchor="middle" class="dg-label">angry ticket</text>
+            <line x1="126" y1="64" x2="146" y2="64" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="150" y="36" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="225" y="68" text-anchor="middle" class="dg-label">route to form</text>
+            <line x1="300" y1="64" x2="326" y2="64" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="330" y="36" width="220" height="56" rx="8" class="dg-node"/>
+            <text x="440" y="59" text-anchor="middle" class="dg-label">poll UI events</text>
+            <text x="440" y="77" text-anchor="middle" class="dg-label">every 0.3 s, worker held</text>
+            <line x1="550" y1="64" x2="576" y2="64" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="580" y="36" width="140" height="56" rx="8" class="dg-node"/>
+            <text x="650" y="68" text-anchor="middle" class="dg-label">Submit</text>
+            <line x1="720" y1="64" x2="746" y2="64" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="750" y="36" width="164" height="56" rx="8" class="dg-node"/>
+            <text x="832" y="68" text-anchor="middle" class="dg-label">escalation reply</text>
+            <text x="6" y="140" class="dg-label" fill="#0B7A5C">interrupt and resume (the replacement)</text>
+            <rect x="6" y="154" width="120" height="56" rx="8" class="dg-nodeB"/>
+            <text x="66" y="186" text-anchor="middle" class="dg-label" fill="#0B7A5C">angry ticket</text>
+            <line x1="126" y1="182" x2="146" y2="182" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2n)"/>
+            <rect x="150" y="154" width="150" height="56" rx="8" class="dg-nodeB"/>
+            <text x="225" y="186" text-anchor="middle" class="dg-label" fill="#0B7A5C">route to form</text>
+            <line x1="300" y1="182" x2="326" y2="182" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2n)"/>
+            <rect x="330" y="154" width="220" height="56" rx="8" class="dg-nodeB"/>
+            <text x="440" y="177" text-anchor="middle" class="dg-label" fill="#0B7A5C">interrupt()</text>
+            <text x="440" y="195" text-anchor="middle" class="dg-label" fill="#0B7A5C">state saved, worker free</text>
+            <line x1="550" y1="182" x2="576" y2="182" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#b2n)"/>
+            <rect x="580" y="154" width="140" height="56" rx="8" class="dg-nodeB"/>
+            <text x="650" y="177" text-anchor="middle" class="dg-label" fill="#0B7A5C">resume on same</text>
+            <text x="650" y="195" text-anchor="middle" class="dg-label" fill="#0B7A5C">thread_id</text>
+            <line x1="720" y1="182" x2="746" y2="182" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2n)"/>
+            <rect x="750" y="154" width="164" height="56" rx="8" class="dg-nodeB"/>
+            <text x="832" y="186" text-anchor="middle" class="dg-label" fill="#0B7A5C">escalation reply</text>
+          </svg>
+          <figcaption>Top: the worker stays inside the form node until Submit. Bottom: nothing waits in memory between the two calls (dashed arrow).</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>See why the polling form fails in a service</h4>
+            <p>The clinic notebook’s form node displays Jupyter widgets and then loops, polling UI events with a 0.3-second sleep, until the Submit button sets a flag. The node holds the graph open the whole time. That works in a notebook. In a service it ties up a worker per waiting customer, and a restart loses every form in progress. This is the <strong>blocking form</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Use the checkpointer the graph already has</h4>
+            <p>Both notebooks already compile their graphs with a <code>MemorySaver</code> checkpointer and run each conversation under a <code>thread_id</code>. That is what LangGraph’s <code>interrupt()</code> needs (taught in T4.4 LangGraph Runtime: Persistence, HITL &amp; Streaming).</p>
+          </div>
+          <div class="step">
+            <h4>Interrupt, return, resume</h4>
+            <p>The node calls <code>interrupt()</code> with the form it wants filled, the graph saves its state and returns, and a later call on the same thread resumes with the form values. With a persistent checkpointer in place of the in-memory one, a paused ticket survives a restart.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Trace a calm outage report, then the failure cases</h2></div>
+        <p>A Larkspur customer writes <em>“Our production server has been unreachable since 9am, can you look?”</em> Follow it through a router built from this page (illustrative; the notebook does not run this ticket):</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Sentiment</strong></td><td>Neutral: the message is polite. A Negative-only rule sends it on to the technical knowledge base and a restart guide.</td></tr>
+            <tr><td><strong>2. Emergency</strong></td><td>A Larkspur version of the clinic’s Distress label, “a production service is down now”, routes it to the on-call engineer before any knowledge base is searched.</td></tr>
+            <tr><td><strong>3. Pause</strong></td><td>The form asks for name and callback number. The graph interrupts, saves state under the <code>thread_id</code> and returns. No worker waits.</td></tr>
+            <tr><td><strong>4. Hand off</strong></td><td>The graph resumes on the same thread with the form values, and passes the query, both labels and the contact details to on-call.</td></tr>
+            <tr><td><strong>5. Count</strong></td><td>If the first rule had missed it, the reopened ticket counts as a missed escalation. The fix is the emergency label’s definition.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Count missed and needless escalations</h3>
+        <p>Sentiment is a proxy for “a person should handle this”. It misses a calm customer with an urgent problem and catches a sarcastic one with a simple question. Count both errors on labelled tickets before trusting it:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Error</th><th>What it costs at Larkspur</th><th>How to see it</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Missed escalation</strong></td><td>A customer with a production outage gets a handbook answer</td><td>Tickets reopened or escalated by the customer after an automated answer</td></tr>
+            <tr><td><strong>Needless escalation</strong></td><td>An agent’s time on a question the handbook answers</td><td>Escalated tickets an agent closes with a handbook link</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The two errors pull in opposite directions. A looser trigger cuts missed escalations and raises needless ones, making the threshold a staffing decision as much as a model decision.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The blocking form</div>
+            <span class="k">Risk</span>
+            <p class="small">The form node polls widgets every 0.3 seconds until Submit: one worker held per waiting customer, every form lost on a restart.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small"><code>interrupt()</code> with a checkpointer and a <code>thread_id</code>; a persistent checkpointer for restarts.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Pause a ticket at the form, restart the service, resume on the same thread and check the reply.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The missed escalation</div>
+            <span class="k">Risk</span>
+            <p class="small">A calm customer with an urgent problem is labelled Neutral and gets a handbook answer.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">An emergency label with its own definition, and triggers beside sentiment.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Count tickets reopened or escalated by the customer after an automated answer.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The lowercased label</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>Records</code> lowercased to <code>records</code> matches nothing stored under <code>medical_records</code>, and the customer gets an empty retrieval.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">An explicit label-to-filter table in the response node.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">A new label with no row should fail loudly at the mapping step.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check who before what.</b> Read sentiment before topic, so an angry or distressed customer reaches a person, not the knowledge base.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One target per kind of escalation.</b> Support for unhappy customers, on-call for emergencies, each with its own form and reply.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Define the emergency label tightly.</b> The clinic’s Distress rule applies “only when the customer is facing a health emergency”.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Map labels explicitly.</b> A table from label to stored filter value, so a new label fails loudly.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Hand off with context.</b> Pass the query, both labels and anything retrieved along with the contact details.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Add triggers beside sentiment.</b> A fallback search (lesson 1), a rejected answer from the hallucination grader (lesson 3) or a repeated question. Each reduces missed escalations and adds some needless ones.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Ask who should reply</h4><p>Some tickets need a person even when the topic is easy to answer from the handbook.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Order the checks</h4><p>Escalation first, topic second. The order is the policy.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Split the targets</h4><p>Unhappy customers to support; emergencies to on-call, with a shorter form.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Hand off with context</h4><p>Contact details plus the query, labels and retrieved evidence, so the person starts informed.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Wait without blocking</h4><p><code>interrupt()</code>, a persistent checkpointer and a <code>thread_id</code> in place of a polling loop.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Measure both errors</h4><p>Missed and needless escalations on labelled tickets; tune triggers as a staffing decision.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Classification</strong></td><td>Closed fields for topic and sentiment; an emergency label with a tight definition.</td></tr>
+            <tr><td><strong>Routing policy</strong></td><td>Escalation before topic; separate targets; explicit label-to-filter mapping.</td></tr>
+            <tr><td><strong>Handoff</strong></td><td>Form fields per target, state keys, and the context the person needs.</td></tr>
+            <tr><td><strong>Waiting</strong></td><td>Interrupt and resume, checkpointer choice, thread identity, restarts.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Missed and needless escalation counts on labelled tickets; extra triggers.</td></tr>
+            <tr><td><strong>Observability</strong></td><td>Reopened tickets after automated answers; escalated tickets closed with a handbook link.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The clinic notebook implements the two sentiment checks, the explicit mapping, the two forms and the polling loop. The Larkspur emergency label, the extra triggers and the interrupt-based form are additions the lesson proposes. The four-ticket table shows what the prompts are written to produce, not a logged run, and the lesson reports no measured escalation error rates.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Healthcare router agentic RAG</h4>
+            <p class="small muted">The clinic router: four departments, four sentiments, the explicit filter mapping and the two escalation forms.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/optional/notebook/02a_healthcare_router_agentic_rag.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/optional/notebook/02a_healthcare_router_agentic_rag.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live model calls against your API keys. Its forms are Jupyter widgets, so the escalation paths need an interactive notebook session.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Check escalation before topic, and an angry or distressed customer reaches a person, not the knowledge base. Give each kind of escalation its own target, such as support for unhappy customers and on-call for live outages.</li>
+            <li>Map each label to its filter value explicitly, and pass the query, both labels and anything retrieved with the handoff. Wait for the person with <code>interrupt()</code> and a checkpointer, not a blocking form.</li>
+            <li>Sentiment is only a proxy for needing a person. Count missed and needless escalations on labelled tickets, and add triggers such as a fallback search, a rejected answer or a repeated question.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the router check sentiment before it checks the topic?</summary>
+          <div class="a"><p>The order is the policy. Checked first, a negative ticket goes to a person and never reaches the knowledge base, however well the router would have classified its topic. An angry customer wants a person, not a retrieved answer.</p></div>
+        </details>
+        <details>
+          <summary>A calm Larkspur customer writes that their production server is down right now. Where should it go, and what risk does sentiment-only routing carry?</summary>
+          <div class="a"><p>To the on-call engineer, the Larkspur equivalent of the clinic’s Distress route. Sentiment misses a calm customer with an urgent problem, so this ticket may get a handbook answer: a missed escalation. Count it from tickets the customer reopens or escalates after an automated answer, and add triggers beside sentiment.</p></div>
+        </details>
+        <details>
+          <summary>The clinic notebook’s form node polls widgets in a loop until Submit is pressed. Why does that fail in a service, and what replaces it?</summary>
+          <div class="a"><p>The node holds the graph open, so it ties up a worker per waiting customer, and a restart loses every form in progress. Use <code>interrupt()</code>: the node pauses with the form it needs, the state is saved under the <code>thread_id</code>, and a later call on the same thread resumes with the form values. With a persistent checkpointer the paused ticket survives a restart.</p></div>
+        </details>
+        <details>
+          <summary>Why does the clinic hold an explicit label-to-filter table instead of lowercasing the label?</summary>
+          <div class="a"><p>The classifier returns <code>Records</code> but the documents are stored under <code>medical_records</code>; lowercasing gives <code>records</code> and matches nothing. A table maps each label exactly, and a new label with no row fails loudly at the mapping step.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Customer-facing routing with sentiment and human escalation · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
