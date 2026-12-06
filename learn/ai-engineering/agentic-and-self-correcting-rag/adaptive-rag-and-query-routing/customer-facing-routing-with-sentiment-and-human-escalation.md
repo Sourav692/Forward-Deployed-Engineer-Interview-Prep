@@ -13,6 +13,11 @@
 > - **Diagnose** a form loop that blocks a worker, and replace it with a pause that survives a restart.
 > - **Choose** escalation triggers by counting missed and needless escalations.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/customer-facing-routing-with-sentiment-and-human-escalation.html
+title: Customer-facing routing with sentiment and human escalation
+```
+
 Lesson 1 of T9.3 sent every ticket to a knowledge base. That assumes the right reply is always a retrieved answer.
 
 Two Larkspur tickets break the assumption. One customer writes, angrily, that they were billed twice; the billing knowledge base explains double charges perfectly, and the customer wants a person. Another writes, calmly, that their production server has been down for an hour. The technical knowledge base has a restart guide, and the customer needs the on-call engineer now.

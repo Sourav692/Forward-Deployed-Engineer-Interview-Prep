@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adaptive RAG: vector store vs web, with hallucination grading — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="A source router that picks the vector store or the web, a relevant-fraction rule that falls back to search, an inverted hallucination grade and a regeneration loop that needs a counter: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.3</span><span class="c-mid">Adaptive RAG &amp; Query Routing</span><span class="c-sm">/</span><span class="c-sm">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.3 · Lesson 3</div>
+    <h1>Adaptive RAG: vector store vs web, with hallucination grading</h1>
+    <p class="standfirst">Pick a source before retrieving, then check the evidence and the answer, with a limit on every retry. This guide covers the source router, the relevant-fraction rule, the inverted hallucination grade, the unbounded regeneration loop and what each path through the graph costs.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.3 Adaptive RAG &amp; Query Routing</b></span>
+      <span>Based on <b>Adaptive-RAG</b> (Jeong et al., NAACL 2024)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The router’s topic list is <em>all it knows of the index</em>, the document grade sends weak evidence to the web, and the regeneration loop needs <em>a counter in the graph state</em>, because nothing else stops it before the recursion limit.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Route, then check</a>
+      <a href="#s3"><span class="n">03</span> The source router</a>
+      <a href="#s4"><span class="n">04</span> Two graders and a loop</a>
+      <a href="#s5"><span class="n">05</span> Cost, trace and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a question the handbook only half covers</h2></div>
+        <p>Lessons 1 and 2 of T9.3 chose a knowledge base or a person. This lesson chooses between two sources, the vector store and the web, and then adds the two checks from T9.1 (Agentic RAG Foundations: Grading &amp; Query Rewriting) and T9.2 (Self-Correcting RAG: CRAG &amp; Self-RAG) behind that choice.</p>
+        <div class="callout blue">
+          <span class="lbl">The example question</span>
+          <p>A Larkspur customer asks how to tune Postgres memory on a Larkspur server.</p>
+        </div>
+        <p>The handbook covers server sizing and memory, and a fixed pipeline retrieves those chunks and answers from them. The chunks say how much memory each plan has, and nothing about Postgres settings. <strong>The answer sounds grounded and does not help.</strong></p>
+        <p>A fixed pipeline does the same work for every question. It has no way to say that the evidence is weak, or to look somewhere else. The graph in this lesson does four jobs a fixed pipeline cannot:</p>
+        <ul>
+          <li><strong>Choose a source</strong> before retrieving.</li>
+          <li><strong>Check the evidence</strong> and fall back to the web when it is weak.</li>
+          <li><strong>Check the answer</strong> against the evidence and regenerate when it is unsupported.</li>
+          <li><strong>Stop</strong>, which the notebook’s graph leaves out.</li>
+        </ul>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you let a RAG system pick its source and correct itself, while keeping the number of LLM calls per question known and every retry bounded?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves: route before retrieval, check after it</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Part A</span>
+            <h3>Route to a source</h3>
+            <ul>
+              <li>One LLM call with a closed schema: <code>vectordb</code> or <code>web_search</code>.</li>
+              <li>The system prompt lists the topics the vector store holds; that list is the router’s only knowledge of the index.</li>
+              <li>Each route rewrites the question for its own engine before searching.</li>
+            </ul>
+            <p class="fitline">Decides <b>where to look</b>, before any retrieval.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Part B</span>
+            <h3>Grade the evidence, then the answer</h3>
+            <ul>
+              <li>A document grader marks each chunk yes or no; if <strong>0.5 or less</strong> pass, the graph searches the web.</li>
+              <li>A hallucination grader checks the answer against the documents and loops back to generation with feedback.</li>
+              <li>The notebook puts no limit on that loop.</li>
+            </ul>
+            <p class="fitline">Decides <b>whether to trust</b> what came back.</p>
+          </div>
+        </div>
+        <h3>The two retrieval paths</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Path</th><th>How the 03a notebook configures it</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Vector store</strong></td><td>Research-paper PDFs split at 4,000 characters with 300 overlap; Chroma with cosine distance; up to 5 chunks scoring 0.35 or more</td></tr>
+            <tr><td><strong>Web</strong></td><td>Tavily search returning up to 6 pages with their full text, at its advanced depth; pages with no content are dropped</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The router can be wrong in both directions, and the document grader is what catches the vector-store side of that.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Part A: the source router</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="50 0 830 492" role="img" aria-label="The adaptive RAG graph. A question goes to a source router. On vectordb it is rewritten for the vector store, five chunks scoring 0.35 or more are retrieved and each is graded; if more than half are relevant it goes to generation, otherwise it joins the web path. On web_search it is rewritten for the web and Tavily returns up to six pages, which go to generation. The answer is checked for hallucination; yes loops back to generation with feedback, no ends with the answer.">
+            <defs>
+              <marker id="c1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="c1n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="400" y="8" width="120" height="40" rx="8" class="dg-node"/>
+            <text x="460" y="33" text-anchor="middle" class="dg-label">question</text>
+            <line x1="460" y1="48" x2="460" y2="60" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <polygon points="460,64 540,104 460,144 380,104" class="dg-nodeA"/>
+            <text x="460" y="108" text-anchor="middle" class="dg-label" fill="#2F4BD8">source?</text>
+            <polyline points="380,104 230,104 230,146" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <text x="300" y="96" text-anchor="middle" class="dg-label" fill="#2F4BD8">vectordb</text>
+            <polyline points="540,104 690,104 690,146" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <text x="615" y="96" text-anchor="middle" class="dg-label" fill="#2F4BD8">web_search</text>
+            <rect x="110" y="150" width="240" height="52" rx="8" class="dg-nodeA"/>
+            <text x="230" y="181" text-anchor="middle" class="dg-label" fill="#2F4BD8">rewrite for vector store</text>
+            <line x1="230" y1="202" x2="230" y2="222" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <rect x="110" y="226" width="240" height="52" rx="8" class="dg-nodeA"/>
+            <text x="230" y="248" text-anchor="middle" class="dg-label" fill="#2F4BD8">retrieve k = 5</text>
+            <text x="230" y="266" text-anchor="middle" class="dg-label" fill="#2F4BD8">score 0.35 or more</text>
+            <line x1="230" y1="278" x2="230" y2="298" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <rect x="110" y="302" width="240" height="52" rx="8" class="dg-nodeB"/>
+            <text x="230" y="324" text-anchor="middle" class="dg-label" fill="#0B7A5C">grade each chunk</text>
+            <text x="230" y="342" text-anchor="middle" class="dg-label" fill="#0B7A5C">more than half relevant?</text>
+            <rect x="570" y="150" width="240" height="52" rx="8" class="dg-nodeA"/>
+            <text x="690" y="181" text-anchor="middle" class="dg-label" fill="#2F4BD8">rewrite for web</text>
+            <line x1="690" y1="202" x2="690" y2="222" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <rect x="570" y="226" width="240" height="52" rx="8" class="dg-nodeA"/>
+            <text x="690" y="248" text-anchor="middle" class="dg-label" fill="#2F4BD8">Tavily search</text>
+            <text x="690" y="266" text-anchor="middle" class="dg-label" fill="#2F4BD8">up to 6 pages</text>
+            <polyline points="350,328 470,328 470,176 566,176" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1n)"/>
+            <text x="410" y="320" text-anchor="middle" class="dg-label" fill="#0B7A5C">no</text>
+            <line x1="230" y1="354" x2="230" y2="388" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1n)"/>
+            <text x="242" y="376" class="dg-label" fill="#0B7A5C">yes</text>
+            <polyline points="690,278 690,370 290,370 290,388" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <rect x="150" y="392" width="160" height="52" rx="8" class="dg-node"/>
+            <text x="230" y="422" text-anchor="middle" class="dg-label">generate</text>
+            <line x1="310" y1="418" x2="396" y2="418" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <rect x="400" y="392" width="180" height="52" rx="8" class="dg-nodeB"/>
+            <text x="490" y="422" text-anchor="middle" class="dg-label" fill="#0B7A5C">hallucinated?</text>
+            <line x1="580" y1="418" x2="656" y2="418" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1n)"/>
+            <text x="618" y="410" text-anchor="middle" class="dg-label" fill="#0B7A5C">no</text>
+            <rect x="660" y="392" width="120" height="52" rx="8" class="dg-node"/>
+            <text x="720" y="422" text-anchor="middle" class="dg-label">answer</text>
+            <path d="M 490 444 C 490 484, 230 484, 230 450" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#c1n)"/>
+            <text x="520" y="476" class="dg-label" fill="#0B7A5C">yes, with feedback (no limit)</text>
+          </svg>
+          <figcaption>The adaptive RAG graph in the 03a notebook. A failed document grade joins the web path; a failed answer check loops back to generation.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Decide up front, by source</h4>
+            <p>Adaptive-RAG (Jeong et al., NAACL 2024) starts from the observation that a fixed pipeline does the same work for an easy question and a hard one. The paper routes by <strong>question complexity</strong>: no retrieval, one retrieval step or several, chosen by a small classifier trained for the job. The 03a notebook keeps the idea of deciding up front and routes by <strong>source</strong> instead.</p>
+          </div>
+          <div class="step">
+            <h4>Close the label set</h4>
+            <p><strong>A source router is a classifier whose labels are data sources.</strong> Here it is one LLM call with a closed schema whose only field allows <code>vectordb</code> or <code>web_search</code>, the same closed-label pattern as lesson 1 of T9.3.</p>
+          </div>
+          <div class="step">
+            <h4>Tell the router what the index holds</h4>
+            <p>The router’s system prompt lists what the vector store holds: chain-of-thought prompting, transformers and attention, the DINO vision model, diffusion models and parameter-efficient fine-tuning. It asks the model to choose <code>vectordb</code> when the question relates to any of them.</p>
+            <p class="small muted"><strong>The stale topic list.</strong> That list is the router’s only knowledge of the index. Add documents on a new topic and the router keeps sending those questions to the web until someone edits the prompt. For Larkspur, the list would be the handbook’s sections: pricing, refunds, exports, outages and server sizing.</p>
+          </div>
+          <div class="step">
+            <h4>Rewrite for each engine</h4>
+            <p>Each route rewrites the question before searching. The vector-store rewriter makes it concise for semantic search; the web rewriter makes it a search-engine query.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Part B: grading documents and answers</h2></div>
+        <p>The graph checks its work twice, once on the evidence and once on the answer. T9.1 and T9.2 teach each check on its own; here they sit behind a router.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Apply the relevant-fraction rule</h4>
+            <p><strong>The document grader asks the LLM, once per retrieved chunk, whether the chunk is relevant</strong>, and gets a yes or no. The grading node keeps the chunks graded yes and computes the share that passed. If that share is 0.5 or less, the graph sets a web-search flag.</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Chunks retrieved</th><th>Graded relevant</th><th>Fraction</th><th>Next step</th></tr></thead>
+              <tbody>
+                <tr><td class="num">5</td><td class="num">3</td><td class="num">0.60</td><td>Generate from the 3</td></tr>
+                <tr><td class="num">4</td><td class="num">2</td><td class="num">0.50</td><td>Web search, keeping the 2</td></tr>
+                <tr><td class="num">5</td><td class="num">2</td><td class="num">0.40</td><td>Web search, keeping the 2</td></tr>
+                <tr><td class="num">0</td><td class="num">0</td><td class="num">none</td><td>Web search</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="small muted">Exactly half counts as failure. On the web route, the search node appends the pages to the chunks that passed, and the answer can draw on both sources.</p>
+          </div>
+          <div class="step">
+            <h4>Read the hallucination grade the right way round</h4>
+            <p>The hallucination grader reads the answer and the documents and returns a score and a line of feedback. The score is <strong>inverted</strong> from what most graders use: <code>yes</code> means the answer may contain unsupported or contradicting content, and <code>no</code> means it is grounded.</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Grader returns</th><th>Meaning in this notebook</th><th>What the graph does</th></tr></thead>
+              <tbody>
+                <tr><td><code>no</code></td><td>Grounded in the documents</td><td>Ends with the answer</td></tr>
+                <tr><td><code>yes</code></td><td>May be unsupported</td><td>Returns to generation with the feedback added to the prompt</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="small muted"><strong>The inverted grade.</strong> Reuse this grader in a graph that expects <code>yes</code> to mean “pass” and every good answer loops while every bad one ships.</p>
+          </div>
+          <div class="step">
+            <h4>Bound the regeneration loop</h4>
+            <p>Nothing counts the retries in the notebook’s graph. The regeneration edge has no limit, and a grader that keeps saying <code>yes</code> loops until LangGraph’s recursion limit stops the graph. In the version this repository locks (langgraph 1.2.18) that limit is <strong>10,007 steps</strong> by default. Each round costs <strong>two LLM calls</strong>, a generation and a check. This is the <strong>unbounded regeneration loop</strong>. The fix is a counter in the graph state and a terminal branch:</p>
+          </div>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 218" role="img" aria-label="The bounded version: generate, then check for hallucination. No goes to the answer. Yes goes to a retry counter in the graph state; under 2 retries it regenerates with feedback, otherwise it returns the best answer with a warning or escalates.">
+            <defs>
+              <marker id="c2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="c2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <text x="6" y="22" class="dg-label" fill="#8A90A0">notebook: no counter, loops to the recursion limit</text>
+            <rect x="6" y="70" width="150" height="52" rx="8" class="dg-node"/>
+            <text x="81" y="100" text-anchor="middle" class="dg-label">generate</text>
+            <line x1="156" y1="96" x2="192" y2="96" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <rect x="196" y="70" width="170" height="52" rx="8" class="dg-nodeB"/>
+            <text x="281" y="100" text-anchor="middle" class="dg-label" fill="#0B7A5C">hallucinated?</text>
+            <line x1="366" y1="84" x2="416" y2="40" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c2n)"/>
+            <text x="380" y="52" class="dg-label" fill="#0B7A5C">no</text>
+            <rect x="420" y="14" width="130" height="46" rx="8" class="dg-node"/>
+            <text x="485" y="41" text-anchor="middle" class="dg-label">answer</text>
+            <line x1="366" y1="108" x2="416" y2="140" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#c2a)"/>
+            <text x="378" y="140" class="dg-label" fill="#9A4A0A">yes</text>
+            <rect x="420" y="120" width="210" height="52" rx="8" class="dg-warn"/>
+            <text x="525" y="142" text-anchor="middle" class="dg-label" fill="#9A4A0A">retries under 2?</text>
+            <text x="525" y="160" text-anchor="middle" class="dg-label" fill="#9A4A0A">counter in state</text>
+            <line x1="630" y1="146" x2="666" y2="146" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#c2a)"/>
+            <text x="648" y="138" text-anchor="middle" class="dg-label" fill="#9A4A0A">no</text>
+            <rect x="670" y="120" width="244" height="52" rx="8" class="dg-node"/>
+            <text x="792" y="142" text-anchor="middle" class="dg-label">best answer + warning</text>
+            <text x="792" y="160" text-anchor="middle" class="dg-label">or escalate (lesson 2)</text>
+            <path d="M 470 172 C 470 198, 81 198, 81 126" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#c2n)"/>
+            <text x="190" y="212" class="dg-label" fill="#0B7A5C">yes: regenerate with feedback</text>
+          </svg>
+          <figcaption>The bounded version the lesson proposes. Stop after one or two retries and hand the result on.</figcaption>
+        </figure>
+
+        <div class="callout">
+          <span class="lbl">How the notebook tests the loop</span>
+          <p>It uncomments a hard-coded wrong answer in the generation node. That line sits in the first-attempt branch only, and the retry, which takes the feedback branch, runs the real chain. The test exercises <strong>one rejection and one retry</strong> with feedback, never a second rejection.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>What each path costs, one trace, and the failure cases</h2></div>
+        <p>Counting the LLM calls per path from the graph’s nodes, before any regeneration:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Path</th><th>LLM calls</th><th>Web searches</th></tr></thead>
+          <tbody>
+            <tr><td>Vector store, grading passes</td><td>Route, rewrite, up to 5 grades, generate, check: <strong>up to 9</strong></td><td class="num">0</td></tr>
+            <tr><td>Vector store, grading fails</td><td>The same plus a web rewrite: <strong>up to 10</strong></td><td class="num">1</td></tr>
+            <tr><td>Web from the start</td><td>Route, rewrite, generate, check: <strong>4</strong></td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Each regeneration adds 2 more. A question the router sends to the vector store and the grader then rejects is the most expensive path: the <strong>store-then-web detour</strong>. If many questions take it, the router’s topic list is wrong or the index is missing content, and both are cheaper to fix than to grade around.</p>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>LLM calls for one question</h3>
+            </div>
+            <div class="calc-presets" style="flex-wrap:wrap">
+              <button type="button" id="p-pass" class="on">Passes (5, 3)</button>
+              <button type="button" id="p-detour">Detour (5, 2)</button>
+              <button type="button" id="p-web">Web first</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-route">Router decision <output id="o-route">vectordb</output></label>
+                <input type="range" id="c-route" min="0" max="1" value="0" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-k">Chunks retrieved (at most 5) <output id="o-k">5</output></label>
+                <input type="range" id="c-k" min="0" max="5" value="5" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-rel">Chunks graded relevant <output id="o-rel">3</output></label>
+                <input type="range" id="c-rel" min="0" max="5" value="3" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-re">Regenerations after a yes grade <output id="o-re">0</output></label>
+                <input type="range" id="c-re" min="0" max="5" value="0" step="1">
+              </div>
+              <div class="fine">Counts follow the lesson’s table: route 1, rewrite 1, one grade per chunk, web rewrite 1 when the grade fails, generate 1, check 1, and 2 per regeneration. Relevant chunks cannot exceed retrieved ones.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-calls">9</span> <small>LLM CALLS FOR THIS QUESTION</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Grading calls</div><div class="v" id="o-g">5</div></div>
+                <div class="out-cell"><div class="k">Relevant fraction</div><div class="v" id="o-f">0.60</div></div>
+                <div class="out-cell"><div class="k">Web searches</div><div class="v" id="o-s">0</div></div>
+                <div class="out-cell"><div class="k">Path</div><div class="v" id="o-p" style="font-size:17px">store</div></div>
+              </div>
+              <div class="bench" id="o-bench">Grading passes: generate from the relevant chunks.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Interview tip</span>
+          <p>Asked how to cut this graph’s cost, start with the grades. Five per-chunk grading calls are the largest single item, and one call that grades all chunks together, or skipping grading when the top score is high, removes most of them.</p>
+        </div>
+
+        <h3>Trace the Postgres memory question</h3>
+        <p>With a Larkspur topic list in the router’s prompt (illustrative; the notebook indexes research papers):</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>What happens</th><th>LLM calls so far</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Route</strong></td><td>vectordb: “server” and “memory” match the handbook’s server-sizing topic</td><td class="num">1</td></tr>
+            <tr><td><strong>2. Retrieve</strong></td><td>A concise rewrite for semantic search, up to 5 chunks scoring 0.35 or more</td><td class="num">2</td></tr>
+            <tr><td><strong>3. Grade</strong></td><td>Half or fewer pass: plan memory sizes say nothing about Postgres settings. Set the web flag and keep only the chunks that passed.</td><td class="num">up to 7</td></tr>
+            <tr><td><strong>4. Web</strong></td><td>A search-engine query; Tavily returns up to 6 pages, appended to the surviving chunks</td><td class="num">up to 8, plus one search</td></tr>
+            <tr><td><strong>5. Generate</strong></td><td>Handbook chunks and web pages together</td><td class="num">up to 9, plus one search</td></tr>
+            <tr><td><strong>6. Check</strong></td><td>On <code>no</code> the graph ends: the store-then-web detour. On <code>yes</code>, regenerate with the feedback; with the counter, stop after two retries.</td><td class="num">up to 10</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The cheaper fix: if Postgres questions are common, add a database-tuning page to the handbook and its topic to the router’s list.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The stale topic list</div>
+            <span class="k">Risk</span>
+            <p class="small">New documents are indexed, but the router’s prompt still lists the old topics and sends those questions to the web.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Update the router prompt whenever you index a new topic.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Watch how often questions take the store-then-web detour or go straight to the web on indexed topics.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The inverted grade</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>yes</code> means unsupported here. In a graph that reads <code>yes</code> as pass, good answers loop and bad ones ship.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Check the grader’s meaning before reusing it; name the field for what <code>yes</code> means.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Feed a known grounded answer and a known wrong one; check which branch each takes.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The unbounded regeneration loop</div>
+            <span class="k">Risk</span>
+            <p class="small">A grader that never accepts loops until the recursion limit, 10,007 steps by default, at two LLM calls a round, and the customer gets a recursion error.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A retry counter in the graph state; stop after two retries with a warning or a handoff.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Force every check to <code>yes</code>, not only the first attempt, and assert the graph stops at the limit.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Close the source label.</b> One schema field allowing <code>vectordb</code> or <code>web_search</code>, so the routing branch never meets an unknown value.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat the topic list as configuration.</b> It is all the router knows of the index; change it in the same step as the index.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Rewrite per engine.</b> Concise for semantic search, a search-engine query for the web.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep what passed.</b> When the grade fails, the web pages are appended to the chunks graded relevant instead of replacing them.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count every retry.</b> A counter in the graph state and a terminal branch: the best answer with a warning, or the escalation from lesson 2.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Watch the detour rate.</b> Frequent store-then-web detours point at the topic list or the index, which are cheaper to fix than to grade around.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name what a fixed pipeline misses</h4><p>It cannot say the evidence is weak or look somewhere else.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Route before retrieval</h4><p>A closed source label, a topic list in the prompt, a rewrite per engine.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Grade the evidence</h4><p>Per-chunk yes or no; at 0.5 or less relevant, fall back to the web and keep what passed.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Grade the answer</h4><p>Check it against the documents, and say which way round the grade reads.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Bound every loop</h4><p>A retry counter in state; two LLM calls per round; a defined exit.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Count the calls per path</h4><p>Up to 9, up to 10, or 4 before retries; cut per-chunk grading first.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Routing</strong></td><td>Source versus complexity routing; closed label; topic list kept in step with the index.</td></tr>
+            <tr><td><strong>Retrieval settings</strong></td><td>Chunk size and overlap, top k and score threshold for the store; result count and depth for the web.</td></tr>
+            <tr><td><strong>Grading</strong></td><td>Relevant-fraction rule and its boundary; hallucination grade semantics and feedback.</td></tr>
+            <tr><td><strong>Control flow</strong></td><td>Retry counter, terminal branch, recursion limit as a last resort, not a plan.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>LLM calls per path, two per regeneration, batch grading to cut the largest item.</td></tr>
+            <tr><td><strong>Observability</strong></td><td>Path taken per question, detour rate, retries per question, rejected answers as an escalation trigger.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The 03a notebook implements the source router, both rewriters, the relevant-fraction rule, the inverted hallucination grade and an unbounded regeneration edge, over research papers. The call counts are counted from the graph’s nodes, not measured; the notebook ships without outputs. The retry counter, the terminal branch and the Larkspur topic list are additions to <em>propose</em>, not features of the notebook.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Adaptive RAG in LangGraph</h4>
+            <p class="small muted">The source router, per-route rewriters, document grading with the web fallback, and the hallucination check with its regeneration edge.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/03a_adaptive_rag_langgraph.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/03a_adaptive_rag_langgraph.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live LLM calls and Tavily web searches against your API keys and quota.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>A source router picks the vector store or the web before retrieving. Its prompt’s topic list is all it knows of the index: update the prompt whenever you index a new topic.</li>
+            <li>The document grader falls back to the web when half or fewer chunks pass. Frequent store-then-web detours mean the topic list or the index is wrong, which is cheaper to fix than to grade around.</li>
+            <li>Bound the regeneration loop with a counter in the graph state, because each round costs two LLM calls and nothing else stops it before the recursion limit. A <code>yes</code> from this hallucination grader means unsupported.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>You index documents on a new topic, but the source router keeps sending questions about it to the web. Why?</summary>
+          <div class="a"><p>The topic list in the router’s system prompt is its only knowledge of the index: a stale topic list. Until someone edits that prompt, questions on the new topic do not match the list and go to web search.</p></div>
+        </details>
+        <details>
+          <summary>Four chunks are retrieved and two are graded relevant. Does the graph generate from them or search the web?</summary>
+          <div class="a"><p>It searches the web, keeping the 2 chunks that passed. The fraction is 0.50 and the rule sends anything at or below 0.5 to the web, so exactly half counts as failure. The web pages are appended to those 2 chunks, so the answer can draw on both sources.</p></div>
+        </details>
+        <details>
+          <summary>The hallucination grader keeps returning yes for one question. What happens, and what should you add?</summary>
+          <div class="a"><p>In this grader <code>yes</code> means the answer may contain unsupported content, so the graph returns to generation every time. Nothing counts the retries, so it loops until the recursion limit (10,007 steps by default), at two LLM calls a round. Add a counter to the graph state, stop after one or two retries, and return the best answer with a warning or escalate it.</p></div>
+        </details>
+        <details>
+          <summary>Which path through the graph is the most expensive before any regeneration, and what does it tell you if many questions take it?</summary>
+          <div class="a"><p>The store-then-web detour: route, rewrite, up to 5 grades, a web rewrite, generate and check, up to 10 LLM calls plus one search. If many questions take it, the router’s topic list is wrong or the index is missing content.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Adaptive RAG: vector store vs web, with hallucination grading · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var route=document.getElementById('c-route'),k=document.getElementById('c-k'),
+      rel=document.getElementById('c-rel'),re=document.getElementById('c-re');
+  var oRoute=document.getElementById('o-route'),oK=document.getElementById('o-k'),
+      oRel=document.getElementById('o-rel'),oRe=document.getElementById('o-re'),
+      oCalls=document.getElementById('o-calls'),oG=document.getElementById('o-g'),
+      oF=document.getElementById('o-f'),oS=document.getElementById('o-s'),
+      oP=document.getElementById('o-p'),oBench=document.getElementById('o-bench');
+  var pPass=document.getElementById('p-pass'),pDetour=document.getElementById('p-detour'),pWeb=document.getElementById('p-web');
+  function render(){
+    var R=+route.value,K=+k.value,E=+re.value;
+    if(+rel.value>K){rel.value=K;}
+    var L=+rel.value;
+    var web=R===1, grades=0, frac='n/a', calls, msg;
+    if(R===1){
+      calls=4+2*E; oP.textContent='web first';
+      msg='Web from the start: route, rewrite, generate, check = 4, plus 2 per regeneration.';
+    }else{
+      grades=K;
+      var pass=K>0&&L/K>0.5;
+      frac=K>0?(L/K).toFixed(2):'none';
+      web=!pass;
+      calls=2+K+(web?1:0)+2+2*E;
+      oP.textContent=web?'detour':'store';
+      msg=web?'Store-then-web detour: '+L+' of '+K+' relevant is 0.5 or less, so the graph adds a web rewrite and one search.'
+             :'Grading passes: '+L+' of '+K+' relevant is more than half, so the graph generates from those chunks.';
+    }
+    oRoute.textContent=R===1?'web_search':'vectordb';
+    oK.textContent=K;oRel.textContent=L;oRe.textContent=E;
+    k.disabled=rel.disabled=(R===1);
+    oCalls.textContent=calls;oG.textContent=grades;oF.textContent=frac;oS.textContent=web?1:0;
+    if(E>2){msg+=' <b>Past 2 retries only the notebook’s unbounded graph keeps going</b>; the lesson’s counter stops at 2.';}
+    else if(E>0){msg+=' Each regeneration adds a generation and a check.';}
+    oBench.innerHTML=msg;
+    pPass.classList.toggle('on',R===0&&K===5&&L===3&&E===0);
+    pDetour.classList.toggle('on',R===0&&K===5&&L===2&&E===0);
+    pWeb.classList.toggle('on',R===1&&E===0);
+  }
+  [route,k,rel,re].forEach(function(el){el.addEventListener('input',render);});
+  pPass.addEventListener('click',function(){route.value=0;k.value=5;rel.value=3;re.value=0;render();});
+  pDetour.addEventListener('click',function(){route.value=0;k.value=5;rel.value=2;re.value=0;render();});
+  pWeb.addEventListener('click',function(){route.value=1;re.value=0;render();});
+  render();
+})();
+</script>
+</body>
+</html>

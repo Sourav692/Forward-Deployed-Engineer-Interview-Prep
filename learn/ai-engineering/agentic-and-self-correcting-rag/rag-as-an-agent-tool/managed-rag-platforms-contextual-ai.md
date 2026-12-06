@@ -13,6 +13,11 @@
 > - **Test** the two behaviours a support agent depends on: preferring the current policy, and refusing when the handbook has no answer.
 > - **Choose** between your own pipeline and a managed one by what you give up.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/rag-as-an-agent-tool/managed-rag-platforms-contextual-ai.html
+title: Managed RAG platforms: Contextual AI
+```
+
 Lesson 1 of T9.4 assembled retrieval from parts you run yourself: an embedding model, a Chroma collection, a retriever and a prompt, wrapped as one tool. Every part is a thing the Larkspur team now maintains.
 
 Here is the failure that makes a team look elsewhere. Larkspur changes its refund policy, and for a week the index holds both versions. A customer asks about annual refunds, the archived rule ranks first, and the agent quotes it. Fixing that by hand touches the parser, the chunker, the index and the reranker.

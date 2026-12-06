@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A combined-memory agent — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Five memory layers in one agent work when each layer has exactly one writer and the preload has a budget. The combined-memory capstone as an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">The Memory Layer</span><span class="c-mid">/</span><span>T10.2</span><span class="c-mid">Long-Term &amp; Agentic Memory</span><span class="c-sm">/</span><span class="c-sm">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="hero">
+    <div class="eyebrow">T10.2 · Lesson 3</div>
+    <h1>A combined-memory agent</h1>
+    <p class="standfirst">Five memory layers in one agent work when each layer has exactly one writer and the preload has a budget. This guide covers who writes each layer, why episodes are recorded by a graph node instead of a tool, what the preload costs on every call, and how to explain the design in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T10 The Memory Layer</b></span>
+      <span>Module <b>T10.2 Long-Term &amp; Agentic Memory</b></span>
+      <span>Lesson <b>3 of 5</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A writer is whoever decides that something is worth remembering. Give that decision <em>to code for episodes and to people for procedures</em>, and the layers become trustworthy.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two ways to write an episode</a>
+      <a href="#s3"><span class="n">03</span> Five layers, five writers</a>
+      <a href="#s4"><span class="n">04</span> The episode node</a>
+      <a href="#s5"><span class="n">05</span> Two visits and the preload</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: an assistant that may write everything</h2></div>
+        <p>Lesson 2 of T10.2 built each memory layer in its own notebook. This capstone puts all of them into one agent and one SQLite file, and most of the design work goes into deciding who may write each layer.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Picture Larkspur’s assistant with every layer switched on. Dana’s plan is a fact, last week’s export help is an episode, “keep replies short, I’m on my phone” is a session setting, the refund rule is a procedure, and the current chat is a thread.</p>
+        </div>
+        <p>If the model may write all of them, it can rewrite a procedure mid-chat, forget to log an episode, or turn a visit setting into a permanent fact. The capstone’s answer is a rule: each layer has exactly one writer.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you combine short-term, session, semantic, episodic and procedural memory in one agent so every layer is written reliably, by the right party, at a cost you can predict?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to write an episode</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Design A</span>
+            <h3>The model calls a save tool</h3>
+            <ul>
+              <li>The graph loops between <code>agent</code> and <code>tools</code>, then ends on the final answer.</li>
+              <li>An episode exists only if the model chooses to call the save tool.</li>
+              <li>The model decides while it is also answering.</li>
+              <li>Used by the episodic notebook in lesson 2 of T10.2, where the user asked for the save.</li>
+            </ul>
+            <p class="fitline">In six test runs: <b>no episode saved</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Design B</span>
+            <h3>A node records it after the answer</h3>
+            <ul>
+              <li>A final answer goes to <code>record_episode</code> instead of straight to the end.</li>
+              <li>The model fills in a structured summary; code decides whether the turn was a task.</li>
+              <li>The write happens on every task turn, whether or not the model thinks of it.</li>
+              <li>Episodes past <code>MAX_EPISODES = 3</code> are pruned, oldest first.</li>
+            </ul>
+            <p class="fitline">On Priya’s request: <b>the checklist becomes the newest episode</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li>If a layer must be written <strong>on every qualifying turn</strong>, do not leave the write to a tool the model may skip.</li>
+          <li>Put the write in a <strong>graph node</strong> that runs after the answer.</li>
+          <li>Let the model supply only the <strong>content</strong> (the summary), and let <strong>code</strong> decide whether to store it.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Save tool (A)</th><th>Node after the answer (B)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Who decides?</strong></td><td>The model, while it is also answering</td><td>Code, using a summary the model fills in</td></tr>
+            <tr><td><strong>When does it run?</strong></td><td>Only if the model calls the tool</td><td>Once per turn, after the final answer</td></tr>
+            <tr><td><strong>On Priya’s checklist</strong></td><td>No episode; visit 2 has nothing to recall, and nothing logs an error</td><td>Recorded; the prune deletes “Explain blue-green deploys”</td></tr>
+            <tr><td><strong>Main risk</strong></td><td>The forgotten write</td><td>A paraphrased request is not recorded</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">The forgotten write</span>
+          <p>Without a request from the user the tool goes unused: in six test runs of this agent, with the tool bound and a system-prompt rule to use it, gpt-4o-mini never saved one episode. A memory layer that depends on the model remembering to write it stays empty.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Five layers, five writers, one file</h2></div>
+        <p>The agent keeps everything in one file, <code>agent_memory.db</code>. <code>SqliteSaver</code> owns the <code>checkpoints</code> and <code>writes</code> tables, <code>SqliteStore</code> owns the <code>store</code> table, and four layers share that one table, kept apart by namespace.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Five writers each own one layer. The checkpointer writes short-term thread memory into the checkpoints and writes tables of SqliteSaver. The app writes session memory, the model writes semantic facts through save_user_fact, the record_episode node writes episodes, and a human reviewer writes procedures, all into the single store table of SqliteStore, in agent_memory.db.">
+            <defs>
+              <marker id="c1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="8" y="14" width="200" height="36" rx="8" class="dg-node"/>
+            <text x="108" y="37" text-anchor="middle" class="dg-label">checkpointer</text>
+            <rect x="8" y="60" width="200" height="36" rx="8" class="dg-node"/>
+            <text x="108" y="83" text-anchor="middle" class="dg-label">the app</text>
+            <rect x="8" y="106" width="200" height="36" rx="8" class="dg-node"/>
+            <text x="108" y="129" text-anchor="middle" class="dg-label">model: save_user_fact</text>
+            <rect x="8" y="152" width="200" height="36" rx="8" class="dg-node"/>
+            <text x="108" y="175" text-anchor="middle" class="dg-label">record_episode node</text>
+            <rect x="8" y="198" width="200" height="36" rx="8" class="dg-node"/>
+            <text x="108" y="221" text-anchor="middle" class="dg-label">human reviewer</text>
+
+            <line x1="208" y1="32" x2="256" y2="32" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <line x1="208" y1="78" x2="256" y2="78" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <line x1="208" y1="124" x2="256" y2="124" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <line x1="208" y1="170" x2="256" y2="170" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <line x1="208" y1="216" x2="256" y2="216" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+
+            <rect x="260" y="14" width="200" height="36" rx="8" class="dg-nodeA"/>
+            <text x="360" y="37" text-anchor="middle" class="dg-label" fill="#2F4BD8">short-term: thread_id</text>
+            <rect x="260" y="60" width="200" height="36" rx="8" class="dg-nodeB"/>
+            <text x="360" y="83" text-anchor="middle" class="dg-label" fill="#0B7A5C">session: session_id</text>
+            <rect x="260" y="106" width="200" height="36" rx="8" class="dg-nodeB"/>
+            <text x="360" y="129" text-anchor="middle" class="dg-label" fill="#0B7A5C">semantic: user_id</text>
+            <rect x="260" y="152" width="200" height="36" rx="8" class="dg-nodeB"/>
+            <text x="360" y="175" text-anchor="middle" class="dg-label" fill="#0B7A5C">episodic: user_id</text>
+            <rect x="260" y="198" width="200" height="36" rx="8" class="dg-nodeB"/>
+            <text x="360" y="221" text-anchor="middle" class="dg-label" fill="#0B7A5C">procedural: agent_id</text>
+
+            <rect x="530" y="6" width="382" height="240" rx="10" fill="none" stroke="#8A90A0" stroke-dasharray="5 4"/>
+            <rect x="560" y="18" width="330" height="54" rx="8" class="dg-nodeA"/>
+            <text x="725" y="40" text-anchor="middle" class="dg-label" fill="#2F4BD8">SqliteSaver</text>
+            <text x="725" y="58" text-anchor="middle" class="dg-label" fill="#2F4BD8">checkpoints, writes tables</text>
+            <rect x="560" y="96" width="330" height="116" rx="8" class="dg-nodeB"/>
+            <text x="725" y="134" text-anchor="middle" class="dg-label" fill="#0B7A5C">SqliteStore: store table</text>
+            <text x="725" y="154" text-anchor="middle" class="dg-label" fill="#0B7A5C">four layers, kept apart</text>
+            <text x="725" y="172" text-anchor="middle" class="dg-label" fill="#0B7A5C">by namespace</text>
+            <text x="725" y="234" text-anchor="middle" class="dg-label">agent_memory.db</text>
+
+            <line x1="460" y1="32" x2="556" y2="42" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <line x1="460" y1="78" x2="556" y2="122" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <line x1="460" y1="124" x2="556" y2="144" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <line x1="460" y1="170" x2="556" y2="164" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <line x1="460" y1="216" x2="556" y2="186" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c1g)"/>
+          </svg>
+          <figcaption>Five layers, five scope ids, five writers, one SQLite file.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Layer</th><th>Scope id</th><th>Passed as</th><th>Read as</th><th>Writer</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Short-term</strong></td><td><code>thread_id</code></td><td>Run config</td><td>Full replay of the thread</td><td>The checkpointer, every step</td></tr>
+            <tr><td><strong>Session</strong></td><td><code>session_id</code></td><td>Run context</td><td>Preloaded</td><td>The app, with a 30-minute TTL</td></tr>
+            <tr><td><strong>Semantic</strong></td><td><code>user_id</code></td><td>Run context</td><td>Preloaded with keys</td><td>The model, through <code>save_user_fact</code></td></tr>
+            <tr><td><strong>Episodic</strong></td><td><code>user_id</code></td><td>Run context</td><td>Newest first, preloaded</td><td>A graph node after each answer</td></tr>
+            <tr><td><strong>Procedural</strong></td><td><code>agent_id</code></td><td>Run context</td><td>Highest approved version</td><td>A human, after review</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The agent never writes session items or procedures. The capstone stores a <code>checklist</code> procedure as v1 approved and v2 still <code>proposed</code>. The agent reads v1 and ignores v2, because only the highest <strong>approved</strong> version counts.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>The episode node: summarise, check, append</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="The capstone graph: START goes to agent, which loops with tools on a tool call; a final answer goes to record_episode, which summarises, checks and appends, then END. MAX_EPISODES of 3 prunes the oldest episode.">
+            <defs>
+              <marker id="c2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="50" width="96" height="44" rx="22" class="dg-node"/>
+            <text x="58" y="76" text-anchor="middle" class="dg-label">START</text>
+            <line x1="106" y1="72" x2="156" y2="72" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <rect x="160" y="50" width="150" height="44" rx="8" class="dg-nodeA"/>
+            <text x="235" y="76" text-anchor="middle" class="dg-label" fill="#2F4BD8">agent</text>
+            <line x1="215" y1="94" x2="215" y2="156" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <text x="190" y="130" text-anchor="end" class="dg-label">tool call</text>
+            <line x1="255" y1="160" x2="255" y2="98" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <rect x="160" y="160" width="150" height="44" rx="8" class="dg-node"/>
+            <text x="235" y="186" text-anchor="middle" class="dg-label">tools</text>
+
+            <line x1="310" y1="72" x2="436" y2="72" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c2b)"/>
+            <text x="373" y="62" text-anchor="middle" class="dg-label" fill="#0B7A5C">final answer</text>
+            <rect x="440" y="40" width="260" height="64" rx="8" class="dg-nodeB"/>
+            <text x="570" y="66" text-anchor="middle" class="dg-label" fill="#0B7A5C">record_episode</text>
+            <text x="570" y="86" text-anchor="middle" class="dg-label" fill="#0B7A5C">summarise, check, append</text>
+            <line x1="700" y1="72" x2="786" y2="72" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <rect x="790" y="50" width="96" height="44" rx="22" class="dg-node"/>
+            <text x="838" y="76" text-anchor="middle" class="dg-label">END</text>
+
+            <line x1="570" y1="104" x2="570" y2="152" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#c2g)"/>
+            <rect x="455" y="156" width="230" height="52" rx="8" class="dg-warn"/>
+            <text x="570" y="178" text-anchor="middle" class="dg-label" fill="#9A4A0A">MAX_EPISODES = 3</text>
+            <text x="570" y="196" text-anchor="middle" class="dg-label" fill="#9A4A0A">prune oldest first</text>
+          </svg>
+          <figcaption>The capstone graph. A final answer goes to the episode writer instead of straight to the end.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Ask the model for a structured summary</h4>
+            <p><code>record_episode</code> asks the model for three fields: <code>work_request</code>, <code>task</code> and <code>outcome</code>. A greeting or a fact comes back with <code>work_request</code> set to “none”.</p>
+          </div>
+          <div class="step">
+            <h4>Decide in code whether the turn was a task</h4>
+            <p>A turn counts as a task only if the first 20 characters of <code>work_request</code> appear in the user’s own message. The rule runs in code, so a paraphrase cannot pass as a request.</p>
+            <p class="small muted"><strong>Trade-off:</strong> a model that rewords the request loses the episode. The check prefers a missed episode to an invented one.</p>
+          </div>
+          <div class="step">
+            <h4>Append, then prune</h4>
+            <p>A real task becomes a new episode under a fresh key, and episodes past <code>MAX_EPISODES = 3</code> are deleted, oldest first. Priya starts with three episodes from a month ago, and recording the checklist prunes the oldest of them.</p>
+          </div>
+        </div>
+
+        <h3>The quote check on four outputs</h3>
+        <p>The lesson ran the check against the capstone’s request, “Draft a checklist for rotating our production database credentials.”:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th><code>work_request</code> the model returns</th><th>First 20 characters</th><th>Recorded</th></tr></thead>
+          <tbody>
+            <tr><td>The request, copied word for word</td><td>“Draft a checklist fo”</td><td>Yes</td></tr>
+            <tr><td>“none” (a greeting or a fact)</td><td></td><td>No</td></tr>
+            <tr><td>“Create a checklist for credential rotation”</td><td>“Create a checklist f”</td><td>No</td></tr>
+            <tr><td>“draft a checklist”</td><td>“draft a checklist”</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Two visits checked in code, and the preload budget</h2></div>
+        <p>The end-to-end run checks each layer in code, with no human reading the replies:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Call</th><th>Ids the server passes</th><th>What the code checks</th></tr></thead>
+          <tbody>
+            <tr><td>1. Priya, visit 1: introduces herself</td><td>priya-thread-1, priya-visit-1</td><td>Her facts are saved under stable keys</td></tr>
+            <tr><td>2. Priya, visit 1: asks for a credentials checklist</td><td>Same</td><td>The reply ends with the procedure’s Risk: line and stays within the session’s 60-word limit. The task is the newest episode and 3 are kept.</td></tr>
+            <tr><td>3. Priya, visit 2: asks her role and last task</td><td>priya-thread-2, priya-visit-2</td><td>The reply names her role and the credentials checklist</td></tr>
+            <tr><td>4. Priya, visit 2: switches from Terraform to Pulumi</td><td>Same</td><td>The fact count is unchanged and exactly one fact changed</td></tr>
+            <tr><td>5. Marco, visit 1: asks what the assistant knows</td><td>marco-thread-1, marco-visit-1</td><td>Nothing of Priya’s appears, and his namespaces are empty</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The replies come from a live model, and the checks are the repeatable part. Marco gets the same procedure as Priya, because procedures are scoped to the agent.</p>
+
+        <h3>What the preload costs</h3>
+        <p>Every model call starts by reading memory. The capstone preloads all four store layers into the system prompt: facts with their keys, episodes newest first, the session instruction and the approved procedures. The tool loop means one turn can make several model calls, and each call carries the whole preload again: a turn with one tool call makes two model calls and pays for the preload twice.</p>
+        <p>The lesson rebuilt Priya’s first system prompt of visit 1 from the notebook’s template and seeded data, estimating tokens at four characters each:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Prompt part</th><th>Characters</th><th>About this many tokens</th></tr></thead>
+          <tbody>
+            <tr><td>Template with every layer empty</td><td class="num">406</td><td class="num">102</td></tr>
+            <tr><td>Priya’s first call: 3 episodes, the session note, checklist v1</td><td class="num">877</td><td class="num">219</td></tr>
+            <tr><td><strong>What memory adds</strong></td><td class="num"><strong>471</strong></td><td class="num"><strong>118</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The forgotten write</div>
+            <span class="k">Risk</span>
+            <p class="small">A save tool the model never calls leaves the episodic layer empty, with no error.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Record episodes in a node after each answer, with a quote check in code.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">After the checklist call, assert the task is the newest episode and 3 are kept.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The silent cap</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>store.search()</code> returns 10 items unless you pass <code>limit=</code>, so the 11th fact is dropped.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The capstone passes <code>limit=100</code> everywhere.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Seed more than 10 facts and assert the preload holds them all.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The growing bill</div>
+            <span class="k">Risk</span>
+            <p class="small">Every preloaded item is paid for on every call, tool-loop calls included.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Cap each layer (pruning, <code>MAX_EPISODES</code>), and retrieve by meaning once a layer outgrows the prompt.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Measure the preload size per call, as the lesson did for Priya.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One writer per layer.</b> The checkpointer for the thread, the app for the session, the model for facts, a node for episodes and a human for procedures.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read only approved procedures.</b> v2 stays <code>proposed</code> and the agent follows v1 until a human approves.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Let code decide what counts as a task.</b> The model fills in <code>work_request</code>; the first 20 characters must quote the user.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check every layer without reading replies.</b> Stable keys, the newest episode, one changed fact, an empty namespace for Marco.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the agent contract when the backend changes.</b> <code>PostgresSaver</code> and <code>PostgresStore</code> replace the SQLite primitives with nodes and tools untouched. The move buys concurrent writers without <code>database is locked</code> errors, a working <code>omit_expired</code>, and recall by meaning through a pgvector index.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read the store only through its API.</b> Two hand-written SQL tables could hold facts and episodes, with joins and constraints you choose. <code>SqliteStore</code> keeps items in its own <code>store</code> table, but that schema is internal and may change: read it only through <code>get</code> and <code>search</code>.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>List the layers</h4><p>Thread, session, facts, episodes, procedures, each with its own scope id.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Assign one writer each</h4><p>And say why the model writes only one of them: facts.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Move the episode write into the graph</h4><p>The forgotten write: zero saves in six runs with a tool.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Let code make the decision</h4><p>The quote check stops a paraphrase passing as a request.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Budget the preload</h4><p>About 118 tokens on Priya’s first call, paid on every model call; pass <code>limit=</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Plan the backend move</h4><p>Postgres for concurrent writers, working expiry and vector recall, with the agent unchanged.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ownership</strong></td><td>One writer per layer; ids from the run config and context.</td></tr>
+            <tr><td><strong>Reliability</strong></td><td>Writes that must happen go in nodes, not optional tools.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Preload size times model calls per turn; per-layer caps.</td></tr>
+            <tr><td><strong>Isolation</strong></td><td>A second user’s namespaces stay empty; procedures shared per agent.</td></tr>
+            <tr><td><strong>Scale</strong></td><td>SQLite is one file for one process; Postgres behind the same interface.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The quote check, the prune and the preload sizes were rerun offline from the notebook’s own code and data. The capstone’s replies come from a live model and were not rerun. The six runs in which gpt-4o-mini never called the save tool are the notebook author’s. Four characters per token is a rule of thumb, not the model’s tokenizer. The Postgres path is described, not run, and Dana’s assistant is illustrative.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs the notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Combined memory agent</h4>
+            <p class="small muted">Five layers in <code>agent_memory.db</code>, the <code>record_episode</code> node, and the two-visit checks for Priya and Marco.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/03a_combined_memory_agent_sqlite.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/03a_combined_memory_agent_sqlite.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live LLM calls against your API key. The Postgres version is shown without being run, because it needs a database server.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Give each memory layer exactly one writer: the checkpointer for the thread, the app for the session, the model for facts, a graph node for episodes and a human for procedures.</li>
+            <li>In six test runs gpt-4o-mini never called the save tool unprompted, a forgotten write. Record episodes in a node after each answer and let code decide whether the turn was a real task.</li>
+            <li>The preload is paid on every model call: about 118 tokens of memory on Priya’s first call, more as layers grow. Pass <code>limit=</code> to <code>search</code>, cap each layer, and retrieve once a layer outgrows the prompt.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the capstone record episodes in a graph node instead of relying on the model to call a save_episode tool?</summary>
+          <div class="a"><p>In six test runs with the tool and a system-prompt rule to use it, gpt-4o-mini never saved one episode, a forgotten write. So <code>record_episode</code> runs in code once per turn, after the final answer: the model writes a structured summary, and code decides it is a task only if <code>work_request</code> quotes the user’s own message. Each layer then has exactly one writer.</p></div>
+        </details>
+        <details>
+          <summary>The store holds the checklist procedure as v1 approved and v2 proposed. Which version does the agent follow for Priya, and which for Marco?</summary>
+          <div class="a"><p>Both get v1, because only the highest approved version counts and v2 is still <code>proposed</code>. Marco gets the same procedure as Priya because procedures are scoped to <code>agent_id</code>, not to the user, while her facts and episodes stay in her own namespaces.</p></div>
+        </details>
+        <details>
+          <summary>A customer has 14 saved facts, but the agent never uses the last few and nothing logs an error. What is the likely cause?</summary>
+          <div class="a"><p>The silent cap: the preload calls <code>store.search()</code> without <code>limit=</code>, and it returns 10 items by default, so the 11th fact onwards is dropped. The capstone passes <code>limit=100</code> everywhere. When a layer grows past what the prompt should carry on every call, retrieve from it instead (lesson 4 of T10.2).</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T10.2: lesson 4 replaces the blind preload with retrieval by similarity, and adds graph memory for questions that chain facts.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>A combined-memory agent · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

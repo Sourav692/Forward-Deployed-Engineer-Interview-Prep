@@ -13,6 +13,11 @@
 > - **Diagnose** the namespace mistakes that leak one customer's memory or forget it in every chat.
 > - **Choose** a namespace for each kind of memory from the scope it should live in.
 
+```guide
+src: /guides/rag/memory-and-multi-agent-rag/memory-and-state/cross-thread-memory-with-a-store.html
+title: Cross-thread memory with a Store
+```
+
 [T10.1](/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/conversation-memory-and-conversational-rag-overview) gave an agent memory inside one conversation: a checkpointer saves the state after every step, keyed by `thread_id`. This lesson asks what happens when the same customer opens a second conversation.
 
 On Monday Dana tells the Larkspur Cloud assistant that her shop is on an annual business plan. On Friday she opens a new chat and asks whether she can still get a refund. The assistant asks which plan she is on. Nothing is broken. The new chat has a new `thread_id`, and a checkpointer keyed by thread starts it empty.

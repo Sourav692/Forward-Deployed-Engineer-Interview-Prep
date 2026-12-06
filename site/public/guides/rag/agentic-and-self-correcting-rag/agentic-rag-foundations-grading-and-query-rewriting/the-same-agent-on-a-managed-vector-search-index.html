@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The same agent on a managed vector search index — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Lesson 1's grade-then-rewrite graph behind a managed vector search index: what moves, what stays and how edits reach the agent.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.1</span><span class="c-mid">Agentic RAG Foundations: Grading &amp; Query Rewriting</span><span class="c-sm">/</span><span class="c-sm">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.1 · Lesson 2 · Optional</div>
+    <h1>The same agent on a managed vector search index</h1>
+    <p class="standfirst">Lesson 1’s grade-then-rewrite graph, with the in-memory store behind the retriever tool swapped for an index that a managed data platform embeds, serves and keeps in step with a governed table. This guide covers what moves, what stays, how an edit reaches the agent, and how to explain the swap in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.1 Agentic RAG Foundations: Grading &amp; Query Rewriting</b></span>
+      <span>Type <b>Platform project</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The tool boundary lets the backend move <em>without touching the graph</em>. A managed index makes the table the source of truth, so whatever writes the table must also trigger the sync.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two retriever backends</a>
+      <a href="#s3"><span class="n">03</span> The managed path</a>
+      <a href="#s4"><span class="n">04</span> Keeping the index in step</a>
+      <a href="#s5"><span class="n">05</span> One question and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a store that only the notebook can refresh</h2></div>
+        <p>Lesson 1 of T9.1 kept its chunks in an in-memory vector store that the notebook rebuilt on every run. That works for a demo and fails the first time someone corrects a document.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Picture a Larkspur writer who corrects the refund-timing policy. With an in-memory store, nobody sees the fix until someone reruns the notebook. The project moves the retriever behind a managed index, so the support writers update a table and the assistant searches the latest handbook without anyone rebuilding a vector store.</p>
+        </div>
+        <p>What changes is <strong>who owns the index</strong>. The chunks live in a governed table, the platform computes the embeddings and serves the search, and the agent sees only a tool. The graph, grader, rewrite and generate nodes stay the same.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your agentic RAG prototype works on a store rebuilt at start-up. The client wants writers to edit policies and the assistant to pick the edits up. What moves to the platform, what stays in the graph, and what new ways can it go stale or cost money?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two backends behind one tool</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Before</span>
+            <h3>In-memory store (lesson 1)</h3>
+            <ul>
+              <li>The notebook loads, chunks and embeds the source on every run.</li>
+              <li>The notebook computes the embeddings with its own model.</li>
+              <li>An edit is invisible until someone reruns the notebook.</li>
+              <li>No standing infrastructure to pay for.</li>
+            </ul>
+            <p class="fitline">Owner: <b>the notebook</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">After</span>
+            <h3>Managed index on a table</h3>
+            <ul>
+              <li>Chunks are rows in a governed table with a primary key.</li>
+              <li>The platform embeds the text column and serves the search.</li>
+              <li>An edit reaches the agent after the next triggered sync.</li>
+              <li>An endpoint is billed for as long as it exists.</li>
+            </ul>
+            <p class="fitline">Owner: <b>the platform</b>, fed by a table.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule: who computes the vectors</h3>
+        <p class="muted">The platform offers three kinds of index, and the notebook uses the first. Pick by who should own the embedding model.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Index kind</th><th>Who embeds</th><th>How vectors arrive</th><th>Fits when</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Managed embeddings</strong></td><td>The platform, from a text column</td><td>Synced from the table</td><td>You want one model for chunks and queries with no embedding code</td></tr>
+            <tr><td><strong>Self-managed embeddings</strong></td><td>You, before writing the table</td><td>Synced from a vector column</td><td>You need a model the platform does not serve</td></tr>
+            <tr><td><strong>Direct access</strong></td><td>You</td><td>Written straight to the index, no table</td><td>Vectors come from another system and need no governed source</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Only the first keeps chunk and query embeddings on one model without your code.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The managed retrieval path</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 214" role="img" aria-label="Managed retrieval path. A paper PDF is loaded into a chunk table with chunk_id and content columns. A sync builds a vector index with managed embeddings, hosted on an endpoint that is billed while it exists. A retriever tool returns 2 results per call to lesson 1's graph, which grades and rewrites unchanged.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- pdf: "paper PDF" 9 => 88.8 -->
+            <rect x="6" y="40" width="110" height="64" rx="8" class="dg-node"/>
+            <text x="61" y="66" text-anchor="middle" class="dg-label">paper PDF</text>
+            <text x="61" y="84" text-anchor="middle" class="dg-label">load, chunk</text>
+            <line x1="116" y1="72" x2="142" y2="72" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- table: "chunk_id, content" 17 => 146.4 -->
+            <rect x="146" y="40" width="172" height="64" rx="8" class="dg-nodeA"/>
+            <text x="232" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">chunk table</text>
+            <text x="232" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">chunk_id, content</text>
+            <line x1="318" y1="72" x2="370" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="344" y="62" text-anchor="middle" class="dg-label" fill="#2F4BD8">sync</text>
+            <!-- index: "managed embeddings" 18 => 153.6 -->
+            <rect x="374" y="40" width="180" height="64" rx="8" class="dg-nodeA"/>
+            <text x="464" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">vector index</text>
+            <text x="464" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">managed embeddings</text>
+            <!-- endpoint: "billed while it exists" 22 => 182.4 -->
+            <line x1="464" y1="104" x2="464" y2="136" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="364" y="140" width="200" height="64" rx="8" class="dg-node"/>
+            <text x="464" y="166" text-anchor="middle" class="dg-label">endpoint</text>
+            <text x="464" y="184" text-anchor="middle" class="dg-label">billed while it exists</text>
+            <line x1="554" y1="72" x2="590" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- tool: "retriever tool" 14 => 124.8 -->
+            <rect x="594" y="40" width="150" height="64" rx="8" class="dg-nodeA"/>
+            <text x="669" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">retriever tool</text>
+            <text x="669" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">2 results</text>
+            <line x1="744" y1="72" x2="770" y2="72" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- graph: "lesson 1 graph" 14 => 124.8 -->
+            <rect x="774" y="40" width="140" height="64" rx="8" class="dg-node"/>
+            <text x="844" y="66" text-anchor="middle" class="dg-label">lesson 1 graph</text>
+            <text x="844" y="84" text-anchor="middle" class="dg-label">unchanged</text>
+            <!-- boundary note -->
+            <line x1="574" y1="20" x2="574" y2="120" stroke="#8A90A0" stroke-width="1" stroke-dasharray="2 4"/>
+            <text x="760" y="20" text-anchor="middle" class="dg-label">the graph sees only the tool</text>
+          </svg>
+          <figcaption>The managed path: the table and index sit behind the tool, and the graph never sees a vector.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Write the chunks to a governed table</h4>
+            <p>One row per chunk, with an integer id and its text, built from the load and chunk stages of T5.1. Change tracking is on, so the index can see which rows changed.</p>
+          </div>
+          <div class="step">
+            <h4>Create an endpoint, then a table-synced index</h4>
+            <p>The endpoint is the serving resource that hosts indexes and answers search requests. The index is built on the table’s text column with an embedding model the platform calls for you, and it refreshes when a sync is triggered. The setup creates each only if missing and waits until both report online.</p>
+          </div>
+          <div class="step">
+            <h4>Query the index once, directly</h4>
+            <p>Before building the agent, the notebook queries the index on its own: a check that it answers before the graph depends on it.</p>
+          </div>
+          <div class="step">
+            <h4>Wrap the index as the retriever tool</h4>
+            <p>The tool has a name, a description and a fixed result count of two. The agent, grader, rewrite and generate nodes are wired as in lesson 1, with models served on the platform.</p>
+          </div>
+        </div>
+
+        <h3>The five pieces and what each reuses</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Piece</th><th>What it does</th><th>Built on</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Chunk table</strong></td><td>One row per chunk with an integer id and its text, with change tracking on</td><td>The load and chunk stages of T5.1</td></tr>
+            <tr><td><strong>Endpoint</strong></td><td>The serving resource that hosts indexes and answers search requests</td><td></td></tr>
+            <tr><td><strong>Table-synced index</strong></td><td>Built on the text column with a platform-called embedding model; refreshed when a sync is triggered</td><td>The embeddings and vector-store modules of T5</td></tr>
+            <tr><td><strong>Retriever tool</strong></td><td>Wraps the index with a name, a description and a fixed number of results</td><td>Lesson 1’s retriever tool</td></tr>
+            <tr><td><strong>The graph</strong></td><td>Agent, retrieve, edge grader, rewrite, generate</td><td>Lesson 1</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Keeping the index in step with the table</h2></div>
+        <p>The notebook indexes a research paper. This illustration applies its sync settings to a hypothetical Larkspur edit and shows when the agent first sees the new text.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 168" role="img" aria-label="One policy edit. Step 1, a writer edits one row under the same id. Step 2, the change feed notes the row. Step 3, no sync has run, so the index is unchanged. Step 4, a triggered sync re-embeds only the changed row. Step 5, the agent retrieves the corrected text. Through steps 1 to 3 the agent sees the old text; from step 4, once the sync finishes, it sees the new text.">
+            <defs>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <!-- boxes w=158, gap 32; widest "the corrected text" 18 => 153.6 -->
+            <rect x="1" y="20" width="158" height="64" rx="8" class="dg-node"/>
+            <text x="80" y="46" text-anchor="middle" class="dg-label">1 writer edits</text>
+            <text x="80" y="64" text-anchor="middle" class="dg-label">one row, same id</text>
+            <line x1="159" y1="52" x2="187" y2="52" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="191" y="20" width="158" height="64" rx="8" class="dg-node"/>
+            <text x="270" y="46" text-anchor="middle" class="dg-label">2 change feed</text>
+            <text x="270" y="64" text-anchor="middle" class="dg-label">notes the row</text>
+            <line x1="349" y1="52" x2="377" y2="52" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="381" y="20" width="158" height="64" rx="8" class="dg-node"/>
+            <text x="460" y="46" text-anchor="middle" class="dg-label">3 no sync yet</text>
+            <text x="460" y="64" text-anchor="middle" class="dg-label">index unchanged</text>
+            <line x1="539" y1="52" x2="567" y2="52" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <rect x="571" y="20" width="158" height="64" rx="8" class="dg-nodeB"/>
+            <text x="650" y="46" text-anchor="middle" class="dg-label" fill="#0B7A5C">4 sync triggered</text>
+            <text x="650" y="64" text-anchor="middle" class="dg-label" fill="#0B7A5C">re-embeds 1 row</text>
+            <line x1="729" y1="52" x2="757" y2="52" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <rect x="761" y="20" width="158" height="64" rx="8" class="dg-nodeB"/>
+            <text x="840" y="46" text-anchor="middle" class="dg-label" fill="#0B7A5C">5 agent retrieves</text>
+            <text x="840" y="64" text-anchor="middle" class="dg-label" fill="#0B7A5C">the corrected text</text>
+            <!-- brackets -->
+            <path d="M 6 104 L 6 112 L 534 112 L 534 104" fill="none" stroke="#8A90A0" stroke-width="1.5"/>
+            <text x="270" y="134" text-anchor="middle" class="dg-label">agent sees the old text, for as long as nobody syncs</text>
+            <path d="M 576 104 L 576 112 L 914 112 L 914 104" fill="none" stroke="#0B7A5C" stroke-width="1.5"/>
+            <text x="745" y="134" text-anchor="middle" class="dg-label" fill="#0B7A5C">agent sees the new text</text>
+            <text x="745" y="152" text-anchor="middle" class="dg-label" fill="#0B7A5C">once the sync finishes</text>
+          </svg>
+          <figcaption>A triggered index refreshes only when a sync is started. The graph does not change at any step.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>A writer updates one row</h4>
+            <p>The refund-timing row gets corrected text under the same id. The index has not changed, so the agent still retrieves the old text.</p>
+          </div>
+          <div class="step">
+            <h4>The change feed records the edit</h4>
+            <p>The table notes which row changed since the last sync. The agent still sees the old text.</p>
+          </div>
+          <div class="step">
+            <h4>Nothing happens until a sync starts</h4>
+            <p>A triggered index refreshes only when a sync is started. Until then it serves the embeddings of the old row.</p>
+          </div>
+          <div class="step">
+            <h4>The writing pipeline triggers the sync</h4>
+            <p>The sync reads the change log and re-embeds only the changed row, not the whole corpus. Once it finishes, the tool returns the corrected chunk and the grader and generate nodes run as in lesson 1.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">The stale index</span>
+          <p>A table edit is invisible to the agent until a sync runs. Whatever writes the table must also trigger the sync, or the agent searches yesterday’s handbook.</p>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>The in-memory store goes stale until a rerun; the managed index goes stale until a sync. The fix moves from “rerun the notebook” to “sync from whatever writes the table”, which a pipeline can own.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Following one question, and what breaks</h2></div>
+        <p>The notebook asks how the paper’s authors set up the collaboration between the human and the LLMs. It travels lesson 1’s graph, with the search now a call to the platform.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>From</th><th>To</th><th>What passes</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>agent</td><td>retriever tool</td><td>A search query the model wrote</td></tr>
+            <tr><td class="num">2</td><td>retriever tool</td><td>managed index</td><td>A similarity search for 2 results; the platform embeds the query with the index’s model</td></tr>
+            <tr><td class="num">3</td><td>managed index</td><td>retriever tool</td><td>The top two chunks</td></tr>
+            <tr><td class="num">4</td><td>retriever tool</td><td>grader</td><td>The chunks as one message</td></tr>
+            <tr><td class="num">5</td><td>grader</td><td>generate or rewrite</td><td>Yes to generate, no to rewrite</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The answer depends on the served models, and the notebook prints no fixed result. The order of the steps is what stays the same.</p>
+
+        <h3>Three failures specific to the managed setup</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The stale index</div>
+            <span class="k">Risk</span>
+            <p class="small">Answers quote text a writer already corrected, because no sync has run since the edit.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Trigger the sync from whatever writes the table.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">After an edit, ask the question that the edited row answers.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The misleading tool name</div>
+            <span class="k">Risk</span>
+            <p class="small">The description talks about the paper, but the name refers to a company policy document. The model may skip the tool or call it for the wrong questions.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Name the tool for what it searches, and make the description agree.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Check which questions trigger a tool call.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Standing cost</div>
+            <span class="k">Risk</span>
+            <p class="small">A bill with no traffic: the endpoint is billed while it exists, whether or not anyone asks a question.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Delete idle endpoints.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">List the endpoints that still exist after a project ends.</p></div>
+          </div>
+        </div>
+
+        <h3>Diagnosis table</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Answers quote text a writer already corrected</td><td>No sync since the table edit</td><td>Trigger the sync from whatever writes the table</td></tr>
+            <tr><td>The model skips the tool, or calls it for the wrong questions</td><td>Tool name and description disagree</td><td>Name the tool for what it searches, and make the description agree</td></tr>
+            <tr><td>Relevant chunks go to rewrite</td><td>The exact-match <code>"yes"</code> label from lesson 1</td><td>Normalise or constrain the label, as in lesson 1</td></tr>
+            <tr><td>A run fails at the rewrite node</td><td>Missing credentials for the second provider</td><td>Supply both providers’ keys, or serve the rewrite model on the platform</td></tr>
+            <tr><td>A bill with no traffic</td><td>The endpoint is billed while it exists</td><td>Delete idle endpoints</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Lesson 1’s flaws come along</span>
+          <p>The grader still compares its label exactly with <code>"yes"</code> (the capital-Y rewrite), still grades the block, and nothing counts rewrites. The rewrite node calls an OpenAI model while every other node uses a model served on the platform, so one run needs two providers’ credentials.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>A table as the source of truth.</b> Chunks are rows with ids, so an edit to one policy updates one row, and the index follows on the next sync.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Change tracking on the table.</b> The sync reads only the rows that changed instead of re-embedding the whole corpus.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Managed embeddings.</b> The same embedding model indexes the chunks and the queries, so they cannot drift apart. Lesson 1’s notebook used the same model, computed by the notebook.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Create only if missing, then wait.</b> The setup waits until the endpoint and index report online, and a rerun neither fails nor duplicates them.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>A small, fixed result count.</b> Two chunks per call keeps the grader’s block small, which limits lesson 1’s block-grade risk.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the graph behind the tool boundary.</b> The model sees a name and a description (the boundary from T7.1), so the backend behind them can move without a graph change.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>State what does not change</h4><p>The graph: agent, retrieve, grade, rewrite, generate. Only the tool points somewhere new.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the new owner</h4><p>A governed table holds the chunks; the platform embeds them and serves the search.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Pick the index kind</h4><p>Managed embeddings, so chunks and queries share one model with no embedding code.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Explain freshness</h4><p>Change tracking plus a triggered sync from the writing pipeline; only changed rows are re-embedded.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Count the standing cost</h4><p>The endpoint is billed while it exists, so idle endpoints get deleted.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Admit the carried flaws</h4><p>Exact-match label, block grading, no rewrite counter, two providers: fixed as in lessons 1 and 3.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Architecture</strong></td><td>Chunk table, endpoint, table-synced index, retriever tool, unchanged graph.</td></tr>
+            <tr><td><strong>Embeddings</strong></td><td>Managed, self-managed and direct-access indexes, and who owns the model in each.</td></tr>
+            <tr><td><strong>Freshness</strong></td><td>Change tracking on the table, a triggered sync after every write, re-embedding only changed rows.</td></tr>
+            <tr><td><strong>Tool design</strong></td><td>A name and description that agree; a fixed result count of two.</td></tr>
+            <tr><td><strong>Operations</strong></td><td>Create-if-missing setup that waits for online status, a direct query before wiring the graph, idle endpoints deleted.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook indexes a research paper and prints no fixed answer and no sync timings. The Larkspur edit is a scripted illustration. It runs only inside a workspace on the managed platform, with permission to create a catalog, a schema and a vector search endpoint. Fixing the label, grading per chunk and counting rewrites are what you would propose; this project does not do them.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>This lesson’s notebook is optional and runs only inside a managed data platform workspace, so it has no Colab link. It needs permission to create a catalog, a schema and a vector search endpoint. The rewrite node also needs an OpenAI key, and the generate node pulls a public RAG prompt from LangSmith.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>The same agent on a managed index</h4>
+            <p class="small muted">The chunk table, endpoint, index and retriever tool, wired into lesson 1’s graph. Open the module’s optional notebook folder.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/optional/notebook" target="_blank" rel="noopener">GitHub folder ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The endpoint the notebook creates is billed for as long as it exists. Delete it when you finish.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Behind the tool boundary the retriever can move from an in-memory store to a managed index without touching the graph: the model sees only the tool’s name and description.</li>
+            <li>A managed index makes the chunk table the source of truth. Turn on change tracking and trigger a sync after every write, or the agent searches yesterday’s handbook.</li>
+            <li>Moving platforms carries the graph’s flaws with it. The exact-match label, the block grade and the missing rewrite counter need the same fixes as in lessons 1 and 3 of T9.1.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The project swaps an in-memory vector store for a managed index. Which parts of lesson 1’s graph had to change, and why so few?</summary>
+          <div class="a"><p>Only the retriever tool: the agent, grader, rewrite and generate nodes are the same. The model knows the retriever only through the tool’s name and description, and the store behind the tool can change without the graph noticing.</p></div>
+        </details>
+        <details>
+          <summary>A Larkspur writer fixes the refund-timing row in the chunk table, but the assistant keeps quoting the old text an hour later. What is the likely cause?</summary>
+          <div class="a"><p>The index uses a triggered sync, and it refreshes only when a sync is started. Until then it serves the embeddings of the old row. The pipeline that writes the table should trigger the sync, and change tracking lets that sync re-embed only the changed row.</p></div>
+        </details>
+        <details>
+          <summary>The retriever tool is named for a policy document but described as a search over a research paper. What can go wrong, and what is the fix?</summary>
+          <div class="a"><p>The model reads both strings to decide when to call the tool. A contradiction can make it skip the search for paper questions or call it for policy questions it cannot answer. Name the tool for what it actually searches, and make the description agree.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T9.1: lesson 3 adds a topic guardrail, a rewrite counter and the cost of each extra attempt.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>The same agent on a managed vector search index · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

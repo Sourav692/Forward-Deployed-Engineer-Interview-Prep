@@ -13,6 +13,11 @@
 > - **Compare** routing inside an edge with a grading node that updates state.
 > - **Choose** label contracts, stopping rules and evidence checks.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/retriever-as-a-tool-grade-then-rewrite-in-langgraph.html
+title: Retriever as a tool; grade then rewrite in LangGraph
+```
+
 A Larkspur customer asks *How long does a refund take?* The handbook's first hit, `refund-window`, says an annual plan can get a full refund within 30 days. That is an eligibility window. It does not say when the money arrives.
 
 The one-shot RAG chain from [T5.1](/learn/llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview) hands `refund-window` to the model, which answers the wrong question confidently. We call this **answering from a near miss**. This lesson joins that chain to the tool loop from [T7.1](/learn/agentic-systems/the-agent-loop-and-tool-calling/the-agent-loop-and-tool-calling-overview): the agent chooses to search, and a grader routes the run to generation or to a rewrite.

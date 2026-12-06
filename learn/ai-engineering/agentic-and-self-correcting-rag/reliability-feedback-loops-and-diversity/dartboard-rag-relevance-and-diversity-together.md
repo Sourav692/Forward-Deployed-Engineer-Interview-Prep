@@ -13,6 +13,11 @@
 > - **Size** the candidate pool so a diverse answer is possible at all.
 > - **Choose** between deduplication, Dartboard and MMR.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/dartboard-rag-relevance-and-diversity-together.html
+title: Dartboard RAG: relevance and diversity together
+```
+
 Lesson 2 of T9.5 showed that feedback can only reorder the candidates retrieval returns. This lesson stays inside that limit: a better way to choose among the candidates, when many of them say the same thing.
 
 Larkspur ingests its handbook from three places: the help centre, the PDF export and the internal wiki. Every rule is now stored several times. A customer asks *Can I export my data after I cancel my plan?* The answer needs two chunks, `export` (how to export) and `retention` (how long data is kept after cancelling). Plain top-3 retrieval returns `export`, `export`, `export`, and the answer never mentions the 30-day deadline. The runs below store each chunk five times, which makes the effect easy to see.

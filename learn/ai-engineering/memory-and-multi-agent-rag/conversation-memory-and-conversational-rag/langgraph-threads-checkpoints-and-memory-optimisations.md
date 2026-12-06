@@ -13,6 +13,11 @@
 > - **Compare** deleting old messages from state with hiding them from the model.
 > - **Diagnose** a running summary that resets itself every turn.
 
+```guide
+src: /guides/rag/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/langgraph-threads-checkpoints-and-memory-optimisations.html
+title: LangGraph threads, checkpoints and memory optimisations
+```
+
 Lessons 2 to 4 of T10.1 kept history with `RunnableWithMessageHistory`, which is deprecated. LangGraph keeps the conversation in the graph's own state instead, and the bounding choices of lesson 3 of T10.1 become nodes.
 
 A Larkspur customer opens a ticket about a duplicate charge. Six turns later the prompt has grown on every call, and the team wants it bounded. Support leads also want the whole ticket available for review and for replaying a bad answer. A bound that deletes old turns satisfies the first request and silently breaks the second.

@@ -13,6 +13,11 @@
 > - **Diagnose** fact extraction that stores the model's own suggestions as things the user said.
 > - **Compare** similarity search with graph traversal on a question that needs three facts in a chain.
 
+```guide
+src: /guides/rag/memory-and-multi-agent-rag/memory-and-state/episodic-semantic-stack-and-multi-hop-graph-memory.html
+title: Episodic + semantic stack and multi-hop graph memory
+```
+
 Lesson 3 of T10.2 preloaded every layer, and its episodic layer kept only the newest three episodes. Both choices stop working as a customer's history grows.
 
 Three months ago the Larkspur assistant walked Dana through moving a server to a bigger plan. Today she asks "can we do the same for the second server?". A newest-three preload holds last week's export question and two billing questions. The migration is gone, however relevant it is.

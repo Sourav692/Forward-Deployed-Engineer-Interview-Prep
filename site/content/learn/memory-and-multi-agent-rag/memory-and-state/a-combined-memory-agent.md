@@ -13,6 +13,11 @@
 > - **Measure** what the memory preload adds to every model call, and where it silently drops items.
 > - **Compare** the SQLite build with its Postgres and plain-SQL alternatives.
 
+```guide
+src: /guides/rag/memory-and-multi-agent-rag/memory-and-state/a-combined-memory-agent.html
+title: A combined-memory agent
+```
+
 Lesson 2 of T10.2 built each memory layer in its own notebook. This capstone puts all of them into one agent and one SQLite file, and most of the design work goes into deciding who may write each layer.
 
 Picture Larkspur's assistant with every layer switched on. Dana's plan is a fact, last week's export help is an episode, "keep replies short, I'm on my phone" is a session setting, the refund rule is a procedure, and the current chat is a thread. If the model may write all of them, it can rewrite a procedure mid-chat, forget to log an episode, or turn a visit setting into a permanent fact. The capstone's answer is a rule: each layer has exactly one writer.

@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retrieval with a user-feedback loop — Forward Deployed Prep</title>
+<meta name="description" content="How a feedback re-ranker turns user ratings into chunk scores, what it can never reach, and how ride-along credit and stale answers creep in. An interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.5</span><span class="c-mid">Reliability, Feedback Loops &amp; Diversity</span><span class="c-sm">/</span><span class="c-sm">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.5 · Lesson 2</div>
+    <h1>Retrieval with a user-feedback loop</h1>
+    <p class="standfirst">What a thumbs-down can reorder, what it can never reach, and why the rating lands on the wrong chunks. This guide covers the feedback re-ranker’s arithmetic, a hundred simulated ratings on the Larkspur handbook, implicit against explicit signals, and the risks of folding good answers back into the index.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.5 Reliability, Feedback Loops &amp; Diversity</b></span>
+      <span>Lesson <b>2 of T9.5</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Feedback re-weights the candidates retrieval returns and nothing else. A rating can move the evidence into the answer when the evidence is already a candidate; <em>it can never reach a chunk the retriever does not return.</em></p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> The feedback re-ranker</a>
+      <a href="#s3"><span class="n">03</span> A hundred ratings</a>
+      <a href="#s4"><span class="n">04</span> Where the rating lands</a>
+      <a href="#s5"><span class="n">05</span> Fold-back + failure cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a thumbs-down that changes nothing</h2></div>
+        <p>Lesson 1 of T9.5 checked one answer at a time and could only remove. This lesson learns across many answers.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur customer asks <em>“How long does a refund take?”</em> and gives the answer a thumbs-down. Twenty askings later the answer is still incomplete, because the chunk with the answer, <code>refund-timing</code>, was never among the candidates the ratings could touch. Another customer’s thumbs-down on a credit question fixes it for good after one rating.</p>
+        </div>
+        <p>The difference between the two is where the evidence sits when the rating arrives. That one fact decides whether a feedback loop helps at all.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Users rate answers. How do you turn those ratings into better retrieval, what can the loop never fix, and how do you stop it from rewarding the wrong chunks or teaching the index stale answers?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>The feedback re-ranker</h2></div>
+        <p>The notebook builds a question-answering chain with <code>gpt-4o</code> over a climate-change PDF and stores one <strong>feedback record</strong> per answer, appended to a log file as a line of JSON:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Field</th><th>What it holds</th></tr></thead>
+          <tbody>
+            <tr><td><code>query</code></td><td>The question asked</td></tr>
+            <tr><td><code>response</code></td><td>The answer given</td></tr>
+            <tr><td><code>relevance</code></td><td>The user’s 1 to 5 rating of how relevant the answer was</td></tr>
+            <tr><td><code>quality</code></td><td>The user’s 1 to 5 rating of its quality</td></tr>
+            <tr><td><code>comments</code></td><td>Free text, often empty</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>On the next query a <strong>feedback re-ranker</strong> re-weights the retrieved chunks. For each chunk and each stored record, it asks <code>gpt-4o</code> whether that record is relevant to the current query and that chunk. It averages the <code>relevance</code> of the records judged relevant, multiplies the chunk’s score by that average divided by 3 (3 is the neutral middle of the scale), and sorts by the new score.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="The feedback loop: a question retrieves the top 4 chunks, they are sorted by relevance score, the answer is built from the top chunks, the user rates it 1 to 5, the rating is appended to the feedback log, and the log's average rating divided by 3 re-weights the next sort. Ratings never change which candidates come back.">
+            <defs>
+              <marker id="fG1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="fB1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="40" width="112" height="56" rx="8" class="dg-node"/>
+            <text x="62" y="73" text-anchor="middle" class="dg-label">question</text>
+            <line x1="118" y1="68" x2="142" y2="68" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#fG1)"/>
+            <!-- "retrieve" / "top 4" -->
+            <rect x="146" y="40" width="126" height="56" rx="8" class="dg-node"/>
+            <text x="209" y="64" text-anchor="middle" class="dg-label">retrieve</text>
+            <text x="209" y="82" text-anchor="middle" class="dg-label">top 4</text>
+            <line x1="272" y1="68" x2="296" y2="68" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#fG1)"/>
+            <!-- "relevance_score" 15 -> 132 -->
+            <rect x="300" y="40" width="160" height="56" rx="8" class="dg-nodeA"/>
+            <text x="380" y="64" text-anchor="middle" class="dg-label" fill="#2F4BD8">sort by</text>
+            <text x="380" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">relevance_score</text>
+            <line x1="460" y1="68" x2="484" y2="68" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#fG1)"/>
+            <!-- "the top chunks" 14 -> 124.8 -->
+            <rect x="488" y="40" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="563" y="64" text-anchor="middle" class="dg-label">answer from</text>
+            <text x="563" y="82" text-anchor="middle" class="dg-label">the top chunks</text>
+            <line x1="638" y1="68" x2="662" y2="68" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#fG1)"/>
+            <!-- "user rating" 11 / "1 to 5" -->
+            <rect x="666" y="40" width="124" height="56" rx="8" class="dg-node"/>
+            <text x="728" y="64" text-anchor="middle" class="dg-label">user rating</text>
+            <text x="728" y="82" text-anchor="middle" class="dg-label">1 to 5</text>
+            <line x1="728" y1="96" x2="728" y2="140" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#fG1)"/>
+            <!-- "feedback log" 12 / "one JSON line" 13 -> 117.6 -->
+            <rect x="656" y="144" width="144" height="58" rx="8" class="dg-node"/>
+            <text x="728" y="168" text-anchor="middle" class="dg-label">feedback log</text>
+            <text x="728" y="186" text-anchor="middle" class="dg-label">one JSON line</text>
+            <path d="M 656 173 L 380 173 L 380 100" fill="none" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#fB1)"/>
+            <text x="518" y="164" text-anchor="middle" class="dg-label" fill="#2F4BD8">average / 3</text>
+            <text x="209" y="140" text-anchor="middle" class="dg-label">candidates fixed</text>
+            <text x="209" y="157" text-anchor="middle" class="dg-label">by retrieval</text>
+            <line x1="209" y1="100" x2="209" y2="124" stroke="#8A90A0" stroke-width="1" stroke-dasharray="3 3"/>
+          </svg>
+          <figcaption>The feedback loop. Ratings re-weight the next retrieval’s candidates; they never change which candidates come back.</figcaption>
+        </figure>
+
+        <h3>The multiplier at the ends and the middle</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Average rating</th><th>Multiplier</th><th>Chunk score</th></tr></thead>
+          <tbody>
+            <tr><td>1 (every rating a thumbs-down)</td><td class="num">1/3</td><td class="num">0.333</td></tr>
+            <tr><td>3 (neutral)</td><td class="num">1</td><td class="num">1.000</td></tr>
+            <tr><td>5 (every rating a thumbs-up)</td><td class="num">5/3</td><td class="num">1.667</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <!-- ===== calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>The re-ranker’s score and its call bill</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-down">Thumbs-down (1)</button>
+              <button type="button" id="p-mid" class="on">Neutral (3)</button>
+              <button type="button" id="p-up">Thumbs-up (5)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-avg">Average relevance of matching records <output id="o-avg">3.0</output></label>
+                <input type="range" id="c-avg" min="1" max="5" value="3" step="0.5">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-k">Retrieved chunks (candidates) <output id="o-k">4</output></label>
+                <input type="range" id="c-k" min="1" max="10" value="4" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-n">Stored feedback records <output id="o-n">1,000</output></label>
+                <input type="range" id="c-n" min="0" max="2000" value="1000" step="100">
+              </div>
+              <div class="fine">Every chunk starts at a score of 1.0. The score becomes 1.0 × average / 3. The relevance check is one model call per chunk and stored record.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-score">1.000</span> <small>CHUNK SCORE AFTER RE-RANKING</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Multiplier</div><div class="v" id="o-mult">1.000</div></div>
+                <div class="out-cell"><div class="k">Calls per query</div><div class="v" id="o-calls">4,000</div></div>
+                <div class="out-cell"><div class="k">In-place bug, 2nd query</div><div class="v" id="o-bug">1.000</div></div>
+                <div class="out-cell"><div class="k">Possible range</div><div class="v">0.333–1.667</div></div>
+              </div>
+              <div class="bench" id="o-bench">4 chunks × 1,000 records = <b>4,000 relevance calls</b> for one query.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Four properties of the rule</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Feedback sets the order on its own.</b> Every chunk starts at a score of 1.0, and after the multiplication ratings alone decide the order. Similarity only breaks ties, because a stable sort keeps the retriever’s order for equal scores.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>The multiplier is bounded.</b> It uses the average, and a chunk sits between 0.333 and 1.667. The first rating moves a chunk as far as it will go; later ratings only move the average.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>It reorders the candidates and nothing else.</b> The retriever returns 4 chunks by default, and a chunk outside those 4 never receives a rating: the <strong>candidate ceiling</strong> from lesson 1 of T9.5 again.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>It costs one model call per pair.</b> Every retrieved chunk is checked against every stored record: 4 chunks and 1,000 records make 4,000 <code>gpt-4o</code> calls for one query.</p></div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>One hundred ratings on the handbook</h2></div>
+        <p>The lesson’s interactive lab runs this rule on the Larkspur handbook with the T5.1 TF-IDF retriever. Five golden questions take turns, 20 times each over 100 events. Each answer uses the top 2 of the 4 candidates, and the simulated user gives a 5 when every evidence chunk is in the answer and a 1 otherwise. The lab replaces the <code>gpt-4o</code> relevance call with a fixed rule: a record counts for a chunk when it was given on the same question and its answer used that chunk. Its port of the rule matches the Python function on all 202 settings it offers.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Golden question</th><th>Recall@2 before</th><th>After 100 events</th><th>Wrong answers</th></tr></thead>
+          <tbody>
+            <tr><td><em>Can I export my data after I cancel my plan?</em></td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0</td></tr>
+            <tr><td><em>How long does a refund take?</em></td><td class="num">0.50</td><td class="num">0.50</td><td class="num">20</td></tr>
+            <tr><td><em>What happens if my server goes down?</em></td><td class="num">0.00</td><td class="num">0.00</td><td class="num">20</td></tr>
+            <tr><td><em>Is there a credit if my server plan has an outage?</em></td><td class="num">0.00</td><td class="num"><strong>1.00</strong></td><td class="num">1</td></tr>
+            <tr><td><em>Can I still use my server after I cancel the plan?</em></td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0</td></tr>
+            <tr><td><strong>Mean recall@2, and total wrong answers</strong></td><td class="num">0.50</td><td class="num">0.70</td><td class="num">41</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>The question the loop fixes: the credit question, event by event</h3>
+        <div class="steps">
+          <div class="step">
+            <h4>Retrieve four candidates</h4>
+            <p>Similarity: <code>sizing</code> 0.290, <code>reboot</code> 0.221, <code>sla</code> 0.184, <code>export</code> 0.115. All scores 1.000: no feedback yet.</p>
+          </div>
+          <div class="step">
+            <h4>Event 4: a thumbs-down</h4>
+            <p>The answer used <code>sizing</code> and <code>reboot</code>; the evidence chunk <code>sla</code> is missing. The rating of 1 is recorded against <code>sizing</code> and <code>reboot</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Re-rank</h4>
+            <p>Scores: <code>sla</code> 1.000, <code>export</code> 1.000, <code>sizing</code> 0.333, <code>reboot</code> 0.333. The top 2 are now <code>sla</code> and <code>export</code>: the evidence is in the answer.</p>
+          </div>
+          <div class="step">
+            <h4>Event 9: a thumbs-up</h4>
+            <p>The answer used <code>sla</code> and <code>export</code>, complete. Scores: <code>sla</code> 1.667, <code>export</code> 1.667, <code>sizing</code> 0.333, <code>reboot</code> 0.333.</p>
+          </div>
+          <div class="step">
+            <h4>Events 10 to 100</h4>
+            <p>No change. No ranking moves after event 8 and no score after event 9, for any question. Wrong answers on this question: 1 of 20.</p>
+          </div>
+        </div>
+
+        <h3>The two that never improve</h3>
+        <p><code>refund-timing</code> scores 0 for the refund question, and <code>sla</code> and <code>incidents</code> score 0 for the outage question: none of them is ever a candidate. Those two questions account for <strong>40 of the 41 wrong answers</strong>. On the outage question, every candidate has an average of 1 by event 8, all sit at 0.333, and the order is the retriever’s again.</p>
+        <div class="callout">
+          <span class="lbl">Interview signal</span>
+          <p>Mean recall@2 rose from 0.50 to 0.70, and almost every remaining error sits outside the candidates. Say where the errors are before claiming the loop works.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Where the rating lands: implicit and explicit feedback</h2></div>
+        <p><strong>Explicit feedback</strong> is a judgment the user states: a thumbs-up, a star rating, the 1 to 5 <code>relevance</code> and <code>quality</code> fields above. <strong>Implicit feedback</strong> is inferred from what the user does next.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Explicit</span>
+            <h3>Rate the answer</h3>
+            <ul>
+              <li>Thumbs up or down, a 1 to 5 rating, a comment.</li>
+              <li>Meaning is clear: the user said it.</li>
+              <li>Volume only from users who choose to rate.</li>
+              <li>Rates the whole answer.</li>
+            </ul>
+            <p class="fitline">Bias: <b>raters choose themselves</b> and may not be typical users.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Implicit</span>
+            <h3>Watch what happens next</h3>
+            <ul>
+              <li>Opening a cited source, copying the answer, asking again in other words, opening a support ticket.</li>
+              <li>Meaning is inferred: a rephrased question probably means the answer missed.</li>
+              <li>Volume from every session.</li>
+              <li>Often rates one source, such as the one the user opened.</li>
+            </ul>
+            <p class="fitline">Bias: <b>users click what is shown first</b>, so top-ranked chunks collect more signal.</p>
+          </div>
+        </div>
+
+        <h3>Ride-along credit</h3>
+        <p>Answer-level ratings produce <strong>ride-along credit</strong>: a chunk that happens to sit next to the evidence collects the evidence’s rating. The lab’s second setting shows it on the question about using a server after cancelling.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="Two ways to rate the same answer built from the cancel and sizing chunks. Thumbs on the answer: a rating of 5 goes to both, so cancel and sizing both reach 1.667. Clicks on each source: the user opens cancel and skips sizing, so cancel gets 5 and reaches 1.667 while sizing gets 1 and falls to 0.333.">
+            <defs>
+              <marker id="fB2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="fN2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="225" y="22" text-anchor="middle" class="dg-label" fill="#2F4BD8">thumbs on the answer</text>
+            <text x="695" y="22" text-anchor="middle" class="dg-label" fill="#0B7A5C">clicks on each source</text>
+            <line x1="460" y1="10" x2="460" y2="232" stroke="#DCE0E8" stroke-width="1"/>
+            <!-- left: "cancel + sizing" 15 -> 132 -->
+            <rect x="140" y="38" width="170" height="52" rx="8" class="dg-node"/>
+            <text x="225" y="60" text-anchor="middle" class="dg-label">answer:</text>
+            <text x="225" y="77" text-anchor="middle" class="dg-label">cancel + sizing</text>
+            <line x1="225" y1="90" x2="225" y2="108" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#fB2)"/>
+            <!-- "thumbs up: 5" 12 -->
+            <rect x="150" y="112" width="150" height="40" rx="8" class="dg-nodeA"/>
+            <text x="225" y="136" text-anchor="middle" class="dg-label" fill="#2F4BD8">thumbs up: 5</text>
+            <line x1="200" y1="152" x2="130" y2="182" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#fB2)"/>
+            <line x1="250" y1="152" x2="320" y2="182" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#fB2)"/>
+            <!-- "cancel 1.667" 12 -> 110.4 -->
+            <rect x="40" y="186" width="150" height="40" rx="8" class="dg-nodeA"/>
+            <text x="115" y="210" text-anchor="middle" class="dg-label" fill="#2F4BD8">cancel 1.667</text>
+            <rect x="260" y="186" width="150" height="40" rx="8" class="dg-nodeA"/>
+            <text x="335" y="210" text-anchor="middle" class="dg-label" fill="#2F4BD8">sizing 1.667</text>
+            <!-- right -->
+            <rect x="610" y="38" width="170" height="52" rx="8" class="dg-node"/>
+            <text x="695" y="60" text-anchor="middle" class="dg-label">answer:</text>
+            <text x="695" y="77" text-anchor="middle" class="dg-label">cancel + sizing</text>
+            <line x1="695" y1="90" x2="695" y2="108" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#fN2)"/>
+            <!-- "opens cancel, skips sizing" 26 -> 211.2 -->
+            <rect x="580" y="112" width="230" height="40" rx="8" class="dg-nodeB"/>
+            <text x="695" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">opens cancel, skips sizing</text>
+            <line x1="660" y1="152" x2="590" y2="182" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#fN2)"/>
+            <text x="608" y="170" text-anchor="middle" class="dg-label" fill="#0B7A5C">5</text>
+            <line x1="730" y1="152" x2="800" y2="182" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#fN2)"/>
+            <text x="782" y="170" text-anchor="middle" class="dg-label" fill="#0B7A5C">1</text>
+            <rect x="510" y="186" width="150" height="40" rx="8" class="dg-nodeB"/>
+            <text x="585" y="210" text-anchor="middle" class="dg-label" fill="#0B7A5C">cancel 1.667</text>
+            <rect x="730" y="186" width="150" height="40" rx="8" class="dg-nodeB"/>
+            <text x="805" y="210" text-anchor="middle" class="dg-label" fill="#0B7A5C">sizing 0.333</text>
+          </svg>
+          <figcaption>Left: every chunk in the answer gets the same rating, evidence or not. Right: each chunk is rated on its own.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>After the same 100 events</th><th>Thumbs on the answer</th><th>Clicks on each source</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cancel question</strong></td><td><code>cancel</code> 1.667, and <code>sizing</code>, which is not evidence, also 1.667</td><td><code>cancel</code> 1.667, <code>sizing</code> 0.333</td></tr>
+            <tr><td><strong>Refund question</strong></td><td><code>refund-window</code>, the evidence, falls to 0.333 with the distractor <code>reboot</code>, because every answer is incomplete</td><td><code>refund-window</code> rises to 1.667, <code>reboot</code> falls to 0.333</td></tr>
+            <tr><td><strong>Order settles at</strong></td><td class="num">event 8</td><td class="num">event 15</td></tr>
+            <tr><td><strong>Mean recall@2, wrong answers</strong></td><td class="num">0.70, 41</td><td class="num">0.70, 41</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The sharper signal puts credit on the right chunks and still leaves the lab’s totals unchanged, because neither signal reaches a chunk the retriever does not return.</p>
+
+        <div class="callout green">
+          <span class="lbl">Interview tip</span>
+          <p>Collect both signals. Implicit ones give volume and per-source detail once corrected for position (compare clicks at the same rank, or occasionally shuffle the sources). Explicit ratings are fewer but mean what they say, and every thumbs-down is a golden-set candidate.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Folding good answers into the index, and the failure cases</h2></div>
+        <p>Re-ranking leaves the index alone. The notebook’s second use of feedback changes the index itself, as a periodic job run “daily or weekly”.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Filter the log</h4>
+            <p>Keep the records rated 4 or more on both <code>relevance</code> and <code>quality</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Join question and answer</h4>
+            <p>Each kept question and answer becomes one text, appended to the original document.</p>
+          </div>
+          <div class="step">
+            <h4>Re-encode everything</h4>
+            <p>1,000-character chunks with 200 overlap go into a new vector store. This adds chunks worded the way users ask, which helps questions phrased like past ones.</p>
+          </div>
+        </div>
+
+        <h3>Three limits of the fold-back job</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Limit</th><th>What happens</th><th>Guard</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Only answers that were already good get in</strong></td><td>In the lab, the refund and outage questions never earn a thumbs-up, and nothing about them would be added. The questions that most need new text get none.</td><td>Treat each thumbs-down as a golden-set candidate and fix retrieval for it.</td></tr>
+            <tr><td><strong>Stale-answer echo</strong></td><td>When Larkspur changes its refund rule, the stored answers still quote the old one, and they match refund questions better than the handbook because they were written as answers to them.</td><td>Tag each added chunk with its date and the handbook chunks it came from, drop it when those change, and rank feedback chunks below primary documents.</td></tr>
+            <tr><td><strong>It rebuilds the whole index</strong></td><td>Every run re-embeds the full corpus plus the feedback text.</td><td>Incremental upserts (T5.5) avoid that.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three defects to fix before the loop works</h3>
+        <p class="muted">The notebook’s loop does not yet behave as described. Each defect fails quietly, and all three leave the pipeline answering.</p>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The case-sensitive “yes”</div>
+            <span class="k">Risk</span>
+            <p class="small">The relevance check compares the model’s reply with lowercase “yes”, while the prompt asks for “Yes” or “No”. No record ever counts, and no score moves.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Normalise case and whitespace before comparing.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Assert that a stored rating changes at least one score.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The compounding score</div>
+            <span class="k">Risk</span>
+            <p class="small">The vector store returns its stored chunk objects, and the score is multiplied in place. One rating of 5 gives 1.667 on the first query and 2.778 on the second.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Adjust copies of the chunks.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Run the same query twice and assert the scores match.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The ignored re-rank</div>
+            <span class="k">Risk</span>
+            <p class="small">The re-ranked list is handed to the retriever as a search setting it ignores. The retriever searches the index again, and the re-ranked order is lost.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass the re-ranked chunks to the answer step directly.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Test the order of the chunks the answer step receives.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Bound the multiplier.</b> Use the average over 3, so no run of ratings can push a chunk outside 0.333 to 1.667.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Never mutate shared chunk objects.</b> Adjust copies, or scores compound across queries.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Rate sources, not whole answers, where you can.</b> Per-source signals stop credit riding along to the chunk beside the evidence.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Correct implicit signals for position.</b> Compare clicks at the same rank, or occasionally shuffle the sources.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Turn every thumbs-down into a golden-set candidate.</b> The failures feedback cannot fix are the retrieval cases worth studying.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Date and trace folded-back answers.</b> Link each to the handbook chunks it came from, drop it when they change, and rank it below primary documents.</p></div>
+        <p class="muted small" style="margin-top:14px">Test the order itself: a pipeline with all three notebook defects still answers every question.</p>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>State the rule</h4><p>Average rating over 3 multiplies each candidate’s score; ratings set the order, similarity breaks ties.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the ceiling</h4><p>Feedback reorders candidates and nothing else. In the lab, 40 of 41 wrong answers were never candidates.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Count the cost</h4><p>One relevance call per chunk and record: 4 chunks and 1,000 records make 4,000 calls per query.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Pick the signal</h4><p>Explicit for meaning, implicit for volume and per-source detail, corrected for position.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Guard the fold-back</h4><p>Only good answers get in, and they can echo a stale policy. Date them, trace them, rank them below documents.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Test the order</h4><p>Case-normalised checks, copies instead of in-place updates, and the re-ranked list passed straight to the answer step.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Data model</strong></td><td>One record per answer: query, response, 1 to 5 relevance and quality, comments.</td></tr>
+            <tr><td><strong>Ranking rule</strong></td><td>Bounded multiplier, stable sort, first rating moves a chunk as far as it will go.</td></tr>
+            <tr><td><strong>Cost and scale</strong></td><td>Chunks × records model calls per query; the bill grows with the log.</td></tr>
+            <tr><td><strong>Signal quality</strong></td><td>Self-selected raters, position bias in clicks, ride-along credit on answer-level ratings.</td></tr>
+            <tr><td><strong>Index updates</strong></td><td>Fold-back only of answers rated 4 or more on both fields; stale-answer echo; full rebuild against incremental upserts.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Recall@2 before and after, wrong answers per question, the order the answer step receives.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook implements the feedback log, the re-ranker and the fold-back job, with the three defects above, and prints no ranking figures. The 100-event results come from the lesson’s lab, which uses a scripted user and a fixed rule in place of the <code>gpt-4o</code> relevance call, on five questions and twelve chunks. Per-source signals, position correction, dated fold-back chunks and incremental upserts are extensions to propose, not things the notebook does.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Retrieval with a feedback loop</h4>
+            <p class="small muted">A <code>gpt-4o</code> question-answering chain over a climate-change PDF, a JSON-lines feedback log, the re-ranker and the fold-back job.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m32_reliability_feedback/mandatory/notebook/02a_retrieval_with_feedback_loop.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m32_reliability_feedback/mandatory/notebook/02a_retrieval_with_feedback_loop.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>To run it as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages the notebook imports and set the API keys it requires.</p>
+        <div class="callout blue">
+          <span class="lbl">Try this</span>
+          <p>Fix the three defects one at a time, and after each fix print the chunk order the answer step receives for the same query, twice.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>The feedback re-ranker multiplies each chunk’s score by its average rating over 3: a chunk stays between 0.333 and 1.667 and ratings alone set the order. It costs one model call per chunk and stored record.</li>
+            <li>Feedback only reorders the candidates retrieval returns. In the lab, mean recall@2 rose from 0.50 to 0.70, but 40 of the 41 wrong answers came from chunks that were never candidates.</li>
+            <li>Combine implicit and explicit feedback, and rate sources rather than whole answers where you can, so credit does not ride along to the chunk beside the evidence. Each thumbs-down is a golden-set candidate.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why can the feedback re-ranker never fix the refund and outage questions in the lab?</summary>
+          <div class="a"><p>It only reorders the 4 candidates the retriever returns. <code>refund-timing</code>, <code>sla</code> and <code>incidents</code> score 0 for those questions, so they are never candidates and never receive a rating. The two questions account for 40 of the 41 wrong answers.</p></div>
+        </details>
+        <details>
+          <summary>For the question about using a server after cancelling, how do thumbs on the answer and clicks on each source treat the sizing chunk?</summary>
+          <div class="a"><p><code>sizing</code> is not evidence but sits in every good answer next to <code>cancel</code>. Rated through the answer it rides along to 1.667; rated per source it falls to 0.333. Either way the lab’s totals stay at mean recall@2 0.70 and 41 wrong answers, because neither signal reaches a chunk the retriever does not return.</p></div>
+        </details>
+        <details>
+          <summary>You plan to fold highly rated answers back into the index every week. What happens when Larkspur changes a policy, and how do you guard against it?</summary>
+          <div class="a"><p>The stored answers still quote the old policy and compete with the corrected handbook as retrievable facts, often winning because they were written as answers to those questions. Tag each added chunk with its date and the handbook chunks it was answered from, and drop it when those change.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Retrieval with a user-feedback loop · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity">More from T9.5 →</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var avg=document.getElementById('c-avg'),k=document.getElementById('c-k'),n=document.getElementById('c-n');
+  var oAvg=document.getElementById('o-avg'),oK=document.getElementById('o-k'),oN=document.getElementById('o-n'),
+      oScore=document.getElementById('o-score'),oMult=document.getElementById('o-mult'),
+      oCalls=document.getElementById('o-calls'),oBug=document.getElementById('o-bug'),oBench=document.getElementById('o-bench');
+  var pD=document.getElementById('p-down'),pM=document.getElementById('p-mid'),pU=document.getElementById('p-up');
+  var fmt=function(x){return x.toLocaleString('en-US');};
+  function render(){
+    var A=+avg.value,K=+k.value,N=+n.value;
+    oAvg.textContent=A.toFixed(1);oK.textContent=K;oN.textContent=fmt(N);
+    var m=A/3, calls=K*N;
+    oScore.textContent=m.toFixed(3);
+    oMult.textContent=m.toFixed(3);
+    oCalls.textContent=fmt(calls);
+    oBug.textContent=(m*m).toFixed(3);
+    oBench.innerHTML=K+' chunks × '+fmt(N)+' records = <b>'+fmt(calls)+' relevance calls</b> for one query. Score = 1.0 × '+A.toFixed(1)+' / 3 = <b>'+m.toFixed(3)+'</b>; multiplied in place again on a second query it would read '+(m*m).toFixed(3)+'.';
+    pD.classList.toggle('on',A===1);pM.classList.toggle('on',A===3);pU.classList.toggle('on',A===5);
+  }
+  [avg,k,n].forEach(function(el){el.addEventListener('input',render);});
+  pD.addEventListener('click',function(){avg.value=1;k.value=4;n.value=1000;render();});
+  pM.addEventListener('click',function(){avg.value=3;k.value=4;n.value=1000;render();});
+  pU.addEventListener('click',function(){avg.value=5;k.value=4;n.value=1000;render();});
+  render();
+})();
+</script>
+
+</body>
+</html>

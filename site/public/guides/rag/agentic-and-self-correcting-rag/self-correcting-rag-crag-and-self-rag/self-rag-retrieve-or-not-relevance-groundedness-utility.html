@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-RAG: retrieve-or-not, relevance, groundedness, utility — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="The four Self-RAG checks, the three loops they drive, the empty-context pass and the stuck loop counter: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.2</span><span class="c-mid">Self-Correcting RAG: CRAG &amp; Self-RAG</span><span class="c-mid">/</span><span class="c-sm">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.2 · Lesson 2</div>
+    <h1>Self-RAG: retrieve-or-not, relevance, groundedness, utility</h1>
+    <p class="standfirst">Four checks around retrieval and generation, and the two places the hallucination guard does not run. This guide covers the reflection labels, the Self-RAG graph and its three loops, the groundedness check, the loop counter that never moves, and how to explain each in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.2 Self-Correcting RAG: CRAG &amp; Self-RAG</b></span>
+      <span>Based on <b>Self-RAG</b> (Asai et al., 2023)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Relevance, support and usefulness <em>fail separately</em>, so check each one. Make “no documents” a refusal rather than a pass, and count every loop <em>in a node</em>, backed by a per-request call budget.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Reflection labels</a>
+      <a href="#s3"><span class="n">03</span> The Self-RAG graph</a>
+      <a href="#s4"><span class="n">04</span> The groundedness check</a>
+      <a href="#s5"><span class="n">05</span> Call counts and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: an answer that is grounded and still wrong</h2></div>
+        <p>Lesson 1 of T9.2 checked the context before generation and never looked at the answer. Self-RAG checks both, and it can also skip retrieval when a question does not need it.</p>
+        <p>A Larkspur answer can cite real policy and still miss the question. Take an <em>illustrative</em> case:</p>
+        <div class="callout blue">
+          <span class="lbl">The example question</span>
+          <p>“Can I export my data after I cancel my plan?”</p>
+        </div>
+        <p>Retrieve only the <code>export</code> chunk, and the model can write a well-supported paragraph on how to export that never mentions the 30-day retention window. Every sentence is grounded in the context, and the customer still loses their data.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Relevance, support and usefulness are three separate properties. A pipeline that checks one of them misses the other two. How do you check all three without letting the checks loop forever or wave through an answer they never examined?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Reflection labels: the paper and the implementations</h2></div>
+        <p>Self-RAG (Asai et al., <a href="https://arxiv.org/abs/2310.11511" target="_blank" rel="noopener">arXiv:2310.11511</a>) trains one model to emit special tokens that judge its own pipeline. <strong>Reflection tokens are labels the model produces about its own retrieval and output: whether to retrieve, whether a passage is relevant, whether the answer is supported, and whether it is useful.</strong></p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Token</th><th>Question it answers</th><th>Values in the paper</th><th>Self-RAG graph (LangGraph)</th><th>Function variant (optional)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Retrieve</strong></td><td>Do I need documents for this?</td><td>yes, no, continue</td><td><code>need_retrieval</code>: yes or no</td><td>Yes or No</td></tr>
+            <tr><td><strong>ISREL</strong></td><td>Is this passage relevant?</td><td>relevant, irrelevant</td><td>yes or no, per chunk</td><td>Relevant or Irrelevant</td></tr>
+            <tr><td><strong>ISSUP</strong></td><td>Is the answer supported by the passage?</td><td>fully, partially, no support</td><td>yes or no, plus feedback</td><td>Fully supported, Partially supported or No support</td></tr>
+            <tr><td><strong>ISUSE</strong></td><td>Is the answer useful for the question?</td><td>a score from 1 to 5</td><td>yes or no, plus feedback</td><td>an integer from 1 to 5</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">In the paper</span>
+            <h3>Tokens from one trained model</h3>
+            <ul>
+              <li>The tokens are part of the model's vocabulary.</li>
+              <li>They come out of the <strong>same decoding pass</strong> as the answer.</li>
+              <li>A reflection costs a few extra tokens.</li>
+            </ul>
+            <p class="fitline">Cheap enough to <b>check everything</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">In these implementations</span>
+            <h3>One LLM call per label</h3>
+            <ul>
+              <li>Neither implementation trains a model.</li>
+              <li>Each judgment is a <strong>separate LLM call</strong> with a structured-output schema.</li>
+              <li>“Reflection token” here means one more call that returns a label.</li>
+            </ul>
+            <p class="fitline">Each check costs <b>a full model round trip</b>.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Key distinction</span>
+          <p>In the paper a reflection costs a few extra tokens. In these implementations it costs a full model round trip, and that changes which checks are worth running.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The Self-RAG graph and its three loops</h2></div>
+        <p>The LangGraph implementation wires each judgment to its own conditional edge. Two loops go back through a rewrite, one goes straight back to generation.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 306" role="img" aria-label="The Self-RAG graph: a retrieve decision either skips to generation or retrieves top k; if any chunk is relevant the graph generates, otherwise it rewrites the question and retrieves again; after generation a groundedness check either regenerates or passes to a utility check, which either rewrites and retrieves again or returns the answer. The rewrite node counts iterations up to max_iterations of 2">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="48" width="94" height="44" rx="8" class="dg-node"/>
+            <text x="53" y="74" text-anchor="middle" class="dg-label">question</text>
+            <line x1="100" y1="70" x2="104" y2="70" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <polygon points="170,28 232,70 170,112 108,70" class="dg-nodeB"/>
+            <text x="170" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">retrieve?</text>
+            <path d="M 170 28 L 170 12 L 720 12 L 720 42" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <text x="186" y="26" class="dg-label" fill="#0B7A5C">no</text>
+            <line x1="232" y1="70" x2="254" y2="70" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="258" y="46" width="142" height="48" rx="8" class="dg-nodeB"/>
+            <text x="329" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">retrieve top-k</text>
+            <line x1="400" y1="70" x2="416" y2="70" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <polygon points="500,24 580,70 500,116 420,70" class="dg-nodeB"/>
+            <text x="500" y="66" text-anchor="middle" class="dg-label" fill="#0B7A5C">any chunk</text>
+            <text x="500" y="83" text-anchor="middle" class="dg-label" fill="#0B7A5C">relevant?</text>
+            <line x1="580" y1="70" x2="646" y2="70" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <text x="613" y="62" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <rect x="650" y="46" width="140" height="48" rx="8" class="dg-nodeB"/>
+            <text x="720" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">generate</text>
+            <line x1="500" y1="116" x2="500" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <text x="514" y="138" class="dg-label">no</text>
+            <rect x="430" y="150" width="140" height="48" rx="8" class="dg-node"/>
+            <text x="500" y="170" text-anchor="middle" class="dg-label">rewrite the</text>
+            <text x="500" y="187" text-anchor="middle" class="dg-label">question</text>
+            <path d="M 430 174 L 329 174 L 329 98" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="720" y1="94" x2="720" y2="126" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <polygon points="720,130 790,168 720,206 650,168" class="dg-nodeB"/>
+            <text x="720" y="172" text-anchor="middle" class="dg-label" fill="#0B7A5C">grounded?</text>
+            <path d="M 790 168 L 852 168 L 852 70 L 794 70" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrB)"/>
+            <text x="860" y="124" class="dg-label" fill="#0B7A5C">no</text>
+            <line x1="720" y1="206" x2="720" y2="222" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <text x="734" y="219" class="dg-label" fill="#0B7A5C">yes</text>
+            <polygon points="720,226 790,262 720,298 650,262" class="dg-nodeB"/>
+            <text x="720" y="266" text-anchor="middle" class="dg-label" fill="#0B7A5C">useful?</text>
+            <rect x="818" y="240" width="96" height="44" rx="8" class="dg-node"/>
+            <text x="866" y="266" text-anchor="middle" class="dg-label">answer</text>
+            <line x1="790" y1="262" x2="814" y2="262" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <path d="M 650 262 L 500 262 L 500 202" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <text x="622" y="254" class="dg-label">no</text>
+            <rect x="20" y="226" width="270" height="52" rx="8" class="dg-warn"/>
+            <text x="155" y="247" text-anchor="middle" class="dg-label" fill="#9A4A0A">max_iterations = 2</text>
+            <text x="155" y="265" text-anchor="middle" class="dg-label" fill="#9A4A0A">counted in the rewrite node</text>
+            <line x1="290" y1="246" x2="440" y2="200" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrA)"/>
+          </svg>
+          <figcaption>The Self-RAG graph. The rewrite loops are capped in the rewrite node; the dashed regenerate loop has no node that counts.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Check fails</th><th>Where the run goes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>No relevant chunk</strong></td><td>Rewrite the question and retrieve again.</td></tr>
+            <tr><td><strong>Answer not useful</strong></td><td>Rewrite the question and retrieve again, with the utility feedback as a hint.</td></tr>
+            <tr><td><strong>Answer not grounded</strong></td><td>Generate again, with the groundedness feedback in the prompt.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p><code>max_iterations = 2</code> bounds the rewrite loops, because the rewrite node increments the counter each time it runs. After two rewrites the relevance router sends the question to generation even with no relevant chunk, and the utility router ends the run.</p>
+        <p>The first token is the one CRAG lacks. <em>What is 9 plus 10?</em> gets <code>need_retrieval = no</code> in the graph and skips the vector store. Every Larkspur question is about the handbook, so on this corpus the Retrieve token saves nothing and costs one call.</p>
+
+        <h3>Trace a question the handbook cannot answer</h3>
+        <p>The loops make the cost depend on the question. The module's lab replays the graph on the handbook with stand-in graders. On <em>How much does the starter plan cost per month?</em> at <code>k = 5</code> no chunk is ever relevant:</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Decide to retrieve</h4>
+            <p><code>need_retrieval</code>: yes. Counter 0. LLM calls so far: <strong>1</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>First pass finds nothing</h4>
+            <p>Five chunks graded, none relevant. Rewrites are left. Counter 0. LLM calls so far: <strong>6</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Rewrite, second pass</h4>
+            <p>One rewrite, five chunks graded, none relevant. Counter 1. LLM calls so far: <strong>12</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Rewrite, third pass</h4>
+            <p>One rewrite, five chunks graded, none relevant. The cap is reached. Counter 2. LLM calls so far: <strong>18</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Generate with no documents</h4>
+            <p>Generate anyway. Groundedness passes with no call, and utility is graded. Total: <strong>20 LLM calls</strong>.</p>
+            <p class="small muted"><strong>Interview signal:</strong> the expensive question is the one the handbook cannot answer, and the run ends with a generation that has nothing to be grounded in.</p>
+          </div>
+        </div>
+        <p>On the export question the same graph stops after one pass in <strong>9 calls</strong>.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>The groundedness check and the counter that never moves</h2></div>
+        <p><strong>A groundedness check asks whether every claim in the answer is supported by the context the answer was generated from.</strong> It is Self-RAG's hallucination guard. In the graph, the groundedness node sends the context and the answer to a “strict fact-checker” prompt. The schema returns a yes only if every claim is supported, and a feedback string naming the unsupported claims.</p>
+        <p>On a no, the router sends the run back to generation, and the feedback goes into the prompt as “a previous attempt at this answer was rejected for this reason”.</p>
+        <p>Groundedness and utility are separate checks because they fail separately. The export answer in section 01 is fully grounded and still not useful. An answer that quotes the retention window correctly and adds an invented export fee (again illustrative) sounds useful and is not grounded.</p>
+
+        <h3>Planted failures in the hallucination guard</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Planted case</th><th>What the graph does</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>No relevant chunk after the cap, starter-plan question</td><td>Generates with no context; groundedness returns yes with no call</td><td>The node treats “no documents” as grounded by default</td></tr>
+            <tr><td>A groundedness grader that always says no</td><td>Regenerates until LangGraph raises a recursion error</td><td>The regenerate loop's counter update is discarded</td></tr>
+            <tr><td>The same question in the function variant</td><td>Generates from “No relevant context found.” with a prompt that asks only for a response, and runs no support check</td><td>No instruction to refuse, so the model answers from memory</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The first row is the <strong>empty-context pass</strong>. The only guard left is the generation prompt's line “If the context does not contain enough information to answer confidently, say so plainly”. The function variant is weaker still: its own low-relevance test asks a climate-change corpus <em>how did harry beat quirrell?</em>, and nothing stops the model from answering.</p>
+        <div class="callout">
+          <span class="lbl">Pitfall: the empty-context pass</span>
+          <p>A check that returns yes when it has nothing to check guards only the cases where it was least needed. Route “no documents after the cap” to a fixed refusal instead.</p>
+        </div>
+
+        <h3>The stuck counter</h3>
+        <p>The groundedness router writes <code>iteration + 1</code> into the state inside the routing function. In LangGraph a conditional-edge router only returns the name of the next node. Only what nodes return is merged into the state, so a write inside a router is discarded. The rewrite loops stay bounded because the rewrite node returns the new iteration. The regenerate loop has no node that does.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 280" role="img" aria-label="Two versions of the regenerate loop. In the router version, generate leads to a groundedness no, the router checks iteration below 2, and its write of iteration plus 1 is discarded so the counter stays at 0. In the node version, generate returns iteration plus 1 when regenerating, LangGraph merges it, and the router sends the run to the utility grade after two regenerations">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="6" y="74" class="dg-label">in the router</text>
+            <text x="6" y="92" class="dg-label" fill="#8A90A0">(notebook)</text>
+            <rect x="150" y="54" width="190" height="48" rx="8" class="dg-node"/>
+            <text x="245" y="74" text-anchor="middle" class="dg-label">generate</text>
+            <text x="245" y="91" text-anchor="middle" class="dg-label">counter stays 0</text>
+            <line x1="340" y1="78" x2="376" y2="78" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <rect x="380" y="54" width="190" height="48" rx="8" class="dg-node"/>
+            <text x="475" y="74" text-anchor="middle" class="dg-label">groundedness</text>
+            <text x="475" y="91" text-anchor="middle" class="dg-label">says no</text>
+            <line x1="570" y1="78" x2="594" y2="78" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <polygon points="670,38 742,78 670,118 598,78" class="dg-node"/>
+            <text x="670" y="74" text-anchor="middle" class="dg-label">iteration</text>
+            <text x="670" y="91" text-anchor="middle" class="dg-label">below 2?</text>
+            <path d="M 670 38 L 670 26 L 245 26 L 245 50" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrC)"/>
+            <text x="458" y="18" text-anchor="middle" class="dg-label">yes: writes iteration + 1, discarded</text>
+            <line x1="742" y1="78" x2="776" y2="78" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="759" y="70" text-anchor="middle" class="dg-label">no</text>
+            <rect x="780" y="54" width="134" height="48" rx="8" class="dg-node"/>
+            <text x="847" y="83" text-anchor="middle" class="dg-label">grade utility</text>
+
+            <line x1="6" y1="140" x2="914" y2="140" stroke="#DCE0E8" stroke-width="1"/>
+
+            <text x="6" y="224" class="dg-label" fill="#0B7A5C">in the node</text>
+            <text x="6" y="242" class="dg-label" fill="#8A90A0">(added fix)</text>
+            <rect x="150" y="204" width="190" height="48" rx="8" class="dg-nodeB"/>
+            <text x="245" y="224" text-anchor="middle" class="dg-label" fill="#0B7A5C">generate returns</text>
+            <text x="245" y="241" text-anchor="middle" class="dg-label" fill="#0B7A5C">iteration + 1</text>
+            <line x1="340" y1="228" x2="376" y2="228" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="380" y="204" width="190" height="48" rx="8" class="dg-nodeB"/>
+            <text x="475" y="224" text-anchor="middle" class="dg-label" fill="#0B7A5C">groundedness</text>
+            <text x="475" y="241" text-anchor="middle" class="dg-label" fill="#0B7A5C">says no</text>
+            <line x1="570" y1="228" x2="594" y2="228" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <polygon points="670,188 742,228 670,268 598,228" class="dg-warn"/>
+            <text x="670" y="224" text-anchor="middle" class="dg-label" fill="#9A4A0A">iteration</text>
+            <text x="670" y="241" text-anchor="middle" class="dg-label" fill="#9A4A0A">below 2?</text>
+            <path d="M 670 188 L 670 176 L 245 176 L 245 200" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="458" y="168" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes: the node's count is merged</text>
+            <line x1="742" y1="228" x2="776" y2="228" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="759" y="220" text-anchor="middle" class="dg-label" fill="#0B7A5C">no</text>
+            <rect x="780" y="204" width="134" height="48" rx="8" class="dg-nodeB"/>
+            <text x="847" y="233" text-anchor="middle" class="dg-label" fill="#0B7A5C">grade utility</text>
+          </svg>
+          <figcaption>Top: the notebook's regenerate loop, where the router's write is discarded. Bottom: the added fix, where the node returns the count.</figcaption>
+        </figure>
+
+        <p>The cap still bites if earlier rewrites already pushed the counter to 2, because the router reads that value. On a question that passes relevance on the first pass, the counter starts at 0 and stays there. The fix is to count in a node: have generation return the new iteration when it is regenerating, or add a small regenerate node before it.</p>
+        <p>The lesson replayed the notebook's routers with stub nodes in langgraph 1.2.18 on the export question at <code>k = 5</code>, with a groundedness grader that always says no and <code>recursion_limit = 200</code>:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Where the counter is updated</th><th>Counter after each regeneration</th><th>Regenerations</th><th>LLM calls</th><th>How the run ends</th></tr></thead>
+          <tbody>
+            <tr><td><strong>In the router</strong> (notebook)</td><td class="num">0, every time</td><td class="num">98</td><td class="num">203</td><td><code>GraphRecursionError</code>. With the default config it runs to the limit that release reports, 10,007 steps.</td></tr>
+            <tr><td><strong>In the node</strong> (added fix)</td><td class="num">1, then 2</td><td class="num">2</td><td class="num">13</td><td>The cap sends the run to the utility grade, which accepts the ungrounded answer as final. Route it to a refusal instead.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Keeping three support levels</h3>
+        <p>The paper's three support levels are worth keeping when you build this yourself. The function variant generates one candidate answer per relevant passage and ranks them by “fully supported” first and utility second. A yes-or-no grade cannot rank candidates that way, because a partially supported answer and an unsupported one both come back as no.</p>
+        <div class="callout green">
+          <span class="lbl">Safety principle</span>
+          <p>A test with a grader that always says no proves the fix, and a per-request call budget catches the next loop nobody bounded.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Call counts, and the failure cases they expose</h2></div>
+        <p>Each label is a call, so the call count can be read off the route. On the two traced questions at <code>k = 5</code>:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>Export question</th><th>Starter-plan question</th></tr></thead>
+          <tbody>
+            <tr><td>Retrieve decision</td><td class="num">1</td><td class="num">1</td></tr>
+            <tr><td>Relevance grades</td><td class="num">5 (one pass)</td><td class="num">15 (three passes)</td></tr>
+            <tr><td>Rewrites</td><td class="num">0</td><td class="num">2</td></tr>
+            <tr><td>Generation</td><td class="num">1</td><td class="num">1</td></tr>
+            <tr><td>Groundedness grade</td><td class="num">1</td><td class="num">0 (no documents)</td></tr>
+            <tr><td>Utility grade</td><td class="num">1</td><td class="num">1</td></tr>
+            <tr><td><strong>Total LLM calls</strong></td><td class="num"><strong>9</strong></td><td class="num"><strong>20</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">The export column follows the graph's shape for one pass; the lesson quotes its total of 9. The starter-plan column is the lesson's own breakdown.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Empty-context pass</div>
+            <span class="k">Risk</span>
+            <p class="small">After the cap, Self-RAG generates with no context and the groundedness check returns yes without running.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Route “no documents after the cap” to a fixed refusal and a handoff to support.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Run the starter-plan question and assert a refusal, not a generated price.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Stuck counter</div>
+            <span class="k">Risk</span>
+            <p class="small">A grader outage that returns no on every call regenerates until LangGraph raises a recursion error.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Count in a node, and back every loop with a per-request call budget.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Plant a groundedness grader that always says no; assert 2 regenerations, not 98.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Grounded but not useful</div>
+            <span class="k">Risk</span>
+            <p class="small">The export answer from the <code>export</code> chunk alone is supported and still omits the retention window.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep groundedness and utility as separate checks, because they fail separately.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check that both evidence chunks reached the generator before calling the answer useful.</p></div>
+          </div>
+        </div>
+
+        <h3>A Self-RAG policy for Larkspur</h3>
+        <p>On Larkspur's questions the cost and the gaps line up: 9 calls for the export question, 20 and an empty-context pass for the starter-plan question, and a stuck counter on any first-pass question when a grader outage returns no on every call.</p>
+        <ol>
+          <li>The out-of-corpus route ends in a <strong>refusal and a handoff to support</strong>.</li>
+          <li>The regenerate counter <strong>moves in a node</strong>.</li>
+          <li>Every request carries a <strong>call budget</strong>.</li>
+        </ol>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check relevance, support and usefulness separately.</b> Each fails on its own, and a pipeline that checks one misses the other two.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count a reflection as a call.</b> Outside a trained model, every label is a full round trip, so price each check before adding it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make “no documents” a refusal.</b> A groundedness check that passes with nothing to check guards only the easy cases.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Update loop counters in a node.</b> LangGraph discards state written inside a routing function; only what nodes return is merged.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Feed the feedback back.</b> The groundedness and utility schemas return a feedback string, and the graph puts it into the next generation or rewrite.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep graded support levels when ranking.</b> Fully, partially and no support let you rank candidate answers; a yes-or-no grade cannot.</p></div>
+        <p class="muted small" style="margin-top:14px">Test the loops with stub graders that always say no, and assert the number of regenerations and calls, rather than judging the prose.</p>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the three properties</h4><p>Relevance, support and usefulness, with the grounded-but-useless export answer as the example.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Map the four labels</h4><p>Retrieve, ISREL, ISSUP and ISUSE, and say that here each one is an LLM call, not a token.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Draw the three loops</h4><p>Two go back through a rewrite, one straight back to generation, with <code>max_iterations = 2</code> on the rewrites.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Price the worst question</h4><p>9 calls on the export question, 20 on the starter-plan question the handbook cannot answer.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Close the two gaps</h4><p>Empty-context pass becomes a refusal; the regenerate counter moves into a node.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Bound everything</h4><p>A per-request call budget catches the next loop nobody bounded.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Control flow</strong></td><td>Retrieve decision, relevance router, groundedness router, utility router, and which loop each failure takes.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>One call per label; cost depends on the question, from 9 to 20 calls at <code>k = 5</code>.</td></tr>
+            <tr><td><strong>Termination</strong></td><td>Where each counter is updated, the cap value, and what the run does when the cap is reached.</td></tr>
+            <tr><td><strong>Quality</strong></td><td>Grounded is not useful; three support levels to rank candidates; feedback in the retry prompt.</td></tr>
+            <tr><td><strong>Out-of-corpus questions</strong></td><td>A fixed refusal and a handoff to support, not a generation with no context.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook graph implements the four labels, the three loops, <code>max_iterations = 2</code> on the rewrites, and the router-side counter write that is discarded. The refusal route, the node-side counter (Figure 4 in the lesson) and the per-request call budget are additions to propose. The lab's relevance grader agrees with the golden labels and its rewrite repeats the question, so its counts are a ceiling for questions a better rewrite could reach. The counter replay used stub nodes and measures graph steps and calls, not a model's judgments. The opening export answer and the invented export fee are illustrative.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Self-RAG in LangGraph</h4>
+            <p class="small muted">The graph: retrieve decision, relevance, groundedness and utility routers, and the rewrite counter.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/mandatory/notebook/02a_self_rag_langgraph.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/mandatory/notebook/02a_self_rag_langgraph.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Self-RAG with plain functions</h4>
+            <p class="small muted">The function variant: three support levels, a 1 to 5 utility score, and candidates ranked by support.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/optional/notebook/02b_self_rag_rag_techniques.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/optional/notebook/02b_self_rag_rag_techniques.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Both notebooks make live LLM calls against your API keys, one per label. A question no chunk answers loops through every rewrite before it stops.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with five lines</h2>
+          <ol>
+            <li>Self-RAG judges four things: whether to retrieve, whether each chunk is relevant, whether the answer is supported and whether it is useful. In these implementations each judgment is one more LLM call that returns a label.</li>
+            <li>The loops make cost depend on the question, from 9 calls on the export question to 20 on an out-of-corpus price question at <code>k = 5</code>.</li>
+            <li>With no documents, the groundedness check passes without running. Make “no documents” a refusal rather than a pass.</li>
+            <li>Groundedness and utility fail separately, so check both.</li>
+            <li>Update loop counters in a node, because LangGraph discards state written inside a routing function, and back every loop with a per-request call budget.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>How do the reflection labels in these implementations differ from the ones in the Self-RAG paper?</summary>
+          <div class="a"><p>In the paper one trained model emits the tokens from its vocabulary, in the same decoding pass as the answer. Neither implementation trains a model: each judgment is a separate LLM call with a structured-output schema. So “reflection token” here means one more call that returns a label, and each check costs a full round trip.</p></div>
+        </details>
+        <details>
+          <summary>On the starter-plan price question at k equal to 5, no chunk is ever relevant. How many LLM calls does Self-RAG make, and where do they go?</summary>
+          <div class="a"><p>Twenty: 1 retrieve decision, 15 relevance grades over three passes, 2 rewrites, 1 generation and 1 utility grade. The groundedness check makes no call, because with no documents it returns yes without running. The export question stops after one pass in 9 calls.</p></div>
+        </details>
+        <details>
+          <summary>With a groundedness grader that always says no, the graph regenerates until LangGraph raises a recursion error, despite its iteration cap. Why, and what is the fix?</summary>
+          <div class="a"><p>The groundedness router writes the new iteration inside the routing function, and LangGraph keeps only what nodes return, so the counter never moves. With <code>recursion_limit = 200</code> the replay made 98 regenerations and 203 LLM calls. Count in a node instead: have generation return the new iteration, or add a small regenerate node.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Self-RAG: retrieve-or-not, relevance, groundedness, utility · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

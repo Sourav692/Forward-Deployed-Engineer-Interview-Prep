@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conversational RAG with history-aware retrieval — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Why a follow-up retrieves the wrong chunks, how a history-aware retriever rewrites it into a standalone question, and what the rewrite costs: an interview guide for lesson 4 of T10.1.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">The Memory Layer</span><span class="c-mid">/</span><span>T10.1</span><span class="c-mid">Short-Term Memory &amp; Conversation State</span><span class="c-sm">/</span><span class="c-sm">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T10.1 · Lesson 4</div>
+    <h1>Conversational RAG with history-aware retrieval</h1>
+    <p class="standfirst">The model can hold the whole chat and still answer from the wrong chunks, because the retriever reads only the literal follow-up. This guide covers subject loss, the history-aware retriever that rewrites a follow-up into a standalone question, the two cheaper inputs it competes with, and how to explain the trade in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T10 The Memory Layer</b></span>
+      <span>Module <b>T10.1 Short-Term Memory &amp; Conversation State</b></span>
+      <span>Background <b>Query Rewriting for RAG</b> (EMNLP 2023)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Giving the history to the model does not give it to the retriever. Fix the question <em>before the search</em>: rewrite each follow-up as a standalone question, and measure turns 2 and 3 apart from turn 1.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Three retriever inputs</a>
+      <a href="#s3"><span class="n">03</span> The history-aware retriever</a>
+      <a href="#s4"><span class="n">04</span> Latest or appended</a>
+      <a href="#s5"><span class="n">05</span> Measured runs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a follow-up with no subject</h2></div>
+        <p>Lessons 1 to 3 of T10.1 gave the history to the model. In retrieval-augmented generation (RAG) a second component reads the question: the retriever. It reads only the literal text.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur customer asks <em>How do I export my data?</em>, then <em>Is that possible after I cancel?</em>, and gets good answers to both. Then they ask <em>How long do I have?</em> The one useful term left after stop words is “long”, and no chunk of the Larkspur handbook contains it: <strong>every chunk scores zero</strong>. The model knows the customer means their data after cancelling. The chunks it receives were chosen for a question with no subject.</p>
+        </div>
+        <p>The lesson calls this <strong>subject loss</strong>. The notebook shows the same failure on Lilian Weng’s post about agents: after <em>What is Self-Reflection?</em>, the follow-up <em>How do we achieve it?</em> retrieves chunks about “it”.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>The chat history already reaches the answer prompt. How do you make retrieval follow the conversation too, what does each option cost in LLM calls and context slots, and how would you notice when it silently stops working?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Three things the retriever can receive</h2></div>
+        <p>On a follow-up, the retriever can search the latest message as typed, the earlier questions joined to it, or a rewrite. The first two cost no LLM call.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Rewrite into a standalone question</h3>
+            <ul>
+              <li>An LLM reads the chat history and the latest message and writes a question that makes sense on its own.</li>
+              <li>The retriever searches the rewrite.</li>
+              <li>Turn 1 has no history and skips the rewrite.</li>
+              <li>Restores the subject; can drop a constraint or carry an old topic forward.</li>
+            </ul>
+            <p class="fitline">Cost: <b>1 LLM call per follow-up</b>, before retrieval can start.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>No extra call: latest or appended</h3>
+            <ul>
+              <li><strong>Latest message:</strong> search the follow-up exactly as written.</li>
+              <li><strong>Appended:</strong> join the customer’s earlier questions to the new one and search the combined text.</li>
+              <li>Latest loses the subject; appended brings it back with every earlier topic.</li>
+            </ul>
+            <p class="fitline">Cost: <b>0 extra LLM calls</b>; appending needs a wider <code>k</code> to work.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Do follow-ups point back, and does each context slot count?</strong> Rewrite.</li>
+          <li><strong>Can you afford a wider <code>k</code>?</strong> Appending is a cheap stopgap, only with a wider <code>k</code>.</li>
+          <li><strong>Do follow-ups name their own subject?</strong> Searching the latest message alone is enough.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Retriever receives</th><th>Turn 2 hits, <code>k = 1</code></th><th>Turn 3 hits, <code>k = 1</code></th><th>Hit rate, <code>k = 1</code></th><th>Hit rate, <code>k = 2</code></th><th>Extra LLM calls</th></tr></thead>
+          <tbody>
+            <tr><td><strong>The latest message</strong></td><td class="num">2 / 6</td><td class="num">4 / 6</td><td class="num">0.50</td><td class="num">0.58</td><td class="num">0</td></tr>
+            <tr><td><strong>Earlier questions + latest</strong></td><td class="num">5 / 6</td><td class="num">1 / 6</td><td class="num">0.50</td><td class="num">0.92</td><td class="num">0</td></tr>
+            <tr><td><strong>A rewritten question</strong></td><td class="num">5 / 6</td><td class="num">5 / 6</td><td class="num">0.83</td><td class="num">0.92</td><td class="num">12</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Evidence found on the 12 follow-up turns of the lesson’s lab: six three-turn Larkspur chats, twelve handbook chunks from the T5.1 lab, a TF-IDF index. A hit means the labelled evidence chunk is in the top <code>k</code>.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: the history-aware retriever</h2></div>
+        <p><strong>A history-aware retriever adds one step before retrieval: an LLM reads the chat history and the latest message and writes a standalone question, and the retriever searches for that.</strong> The notebook’s prompt tells the LLM to reformulate the question if needed, return it unchanged otherwise, and not answer it.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="History-aware retriever: the input and chat history go to a check for an empty history. If empty, the retriever gets the input as typed. If not, an LLM rewrites the input as a standalone question and the retriever gets the rewrite. Both paths feed an answer prompt that carries the chunks and the history.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- input: "chat_history" 12 => 110 -->
+            <rect x="6" y="90" width="140" height="60" rx="8" class="dg-node"/>
+            <text x="76" y="115" text-anchor="middle" class="dg-label">input +</text>
+            <text x="76" y="133" text-anchor="middle" class="dg-label">chat_history</text>
+            <line x1="146" y1="120" x2="190" y2="120" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- check: "chat_history" 12 => 110 -->
+            <rect x="194" y="90" width="140" height="60" rx="8" class="dg-node"/>
+            <text x="264" y="115" text-anchor="middle" class="dg-label">chat_history</text>
+            <text x="264" y="133" text-anchor="middle" class="dg-label">empty?</text>
+            <!-- yes path -->
+            <path d="M264,90 L264,50 L344,50" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <text x="300" y="42" text-anchor="middle" class="dg-label">yes</text>
+            <!-- yes box: "the input as typed" 18 => 154 -->
+            <rect x="348" y="20" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="443" y="45" text-anchor="middle" class="dg-label">retriever gets</text>
+            <text x="443" y="63" text-anchor="middle" class="dg-label">the input as typed</text>
+            <!-- no path -->
+            <path d="M264,150 L264,190 L344,190" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="300" y="208" text-anchor="middle" class="dg-label" fill="#2F4BD8">no</text>
+            <!-- rewrite: "standalone question" 19 => 161 -->
+            <rect x="348" y="160" width="190" height="60" rx="8" class="dg-nodeA"/>
+            <text x="443" y="185" text-anchor="middle" class="dg-label" fill="#2F4BD8">LLM rewrites as a</text>
+            <text x="443" y="203" text-anchor="middle" class="dg-label" fill="#2F4BD8">standalone question</text>
+            <line x1="538" y1="190" x2="566" y2="190" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- retriever gets rewrite: "retriever gets" 14 => 125 -->
+            <rect x="570" y="160" width="150" height="60" rx="8" class="dg-nodeA"/>
+            <text x="645" y="185" text-anchor="middle" class="dg-label" fill="#2F4BD8">retriever gets</text>
+            <text x="645" y="203" text-anchor="middle" class="dg-label" fill="#2F4BD8">the rewrite</text>
+            <!-- answer prompt: "chunks + history" 16 => 139 -->
+            <rect x="748" y="90" width="166" height="60" rx="8" class="dg-node"/>
+            <text x="831" y="115" text-anchor="middle" class="dg-label">answer prompt</text>
+            <text x="831" y="133" text-anchor="middle" class="dg-label">chunks + history</text>
+            <path d="M538,50 L831,50 L831,86" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <path d="M720,190 L831,190 L831,154" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+          </svg>
+          <figcaption>Pattern A: the branch <code>create_history_aware_retriever</code> builds. Turn 1 has no history and costs no rewrite call.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The retriever skips the rewrite on an empty history</h4>
+            <p>In the installed <code>langchain_classic</code>, a missing or empty <code>chat_history</code> sends the input straight to the retriever. Every other turn pays one LLM call before retrieval can start.</p>
+          </div>
+          <div class="step">
+            <h4>The retrieval chain stuffs the chunks into an answer prompt</h4>
+            <p><code>create_retrieval_chain</code> joins the history-aware retriever to a chain that stuffs the retrieved documents into an answer prompt. That prompt carries the chat history too, so the answer can still use what the customer said earlier.</p>
+          </div>
+          <div class="step">
+            <h4>A message-history wrapper loads and saves the history</h4>
+            <p>Wrapped in <code>RunnableWithMessageHistory</code>, with the answer field named as the output to save, the chain loads and saves the history itself, as in lesson 2 of T10.1.</p>
+          </div>
+        </div>
+
+        <h3>What the rewrite does to Larkspur follow-ups</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>History so far</th><th>Latest message</th><th>Standalone question (representative)</th></tr></thead>
+          <tbody>
+            <tr><td>Can I get a refund on my annual plan?</td><td>How long until the money is back?</td><td>How long until the money from an annual plan refund is back?</td></tr>
+            <tr><td>How do I export my data? Is that possible after I cancel?</td><td>How long do I have?</td><td>How long is my data kept after I cancel my plan?</td></tr>
+            <tr><td>When is a monthly plan billed? And the annual one?</td><td>Can I get money back on it?</td><td>Can I get a refund on an annual plan?</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Three follow-ups from the lab’s chats. The rewrites are written by hand to show the shape; the lab’s rankings for them are computed.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: the latest message, or earlier questions appended</h2></div>
+        <p>The simplest pipeline ignores the history at retrieval time and searches the follow-up as the customer wrote it; the answer prompt still gets the chunks and the history. The second joins the earlier questions to the new one and searches the combined text. Follow turn 3 of the export chat through all three inputs, with scores from the lab’s index:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Turn 3 of the export chat under three inputs. The latest message, How long do I have?, scores zero against every chunk: a miss at k equals 1. Earlier questions appended rank export first at 0.402 and retention second at 0.308: a miss at k equals 1 and a hit at k equals 2. The rewrite, How long is my data kept after I cancel my plan?, ranks retention first at 0.404: a hit at k equals 1.">
+            <defs>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrI2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- lane 1: "How long do I have?" 19 => 161 ; "latest message" -->
+            <rect x="6" y="10" width="300" height="60" rx="8" class="dg-nodeB"/>
+            <text x="156" y="35" text-anchor="middle" class="dg-label" fill="#0B7A5C">latest message</text>
+            <text x="156" y="53" text-anchor="middle" class="dg-label" fill="#0B7A5C">How long do I have?</text>
+            <line x1="306" y1="40" x2="352" y2="40" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- "every chunk scores 0" 20 => 168 -->
+            <rect x="356" y="10" width="280" height="60" rx="8" class="dg-node"/>
+            <text x="496" y="45" text-anchor="middle" class="dg-label">every chunk scores 0</text>
+            <line x1="636" y1="40" x2="682" y2="40" stroke="#8A90A0" stroke-width="1.5"/>
+            <!-- "miss at k = 1" 13 => 118 -->
+            <rect x="686" y="10" width="226" height="60" rx="8" class="dg-node"/>
+            <text x="799" y="45" text-anchor="middle" class="dg-label">miss at k = 1</text>
+
+            <!-- lane 2: "earlier questions appended" 26 => 211 -->
+            <rect x="6" y="95" width="300" height="60" rx="8" class="dg-nodeB"/>
+            <text x="156" y="120" text-anchor="middle" class="dg-label" fill="#0B7A5C">earlier questions</text>
+            <text x="156" y="138" text-anchor="middle" class="dg-label" fill="#0B7A5C">+ How long do I have?</text>
+            <line x1="306" y1="125" x2="352" y2="125" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- "retention 0.308 second" 22 => 182 -->
+            <rect x="356" y="95" width="280" height="60" rx="8" class="dg-node"/>
+            <text x="496" y="120" text-anchor="middle" class="dg-label">export 0.402 first</text>
+            <text x="496" y="138" text-anchor="middle" class="dg-label">retention 0.308 second</text>
+            <line x1="636" y1="125" x2="682" y2="125" stroke="#8A90A0" stroke-width="1.5"/>
+            <rect x="686" y="95" width="226" height="60" rx="8" class="dg-node"/>
+            <text x="799" y="120" text-anchor="middle" class="dg-label">miss at k = 1</text>
+            <text x="799" y="138" text-anchor="middle" class="dg-label">hit at k = 2</text>
+
+            <!-- lane 3: "kept after I cancel my plan?" 28 => 226 -->
+            <rect x="6" y="180" width="300" height="60" rx="8" class="dg-nodeA"/>
+            <text x="156" y="205" text-anchor="middle" class="dg-label" fill="#2F4BD8">rewrite: How long is my data</text>
+            <text x="156" y="223" text-anchor="middle" class="dg-label" fill="#2F4BD8">kept after I cancel my plan?</text>
+            <line x1="306" y1="210" x2="352" y2="210" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <!-- "retention 0.404 first" 21 => 175 -->
+            <rect x="356" y="180" width="280" height="60" rx="8" class="dg-node"/>
+            <text x="496" y="215" text-anchor="middle" class="dg-label">retention 0.404 first</text>
+            <line x1="636" y1="210" x2="682" y2="210" stroke="#8A90A0" stroke-width="1.5"/>
+            <rect x="686" y="180" width="226" height="60" rx="8" class="dg-nodeA"/>
+            <text x="799" y="215" text-anchor="middle" class="dg-label" fill="#2F4BD8">hit at k = 1</text>
+          </svg>
+          <figcaption>Turn 3 of the export chat. Evidence is the retention chunk: data is kept for 30 days after cancelling.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The latest message misses the turns that point back</h4>
+            <p>On turn 2, <em>Is that possible after I cancel?</em> ranks the <code>cancel</code> chunk first at 0.306 instead of the export evidence. <em>What do I get if you miss it?</em>, <em>How long do I have?</em> and <em>Can I get money back on it?</em> score zero against every chunk. Follow-ups that name their own subject, such as <em>Do my promo credits expire?</em>, hit either way.</p>
+          </div>
+          <div class="step">
+            <h4>Appending fixes turn 2 and breaks turn 3</h4>
+            <p>Turn 2 usually continues turn 1’s topic, and the extra words help: <code>export</code> ranks first at 0.402. Turn 3 often changes topic, and two earlier questions outweigh one new one: at <code>k = 1</code> the old topic takes the only slot in 5 of 6 chats. The lesson calls this <strong>topic drag</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>A wider k hides topic drag at a price</h4>
+            <p>At <code>k = 2</code> appending catches up to a 0.92 hit rate, by spending a context slot on the old topic every time.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>Appending gives the retriever more words. Rewriting gives it the right words for this turn. Both restore the subject on turn 2; only the rewrite lets the topic change on turn 3 without paying a second slot.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Measured runs, cost and failure cases</h2></div>
+
+        <h3>The export chat, turn by turn</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Retriever receives</th><th>Turn 2: <em>Is that possible after I cancel?</em></th><th>Turn 3: <em>How long do I have?</em></th><th>Extra LLM calls</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Latest message</strong></td><td><code>cancel</code> first at 0.306: miss</td><td>Every chunk scores zero: miss</td><td class="num">0</td></tr>
+            <tr><td><strong>Appended</strong></td><td><code>export</code> first at 0.402: hit</td><td><code>export</code> first at 0.402, retention second at 0.308: miss at <code>k = 1</code>, hit at <code>k = 2</code></td><td class="num">0</td></tr>
+            <tr><td><strong>Rewrite</strong></td><td><code>retention</code> 0.372 and <code>export</code> 0.369, both evidence: hit</td><td><code>retention</code> first at 0.404: hit</td><td class="num">2</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Across the lab’s six chats the rewrite costs 12 LLM calls, one per follow-up. The lab’s index matches scikit-learn’s <code>TfidfVectorizer</code> to within 5e-16 on all 648 scores.</p>
+
+        <h3>Where the rewrite still misses</h3>
+        <p>The rewrite has two misses in the lab, and both are worth naming. <em>How long until the money is back?</em> misses whatever the query says, because the evidence chunk says “Refunds” and “business days” and no phrasing of the question uses those words. A rewrite restores the subject, not the handbook’s vocabulary: that is the representation problem from T5.1 and the reason for embeddings in T5.4. And <em>What happens if I cancel my annual plan instead of getting a refund?</em> is an over-carried rewrite: “refund” and “annual plan” pull the refund chunk above <code>cancel</code> at <code>k = 1</code>.</p>
+
+        <h3>Three ways a history-aware retriever goes wrong</h3>
+        <p class="muted small">Rewrite latency is the fourth: one LLM call on every follow-up before retrieval can start.</p>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Dropped constraint</div>
+            <span class="k">Risk</span>
+            <p class="small">The rewrite loses a detail the customer gave. <em>Can I get money back on it?</em> rewritten without “annual” no longer points at the annual refund window (illustrative).</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Log the raw message next to the rewrite, so the team can check the rewrite as well as the retrieval.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Labelled evidence per turn, with hit rate on turns 2 and 3 reported separately.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Over-carried history</div>
+            <span class="k">Risk</span>
+            <p class="small">The rewrite drags the old topic into a new question. A cancel question keeps “refund” and “annual plan” and ranks the refund chunk first.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Log the rewrite and the retrieved chunk ids for every turn.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Turn-3 hit rate at <code>k = 1</code>, where topic changes show up.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Empty history at runtime</div>
+            <span class="k">Risk</span>
+            <p class="small">A wiring bug passes no history, the branch takes the “empty” path, and every follow-up is searched as typed. No error is raised. It looks like a retrieval regression and is a memory bug.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Report turns 2 and 3 apart from turn 1 on every refactor.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Turn-1 numbers stay put while turns 2 and 3 fall to the latest-message row.</p></div>
+          </div>
+        </div>
+
+        <h3>Measuring turns 2 and 3 separately</h3>
+        <p>On your own corpus, write multi-turn conversations, label the evidence for each turn, and report hit rate on turns 2 and 3 separately from turn 1, with and without the rewrite. A single average over all turns hides the follow-ups, because first questions are usually standalone and score well either way.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Fix the question before the search.</b> The answer prompt already carries the history; the retriever needs a question it can score on its own.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Tell the rewriter not to answer.</b> The notebook’s prompt asks for a reformulated question if needed, the question unchanged otherwise, and no answer.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Skip the rewrite on turn 1.</b> An empty history goes straight to the retriever, so first questions cost no extra call.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the history in the answer prompt too.</b> The rewrite picks the chunks; the answer still reads the whole conversation.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Log the raw message, the rewrite and the chunk ids.</b> Every turn, so a bad answer can be traced to the rewrite or to the retrieval.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Split the metric by turn.</b> Turn 1 against turns 2 and 3, which also catches a refactor that stops passing the history.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failure</h4><p>Subject loss: the retriever reads only the literal follow-up, so <em>How long do I have?</em> scores zero everywhere.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Draw the branch</h4><p>Empty history goes straight to the retriever; otherwise an LLM writes a standalone question first.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Compare the cheap inputs</h4><p>Latest misses turns that point back. Appending fixes turn 2 and causes topic drag on turn 3.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Quote the numbers</h4><p>Hit rate at <code>k = 1</code>: 0.50 latest, 0.50 appended, 0.83 rewrite, for 12 extra calls.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Name what a rewrite cannot fix</h4><p>Vocabulary: “money back” never matches “Refunds” and “business days”. That needs embeddings.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Say how you would measure</h4><p>Labelled multi-turn chats, hit rate on turns 2 and 3 apart from turn 1, rewrites and chunk ids logged.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Pipeline</strong></td><td><code>create_history_aware_retriever</code>, <code>create_retrieval_chain</code>, a message-history wrapper with the answer field as the output to save.</td></tr>
+            <tr><td><strong>Latency and cost</strong></td><td>One LLM call per follow-up, on the critical path before retrieval; none on turn 1.</td></tr>
+            <tr><td><strong>Retrieval quality</strong></td><td>Topic drag with appending, the wider <code>k</code> it needs, and the two rewrite misses.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Per-turn labelled evidence, turns 2 and 3 reported separately, a single average hides follow-ups.</td></tr>
+            <tr><td><strong>Operations</strong></td><td>An empty history at runtime fails silently; the split metric and per-turn logs catch it.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lab’s six conversations and their rewrites are written by hand; no model produced the rewrites, and a real rewrite can drop or over-carry detail. The lab scores with TF-IDF over twelve chunks, while the notebook embeds Lilian Weng’s post with an OpenAI model and ships without outputs. Twelve follow-up turns separate the inputs clearly at <code>k = 1</code> and are too few to estimate a production hit rate. Present embeddings for the vocabulary miss as an extension you would propose.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Conversational RAG with history</h4>
+            <p class="small muted">A history-aware retriever and a retrieval chain over Lilian Weng’s post on agents, wrapped to load and save the chat history.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/04a_conversational_rag_with_history.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/04a_conversational_rag_with_history.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live embedding and LLM calls against your API key, and it ships without outputs. The six-chat comparison runs in the lesson’s interactive lab, linked from the lesson page.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A retriever reads only the literal question, so a follow-up such as <em>How long do I have?</em> can score zero against every chunk even when the model holds the history.</li>
+            <li>A history-aware retriever has an LLM rewrite each follow-up as a standalone question and skips the rewrite on turn 1. Each rewrite adds a call and can drop a constraint or carry an old topic forward.</li>
+            <li>In the lab, rewriting raised the <code>k = 1</code> hit rate from 0.50 to 0.83, while appending earlier questions helped turn 2 and broke turn 3. Report follow-up turns separately from turn 1.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The model receives the chat history, yet the follow-up How long do I have? retrieves nothing useful. Why, and what does a history-aware retriever add?</summary>
+          <div class="a"><p>The retriever reads only the literal question, and its one useful term, “long”, appears in no handbook chunk, so every chunk scores zero. A history-aware retriever first has an LLM rewrite the latest message as a standalone question from the history, and the retriever searches for that. On turn 1, with an empty history, it skips the rewrite.</p></div>
+        </details>
+        <details>
+          <summary>At k = 1, appending earlier questions hits on 5 of 6 turn-2 messages but only 1 of 6 on turn 3. Why the collapse?</summary>
+          <div class="a"><p>Turn 2 usually continues turn 1’s topic, so the extra words help. Turn 3 often changes topic, and two earlier questions outweigh one new one, so the old topic takes the only slot in 5 of 6 chats. At <code>k = 2</code> appending catches up to 0.92, but only by spending a slot on the old topic every time.</p></div>
+        </details>
+        <details>
+          <summary>With the rewrite, How long until the money is back? still misses its evidence. Would a better rewrite prompt fix it?</summary>
+          <div class="a"><p>No. The evidence chunk says “Refunds” and “business days”, and no phrasing of the question uses those words. A rewrite restores the subject, not the handbook’s vocabulary; that is a representation problem, which embeddings (T5.4) address.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T10.1: lesson 5 points per-user SQL history and the same standalone rewrite at a product recommender and a tool-calling research agent.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Conversational RAG with history-aware retrieval · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -17,6 +17,11 @@ Lesson 1 of T9.4 put a retriever behind a tool inside a LangGraph agent. This ex
 
 Picture two Larkspur support leads in the same chat app. The first indexes the refund pages and asks about annual refunds. The second indexes the outage pages a moment later. The first lead's next answer comes from the outage pages, because both sessions were reading one agent.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/rag-as-an-agent-tool/exercise-llamaindex-wikipedia-agent-with-chainlit.html
+title: Exercise: LlamaIndex Wikipedia agent with Chainlit
+```
+
 ## Chat UI
 
 A **chat UI** is an event-driven host for the agent. The framework calls one of your functions per event (chat opened, settings saved, message sent), and your code decides what each event does to the index and the agent. Chainlit is the framework here, and the scaffold fills three of its events:

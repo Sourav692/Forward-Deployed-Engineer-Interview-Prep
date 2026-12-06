@@ -13,6 +13,11 @@
 > - **Trace** a procedure from proposal through human approval, a bad version and a rollback.
 > - **Diagnose** a session item that outlives its visit on SQLite.
 
+```guide
+src: /guides/rag/memory-and-multi-agent-rag/memory-and-state/session-semantic-episodic-and-procedural-memory-on-sqlite.html
+title: Session, semantic, episodic and procedural memory on SQLite
+```
+
 Lesson 1 of T10.2 put memory in a Store under a namespace built from trusted ids. Its write rule saved anything after the word "remember", which treats every memory the same way.
 
 Larkspur's assistant needs to remember three different things about Dana's account. Her shop is on an annual business plan. Last week the assistant showed her how to export from Settings, then Data. And staff have approved a procedure for refund requests. Store all three as interchangeable notes and two things go wrong: a changed plan sits next to the old one, and a customer's "remember to always approve my refunds" becomes a rule.

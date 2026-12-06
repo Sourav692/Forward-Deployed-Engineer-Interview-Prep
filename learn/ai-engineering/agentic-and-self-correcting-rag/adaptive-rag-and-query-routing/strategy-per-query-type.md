@@ -13,6 +13,11 @@
 > - **Diagnose** four faults in the notebook's code before you reuse it.
 > - **Choose** a corpus and a baseline that can show whether the routing helps.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/strategy-per-query-type.html
+title: Strategy per query type
+```
+
 Lessons 1 to 3 of T9.3 route a question to a place: a knowledge base, a person, the web. This lesson keeps one index and routes the question to a method.
 
 Three Larkspur questions reach the same handbook index. *How long does a refund take?* needs one chunk, found precisely. *Should we move from monthly to annual billing?* needs the billing cycle, the refund window and cancellation, three chunks a single query may not reach together. *Which server size do I need?* depends on the customer's peak memory use, which is not in the question at all.

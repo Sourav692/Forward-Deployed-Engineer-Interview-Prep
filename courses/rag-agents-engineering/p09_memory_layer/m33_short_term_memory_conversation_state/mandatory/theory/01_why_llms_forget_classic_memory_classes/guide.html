@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why LLMs forget; classic memory classes — Forward Deployed Prep</title>
+<meta name="description" content="Why a chat model forgets between calls, what full-history replay costs, the half-saved history and missing save, and the classic memory classes: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">The Memory Layer</span><span class="c-mid">/</span><span>T10.1</span><span class="c-mid">Short-Term Memory &amp; Conversation State</span><span class="c-sm">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T10.1 · Lesson 1</div>
+    <h1>Why LLMs forget; classic memory classes</h1>
+    <p class="standfirst">A chat model keeps nothing between calls, and memory is the list of messages the application chooses to resend. This guide covers the message history, what full replay costs turn by turn, the half-saved history and the missing save, and how the classic memory classes map to the patterns that replaced them.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T10 The Memory Layer</b></span>
+      <span>Module <b>T10.1 Short-Term Memory &amp; Conversation State</b></span>
+      <span>Based on the <b>LangChain short-term memory</b> docs</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The provider keeps nothing between calls. Anything that looks like memory is <em>the application resending earlier messages</em>, and every memory design is a policy for which ones to resend.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> History and memory classes</a>
+      <a href="#s3"><span class="n">03</span> The message history</a>
+      <a href="#s4"><span class="n">04</span> Classic memory classes</a>
+      <a href="#s5"><span class="n">05</span> One chat and its failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a customer the assistant forgot</h2></div>
+        <p>The Memory Layer track starts here. Earlier modules built chains and agents that answered one question at a time. From this lesson on, the Larkspur Cloud support assistant has to hold a conversation.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A customer writes <em>I'm on the annual Team plan</em> and gets a friendly reply. Their next message is <em>Which plan am I on?</em>, and the assistant has no idea. Nothing crashed and the model works. The second call carried only the second question.</p>
+        </div>
+        <p><strong>A chat model call is a function of the messages sent in that call and nothing else.</strong> The provider keeps nothing between calls. A stateless chain of prompt, model and parser therefore treats every message as the first one. The notebook shows the same thing with a name: told <em>My name is Sourav</em> in one call, the chain cannot answer <em>What's my name?</em> in the next.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A chat model is stateless. How do you make a support assistant hold a conversation, what does that cost as the chat grows, and how do you know every turn was actually saved?</p>
+        </div>
+        <p>The answer has two halves, and the lesson teaches both: the <strong>message history</strong> that new code uses, and the <strong>classic memory classes</strong> you will still meet in older code.</p>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>A message history and the classes that wrapped it</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>The message history</h3>
+            <ul>
+              <li>An ordered list of typed messages: the conversation so far.</li>
+              <li>Each turn appends the user's message, sends the whole list and appends the reply.</li>
+              <li>The prompt adds the system message on every call, so the store holds only human and AI turns.</li>
+              <li>LangChain gives the list a home in <code>InMemoryChatMessageHistory</code>.</li>
+            </ul>
+            <p class="fitline">Where it goes: <b>new code</b>, then lessons 2 to 6 of T10.1.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>The classic memory classes</h3>
+            <ul>
+              <li>Objects a chain loaded before each call and saved after it.</li>
+              <li>An LCEL chain has no memory slot, so the caller runs load, invoke and save.</li>
+              <li>Each class is a policy for which earlier messages the prompt receives.</li>
+              <li>They now live in <code>langchain_classic</code>, deprecated and due for removal in its 2.0 release.</li>
+            </ul>
+            <p class="fitline">Where you meet them: <b>older code</b>.</p>
+          </div>
+        </div>
+        <h3>Three message types share the list</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Type</th><th>Who wrote it</th><th>Stored in the history?</th></tr></thead>
+          <tbody>
+            <tr><td><code>SystemMessage</code></td><td>You, the developer: instructions for the model</td><td>Usually not; the prompt adds it on every call</td></tr>
+            <tr><td><code>HumanMessage</code></td><td>The user</td><td>Yes</td></tr>
+            <tr><td><code>AIMessage</code></td><td>The model</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <h3>Side by side</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Message history (A)</th><th>Classic memory class (B)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Who decides what is resent?</strong></td><td>Your code sends the whole list.</td><td>The class: every message, a window, a summary or retrieved exchanges.</td></tr>
+            <tr><td><strong>Who writes to memory?</strong></td><td>Your turn handler appends both messages.</td><td>The caller's save step. The chain never writes.</td></tr>
+            <tr><td><strong>What breaks quietly?</strong></td><td>A reply that is never appended: the half-saved history.</td><td>A save that never runs: the missing save.</td></tr>
+            <tr><td><strong>Status</strong></td><td>Current; file, SQLite and Redis backends share its interface.</td><td>Deprecated; expect it in older code only.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: the message history and its replay cost</h2></div>
+        <p><strong>A message history is the ordered list of typed messages that make up the conversation so far, and the application sends it with every call.</strong> The model then reads the earlier turns as part of the current input, exactly as it reads the new question.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="Full-history replay over three turns: turn 1 sends Human 1, turn 2 sends Human 1, AI 1 and Human 2, turn 3 sends five messages; each call returns one AI reply that is appended to the list">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- row labels -->
+            <text x="14" y="43" class="dg-label">turn 1</text>
+            <text x="14" y="113" class="dg-label">turn 2</text>
+            <text x="14" y="183" class="dg-label">turn 3</text>
+            <!-- row 1 -->
+            <rect x="80" y="20" width="80" height="36" rx="7" class="dg-nodeA"/>
+            <text x="120" y="43" text-anchor="middle" class="dg-label" fill="#2F4BD8">Human 1</text>
+            <!-- row 2 -->
+            <rect x="80" y="90" width="80" height="36" rx="7" class="dg-node"/>
+            <text x="120" y="113" text-anchor="middle" class="dg-label">Human 1</text>
+            <rect x="168" y="90" width="60" height="36" rx="7" class="dg-node"/>
+            <text x="198" y="113" text-anchor="middle" class="dg-label">AI 1</text>
+            <rect x="236" y="90" width="80" height="36" rx="7" class="dg-nodeA"/>
+            <text x="276" y="113" text-anchor="middle" class="dg-label" fill="#2F4BD8">Human 2</text>
+            <!-- row 3 -->
+            <rect x="80" y="160" width="80" height="36" rx="7" class="dg-node"/>
+            <text x="120" y="183" text-anchor="middle" class="dg-label">Human 1</text>
+            <rect x="168" y="160" width="60" height="36" rx="7" class="dg-node"/>
+            <text x="198" y="183" text-anchor="middle" class="dg-label">AI 1</text>
+            <rect x="236" y="160" width="80" height="36" rx="7" class="dg-node"/>
+            <text x="276" y="183" text-anchor="middle" class="dg-label">Human 2</text>
+            <rect x="324" y="160" width="60" height="36" rx="7" class="dg-node"/>
+            <text x="354" y="183" text-anchor="middle" class="dg-label">AI 2</text>
+            <rect x="392" y="160" width="80" height="36" rx="7" class="dg-nodeA"/>
+            <text x="432" y="183" text-anchor="middle" class="dg-label" fill="#2F4BD8">Human 3</text>
+            <!-- arrows to model -->
+            <line x1="164" y1="38" x2="536" y2="38" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="320" y1="108" x2="536" y2="108" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="476" y1="178" x2="536" y2="178" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <!-- model boxes -->
+            <rect x="540" y="20" width="110" height="36" rx="7" class="dg-node"/>
+            <text x="595" y="43" text-anchor="middle" class="dg-label">model</text>
+            <rect x="540" y="90" width="110" height="36" rx="7" class="dg-node"/>
+            <text x="595" y="113" text-anchor="middle" class="dg-label">model</text>
+            <rect x="540" y="160" width="110" height="36" rx="7" class="dg-node"/>
+            <text x="595" y="183" text-anchor="middle" class="dg-label">model</text>
+            <!-- replies -->
+            <line x1="650" y1="38" x2="686" y2="38" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="650" y1="108" x2="686" y2="108" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="650" y1="178" x2="686" y2="178" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="690" y="20" width="60" height="36" rx="7" class="dg-node"/>
+            <text x="720" y="43" text-anchor="middle" class="dg-label">AI 1</text>
+            <rect x="690" y="90" width="60" height="36" rx="7" class="dg-node"/>
+            <text x="720" y="113" text-anchor="middle" class="dg-label">AI 2</text>
+            <rect x="690" y="160" width="60" height="36" rx="7" class="dg-node"/>
+            <text x="720" y="183" text-anchor="middle" class="dg-label">AI 3</text>
+            <!-- counts -->
+            <text x="770" y="43" class="dg-label" fill="#9A4A0A">sends 1</text>
+            <text x="770" y="113" class="dg-label" fill="#9A4A0A">sends 3</text>
+            <text x="770" y="183" class="dg-label" fill="#9A4A0A">sends 5</text>
+            <text x="460" y="222" text-anchor="middle" class="dg-label" fill="#8A90A0">each reply is appended, so the next call carries it</text>
+          </svg>
+          <figcaption>Full-history replay. Every call carries every earlier message plus the new one (blue).</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Append the human message</h4>
+            <p>The notebook's hand-rolled version does four things per turn, and this is the first: the user's new message goes on the end of the list.</p>
+          </div>
+          <div class="step">
+            <h4>Call the model with the whole list</h4>
+            <p>The prompt puts the system message first, then the stored turns, then the new question. The model reads the earlier turns exactly as it reads the question.</p>
+          </div>
+          <div class="step">
+            <h4>Append the reply, then return it</h4>
+            <p>The AI message is stored before the reply goes back to the user. Skip this and the history is <strong>half-saved</strong>: the customer's facts survive but the model's own answers do not.</p>
+            <p class="small muted"><strong>The interface:</strong> <code>InMemoryChatMessageHistory</code> has operations to add a user message, add an AI message, read the messages and clear them. File, SQLite and Redis backends implement that same interface, and lesson 2 of T10.1 relies on it.</p>
+          </div>
+        </div>
+
+        <h3>What full replay costs</h3>
+        <p>A history that keeps everything resends everything. Turn N carries the N questions so far and the N − 1 replies before it:</p>
+        <div class="formula"><span class="v">messages sent at turn N</span> <span class="op">=</span> <span class="res">2N − 1</span><br><span class="v">running total after N turns</span> <span class="op">=</span> 1 + 3 + … + (2N − 1) <span class="op">=</span> <span class="res">N²</span></div>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Replay cost, turn by turn</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old">Turn 2</button>
+              <button type="button" id="p-new" class="on">Turn 6</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-n">Turn N of a full-history chat <output id="o-n">6</output></label>
+                <input type="range" id="c-n" min="1" max="12" value="6" step="1">
+              </div>
+              <div class="fine">Counts messages, not tokens, and leaves out the system message, as the lesson's table does. Arithmetic from the append rule, not a measured run.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-tot">36</span> <small>MESSAGES SENT SO FAR</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Sent at turn N</div><div class="v" id="o-turn">11</div></div>
+                <div class="out-cell"><div class="k">Independent calls</div><div class="v" id="o-ind">6</div></div>
+              </div>
+              <div class="bench" id="o-bench">Full replay sends <b>36</b> messages where independent calls would send 6.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Turn</th><th>Messages sent</th><th>Running total</th><th>Independent calls, running total</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+            <tr><td class="num">2</td><td class="num">3</td><td class="num">4</td><td class="num">2</td></tr>
+            <tr><td class="num">3</td><td class="num">5</td><td class="num">9</td><td class="num">3</td></tr>
+            <tr><td class="num">4</td><td class="num">7</td><td class="num">16</td><td class="num">4</td></tr>
+            <tr><td class="num">5</td><td class="num">9</td><td class="num">25</td><td class="num">5</td></tr>
+            <tr><td class="num">6</td><td class="num">11</td><td class="num">36</td><td class="num">6</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Six turns send 36 messages where six independent calls would send 6. Every earlier message is read again on every later turn, and token cost and latency follow that curve. A long enough chat stops fitting in the context window at all. The lesson calls this <strong>replay cost</strong>; lessons 3 and 6 of T10.1 bound it.</p>
+        <div class="callout blue">
+          <span class="lbl">Cost model</span>
+          <p>Turn N sends 2N − 1 messages, and the running total is N squared. Say it as messages first, then note that tokens, latency and the context window all follow the same curve.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: the classic memory classes</h2></div>
+        <p>Before <code>RunnableWithMessageHistory</code> and LangGraph checkpointers, LangChain packaged memory as classes that a chain loaded before each call and saved after it. An LCEL chain has no memory slot, so the optional notebook drives them through a loop of three steps.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="The load, invoke and save loop: the caller loads memory variables from the memory class, invokes the prompt and model, then saves the exchange back to the memory class; the next turn loads again. Skipping the save raises no error and the next load returns nothing">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- next turn loop -->
+            <path d="M 750 54 C 750 26, 140 26, 140 50" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrD)"/>
+            <text x="445" y="16" text-anchor="middle" class="dg-label" fill="#0B7A5C">next turn</text>
+            <!-- load -->
+            <rect x="40" y="54" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="140" y="78" text-anchor="middle" class="dg-label" fill="#0B7A5C">1. load the</text>
+            <text x="140" y="96" text-anchor="middle" class="dg-label" fill="#0B7A5C">memory variables</text>
+            <line x1="240" y1="82" x2="341" y2="82" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <!-- invoke -->
+            <rect x="345" y="54" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="445" y="78" text-anchor="middle" class="dg-label" fill="#0B7A5C">2. invoke the</text>
+            <text x="445" y="96" text-anchor="middle" class="dg-label" fill="#0B7A5C">prompt and model</text>
+            <line x1="545" y1="82" x2="646" y2="82" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <!-- save -->
+            <rect x="650" y="54" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="750" y="78" text-anchor="middle" class="dg-label" fill="#0B7A5C">3. save the</text>
+            <text x="750" y="96" text-anchor="middle" class="dg-label" fill="#0B7A5C">exchange (caller)</text>
+            <!-- memory class -->
+            <rect x="300" y="168" width="290" height="56" rx="8" class="dg-node"/>
+            <text x="445" y="192" text-anchor="middle" class="dg-label">memory class: buffer,</text>
+            <text x="445" y="210" text-anchor="middle" class="dg-label">window, summary or vector</text>
+            <line x1="300" y1="196" x2="150" y2="114" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <line x1="740" y1="110" x2="594" y2="192" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="760" y="160" class="dg-label" fill="#8A90A0">skip it: no error,</text>
+            <text x="760" y="178" class="dg-label" fill="#8A90A0">next load is empty</text>
+          </svg>
+          <figcaption>The load, invoke and save loop. The chain never writes to memory; the caller's save step does.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Load the memory variables</h4>
+            <p>The class decides what the prompt receives: every message, a window, a summary, or the past exchanges most similar to the question.</p>
+          </div>
+          <div class="step">
+            <h4>Invoke the prompt and model</h4>
+            <p>The chain runs as usual. It has no memory slot and does not write anything back.</p>
+          </div>
+          <div class="step">
+            <h4>Save the exchange</h4>
+            <p>The save is the step people forget. Skip it and the chain still runs without an error, but the next load returns nothing and every turn behaves like the first. This is the <strong>missing save</strong>.</p>
+            <p class="small muted"><strong>The healthy case:</strong> the notebook asks <em>What are the first four colors of a rainbow?</em> and then <em>And the other 3?</em>. The second question only makes sense because the first exchange was loaded, and after two turns memory holds 4 messages, both pairs written by the explicit save.</p>
+          </div>
+        </div>
+
+        <h3>Five classes, five policies</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Class</th><th>What the prompt receives</th><th>Keeps early facts</th><th>Extra LLM calls</th><th>Where the idea lives now</th></tr></thead>
+          <tbody>
+            <tr><td><code>ConversationBufferMemory</code></td><td>Every message</td><td>Yes</td><td>None</td><td>A message history (this lesson)</td></tr>
+            <tr><td><code>ConversationBufferWindowMemory</code></td><td>The last <code>k</code> exchanges (2k messages)</td><td>No</td><td>None</td><td>A window or <code>trim_messages</code> (lessons 3 and 6)</td></tr>
+            <tr><td><code>ConversationSummaryMemory</code></td><td>One running summary</td><td>Yes, compressed</td><td>One per turn</td><td>Summary memory (lesson 3)</td></tr>
+            <tr><td><code>ConversationSummaryBufferMemory</code></td><td>Summary plus recent turns</td><td>Yes, compressed</td><td>When over <code>max_token_limit</code></td><td>Summary memory (lesson 3)</td></tr>
+            <tr><td><code>VectorStoreRetrieverMemory</code></td><td>The past exchanges most similar to the question</td><td>Only if retrieved</td><td>None</td><td>Long-term memory (T10.2)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Lesson numbers in the last column are lessons of T10.1.</p>
+
+        <h3>Three details worth carrying forward</h3>
+        <ul>
+          <li><strong>The window hides old turns without deleting them.</strong> The window class still stores every message underneath and returns only the last <code>k</code> exchanges. With <code>k = 1</code>, a favourite colour given in the first exchange is invisible by the third question, although it is still stored.</li>
+          <li><strong>Choosing <code>k</code> is a guess about the conversation.</strong> The notebook suggests 1 to 2 exchanges for quick questions, 3 to 5 for support chats and 6 to 10 for long technical threads. Whatever the value, early facts leave without warning.</li>
+          <li><strong>The format is separate from the policy.</strong> A memory can hand the prompt one "Human: … AI: …" string for completion-style prompts or a list of message objects for chat prompts. The choice changes formatting and leaves what is remembered alone.</li>
+        </ul>
+        <div class="callout green">
+          <span class="lbl">Status</span>
+          <p>These classes now live in <code>langchain_classic</code>, deprecated and due for removal in its 2.0 release. You will meet them in older code; new code uses the patterns in lessons 2 to 6 of T10.1.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Follow one chat, then its failure cases</h2></div>
+        <h3>The plan question through a full history</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>Call sends</th><th>History after, or result</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Turn 1:</strong> the customer gives the plan</td><td>1 message: <em>I'm on the annual Team plan</em></td><td>2 messages: Human 1 and AI 1</td></tr>
+            <tr><td><strong>Turn 2:</strong> the customer asks for it</td><td>3 messages: Human 1, AI 1 and <em>Which plan am I on?</em></td><td>The model reads the plan from Human 1 and answers.</td></tr>
+            <tr><td><strong>Turn 6:</strong> the same chat later</td><td>11 messages</td><td>36 messages sent in total. Every message the customer adds is paid for again on every later turn.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>What the second call receives, kept three ways</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>How the history is kept</th><th>Second call receives</th><th>Can it name the plan?</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Full history</strong></td><td>Human 1, AI 1, Human 2</td><td>Yes</td><td>The model reads a faithful transcript.</td></tr>
+            <tr><td><strong>No history</strong> (stateless chain)</td><td>Human 2 only</td><td>No</td><td>Every turn behaves like the first one.</td></tr>
+            <tr><td><strong>Human turns only</strong></td><td>Human 1, Human 2</td><td>Usually</td><td>The model has lost its own earlier answers and can contradict or repeat them.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The third row is a <strong>half-saved history</strong>. It looks healthy in a demo, because the customer's facts survive. It fails later, when the customer asks <em>What did you just tell me about refunds?</em> and the reply that answered it was never stored.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The half-saved history</div>
+            <span class="k">Risk</span>
+            <p class="small">The reply is never appended. Customer facts survive, so a demo passes, and the model later contradicts or repeats its own answers.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Append the human message and the AI reply on every turn, before returning.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Ask about the assistant's own earlier answer, as in <em>What did you just tell me about refunds?</em></p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The missing save</div>
+            <span class="k">Risk</span>
+            <p class="small">A legacy chain with <code>ConversationBufferMemory</code> runs without errors, but every turn behaves as if the conversation just started.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Save the exchange after every invoke, or move to the patterns of lessons 2 to 6, which avoid the manual loop.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">After two turns, memory should hold 4 messages, as in the notebook's rainbow exchange.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Early facts leave the window</div>
+            <span class="k">Risk</span>
+            <p class="small">With <code>k = 1</code>, a favourite colour from the first exchange is invisible by the third question, with no warning.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pick the policy by which facts must survive; a summary keeps early facts, compressed.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Ask late in the chat for a fact given in turn 1.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Store only human and AI turns.</b> Let the prompt template add the system message on every call, so the stored history holds the conversation and nothing else.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Save both halves of every turn.</b> Append the user's message and the reply. A history with only human turns passes a demo and fails on the first question about the assistant's own answer.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Do the replay arithmetic before shipping.</b> Turn N sends 2N − 1 messages and six turns send 36. Knowing the curve tells you when the chat needs a bound.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Code against the history interface.</b> Add a user message, add an AI message, read, clear. File, SQLite and Redis backends implement the same calls, so the store can change later.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read a classic memory class as a policy.</b> Buffer, window, summary, summary buffer and vector retriever each answer one question: which earlier messages does the prompt receive?</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the classes out of new code.</b> They live in <code>langchain_classic</code>, deprecated and due for removal in its 2.0 release.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>State the model's boundary</h4><p>A chat model call sees only the messages sent in that call; the provider keeps nothing between calls.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the mechanism</h4><p>Memory is an ordered history of human and AI turns that the application resends, with the system message added by the prompt.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Do the cost arithmetic</h4><p>Turn N sends 2N − 1 messages; six turns send 36 against 6 for independent calls.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the quiet bugs</h4><p>The half-saved history and the missing save: neither raises an error.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Map the legacy classes</h4><p>Buffer, window, summary, summary buffer and vector retriever, each a policy for which messages to resend.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Point to the modern home</h4><p>Session-keyed histories, trimming and summaries, then LangGraph threads with checkpointers.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Statelessness</strong></td><td>Why the second call cannot see the first; the stateless chain of prompt, model and parser.</td></tr>
+            <tr><td><strong>Message types</strong></td><td>System, human and AI messages, and which of them the store holds.</td></tr>
+            <tr><td><strong>Cost and scale</strong></td><td>2N − 1 messages per turn, N squared in total, and the context window as the hard ceiling.</td></tr>
+            <tr><td><strong>Correctness</strong></td><td>Half-saved history, missing save, and how a test catches each.</td></tr>
+            <tr><td><strong>Policy</strong></td><td>Everything, a window of <code>k</code>, a summary or retrieved exchanges; what each does to early facts and extra calls.</td></tr>
+            <tr><td><strong>Legacy code</strong></td><td>Recognise the classic classes and their load, invoke and save loop; know they are deprecated.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The replay counts are arithmetic from the append rule: they count messages, not tokens, and leave out the system message. The Larkspur plan conversation and the three history modes are illustrations, and whether a model "usually" names the plan from human turns alone depends on the model. The rainbow exchange, the 4 stored messages and the suggested <code>k</code> ranges come from the optional notebook's code and Markdown, not from a measured comparison. Token budgets and per-turn latency numbers are extensions to <em>propose</em>, not results the lesson reports.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Why LLMs forget</h4>
+            <p class="small muted">A stateless chain forgets a name between calls; a hand-rolled history and <code>InMemoryChatMessageHistory</code> fix it.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/01a_why_llms_forget.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/01a_why_llms_forget.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Classic memory classes and chains</h4>
+            <p class="small muted">The load, invoke and save loop, the rainbow exchange and the window with <code>k = 1</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/optional/notebook/01b_classic_memory_classes_and_chains.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/optional/notebook/01b_classic_memory_classes_and_chains.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>A chat model call sees only the messages sent in that call. Keep an ordered history of human and AI turns, send the whole list each time, and let the prompt add the system message.</li>
+            <li>A history that keeps everything resends everything: turn N sends 2N − 1 messages, and six turns send 36 against 6 for independent calls. That replay cost is what later lessons bound.</li>
+            <li>The classic memory classes load before each call and save after it. A missing save leaves every turn with an empty history and raises no error; expect these classes in older code only.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>A customer gives their plan in one call and asks for it in the next. Why can a stateless chain not answer, and what fixes it?</summary>
+          <div class="a"><p>A chat model call depends only on the messages sent in that call, so the second call receives the question and nothing else. A message history fixes it: append each human and AI message to an ordered list and send the whole list on every turn. The earlier turn then travels with the new question.</p></div>
+        </details>
+        <details>
+          <summary>A history that keeps everything runs a six-turn chat. How many messages does turn 6 send, and how many over all six turns?</summary>
+          <div class="a"><p>Turn N sends 2N − 1 messages, so turn 6 sends 11, and the six turns send 1 + 3 + 5 + 7 + 9 + 11 = 36 messages. Six independent calls would send 6. Token cost and latency grow with the conversation, which is why lessons 3 and 6 of T10.1 bound the history.</p></div>
+        </details>
+        <details>
+          <summary>A legacy chain using ConversationBufferMemory runs without errors, but every turn behaves as if the conversation just started. What is the likely bug?</summary>
+          <div class="a"><p>The save step is missing from the load, invoke and save loop. The classic memory classes load the history before each call and save the exchange after it; skip the save and the next turn loads nothing. New code avoids the manual loop with the patterns in lessons 2 to 6 of T10.1.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Why LLMs forget; classic memory classes · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var n=document.getElementById('c-n');
+  var oN=document.getElementById('o-n'),oTot=document.getElementById('o-tot'),
+      oTurn=document.getElementById('o-turn'),oInd=document.getElementById('o-ind'),
+      oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  var fmt=function(x){return x.toLocaleString('en-US');};
+  function render(){
+    var N=+n.value;
+    oN.textContent=N;
+    var turn=2*N-1,total=N*N;
+    oTurn.textContent=fmt(turn);
+    oTot.textContent=fmt(total);
+    oInd.textContent=fmt(N);
+    oBench.innerHTML='Full replay sends <b>'+fmt(total)+'</b> messages over '+N+' turn'+(N===1?'':'s')
+      +' where independent calls would send '+N+': '+N+'× as many.';
+    pOld.classList.toggle('on',N===2);
+    pNew.classList.toggle('on',N===6);
+  }
+  n.addEventListener('input',render);
+  pOld.addEventListener('click',function(){n.value=2;render();});
+  pNew.addEventListener('click',function(){n.value=6;render();});
+  render();
+})();
+</script>
+</body>
+</html>

@@ -13,6 +13,11 @@
 > - **Diagnose** a session id taken from the wrong place, and a store that forgets on restart.
 > - **Choose** a history backend by restart, user count and concurrent writers.
 
+```guide
+src: /guides/rag/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/runnablewithmessagehistory-multi-user-sessions-and-persistence.html
+title: RunnableWithMessageHistory, multi-user sessions and persistence
+```
+
 Lesson 1 of T10.1 kept the conversation in one list and resent it every turn. That works for a single customer in a notebook.
 
 Put the Larkspur assistant behind a web endpoint and two customers arrive at once. Customer A says she is on the annual Team plan; customer B asks *Which plan am I on?* With one shared list, B's call carries A's turns and the model answers with A's plan. Restart the server and both lists are gone.

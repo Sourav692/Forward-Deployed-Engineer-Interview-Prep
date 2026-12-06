@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardrails, query optimisation and a retry loop — Forward Deployed Prep</title>
+<meta name="description" content="A topic guardrail, a per-question rewrite counter and the cost of every extra attempt: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.1</span><span class="c-mid">Agentic RAG Foundations: Grading &amp; Query Rewriting</span><span class="c-sm">/</span><span class="c-sm">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.1 · Lesson 3</div>
+    <h1>Guardrails, query optimisation and a retry loop</h1>
+    <p class="standfirst">Keep off-topic questions out of retrieval, stop the rewrite loop on purpose, and price every extra attempt. This guide covers the topic guardrail, the per-question rewrite counter, the order of the router’s checks, the cost of each bound on a five-question golden set, and how to explain it all in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.1 Agentic RAG Foundations: Grading &amp; Query Rewriting</b></span>
+      <span>Built on <b>the LangGraph Graph API</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The grader cannot tell <em>off topic</em> from <em>not in the handbook</em>, so check the topic before retrieval. Then count rewrites in state, check evidence before the budget, and set the bound where answers stop rising.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two guards</a>
+      <a href="#s3"><span class="n">03</span> The topic guardrail</a>
+      <a href="#s4"><span class="n">04</span> Bounded retries</a>
+      <a href="#s5"><span class="n">05</span> Cost, bound and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: two questions the loop cannot finish</h2></div>
+        <p>Lesson 1 of T9.1 built a graph that rewrites when the grade fails. It has no way to stop, and it treats every failed retrieval the same.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p><em>Do you offer a student discount?</em> is about pricing, but the Larkspur handbook has no discount policy. <em>What’s the weather like today?</em> has nothing to do with Larkspur. In lesson 1’s graph both rewrite again and again and never get a reply. Even with a counter, both would end in the same “I couldn’t find that” message, which is wrong for the weather question.</p>
+        </div>
+        <p>Two separate fixes follow. A <strong>topic guardrail</strong> keeps questions that do not belong to the assistant out of retrieval. <strong>Bounded retries</strong> stop the loop for questions that belong but have no answer.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Your agentic RAG loop rewrites until the grader passes. How do you stop it for questions the documents cannot answer, give a different reply to questions outside scope, and decide how many retries are worth paying for?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two guards for two failures</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Guard A</span>
+            <h3>Topic guardrail, before retrieval</h3>
+            <ul>
+              <li>One structured-output call classifies the question <code>RELEVANT</code> or <code>IRRELEVANT</code>.</li>
+              <li>Off-topic questions go to a handler that lists what the assistant can help with.</li>
+              <li>Catches the weather question; cannot catch a missing policy.</li>
+            </ul>
+            <p class="fitline">Cost: <b>1 LLM call</b> on every question.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Guard B</span>
+            <h3>Rewrite counter, after grading</h3>
+            <ul>
+              <li>A counter in state, reset to 0 at the start of every turn.</li>
+              <li>A router checks for a passing chunk first, then the budget.</li>
+              <li>Catches the student-discount question; would waste the whole budget on the weather one.</li>
+            </ul>
+            <p class="fitline">Cost: <b>3 LLM calls</b> per extra rewrite at <code>k = 2</code>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">The grader sees an off-topic question and an unanswerable one the same way: a retrieval where nothing passes. So each failure needs its own check.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Topic check</th><th>Grader</th><th>Ends in</th><th>LLM calls</th></tr></thead>
+          <tbody>
+            <tr><td><em>Can I export my data after I cancel my plan?</em></td><td>on topic</td><td>2 of 2 pass on the first retrieval</td><td>answer</td><td class="num">4</td></tr>
+            <tr><td><em>Do you offer a student discount?</em></td><td>on topic</td><td>0 of 2 on each of 3 retrievals</td><td>no-results reply</td><td class="num">9</td></tr>
+            <tr><td><em>What’s the weather like today?</em></td><td>off topic</td><td>not reached</td><td>off-topic reply</td><td class="num">1</td></tr>
+            <tr><td><em>What’s the weather like today?</em>, check off</td><td>none</td><td>0 of 2 on each of 3 retrievals</td><td>no-results reply</td><td class="num">8</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Three golden questions from the module lab, two rewrites allowed.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Guard A: the topic guardrail</h2></div>
+        <p>The notebook builds an eight-node support agent for a fictional company’s support documents; the lesson’s pages run it on the Larkspur handbook. Before retrieving, it asks whether the question belongs to the assistant at all.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 290" role="img" aria-label="The eight-node support agent. enhance_query resets the counter to 0 and goes to validate_topic. IRRELEVANT goes to handle_off_topic, which replies with fixed text. RELEVANT goes to fetch_content, which retrieves k equals 2 chunks, then assess_relevance, which makes 2 grader calls. If a chunk passed, generate_response. If 2 rewrites are used, handle_no_results with fixed text. If rewrites are left, optimize_query adds 1 to the counter and returns to fetch_content.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- enhance_query: 13 => 117.6 -->
+            <rect x="6" y="110" width="150" height="64" rx="8" class="dg-node"/>
+            <text x="81" y="136" text-anchor="middle" class="dg-label">enhance_query</text>
+            <text x="81" y="154" text-anchor="middle" class="dg-label">counter = 0</text>
+            <line x1="156" y1="142" x2="182" y2="142" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- validate_topic: "RELEVANT or not" 15 => 132 -->
+            <rect x="186" y="110" width="160" height="64" rx="8" class="dg-nodeA"/>
+            <text x="266" y="136" text-anchor="middle" class="dg-label" fill="#2F4BD8">validate_topic</text>
+            <text x="266" y="154" text-anchor="middle" class="dg-label" fill="#2F4BD8">1 LLM call</text>
+            <!-- off topic -->
+            <line x1="266" y1="110" x2="266" y2="66" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="210" y="92" text-anchor="middle" class="dg-label" fill="#2F4BD8">IRRELEVANT</text>
+            <!-- handle_off_topic: 16 => 139.2 -->
+            <rect x="186" y="6" width="160" height="56" rx="8" class="dg-nodeA"/>
+            <text x="266" y="29" text-anchor="middle" class="dg-label" fill="#2F4BD8">handle_off_topic</text>
+            <text x="266" y="47" text-anchor="middle" class="dg-label" fill="#2F4BD8">fixed text</text>
+            <!-- relevant -->
+            <line x1="346" y1="142" x2="372" y2="142" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="362" y="100" text-anchor="middle" class="dg-label" fill="#2F4BD8">RELEVANT</text>
+            <!-- fetch_content: 13 -->
+            <rect x="376" y="110" width="150" height="64" rx="8" class="dg-nodeB"/>
+            <text x="451" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">fetch_content</text>
+            <text x="451" y="154" text-anchor="middle" class="dg-label" fill="#0B7A5C">k = 2 chunks</text>
+            <line x1="526" y1="142" x2="552" y2="142" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- assess_relevance: 16 => 139.2 -->
+            <rect x="556" y="110" width="170" height="64" rx="8" class="dg-nodeB"/>
+            <text x="641" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">assess_relevance</text>
+            <text x="641" y="154" text-anchor="middle" class="dg-label" fill="#0B7A5C">2 grader calls</text>
+            <!-- to generate -->
+            <line x1="726" y1="126" x2="752" y2="64" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- generate_response: 17 => 146.4 -->
+            <rect x="756" y="16" width="158" height="56" rx="8" class="dg-nodeB"/>
+            <text x="835" y="39" text-anchor="middle" class="dg-label" fill="#0B7A5C">a chunk passed</text>
+            <text x="835" y="57" text-anchor="middle" class="dg-label" fill="#0B7A5C">generate_response</text>
+            <!-- to no results -->
+            <line x1="726" y1="158" x2="752" y2="208" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- handle_no_results: 17 => 146.4 -->
+            <rect x="756" y="200" width="158" height="56" rx="8" class="dg-node"/>
+            <text x="835" y="223" text-anchor="middle" class="dg-label">2 rewrites used</text>
+            <text x="835" y="241" text-anchor="middle" class="dg-label">handle_no_results</text>
+            <!-- to optimize -->
+            <line x1="641" y1="174" x2="641" y2="212" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <text x="590" y="198" text-anchor="middle" class="dg-label" fill="#0B7A5C">rewrites left</text>
+            <!-- optimize_query: 14 => 124.8 -->
+            <rect x="566" y="216" width="150" height="56" rx="8" class="dg-nodeB"/>
+            <text x="641" y="239" text-anchor="middle" class="dg-label" fill="#0B7A5C">optimize_query</text>
+            <text x="641" y="257" text-anchor="middle" class="dg-label" fill="#0B7A5C">counter + 1</text>
+            <path d="M 566 244 L 451 244 L 451 178" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrN)"/>
+          </svg>
+          <figcaption>Three nodes end the turn. The two handlers reply with fixed text and make no LLM call.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Enhance the question first</h4>
+            <p>The enhancement node folds the conversation history into a standalone question, so a follow-up such as <em>What about annual plans?</em> carries the refund question it follows. On a first turn it passes the question through with no LLM call.</p>
+          </div>
+          <div class="step">
+            <h4>Classify with fixed sets of values</h4>
+            <p>One structured-output call returns a classification (<code>RELEVANT</code> or <code>IRRELEVANT</code>) and a confidence (<code>HIGH</code>, <code>MEDIUM</code> or <code>LOW</code>), both typed as fixed sets. The prompt lists what is on topic (services, pricing, support procedures, company information) and what is not (general technology, other companies, weather and news).</p>
+          </div>
+          <div class="step">
+            <h4>Reply differently to off-topic questions</h4>
+            <p><code>RELEVANT</code> goes to retrieval. Anything else goes to the off-topic handler. The weather question stops for 1 call instead of 8, and the customer reads “I can help with pricing, refunds and servers” instead of “I couldn’t find that in the handbook”.</p>
+          </div>
+        </div>
+
+        <h3>When the check pays</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Rewrites allowed</th><th>Golden set, with the check</th><th>Without the check</th><th>Difference</th></tr></thead>
+          <tbody>
+            <tr><td class="num">0</td><td class="num">14 calls</td><td class="num">11 calls</td><td>costs 3</td></tr>
+            <tr><td class="num">1</td><td class="num">24 calls</td><td class="num">24 calls</td><td>breaks even</td></tr>
+            <tr><td class="num">2</td><td class="num">31 calls</td><td class="num">34 calls</td><td>saves 3</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>It pays in calls when the off-topic share of traffic times the cost of a full retry loop exceeds one call per question. It pays in reply quality at any bound.</p>
+
+        <div class="callout">
+          <span class="lbl">The silent rejection</span>
+          <p>The router reads only the classification; the confidence is computed and ignored. An on-topic question classified <code>IRRELEVANT</code> never reaches retrieval or its logs. Track the off-topic rate, sample those replies, and add a third branch that asks a clarifying question on <code>LOW</code> confidence.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Guard B: bounded retries</h2></div>
+        <p><strong>Bounded retries</strong> means the graph counts its rewrites in the state and takes a different exit when the count reaches a limit. Lesson 1’s graph has no counter, so when the handbook has no answer, LangGraph’s recursion limit (a cap on graph steps per run) is the only stop.</p>
+
+        <h3>The runaway rewrite loop</h3>
+        <p class="muted small">Lesson 1’s graph in the pinned <code>langgraph</code> 1.2.18, run with stub nodes and a grader that always says no.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Recursion limit</th><th>Retrievals</th><th>LLM calls</th><th>How it ended</th></tr></thead>
+          <tbody>
+            <tr><td>Default, 10,007</td><td class="num">3,336</td><td class="num">10,007</td><td><code>GraphRecursionError</code></td></tr>
+            <tr><td>25, set in the run’s config</td><td class="num">8</td><td class="num">25</td><td><code>GraphRecursionError</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Each round costs three LLM calls (agent, grader, rewrite) and three graph steps. Calls track the step limit, and the run still ends in an error, not a reply.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="The router's check order. After chunks are graded, the router first asks whether any chunk passed. If yes, generate_response. If no, it asks whether 2 rewrites are used, a counter kept in state. If yes, handle_no_results. If no, optimize_query, which returns to fetch_content. The recursion limit stays as a backstop.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- graded: "chunks graded" 13 => 117.6 -->
+            <rect x="6" y="88" width="140" height="56" rx="8" class="dg-node"/>
+            <text x="76" y="121" text-anchor="middle" class="dg-label">chunks graded</text>
+            <line x1="146" y1="116" x2="182" y2="116" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- check 1: "any chunk passed?" 17 => 146.4 -->
+            <rect x="186" y="88" width="170" height="56" rx="8" class="dg-nodeB"/>
+            <text x="271" y="111" text-anchor="middle" class="dg-label" fill="#0B7A5C">check 1</text>
+            <text x="271" y="129" text-anchor="middle" class="dg-label" fill="#0B7A5C">any chunk passed?</text>
+            <!-- yes -> generate -->
+            <line x1="356" y1="100" x2="402" y2="48" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <rect x="406" y="6" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="496" y="29" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <text x="496" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">generate_response</text>
+            <!-- no -> check 2: "2 rewrites used?" 16 => 139.2 -->
+            <line x1="356" y1="128" x2="402" y2="128" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#arrW)"/>
+            <text x="379" y="146" text-anchor="middle" class="dg-label" fill="#9A4A0A">no</text>
+            <rect x="406" y="96" width="180" height="64" rx="8" class="dg-warn"/>
+            <text x="496" y="122" text-anchor="middle" class="dg-label" fill="#9A4A0A">check 2</text>
+            <text x="496" y="140" text-anchor="middle" class="dg-label" fill="#9A4A0A">2 rewrites used?</text>
+            <!-- yes -> no results -->
+            <line x1="586" y1="112" x2="632" y2="76" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#arrW)"/>
+            <rect x="636" y="34" width="190" height="56" rx="8" class="dg-node"/>
+            <text x="731" y="57" text-anchor="middle" class="dg-label">yes</text>
+            <text x="731" y="75" text-anchor="middle" class="dg-label">handle_no_results</text>
+            <!-- no -> optimize -->
+            <line x1="586" y1="144" x2="632" y2="170" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <rect x="636" y="140" width="190" height="64" rx="8" class="dg-nodeB"/>
+            <text x="731" y="164" text-anchor="middle" class="dg-label" fill="#0B7A5C">no</text>
+            <text x="731" y="182" text-anchor="middle" class="dg-label" fill="#0B7A5C">optimize_query</text>
+            <!-- backstop note -->
+            <text x="230" y="196" text-anchor="middle" class="dg-label">recursion limit stays</text>
+            <text x="230" y="214" text-anchor="middle" class="dg-label">as the backstop</text>
+          </svg>
+          <figcaption>Evidence is checked before the budget, so a hit on the last retrieval is still answered.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The count lives in state, per question</h4>
+            <p>A rewrite counter that the enhancement node resets to 0 at the start of every turn. The bound is per question, not per conversation.</p>
+          </div>
+          <div class="step">
+            <h4>The router picks one of three exits in a fixed order</h4>
+            <p>A passing chunk goes to <code>generate_response</code>. Otherwise two rewrites used goes to <code>handle_no_results</code>, and rewrites left go to <code>optimize_query</code>. With a bound of 2, a turn makes at most 3 retrievals.</p>
+          </div>
+          <div class="step">
+            <h4>The rewrite node repeats the check</h4>
+            <p>It does nothing if the limit is reached, in case a later edge reaches it directly.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: the counter as the only stop</span>
+          <p>Keep the recursion limit as a backstop under the counter. The counter bounds the loop you designed. The recursion limit bounds the one a later edit creates by accident.</p>
+        </div>
+
+        <h3>Check evidence before the budget</h3>
+        <p>The outage question, <em>What happens if my server goes down?</em>, finds <code>sla</code> only on its third retrieval, after both rewrites are used. The order of the two checks decides its reply.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Router order</th><th>Third retrieval</th><th>First check sees</th><th>Reply</th><th>LLM calls</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Evidence first</strong> (the notebook)</td><td><code>sla</code> 0.470 passes, <code>incidents</code> 0.253</td><td>A chunk passed</td><td>An answer from the availability guarantee</td><td class="num">10</td></tr>
+            <tr><td><strong>Budget first</strong> (counter-example)</td><td><code>sla</code> 0.470 passes, <code>incidents</code> 0.253</td><td>Two rewrites used</td><td>“I couldn’t find that in the handbook”</td><td class="num">9</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Evidence first: 1 check, 6 grader calls, 2 rewrites and 1 answer. Budget first saves one call and discards the evidence it has just retrieved.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The cost of each attempt, the bound and the failures</h2></div>
+
+        <h3>The student-discount question, step by step</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>Nodes</th><th>Decision</th><th>Counter</th><th>LLM calls so far</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td><code>enhance_query</code>, <code>validate_topic</code></td><td>RELEVANT: pricing is in scope</td><td class="num">0</td><td class="num">1</td></tr>
+            <tr><td class="num">2</td><td><code>fetch_content</code>, <code>assess_relevance</code></td><td>Both chunks score 0.000 and fail; rewrites left</td><td class="num">0</td><td class="num">3</td></tr>
+            <tr><td class="num">3</td><td><code>optimize_query</code>, then fetch and grade</td><td>New wording, still no discount policy</td><td class="num">1</td><td class="num">6</td></tr>
+            <tr><td class="num">4</td><td><code>optimize_query</code>, then fetch and grade</td><td>No chunk passes, and the budget is used up</td><td class="num">2</td><td class="num">9</td></tr>
+            <tr><td class="num">5</td><td><code>handle_no_results</code></td><td>Fixed text, no LLM call</td><td class="num">2</td><td class="num">9 in all</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The question needs new handbook content, which no rewrite can supply.</p>
+
+        <h3>The cost formula</h3>
+        <p>With <code>k = 2</code> chunks per retrieval, a question costs one call for the topic check, two grader calls per retrieval, one per rewrite and one for the answer if there is one. The handlers and a first-turn enhancement make none.</p>
+        <div class="formula">
+          <span class="v">answered first try</span> <span class="op">=</span> 1 <span class="op">+</span> 2 <span class="op">+</span> 1 <span class="op">=</span> <span class="res">4</span><br>
+          <span class="v">never answered, bound m</span> <span class="op">=</span> 1 <span class="op">+</span> 2(m <span class="op">+</span> 1) <span class="op">+</span> m <span class="op">=</span> <span class="res">9 at m = 2</span>
+        </div>
+
+        <!-- ===== signature: cost calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>LLM calls per question, before you run it</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old">No rewrites (m = 0)</button>
+              <button type="button" id="p-new" class="on">Notebook (m = 2)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-m">Rewrites allowed, m (counted in state) <output id="o-m">2</output></label>
+                <input type="range" id="c-m" min="0" max="5" value="2" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-k">Chunks per retrieval, k (one grader call each) <output id="o-k">2</output></label>
+                <input type="range" id="c-k" min="1" max="5" value="2" step="1">
+              </div>
+              <div class="fine">The lesson states the formula for k = 2. The k slider applies its rule of one grader call per chunk. An off-topic question always costs 1 call, and the handlers make none.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-un">9</span> <small>LLM CALLS, NEVER ANSWERED</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Answered first try</div><div class="v" id="o-a1">4</div></div>
+                <div class="out-cell"><div class="k">Answered on last retrieval</div><div class="v" id="o-al">10</div></div>
+                <div class="out-cell"><div class="k">Max retrievals</div><div class="v" id="o-r">3</div></div>
+                <div class="out-cell"><div class="k">Off-topic question</div><div class="v">1</div></div>
+              </div>
+              <div class="bench" id="o-bench">Never answered = 1 + k(m + 1) + m.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>The golden set at each bound</h3>
+        <p class="muted small">The module lab runs the loop on five golden questions with real TF-IDF retrieval over the T5.1 handbook chunks. The bold row is the notebook’s bound.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Rewrites allowed</th><th>Answered</th><th>No-results reply</th><th>Off-topic reply</th><th>Retrievals</th><th>LLM calls</th></tr></thead>
+          <tbody>
+            <tr><td class="num">0</td><td class="num">1</td><td class="num">3</td><td class="num">1</td><td class="num">4</td><td class="num">14</td></tr>
+            <tr><td class="num">1</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">7</td><td class="num">24</td></tr>
+            <tr><td class="num"><strong>2</strong></td><td class="num"><strong>3</strong></td><td class="num"><strong>1</strong></td><td class="num"><strong>1</strong></td><td class="num"><strong>9</strong></td><td class="num"><strong>31</strong></td></tr>
+            <tr><td class="num">3</td><td class="num">3</td><td class="num">1</td><td class="num">1</td><td class="num">10</td><td class="num">34</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Each step up the bound reaches one more question until 2, where the outage question is answered on its second rewrite. Going to 3 answers nothing new: the extra retrieval and three calls all go to the student-discount question, which no bound can answer. Unanswerable questions always pay the full bound, so set it where the answered count stops rising.</p>
+
+        <h3>Two rewrites, two jobs</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th><code>enhance_query</code></th><th><code>optimize_query</code></th></tr></thead>
+          <tbody>
+            <tr><td><strong>Runs</strong></td><td>Once per turn, before the topic check</td><td>After a retrieval where no chunk passed</td></tr>
+            <tr><td><strong>Reads</strong></td><td>The conversation history and the new question</td><td>The current query</td></tr>
+            <tr><td><strong>Job</strong></td><td>Make a follow-up standalone</td><td>Find words that retrieve better</td></tr>
+            <tr><td><strong>On the first turn</strong></td><td>Passes the question through, no LLM call</td><td>Same as any turn</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>When a rewrite helps: the outage question</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Attempt</th><th>Query</th><th>Top two chunks</th><th>Passes?</th></tr></thead>
+          <tbody>
+            <tr><td>Original</td><td><em>What happens if my server goes down?</em></td><td><code>reboot</code> 0.416, <code>sizing</code> 0.389</td><td>No</td></tr>
+            <tr><td>Rewrite 1</td><td><em>What happens when my server is unavailable?</em></td><td><code>reboot</code> 0.416, <code>sizing</code> 0.389</td><td>No</td></tr>
+            <tr><td>Rewrite 2</td><td><em>Larkspur outage availability guarantee and incident updates</em></td><td><code>sla</code> 0.470, <code>incidents</code> 0.253</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>TF-IDF matches exact words, and “unavailable” is not in the handbook (only “availability” is). The first rewrite retrieves the same chunks at the same scores. The second uses the handbook’s words, “outage” and “availability”. Each optimisation also reads the current query and writes back to the same field, so two rounds can drift from what the customer asked; lesson 1’s rewrite node rewords the original question every time instead, at the cost of never building on a near miss.</p>
+
+        <h3>Failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The silent rejection</div>
+            <span class="k">Risk</span>
+            <p class="small">An on-topic question classified <code>IRRELEVANT</code> never reaches retrieval or its logs.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Branch on <code>LOW</code> confidence with a clarifying question.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Track the off-topic rate and sample those replies.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The runaway rewrite loop</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>GraphRecursionError</code> instead of a reply, after 10,007 calls at the default limit.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A per-question counter in state, with the recursion limit as backstop.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Run an unanswerable question and count its calls.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The synonym swap</div>
+            <span class="k">Risk</span>
+            <p class="small">A rewrite retrieves the same chunks at the same scores, because it never reaches the documents’ vocabulary.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Steer the rewriter toward the documents’ words. A higher bound only buys more attempts.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Compare chunk ids and scores before and after each rewrite.</p></div>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Failure</th><th>Signal</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Budget checked first</strong></td><td>“Not found” right after a passing grade</td><td>Check evidence before the budget</td></tr>
+            <tr><td><strong>Drift</strong></td><td>Later rewrites no longer ask the customer’s question</td><td>Rewrite from the original question, or keep it beside the search wording</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The no-results rate lists the handbook’s gaps, and a jump after a change points at the index or the grader.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check the topic before retrieval.</b> One call per question keeps off-topic questions out of the retry loop and gives them a reply that fits.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Type the classification.</b> Fixed sets for the label and the confidence, read by a router, not parsed from free text.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count rewrites per question, in state.</b> Reset the counter at the start of every turn, and repeat the limit check inside the rewrite node.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check evidence before the budget.</b> A hit on the last retrieval is still answered.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Set the bound from a golden set.</b> Raise it while the answered count rises, and stop where it flattens.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the recursion limit as a backstop.</b> It catches the loop a later edit creates by accident.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Separate the two failures</h4><p>Off topic and not in the handbook look the same to a grader: a retrieval where nothing passes.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Guard the topic first</h4><p>One typed classification call before retrieval; a fixed-text handler for off-topic questions.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Count rewrites in state</h4><p>Per question, reset each turn, with the recursion limit as a backstop.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Order the router</h4><p>Evidence before budget: the outage question gets its answer at 10 calls instead of “not found” at 9.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Price the bound</h4><p><code>1 + 2(m + 1) + m</code> for an unanswerable question: 9 at a bound of 2.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Pick the bound from data</h4><p>On the golden set, answers rise to 3 at a bound of 2 and stop; 3 adds three calls and no answer.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Guardrails</strong></td><td>A classification before retrieval, typed label and confidence, the silent rejection and the off-topic rate.</td></tr>
+            <tr><td><strong>Control flow</strong></td><td>Eight nodes, three that end the turn, a counter in state and a router with a fixed check order.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>4 calls answered first try, 9 never answered at a bound of 2, the break-even of the topic check.</td></tr>
+            <tr><td><strong>Query rewriting</strong></td><td>Enhancement against optimisation, the synonym swap, drift across rewrites; HyDE and multi-query in T6.2.</td></tr>
+            <tr><td><strong>Monitoring</strong></td><td>Off-topic rate, no-results rate as a list of gaps, <code>GraphRecursionError</code> as a loop signal.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>In the lab, retrieval is real TF-IDF, but the grader passes only the golden set’s answer chunks, the topic check reads the golden label and the rewrites are hand-written; real LLMs make mistakes these do not. Five questions is a small set, and a larger one may keep gaining answers past a bound of 2. The runaway table uses stub nodes and measures graph steps, not model behaviour. The budget-first router is a counter-example, not the notebook’s graph. A <code>LOW</code>-confidence branch is an extension you would propose.</p>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>This graph knows when to stop, but it never checks its own answer. T9.2 adds a web-search fallback when grading fails and a check on the generated answer.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs the notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Advanced RAG agent</h4>
+            <p class="small muted">The eight-node support agent: enhancement, topic check, retrieval, per-chunk grading, a bounded rewrite loop and fixed-text handlers.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/03a_advanced_rag_agent.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/03a_advanced_rag_agent.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live LLM calls against your API keys and quotas. It runs on a fictional company’s support documents, not the Larkspur handbook; the Larkspur numbers on this page come from the module lab.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A topic check before retrieval costs one call per question and keeps off-topic questions out of the retry loop. Track the off-topic rate, because a silent rejection leaves no retrieval log.</li>
+            <li>Bound rewrites with a per-question counter in the state, check evidence before the budget, and keep the recursion limit as a backstop. Unanswerable questions always pay the full bound: set it where the golden set’s answered count stops rising.</li>
+            <li>Enhancement makes a follow-up standalone, and optimisation looks for words that retrieve better. A rewrite helps only when it reaches the documents’ vocabulary, and rewriting a rewrite can drift from the question.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the topic check run before retrieval instead of leaving off-topic questions to the document grader?</summary>
+          <div class="a"><p>The grader cannot tell “off topic” from “not in the handbook”: both look like a retrieval where nothing passes, spend the retry budget and end in the same no-results reply. In the lab the weather question costs 1 call with the check and 8 without.</p></div>
+        </details>
+        <details>
+          <summary>With two rewrites allowed and two chunks per retrieval, how many LLM calls does a question the handbook cannot answer cost?</summary>
+          <div class="a"><p>Nine: 1 for the topic check, 6 grader calls (2 per retrieval over 3 retrievals) and 2 rewrites, with no answer call. In general it is <code>1 + 2(m + 1) + m</code> for a bound of <code>m</code>, because unanswerable questions always pay the full bound.</p></div>
+        </details>
+        <details>
+          <summary>The outage question’s first rewrite retrieves exactly the same two chunks as the original. What went wrong, and should you raise the bound to compensate?</summary>
+          <div class="a"><p>It is a synonym swap: “unavailable” is no more a handbook word than “goes down”, so TF-IDF returns the same chunks at the same scores. A higher bound only buys more attempts. The fix is a rewriter that reaches the documents’ vocabulary, as the second rewrite does with “outage” and “availability”.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next: T9.2 adds corrective RAG with a web-search fallback and a check on the generated answer.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Guardrails, query optimisation and a retry loop · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var m=document.getElementById('c-m'),k=document.getElementById('c-k');
+  var oM=document.getElementById('o-m'),oK=document.getElementById('o-k'),
+      oUn=document.getElementById('o-un'),oA1=document.getElementById('o-a1'),
+      oAl=document.getElementById('o-al'),oR=document.getElementById('o-r'),
+      oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  function render(){
+    var M=+m.value,K=+k.value;
+    oM.textContent=M;oK.textContent=K;
+    var never=1+K*(M+1)+M, first=1+K+1, last=never+1;
+    oUn.textContent=never;oA1.textContent=first;oAl.textContent=last;oR.textContent=M+1;
+    oBench.innerHTML='Never answered = 1 + k(m + 1) + m = 1 + '+K+' × '+(M+1)+' + '+M+' = <b>'+never+' LLM calls</b>. '
+      +'At the notebook settings (m = 2, k = 2) that is 9, and the outage question, answered on its third retrieval, costs 10. '
+      +'<b>Unanswerable questions always pay the full bound.</b>';
+    pOld.classList.toggle('on',M===0&&K===2);
+    pNew.classList.toggle('on',M===2&&K===2);
+  }
+  [m,k].forEach(function(el){el.addEventListener('input',render);});
+  pOld.addEventListener('click',function(){m.value=0;k.value=2;render();});
+  pNew.addEventListener('click',function(){m.value=2;k.value=2;render();});
+  render();
+})();
+</script>
+</body>
+</html>

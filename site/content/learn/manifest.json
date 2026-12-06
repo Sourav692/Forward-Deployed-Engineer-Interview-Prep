@@ -2686,7 +2686,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/retriever-as-a-tool-grade-then-rewrite-in-langgraph.md",
       "estMinutes": 14,
       "href": "/learn/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/retriever-as-a-tool-grade-then-rewrite-in-langgraph",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "the-same-agent-on-a-managed-vector-search-index",
@@ -2698,7 +2698,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/the-same-agent-on-a-managed-vector-search-index.md",
       "estMinutes": 10,
       "href": "/learn/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/the-same-agent-on-a-managed-vector-search-index",
-      "updated": "2026-11-13"
+      "updated": "2026-12-06"
     },
     {
       "slug": "guardrails-query-optimisation-and-a-retry-loop",
@@ -2710,7 +2710,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/guardrails-query-optimisation-and-a-retry-loop.md",
       "estMinutes": 14,
       "href": "/learn/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/guardrails-query-optimisation-and-a-retry-loop",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "agentic-rag-foundations-grading-and-query-rewriting-interview-questions",
@@ -2746,7 +2746,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/corrective-rag-in-langgraph-with-web-search-fallback.md",
       "estMinutes": 14,
       "href": "/learn/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/corrective-rag-in-langgraph-with-web-search-fallback",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "self-rag-retrieve-or-not-relevance-groundedness-utility",
@@ -2758,7 +2758,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/self-rag-retrieve-or-not-relevance-groundedness-utility.md",
       "estMinutes": 13,
       "href": "/learn/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/self-rag-retrieve-or-not-relevance-groundedness-utility",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "trade-offs-when-correction-is-worth-the-extra-calls",
@@ -2770,7 +2770,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/trade-offs-when-correction-is-worth-the-extra-calls.md",
       "estMinutes": 11,
       "href": "/learn/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/trade-offs-when-correction-is-worth-the-extra-calls",
-      "updated": "2026-11-13"
+      "updated": "2026-12-06"
     },
     {
       "slug": "self-correcting-rag-crag-and-self-rag-interview-questions",
@@ -2806,7 +2806,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/router-agentic-rag-over-multiple-knowledge-bases.md",
       "estMinutes": 13,
       "href": "/learn/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/router-agentic-rag-over-multiple-knowledge-bases",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "customer-facing-routing-with-sentiment-and-human-escalation",
@@ -2818,7 +2818,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/customer-facing-routing-with-sentiment-and-human-escalation.md",
       "estMinutes": 11,
       "href": "/learn/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/customer-facing-routing-with-sentiment-and-human-escalation",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "adaptive-rag-vector-store-vs-web-with-hallucination-grading",
@@ -2830,7 +2830,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/adaptive-rag-vector-store-vs-web-with-hallucination-grading.md",
       "estMinutes": 12,
       "href": "/learn/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/adaptive-rag-vector-store-vs-web-with-hallucination-grading",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "strategy-per-query-type",
@@ -2842,7 +2842,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/strategy-per-query-type.md",
       "estMinutes": 11,
       "href": "/learn/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/strategy-per-query-type",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "adaptive-rag-and-query-routing-interview-questions",
@@ -2878,7 +2878,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/rag-as-an-agent-tool/rag-as-a-tool-inside-a-langgraph-agent.md",
       "estMinutes": 14,
       "href": "/learn/agentic-and-self-correcting-rag/rag-as-an-agent-tool/rag-as-a-tool-inside-a-langgraph-agent",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "managed-rag-platforms-contextual-ai",
@@ -2890,7 +2890,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/rag-as-an-agent-tool/managed-rag-platforms-contextual-ai.md",
       "estMinutes": 13,
       "href": "/learn/agentic-and-self-correcting-rag/rag-as-an-agent-tool/managed-rag-platforms-contextual-ai",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "exercise-llamaindex-wikipedia-agent-with-chainlit",
@@ -2902,7 +2902,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/rag-as-an-agent-tool/exercise-llamaindex-wikipedia-agent-with-chainlit.md",
       "estMinutes": 10,
       "href": "/learn/agentic-and-self-correcting-rag/rag-as-an-agent-tool/exercise-llamaindex-wikipedia-agent-with-chainlit",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "rag-as-an-agent-tool-interview-questions",
@@ -2938,7 +2938,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/reliable-rag-relevance-checks-hallucination-checks-source-highlighting.md",
       "estMinutes": 13,
       "href": "/learn/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/reliable-rag-relevance-checks-hallucination-checks-source-highlighting",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "retrieval-with-a-user-feedback-loop",
@@ -2950,7 +2950,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/retrieval-with-a-user-feedback-loop.md",
       "estMinutes": 13,
       "href": "/learn/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/retrieval-with-a-user-feedback-loop",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "dartboard-rag-relevance-and-diversity-together",
@@ -2962,7 +2962,7 @@
       "source": "learn/ai-engineering/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/dartboard-rag-relevance-and-diversity-together.md",
       "estMinutes": 10,
       "href": "/learn/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/dartboard-rag-relevance-and-diversity-together",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "reliability-feedback-loops-and-diversity-interview-questions",
@@ -2998,7 +2998,7 @@
       "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/why-llms-forget-classic-memory-classes.md",
       "estMinutes": 11,
       "href": "/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/why-llms-forget-classic-memory-classes",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "runnablewithmessagehistory-multi-user-sessions-and-persistence",
@@ -3010,7 +3010,7 @@
       "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/runnablewithmessagehistory-multi-user-sessions-and-persistence.md",
       "estMinutes": 10,
       "href": "/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/runnablewithmessagehistory-multi-user-sessions-and-persistence",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "trimming-windowing-and-summary-memory",
@@ -3022,7 +3022,7 @@
       "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory.md",
       "estMinutes": 12,
       "href": "/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "conversational-rag-with-history-aware-retrieval",
@@ -3034,7 +3034,7 @@
       "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/conversational-rag-with-history-aware-retrieval.md",
       "estMinutes": 12,
       "href": "/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/conversational-rag-with-history-aware-retrieval",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "memory-apps-product-recommender-and-research-agent-with-sql-memory",
@@ -3046,7 +3046,7 @@
       "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/memory-apps-product-recommender-and-research-agent-with-sql-memory.md",
       "estMinutes": 9,
       "href": "/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/memory-apps-product-recommender-and-research-agent-with-sql-memory",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "langgraph-threads-checkpoints-and-memory-optimisations",
@@ -3058,7 +3058,7 @@
       "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/langgraph-threads-checkpoints-and-memory-optimisations.md",
       "estMinutes": 13,
       "href": "/learn/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/langgraph-threads-checkpoints-and-memory-optimisations",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "conversation-memory-and-conversational-rag-interview-questions",
@@ -3094,7 +3094,7 @@
       "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/cross-thread-memory-with-a-store.md",
       "estMinutes": 11,
       "href": "/learn/memory-and-multi-agent-rag/memory-and-state/cross-thread-memory-with-a-store",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "session-semantic-episodic-and-procedural-memory-on-sqlite",
@@ -3106,7 +3106,7 @@
       "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/session-semantic-episodic-and-procedural-memory-on-sqlite.md",
       "estMinutes": 13,
       "href": "/learn/memory-and-multi-agent-rag/memory-and-state/session-semantic-episodic-and-procedural-memory-on-sqlite",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "a-combined-memory-agent",
@@ -3118,7 +3118,7 @@
       "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/a-combined-memory-agent.md",
       "estMinutes": 12,
       "href": "/learn/memory-and-multi-agent-rag/memory-and-state/a-combined-memory-agent",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "episodic-semantic-stack-and-multi-hop-graph-memory",
@@ -3130,7 +3130,7 @@
       "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/episodic-semantic-stack-and-multi-hop-graph-memory.md",
       "estMinutes": 12,
       "href": "/learn/memory-and-multi-agent-rag/memory-and-state/episodic-semantic-stack-and-multi-hop-graph-memory",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "memgpt-tiers-voyager-skill-library-agent-workflow-memory",
@@ -3142,7 +3142,7 @@
       "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/memgpt-tiers-voyager-skill-library-agent-workflow-memory.md",
       "estMinutes": 13,
       "href": "/learn/memory-and-multi-agent-rag/memory-and-state/memgpt-tiers-voyager-skill-library-agent-workflow-memory",
-      "updated": "2026-11-30"
+      "updated": "2026-12-06"
     },
     {
       "slug": "memory-and-state-interview-questions",

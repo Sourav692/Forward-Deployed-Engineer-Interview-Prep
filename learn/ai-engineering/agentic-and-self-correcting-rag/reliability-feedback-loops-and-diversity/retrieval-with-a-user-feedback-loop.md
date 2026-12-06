@@ -13,6 +13,11 @@
 > - **Compare** a rating on the whole answer with a signal on each source.
 > - **Diagnose** what goes wrong when highly rated answers are folded back into the index.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/retrieval-with-a-user-feedback-loop.html
+title: Retrieval with a user-feedback loop
+```
+
 Lesson 1 of T9.5 checked one answer at a time and could only remove. This lesson learns across many answers.
 
 A Larkspur customer asks *How long does a refund take?* and gives the answer a thumbs-down. Twenty askings later the answer is still incomplete, because the chunk with the answer, `refund-timing`, was never among the candidates the ratings could touch. Another customer's thumbs-down on a credit question fixes it for good after one rating. The difference is where the evidence sits when the rating arrives.

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Corrective RAG in LangGraph with web-search fallback — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How Corrective RAG grades retrieved chunks before generation, where its majority rule breaks, and how to choose where missing evidence comes from: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.2</span><span class="c-mid">Self-Correcting RAG: CRAG &amp; Self-RAG</span><span class="c-mid">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.2 · Lesson 1</div>
+    <h1>Corrective RAG in LangGraph with web-search fallback</h1>
+    <p class="standfirst">Grade the retrieved chunks before the model reads them, and decide where missing evidence may come from. This guide covers the retrieval evaluator, the CRAG graph, where its majority rule breaks, knowledge refinement, and how to defend the fallback you pick in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.2 Self-Correcting RAG: CRAG &amp; Self-RAG</b></span>
+      <span>Based on <b>Corrective Retrieval Augmented Generation</b> (Yan et al., 2024)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The evaluator says whether the context is good enough. It says nothing about <em>where better context lives</em>, and the fallback is a separate design choice.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two evaluators</a>
+      <a href="#s3"><span class="n">03</span> The CRAG graph</a>
+      <a href="#s4"><span class="n">04</span> Verdicts and refinement</a>
+      <a href="#s5"><span class="n">05</span> Where the rule breaks</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: an answer nobody checked</h2></div>
+        <p>Take a question a Larkspur customer asks, answered from the Larkspur support handbook:</p>
+        <div class="callout blue">
+          <span class="lbl">The example question</span>
+          <p>“What happens if my server goes down?”</p>
+        </div>
+        <p>The baseline from T5.1 retrieves with TF-IDF at <code>k = 3</code> and gets three chunks about reboots, server sizing and exports. The model writes an answer from them. Nothing in that pipeline notices that none of the three is about outages.</p>
+        <p>The lesson calls this <strong>blind generation</strong>: the generator answers from whatever retrieval returned, because nobody checked it first.</p>
+        <p>T9.1 graded each retrieved chunk and rewrote the question when none passed. Corrective RAG keeps that grader and adds a second exit: when too few chunks pass, it goes outside the index for evidence.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you stop a RAG pipeline from answering out of the wrong chunks, and where should it look when the chunks it has are <strong>not good enough</strong>?</p>
+        </div>
+        <p>The page answers in two halves. A <strong>retrieval evaluator</strong> judges the context before generation. A <strong>fallback</strong> decides where missing evidence comes from: the web, the index again, or a refusal. The two are separate choices, and most of the failures in this lesson come from treating them as one.</p>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>The retrieval evaluator, built two ways</h2></div>
+        <p>Corrective RAG (Yan et al., <a href="https://arxiv.org/abs/2401.15884" target="_blank" rel="noopener">arXiv:2401.15884</a>) adds one component to the baseline. <strong>A retrieval evaluator is a check that judges the retrieved documents before the generator sees them, and its verdict picks the next step.</strong> The paper gives it three verdicts:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Verdict</th><th>Meaning</th><th>Next step</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Correct</strong></td><td>Retrieval looks right.</td><td>Generate from it.</td></tr>
+            <tr><td><strong>Incorrect</strong></td><td>Retrieval looks wrong.</td><td>Find other context.</td></tr>
+            <tr><td><strong>Ambiguous</strong></td><td>The evaluator is unsure.</td><td>Use both.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The paper trains a small model (T5-large) as the evaluator. Both implementations in this module prompt an LLM instead, which costs <strong>one call per judgment</strong>.</p>
+
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Implementation A</span>
+            <h3>CRAG graph, LangGraph</h3>
+            <ul>
+              <li>Chroma retriever, <code>k = 5</code>, similarity score threshold 0.35.</li>
+              <li>The evaluator grades each chunk <strong>yes or no</strong> (<code>gpt-4o</code>, temperature 0).</li>
+              <li>Generate when the relevant fraction is above 0.5; otherwise rewrite and search the web.</li>
+              <li>Web search: Tavily, 6 results, advanced depth, full page text.</li>
+            </ul>
+            <p class="fitline">Two verdicts: <b>a yes-or-no grade has no middle</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Implementation B · optional</span>
+            <h3>CRAG function variant, plain functions</h3>
+            <ul>
+              <li>FAISS retriever, <code>k = 3</code>.</li>
+              <li>The evaluator returns a <strong>relevance score from 0 to 1</strong> per chunk (<code>gpt-4o-mini</code>).</li>
+              <li>Best score above 0.7: Correct. Below 0.3: Incorrect. Otherwise Ambiguous.</li>
+              <li>Web search: DuckDuckGo results, refined to bullet points.</li>
+            </ul>
+            <p class="fitline">Three verdicts: <b>a score has room for a band</b> between the thresholds.</p>
+          </div>
+        </div>
+
+        <h3>The two implementations, side by side</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>CRAG graph (A)</th><th>Function variant (B)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Retriever</strong></td><td>Chroma, <code>k = 5</code>, similarity score threshold 0.35</td><td>FAISS, <code>k = 3</code></td></tr>
+            <tr><td><strong>Evaluator output</strong></td><td>Yes or no per chunk (<code>gpt-4o</code>, temperature 0)</td><td>A relevance score from 0 to 1 per chunk (<code>gpt-4o-mini</code>)</td></tr>
+            <tr><td><strong>Decision</strong></td><td>Relevant fraction above 0.5: generate. At 0.5 or below, or nothing retrieved: rewrite and search the web</td><td>Best score above 0.7: Correct, use that document. Below 0.3: Incorrect, search the web. Otherwise Ambiguous: refine the document and add web results</td></tr>
+            <tr><td><strong>Web search</strong></td><td>Tavily, 6 results, advanced depth, full page text</td><td>DuckDuckGo results, refined to bullet points</td></tr>
+            <tr><td><strong>LLM calls</strong></td><td>One per retrieved chunk, plus a rewrite on the fallback, plus generation</td><td>One per retrieved chunk, plus rewrite and refinement on the fallback, plus generation</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout blue">
+          <span class="lbl">Decision rule</span>
+          <p>Use a yes-or-no grade and a fraction when you want one simple gate. Use a score with two thresholds when you want the paper's middle verdict, where the pipeline keeps what it has and adds outside evidence.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Implementation A: the CRAG graph</h2></div>
+        <p>The LangGraph implementation turns the evaluator into a node and a conditional edge. Its nodes are <code>retrieve</code>, <code>grade_documents</code>, <code>rewrite_query</code>, <code>web_search</code> and <code>generate_answer</code>.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 268" role="img" aria-label="The CRAG graph: the question is retrieved at k 5 with a score threshold of 0.35, each chunk is graded yes or no, and if more than half are graded yes the kept chunks go to generation; otherwise the question is rewritten for web search, Tavily returns 6 results, and generation runs on the kept chunks plus the web pages">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="96" width="100" height="46" rx="8" class="dg-node"/>
+            <text x="56" y="123" text-anchor="middle" class="dg-label">question</text>
+            <line x1="106" y1="119" x2="130" y2="119" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="134" y="90" width="176" height="58" rx="8" class="dg-nodeA"/>
+            <text x="222" y="114" text-anchor="middle" class="dg-label" fill="#2F4BD8">retrieve</text>
+            <text x="222" y="132" text-anchor="middle" class="dg-label" fill="#2F4BD8">k = 5, score ≥ 0.35</text>
+            <line x1="310" y1="119" x2="332" y2="119" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="336" y="90" width="164" height="58" rx="8" class="dg-nodeA"/>
+            <text x="418" y="114" text-anchor="middle" class="dg-label" fill="#2F4BD8">grade each chunk</text>
+            <text x="418" y="132" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes or no</text>
+            <line x1="500" y1="119" x2="522" y2="119" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <polygon points="616,54 706,119 616,184 526,119" class="dg-nodeA"/>
+            <text x="616" y="114" text-anchor="middle" class="dg-label" fill="#2F4BD8">more than half</text>
+            <text x="616" y="132" text-anchor="middle" class="dg-label" fill="#2F4BD8">graded yes?</text>
+            <rect x="740" y="20" width="174" height="58" rx="8" class="dg-node"/>
+            <text x="827" y="44" text-anchor="middle" class="dg-label">generate from</text>
+            <text x="827" y="62" text-anchor="middle" class="dg-label">the kept chunks</text>
+            <path d="M 661 86 L 700 49 L 736 49" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <text x="676" y="56" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes</text>
+            <line x1="616" y1="184" x2="616" y2="200" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <text x="636" y="198" class="dg-label">no</text>
+            <rect x="506" y="204" width="200" height="50" rx="8" class="dg-node"/>
+            <text x="606" y="225" text-anchor="middle" class="dg-label">rewrite the question</text>
+            <text x="606" y="242" text-anchor="middle" class="dg-label">for web search</text>
+            <line x1="706" y1="229" x2="736" y2="229" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="740" y="204" width="174" height="50" rx="8" class="dg-node"/>
+            <text x="827" y="225" text-anchor="middle" class="dg-label">web search</text>
+            <text x="827" y="242" text-anchor="middle" class="dg-label">Tavily, 6 results</text>
+            <line x1="827" y1="204" x2="827" y2="82" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <text x="6" y="210" class="dg-label" fill="#8A90A0">runs once:</text>
+            <text x="6" y="228" class="dg-label" fill="#8A90A0">no loop back to retrieval</text>
+          </svg>
+          <figcaption>The CRAG graph. Nothing retrieved also takes the web branch, and the web pages reach generation ungraded.</figcaption>
+        </figure>
+
+        <p>The grader keeps the chunks graded yes and drops the rest. When nothing is retrieved at all, the graph also takes the web branch. The graph runs once, with no loop back to retrieval.</p>
+
+        <h3>Trace the export question through the graph</h3>
+        <p>The module's lab runs this graph on the handbook with TF-IDF retrieval and a stand-in grader that agrees with the golden labels. Follow <em>Can I export my data after I cancel my plan?</em> at <code>k = 5</code>:</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Retrieve five chunks</h4>
+            <p>Node <code>retrieve</code> returns retention 0.372, export 0.369, cancel 0.261, refund-window 0.087 and sizing 0.069. LLM calls so far: <strong>0</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Grade each chunk</h4>
+            <p>Node <code>grade_documents</code> grades retention and export yes. The other three are dropped. LLM calls so far: <strong>5</strong>, one per chunk.</p>
+          </div>
+          <div class="step">
+            <h4>Apply the majority rule</h4>
+            <p>2 of 5 is 0.40, not more than half, so the graph takes the web branch. Both evidence chunks are already kept. LLM calls so far: <strong>5</strong>.</p>
+            <p class="small muted"><strong>Interview signal:</strong> this is the moment to point at. The grader was right on every chunk, and the route is still wrong.</p>
+          </div>
+          <div class="step">
+            <h4>Rewrite and search the web</h4>
+            <p>Nodes <code>rewrite_query</code> and <code>web_search</code> run. The context now holds the two kept chunks plus up to six web pages nobody graded. LLM calls so far: <strong>6</strong>, plus one search.</p>
+          </div>
+          <div class="step">
+            <h4>Generate</h4>
+            <p>Node <code>generate_answer</code> writes an answer from the right chunks and someone else's pages. Total: <strong>7 LLM calls plus one search</strong>.</p>
+          </div>
+        </div>
+        <div class="callout blue">
+          <span class="lbl">Call count</span>
+          <p>CRAG graph calls = one grade per retrieved chunk + 1 rewrite if it falls back + 1 generation. The web search is a tool call on top. At <code>k = 3</code> the same question passes and costs 4 calls.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Implementation B: three verdicts and knowledge refinement</h2></div>
+        <p>The function variant keeps all three of the paper's verdicts, because a score has room for a band between two thresholds. The verdicts form a short chain of decisions on the best score:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 236" role="img" aria-label="The function variant's verdicts: if the best score is above 0.7 the verdict is Correct and the best document is used as is; otherwise if it is below 0.3 the verdict is Incorrect and refined web results are used; otherwise the verdict is Ambiguous and the refined document plus refined web results are used">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="88" width="150" height="50" rx="8" class="dg-node"/>
+            <text x="81" y="109" text-anchor="middle" class="dg-label">best score</text>
+            <text x="81" y="126" text-anchor="middle" class="dg-label">0 to 1 per chunk</text>
+            <line x1="156" y1="113" x2="176" y2="113" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <polygon points="260,62 340,113 260,164 180,113" class="dg-nodeB"/>
+            <text x="260" y="109" text-anchor="middle" class="dg-label" fill="#0B7A5C">best score</text>
+            <text x="260" y="126" text-anchor="middle" class="dg-label" fill="#0B7A5C">above 0.7?</text>
+            <line x1="340" y1="113" x2="396" y2="113" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="368" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">no</text>
+            <polygon points="480,62 560,113 480,164 400,113" class="dg-nodeB"/>
+            <text x="480" y="117" text-anchor="middle" class="dg-label" fill="#0B7A5C">below 0.3?</text>
+            <path d="M 260 62 L 260 36 L 636 36" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="282" y="30" class="dg-label" fill="#0B7A5C">yes</text>
+            <line x1="560" y1="113" x2="636" y2="113" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="598" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <path d="M 480 164 L 480 196 L 636 196" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="500" y="186" class="dg-label" fill="#0B7A5C">no</text>
+            <rect x="640" y="10" width="274" height="54" rx="8" class="dg-node"/>
+            <text x="777" y="32" text-anchor="middle" class="dg-label">Correct</text>
+            <text x="777" y="50" text-anchor="middle" class="dg-label">best document as is</text>
+            <rect x="640" y="86" width="274" height="54" rx="8" class="dg-node"/>
+            <text x="777" y="108" text-anchor="middle" class="dg-label">Incorrect</text>
+            <text x="777" y="126" text-anchor="middle" class="dg-label">refined web results</text>
+            <rect x="640" y="162" width="274" height="68" rx="8" class="dg-node"/>
+            <text x="777" y="183" text-anchor="middle" class="dg-label">Ambiguous</text>
+            <text x="777" y="200" text-anchor="middle" class="dg-label">refined document</text>
+            <text x="777" y="217" text-anchor="middle" class="dg-label">plus refined web</text>
+          </svg>
+          <figcaption>The function variant's three verdicts as a chain of thresholds on the best score.</figcaption>
+        </figure>
+
+        <h3>Knowledge refinement</h3>
+        <p>Retrieval returns whole chunks, and a chunk can mix the sentence that answers the question with sentences that do not. <strong>Knowledge refinement cuts the context down to the parts that answer the question before generation.</strong> The paper does it with decompose-then-recompose:</p>
+        <div class="steps">
+          <div class="step"><h4>Split each retrieved document into short strips</h4><p>A strip is a sentence or two, small enough to judge on its own.</p></div>
+          <div class="step"><h4>Score each strip with the evaluator</h4><p>The same check that judged documents now judges strips.</p></div>
+          <div class="step"><h4>Drop the low scorers and join the rest</h4><p>What survives becomes the context the generator reads.</p></div>
+        </div>
+        <p>The function variant uses a simpler version. Its refinement step sends one document to the LLM with the prompt “Extract the key information from the following document in bullet points” and returns the bullets. Where it runs depends on the verdict:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Verdict</th><th>Best score</th><th>Context sent to the generator</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Correct</strong></td><td class="num">above 0.7</td><td>The best retrieved document, as is</td></tr>
+            <tr><td><strong>Incorrect</strong></td><td class="num">below 0.3</td><td>Refined bullets from the web results</td></tr>
+            <tr><td><strong>Ambiguous</strong></td><td class="num">0.3 to 0.7</td><td>Refined bullets from the best document, plus refined web results</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The LangGraph graph has no refinement step. It filters at chunk level, keeping only chunks graded yes, and passes web pages as full text. A fallback can put six whole pages into the prompt. The lesson calls that <strong>context flood</strong>: the evaluator removes bad chunks from the index, then the fallback adds pages nobody graded.</p>
+
+        <h3>Strips on the export question</h3>
+        <p>At <code>k = 3</code> the retriever returns <code>retention</code>, <code>export</code> and <code>cancel</code>. Chunk-level filtering keeps the first two whole. Strip-level refinement would go one step further, as this hand-written illustration shows:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Strip</th><th>Keep?</th></tr></thead>
+          <tbody>
+            <tr><td><code>retention</code>: After a plan is cancelled, its data is kept for 30 days and then permanently deleted.</td><td>Yes, it answers “after I cancel”</td></tr>
+            <tr><td><code>retention</code>: Export it before that window closes.</td><td>Yes</td></tr>
+            <tr><td><code>export</code>: Export your data at any time from Settings, then Data.</td><td>Yes, it says how</td></tr>
+            <tr><td><code>export</code>: Exports include databases, object storage and server snapshots.</td><td>Borderline, it answers a different question</td></tr>
+            <tr><td><code>cancel</code>: You can cancel any plan from the Billing page.</td><td>No</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">Illustrative, written by hand, not a measured output.</p>
+        <div class="callout">
+          <span class="lbl">Two costs of refinement</span>
+          <p>It adds one LLM call per document it rewrites, and an LLM that rewrites evidence can also change it. The lesson calls the second one <strong>rewritten evidence</strong>: a bullet that reads well and no longer says what the chunk said. Keep the original chunk id beside each bullet so the answer can still cite its source and a reviewer can compare the bullet with the text.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Where the majority rule breaks, and where evidence can come from</h2></div>
+        <p>The graph's rule is a fraction of the retrieved set. Hold the number of relevant chunks fixed and vary how many were retrieved:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Retrieved</th><th>Graded relevant</th><th>Fraction</th><th>Route</th></tr></thead>
+          <tbody>
+            <tr><td class="num">3</td><td class="num">2</td><td class="num">0.67</td><td>generate</td></tr>
+            <tr><td class="num">5</td><td class="num">2</td><td class="num">0.40</td><td>web search</td></tr>
+            <tr><td class="num">1</td><td class="num">1</td><td class="num">1.00</td><td>generate</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Every Larkspur golden question has two evidence chunks. A perfect grader keeps those two, and 2 of <code>k</code> is more than half only when <code>k</code> is 3 or less. The lab's grader agrees with the golden labels, so each case below is a routing effect, not a grader mistake:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Case</th><th>Question, <code>k</code></th><th>Chunks kept</th><th>Route</th><th>LLM calls</th></tr></thead>
+          <tbody>
+            <tr><td>Normal pass</td><td><em>Can I export my data after I cancel my plan?</em>, 3</td><td><code>retention</code>, <code>export</code></td><td>generate</td><td class="num">4</td></tr>
+            <tr><td><strong>Diluted majority</strong></td><td>Same question, 5</td><td><code>retention</code>, <code>export</code></td><td>web search</td><td class="num">7 + search</td></tr>
+            <tr><td><strong>Thin pass</strong></td><td>Same question, 1</td><td><code>retention</code></td><td>generate</td><td class="num">2</td></tr>
+            <tr><td><strong>Wrong fix</strong></td><td><em>What happens if my server goes down?</em>, 3</td><td>none of <code>reboot</code>, <code>sizing</code>, <code>export</code></td><td>web search</td><td class="num">5 + search</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Diluted majority</div>
+            <span class="k">Risk</span>
+            <p class="small">Extra low-ranked chunks lower the fraction, so CRAG falls back with both evidence chunks in hand. The threshold moves with <code>k</code>.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Retune the fraction whenever <code>k</code> changes.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Run the export question at <code>k = 3</code> and <code>k = 5</code> and compare the routes.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Thin pass</div>
+            <span class="k">Risk</span>
+            <p class="small">One relevant chunk out of one passes, and CRAG answers without the <code>export</code> chunk that says how to export.</p>
+            <div class="row"><span class="k ctl">Source limitation</span>
+            <p class="small">The evaluator grades chunks, not whether the set is complete.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Log the chunks kept beside the golden evidence for each question.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Wrong fix</div>
+            <span class="k">Risk</span>
+            <p class="small">The grader rightly rejects all three outage chunks, and CRAG searches the web for a private handbook's outage policy.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The answer was in the corpus under the words “outage” and “availability”. Retry inside the index for a private corpus.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Read the route: which chunks came back, how each was graded, whether the web branch fired.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Key distinction</span>
+          <p>The evaluator says whether the context is good enough. It says nothing about where better context lives, and the fallback is a separate design choice.</p>
+        </div>
+
+        <h3>Where missing evidence may come from</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Fallback</th><th>Suits</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Web search</strong></td><td>A corpus of public facts that go stale, such as the research papers the CRAG graph indexes.</td></tr>
+            <tr><td><strong>Rewrite and retry inside the index</strong></td><td>A miss caused by wording, like the outage question (T6.2 rewriting, the T9.1 retry loop).</td></tr>
+            <tr><td><strong>Refusal</strong></td><td>A question the corpus cannot answer, where any answer would be invented.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The lesson adds an alternative design: keep the evaluator, and replace the web branch with a bounded retry against the index. If enough chunks pass, generate. If not and rewrites are left, rewrite toward handbook words and retrieve again. When no rewrites are left, refuse and hand off to support.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question the evaluator rightly rejects</th><th>Web search</th><th>Retry, then refuse</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Outage</strong> (missed on wording)</td><td>The search cannot see the handbook, so the answer can quote another provider's availability guarantee.</td><td>A rewrite using “outage” and “availability” retrieves <code>sla</code> at 0.470 in the T9.1 lab, and the answer comes from Larkspur's own guarantee.</td></tr>
+            <tr><td><strong>GPU servers</strong> (not in the handbook)</td><td>The search can return another provider's GPU plans, which the generator may present as Larkspur's.</td><td>No rewrite finds a GPU policy, and the loop ends in a refusal and a handoff to support.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">With web search, both answers come from pages nobody graded. With retry, each extra round costs a rewrite and another round of grades.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Grade before the generator reads.</b> One judgment per retrieved chunk, with the chunks graded no dropped, turns blind generation into a checked step.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Retune the fraction with <code>k</code>.</b> A majority rule over the retrieved set changes meaning when <code>k</code> changes. At <code>k = 5</code> two good chunks are no longer a majority.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Match the fallback to the corpus.</b> For a private handbook, replace the web branch or guard it so it runs only for questions about public facts.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>End an unanswerable question in a refusal.</b> A bounded retry inside the index finds wording misses, and a refusal stops the rest from being invented.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Carry the chunk id with every refined bullet.</b> Refinement saves context, and the id keeps the answer citable and the bullet checkable against its source.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Log every route.</b> Record the chunks graded, the chunks kept and the branch taken, so a wrong answer can be read from its route.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failure</h4><p>Blind generation: the baseline answers from whatever retrieval returned, with no check.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Add the evaluator</h4><p>Judge the retrieved documents before generation, with three verdicts in the paper and one LLM call per judgment here.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Show the routing rule</h4><p>Generate when more than half the chunks pass, and point out that the threshold moves with <code>k</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Choose the fallback separately</h4><p>Web for public facts that go stale, retry inside the index for wording misses, refusal for what the corpus cannot answer.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Trim the context</h4><p>Refine to strips or bullets when chunks mix answers with noise, with the chunk id beside each bullet.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Debug from the route</h4><p>When a CRAG answer is wrong, read the route before the prompt.</p></div>
+        </div>
+
+        <h3>Two questions that settle the design</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question about your corpus</th><th>If yes</th><th>If no</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Can the answer live outside your corpus?</strong></td><td>A web fallback is worth having</td><td>Retry inside the index, then refuse</td></tr>
+            <tr><td><strong>Do retrieved chunks mix answers with noise?</strong></td><td>Refine to strips or bullets, with chunk ids</td><td>Chunk-level filtering is enough</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Interview tip</span>
+          <p>When a CRAG answer is wrong, read the route before the prompt. Which chunks came back, how each was graded and whether the web branch fired usually explain the answer.</p>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The module's notebook graph is the web design: majority rule, Tavily fallback, no loop and no refinement step. The function variant adds the three verdicts and bullet refinement. The lab's grader is a stand-in that agrees with the golden labels, so a real grader makes mistakes these cases do not. The notebook's graph indexes research papers, where a web fallback can help; the Larkspur cases test the same routing on a private corpus. The strip table is written by hand, and the retry-then-refuse design is an addition, not the notebook's graph. Propose it as your extension.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Agentic corrective RAG in LangGraph</h4>
+            <p class="small muted">The CRAG graph: Chroma retrieval, a yes-or-no grader, the majority rule and the Tavily web fallback.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/mandatory/notebook/01a_agentic_corrective_rag_langgraph.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/mandatory/notebook/01a_agentic_corrective_rag_langgraph.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>CRAG with plain functions</h4>
+            <p class="small muted">The function variant: a 0 to 1 relevance score, three verdicts and refinement into bullet points.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/optional/notebook/01b_crag_rag_techniques.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m29_crag_and_self_rag/optional/notebook/01b_crag_rag_techniques.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Both notebooks make live LLM calls against your API keys. The mandatory notebook's fallback also runs live Tavily searches against your quota.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with five lines</h2>
+          <ol>
+            <li>CRAG grades the retrieved chunks before generation and falls back to a rewritten web search when too few pass.</li>
+            <li>It grades chunks, not answers, so a passing set can still miss the evidence, and a fraction-based rule moves with <code>k</code>.</li>
+            <li>A web fallback suits public facts that go stale. For a private handbook, retry inside the index and then refuse, because the web cannot see your documents.</li>
+            <li>Knowledge refinement cuts chunks down to the parts that answer the question. An LLM that rewrites evidence can also change it, so carry the source chunk id with every bullet.</li>
+            <li>Log the chunks graded, the chunks kept and the branch taken for every question.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the LangGraph CRAG graph fall back to web search more often as k grows, even with a perfect grader?</summary>
+          <div class="a"><p>Its rule is a fraction: generate only when more than half of the retrieved chunks are graded relevant. Every golden question has two evidence chunks, and 2 of <code>k</code> is more than half only when <code>k</code> is 3 or less. At <code>k = 5</code> the export question keeps both evidence chunks and still falls back, spending 7 calls plus a web search instead of 4.</p></div>
+        </details>
+        <details>
+          <summary>On the outage question, retrieval returns the reboot, sizing and export chunks, and the grader rightly rejects all three. What does CRAG do next, and what should it have done?</summary>
+          <div class="a"><p>It searches the web for a private handbook's outage policy, which the web cannot see. The answer was in the corpus all along, under the words “outage” and “availability”. A rewrite and retry against the index (T6.2, T9.1) would have found it, so for a private handbook, retry inside the index and then refuse.</p></div>
+        </details>
+        <details>
+          <summary>You add knowledge refinement that rewrites each retrieved document into bullet points. What does it cost, and how do you keep answers citable?</summary>
+          <div class="a"><p>It costs one more LLM call per document it rewrites, and an LLM that rewrites evidence can also change it. Keep the original chunk id beside each bullet so the answer can still cite its source and a reviewer can check the bullet against the chunk.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Corrective RAG in LangGraph with web-search fallback · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

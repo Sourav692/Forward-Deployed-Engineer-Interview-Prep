@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trimming, windowing and summary memory — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How to bound a long chat: token trimming, windows and running summaries compared on early-fact recall, extra calls and storage: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">The Memory Layer</span><span class="c-mid">/</span><span>T10.1</span><span class="c-mid">Short-Term Memory &amp; Conversation State</span><span class="c-sm">/</span><span class="c-sm">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T10.1 · Lesson 3</div>
+    <h1>Trimming, windowing and summary memory</h1>
+    <p class="standfirst">Bounding a long chat means choosing between dropping early facts for free and keeping them compressed for an extra call per fold. This guide covers token trimming and windows, the running summary and what it costs, the four bounds on one billing ticket, and how to pick a bound in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T10 The Memory Layer</b></span>
+      <span>Module <b>T10.1 Short-Term Memory &amp; Conversation State</b></span>
+      <span>Based on the <b>LangChain short-term memory</b> docs</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The oldest messages often set the context, which makes them <em>the worst ones to drop first</em>. Trims and windows drop them for free; a running summary keeps them, compressed, for <em>one extra call per fold</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Drop or summarise</a>
+      <a href="#s3"><span class="n">03</span> Trimming and windows</a>
+      <a href="#s4"><span class="n">04</span> Summary memory</a>
+      <a href="#s5"><span class="n">05</span> One ticket, four bounds</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a plan that falls out of the window</h2></div>
+        <p>Lesson 2 of T10.1 gave every customer a history that survives a restart. Every stored message still goes back to the model on every turn, and lesson 1 showed that turn N sends 2N − 1 of them.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur billing ticket. On turn 1 the customer says they are on the annual Team plan. Turns 2 to 4 discuss a duplicate charge. On turn 5 they ask <em>Which plan am I on, and can I get the refund on that plan?</em> An assistant that keeps only the last two exchanges sends turns 3 and 4 and has lost the plan.</p>
+        </div>
+        <p>The oldest messages are often the ones that set the context: the plan, the region, the account the ticket is about. That makes them the worst ones to drop first, and the lesson compares three ways to bound the history by what each does to them.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A support chat grows without limit, and its first turn holds the facts later answers depend on. How do you bound what reaches the model without losing those facts, and what does each option cost?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Drop the oldest, or summarise them</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Drop: trim by tokens or keep a window</h3>
+            <ul>
+              <li><code>trim_messages</code> keeps the newest messages that fit a token budget, on the way to the model.</li>
+              <li>A window of <code>k</code> exchanges keeps the last <code>2k</code> messages in storage.</li>
+              <li>No extra LLM calls.</li>
+              <li>Neither keeps early facts.</li>
+            </ul>
+            <p class="fitline">Fits: <b>early turns do not matter</b> to later answers.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Summarise: a running summary plus recent turns</h3>
+            <ul>
+              <li>A second LLM call folds old exchanges into a short running summary.</li>
+              <li>The most recent messages stay word for word.</li>
+              <li>One extra call per fold.</li>
+              <li>Keeps early facts, compressed; exact wording does not survive.</li>
+            </ul>
+            <p class="fitline">Fits: <b>early facts decide later answers</b> in long chats.</p>
+          </div>
+        </div>
+        <h3>Four ways to decide what reaches the model</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Strategy</th><th>What the model receives</th><th>Keeps early facts</th><th>Extra LLM calls</th><th>Stored history</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Keep everything</strong></td><td>Every message</td><td>Yes</td><td>None</td><td>Grows forever</td></tr>
+            <tr><td><strong>Trim by tokens</strong> (<code>trim_messages</code>)</td><td>Newest messages within the budget</td><td>No</td><td>None</td><td>Complete; only the prompt is cut</td></tr>
+            <tr><td><strong>Window of <code>k</code> exchanges</strong></td><td>Last <code>2k</code> messages</td><td>No</td><td>None</td><td>Only the window</td></tr>
+            <tr><td><strong>Running summary</strong></td><td>Summary plus recent messages</td><td>Yes, compressed</td><td>One per fold</td><td>Summary plus recent</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Wrap a trimming chain in <code>RunnableWithMessageHistory</code> and the store keeps the full history while the model sees only the trimmed part. That split between what is stored and what is sent is the question lesson 6 of T10.1 asks of a LangGraph thread.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: trimming by tokens and windowing the store</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="Two ways to drop old messages. Trimming: the stored history keeps every message and trim_messages cuts only the copy sent to the model to the newest messages within the token budget. Windowing: each new exchange is appended, then all but the last 2k messages are deleted from storage before the model reads the last k exchanges">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <text x="10" y="53" class="dg-label" fill="#2F4BD8">trim</text>
+            <rect x="80" y="20" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="180" y="44" text-anchor="middle" class="dg-label">stored history:</text>
+            <text x="180" y="62" text-anchor="middle" class="dg-label">every message</text>
+            <line x1="280" y1="48" x2="316" y2="48" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="320" y="20" width="230" height="56" rx="8" class="dg-nodeA"/>
+            <text x="435" y="44" text-anchor="middle" class="dg-label" fill="#2F4BD8">trim_messages: newest</text>
+            <text x="435" y="62" text-anchor="middle" class="dg-label" fill="#2F4BD8">that fit the budget</text>
+            <line x1="550" y1="48" x2="586" y2="48" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="590" y="20" width="110" height="56" rx="8" class="dg-node"/>
+            <text x="645" y="53" text-anchor="middle" class="dg-label">model</text>
+            <text x="720" y="44" class="dg-label" fill="#8A90A0">store keeps all;</text>
+            <text x="720" y="62" class="dg-label" fill="#8A90A0">only the copy is cut</text>
+
+            <text x="10" y="153" class="dg-label" fill="#2F4BD8">window</text>
+            <rect x="80" y="120" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="155" y="144" text-anchor="middle" class="dg-label">new</text>
+            <text x="155" y="162" text-anchor="middle" class="dg-label">exchange</text>
+            <line x1="230" y1="148" x2="266" y2="148" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="270" y="120" width="230" height="56" rx="8" class="dg-nodeA"/>
+            <text x="385" y="144" text-anchor="middle" class="dg-label" fill="#2F4BD8">append, then delete</text>
+            <text x="385" y="162" text-anchor="middle" class="dg-label" fill="#2F4BD8">all but the last 2k</text>
+            <line x1="500" y1="148" x2="536" y2="148" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="540" y="120" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="625" y="144" text-anchor="middle" class="dg-label">stored history:</text>
+            <text x="625" y="162" text-anchor="middle" class="dg-label">last k exchanges</text>
+            <line x1="710" y1="148" x2="746" y2="148" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="750" y="120" width="110" height="56" rx="8" class="dg-node"/>
+            <text x="805" y="153" text-anchor="middle" class="dg-label">model</text>
+          </svg>
+          <figcaption>Trimming cuts only the copy sent to the model. A window deletes the old messages from storage.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Trim the copy to a token budget</h4>
+            <p>The notebook's settings keep the newest messages that fit, always keep the system message, never cut a message in half, and make the kept part start on a user message so it reads as a conversation. It runs locally; the model object serves only as the token counter.</p>
+          </div>
+          <div class="step">
+            <h4>Watch the question push history out</h4>
+            <p>Adding a question costs the trimmer one more exchange: a longer question pushes more history out. When the fact a question asks about is outside the budget, nothing errors, and the model either says it does not know or guesses. The lesson calls this <strong>silent truncation</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Or window the store itself</h4>
+            <p>The notebook's windowed history keeps only the last <code>k = 2</code> exchanges and deletes the rest as new messages arrive. The deleted messages are gone from storage, not only from the prompt.</p>
+          </div>
+        </div>
+
+        <h3>The notebook's trimmer on Bob's chat</h3>
+        <p>The chat has eleven messages, starting with a system message and <em>hi! I'm bob</em>, then vanilla ice cream, <em>whats 2 + 2</em>, <em>thanks</em> and <em>having fun?</em>. With <code>gpt-4o-mini</code>'s counter in <code>langchain-openai</code> 1.7.3 the whole list counts 80 tokens. Trimmed to 45:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Input</th><th>Budget</th><th>Kept</th><th>Kept messages</th><th>Lost facts</th></tr></thead>
+          <tbody>
+            <tr><td>The 11-message chat (80 tokens)</td><td class="num">45</td><td>5 messages, 36 tokens</td><td>System, <em>thanks</em>, <em>no problem!</em>, <em>having fun?</em>, <em>yes!</em></td><td>Bob's name, vanilla ice cream, the sum</td></tr>
+            <tr><td>The chat + <em>What ice cream do I like?</em></td><td class="num">45</td><td>4 of 12</td><td>System, <em>having fun?</em>, <em>yes!</em>, the question</td><td>The answer to the question</td></tr>
+            <tr><td>The chat + <em>What math problem did I ask?</em></td><td class="num">45</td><td>4 of 12</td><td>System, <em>having fun?</em>, <em>yes!</em>, the question</td><td>The answer to the question</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Run in the scratchpad, counting only, with no model call. Another token counter gives other cuts.</p>
+
+        <h3>A two-exchange window</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>After the user says</th><th>Window holds (user side)</th></tr></thead>
+          <tbody>
+            <tr><td>My name is Paulo</td><td>Paulo</td></tr>
+            <tr><td>I live in Seattle</td><td>Paulo, Seattle</td></tr>
+            <tr><td>I work as an AI engineer</td><td>Seattle, AI engineer</td></tr>
+            <tr><td>I have 2 cats</td><td>AI engineer, 2 cats</td></tr>
+            <tr><td>What do you remember about me?</td><td>Answered from the job and the cats only</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The name and the city slide out before the question arrives.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: summary memory</h2></div>
+        <p><strong>Summary memory keeps a short running summary of the older turns, written by a second LLM call, plus the most recent messages word for word.</strong> Old exchanges are compressed instead of dropped, which keeps facts like the plan within reach of the model.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="One turn of summary memory: answer from the running summary, the recent messages and the question; append the exchange to the recent list; if there are more than 4 recent messages, fold the oldest exchange into the summary with one extra LLM call; the updated summary feeds the next turn's system prompt">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="30" width="90" height="56" rx="8" class="dg-node"/>
+            <text x="55" y="63" text-anchor="middle" class="dg-label">turn N</text>
+            <line x1="100" y1="58" x2="126" y2="58" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="130" y="30" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="230" y="54" text-anchor="middle" class="dg-label" fill="#0B7A5C">answer from summary,</text>
+            <text x="230" y="72" text-anchor="middle" class="dg-label" fill="#0B7A5C">recent and question</text>
+            <line x1="330" y1="58" x2="356" y2="58" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="360" y="30" width="190" height="56" rx="8" class="dg-nodeB"/>
+            <text x="455" y="54" text-anchor="middle" class="dg-label" fill="#0B7A5C">append exchange</text>
+            <text x="455" y="72" text-anchor="middle" class="dg-label" fill="#0B7A5C">to the recent list</text>
+            <line x1="550" y1="58" x2="576" y2="58" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="580" y="22" width="190" height="72" rx="8" class="dg-warn"/>
+            <text x="675" y="46" text-anchor="middle" class="dg-label" fill="#9A4A0A">more than 4</text>
+            <text x="675" y="64" text-anchor="middle" class="dg-label" fill="#9A4A0A">recent messages?</text>
+            <text x="675" y="82" text-anchor="middle" class="dg-label" fill="#9A4A0A">MAX_RECENT = 4</text>
+            <line x1="770" y1="58" x2="806" y2="58" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="788" y="50" text-anchor="middle" class="dg-label" fill="#8A90A0">no</text>
+            <rect x="810" y="30" width="100" height="56" rx="8" class="dg-node"/>
+            <text x="860" y="54" text-anchor="middle" class="dg-label">next</text>
+            <text x="860" y="72" text-anchor="middle" class="dg-label">turn</text>
+            <!-- fold -->
+            <line x1="675" y1="94" x2="675" y2="150" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="684" y="126" class="dg-label" fill="#0B7A5C">yes</text>
+            <rect x="560" y="154" width="230" height="72" rx="8" class="dg-nodeB"/>
+            <text x="675" y="178" text-anchor="middle" class="dg-label" fill="#0B7A5C">fold oldest exchange</text>
+            <text x="675" y="196" text-anchor="middle" class="dg-label" fill="#0B7A5C">into the summary</text>
+            <text x="675" y="214" text-anchor="middle" class="dg-label" fill="#0B7A5C">one extra LLM call</text>
+            <line x1="790" y1="190" x2="860" y2="190" stroke="#8A90A0" stroke-width="1.5"/>
+            <line x1="860" y1="190" x2="860" y2="90" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <line x1="560" y1="190" x2="364" y2="190" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrD)"/>
+            <text x="462" y="180" text-anchor="middle" class="dg-label" fill="#0B7A5C">updated summary</text>
+            <rect x="130" y="162" width="230" height="56" rx="8" class="dg-node"/>
+            <text x="245" y="186" text-anchor="middle" class="dg-label">running summary in</text>
+            <text x="245" y="204" text-anchor="middle" class="dg-label">the system prompt</text>
+            <line x1="230" y1="162" x2="230" y2="90" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+          </svg>
+          <figcaption>One turn of summary memory. The fold runs after the answer, and the next turn starts from the updated summary.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Answer from the summary, the recent messages and the question</h4>
+            <p>The notebook keeps the last <code>MAX_RECENT = 4</code> messages, two exchanges, verbatim. The running summary sits in the system prompt.</p>
+          </div>
+          <div class="step">
+            <h4>Append the exchange to the recent list</h4>
+            <p>After each answer, the human message and the reply join the recent list.</p>
+          </div>
+          <div class="step">
+            <h4>Fold when the list passes four messages</h4>
+            <p>The oldest exchange goes to a summariser chain together with the current summary, and the updated summary replaces the old one in the system prompt.</p>
+            <p class="small muted"><strong>Where it lives now:</strong> lesson 6 of T10.1 builds the same idea as a LangGraph node, and agents built with <code>create_agent</code> get it ready-made as <code>SummarizationMiddleware</code>.</p>
+          </div>
+        </div>
+
+        <h3>The five-turn ticket through summary memory</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Turn</th><th>Prompt holds</th><th>Recent list after</th><th>Summary covers</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1</strong> The plan</td><td>The question only</td><td>2 messages. No fold.</td><td>Nothing</td></tr>
+            <tr><td><strong>2</strong> The duplicate charge</td><td>2 recent messages and the question</td><td>4 messages. No fold.</td><td>Nothing</td></tr>
+            <tr><td><strong>3</strong> First fold</td><td>4 recent messages and the question</td><td>6, folded to 4. The summariser runs.</td><td>Turn 1</td></tr>
+            <tr><td><strong>4</strong> Second fold</td><td>The summary, 4 recent messages and the question</td><td>6, folded to 4</td><td>Turns 1 and 2</td></tr>
+            <tr><td><strong>5</strong> The plan question</td><td>The summary (turns 1 and 2) and turns 3 and 4 word for word: exactly what a two-exchange window would send, plus the summary</td><td>6, folded to 4. Three folds in five turns.</td><td>Turns 1 to 3. The plan reaches the model only through the summary.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The notebook runs the same loop with a user who gives their name, city, job and cats, then asks for everything they said. The final answer can list the first-turn facts because they survived the folds.</p>
+
+        <h3>What the summary costs</h3>
+        <ul>
+          <li><strong>Extra calls.</strong> Each fold is one more LLM call. On a short chat that never passes the threshold, or barely does, summary memory costs about as much as keeping everything.</li>
+          <li><strong>Lossy compression.</strong> Names and decisions survive; exact wording does not, and a summariser can drop a fact you needed. The lesson calls this <strong>summary drift</strong>: the memory still sounds confident after the detail has gone.</li>
+          <li><strong>Slow growth.</strong> The summary gets a little longer with every fold. The prompt stays bounded only while the summariser keeps it short.</li>
+        </ul>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>One ticket, four bounds, and the failure cases</h2></div>
+        <p>Each bound applied to turn 5 of the billing ticket, where the customer asks for the plan given in turn 1. This is an illustration: the trim row assumes a budget that fits two exchanges.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Bound</th><th>Model receives</th><th>Plan answered?</th><th>Extra calls</th><th>Stored</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Keep everything</strong></td><td>All four earlier exchanges and the question, 9 messages</td><td>Yes, from turn 1 word for word</td><td>None</td><td>All 10 messages after the reply</td></tr>
+            <tr><td><strong>Trim by tokens</strong></td><td>Turns 3 and 4 and the question</td><td>No: silent truncation</td><td>None</td><td>Every message; a larger budget could still reach the plan</td></tr>
+            <tr><td><strong>Window of two exchanges</strong></td><td>Turns 3 and 4 and the question</td><td>No</td><td>None</td><td>Only the last two exchanges; turn 1 is deleted</td></tr>
+            <tr><td><strong>Running summary</strong></td><td>The summary of turns 1 and 2, turns 3 and 4, and the question</td><td>Yes, if the summariser kept it</td><td>Two folds before this turn, a third after it</td><td>Summary plus recent</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>A bound for Larkspur tickets</h3>
+        <p>Two facts about Larkspur's tickets decide the choice. <strong>Early facts matter:</strong> plan, region and account appear in the first turn and decide later answers, so a window or a trim alone fails the turn-5 question. <strong>Most tickets are short:</strong> while a chat fits the budget, keeping everything is cheapest and loses nothing.</p>
+        <div class="callout green">
+          <span class="lbl">The rule</span>
+          <p>Keep everything up to the budget, then fold older turns into a summary, and test that the turn-1 plan still reaches the model late in a long ticket.</p>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Silent truncation</div>
+            <span class="k">Risk</span>
+            <p class="small">The fact a question asks about sits outside the token budget. Nothing errors; the model says it does not know or guesses.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Fold older turns into a summary once the chat passes the budget, instead of trimming alone.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Ask late in a long ticket for the turn-1 plan.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Summary drift</div>
+            <span class="k">Risk</span>
+            <p class="small">The summariser drops a detail you needed, and the memory still sounds confident.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep the last four messages verbatim so recent detail never depends on the summary.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check that first-turn facts such as the plan survive repeated folds.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Summary memory on short chats</div>
+            <span class="k">Risk</span>
+            <p class="small">A team adds summaries to chats that rarely pass three turns, hoping to cut cost; each fold is an extra call.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep everything while the chat fits the budget; fold only beyond it.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Count folds per ticket: three in five turns at <code>MAX_RECENT = 4</code>.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Choose the bound by which facts must survive.</b> If the first turn holds the plan, the region or the account, a window or a trim alone will lose it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the newest turns verbatim.</b> Two exchanges word for word plus a summary of the rest: at turn 5 the prompt holds exactly what a two-exchange window would send, plus the summary.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Fold after the answer.</b> The summariser runs once the reply is out, and the next turn starts from the updated summary.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Trim the copy, keep the store.</b> <code>trim_messages</code> leaves the stored history complete, so a larger budget or a different policy can still reach old turns.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Trim without splitting messages.</b> Keep the system message, never cut a message in half, and start the kept part on a user message.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pin the token counter.</b> The trim's cuts depend on the counter; the notebook's numbers come from <code>gpt-4o-mini</code>'s counter in <code>langchain-openai</code> 1.7.3.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Ask which facts must survive</h4><p>Do early turns hold context, such as the plan, that later answers need?</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Ask how long chats run</h4><p>Short chats that fit the budget need no bound at all.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the free bounds</h4><p>Trim the copy by tokens, or window the store to <code>k</code> exchanges; neither keeps early facts.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the paid bound</h4><p>A running summary plus recent messages; one extra LLM call per fold, compressed and lossy.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Separate stored from sent</h4><p>A trim leaves storage complete; a window deletes from it. That decides what a later policy can recover.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Test the early fact</h4><p>Assert that the turn-1 plan still reaches the model late in a long ticket.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Requirements</strong></td><td>Typical chat length, which early facts later answers depend on, and the token budget.</td></tr>
+            <tr><td><strong>Policy</strong></td><td>Keep everything, trim, window or summarise; what each does to early facts.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Replay cost without a bound; one extra LLM call per fold with a summary; nothing extra for trims and windows.</td></tr>
+            <tr><td><strong>Storage</strong></td><td>Trim cuts only the prompt; a window deletes from the store; a summary stores summary plus recent.</td></tr>
+            <tr><td><strong>Quality</strong></td><td>Silent truncation, summary drift, and a longer question pushing more history out.</td></tr>
+            <tr><td><strong>Modern home</strong></td><td>A LangGraph summarisation node, or <code>SummarizationMiddleware</code> with <code>create_agent</code>.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The trimmer table comes from one token counter, run in the scratchpad with no model call; another counter cuts elsewhere. The fold counts and the window contents follow from the notebook's loop and window class; the model's answers and the summaries' wording were not run. The Larkspur ticket and the four-bound comparison are illustrations, and the trim row assumes a budget that fits two exchanges. Measured summary quality or per-fold cost in tokens are extensions to <em>propose</em>, not results the lesson reports.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Trimming, windowing and summary</h4>
+            <p class="small muted"><code>trim_messages</code> on Bob's chat, a window with <code>k = 2</code>, and summary memory with <code>MAX_RECENT = 4</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/03a_trimming_windowing_and_summary.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/mandatory/notebook/03a_trimming_windowing_and_summary.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Windows and token trims drop the oldest messages, which often set the context, such as the customer's plan. Summary memory folds old exchanges into a running summary and keeps the last few messages word for word.</li>
+            <li>Each fold is an extra LLM call and keeps names and decisions but not exact wording. On a short chat, summary memory costs as much as keeping everything.</li>
+            <li><code>trim_messages</code> cuts only the prompt and leaves the stored history complete, while a window of <code>k</code> exchanges keeps only the last <code>2k</code> messages in storage. Neither keeps early facts.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>On turn 5 of the Larkspur billing ticket, the customer asks for the plan they gave in turn 1. Why can summary memory answer when a two-exchange window cannot?</summary>
+          <div class="a"><p>A window drops the oldest messages, so it holds only turns 3 and 4 and the plan is gone. Summary memory folds old exchanges into a running summary instead of dropping them, and turn 1's plan survives there. The model sees the summary, the last four messages and the question.</p></div>
+        </details>
+        <details>
+          <summary>The notebook's eleven-message chat counts 80 tokens. With a 45-token trim_messages budget, what does the model keep, and can it say which ice cream Bob likes?</summary>
+          <div class="a"><p>It keeps five messages (36 tokens): the system message and the last two exchanges. Bob's name and his vanilla ice cream fall outside the budget, so it cannot answer. Those counts depend on the token counter; another counter gives other cuts.</p></div>
+        </details>
+        <details>
+          <summary>A team adds summary memory to a support bot whose chats rarely pass three turns, hoping to cut cost. Is that a good choice?</summary>
+          <div class="a"><p>No. Each fold is an extra LLM call, so on a short chat summary memory is no cheaper than keeping everything, and it is lossy: exact wording does not survive and a summariser can drop a fact you needed. Keep everything while the chat fits the budget.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Trimming, windowing and summary memory · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

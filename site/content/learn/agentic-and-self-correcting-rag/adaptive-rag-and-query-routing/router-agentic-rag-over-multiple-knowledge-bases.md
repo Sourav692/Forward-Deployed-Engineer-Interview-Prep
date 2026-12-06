@@ -13,6 +13,11 @@
 > - **Diagnose** a silent misroute, a case mismatch and a shared-filter race.
 > - **Choose** a confidence floor for an all-knowledge-base fallback, and say what it costs.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/router-agentic-rag-over-multiple-knowledge-bases.html
+title: Router agentic RAG over multiple knowledge bases
+```
+
 [T6.2](/learn/retrieval-quality-engineering/query-transformation-and-routing/query-transformation-and-routing-overview) introduced routing as one step inside a retrieval pipeline. This module moves the router to the front of the whole graph, and its decision limits everything that runs after it.
 
 A Larkspur customer writes *How long do you keep my data after I cancel?* The retention policy sits in the general knowledge base. The router reads "data", calls the ticket technical, and retrieval searches only the technical chunks. It finds the data-export chunk or nothing, and the customer gets a confident wrong answer or an apology.

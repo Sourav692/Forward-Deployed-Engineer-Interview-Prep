@@ -13,6 +13,11 @@
 > - **Compare** trimming, windowing and summarising on early-fact recall, extra calls and what is stored.
 > - **Choose** a bound for a conversation by its length and by which facts must survive.
 
+```guide
+src: /guides/rag/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory.html
+title: Trimming, windowing and summary memory
+```
+
 Lesson 2 of T10.1 gave every customer a history that survives a restart. Every stored message still goes back to the model on every turn, and lesson 1 of T10.1 showed that turn N sends 2N − 1 of them.
 
 A Larkspur billing ticket shows why the cheapest fix hurts. On turn 1 the customer says they are on the annual Team plan. Turns 2 to 4 discuss a duplicate charge. On turn 5 they ask *Which plan am I on, and can I get the refund on that plan?* An assistant that keeps only the last two exchanges sends turns 3 and 4 and has lost the plan.

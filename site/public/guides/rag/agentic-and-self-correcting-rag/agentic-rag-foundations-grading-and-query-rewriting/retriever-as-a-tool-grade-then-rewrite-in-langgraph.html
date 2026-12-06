@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retriever as a tool; grade then rewrite in LangGraph — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How an agent chooses a retriever tool, grades what comes back and rewrites the question: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.1</span><span class="c-mid">Agentic RAG Foundations: Grading &amp; Query Rewriting</span><span class="c-sm">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.1 · Lesson 1</div>
+    <h1>Retriever as a tool; grade then rewrite in LangGraph</h1>
+    <p class="standfirst">The agent decides when to search, a grader decides whether the results answer the question, and a rewrite tries again when they do not. This guide traces one refund question through that graph, shows where the grader’s verdict goes missing, and covers how to explain the design in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.1 Agentic RAG Foundations: Grading &amp; Query Rewriting</b></span>
+      <span>Built on <b>the LangGraph Graph API</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Grade whether the evidence <em>answers</em> the question, not whether it is related, and put the verdict somewhere the graph can read. A route choice alone saves nothing.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two grader placements</a>
+      <a href="#s3"><span class="n">03</span> The edge grader graph</a>
+      <a href="#s4"><span class="n">04</span> A grading node</a>
+      <a href="#s5"><span class="n">05</span> Traced runs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: answering from a near miss</h2></div>
+        <p>The one-shot RAG chain from T5.1 retrieves once and hands whatever comes back to the model. It has no step that asks whether the text answers the question, so a chunk on the right topic but the wrong fact goes straight into the answer.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur customer asks <em>How long does a refund take?</em> The handbook’s first hit, <code>refund-window</code>, says an annual plan can get a full refund within <strong>30 days</strong>. That is an eligibility window. It does not say when the money arrives, and the chain answers the wrong question confidently.</p>
+        </div>
+        <p>The lesson calls this <strong>answering from a near miss</strong>. Its fix joins the RAG chain to the tool loop from T7.1: the model chooses to search, and a grader routes the run either to generation or to a rewrite of the question.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Retrieval always returns something. How do you let an agent decide when to search, reject evidence that is related but does not answer, try a better query, and still keep a record of why the run took the path it did?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two places to put the grader</h2></div>
+        <p>Both designs run the same check: one LLM call reads retrieved text beside the question and returns a verdict. They differ in what happens to that verdict.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Grade inside the conditional edge</h3>
+            <ul>
+              <li>The routing function after <code>retrieve</code> calls the grader and returns <code>"generate"</code> or <code>"rewrite"</code>.</li>
+              <li>It grades everything the tool returned, as one message.</li>
+              <li>The verdict picks a route and is never saved to state.</li>
+              <li>Every retrieved chunk reaches generation, relevant or not.</li>
+            </ul>
+            <p class="fitline">Cost: <b>1 grader call</b> per retrieval.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Grade in a dedicated node</h3>
+            <ul>
+              <li>A node returns a state update: accepted chunks, rejected chunks, a verdict and reasons.</li>
+              <li>A small router reads that state and picks the next node.</li>
+              <li>Generation sees only accepted evidence, if it reads that field.</li>
+              <li>A checkpointer saves the state at each step boundary.</li>
+            </ul>
+            <p class="fitline">Cost: <b>k grader calls</b> per retrieval when grading per chunk.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">Placement and granularity are separate choices. Either placement can grade the batch or each chunk, and moving a call into a node adds a boundary, not an LLM call.</p>
+        <ol>
+          <li><strong>Only need a branch?</strong> An edge grader gives a compact route decision.</li>
+          <li><strong>Need to reuse the verdict, filter evidence, inspect the run or retry the step?</strong> A grading node earns its boundary.</li>
+          <li><strong>Irrelevant chunks reaching the prompt?</strong> Grade per chunk and have generation read only the accepted field.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Edge grader (this lesson)</th><th>Node grader (lesson 3 of T9.1)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Place in the graph</strong></td><td>Routing function on the edge after <code>retrieve</code></td><td>Node, followed by a separate router</td></tr>
+            <tr><td><strong>What it reads</strong></td><td>Everything the tool returned, as one message</td><td>One chunk per call</td></tr>
+            <tr><td><strong>Output schema</strong></td><td>A score field described as <code>'yes'</code> or <code>'no'</code></td><td>A relevance label (<code>RELEVANT</code> or <code>IRRELEVANT</code>) and a reasoning field</td></tr>
+            <tr><td><strong>Decision</strong></td><td>Exact match with <code>"yes"</code></td><td>Match with <code>"RELEVANT"</code> after trimming and upper-casing</td></tr>
+            <tr><td><strong>What reaches the answer</strong></td><td>Every retrieved chunk</td><td>Only the chunks that pass</td></tr>
+            <tr><td><strong>Grader calls per retrieval</strong></td><td class="num">1</td><td><code>k</code>, the chunks retrieved (2 in lesson 3)</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: the grade-then-rewrite graph</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 262" role="img" aria-label="Grade-then-rewrite graph. START leads to the agent node, the model with the retriever tool bound. With no tool call the run ends. With a tool call it goes to retrieve, a ToolNode. A conditional edge running grade_documents sends a yes to generate, which then ends, and a no to rewrite, which rewords the question. A fixed edge returns rewrite to the agent.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- START: 5 chars => 60 -->
+            <rect x="6" y="98" width="80" height="44" rx="8" class="dg-node"/>
+            <text x="46" y="124" text-anchor="middle" class="dg-label">START</text>
+            <line x1="86" y1="120" x2="116" y2="120" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- agent: "model + tool bound" 18 => 153.6 -->
+            <rect x="120" y="88" width="170" height="64" rx="8" class="dg-nodeA"/>
+            <text x="205" y="114" text-anchor="middle" class="dg-label" fill="#2F4BD8">agent</text>
+            <text x="205" y="132" text-anchor="middle" class="dg-label" fill="#2F4BD8">model + tool bound</text>
+            <!-- END above agent -->
+            <line x1="205" y1="88" x2="205" y2="50" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <text x="262" y="72" text-anchor="middle" class="dg-label">no tool call</text>
+            <rect x="165" y="6" width="80" height="40" rx="8" class="dg-node"/>
+            <text x="205" y="30" text-anchor="middle" class="dg-label">END</text>
+            <!-- agent -> retrieve -->
+            <line x1="290" y1="120" x2="366" y2="120" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="328" y="110" text-anchor="middle" class="dg-label" fill="#2F4BD8">tool call</text>
+            <!-- retrieve: "ToolNode" 8 => 81.6 -->
+            <rect x="370" y="88" width="120" height="64" rx="8" class="dg-nodeA"/>
+            <text x="430" y="114" text-anchor="middle" class="dg-label" fill="#2F4BD8">retrieve</text>
+            <text x="430" y="132" text-anchor="middle" class="dg-label" fill="#2F4BD8">ToolNode</text>
+            <line x1="490" y1="120" x2="526" y2="120" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- grader edge: "grade_documents" 15 => 132; "edge, no state" 14 -->
+            <rect x="530" y="80" width="170" height="80" rx="8" class="dg-node"/>
+            <text x="615" y="104" text-anchor="middle" class="dg-label">conditional edge</text>
+            <text x="615" y="122" text-anchor="middle" class="dg-label">grade_documents</text>
+            <text x="615" y="140" text-anchor="middle" class="dg-label">returns a node</text>
+            <!-- yes -> generate -->
+            <line x1="700" y1="104" x2="756" y2="64" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="722" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes</text>
+            <!-- generate: "then END" -->
+            <rect x="760" y="30" width="150" height="60" rx="8" class="dg-nodeA"/>
+            <text x="835" y="55" text-anchor="middle" class="dg-label" fill="#2F4BD8">generate</text>
+            <text x="835" y="73" text-anchor="middle" class="dg-label" fill="#2F4BD8">then END</text>
+            <!-- no -> rewrite -->
+            <line x1="700" y1="136" x2="756" y2="174" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <text x="722" y="172" text-anchor="middle" class="dg-label" fill="#2F4BD8">no</text>
+            <!-- rewrite: "reword question" 15 => 132 -->
+            <rect x="760" y="150" width="150" height="60" rx="8" class="dg-nodeA"/>
+            <text x="835" y="175" text-anchor="middle" class="dg-label" fill="#2F4BD8">rewrite</text>
+            <text x="835" y="193" text-anchor="middle" class="dg-label" fill="#2F4BD8">reword question</text>
+            <!-- fixed edge back to agent -->
+            <path d="M 835 210 L 835 240 L 205 240 L 205 156" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrG)"/>
+            <text x="520" y="232" text-anchor="middle" class="dg-label">fixed edge back to agent, no counter</text>
+          </svg>
+          <figcaption>Pattern A: two edges branch and the rest are fixed. The grader’s verdict only names the next node.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The model chooses the retriever tool</h4>
+            <p>The retriever becomes a tool with a name, a description and an argument schema, which is all the model knows about it. The <code>agent</code> node binds it to the model, and the model decides whether to call it and with what query. A customer who writes <em>hello</em> gets a greeting with no search.</p>
+          </div>
+          <div class="step">
+            <h4><code>tools_condition</code> routes the agent’s reply</h4>
+            <p>A conditional edge is an edge whose destination is chosen at run time: LangGraph calls a routing function on the state and the value it returns names the next node. The prebuilt <code>tools_condition</code> returns <code>"tools"</code> if the reply has a tool call, which a path map translates to <code>retrieve</code>, and otherwise the end marker.</p>
+          </div>
+          <div class="step">
+            <h4><code>grade_documents</code> routes the retrieval</h4>
+            <p>The second conditional edge returns <code>"generate"</code> or <code>"rewrite"</code>. These are node names, so no path map is needed. The grader passes a document that “contains keyword(s) or semantic meaning related to the user question”.</p>
+          </div>
+          <div class="step">
+            <h4>The rewrite goes back to the agent</h4>
+            <p>The edge from <code>rewrite</code> to <code>agent</code> is fixed. The model reads the reworded question as the newest message and decides again whether and how to search, at one more model call per round. Nothing on this path counts the trips.</p>
+          </div>
+        </div>
+
+        <h3>The two routing decisions</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>After node</th><th>Routing function</th><th>Returns</th><th>Goes to</th></tr></thead>
+          <tbody>
+            <tr><td><code>agent</code></td><td><code>tools_condition</code>, prebuilt in LangGraph</td><td><code>"tools"</code> if the last reply has a tool call, otherwise the end marker</td><td><code>retrieve</code> through a path map, or the end</td></tr>
+            <tr><td><code>retrieve</code></td><td><code>grade_documents</code></td><td><code>"generate"</code> or <code>"rewrite"</code></td><td>The node with that name, no path map</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">The invisible verdict</span>
+          <p>The edge’s return value chooses a destination. It does not save the verdict or remove an irrelevant chunk, and generation receives everything the tool returned. In this lesson’s graph the verdict is only a printed line: tracing may capture the call, but shared state and a checkpointer never see the result.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: a grading node with a bounded loop</h2></div>
+        <p>The lesson adds a node-based alternative. The grader becomes a node that writes its verdict and the accepted evidence to state, a router reads that state, and the loop gets a budget with an evidence-gap exit.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 280" role="img" aria-label="Node-based alternative. The agent sends a tool call to retrieve. A grading node records per-chunk verdicts and accepted evidence. A router in code checks for a pass first, then the budget. A pass goes to generate, which reads only accepted documents. A failure with the budget used goes to an evidence-gap reply. A failure with budget left goes to rewrite, which increments the counter and returns to the agent.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- agent: "model + tool" 12 => 110.4 -->
+            <rect x="6" y="92" width="124" height="64" rx="8" class="dg-nodeB"/>
+            <text x="68" y="118" text-anchor="middle" class="dg-label" fill="#0B7A5C">agent</text>
+            <text x="68" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">model + tool</text>
+            <line x1="130" y1="124" x2="156" y2="124" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- retrieve: "ToolNode" 8 => 81.6 -->
+            <rect x="160" y="92" width="112" height="64" rx="8" class="dg-nodeB"/>
+            <text x="216" y="118" text-anchor="middle" class="dg-label" fill="#0B7A5C">retrieve</text>
+            <text x="216" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">ToolNode</text>
+            <line x1="272" y1="124" x2="298" y2="124" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- grading node: "per-chunk verdicts" 18 => 153.6 -->
+            <rect x="302" y="84" width="180" height="80" rx="8" class="dg-nodeB"/>
+            <text x="392" y="108" text-anchor="middle" class="dg-label" fill="#0B7A5C">grading node</text>
+            <text x="392" y="126" text-anchor="middle" class="dg-label" fill="#0B7A5C">per-chunk verdicts</text>
+            <text x="392" y="144" text-anchor="middle" class="dg-label" fill="#0B7A5C">accepted evidence</text>
+            <line x1="482" y1="124" x2="508" y2="124" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- router: "router, in code" 15 => 132 -->
+            <rect x="512" y="84" width="170" height="80" rx="8" class="dg-warn"/>
+            <text x="597" y="108" text-anchor="middle" class="dg-label" fill="#9A4A0A">router, in code</text>
+            <text x="597" y="126" text-anchor="middle" class="dg-label" fill="#9A4A0A">pass first,</text>
+            <text x="597" y="144" text-anchor="middle" class="dg-label" fill="#9A4A0A">then budget</text>
+            <!-- outputs -->
+            <line x1="682" y1="104" x2="726" y2="44" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <line x1="682" y1="124" x2="726" y2="124" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#arrW)"/>
+            <line x1="682" y1="144" x2="726" y2="204" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- generate: "reads accepted docs" 19 => 160.8 -->
+            <rect x="730" y="6" width="184" height="64" rx="8" class="dg-nodeB"/>
+            <text x="822" y="24" text-anchor="middle" class="dg-label" fill="#0B7A5C">pass</text>
+            <text x="822" y="42" text-anchor="middle" class="dg-label" fill="#0B7A5C">generate</text>
+            <text x="822" y="60" text-anchor="middle" class="dg-label" fill="#0B7A5C">reads accepted docs</text>
+            <!-- gap: "fail, budget used" 17 => 146.4; "evidence-gap reply" 18 => 153.6 -->
+            <rect x="730" y="92" width="184" height="64" rx="8" class="dg-node"/>
+            <text x="822" y="118" text-anchor="middle" class="dg-label">fail, budget used</text>
+            <text x="822" y="136" text-anchor="middle" class="dg-label">evidence-gap reply</text>
+            <!-- rewrite: "fail, budget left" 17 => 146.4 -->
+            <rect x="730" y="178" width="184" height="64" rx="8" class="dg-nodeB"/>
+            <text x="822" y="196" text-anchor="middle" class="dg-label" fill="#0B7A5C">fail, budget left</text>
+            <text x="822" y="214" text-anchor="middle" class="dg-label" fill="#0B7A5C">rewrite</text>
+            <text x="822" y="232" text-anchor="middle" class="dg-label" fill="#0B7A5C">counter + 1</text>
+            <!-- loop back -->
+            <path d="M 822 242 L 822 266 L 68 266 L 68 160" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrN)"/>
+            <text x="420" y="258" text-anchor="middle" class="dg-label" fill="#0B7A5C">back to the agent with the reworded question</text>
+          </svg>
+          <figcaption>Pattern B: the verdict lives in state, and the fallback needs both a failed grade and an exhausted budget.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The node writes the verdict to state</h4>
+            <p>It returns accepted chunks, rejected chunks, a verdict and reasons as an explicit state update. With a checkpointer, that state is saved at each step boundary, so the reason for a route survives the run.</p>
+          </div>
+          <div class="step">
+            <h4>Generation reads the accepted field</h4>
+            <p>Placement alone does not filter documents or improve judgment. Generation sees only accepted evidence when you wire it to that field.</p>
+          </div>
+          <div class="step">
+            <h4>The router checks for a pass before the budget</h4>
+            <p>A pass goes to generation. A failure with budget left goes to a rewrite that increments a counter. A failure with the budget used gets a reply that explains the evidence gap.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">The loop in Pattern A has no stop</span>
+          <p>Nothing on this lesson’s <code>rewrite</code> path counts the trips. The loop ends only when the grader says yes, which never happens for a question the handbook cannot answer: the run continues until an execution limit or an error stops it. Lesson 3 of T9.1 adds a counter, persisted passing chunks, a should-generate flag and a topic check, at one graph step per retrieval.</p>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>An API retry repeats a failed call. A rewrite changes the search. Each rewrite adds an agent call, a retrieval and a grade, so budget attempts, time and model use, and test on answerable, unanswerable and near-miss questions.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Traced runs, grader contracts and failure cases</h2></div>
+
+        <h3>The refund question through one rewrite</h3>
+        <p class="muted small">From the module lab’s TF-IDF scores over the T5.1 handbook chunks. The trace is scripted, not a live run.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>Search wording</th><th>Chunks returned</th><th>Grade</th><th>Next</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td><em>How long does a refund take?</em></td><td><code>refund-window</code> (0.227), <code>reboot</code></td><td>No: eligibility, not arrival time</td><td>rewrite</td></tr>
+            <tr><td class="num">2</td><td>“business days until refunds appear”</td><td><code>refund-timing</code> (0.720), <code>support</code></td><td>Yes</td><td>generate</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The first search misses <code>refund-timing</code> because TF-IDF matches exact words: “refund” in the question, “Refunds” in the chunk. The rewrite uses the chunk’s own words. The “no” on the first grade needs a grader that tests answerability. The lesson’s own prompt, which passes related text, would approve <code>refund-window</code>, because it is about refunds.</p>
+
+        <h3>Similarity scores cannot certify an answer</h3>
+        <p>A top-k retriever returns <code>k</code> chunks for every query, whatever they score.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Query</th><th>Top chunk and score</th><th>Answers?</th></tr></thead>
+          <tbody>
+            <tr><td><em>How long does a refund take?</em></td><td><code>refund-window</code>, <span class="num">0.227</span></td><td>No</td></tr>
+            <tr><td>Its rewrite</td><td><code>refund-timing</code>, <span class="num">0.720</span></td><td>Yes</td></tr>
+            <tr><td><em>Do you offer a student discount?</em></td><td><code>billing</code> and <code>cancel</code>, both <span class="num">0.000</span></td><td>No</td></tr>
+            <tr><td>Its rewrite <em>Student discount pricing for plans</em></td><td><code>support</code> <span class="num">0.503</span>, then <code>billing</code> <span class="num">0.461</span></td><td>No</td></tr>
+            <tr><td><em>Larkspur outage availability guarantee and incident updates</em></td><td><code>sla</code> <span class="num">0.470</span>, then <code>incidents</code> <span class="num">0.253</span></td><td>Yes</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A non-answer at 0.503 outscores a real answer at 0.470. A threshold above 0.503 rejects the outage answer, and one below it lets the non-answer through, so no score threshold can replace the grader.</p>
+
+        <h3>The grader label contract</h3>
+        <p>In this lesson’s grader the score is a plain string, and the router compares it exactly with <code>"yes"</code>. Planted labels under three contracts:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Model’s label</th><th>Exact match with <code>"yes"</code></th><th>Trimmed and lower-cased</th><th>Fixed set of values</th></tr></thead>
+          <tbody>
+            <tr><td><code>yes</code></td><td>generate</td><td>generate</td><td>accepted</td></tr>
+            <tr><td><code>Yes</code></td><td><strong>rewrite</strong></td><td>generate</td><td>rejected by validation</td></tr>
+            <tr><td><code>&nbsp;yes</code> (leading space)</td><td><strong>rewrite</strong></td><td>generate</td><td>rejected by validation</td></tr>
+            <tr><td><code>maybe</code></td><td>rewrite</td><td>rewrite</td><td>rejected by validation</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The bold cells are relevant retrievals sent to rewrite. A fixed set of values is a <code>Literal</code> in Pydantic; the validation error it raises still needs a handler.</p>
+
+        <h3>One input, two placements</h3>
+        <p class="muted small">An illustrative question, <em>Can I get a refund after 30 days?</em>, over three invented snippets that are not Larkspur policy.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Document</th><th>Text</th><th>Edge grader</th><th>Grading node</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Doc 1</strong></td><td>Refunds are allowed within 30 days.</td><td>Reaches generation</td><td>Kept as supporting context</td></tr>
+            <tr><td><strong>Doc 2</strong></td><td>Shipping takes 5 to 7 business days.</td><td>Reaches generation</td><td>Rejected</td></tr>
+            <tr><td><strong>Doc 3</strong></td><td>Refunds after 30 days require manager approval.</td><td>Reaches generation</td><td>Kept as direct evidence</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Both route to <code>generate</code>, because Doc 3 answers the question. Only the node leaves a saved verdict and a filtered evidence set behind.</p>
+
+        <h3>Five failures and their guards</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Near miss approved</div>
+            <span class="k">Risk</span>
+            <p class="small">Eligibility text answers a duration question, because a “related” grader passes anything on topic.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Ask whether the chunk covers the requested fact.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Include near-miss questions like the refund one in the test set.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Capital-Y rewrite</div>
+            <span class="k">Risk</span>
+            <p class="small">The grader agreed with <code>Yes</code>, and the exact match still discarded the evidence.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Normalise the label, or type it as a fixed set of values.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Plant labels such as <code>Yes</code> and <code>maybe</code> and handle the validation error.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Unfiltered context</div>
+            <span class="k">Risk</span>
+            <p class="small">Shipping text reaches generation beside the real answer.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Write accepted evidence to state and have generation read that field.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Inspect the checkpointed state for rejected chunks.</p></div>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Failure</th><th>What happens</th><th>Guard</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Stale pass</strong></td><td>A previous verdict approves new documents</td><td>Refresh the verdict for each retrieval</td></tr>
+            <tr><td><strong>Rewrite exhaustion</strong></td><td>No supporting policy is found</td><td>Stop with an evidence-gap response</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make retrieval a tool the model chooses.</b> The name, description and argument schema are all the model knows, and a greeting needs no search.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Send the rewrite back to the agent.</b> The model stays in charge of whether and how to search, at one more model call per round.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Grade answerability, not relatedness.</b> “Related” maximises recall into the prompt. “Answers” protects what the model reads.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Type the verdict.</b> Structured output lets the router compare a typed field instead of parsing free text, and a fixed set of values turns a stray label into a validation error.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Give the verdict a home when you need it later.</b> A grading node writes verdicts and accepted evidence to state, where generation and a checkpointer can read them.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Bound the loop with an evidence-gap exit.</b> Check for a pass first, then the budget, and test on answerable, unanswerable and near-miss questions.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failure</h4><p>One-shot RAG answers from a near miss: the refund-window chunk for a refund-timing question.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Draw the graph</h4><p>Agent with the tool bound, retrieve, a grader edge to generate or rewrite, rewrite back to agent.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Set the grading bar</h4><p>Answers the requested fact, not related to it. Similarity scores cannot certify an answer.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Harden the contract</h4><p>A typed label from a fixed set, so <code>Yes</code> cannot send good evidence to rewrite.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Place the verdict</h4><p>Edge for a compact branch; a node when you need to save, filter, inspect or retry.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Bound and price the loop</h4><p>Each rewrite costs an agent call, a retrieval and a grade. Add a budget and an evidence-gap exit.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Control flow</strong></td><td><code>tools_condition</code> with a path map, <code>grade_documents</code> returning node names, the fixed edge from rewrite to agent.</td></tr>
+            <tr><td><strong>Grading</strong></td><td>Answerability over relatedness; batch grading at 1 call against per-chunk grading at <code>k</code> calls.</td></tr>
+            <tr><td><strong>Structured output</strong></td><td>Exact string match versus normalising versus a <code>Literal</code> field, and a handler for the validation error.</td></tr>
+            <tr><td><strong>State</strong></td><td>The invisible verdict of an edge; accepted evidence written by a node and read by generation.</td></tr>
+            <tr><td><strong>Reliability</strong></td><td>No counter in this graph; a budget checked after the pass check; the five failures and their guards.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook runs this graph over a research paper, not the Larkspur handbook. The Larkspur paths and scores come from the module lab, with exact-word TF-IDF; embedding scores differ. The label table tests the comparison, not how often a model writes <code>Yes</code>, and the three-document example is fictional. The grading node and the bounded loop are the lesson’s added alternative: present them as what you would build next, and point to lesson 3 of T9.1 for the implemented counter.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs the notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Simple agentic RAG</h4>
+            <p class="small muted">The retriever tool, the edge grader, the rewrite node and the fixed edge back to the agent, over a research paper.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/01a_simple_agentic_rag.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/mandatory/notebook/01a_simple_agentic_rag.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live LLM calls against your API keys and quotas. Its rewrite loop has no counter, so a question the paper cannot answer keeps looping until an execution limit stops it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Let the agent choose the retriever tool, and route after retrieval on the grader’s verdict. After a rewrite the model decides again whether and how to search.</li>
+            <li>Grade whether the evidence answers the requested fact, and make the verdict a typed field with a fixed set of values. Similarity scores and topical overlap cannot certify an answer.</li>
+            <li>An edge only chooses a route. A grading node can record verdicts and filtered evidence for generation to read. Choose batching separately from placement, and bound the rewrite loop with an evidence-gap exit.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does the rewrite node send the new question back to the agent instead of straight to the retriever?</summary>
+          <div class="a"><p>The model reads the reworded question as the newest message and decides again whether to call the tool and with what query, which keeps it in charge of the search. Nothing on this path counts the trips, and lesson 3 of T9.1 adds the counter that ends the loop.</p></div>
+        </details>
+        <details>
+          <summary>The refund-duration question retrieves the refund-window chunk first. Does a grader that accepts related text pass it, and what follows?</summary>
+          <div class="a"><p>Yes. The chunk describes the 30-day eligibility window, not how long a refund takes, and the model answers from a near miss. A grader that asks whether the text answers the question rejects it and sends the query to rewrite, which finds <code>refund-timing</code> at 0.720.</p></div>
+        </details>
+        <details>
+          <summary>The grader sends a clearly relevant retrieval to rewrite, and its label was Yes with a capital letter. Why, and what are two fixes?</summary>
+          <div class="a"><p>The score is a plain string compared exactly with <code>"yes"</code>, so <code>"Yes"</code> takes the rewrite branch: the capital-Y rewrite. Trim and lower-case the label before comparing, or type the field as a fixed set of values so any other label fails validation instead of silently choosing a branch.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T9.1: lesson 2 puts the same graph on a managed vector search index, and lesson 3 adds a topic guardrail and a bounded retry loop.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Retriever as a tool; grade then rewrite in LangGraph · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

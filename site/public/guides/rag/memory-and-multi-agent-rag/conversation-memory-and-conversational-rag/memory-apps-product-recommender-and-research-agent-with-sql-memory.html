@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory apps: product recommender and research agent with SQL memory — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Two small apps on per-user SQL history and a standalone rewrite: a product recommender pipeline and a tool-calling research agent, what each stores and how each is guarded. An interview guide for lesson 5 of T10.1.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">The Memory Layer</span><span class="c-mid">/</span><span>T10.1</span><span class="c-mid">Short-Term Memory &amp; Conversation State</span><span class="c-sm">/</span><span class="c-sm">Lesson 5</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T10.1 · Lesson 5 · Optional project</div>
+    <h1>Memory apps: product recommender and research agent with SQL memory</h1>
+    <p class="standfirst">A shopper stops naming the product by the third message, and a filter that reads only that message loses the tablets. This guide covers two small apps built on per-user SQL history and a standalone rewrite: a fixed recommender pipeline and a tool-calling research agent, what each one stores, the guards around model-written code and slow pages, and how to explain the design in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T10 The Memory Layer</b></span>
+      <span>Module <b>T10.1 Short-Term Memory &amp; Conversation State</b></span>
+      <span>Catalogue <b>30 products, 10 categories</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>The memory pattern does not change between apps; <em>what the memory stores</em> does. Keep each user’s raw messages and final replies, rebuild rewrites, filtered tables and tool calls every turn, and never trust an empty set of built-ins to contain model-written code.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two memory apps</a>
+      <a href="#s3"><span class="n">03</span> The recommender</a>
+      <a href="#s4"><span class="n">04</span> The research agent</a>
+      <a href="#s5"><span class="n">05</span> One shopper and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a shopper who stops naming the product</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A shopper types <em>looking for a tablet</em>, then <em>want one which has display larger than 10 inches</em>, then <em>need at least 128GB disk space</em>. The third message names no product. A shop assistant that filters the catalogue on that message alone has lost the tablets.</p>
+        </div>
+        <p>This is the <strong>subject loss</strong> of lesson 4 of T10.1, now in front of a product filter instead of a retriever. The project adds no new memory pattern. It points two earlier pieces at two apps: the session-keyed SQL history from lesson 2 and the standalone rewrite from lesson 4.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Build a shop assistant and a web-searching agent that both follow a multi-turn conversation per user and survive a restart. Decide what the memory stores, keep one user’s history away from another’s, and contain the model-written code and slow network calls that come with each app.</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two memory apps, one memory</h2></div>
+        <p>Both apps share the memory and differ in what runs inside it. Both store only the user’s raw message and the final reply.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Product recommender: a fixed pipeline</h3>
+            <ul>
+              <li>Three LLM steps per turn inside one wrapped chain.</li>
+              <li>Rephrase the request from the user’s last 10 exchanges.</li>
+              <li>Write and run a table filter on category, price and rating.</li>
+              <li>Recommend from the filtered table only, reading the descriptions.</li>
+            </ul>
+            <p class="fitline">Runs over <b>your own data</b>: a 30-product catalogue CSV.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Research agent: a tool-calling loop</h3>
+            <ul>
+              <li>The model decides each turn whether to search, check the weather or answer.</li>
+              <li>A web search that extracts the result pages, and a current-weather lookup.</li>
+              <li>Up to 10 iterations per turn.</li>
+              <li>Only the agent’s final answer is saved as the AI message.</li>
+            </ul>
+            <p class="fitline">Runs over <b>live data</b>: calls and sources vary by run.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li><strong>Does every turn need the same steps over your own data?</strong> Pick the fixed pipeline.</li>
+          <li><strong>Does the next step depend on the question?</strong> Pick the agent, and accept that its calls and sources vary by run.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Piece</th><th>What it does</th><th>Built on</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Per-user SQL history</strong></td><td>Stores each user’s messages as rows keyed by session id, in a file that survives a restart</td><td>Lesson 2 of T10.1</td></tr>
+            <tr><td><strong>Query rephraser</strong></td><td>Rewrites the latest request as a standalone one from the user’s last 10 exchanges</td><td>The history-aware retriever (lesson 4); the window (lesson 3)</td></tr>
+            <tr><td><strong>Text-to-pandas filter</strong></td><td>The model writes a filter on category, price and rating; a guarded executor runs it</td><td>New here</td></tr>
+            <tr><td><strong>Recommender chain</strong></td><td>Picks products from the filtered table only, using their descriptions</td><td>A prompt, model and parser chain</td></tr>
+            <tr><td><strong>Research agent</strong></td><td>Chooses between a web search that extracts the result pages and a current-weather lookup, for up to 10 iterations</td><td>The tool loop from T7.1</td></tr>
+            <tr><td><strong>Output key on the agent</strong></td><td>Saves only the agent’s final answer as the AI message</td><td>The output key from lesson 2</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: the product recommender</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Recommender pipeline: the shopper's message is rephrased as a standalone request from the last 10 exchanges, a model-written table filter runs with a fallback to the full 30-product table, and the recommender picks from the filtered table. A per-user SQLite history is loaded for the rephraser and saved after the recommendation.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- caps -->
+            <rect x="180" y="4" width="180" height="40" rx="8" class="dg-warn"/>
+            <text x="270" y="29" text-anchor="middle" class="dg-label" fill="#9A4A0A">last 10 exchanges</text>
+            <line x1="270" y1="44" x2="270" y2="76" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrW)"/>
+            <rect x="420" y="4" width="200" height="40" rx="8" class="dg-warn"/>
+            <text x="520" y="29" text-anchor="middle" class="dg-label" fill="#9A4A0A">guarded executor</text>
+            <line x1="520" y1="44" x2="520" y2="76" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrW)"/>
+            <!-- message -->
+            <rect x="6" y="80" width="130" height="60" rx="8" class="dg-node"/>
+            <text x="71" y="105" text-anchor="middle" class="dg-label">shopper’s</text>
+            <text x="71" y="123" text-anchor="middle" class="dg-label">message</text>
+            <line x1="136" y1="110" x2="176" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- rephrase: "standalone request" 18 => 154 -->
+            <rect x="180" y="80" width="180" height="60" rx="8" class="dg-nodeA"/>
+            <text x="270" y="105" text-anchor="middle" class="dg-label" fill="#2F4BD8">rephrase as a</text>
+            <text x="270" y="123" text-anchor="middle" class="dg-label" fill="#2F4BD8">standalone request</text>
+            <line x1="360" y1="110" x2="416" y2="110" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- filter: "write and run a" 15 => 132 -->
+            <rect x="420" y="80" width="200" height="60" rx="8" class="dg-nodeA"/>
+            <text x="520" y="105" text-anchor="middle" class="dg-label" fill="#2F4BD8">write and run</text>
+            <text x="520" y="123" text-anchor="middle" class="dg-label" fill="#2F4BD8">a table filter</text>
+            <line x1="620" y1="110" x2="676" y2="110" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- recommend: "the filtered table" 18 => 154 -->
+            <rect x="680" y="80" width="200" height="60" rx="8" class="dg-nodeA"/>
+            <text x="780" y="105" text-anchor="middle" class="dg-label" fill="#2F4BD8">recommend from</text>
+            <text x="780" y="123" text-anchor="middle" class="dg-label" fill="#2F4BD8">the filtered table</text>
+            <!-- history: "per user, session id" 20 => 168 -->
+            <rect x="380" y="186" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="480" y="209" text-anchor="middle" class="dg-label">SQLite history</text>
+            <text x="480" y="227" text-anchor="middle" class="dg-label">per user, session id</text>
+            <path d="M380,214 L270,214 L270,144" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
+            <text x="318" y="232" text-anchor="middle" class="dg-label">load</text>
+            <path d="M780,140 L780,214 L584,214" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG)"/>
+            <text x="682" y="232" text-anchor="middle" class="dg-label">save raw message + reply</text>
+          </svg>
+          <figcaption>Pattern A: three LLM steps per turn inside one wrapped chain. The wrapper loads the user’s history for the rephraser and saves the raw message and the recommendation afterwards.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The rephraser rebuilds the request from that user’s stored turns</h4>
+            <p>It reads at most the last 10 exchanges, which bounds the replay cost from lesson 1 on long shopping sessions, and writes one standalone request. The rewrite is what keeps <em>need at least 128GB disk space</em> on tablets.</p>
+          </div>
+          <div class="step">
+            <h4>The model writes a filter, and a guarded executor runs it</h4>
+            <p>The filter can narrow only by category, price and rating. Only the table is in scope, with no built-ins. A filter that fails, returns a non-table or returns no rows falls back to the full 30-product table and the chat continues.</p>
+          </div>
+          <div class="step">
+            <h4>The recommender reads the descriptions for the rest</h4>
+            <p>Display size and storage are not columns in the catalogue. The recommender picks from the filtered table only, and reads the free-text descriptions to apply the shopper’s other requirements.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: the research agent</h2></div>
+        <p>The research agent swaps the three fixed steps for a tool-calling agent. The same wrapper loads the history; the model decides each turn whether to search, check the weather or answer.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Research agent: the user's message goes to a tool-calling agent capped at 10 iterations, which calls a web search with page extraction or a current-weather lookup, with timeouts of 30 seconds on page downloads and 10 seconds on the weather call. Only the final answer goes back to the user and is saved to the per-user SQLite history, which is loaded at the start of the turn.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrW2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- message -->
+            <rect x="6" y="90" width="130" height="60" rx="8" class="dg-node"/>
+            <text x="71" y="115" text-anchor="middle" class="dg-label">user’s</text>
+            <text x="71" y="133" text-anchor="middle" class="dg-label">message</text>
+            <line x1="136" y1="120" x2="176" y2="120" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- agent: "tool-calling agent" 18 => 154 -->
+            <rect x="180" y="90" width="190" height="60" rx="8" class="dg-nodeB"/>
+            <text x="275" y="125" text-anchor="middle" class="dg-label" fill="#0B7A5C">tool-calling agent</text>
+            <!-- iteration cap: "up to 10 iterations" 19 => 161 -->
+            <rect x="185" y="190" width="180" height="40" rx="8" class="dg-warn"/>
+            <text x="275" y="215" text-anchor="middle" class="dg-label" fill="#9A4A0A">up to 10 iterations</text>
+            <line x1="275" y1="190" x2="275" y2="154" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrW2)"/>
+            <!-- tools: "extract, or weather" 19 => 161 -->
+            <rect x="420" y="4" width="220" height="60" rx="8" class="dg-nodeB"/>
+            <text x="530" y="29" text-anchor="middle" class="dg-label" fill="#0B7A5C">web search + page</text>
+            <text x="530" y="47" text-anchor="middle" class="dg-label" fill="#0B7A5C">extract, or weather</text>
+            <path d="M330,90 L330,34 L416,34" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-start="url(#arrN)" marker-end="url(#arrN)"/>
+            <!-- timeouts: "weather call 10 s" 17 ; "pages 30 s, then snippet" 24 => 197 -->
+            <rect x="680" y="4" width="230" height="60" rx="8" class="dg-warn"/>
+            <text x="795" y="29" text-anchor="middle" class="dg-label" fill="#9A4A0A">pages 30 s, then snippet</text>
+            <text x="795" y="47" text-anchor="middle" class="dg-label" fill="#9A4A0A">weather call 10 s</text>
+            <line x1="676" y1="34" x2="644" y2="34" stroke="#9A4A0A" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrW2)"/>
+            <!-- final answer -->
+            <line x1="370" y1="120" x2="736" y2="120" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <rect x="740" y="90" width="170" height="60" rx="8" class="dg-node"/>
+            <text x="825" y="125" text-anchor="middle" class="dg-label">final answer</text>
+            <!-- history: "SQLite history" 14 -->
+            <rect x="460" y="186" width="200" height="56" rx="8" class="dg-node"/>
+            <text x="560" y="209" text-anchor="middle" class="dg-label">SQLite history</text>
+            <text x="560" y="227" text-anchor="middle" class="dg-label">per user, session id</text>
+            <path d="M460,200 L400,200 L400,138 L374,138" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG2)"/>
+            <text x="430" y="226" text-anchor="middle" class="dg-label">load</text>
+            <path d="M825,150 L825,214 L664,214" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrG2)"/>
+            <text x="745" y="234" text-anchor="middle" class="dg-label">save answer only</text>
+          </svg>
+          <figcaption>Pattern B: the same wrapper around a tool-calling agent. Only the final answer is saved; tool calls and pages stay out of the history.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>A follow-up is answered from the user’s own history</h4>
+            <p>One user asks about Nvidia’s Q4 2024 earnings call, then <em>What about Intel?</em>, then <em>Which company seems to be doing better?</em> With history, the second search targets Intel’s Q4 2024 earnings, and the third answer compares the two from stored answers without searching. A second user does the same with the weather in Bangalore and Mumbai.</p>
+          </div>
+          <div class="step">
+            <h4>The output key saves only the final answer</h4>
+            <p>Tool results stay out of the history, which keeps later prompts short. The price is that the agent forgets its sources: asking where a figure came from needs a new search.</p>
+          </div>
+          <div class="step">
+            <h4>Every network call has a timeout</h4>
+            <p>Page downloads give up after 30 seconds and fall back to the search snippet; the weather call gives up after 10. One hung page cannot stall a turn.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Only the call order repeats</span>
+          <p>Between runs the agent’s searches, sources and wording vary. What repeats is the order of calls: search for Nvidia, search for Intel, answer the comparison from memory.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Following one shopper, and the failure cases</h2></div>
+        <p>The notebook’s first shopper, <code>jim001</code>, narrows down a tablet over three turns. Catalogue facts come from the project’s CSV (30 products, three in each of 10 categories); the rewrites are illustrative, and the recommendations vary by run.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Turn</th><th>Standalone request</th><th>Filter</th><th>Tablets that fit</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>A tablet (no history yet)</td><td>Category = Tablet</td><td>BetaTab Lite (10 inch, 32GB, $400), BetaTab S (15 inch, 64GB, $500), SpectraTab Max (12 inch, 128GB, $600)</td></tr>
+            <tr><td class="num">2</td><td>A tablet with a display larger than 10 inches</td><td>Category only: display size is in the description</td><td>BetaTab S, SpectraTab Max</td></tr>
+            <tr><td class="num">3</td><td>A tablet larger than 10 inches with at least 128GB storage</td><td>Category only; the rewrite keeps it on tablets</td><td>SpectraTab Max</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>What the history file holds</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Session id</th><th>Rows</th><th>Content</th></tr></thead>
+          <tbody>
+            <tr><td><code>jim001</code></td><td class="num">6</td><td>Three raw messages and three recommendations</td></tr>
+            <tr><td><code>bond007</code></td><td class="num">4</td><td>A highly rated laptop, then 16GB of memory, and it stays on laptops</td></tr>
+            <tr><td><strong>Not stored</strong></td><td></td><td>The rewrites and the filtered tables</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Row counts come from the code, not from a recorded run.</p>
+
+        <h3>Three limits worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Model-written code</div>
+            <span class="k">Risk</span>
+            <p class="small">The filter is code the model wrote, run with only the table in scope and no built-ins. An empty set of built-ins is not a sandbox.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">In production, have the model return a structured filter and apply it in code.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">A failing, non-table or empty filter falls back to the full 30-product table.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Specs in free text</div>
+            <span class="k">Risk</span>
+            <p class="small">Display size and storage live in the descriptions, so the recommender model enforces them. Its prompt tells it to recommend five random products when nothing matches.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The recommender picks from the filtered table only, so a tablet request cannot return a laptop.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">SpectraTab Max is the only tablet that meets all three requests; check the answer names it.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Forgotten sources</div>
+            <span class="k">Risk</span>
+            <p class="small">The wrapper saves only the question and the final answer, so the pages behind an Intel figure are gone on the next turn.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Save the sources with the answer, at the cost of a longer history.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Ask where a figure came from: today the agent searches again.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <p class="muted">Each choice protects against a failure named in an earlier lesson of T10.1.</p>
+        <div class="choice"><span class="tick">✓</span><p><b>Rewrite before the filter, from the raw stored turns.</b> A follow-up such as <em>need at least 128GB disk space</em> names no product type: the subject loss of lesson 4.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Window the rephraser’s history to 10 exchanges.</b> Bounds the replay cost from lesson 1 on long shopping sessions.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Guard the filter executor.</b> Only the table in scope, no built-ins, and a fallback to the full table so the chat continues.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Save only the agent’s final answer.</b> Tool results stay out of the history, which keeps later prompts short.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put a timeout on every network call.</b> 30 seconds for page downloads with the snippet as fallback, 10 for the weather call.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One session id per user.</b> Lesson 2’s isolation rule; in a real app the id comes from the login.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failure</h4><p>Subject loss in front of a filter: <em>need at least 128GB disk space</em> names no product.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Reuse two pieces</h4><p>Per-user SQL history keyed by session id, and a standalone rewrite from the last 10 exchanges.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Choose pipeline or agent</h4><p>Same steps over your own data: pipeline. Next step depends on the question: agent, with varying calls.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Say what the memory stores</h4><p>Raw messages and final replies; rewrites, tables and tool calls are rebuilt each turn.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Contain the risky parts</h4><p>A structured filter instead of executed code, timeouts on every network call, a cap of 10 iterations.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Plan the migration</h4><p>The wrapper and the classic agent executor are deprecated; a checkpointer replaces them (lesson 6).</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Isolation</strong></td><td>One session id per user, taken from the login in a real app; <code>jim001</code> and <code>bond007</code> never see each other’s rows.</td></tr>
+            <tr><td><strong>What to store</strong></td><td>Raw messages and final replies keep the history short and lose the sources; saving sources lengthens it.</td></tr>
+            <tr><td><strong>Code safety</strong></td><td>Restricted globals are not a sandbox; return a structured filter and apply it in code.</td></tr>
+            <tr><td><strong>Latency</strong></td><td>Three LLM steps per recommender turn; page downloads capped at 30 seconds, the weather call at 10.</td></tr>
+            <tr><td><strong>Scale</strong></td><td>SQLite suits one process; the weather tool looks up Indian cities only.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>Neither notebook was run for the lesson. Both need an OpenAI key; the research agent also needs a Tavily key and an OpenWeatherMap key, and every run issues real searches. The catalogue facts and history row counts come from the CSV and the code, and the rewrites are illustrative. The structured filter and saved sources are extensions you would propose, not what the notebooks do.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run the notebooks as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Multi-user product recommender</h4>
+            <p class="small muted">Rephraser, guarded text-to-pandas filter and recommender chain over the 30-product catalogue, with per-user SQLite history.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/optional/notebook/05a_multi_user_product_recommender.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/optional/notebook/05a_multi_user_product_recommender.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Multi-user research agent with SQL memory</h4>
+            <p class="small muted">A tool-calling agent with web search and a weather tool, saving only its final answers per user.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/optional/notebook/05b_multi_user_research_agent_sql_memory.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m33_short_term_memory_conversation_state/optional/notebook/05b_multi_user_research_agent_sql_memory.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The recommender runs model-written filter code on your machine. The research agent issues real web searches and weather calls against your Tavily and OpenWeatherMap keys.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Per-user SQL history and a standalone rewrite are enough to make a product filter and a tool-calling agent follow a conversation: the rewrite rebuilds each follow-up from that user’s stored turns.</li>
+            <li>Decide what the memory stores. These apps keep the raw messages and final replies, and rebuild rewrites, tables and tool calls each turn, which keeps the history short and loses the sources.</li>
+            <li>Never run model-written code with only an empty set of built-ins as protection; return a structured filter and apply it in code.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The shopper’s third message is need at least 128GB disk space. Why does the filter still look only at tablets?</summary>
+          <div class="a"><p>The rephraser reads that shopper’s stored turns, at most the last 10 exchanges, and rewrites the message as a standalone request for a tablet larger than 10 inches with at least 128GB. The filter narrows by category; the recommender reads the descriptions for size and storage.</p></div>
+        </details>
+        <details>
+          <summary>Which tablet satisfies all three of the shopper’s requests, and why can the filter not find it alone?</summary>
+          <div class="a"><p>SpectraTab Max: a 12-inch display and 128GB of storage. Display size and storage appear only in the free-text descriptions. The filter can narrow to the three tablets, and the recommender has to read the descriptions to pick it.</p></div>
+        </details>
+        <details>
+          <summary>A user asks the research agent which page its Intel figures came from, and it searches again. Is that a bug?</summary>
+          <div class="a"><p>No, it follows from the design. The wrapper saves only the user’s question and the agent’s final answer, so the tool calls and pages from the earlier turn are not in the history. Keeping sources would mean saving them with the answer, at the cost of a longer history.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T10.1: lesson 6 replaces the deprecated wrapper with LangGraph threads and checkpoints, and separates deleting old turns from hiding them.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Memory apps: product recommender and research agent · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

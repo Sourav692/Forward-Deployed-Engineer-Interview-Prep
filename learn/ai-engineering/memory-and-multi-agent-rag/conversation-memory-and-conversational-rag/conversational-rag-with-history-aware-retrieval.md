@@ -13,6 +13,11 @@
 > - **Compare** three retrieval inputs on turns 2 and 3: the latest message, appended history and a rewrite.
 > - **Diagnose** the misses a rewrite cannot fix.
 
+```guide
+src: /guides/rag/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/conversational-rag-with-history-aware-retrieval.html
+title: Conversational RAG with history-aware retrieval
+```
+
 Lessons 1 to 3 of T10.1 gave the history to the model. In retrieval-augmented generation (RAG) a second component reads the question: the retriever. It reads only the literal text.
 
 A Larkspur customer asks *How do I export my data?*, then *Is that possible after I cancel?*, and gets good answers to both. Then they ask *How long do I have?* The one useful term left after stop words is "long", and no chunk of the Larkspur handbook contains it: every chunk scores zero. The model receives the history and knows the customer means their data after cancelling. The chunks it receives were chosen for a question with no subject.
