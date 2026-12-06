@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipelines, tokenization and pretrained models — Forward Deployed Prep</title>
+<meta name="description" content="The three steps of a pipeline, pinning a model instead of the task default, silent truncation past the token limit, and decoding strategies: an interview guide for lesson 2 of T2.3.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+/* Phones: long inline code in running text wraps instead of widening the page. */
+@media(max-width:700px){p code,li code,summary code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">AI Engineering Foundations</span><span class="c-wide">/</span><span class="c-wide">T2.3 Hugging Face Models &amp; Gradio Demos</span><span class="c-wide">/</span><span>Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T2.3 · Lesson 2</div>
+    <h1>Pipelines, tokenization and pretrained models</h1>
+    <p class="standfirst">Tokenise, run, post-process. This guide covers where each step of a pipeline fails, why a task name is not a model choice, why text past the token limit vanishes without an error, and how <code>generate()</code> picks the next token.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T2 AI Engineering Foundations</b></span>
+      <span>Module <b>T2.3 Hugging Face Models &amp; Gradio Demos</b></span>
+      <span>Checked against <b>transformers 5.17.0</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Text past a model’s token limit is <em>dropped without an error</em>. Count with the model’s own tokenizer, and size chunks in the embedding model’s tokens, not in characters.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Default or pinned model</a>
+      <a href="#s3"><span class="n">03</span> Three pipeline steps</a>
+      <a href="#s4"><span class="n">04</span> Tokens and truncation</a>
+      <a href="#s5"><span class="n">05</span> Logits to text, failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: the answer was on the page, and the model never saw it</h2></div>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur FAQ page holds the answer to <em>How fast does support answer a ticket?</em>, yet retrieval scores it <strong>0.229</strong> against that question, far below a chunk that holds the answer alone at <strong>0.687</strong>. No error was raised anywhere. The answer sat past the embedding model’s token limit and never reached the model.</p>
+        </div>
+        <p>Every Hugging Face model reads tokens, not characters, and every model has a fixed number of positions. The library cuts what does not fit and carries on. We call this <strong>silent truncation</strong>, and it is one of three places a pipeline can go wrong without telling you.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You call a pretrained model through a one-line <code>pipeline()</code>. How do you know which model you loaded, how much of your text it read, and how it turned scores into an answer?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to get a model: the task default or your own pin</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Option A</span>
+            <h3>Task name only</h3>
+            <ul>
+              <li><code>pipeline(task="text-classification")</code> with no <code>model=</code>.</li>
+              <li>Loads the task’s default, chosen by the installed <code>transformers</code> version.</li>
+              <li>The library prints “No model was supplied, defaulted to …”.</li>
+              <li>It adds: “Using a pipeline without specifying a model name and revision in production is not recommended.”</li>
+            </ul>
+            <p class="fitline">Fits: <b>a first look in a notebook</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Option B</span>
+            <h3>Model and revision pinned</h3>
+            <ul>
+              <li>Pass <code>model=</code> and <code>revision=</code> with a commit hash.</li>
+              <li>The task comes from the repo’s metadata.</li>
+              <li><code>02a</code> loads <code>ProsusAI/finbert</code> for financial headlines this way.</li>
+              <li>You pick the model for your data, not the library’s release notes.</li>
+            </ul>
+            <p class="fitline">Fits: <b>anything you deploy or compare</b>.</p>
+          </div>
+        </div>
+
+        <p>In <code>transformers</code> 5.17.0, the version this course locks, the defaults include:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Task</th><th>Default model</th><th>Pinned revision</th></tr></thead>
+          <tbody>
+            <tr><td><code>text-classification</code> (alias <code>sentiment-analysis</code>)</td><td><code>distilbert/distilbert-base-uncased-finetuned-sst-2-english</code></td><td class="num">714eb0f</td></tr>
+            <tr><td><code>token-classification</code> (alias <code>ner</code>)</td><td><code>dbmdz/bert-large-cased-finetuned-conll03-english</code></td><td class="num">4c53496</td></tr>
+            <tr><td><code>text-generation</code></td><td><code>HuggingFaceTB/SmolLM3-3B</code></td><td class="num">a07cc9a</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The NER (named-entity recognition) default is <strong>1.33 GB</strong> of weights, five times the sentiment model’s <strong>268 MB</strong>, which is why <code>02a</code> warns before loading it.</p>
+
+        <h3>The task list changes between releases</h3>
+        <p>The list printed at the top of <code>02a</code> comes from an older <code>transformers</code>. Version 5.17.0 has no <code>question-answering</code>, <code>translation</code>, <code>summarization</code>, <code>text2text-generation</code> or <code>conversational</code> task, and the notebook’s <code>pipeline('question-answering')</code> and <code>pipeline('translation_en_to_fr')</code> cells fail in this course’s environment. Print <code>transformers.pipelines.get_supported_tasks()</code> to see what your installed version supports.</p>
+        <div class="callout green">
+          <span class="lbl">Decision rule</span>
+          <p>A task name picks a model for you, and a library upgrade can pick a different one. Name the model and the commit yourself wherever the output matters.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The three steps of a pipeline, and what fails at each</h2></div>
+        <p>A <strong>pipeline</strong>, <code>pipeline()</code> from <code>transformers</code>, loads a tokenizer and a model from one Hub repo and runs three steps on every call. Notebook <code>02a</code> runs it for sentiment, named entities, question answering and translation; <code>01b</code> uses it to label 1,066 movie reviews and computes accuracy against the dataset’s labels.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 210" role="img" aria-label="A ticket passes through the tokenizer to token ids, the model to logits, and post-processing with softmax and id2label to a label and score; each step has its own failure">
+            <defs>
+              <marker id="p1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="p1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <text x="249" y="30" text-anchor="middle" class="dg-label" fill="#8A90A0">9 ids</text>
+            <text x="441" y="30" text-anchor="middle" class="dg-label" fill="#8A90A0">2 logits</text>
+            <text x="643" y="30" text-anchor="middle" class="dg-label" fill="#8A90A0">0 NEGATIVE, 1 POSITIVE</text>
+            <rect x="6" y="50" width="128" height="56" rx="8" class="dg-node"/>
+            <text x="70" y="74" text-anchor="middle" class="dg-label">Ticket text</text>
+            <text x="70" y="92" text-anchor="middle" class="dg-label">(input)</text>
+            <line x1="134" y1="78" x2="160" y2="78" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#p1a)"/>
+            <rect x="164" y="50" width="170" height="56" rx="8" class="dg-nodeA"/>
+            <text x="249" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">Tokenizer</text>
+            <text x="249" y="92" text-anchor="middle" class="dg-label" fill="#2F4BD8">tokens, ids</text>
+            <line x1="334" y1="78" x2="362" y2="78" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#p1b)"/>
+            <rect x="366" y="50" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="441" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">Model</text>
+            <text x="441" y="92" text-anchor="middle" class="dg-label" fill="#2F4BD8">logits</text>
+            <line x1="516" y1="78" x2="544" y2="78" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#p1b)"/>
+            <rect x="548" y="50" width="190" height="56" rx="8" class="dg-nodeA"/>
+            <text x="643" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">Post-process</text>
+            <text x="643" y="92" text-anchor="middle" class="dg-label" fill="#2F4BD8">softmax, id2label</text>
+            <line x1="738" y1="78" x2="766" y2="78" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#p1a)"/>
+            <rect x="770" y="50" width="144" height="56" rx="8" class="dg-node"/>
+            <text x="842" y="83" text-anchor="middle" class="dg-label">label, score</text>
+            <text x="249" y="140" text-anchor="middle" class="dg-label" fill="#9A4A0A">fails: text past</text>
+            <text x="249" y="158" text-anchor="middle" class="dg-label" fill="#9A4A0A">512 positions cut</text>
+            <text x="441" y="140" text-anchor="middle" class="dg-label">fails: trained on</text>
+            <text x="441" y="158" text-anchor="middle" class="dg-label">movie reviews</text>
+            <text x="643" y="140" text-anchor="middle" class="dg-label">fails: two labels,</text>
+            <text x="643" y="158" text-anchor="middle" class="dg-label">no “billing” class</text>
+            <text x="460" y="196" text-anchor="middle" class="dg-label" fill="#8A90A0">“My refund took three weeks.” through the sentiment pipeline</text>
+          </svg>
+          <figcaption>The three steps of a text-classification pipeline on a Larkspur ticket. Each step can go wrong on its own.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Pre-processing: the tokenizer turns text into ids</h4>
+            <p>For <em>My refund took three weeks.</em> the sentiment pipeline’s tokenizer produces nine ids: <code>[CLS] my ref ##und took three weeks . [SEP]</code>.</p>
+            <p class="small muted"><strong>Fails when:</strong> a ticket is longer than the model’s 512 positions and has to be truncated here.</p>
+          </div>
+          <div class="step">
+            <h4>Forward pass: the model turns ids into numbers</h4>
+            <p>The sentiment model returns two logits, one per label.</p>
+            <p class="small muted"><strong>Fails when:</strong> a model trained on movie reviews misreads billing language.</p>
+          </div>
+          <div class="step">
+            <h4>Post-processing: numbers become a label</h4>
+            <p>Softmax turns the logits into probabilities, and the model’s <code>config.json</code> maps index 0 to <code>NEGATIVE</code> and 1 to <code>POSITIVE</code>.</p>
+            <p class="small muted"><strong>Fails when:</strong> the head has the wrong labels. A two-label head cannot say “billing” or “outage” at all.</p>
+          </div>
+        </div>
+
+        <h3>Saving, and the long way round</h3>
+        <p><code>save_pretrained(folder)</code> writes the tokenizer, model and config into a folder that <code>pipeline(model=folder)</code> loads again; <code>02a</code> saves the text-classification pipeline that way, not the NER one, and writes the folder next to the notebook.</p>
+        <p>Notebook <code>02c</code> shows the same text generation twice: once with <code>AutoTokenizer</code> and <code>AutoModelForCausalLM</code> and an explicit <code>generate()</code>, once as <code>pipeline("text-generation", model="gpt2")</code>. The pipeline is shorter; the explicit version lets you read the logits, which sections 04 and 05 need.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Tokens, token budgets and silent truncation</h2></div>
+        <p>Models read tokens, pieces of text from a fixed vocabulary, each mapped to an integer id. Notebook <code>02b</code> explains why the pieces are subwords: a character vocabulary is small but needs many tokens per sentence, a word vocabulary is large and still meets unknown words, and subwords keep common words whole while building rare ones from parts. Every model ships its own tokenizer, and the ids mean nothing to any other model.</p>
+
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">GPT-2</span>
+            <h3>Byte-level BPE, 50,257 tokens</h3>
+            <ul>
+              <li>Keeps case.</li>
+              <li>Attaches a leading space to the token after it (<code>␣</code>).</li>
+              <li>“fl” at the start of a text is id 2704; “ fl” after a space is id 781.</li>
+              <li>1,024 positions.</li>
+            </ul>
+          </div>
+          <div class="dcard b">
+            <span class="tag">all-MiniLM-L6-v2</span>
+            <h3>WordPiece, lower case, 30,522 tokens</h3>
+            <ul>
+              <li>Lower-cases everything.</li>
+              <li>Marks a piece that continues a word with <code>##</code>.</li>
+              <li>Adds <code>[CLS]</code> and <code>[SEP]</code> around every input.</li>
+              <li>Tokenizer reports 512; sentence-transformers cuts at 256.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Text</th><th>GPT-2</th><th><code>all-MiniLM-L6-v2</code></th></tr></thead>
+          <tbody>
+            <tr><td><em>Larkspur Cloud</em></td><td><code>L</code> <code>arks</code> <code>pur</code> <code>␣Cloud</code></td><td><code>[CLS]</code> <code>lark</code> <code>##sp</code> <code>##ur</code> <code>cloud</code> <code>[SEP]</code></td></tr>
+            <tr><td><em>Preposterous, I’m flabbergasted!</em></td><td>11 tokens: <code>Prep</code> <code>oster</code> <code>ous</code> … <code>asted</code> <code>!</code></td><td>16 with <code>[CLS]</code> and <code>[SEP]</code>: <code>prep</code> <code>##ost</code> <code>##ero</code> <code>##us</code> …</td></tr>
+            <tr><td><em>Can I export my data after I cancel my plan?</em></td><td>11 tokens, one per word plus <code>?</code></td><td>13 tokens, the same split plus <code>[CLS]</code> and <code>[SEP]</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="small muted">Real outputs of the two tokenizers from <code>AutoTokenizer</code> in <code>transformers</code> 5.17.0. The MiniLM model is the embedding model T5.4 uses.</p>
+
+        <h3>Characters per token decide the budget</h3>
+        <p>Prices and limits are counted in tokens. T5.1 estimated tokens as characters divided by four. On the handbook that holds: the refunds section is 1,111 characters and 246 GPT-2 tokens (4.52 characters per token), the FAQ page 1,415 characters and 308 tokens (4.59). It fails on rare words: <em>Preposterous, I’m flabbergasted!</em> runs at 2.91 characters per GPT-2 token and 2.29 per MiniLM token, not counting <code>[CLS]</code> and <code>[SEP]</code>. Product names, codes and other languages move the ratio the same way.</p>
+
+        <!-- ===== calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>How much of the text reaches the model?</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-ref">Refunds, GPT-2</button>
+              <button type="button" id="p-rare">Rare words, GPT-2</button>
+              <button type="button" id="p-faq" class="on">FAQ, MiniLM</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-ch">Characters in the text <output id="o-ch">1,415</output></label>
+                <input type="range" id="c-ch" min="10" max="3000" value="1415" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-ra">Characters per token (measured) <output id="o-ra">4.86</output></label>
+                <input type="range" id="c-ra" min="2" max="6" value="4.86" step="0.01">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-li">Token limit <output id="o-li">256</output></label>
+                <input type="range" id="c-li" min="8" max="1024" value="256" step="8">
+              </div>
+              <div class="fine">Presets use the lesson’s measurements: refunds 1,111 characters at 4.52 per GPT-2 token; the 32-character rare-word phrase at 2.91; the FAQ page 1,415 characters and 291 MiniLM tokens (4.86 per token, <code>[CLS]</code> and <code>[SEP]</code> included) against <code>max_seq_length: 256</code>. GPT-2’s limit is 1,024.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-drop">35</span> <small>TOKENS PAST THE LIMIT, DROPPED WITHOUT AN ERROR</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Tokens (measured ratio)</div><div class="v" id="o-tok">291</div></div>
+                <div class="out-cell"><div class="k">Chars ÷ 4 estimate</div><div class="v" id="o-est">354</div></div>
+                <div class="out-cell"><div class="k">Tokens kept</div><div class="v" id="o-kept">256</div></div>
+                <div class="out-cell"><div class="k">Share dropped</div><div class="v" id="o-pct">12%</div></div>
+              </div>
+              <div class="bench" id="o-bench">Dropped = tokens − limit.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Every model has a token limit, and the text past it is dropped</h3>
+        <p>GPT-2 has 1,024 positions. The MiniLM tokenizer reports 512, but sentence-transformers reads <code>max_seq_length: 256</code> from the repo’s <code>sentence_bert_config.json</code> and cuts every input there, <code>[CLS]</code> and <code>[SEP]</code> included.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Measurement on the FAQ page</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Length in MiniLM tokens</td><td class="num">291</td></tr>
+            <tr><td>Tokens past the 256 cut</td><td class="num">35</td></tr>
+            <tr><td>Characters lost (support response times, promotional-credit rule)</td><td class="num">183</td></tr>
+            <tr><td>Cosine similarity, whole page vs its first 1,231 characters</td><td class="num">1.0000</td></tr>
+            <tr><td>Question score against the whole page</td><td class="num">0.229</td></tr>
+            <tr><td>Question score against the support answer alone</td><td class="num">0.687</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The whole page and its first 1,231 characters give the same vector, so the page’s embedding carries no trace of the answer. This is the reason T5.3 sizes chunks, and why the size must be measured in the embedding model’s tokens.</p>
+        <div class="callout blue">
+          <span class="lbl">The lesson’s token-limit lab</span>
+          <p>The lab holds the real token ids for five Larkspur texts under both tokenizers and cuts them exactly as <code>tokenizer(text, truncation=True, max_length=N)</code> does; it matches the library at every limit from 8 to 320, 3,130 settings with 0 mismatches. Lower the limit on the refunds section to 128 and MiniLM keeps the text up to “less than 100 GB of out”, splitting the sentence T5.3’s golden question needs, while GPT-2’s cut falls one word earlier, before “GB”.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>From logits to text, and the failure cases</h2></div>
+        <p>A causal language model such as GPT-2 predicts the next token. Notebook <code>02b</code> feeds it <em>I skip across the</em>, four tokens, and gets logits of shape <code>[1, 4, 50257]</code>: one batch, one row per input token, one score per vocabulary entry. The last row scores every possible next token; <code>argmax</code> picks the most likely, and <code>softmax</code> turns the row into probabilities. <code>generate()</code> repeats that step, appending each new token to the input.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="Four input ids go into GPT-2, the last row of 50,257 logits feeds a decision that picks the next token, the token is appended, and the loop repeats">
+            <defs>
+              <marker id="p2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="p2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="50" width="130" height="56" rx="8" class="dg-node"/>
+            <text x="75" y="83" text-anchor="middle" class="dg-label">4 input ids</text>
+            <line x1="140" y1="78" x2="176" y2="78" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#p2a)"/>
+            <rect x="180" y="50" width="120" height="56" rx="8" class="dg-nodeB"/>
+            <text x="240" y="83" text-anchor="middle" class="dg-label" fill="#0B7A5C">GPT-2</text>
+            <line x1="300" y1="78" x2="336" y2="78" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#p2b)"/>
+            <rect x="340" y="50" width="170" height="56" rx="8" class="dg-nodeB"/>
+            <text x="425" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">Last row</text>
+            <text x="425" y="92" text-anchor="middle" class="dg-label" fill="#0B7A5C">50,257 logits</text>
+            <line x1="510" y1="78" x2="532" y2="78" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#p2b)"/>
+            <polygon points="625,26 715,78 625,130 535,78" class="dg-nodeB"/>
+            <text x="625" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">Pick next</text>
+            <text x="625" y="90" text-anchor="middle" class="dg-label" fill="#0B7A5C">token</text>
+            <line x1="715" y1="78" x2="746" y2="78" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#p2b)"/>
+            <rect x="750" y="50" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="830" y="83" text-anchor="middle" class="dg-label">Append it</text>
+            <path d="M 830 106 C 830 186, 240 186, 240 110" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#p2b)"/>
+            <text x="535" y="178" text-anchor="middle" class="dg-label" fill="#0B7A5C">repeat</text>
+            <text x="625" y="16" text-anchor="middle" class="dg-label" fill="#8A90A0">greedy, beam search or sampling</text>
+          </svg>
+          <figcaption>The generation loop. Each pass scores every vocabulary entry and appends one token.</figcaption>
+        </figure>
+
+        <p>How the next token is picked is the decoding strategy, set by <code>generate()</code>’s arguments. The notebook’s settings:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Strategy</th><th>Settings in <code>02b</code></th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Greedy</strong> (the default)</td><td>none</td><td>The most likely token every time. Deterministic, and prone to repeating itself in long text.</td></tr>
+            <tr><td><strong>Beam search</strong></td><td><code>num_beams=5</code>, <code>repetition_penalty=1.2</code></td><td>Keeps the five most likely sequences and returns the best whole one; the penalty lowers the score of tokens already used.</td></tr>
+            <tr><td><strong>Sampling</strong></td><td><code>do_sample=True</code>, <code>temperature=0.4</code>, <code>top_k=10</code>, <code>top_p=0.94</code></td><td>Draws from the probabilities. Temperature 0.4 sharpens them toward the top tokens; top-k draws only from the ten most likely; top-p from the smallest set whose probabilities add up to 0.94. <code>top_k=0</code> switches the top-k filter off to test temperature and top-p alone.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Silent truncation</div>
+            <span class="k">Risk</span>
+            <p class="small">Text past the limit never reaches the model; the FAQ answer scores 0.229 instead of 0.687.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Count with the model’s own tokenizer and size chunks under its limit (256 for MiniLM via sentence-transformers).</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Compare a chunk’s token count with <code>max_seq_length</code> before embedding.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Default model drift</div>
+            <span class="k">Risk</span>
+            <p class="small">A task name loads whatever default the installed release picks, and tasks disappear between releases.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass <code>model=</code> and <code>revision=</code> with a commit hash.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Print <code>get_supported_tasks()</code> for the installed version.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Length settings that miscount</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>max_length=40</code> counts the prompt too, leaving room for 36 new tokens after a 4-token prompt.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Use <code>max_new_tokens=20</code>, which counts only generated tokens.</p></div>
+            <div class="row"><span class="k ctl">Also</span>
+            <p class="small">GPT-2 has no padding token; <code>02c</code> passes <code>pad_token_id=tokenizer.eos_token_id</code> to silence the warning.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">A comment that misleads</span>
+          <p>The code comment in <code>02b</code>’s first tokenizer cell, <code>tensor([[1026, 373, 257, 3223, 290, 6388, 88]])</code>, is the encoding of <em>It was a dark and stormy</em>, not of the sentence in that cell.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Name the model and the commit.</b> <code>pipeline(model=..., revision=...)</code> instead of a bare task name; the library itself says a pipeline without both is not recommended in production.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check what the installed version supports.</b> <code>transformers.pipelines.get_supported_tasks()</code> before you write a cell that depends on a task.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count with the model’s own tokenizer.</b> Characters divided by four holds for handbook prose (4.52 and 4.59) and fails on rare words (2.91 and 2.29).</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read the real limit.</b> For MiniLM through sentence-transformers it is <code>max_seq_length: 256</code> in <code>sentence_bert_config.json</code>, not the tokenizer’s 512.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Drop to the explicit API when you need the numbers.</b> <code>AutoTokenizer</code> and <code>AutoModelForCausalLM</code> let you read the logits a pipeline hides.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Bound generation by new tokens.</b> <code>max_new_tokens</code> counts only what the model writes.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Open the black box</h4><p>A pipeline is tokenise, forward pass, post-process, and each step can fail on its own.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Pin the model</h4><p>Task defaults and the task list change between releases; pass <code>model=</code> and <code>revision=</code>.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Measure in tokens</h4><p>Every model has its own tokenizer and its own ratio of characters to tokens.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the silent failure</h4><p>Past the limit, text is dropped without an error: 291 tokens in, 256 kept, the answer lost.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Connect to retrieval</h4><p>That is why chunk sizes are set in the embedding model’s tokens.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Explain decoding</h4><p>One token per pass from the last row of logits; greedy repeats, beam search and sampling change that.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Model choice</strong></td><td>Task default versus pinned model and revision; a domain model such as <code>ProsusAI/finbert</code>; label set of the head.</td></tr>
+            <tr><td><strong>Tokenization</strong></td><td>Subwords; BPE versus WordPiece; case, leading spaces, <code>##</code>, <code>[CLS]</code> and <code>[SEP]</code>.</td></tr>
+            <tr><td><strong>Limits and cost</strong></td><td>Characters per token by text type; 1,024 positions for GPT-2; 256 for MiniLM via sentence-transformers.</td></tr>
+            <tr><td><strong>Retrieval quality</strong></td><td>Silent truncation, identical vectors for page and prefix, chunk sizing in model tokens.</td></tr>
+            <tr><td><strong>Generation</strong></td><td>Logit shape, greedy, beam, sampling with temperature, top-k and top-p; <code>max_new_tokens</code> versus <code>max_length</code>.</td></tr>
+            <tr><td><strong>Versioning</strong></td><td>Task list and defaults are release-bound; lock the library version.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebooks ship without outputs. The lesson reran the tokenizers and the MiniLM embeddings for the token counts, the 0.229 and 0.687 scores and the truncation point; no GPT-2 generation was run, and the decoding settings are described, not measured. Table entries are bound to <code>transformers</code> 5.17.0. A pre-embedding check that rejects chunks over the limit is a step you would <em>propose</em>; the lesson measures the problem, it does not build that guard.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Pipelines for NLP tasks</h4>
+            <p class="small muted">Sentiment, named entities, <code>ProsusAI/finbert</code> and <code>save_pretrained</code>. Two cells fail on 5.17.0.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/02a_pipelines_for_nlp_tasks.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/02a_pipelines_for_nlp_tasks.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Understanding LLMs</h4>
+            <p class="small muted">Subword tokenization, GPT-2 logits and the decoding strategies.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/02b_understanding_llms.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m03_hugging_face_models/mandatory/notebook/02b_understanding_llms.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Accessing pretrained models</h4>
+            <p class="small muted">The same generation with <code>AutoModelForCausalLM</code> and as a pipeline.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m03_hugging_face_models/optional/notebook/02c_accessing_pretrained_models.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p01_ai_engineering_foundations/m03_hugging_face_models/optional/notebook/02c_accessing_pretrained_models.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The NER default is 1.33 GB of weights, and <code>02a</code> warns before loading it. The notebook’s <code>question-answering</code> and <code>translation_en_to_fr</code> cells fail on <code>transformers</code> 5.17.0.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A pipeline is tokenise, forward pass, post-process, and each step can fail on its own. Pass <code>model=</code> and <code>revision=</code> yourself, because the task default and the task list change between releases.</li>
+            <li>Count tokens with the model’s own tokenizer, since rare words and codes shift the ratio. Text past the limit is dropped without an error, so measure chunk sizes in the embedding model’s tokens.</li>
+            <li><code>generate()</code> picks one next token at a time from the last row of logits. Greedy is deterministic but repeats; beam search and sampling with <code>temperature</code>, <code>top_k</code> and <code>top_p</code> change that.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why is pipeline with only a task name a risk in production code?</summary>
+          <div class="a"><p>It loads the task’s default model, chosen by the installed <code>transformers</code> version, and the library warns that a pipeline without a model name and revision is not recommended in production. In 5.17.0, <code>text-classification</code> loads <code>distilbert/distilbert-base-uncased-finetuned-sst-2-english</code> at <code>714eb0f</code>. Pass <code>model=</code> and <code>revision=</code> with a commit hash to choose it yourself.</p></div>
+        </details>
+        <details>
+          <summary>The FAQ page is 291 MiniLM tokens. Why does the support-speed question score 0.229 against the whole page but 0.687 against the support answer alone?</summary>
+          <div class="a"><p>sentence-transformers cuts every input at <code>max_seq_length: 256</code>, so the page’s last 35 tokens, the 183 characters with the support response times, never reach the model. The whole page and its first 1,231 characters give the same vector, so the page’s embedding carries no trace of the answer. This is why T5.3 sizes chunks in the embedding model’s tokens.</p></div>
+        </details>
+        <details>
+          <summary>A GPT-2 reply generated with default settings repeats itself in long text. Which generate arguments from the notebook change that?</summary>
+          <div class="a"><p>The default is greedy decoding, which is deterministic and prone to repetition. Beam search with <code>num_beams=5</code> and <code>repetition_penalty=1.2</code> lowers the score of tokens already used. Sampling with <code>do_sample=True</code> draws from the probabilities instead, shaped by <code>temperature</code>, <code>top_k</code> and <code>top_p</code>.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T2.3: lesson 5, building demos with Gradio, wraps the pinned sentiment pipeline in a page people can try.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Pipelines, tokenization and pretrained models · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ch=document.getElementById('c-ch'),ra=document.getElementById('c-ra'),li=document.getElementById('c-li');
+  var oCh=document.getElementById('o-ch'),oRa=document.getElementById('o-ra'),oLi=document.getElementById('o-li'),
+      oDrop=document.getElementById('o-drop'),oTok=document.getElementById('o-tok'),oEst=document.getElementById('o-est'),
+      oKept=document.getElementById('o-kept'),oPct=document.getElementById('o-pct'),oBench=document.getElementById('o-bench');
+  var pRef=document.getElementById('p-ref'),pRare=document.getElementById('p-rare'),pFaq=document.getElementById('p-faq');
+  var fmt=function(n){return n.toLocaleString('en-GB');};
+  function render(){
+    var C=+ch.value,R=+ra.value,L=+li.value;
+    oCh.textContent=fmt(C);oRa.textContent=R.toFixed(2);oLi.textContent=fmt(L);
+    var tok=Math.round(C/R),est=Math.round(C/4),kept=Math.min(tok,L),drop=Math.max(0,tok-L);
+    oDrop.textContent=fmt(drop);oTok.textContent=fmt(tok);oEst.textContent=fmt(est);oKept.textContent=fmt(kept);
+    oPct.textContent=(tok>0?Math.round(100*drop/tok):0)+'%';
+    oBench.innerHTML='Tokens = '+fmt(C)+' ÷ '+R.toFixed(2)+' = '+fmt(tok)+'. Dropped = tokens − limit = <b>'+fmt(drop)+' tokens</b>. '
+      +'The chars ÷ 4 estimate is '+fmt(est)+', off by '+fmt(Math.abs(est-tok))+'. <b>Count with the model’s own tokenizer before you budget.</b>';
+    pRef.classList.toggle('on',C===1111&&Math.abs(R-4.52)<0.001&&L===1024);
+    pRare.classList.toggle('on',C===32&&Math.abs(R-2.91)<0.001&&L===1024);
+    pFaq.classList.toggle('on',C===1415&&Math.abs(R-4.86)<0.001&&L===256);
+  }
+  [ch,ra,li].forEach(function(el){el.addEventListener('input',render);});
+  pRef.addEventListener('click',function(){ch.value=1111;ra.value=4.52;li.value=1024;render();});
+  pRare.addEventListener('click',function(){ch.value=32;ra.value=2.91;li.value=1024;render();});
+  pFaq.addEventListener('click',function(){ch.value=1415;ra.value=4.86;li.value=256;render();});
+  render();
+})();
+</script>
+</body>
+</html>

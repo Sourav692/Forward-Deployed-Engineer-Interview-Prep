@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Core prompt patterns — Forward Deployed Prep</title>
+<meta name="description" content="How few-shot examples, personas, templates and other prompt patterns constrain a model's reply, and what each costs on every call: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+.mark{white-space:nowrap}
+@media(max-width:960px){.nb-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.crumbs .c-wide{display:none}}
+@media(max-width:600px){.crumbs .c-mid{display:none}.crumbs{gap:6px}.topbar .wrap{gap:10px}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Prompt &amp; Context Engineering</span><span class="c-wide">/</span><span>T3.1</span><span class="c-wide">Prompt Engineering Patterns</span><span class="c-mid">/</span><span class="c-mid">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T3.1 · Lesson 1</div>
+    <h1>Core prompt patterns</h1>
+    <p class="standfirst">How worked examples, personas, templates and four other patterns constrain a model’s reply, what each one costs on every call, and how to explain the choice when an interviewer asks you to fix a RAG grader.</p>
+    <div class="meta-row">
+      <span>Track <b>T3 Prompt &amp; Context Engineering</b></span>
+      <span>Module <b>T3.1 Prompt Engineering Patterns</b></span>
+      <span>Notebook <b>01a</b></span>
+      <span>Model <b>gpt-4o-mini</b> at temperature 0</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Examples teach the label set, the reply shape and <em>where the boundaries are</em>, and they are paid for on every call. Put them on the real boundary, then measure whether the agreement they buy is worth the tokens.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Six patterns, one choice</a>
+      <a href="#s3"><span class="n">03</span> Few-shot</a>
+      <a href="#s4"><span class="n">04</span> Five more patterns</a>
+      <a href="#s5"><span class="n">05</span> The refund grader</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a grader that never saw a hard case</h2></div>
+        <p>Every LLM step in a RAG pipeline is a prompt: the query rewrite, the relevance grade, the route and the final answer. A <strong>prompt pattern</strong> is a reusable way to write one of those steps. T2.3 called hosted models; this module looks at the text sent to them.</p>
+        <p>Take the Larkspur Cloud support assistant from T5.1. After retrieval, a grading prompt reads each retrieved chunk and answers yes or no: does this passage answer the question? A customer asks:</p>
+        <div class="callout blue">
+          <span class="lbl">The example question</span>
+          <p>“How long does a refund take?”</p>
+        </div>
+        <p>The grader sees the <code>billing</code> chunk, which talks about when plans are charged, and says <strong>yes</strong>. It sees the chunk that says refunds <em>take 5 to 10 business days to appear on your statement</em>, and says <strong>no</strong>, because the passage never uses the words “how long”.</p>
+        <p>Both mistakes have one cause. The grader’s examples showed it one passage that answers and one on an unrelated topic, and nothing in between.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Given a prompt that misgrades near misses and paraphrased answers, which pattern fixes it, what does the fix cost per call, and how do you prove it helped?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Six patterns, one choice</h2></div>
+        <p>Notebook 01a covers six patterns. The lesson splits them into few-shot, which carries worked examples, and five others that each constrain a different part of the reply.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Few-shot examples</h3>
+            <ul>
+              <li>N solved examples sit in front of the real input.</li>
+              <li>The reply copies their <strong>labels, format and judgement</strong>.</li>
+              <li>Sent on <strong>every call</strong>, so a per-chunk grader multiplies the cost by k.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>fixed labels or a fixed format</b>, with known boundaries.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Patterns B</span>
+            <h3>Five more ways to shape a reply</h3>
+            <ul>
+              <li><strong>Persona</strong>, <strong>flipped interaction</strong>, <strong>directional stimulus</strong>, <strong>template</strong> and <strong>meta language</strong>.</li>
+              <li>Most cost one line; the flipped interaction is the only one with state.</li>
+              <li>Persona combines with any of them.</li>
+            </ul>
+            <p class="fitline">Best fit: you need to control <b>tone, collected facts, coverage, fields or a long structure</b>.</p>
+          </div>
+        </div>
+        <h3>Decision flow</h3>
+        <p class="muted">Ask these questions about the reply, in this order:</p>
+        <ol>
+          <li>Fixed labels or a fixed format? Use <strong>few-shot or a template</strong>.</li>
+          <li>Missing facts from the user? Use a <strong>flipped interaction</strong>.</li>
+          <li>Must the reply cover named points? Use a <strong>directional stimulus</strong>.</li>
+          <li>A long, repeated structure? Use <strong>meta language</strong>.</li>
+          <li>Otherwise, a <strong>persona alone</strong>.</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Pattern</th><th>What it fixes</th><th>Extra cost</th><th>Main risk</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Few-shot</strong></td><td>labels, format, boundaries</td><td>examples on every call</td><td>easy-boundary grader</td></tr>
+            <tr><td><strong>Persona</strong></td><td>tone, audience, scope</td><td>one line</td><td>a role the model over-plays</td></tr>
+            <tr><td><strong>Flipped interaction</strong></td><td>which facts get collected</td><td>history on every turn</td><td>history creep</td></tr>
+            <tr><td><strong>Directional stimulus</strong></td><td>which points get covered</td><td>a hint line</td><td>hints read as the whole answer</td></tr>
+            <tr><td><strong>Template</strong></td><td>output fields</td><td>a field list</td><td>a reply that breaks the template</td></tr>
+            <tr><td><strong>Meta language</strong></td><td>a long structure, compactly</td><td>one definition</td><td>a notation never explained</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Few-shot: what examples teach and what they cost</h2></div>
+        <p><strong>An N-shot prompt puts N solved examples in front of the real input.</strong> Zero-shot gives only the instruction, one-shot adds one example, and few-shot adds several. The model reads the examples as a pattern to continue.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 160" role="img" aria-label="Anatomy of an N-shot prompt: instruction and label set, example 1, examples 2 to N, then the real input with its label left blank, and the model's reply of one label">
+            <defs>
+              <marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="10" y="40" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="85" y="64" text-anchor="middle" class="dg-label">instruction</text>
+            <text x="85" y="82" text-anchor="middle" class="dg-label">+ label set</text>
+            <line x1="160" y1="68" x2="192" y2="68" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <rect x="196" y="40" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="271" y="64" text-anchor="middle" class="dg-label" fill="#2F4BD8">example 1</text>
+            <text x="271" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">input + label</text>
+            <line x1="346" y1="68" x2="378" y2="68" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <rect x="382" y="40" width="160" height="56" rx="8" class="dg-nodeA"/>
+            <text x="462" y="64" text-anchor="middle" class="dg-label" fill="#2F4BD8">examples 2 to N</text>
+            <text x="462" y="82" text-anchor="middle" class="dg-label" fill="#2F4BD8">input + label</text>
+            <line x1="542" y1="68" x2="574" y2="68" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <rect x="578" y="40" width="160" height="56" rx="8" class="dg-node"/>
+            <text x="658" y="64" text-anchor="middle" class="dg-label">real input</text>
+            <text x="658" y="82" text-anchor="middle" class="dg-label">label left blank</text>
+            <line x1="738" y1="68" x2="770" y2="68" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <rect x="774" y="40" width="136" height="56" rx="8" class="dg-node"/>
+            <text x="842" y="64" text-anchor="middle" class="dg-label">reply:</text>
+            <text x="842" y="82" text-anchor="middle" class="dg-label">one label</text>
+            <path d="M196 116 L196 124 L542 124 L542 116" fill="none" stroke="#2F4BD8" stroke-width="1.2"/>
+            <text x="369" y="144" text-anchor="middle" class="dg-label" fill="#2F4BD8">sent on every call: 31, 55 or 321 tokens in all</text>
+            <text x="462" y="24" text-anchor="middle" class="dg-label" fill="#8A90A0">examples near a boundary teach the most</text>
+          </svg>
+          <figcaption>The parts of a few-shot prompt sit in a fixed order. The blank label after the real input is the slot the model fills.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Run all three forms on one classifier</h4>
+            <p>Notebook 01a runs zero-, one- and few-shot on the same news classifier with <code>gpt-4o-mini</code> at temperature 0. The lesson counted each prompt with <code>tiktoken</code> in the <code>o200k_base</code> encoding that <code>gpt-4o-mini</code> uses.</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Prompt in 01a</th><th>Examples</th><th>Tokens sent</th></tr></thead>
+              <tbody>
+                <tr><td>Zero-shot: four categories and one article</td><td class="num">0</td><td class="num">31</td></tr>
+                <tr><td>One-shot: one labelled headline, then the article</td><td class="num">1</td><td class="num">55</td></tr>
+                <tr><td>Few-shot: three labelled articles, then the article</td><td class="num">3</td><td class="num">321</td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Read what the examples teach</h4>
+            <p><strong>The label set and its spelling.</strong> The zero-shot prompt lists <code>sports, business, entertainment, technology</code> in lower case; the one-shot and few-shot prompts capitalise them and show capitalised answers. Code that compares the reply against a fixed string depends on that detail. A mismatch here is <strong>label drift</strong>.</p>
+            <p><strong>The output shape.</strong> Each example ends <code>OUTPUT: Sports</code> or <code>Category: Sports</code>, and the model learns to reply with the bare label and stop.</p>
+            <p><strong>Where the boundaries are.</strong> A tablet launch is Technology; a company’s revenue mix is Business. Examples near a boundary teach more than examples in the middle of a class.</p>
+          </div>
+          <div class="step">
+            <h4>Look for the gaps</h4>
+            <p>The notebook’s three examples cover Sports, Technology and Business. Entertainment, the fourth label, has no example at all. That is a <strong>missing-label gap</strong>: the model knows the word from the instruction but has never seen what an Entertainment article looks like in this prompt.</p>
+          </div>
+          <div class="step">
+            <h4>Price the examples per chunk</h4>
+            <p>The few-shot classifier sends ten times the tokens of the zero-shot one for the same single label. In a RAG grader the grader runs once per retrieved chunk, so the cost multiplies again: 321 minus 31 is <strong>290 extra tokens</strong> per call, times 4 chunks (LangChain’s default k for a vector-store search) is <strong>1,160 per question</strong>, or <strong>1,160,000 per 1,000 questions</strong>.</p>
+          </div>
+        </div>
+
+        <!-- ===== calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>What examples add to a per-chunk grader</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old">One-shot (55)</button>
+              <button type="button" id="p-new" class="on">Few-shot (321)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-ex">Prompt tokens with examples <output id="o-ex">321</output></label>
+                <input type="range" id="c-ex" min="31" max="800" value="321" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-zs">Zero-shot prompt tokens <output id="o-zs">31</output></label>
+                <input type="range" id="c-zs" min="10" max="100" value="31" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-k">Chunks graded per question (k) <output id="o-k">4</output></label>
+                <input type="range" id="c-k" min="1" max="10" value="4" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-q">Questions <output id="o-q">1,000</output></label>
+                <input type="range" id="c-q" min="100" max="10000" value="1000" step="100">
+              </div>
+              <div class="fine">Token counts are the lesson’s tiktoken counts of the notebook’s prompts. The volume of 1,000 questions is illustrative.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-tot">1,160,000</span> <small>EXTRA PROMPT TOKENS IN ALL</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Extra per call</div><div class="v" id="o-pc">290</div></div>
+                <div class="out-cell"><div class="k">Extra per question</div><div class="v" id="o-pq">1,160</div></div>
+                <div class="out-cell"><div class="k">Size vs zero-shot</div><div class="v" id="o-x">10.4×</div></div>
+                <div class="out-cell"><div class="k">Grader calls</div><div class="v" id="o-calls">4,000</div></div>
+              </div>
+              <div class="bench" id="o-bench">Extra = (tokens with examples − zero-shot tokens) × k × questions.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Planted failure: the easy-boundary grader</h3>
+        <p>Back to Larkspur. These are the two examples the failing grader had, and the two it needed. All four passages are real chunks of the Larkspur handbook.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>#</th><th>Question</th><th>Passage</th><th>Label</th><th>What it teaches</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td>Can I export my data after I cancel my plan?</td><td><em>After a plan is cancelled, its data is kept for 30 days and then permanently deleted. Export it before that window closes.</em></td><td>yes</td><td>what an answer looks like</td></tr>
+            <tr><td class="num">2</td><td>Can I export my data after I cancel my plan?</td><td><em>You can reboot a server from the console…</em></td><td>no</td><td>an unrelated topic is not an answer</td></tr>
+            <tr><td class="num">3</td><td>How long does a refund take?</td><td><em>Monthly plans are billed at the start of each billing cycle…</em></td><td>no</td><td>a nearby topic is still not an answer</td></tr>
+            <tr><td class="num">4</td><td>How long does a refund take?</td><td><em>Refunds go back to the original payment method and take 5 to 10 business days to appear on your statement.</em></td><td>yes</td><td>an answer can use other words</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Rows 1 and 2 only teach an easy boundary, because the “no” passage shares no topic with the question. That prompt is the <strong>easy-boundary grader</strong>: it passes topical near misses and rejects paraphrased answers, the two mistakes from the opening. Adding rows 3 and 4 puts examples on the real boundary and keeps yes and no balanced at two each.</p>
+        <div class="callout">
+          <span class="lbl">Pitfall: tuning to one question</span>
+          <p>A fix that makes the refund question pass can break another. Measure the grader against your own labelled pairs before and after each change. The T3.1 lab does this: three grading prompts, 30 labelled pairs, agreement for each.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Five more patterns, and the one with state</h2></div>
+        <p>Few-shot fixes the label set and the boundary. The next five patterns shape other parts of the reply.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>Persona</h4>
+            <p>A role line sets the vocabulary, the audience and what counts as important. The notebook opens with <em>Act as a marketing manager</em> before a phone fact sheet. For Larkspur, <em>Act as a Larkspur support agent who answers only from the handbook</em> sets both the tone and the boundary.</p>
+          </div>
+          <div class="step">
+            <h4>Flipped interaction</h4>
+            <p>The model asks the questions. The notebook asks it to <em>ask me one question at a time</em> until it has enough to write a data science project plan, then answers seven of its questions. A Larkspur server-sizing assistant could ask about peak memory use before it recommends a plan.</p>
+          </div>
+          <div class="step">
+            <h4>Directional stimulus</h4>
+            <p>A hint steers the output without writing it. The notebook asks for a five-line summary of an article on generative AI with <em>Hint: Generative AI history, data modalities, tools, applications, concerns</em>. The hint list doubles as a checklist for grading the summary.</p>
+          </div>
+          <div class="step">
+            <h4>Template</h4>
+            <p>The prompt fixes the output fields. The notebook asks for learning activities as <code>ACTIVITY, TOPIC, RESOURCE, DIFFICULTY SCALE 1-5, NOTES</code>, returned as JSON. Downstream code can parse the reply only if the model keeps the template; validate it before use.</p>
+          </div>
+          <div class="step">
+            <h4>Meta language</h4>
+            <p>The prompt defines a notation and then uses it. In the notebook, <code>Business_Understanding,3 -&gt; Data_Understanding,5 -&gt; …</code> means a step and its days, and the model expands each step into a day-by-day plan. A notation keeps a long instruction short, as long as the prompt explains it once.</p>
+          </div>
+        </div>
+
+        <h3>The flipped interaction remembers, and pays for it</h3>
+        <p>The notebook wraps the chain in <code>RunnableWithMessageHistory</code>, which keeps one message history per session id and sends the whole history back to the model on every turn.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="History creep: turn 1 sends the request, turn 2 adds one earlier exchange, turn 3 adds two, and turn 8 sends seven earlier exchanges plus the new answer; the history is stored per session id, and the notebook uses the id unused">
+            <defs>
+              <marker id="a2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="14" y="40" class="dg-label">turn 1</text>
+            <rect x="80" y="20" width="120" height="32" rx="6" class="dg-nodeB"/>
+            <text x="140" y="40" text-anchor="middle" class="dg-label" fill="#0B7A5C">request</text>
+            <text x="14" y="88" class="dg-label">turn 2</text>
+            <rect x="80" y="68" width="120" height="32" rx="6" class="dg-nodeB"/>
+            <text x="140" y="88" text-anchor="middle" class="dg-label" fill="#0B7A5C">request</text>
+            <rect x="208" y="68" width="130" height="32" rx="6" class="dg-node"/>
+            <text x="273" y="88" text-anchor="middle" class="dg-label">Q1 + answer</text>
+            <text x="14" y="136" class="dg-label">turn 3</text>
+            <rect x="80" y="116" width="120" height="32" rx="6" class="dg-nodeB"/>
+            <text x="140" y="136" text-anchor="middle" class="dg-label" fill="#0B7A5C">request</text>
+            <rect x="208" y="116" width="130" height="32" rx="6" class="dg-node"/>
+            <text x="273" y="136" text-anchor="middle" class="dg-label">Q1 + answer</text>
+            <rect x="346" y="116" width="130" height="32" rx="6" class="dg-node"/>
+            <text x="411" y="136" text-anchor="middle" class="dg-label">Q2 + answer</text>
+            <text x="14" y="196" class="dg-label">turn 8</text>
+            <rect x="80" y="176" width="120" height="32" rx="6" class="dg-nodeB"/>
+            <text x="140" y="196" text-anchor="middle" class="dg-label" fill="#0B7A5C">request</text>
+            <rect x="208" y="176" width="268" height="32" rx="6" class="dg-node"/>
+            <text x="342" y="196" text-anchor="middle" class="dg-label">7 earlier exchanges</text>
+            <rect x="484" y="176" width="120" height="32" rx="6" class="dg-node"/>
+            <text x="544" y="196" text-anchor="middle" class="dg-label">new answer</text>
+            <rect x="690" y="80" width="220" height="74" rx="8" class="dg-node"/>
+            <text x="800" y="104" text-anchor="middle" class="dg-label">history store</text>
+            <text x="800" y="122" text-anchor="middle" class="dg-label">one per session_id</text>
+            <text x="800" y="140" text-anchor="middle" class="dg-label">notebook key: unused</text>
+            <path d="M690 130 C 640 150, 630 176, 610 186" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a2g)"/>
+            <text x="800" y="180" text-anchor="middle" class="dg-label" fill="#0B7A5C">sent back every turn</text>
+          </svg>
+          <figcaption>History creep. Each call carries every earlier question and answer, stored under one session id.</figcaption>
+        </figure>
+
+        <p>The first call sends one message; the eighth sends seven earlier exchanges plus the new answer. This is <strong>history creep</strong>: the prompt, and the bill, grow with every turn whether or not the old turns still matter.</p>
+        <p>The history also lives under one key. The notebook runs its whole conversation under the session id <code>unused</code>, and only the history stored for that id holds the messages.</p>
+        <div class="callout green">
+          <span class="lbl">Safety principle</span>
+          <p>A template asks for fields; code has to check that they arrived. Validate templated output before code uses it, and expect a stateful conversation to cost more each turn.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The refund grader, rebuilt, and its failure cases</h2></div>
+        <p>The Larkspur grader from the opening, rebuilt with these patterns:</p>
+        <ol>
+          <li><strong>Persona and scope.</strong> One line: the grader judges only whether the passage answers the question, not whether the answer is good.</li>
+          <li><strong>Template.</strong> The reply is exactly <code>yes</code> or <code>no</code>. Anything else is a parse failure, and a parse failure counts as <code>no</code>, which keeps a hedged reply from being read as approval.</li>
+          <li><strong>Few-shot.</strong> The four examples above, two yes and two no, two of them on the boundary.</li>
+          <li><strong>Measure.</strong> Run it on 30 labelled pairs and compare its agreement with a zero-shot version. Keep the examples only if the agreement they buy is worth the tokens they add to every chunk.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Quantity</th><th>Value</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>Extra tokens per call, few-shot over zero-shot</td><td class="num">321 − 31 = 290</td><td>token counts above</td></tr>
+            <tr><td>Chunks graded per question</td><td class="num">4</td><td>LangChain’s default k for a vector-store search</td></tr>
+            <tr><td>Extra tokens per question</td><td class="num">4 × 290 = 1,160</td><td>arithmetic</td></tr>
+            <tr><td><strong>Extra tokens per 1,000 questions</strong></td><td class="num"><strong>1,160,000</strong></td><td>arithmetic</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Three examples of the classifier’s size added to a per-chunk grader, at an illustrative volume of 1,000 questions.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Easy-boundary grader</div>
+            <span class="k">Risk</span>
+            <p class="small">The “no” example shares no topic with the question, so near misses pass and paraphrased answers fail.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Add a nearby topic labelled no and an answer in other words labelled yes; keep yes and no balanced.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Agreement on your own labelled pairs, before and after the change.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Label drift and the missing-label gap</div>
+            <span class="k">Risk</span>
+            <p class="small">Lower-case labels in one prompt, capitalised in another, and no Entertainment example at all.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Spell every label the same way in instruction and examples, and show every label at least once.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Compare replies against the fixed label strings in code.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">History creep</div>
+            <span class="k">Risk</span>
+            <p class="small">A flipped interaction resends the whole history on every turn, so turn eight costs far more than turn one.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Treat the conversation length as a cost and keep the history under the session id you expect.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Read the history back from the store for that session id.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put examples on the real boundary.</b> A nearby topic that does not answer and an answer in other words teach more than an unrelated passage.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Balance and cover the labels.</b> Two yes and two no in the grader; an example for every label in the classifier.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count tokens before you call.</b> The lesson’s numbers come from <code>tiktoken</code> with no model call: 31, 55 and 321 tokens.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Make a parse failure safe.</b> A reply that is not exactly <code>yes</code> or <code>no</code> counts as <code>no</code>, so a hedge never reads as approval.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the examples only if they pay.</b> Compare agreement against a zero-shot version on 30 labelled pairs before you accept 290 extra tokens on every chunk.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Validate templated output.</b> Downstream code can parse a template reply only if the model kept the template.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the failing part of the reply</h4><p>Labels and boundaries, tone, missing facts, coverage, fields or structure.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Pick the pattern that constrains it</h4><p>Few-shot or template for labels and format; persona combines with any.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Put examples on the boundary</h4><p>A nearby topic labelled no, a paraphrased answer labelled yes, balanced labels.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Price it per call</h4><p>290 extra tokens per call, times k chunks per question, times volume.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Make the output safe to parse</h4><p>Exactly yes or no; anything else counts as no.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Measure, then decide</h4><p>Agreement on your own labelled pairs against a zero-shot baseline.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What examples teach</strong></td><td>Label set and spelling, output shape, class boundaries; label drift and the missing-label gap.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Examples are paid on every call; a per-chunk grader multiplies by k.</td></tr>
+            <tr><td><strong>Grader quality</strong></td><td>Examples on the real boundary, balanced labels, measured agreement on labelled pairs.</td></tr>
+            <tr><td><strong>Pattern choice</strong></td><td>The decision order: fixed labels or format, missing facts, named points, long structure, then persona.</td></tr>
+            <tr><td><strong>State</strong></td><td>The flipped interaction resends its history per session id; history creep raises cost each turn.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson’s token counts come from <code>tiktoken</code> with no model call, and the notebook ships without outputs, so it quotes no classifier labels. The grader’s two mistakes are a scenario, not a grading run, and the lab’s results table is still waiting for a run. Notebook 01a’s history cell also reads an empty history object; the messages live under the session id <code>unused</code>. Present measured agreement as something you would run, not a result you have.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs the notebook in your browser: install the packages its first cell imports and set the API key it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Prompt engineering patterns</h4>
+            <p class="small muted">Zero-, one- and few-shot classifiers, persona, flipped interaction with message history, directional stimulus, template and meta language.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/01a_prompt_engineering_patterns.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/01a_prompt_engineering_patterns.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Lab</span>
+            <h4>T3.1 lab brief</h4>
+            <p class="small muted">Three grading prompts measured on 30 labelled pairs, with agreement for each.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/lab/README.md" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live calls to <code>gpt-4o-mini</code> against your API key.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Few-shot examples teach the label set, the output shape and the class boundaries. They are paid for on every call: the classifier’s three examples cost ten times the zero-shot tokens, and a per-chunk grader multiplies that by k.</li>
+            <li>Put examples on the real boundary (a nearby topic that does not answer, an answer in other words), keep labels balanced, cover every label, and measure the prompt against your own labelled pairs.</li>
+            <li>Persona, flipped interaction, directional stimulus, template and meta language each constrain a different part of the reply. Validate templated output before code uses it, and expect a stateful conversation to cost more each turn.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What do the few-shot examples teach the news classifier that its instruction leaves open, and what do they cost?</summary>
+          <div class="a"><p>The label set and its spelling, the output shape (the bare label, then stop) and where the boundaries between classes are. They cost tokens on every call: 321 for the few-shot prompt against 31 for the zero-shot one. A RAG grader runs once per retrieved chunk, which multiplies that cost by k.</p></div>
+        </details>
+        <details>
+          <summary>The Larkspur grading prompt has one yes example and one no example on an unrelated topic. Which two examples should you add?</summary>
+          <div class="a"><p>A nearby passage that does not answer, labelled no: the billing chunk for <em>How long does a refund take?</em>. And a passage that answers in other words, labelled yes: the one saying refunds take 5 to 10 business days to appear on your statement. The two new ones sit on the real boundary and keep yes and no balanced.</p></div>
+        </details>
+        <details>
+          <summary>A flipped-interaction assistant gets more expensive with every question it asks. Why?</summary>
+          <div class="a"><p>It is the only one of these patterns with state. Each turn sends the whole conversation history for its session id back to the model, and the prompt grows with every question and answer. That is history creep: the cost rises whether or not the old turns still matter.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T3.1: lesson 2 asks the model to reason before it answers, and shows when sampling several answers and voting helps a grader like this one, and when it hurts.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Core prompt patterns · Interview guide</span>
+    <span>Source lesson · RAG &amp; Agents Engineering course</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ex=document.getElementById('c-ex'),zs=document.getElementById('c-zs'),
+      k=document.getElementById('c-k'),q=document.getElementById('c-q');
+  var oEx=document.getElementById('o-ex'),oZs=document.getElementById('o-zs'),
+      oK=document.getElementById('o-k'),oQ=document.getElementById('o-q'),
+      oTot=document.getElementById('o-tot'),oPc=document.getElementById('o-pc'),
+      oPq=document.getElementById('o-pq'),oX=document.getElementById('o-x'),
+      oCalls=document.getElementById('o-calls'),oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  var fmt=function(n){return n.toLocaleString('en-US');};
+  function render(){
+    var E=+ex.value,Z=+zs.value,K=+k.value,Q=+q.value;
+    oEx.textContent=E;oZs.textContent=Z;oK.textContent=K;oQ.textContent=fmt(Q);
+    var perCall=Math.max(E-Z,0), perQ=perCall*K, total=perQ*Q;
+    oPc.textContent=fmt(perCall);
+    oPq.textContent=fmt(perQ);
+    oTot.textContent=fmt(total);
+    oX.textContent=(E/Z).toFixed(1)+'×';
+    oCalls.textContent=fmt(K*Q);
+    oBench.innerHTML='Extra = ('+E+' − '+Z+') × '+K+' chunks × '+fmt(Q)+' questions = <b>'+fmt(total)+' prompt tokens</b>. '
+      +'Keep the examples only if the agreement they buy on your labelled pairs is worth this.';
+    pOld.classList.toggle('on',E===55&&Z===31);
+    pNew.classList.toggle('on',E===321&&Z===31);
+  }
+  [ex,zs,k,q].forEach(function(el){el.addEventListener('input',render);});
+  pOld.addEventListener('click',function(){ex.value=55;zs.value=31;render();});
+  pNew.addEventListener('click',function(){ex.value=321;zs.value=31;render();});
+  render();
+})();
+</script>
+
+</body>
+</html>

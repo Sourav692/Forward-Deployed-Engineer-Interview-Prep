@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data preparation — Forward Deployed Prep</title>
+<meta name="description" content="Tokenize, truncate, pad, label and split, the three choices that fail without an error, and the row checks to run before training: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:600px){.crumbs .c-wide{display:none}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Fine-Tuning &amp; Model Adaptation</span><span class="c-wide">/</span><span class="c-wide">T14.1 Fine-Tuning &amp; Model Adaptation</span><span class="c-wide">/</span><span>Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T14.1 · Lesson 4</div>
+    <h1>Data preparation</h1>
+    <p class="standfirst">Tokenize, truncate, pad, label and split, then read the rows. This guide follows one example into a rectangular batch of token ids, shows the three choices in that pipeline that fail without an error, and the row checks that catch empty rows, repeats and missing refusals.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T14 Fine-Tuning &amp; Model Adaptation</b></span>
+      <span>Module <b>T14.1 Fine-Tuning &amp; Model Adaptation</b></span>
+      <span>Tokenizer <b>EleutherAI/pythia-70m</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Tokenizing checks nothing. <em>Decode the tokenized row, not the string</em>, append the end token, choose <code style="background:none;border:none;color:inherit;padding:0">max_length</code> from measured lengths, and <em>deduplicate before you split</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Shape the tokens, check the rows</a>
+      <a href="#s3"><span class="n">03</span> The preparation pipeline</a>
+      <a href="#s4"><span class="n">04</span> Three silent failures</a>
+      <a href="#s5"><span class="n">05</span> Checking the rows</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: an answer cut at 48 tokens</h2></div>
+        <p>Lesson 3 of T14.1 ended on a rule: decode the tokenized row, not the string. This lesson shows why.</p>
+        <div class="callout blue">
+          <span class="lbl">The scenario</span>
+          <p>A Larkspur engineer sets a token limit of 48 to save memory, trains, and finds the assistant now stops the refund answer mid-sentence. Nothing raised an error. The limit cut the end off every long answer before the model ever saw it.</p>
+        </div>
+        <p><strong>Data preparation turns each formatted example into one row of token ids, makes the rows fit a length limit and a common width, and holds some rows back for evaluation.</strong> A model trains on token ids, in rectangular batches, and every step exists to produce one. Several of those steps change what the model learns without telling you.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Walk through how raw question and answer pairs become a training set, name the choices that fail silently, and say what you check in the data before a single training step runs.</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two jobs: shape the tokens, check the rows</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Job 1</span>
+            <h3>Shape the tokens</h3>
+            <ul>
+              <li>Tokenize each formatted example with the model’s own tokenizer.</li>
+              <li>Truncate to <code>max_length</code>, from the left or the right.</li>
+              <li>Pad to one width, with <code>attention_mask</code> marking real tokens.</li>
+              <li>Copy <code>input_ids</code> to <code>labels</code>, then split with a fixed seed.</li>
+            </ul>
+            <p class="fitline">Fails silently on: <b>a cut answer, a cut question, no end token</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Job 2</span>
+            <h3>Check the rows</h3>
+            <ul>
+              <li>Find blank questions and empty rows.</li>
+              <li>Find repeated questions before the split.</li>
+              <li>Count the refusal rows that teach the model to decline.</li>
+              <li>Measure lengths to choose <code>max_length</code>.</li>
+            </ul>
+            <p class="fitline">Fails silently on: <b>missing refusals, split leakage</b>.</p>
+          </div>
+        </div>
+        <p>The first job is mechanical and runs in code. The second is reading: tokenizing does not check the content, so somebody, or a script, has to look at the rows.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The preparation pipeline</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 150" role="img" aria-label="The preparation pipeline: formatted question and answer text is tokenized into token ids, cut to max_length from the left or right, padded to one width with an attention mask, and labels are copied from input_ids before a 90/10 split">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="40" width="160" height="64" rx="8" class="dg-node"/>
+            <text x="86" y="66" text-anchor="middle" class="dg-label">Formatted text</text>
+            <text x="86" y="84" text-anchor="middle" class="dg-label">question + answer</text>
+            <line x1="166" y1="72" x2="188" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="192" y="40" width="160" height="64" rx="8" class="dg-nodeA"/>
+            <text x="272" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">Token ids</text>
+            <text x="272" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">tokenizer</text>
+            <line x1="352" y1="72" x2="374" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="378" y="40" width="160" height="64" rx="8" class="dg-warn"/>
+            <text x="458" y="66" text-anchor="middle" class="dg-label" fill="#9A4A0A">Cut to max_length</text>
+            <text x="458" y="84" text-anchor="middle" class="dg-label" fill="#9A4A0A">left or right</text>
+            <line x1="538" y1="72" x2="560" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="564" y="40" width="160" height="64" rx="8" class="dg-nodeA"/>
+            <text x="644" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">Pad to one width</text>
+            <text x="644" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">attention_mask</text>
+            <line x1="724" y1="72" x2="746" y2="72" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="750" y="40" width="164" height="64" rx="8" class="dg-node"/>
+            <text x="832" y="66" text-anchor="middle" class="dg-label">labels = input_ids</text>
+            <text x="832" y="84" text-anchor="middle" class="dg-label">then 90/10 split</text>
+            <text x="458" y="132" text-anchor="middle" class="dg-label" fill="#9A4A0A">the cap: the only step that removes tokens</text>
+          </svg>
+          <figcaption>The preparation pipeline, from formatted text to a split, labelled dataset.</figcaption>
+        </figure>
+
+        <h3>Tokenize, pad and truncate on real ids</h3>
+        <p>The notebook loads the <code>EleutherAI/pythia-70m</code> tokenizer, the one its model was trained with. Text and tokens are different units: the first <code>lamini_docs</code> example is 358 characters and 77 tokens. On a short sentence the three operations look like this:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Operation</th><th>Input</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tokenize</strong></td><td>“Hi, how are you?”</td><td>6 ids: <span class="num">12764, 13, 849, 403, 368, 32</span>; decoding returns the same string</td></tr>
+            <tr><td><strong>Pad to the longest row</strong></td><td>“Hi, how are you?”, “I’m good”, “Yes” (6, 3 and 1 tokens)</td><td>Three rows of 6, the short ones filled with id 0 on the right</td></tr>
+            <tr><td><strong>Truncate right</strong>, <code>max_length</code> 3</td><td>“Hi, how are you?”</td><td><span class="num">12764, 13, 849</span> (“Hi, how”)</td></tr>
+            <tr><td><strong>Truncate left</strong>, <code>max_length</code> 3</td><td>“Hi, how are you?”</td><td><span class="num">403, 368, 32</span> (“ are you?”)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p><strong>Padding</strong> exists because a batch is one tensor, so its rows need one width. Pythia’s tokenizer has its own <code>&lt;|padding|&gt;</code> token (id 1), but the notebook sets the pad token to the end-of-text token, so padding uses id 0, the end-of-text id. <code>attention_mask</code> marks real tokens with 1 and padding with 0, and attention skips the padding. <strong>Truncation</strong> caps every row at <code>max_length</code>; the default cuts from the right, and the notebook switches the tokenizer to cut from the left.</p>
+
+        <h3>One row through the notebook</h3>
+        <div class="steps">
+          <div class="step">
+            <h4>Load the raw file</h4>
+            <p><code>lamini_docs.jsonl</code>, 1,400 rows, loaded with <code>datasets</code>. The <code>### Question:</code> list built a few cells earlier never reaches the tokenizer.</p>
+          </div>
+          <div class="step">
+            <h4>Join question and answer</h4>
+            <p>The bare question and the bare answer, joined with nothing between them. The map runs with <code>batch_size=1</code>, and the function reads only item 0 of each batch.</p>
+          </div>
+          <div class="step">
+            <h4>Measure the row</h4>
+            <p>Tokenize with padding: 77 tokens, and nothing to pad in a batch of one. The limit becomes <code>max_length = min(77, 2048)</code>, the row’s own length.</p>
+          </div>
+          <div class="step">
+            <h4>Truncate from the left</h4>
+            <p>Re-tokenize with <code>truncation=True</code> at that limit. Nothing is cut: a limit equal to the row’s length never bites, for any row up to 2,048 tokens. No end token is appended.</p>
+          </div>
+          <div class="step">
+            <h4>Label and split</h4>
+            <p><code>labels</code> is a copy of <code>input_ids</code>. 10% is held out, shuffled with seed 123: 1,260 train, 140 test.</p>
+            <p class="small muted">For a causal language model the target is the input itself, shifted by one inside the model, which is why <code>labels</code> can copy <code>input_ids</code>. The fixed seed gives the same split on every run, which is what lets lesson 6 of T14.1 compare models on the same 140 questions.</p>
+          </div>
+        </div>
+        <div class="callout blue">
+          <span class="lbl">Fix before you reuse the code</span>
+          <p>The function reads only the first item of each batch, which works only because the dataset is mapped one example at a time. And with one example per batch there is nothing to pad: the training run in lesson 5 of T14.1 never pads at all.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Three failures that raise no error</h2></div>
+        <p>Each choice above changes what the model learns, and three of them fail silently.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Planted failure</th><th>What reaches the model</th><th>What it learns</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cut answer</strong>: right truncation on a long row</td><td>The question and the start of the answer; the end, and any end token, are gone</td><td>Answers that stop mid-sentence</td></tr>
+            <tr><td><strong>Cut question</strong>: left truncation on a long row</td><td>The answer, with the <code>### Question:</code> header and the start of the question gone</td><td>Answers to questions it cannot see</td></tr>
+            <tr><td><strong>No end token</strong>: the Pythia tokenizer appends nothing</td><td>A question and an answer with no marker after the answer</td><td>Nothing about where an answer stops</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <p>The interactive lab builds a three-example Larkspur batch (refund, reboot and export questions in the <code>### Question:</code> template) with the real Pythia tokens. Its refund example is 59 tokens long. At <code>max_length = 48</code>:</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 214" role="img" aria-label="The 59-token refund example at max_length 48: right truncation keeps 48 tokens and cuts 11 answer tokens from the end; left truncation keeps the whole answer but cuts the 4-token header and 7 question tokens from the start">
+            <text x="10" y="44" class="dg-label">full row, 59 tokens</text>
+            <rect x="220" y="22" width="130" height="36" rx="6" class="dg-nodeA"/>
+            <text x="285" y="45" text-anchor="middle" class="dg-label" fill="#2F4BD8">### Question:</text>
+            <rect x="354" y="22" width="226" height="36" rx="6" class="dg-nodeA"/>
+            <text x="467" y="45" text-anchor="middle" class="dg-label" fill="#2F4BD8">question</text>
+            <rect x="584" y="22" width="326" height="36" rx="6" class="dg-nodeB"/>
+            <text x="747" y="45" text-anchor="middle" class="dg-label" fill="#0B7A5C">### Answer: + answer</text>
+
+            <text x="10" y="112" class="dg-label">right truncation, 48</text>
+            <rect x="220" y="90" width="530" height="36" rx="6" class="dg-node"/>
+            <text x="485" y="113" text-anchor="middle" class="dg-label">kept: header, question, start of answer</text>
+            <rect x="754" y="90" width="156" height="36" rx="6" class="dg-warn"/>
+            <text x="832" y="113" text-anchor="middle" class="dg-label" fill="#9A4A0A">11 answer cut</text>
+
+            <text x="10" y="180" class="dg-label">left truncation, 48</text>
+            <rect x="220" y="152" width="190" height="50" rx="6" class="dg-warn"/>
+            <text x="315" y="173" text-anchor="middle" class="dg-label" fill="#9A4A0A">4 header tokens</text>
+            <text x="315" y="191" text-anchor="middle" class="dg-label" fill="#9A4A0A">+ 7 question cut</text>
+            <rect x="414" y="152" width="496" height="50" rx="6" class="dg-node"/>
+            <text x="662" y="181" text-anchor="middle" class="dg-label">kept: rest of question, whole answer</text>
+          </svg>
+          <figcaption>Schematic, not to scale. Either side of the cap removes 11 tokens; only the side decides which part of the example the model never sees.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Lab setting on the three-example batch</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Right truncation at <code>max_length = 48</code></td><td class="num">11 answer tokens cut from the 59-token refund example</td></tr>
+            <tr><td>Left truncation at <code>max_length = 48</code></td><td class="num">Answer kept; 4-token header and 7 question tokens cut</td></tr>
+            <tr><td>Pad to the longest row</td><td class="num">Two shorter examples padded by 15 and 3 tokens, 13% of the batch</td></tr>
+            <tr><td>End token appended, pad to a fixed <code>max_length</code> of 64</td><td class="num">52 padding positions, 27% of the batch</td></tr>
+            <tr><td>Rows ending with <code>&lt;|endoftext|&gt;</code></td><td class="num">None, until you append it</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>The three guards</h3>
+        <div class="steps">
+          <div class="step">
+            <h4>Append the end token</h4>
+            <p>Add the tokenizer’s end-of-text token to each training text, so every row shows the model where an answer stops.</p>
+          </div>
+          <div class="step">
+            <h4>Mask padding out of the labels</h4>
+            <p>Padding reuses id 0 and <code>labels</code> copies it, so set padded positions in <code>labels</code> to -100, the index PyTorch’s cross-entropy loss ignores by default. Without it the loss trains on the padding.</p>
+          </div>
+          <div class="step">
+            <h4>Choose max_length from measured lengths</h4>
+            <p>Not from a memory budget alone. Set it just above the longest rows you want to keep whole, and decide on purpose what happens to the rest.</p>
+          </div>
+        </div>
+
+        <h3>What this dataset actually needs</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Token lengths over the 1,400 <code>lamini_docs</code> rows</th><th>Bare question + answer</th><th>With the <code>### Question:</code> template</th></tr></thead>
+          <tbody>
+            <tr><td>Median</td><td class="num">75</td><td class="num">84</td></tr>
+            <tr><td>90th percentile</td><td class="num">128</td><td class="num">137</td></tr>
+            <tr><td>Longest</td><td class="num">479</td><td class="num">488</td></tr>
+            <tr><td>The notebook’s cap</td><td class="num">2,048</td><td class="num">2,048</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Measured with the Pythia tokenizer. In the notebook the cap never bites: no row comes near 2,048.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Checking the rows, and the failure cases</h2></div>
+        <p>Tokenizing does not check the data. Read the rows before you train on them; in <code>lamini_docs.jsonl</code> a short pass finds four things.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Check</th><th>What it finds in the 1,400 rows</th><th>Why it matters</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Blank questions</strong></td><td>6 rows: 1 with a blank question and a blank answer, 5 whose blank question is answered “Did you type something, I am having trouble understanding”</td><td>The fully blank row tokenizes to zero ids, and the custom trainer in lesson 5 of T14.1 has a guard that skips empty inputs. The other five teach a reply to empty input, which may be what you want</td></tr>
+            <tr><td><strong>Repeated questions</strong></td><td>“How much do I have to pay?” and “how much does it cost” each appear twice, and the blank question repeats too</td><td>A repeat weighs a behaviour twice, and one copy can land in the test split while the other trains</td></tr>
+            <tr><td><strong>Refusals</strong></td><td>39 answers that ask to “keep the discussion relevant to Lamini”</td><td>These rows are what teach the model to decline off-topic questions such as <em>What do you think of Mars?</em></td></tr>
+            <tr><td><strong>Length</strong></td><td>0 rows over 2,048 tokens; the longest is 479</td><td>Sets <code>max_length</code>, and with it memory and step time</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three data failures, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Missing refusals</div>
+            <span class="k">Risk</span>
+            <p class="small">A behaviour the team wants but no training row shows. A fine-tuned Larkspur assistant answers <em>What do you think of Mars?</em> as cheerfully as the base model.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Write the Larkspur dataset’s own share of refusal rows, in the house style. The model declines because 39 <code>lamini_docs</code> answers do.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Count the refusal rows before training.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Split leakage</div>
+            <span class="k">Risk</span>
+            <p class="small">One copy of a question trains and another sits in the test split, and evaluation rewards memory. The seed-123 split, and the Hub copy, both put 2 of the 140 test questions in training as well: “how much does it cost” and a blank question.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Deduplicate before you split.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check that no test question also appears in training.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Empty rows</div>
+            <span class="k">Risk</span>
+            <p class="small">A fully blank row tokenizes to zero ids; five more teach a fixed reply to empty input.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Remove empty rows, and keep the empty-input replies only if that is the behaviour you want.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Count rows whose question or answer is blank.</p></div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Limits of this evidence</span>
+          <p>Every count on this page comes from rerunning the notebook’s own cells offline on <code>lamini_docs.jsonl</code> with the cached Pythia tokenizer, and from the cached Hub copy. No model was trained. The lab’s figures come from its three illustrative Larkspur examples. The three token failures are reasoned from what reaches the model; lesson 6 of T14.1 shows one of them, the missing end token, in a trained model’s output.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use the model’s own tokenizer.</b> The notebook loads the <code>EleutherAI/pythia-70m</code> tokenizer, the one its model was trained with.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Split with a fixed seed.</b> Seed 123 gives the same 1,260 and 140 rows on every run, so later models are compared on the same questions.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Append the end token and mask padding with -100.</b> The first teaches where an answer stops; the second keeps the loss off the padding.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Measure lengths first.</b> Median 84, 90th percentile 137 and longest 488 with the template: set the cap from these, not from memory alone.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Deduplicate, then split.</b> Then check that no test question appears in training.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Count the behaviour rows.</b> Refusals are learned from refusal rows; if none exist, neither will the behaviour.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the pipeline</h4><p>Tokenize, truncate, pad, copy <code>input_ids</code> to <code>labels</code>, split with a fixed seed.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Explain the labels</h4><p>A causal model’s target is its input shifted by one, so labels copy the ids.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the silent failures</h4><p>Right truncation cuts the answer, left cuts the question, and no end token teaches no stop.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Give the guards</h4><p>End token, -100 on padded labels, <code>max_length</code> from measured lengths.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Read the rows</h4><p>Blank rows, repeats, refusal count and length distribution before any training.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Protect the evaluation</h4><p>Deduplicate before the split and check the test set for overlap with training.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tokenization</strong></td><td>Model’s own tokenizer; characters and tokens are different units.</td></tr>
+            <tr><td><strong>Length</strong></td><td>Measured distribution, truncation side, what happens to rows over the cap.</td></tr>
+            <tr><td><strong>Padding</strong></td><td>Pad token choice, <code>attention_mask</code>, -100 on padded label positions.</td></tr>
+            <tr><td><strong>Stopping</strong></td><td>End token appended to every training text.</td></tr>
+            <tr><td><strong>Content</strong></td><td>Empty rows, duplicates, refusal rows in the house style.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Fixed-seed split, deduplication first, overlap check.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook itself appends no end token, does not mask padding, does not deduplicate and caps at 2,048. The guards on this page are what the lesson recommends, not what the notebook code does. An automated data-quality gate in the training pipeline is an extension to <em>propose explicitly</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Two notebooks and an interactive lab back this lesson:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Data preparation: lab</h4>
+            <p class="small muted">The Pythia tokenizer on sample sentences, the dataset map, and the seed-123 split of <code>lamini_docs</code>.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/04_data_preparation/04a_data_preparation_lab.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/notebook/04_data_preparation/04a_data_preparation_lab.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Data preparation: lecture</h4>
+            <p class="small muted">The lecture version of the same walk-through.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/04_data_preparation/04b_data_preparation_lecture.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/optional/notebook/04_data_preparation/04b_data_preparation_lecture.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>The truncation and padding lab is a single HTML page with the three-example Larkspur batch: <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/mandatory/theory/04_data_preparation/interactive/truncation-padding-lab.html" target="_blank" rel="noopener">truncation-padding-lab.html on GitHub ↗</a>. To run the notebooks as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook’s dataset function reads only item 0 of each batch. Keep <code>batch_size=1</code> if you run it unchanged, or fix the function before mapping with larger batches.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Data preparation is tokenize, truncate, pad, copy <code>input_ids</code> to <code>labels</code>, then split with a fixed seed. Right truncation cuts the answer’s end and left truncation cuts the question, both without an error.</li>
+            <li>Append the end token to every training text and set padded label positions to -100. Measure the length distribution before you choose <code>max_length</code>.</li>
+            <li>Read the rows before training. Remove empty rows, deduplicate before the split, and include refusal rows in the house style, because the model only declines what its training answers decline.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The Pythia tokenizer appends no end token, and padding reuses the end-of-text id. What do you add to each training text, and what do you set at padded label positions?</summary>
+          <div class="a"><p>Append the end-of-text token to each training text: every row then shows the model where an answer stops. Then set the padded positions in <code>labels</code> to -100: padding uses id 0 and <code>labels</code> copies <code>input_ids</code>, so without that step the loss would train on the padding.</p></div>
+        </details>
+        <details>
+          <summary>In the lab’s Larkspur batch at max_length 48, what does each truncation side remove from the refund example?</summary>
+          <div class="a"><p>Right truncation cuts 11 answer tokens from the end, and the model trains on an answer that stops mid-sentence. Left truncation keeps the answer but cuts the <code>### Question:</code> header and 7 question tokens. The model trains on an answer to a question it cannot fully see. Neither raises an error.</p></div>
+        </details>
+        <details>
+          <summary>A fine-tuned Larkspur assistant answers “What do you think of Mars?” as cheerfully as the base model. What was missing from its training data?</summary>
+          <div class="a"><p>Refusal rows. In <code>lamini_docs.jsonl</code> the model learns to decline off-topic questions because 39 training answers ask to keep the discussion relevant to Lamini. A Larkspur dataset needs its own share of those rows, written in the house style.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Data preparation · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · T14.1 Fine-Tuning &amp; Model Adaptation</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics →</a></span>
+  </div>
+</footer>
+</body>
+</html>

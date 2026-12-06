@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The same tasks across models — Forward Deployed Prep</title>
+<meta name="description" content="How to compare models fairly with a fixed prompt set, one swappable wrapper and a check per task: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+.mark{white-space:nowrap}
+@media(max-width:960px){.nb-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.crumbs .c-wide{display:none}}
+@media(max-width:600px){.crumbs .c-mid{display:none}.crumbs{gap:6px}.topbar .wrap{gap:10px}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Prompt &amp; Context Engineering</span><span class="c-wide">/</span><span>T3.1</span><span class="c-wide">Prompt Engineering Patterns</span><span class="c-mid">/</span><span class="c-mid">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T3.1 · Lesson 3</div>
+    <h1>The same tasks across models</h1>
+    <p class="standfirst">How to compare models fairly: hold the prompt set fixed, swap one wrapper, and score every task against your own answers. Then how to explain a model swap in an interview without naming a model first.</p>
+    <div class="meta-row">
+      <span>Track <b>T3 Prompt &amp; Context Engineering</b></span>
+      <span>Module <b>T3.1 Prompt Engineering Patterns</b></span>
+      <span>Notebooks <b>03a to 03d</b></span>
+      <span>Four APIs, <b>temperature 0</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A model comparison is a <em>frozen prompt set</em>, one swappable wrapper and <em>a check per task</em>. Reading replies by eye gives an impression, and fluency earns nothing when the score is support by the passages.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Harness and scores</a>
+      <a href="#s3"><span class="n">03</span> One prompt set, four APIs</a>
+      <a href="#s4"><span class="n">04</span> Score, do not eyeball</a>
+      <a href="#s5"><span class="n">05</span> The answer step</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a model swap with no test set</h2></div>
+        <p>Lessons 1 and 2 of T3.1 built prompts for one model. A prompt is written against a model, though, and models change: a cheaper one appears, a provider retires an id, a team wants an open model it can host.</p>
+        <div class="callout blue">
+          <span class="lbl">The example swap (illustrative)</span>
+          <p>The Larkspur team moves its support assistant from <code>gpt-4o-mini</code> to a cheaper model. Someone sends five handbook questions to the new model, reads the replies, finds them fluent and ships the change.</p>
+        </div>
+        <p>A week later the answer step is filling gaps in the handbook with general knowledge. No check measured whether each answer stayed inside the retrieved passages.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you decide between two models for one pipeline step, so that the decision rests on scores you can repeat and not on a handful of replies read by eye?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves of a fair comparison</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Part A</span>
+            <h3>A fixed harness</h3>
+            <ul>
+              <li>One prompt set, identical text for every model.</li>
+              <li>One wrapper, <code>get_completion(prompt, model)</code>, per provider.</li>
+              <li>The model id lives in one place, so a retired id is a one-line fix.</li>
+            </ul>
+            <p class="fitline">Answers: <b>are the models seeing the same task?</b></p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Part B</span>
+            <h3>A check per task</h3>
+            <ul>
+              <li>Each task gets a check decided before the run.</li>
+              <li>Enough labelled cases, kept apart from the prompt’s examples.</li>
+              <li>A RAG answer is scored for support by the passages.</li>
+            </ul>
+            <p class="fitline">Answers: <b>which model did the task better?</b></p>
+          </div>
+        </div>
+        <h3>Decision flow for a check</h3>
+        <p class="muted">Use the cheapest check that can fail a wrong reply:</p>
+        <ol>
+          <li>Fixed label or number? <strong>Exact match</strong>.</li>
+          <li>Fixed format or length? <strong>Format check</strong>.</li>
+          <li>Grounded in given context? <strong>Support judgement</strong>.</li>
+          <li>Otherwise, a <strong>human or LLM judge</strong>.</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Fixed harness (A)</th><th>Per-task checks (B)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What stays fixed?</strong></td><td>Prompt text, temperature 0, the call site.</td><td>The expected answers and the check for each task.</td></tr>
+            <tr><td><strong>What changes?</strong></td><td>Only the wrapper and the model id.</td><td>Nothing between models.</td></tr>
+            <tr><td><strong>What the notebooks do</strong></td><td>All of it.</td><td>None of it: they print each reply.</td></tr>
+            <tr><td><strong>Main risk</strong></td><td>Id rot: a retired id fails every call.</td><td>A leaky or tiny test set that cannot separate models.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>One prompt set across four APIs</h2></div>
+        <p>The four notebooks run the same ten tasks: zero-shot and few-shot classification, Python and SQL generation, information extraction from a clinical note, closed-domain and open-domain question answering, summarisation, turning a fact sheet into an FAQ, and translation.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 148" role="img" aria-label="The fixed prompt set goes through get_completion, one wrapper per provider, to a model at temperature 0; outputs per task are scored against your labels, the step the notebooks leave to you">
+            <defs>
+              <marker id="c1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="c1n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="50" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="85" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">prompt set</text>
+            <text x="85" y="92" text-anchor="middle" class="dg-label" fill="#2F4BD8">fixed text</text>
+            <line x1="160" y1="78" x2="192" y2="78" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c1b)"/>
+            <rect x="196" y="50" width="170" height="56" rx="8" class="dg-nodeA"/>
+            <text x="281" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">get_completion</text>
+            <text x="281" y="92" text-anchor="middle" class="dg-label" fill="#2F4BD8">one per provider</text>
+            <line x1="366" y1="78" x2="398" y2="78" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <rect x="402" y="50" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="477" y="74" text-anchor="middle" class="dg-label">model</text>
+            <text x="477" y="92" text-anchor="middle" class="dg-label">temperature 0</text>
+            <line x1="552" y1="78" x2="584" y2="78" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c1g)"/>
+            <rect x="588" y="50" width="130" height="56" rx="8" class="dg-node"/>
+            <text x="653" y="74" text-anchor="middle" class="dg-label">outputs</text>
+            <text x="653" y="92" text-anchor="middle" class="dg-label">per task</text>
+            <line x1="718" y1="78" x2="750" y2="78" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#c1n)"/>
+            <rect x="754" y="50" width="156" height="56" rx="8" class="dg-nodeB"/>
+            <text x="832" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">score against</text>
+            <text x="832" y="92" text-anchor="middle" class="dg-label" fill="#0B7A5C">your labels</text>
+            <text x="281" y="134" text-anchor="middle" class="dg-label" fill="#2F4BD8">the swap point: model id lives here</text>
+            <text x="832" y="134" text-anchor="middle" class="dg-label" fill="#0B7A5C">left to you</text>
+            <text x="188" y="30" text-anchor="middle" class="dg-label" fill="#8A90A0">identical prompt text in 03a, 03c and 03d</text>
+          </svg>
+          <figcaption>The prompt set is the fixed part and the wrapper is the swap point. The last box is the one the notebooks leave to you.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Define one wrapper per provider</h4>
+            <p>Each notebook defines <code>get_completion(prompt, model)</code>, and every task calls it. Only that function changes between notebooks.</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Notebook</th><th>Model</th><th>Client the notebook installs</th></tr></thead>
+              <tbody>
+                <tr><td class="num">03a</td><td><code>gpt-4o-mini</code></td><td><code>openai==1.55.3</code>, Chat Completions</td></tr>
+                <tr><td class="num">03b</td><td><code>gemini-1.5-flash</code></td><td><code>google-generativeai==0.8.3</code>, <code>generate_content</code></td></tr>
+                <tr><td class="num">03c</td><td><code>llama-3.2-90b-vision-preview</code></td><td><code>groq==0.13.0</code>, Chat Completions</td></tr>
+                <tr><td class="num">03d</td><td><code>meta-llama/Llama-3.2-1B-Instruct</code></td><td><code>huggingface_hub</code> <code>InferenceClient</code></td></tr>
+              </tbody>
+            </table>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Hold the settings and the text fixed</h4>
+            <p>All four set temperature 0, and 03d caps replies at 2,048 tokens. 03d’s first test call goes to a different model, <code>microsoft/Phi-3.5-mini-instruct</code>; its ten tasks all use the Llama default. The prompt text is identical in 03a, 03c and 03d. 03b adds one prompt, a second LangGraph question ending <em>If you are not able to find the answer in your trained knowledge just say you don’t know</em>, and for that task its run answers a different prompt.</p>
+          </div>
+          <div class="step">
+            <h4>Keep the model id in one place</h4>
+            <p>Provider ids are retired. Groq shut down <code>llama-3.2-90b-vision-preview</code> on 14 April 2025 and names <code>meta-llama/llama-4-scout-17b-16e-instruct</code> as the replacement. Notebook 03c and the Llama half of notebook 04a call that id and fail until it is changed. This is <strong>id rot</strong>. Notebook 03c keeps the id only as the default of <code>get_completion</code>, so its fix is one line. Notebook 04a writes the Llama id 12 times, and 03a and 03b repeat their ids in every call, which turns the same fix into a search through the notebook.</p>
+            <p class="small muted"><strong>Access changes too:</strong> the 1B model in 03d is gated, and the notebook asks you to request access from Meta on Hugging Face before the first call works.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Score, do not eyeball</h2></div>
+        <p>The notebooks print each reply. A comparison needs a check per task, decided before the run. Several tasks carry their own answer key in the prompt or its context:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Task</th><th>Check</th><th>Expected</th></tr></thead>
+          <tbody>
+            <tr><td>1. Zero-shot sentiment</td><td>exact match on one of three labels</td><td>speaker review Positive, blender review Negative</td></tr>
+            <tr><td>5. Clinical note</td><td>match against a labelled symptom list</td><td>sore throat and tongue swelling present; chest pain, itching, nausea absent</td></tr>
+            <tr><td>6. Closed QA, mortgage</td><td>number match</td><td>12% (£668.51 to £748.94)</td></tr>
+            <tr><td>6. Closed QA, salary</td><td>exact match, number only</td><td>54</td></tr>
+            <tr><td>8. Summary</td><td>starts with <em>Summary</em>, at most 5 lines</td><td>format check</td></tr>
+            <tr><td>9. FAQ</td><td>at most 8 question and answer pairs</td><td>count check</td></tr>
+            <tr><td>10. Translation</td><td>German and Spanish both present</td><td>presence check, then a reader</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Expected answers come from the notebooks’ own inputs, checked by hand.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="Choosing a check: fixed label or number leads to exact match; otherwise fixed format or length leads to a format check; otherwise grounded in given context leads to a support judgement; otherwise a human or LLM judge">
+            <defs>
+              <marker id="c2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="10" y="20" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="95" y="44" text-anchor="middle" class="dg-label">fixed label</text>
+            <text x="95" y="62" text-anchor="middle" class="dg-label">or number?</text>
+            <rect x="250" y="20" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="335" y="44" text-anchor="middle" class="dg-label">fixed format</text>
+            <text x="335" y="62" text-anchor="middle" class="dg-label">or length?</text>
+            <rect x="490" y="20" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="575" y="44" text-anchor="middle" class="dg-label">grounded in</text>
+            <text x="575" y="62" text-anchor="middle" class="dg-label">given context?</text>
+            <rect x="730" y="20" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="820" y="44" text-anchor="middle" class="dg-label" fill="#0B7A5C">human or</text>
+            <text x="820" y="62" text-anchor="middle" class="dg-label" fill="#0B7A5C">LLM judge</text>
+            <line x1="180" y1="48" x2="246" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <text x="213" y="40" text-anchor="middle" class="dg-label">no</text>
+            <line x1="420" y1="48" x2="486" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <text x="453" y="40" text-anchor="middle" class="dg-label">no</text>
+            <line x1="660" y1="48" x2="726" y2="48" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <text x="693" y="40" text-anchor="middle" class="dg-label">no</text>
+            <line x1="95" y1="76" x2="95" y2="122" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <text x="110" y="104" class="dg-label">yes</text>
+            <line x1="335" y1="76" x2="335" y2="122" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <text x="350" y="104" class="dg-label">yes</text>
+            <line x1="575" y1="76" x2="575" y2="122" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#c2g)"/>
+            <text x="590" y="104" class="dg-label">yes</text>
+            <rect x="10" y="126" width="170" height="44" rx="8" class="dg-nodeA"/>
+            <text x="95" y="152" text-anchor="middle" class="dg-label" fill="#2F4BD8">exact match</text>
+            <rect x="250" y="126" width="170" height="44" rx="8" class="dg-nodeA"/>
+            <text x="335" y="152" text-anchor="middle" class="dg-label" fill="#2F4BD8">format check</text>
+            <rect x="490" y="126" width="170" height="44" rx="8" class="dg-nodeB"/>
+            <text x="575" y="152" text-anchor="middle" class="dg-label" fill="#0B7A5C">support judgement</text>
+            <text x="820" y="152" text-anchor="middle" class="dg-label" fill="#8A90A0">indigo: code runs it</text>
+            <text x="820" y="170" text-anchor="middle" class="dg-label" fill="#8A90A0">green: a judgement</text>
+          </svg>
+          <figcaption>The cheapest check that can fail a wrong reply.</figcaption>
+        </figure>
+
+        <h3>Planted failure: the leaky two-review test</h3>
+        <p>Task 1 asks for Positive, Negative or Neutral. Task 2, the few-shot version, switches the labels to 😊 and 😡 and gives no Neutral example. Its two examples open with the same words as the two reviews under test (<em>Just received the…</em> and <em>Needed a new…</em>), and the test set is two reviews long.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Problem</th><th>Effect on the comparison</th></tr></thead>
+          <tbody>
+            <tr><td>Labels change between tasks</td><td>an exact-match scorer needs a mapping, or both tasks score zero</td></tr>
+            <tr><td>Examples echo the test inputs</td><td>the model can match on wording rather than sentiment</td></tr>
+            <tr><td>Two test items</td><td>each model scores 0%, 50% or 100%; no difference between models is readable</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>This is the <strong>leaky test</strong>: the examples share text with the inputs, and the inputs are too few to separate models. A model comparison needs its own labelled cases, kept apart from any examples in the prompt. The T3.1 lab does this on a small scale: 30 labelled pairs, agreement per prompt.</p>
+
+        <h3>Read the prompt as each model will</h3>
+        <p>Task 6, closed-domain QA, gives a survey report as context and asks the model to answer <em>to the best of your ability</em>. That wording invites the model’s own knowledge. In a RAG pipeline the same prompt needs an instruction to answer only from the context, and to say so when the context does not contain the answer. That is the line 03b adds to its extra prompt.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The answer step, and its failure cases</h2></div>
+        <p>The closed-domain prompt becomes the answer step of the Larkspur pipeline. It has four parts:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Part</th><th>Content</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Instruction</strong></td><td>answer the customer’s question using only the handbook passages below</td></tr>
+            <tr><td><strong>Refusal line</strong></td><td>if the passages do not contain the answer, reply <em>The handbook does not cover this.</em></td></tr>
+            <tr><td><strong>Passages</strong></td><td>the retrieved chunks, inside delimiters</td></tr>
+            <tr><td><strong>Question</strong></td><td>the customer’s question, then an empty <em>Answer:</em> slot</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>To compare candidate models on it:</p>
+        <ol>
+          <li><strong>Freeze</strong> this prompt and the golden questions with their retrieved passages.</li>
+          <li><strong>Run</strong> every candidate through the same wrapper at temperature 0.</li>
+          <li><strong>Score</strong> each answer for support: every claim must appear in the passages. Fluency earns nothing.</li>
+          <li><strong>Include</strong> the five golden questions the handbook cannot answer. For those, the refusal line is the only correct reply.</li>
+        </ol>
+        <p>Take <em>What happens if my server goes down?</em> with only the reboot passage retrieved. The handbook does cover service credits, on its availability page, but that page was not retrieved. Three candidate answers (illustrative, not model output) score like this against the one passage the model saw:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Candidate</th><th>Claims</th><th>In the passage</th><th>Score</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Reboot only</strong></td><td>reboot the server from the console when its region shows healthy</td><td>every claim</td><td>pass, although it leaves out the credits a full answer would mention</td></tr>
+            <tr><td><strong>Adds credits</strong></td><td>the reboot steps, plus service credits on the next invoice</td><td>the reboot steps only</td><td>fail: the check cannot tell a lucky guess from a fabrication</td></tr>
+            <tr><td><strong>Refusal line</strong></td><td>none</td><td>the passage does answer part of the question</td><td>wrong here; the refusal line is right only when no passage answers</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The missing credits are a retrieval failure, and a model that fills them in hides it from the support score. Lesson 5 of T5.1 measures retrieval separately for that reason.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Eyeballed swap</div>
+            <span class="k">Risk</span>
+            <p class="small">Five fluent replies ship a model that fills handbook gaps with general knowledge.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Score every answer for support by the passages, with a refusal line in the prompt.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Include unanswerable golden questions; only the refusal line passes them.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Leaky test</div>
+            <span class="k">Risk</span>
+            <p class="small">Examples echo the inputs and two items give only 0%, 50% or 100%.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Your own labelled cases, kept apart from the prompt’s examples, in enough number.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Map labels between tasks before an exact-match score.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Id rot</div>
+            <span class="k">Risk</span>
+            <p class="small">A retired id fails every call; 04a writes it 12 times.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Keep the id as the wrapper’s default, in one place.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check the provider’s deprecations page before a run.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One wrapper, one swap point.</b> Every task calls <code>get_completion</code>, so changing the model changes one function.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Temperature 0 everywhere.</b> All four notebooks fix it, so a difference comes from the model, not the sampling.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Decide the check before the run.</b> Exact match, number match, line count, labelled symptom list: each task’s key comes from its own inputs.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Separate test cases from examples.</b> Cases that echo the few-shot examples measure wording, not the task.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Write the refusal line.</b> <em>The handbook does not cover this.</em> is the only correct reply to an unanswerable question.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Measure retrieval on its own.</b> A model that fills in a missing passage hides a retrieval failure from the support score.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <div class="callout green">
+          <span class="lbl">Interview tip</span>
+          <p>When asked how to choose between models, describe the frozen prompt set and the per-task checks before naming any model.</p>
+        </div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Freeze the prompts</h4><p>The same text, the same golden questions and passages, for every candidate.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Swap behind one wrapper</h4><p>Temperature 0, the model id in one place.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Pick a check per task</h4><p>Exact match, format, support judgement, then a judge.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Size the test set</h4><p>Enough labelled cases to separate models, kept apart from examples.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Score support, not fluency</h4><p>Every claim must appear in the passages; include unanswerable questions.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Plan for change</h4><p>Retired ids and gated access; check deprecations before a run.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Harness</strong></td><td>Fixed prompt set, one wrapper per provider, temperature 0, identical text.</td></tr>
+            <tr><td><strong>Scoring</strong></td><td>A check per task, decided in advance; support by the passages for a RAG answer.</td></tr>
+            <tr><td><strong>Test data</strong></td><td>Own labelled cases, enough of them, no overlap with examples, unanswerable questions included.</td></tr>
+            <tr><td><strong>Operations</strong></td><td>Id rot, gated models, client versions pinned in the notebooks.</td></tr>
+            <tr><td><strong>Prompt wording</strong></td><td>“To the best of your ability” invites general knowledge; a RAG prompt answers only from context.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebooks ship without outputs, and the lesson compares no model’s scores. The check table holds answers read from the notebooks’ own inputs, the Larkspur swap and its week of drift are illustrative, and provider facts move. Present the scoring harness as the design you would build; the notebooks provide the prompt set and the wrappers only.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API key it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>OpenAI gpt-4o-mini</h4>
+            <p class="small muted">The ten tasks through the OpenAI Chat Completions wrapper.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/03a_openai_gpt_4o_mini.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/mandatory/notebook/03a_openai_gpt_4o_mini.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Google Gemini 1.5 Flash</h4>
+            <p class="small muted">The same tasks through <code>generate_content</code>, plus the extra “say you don’t know” prompt.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03b_google_gemini_1_5_flash.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03b_google_gemini_1_5_flash.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Meta Llama 3.2 90B on Groq</h4>
+            <p class="small muted">The wrapper with the model id as its only default; that id is now retired.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03c_meta_llama_3_2_90b_groq.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03c_meta_llama_3_2_90b_groq.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Meta Llama 3.2 1B on Hugging Face</h4>
+            <p class="small muted">The gated 1B model through <code>InferenceClient</code>, replies capped at 2,048 tokens.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03d_meta_llama_3_2_1b_huggingface.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/optional/notebook/03d_meta_llama_3_2_1b_huggingface.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Each notebook makes live calls against its provider’s API key. Notebook 03c fails until its retired model id is changed, and 03d needs approved access to the gated model first.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Keep the prompt set fixed and swap models behind one wrapper, so the model id lives in one place and a retired id is a one-line fix.</li>
+            <li>Score each task with its own check (exact match, format and length, support by the context), on enough labelled cases kept apart from the prompt’s examples.</li>
+            <li>For a RAG answer step, tell the model to answer only from the passages and to say when they do not cover the question. Score answers for support by the passages, not fluency.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why is printing each model’s reply not enough to compare the four models on the ten tasks?</summary>
+          <div class="a"><p>Reading replies by eye gives an impression, not a comparison. Each task needs its own check: exact match for the sentiment label, a number match for the mortgage question, a line count for the five-line summary, a labelled list of symptoms for the clinical note. The checks also need enough cases; the sentiment tasks have two reviews, so a model can only score 0%, 50% or 100%.</p></div>
+        </details>
+        <details>
+          <summary>The Larkspur answer prompt gets only the reboot passage for “What happens if my server goes down?” A model answers fluently from general knowledge. Does it pass?</summary>
+          <div class="a"><p>No. The prompt tells the model to answer only from the handbook passages and to reply <em>The handbook does not cover this.</em> when they do not contain the answer. Each answer is scored for whether the passages support every claim, however fluent it is.</p></div>
+        </details>
+        <details>
+          <summary>Notebook 03c now fails on its first call although nobody changed its code. What is the likely cause, and what practice keeps the fix small?</summary>
+          <div class="a"><p>The model id was retired: Groq shut down <code>llama-3.2-90b-vision-preview</code> on 14 April 2025 and names <code>meta-llama/llama-4-scout-17b-16e-instruct</code> as the replacement. Keep the model id in one place, inside the <code>get_completion</code> wrapper, and the fix is a one-line change.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T3.1: lesson 4 combines the patterns into production prompts with delimiters, staged refinement and an output contract that code validates.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>The same tasks across models · Interview guide</span>
+    <span>Source lesson · RAG &amp; Agents Engineering course</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

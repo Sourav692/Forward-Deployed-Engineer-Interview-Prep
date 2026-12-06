@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multimodal prompting with GPT-4o — Forward Deployed Prep</title>
+<meta name="description" content="How gpt-4o takes images as typed message parts priced by tile, how a video becomes sampled frames plus a transcript, and how the frame gap sets cost and coverage. An interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* pattern A */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* pattern B */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost, limits and caps only */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px;white-space:nowrap}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}code{white-space:normal;overflow-wrap:anywhere}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid,.nb-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+@media(max-width:900px){.crumbs .c-wide{display:none}}
+@media(max-width:480px){.crumbs .c-mid{display:none}}
+.calc-presets{flex-wrap:wrap}
+.flag{color:var(--amber);font-weight:500}
+.ok{color:var(--green);font-weight:500}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-wide">Learn</span><span class="c-wide">/</span><span class="c-wide">Prompt &amp; Context Engineering</span><span class="c-wide">/</span><span class="c-wide">T3.2 Multimodal Prompting</span><span class="c-wide">/</span><span class="c-mid">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T3.2 · Lesson 2</div>
+    <h1>Multimodal prompting with GPT-4o</h1>
+    <p class="standfirst">Images go in as typed message parts priced by tile, and a video becomes sampled frames plus a transcript, where the gap between frames sets both the bill and what the model can see. This guide covers both, the two bugs in the notebook’s sampler, and how to choose a gap in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T3 Prompt &amp; Context Engineering</b></span>
+      <span>Module <b>T3.2 Multimodal Prompting</b></span>
+      <span>Models <b>gpt-4o</b>, <b>whisper-1</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Pick the frame gap from the <em>shortest event you must see</em>, then check the bill. Only a gap shorter than that event guarantees a frame on it, and <em>halving the gap doubles the tokens</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Images and video</a>
+      <a href="#s3"><span class="n">03</span> Image content parts</a>
+      <a href="#s4"><span class="n">04</span> Frame sampling</a>
+      <a href="#s5"><span class="n">05</span> The gap and its failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: the answer is on screen for 1.2 seconds</h2></div>
+        <p>Lesson 1 of T3.2 sent images, PDFs and recordings to Gemini as a list of parts. The OpenAI Chat Completions API uses the same idea with a different envelope, and it takes no video file at all.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur customer records a <strong>90-second screen capture</strong> of the data export and asks support whether the export finished. The answer is on screen for <strong>1.2 seconds</strong>, as an “Export ready” toast. A pipeline that samples one frame every 2 seconds can send 45 frames and still never show the model that toast.</p>
+        </div>
+        <p>The lesson builds up to that failure from single images: first how an image goes into a message and what it costs, then how a video becomes images, then how the gap between frames decides what the model sees.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>The model reads text and images only. How do you feed it a recording so that the moment that matters is in the input, at a token cost you can state up front?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two inputs: one image, or a video made of images</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Pattern A</span>
+            <h3>Image content parts</h3>
+            <ul>
+              <li>A user message’s content is a list of typed parts instead of one string.</li>
+              <li>An <code>image_url</code> part takes a base64 data URL or a public <code>https</code> URL.</li>
+              <li>A <code>detail</code> setting sets the price: 85 tokens at low, tiled at high.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>screenshots, scans and charts</b>, one or a few per call.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Pattern B</span>
+            <h3>Frame sampling plus a transcript</h3>
+            <ul>
+              <li>The notebook reads every step-th frame with OpenCV and sends it as a base64 JPEG.</li>
+              <li>The soundtrack goes to <code>whisper-1</code> for a transcript.</li>
+              <li>Frames and transcript travel in one user message to <code>gpt-4o</code>.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>recordings</b>, when the API takes no video file.</p>
+          </div>
+        </div>
+        <h3>Decision rule</h3>
+        <ol>
+          <li>One image: send it as a part. Private file, data URL; public file, <code>https</code> URL.</li>
+          <li>Pick <code>detail</code> from what the model must read: low unless it needs small text.</li>
+          <li>A video: sample frames at a gap shorter than the shortest event you must see.</li>
+          <li>Add the transcript, because it carries what the narrator says and the frames miss.</li>
+        </ol>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Image parts (A)</th><th>Frame sampling (B)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>What the model receives</strong></td><td>Text and image parts in one message.</td><td>Sampled frames plus a transcript in one message.</td></tr>
+            <tr><td><strong>What sets the cost</strong></td><td><code>detail</code> and the image size after scaling.</td><td>Number of frames times the per-frame price.</td></tr>
+            <tr><td><strong>Main risk</strong></td><td>A misread value presented as fact.</td><td>The event between frames: something shorter than the gap never appears.</td></tr>
+            <tr><td><strong>Control</strong></td><td>A fixed output format and an escape marker.</td><td>A gap below the shortest event, plus the transcript.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Pattern A: text and image parts in one message</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 280" role="img" aria-label="A system message and a user message with two parts, text and image_url, go to gpt-4o; the image URL is either a base64 data URL for private files or a public https URL that OpenAI fetches; the answer reads sides 6, 5 and 9 and gives an area of 10 root 2, about 14.14">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="10" y="20" width="280" height="56" rx="8" class="dg-node"/>
+            <text x="150" y="43" text-anchor="middle" class="dg-label">system</text>
+            <text x="150" y="61" text-anchor="middle" class="dg-label">Help me with my math homework!</text>
+            <rect x="10" y="96" width="280" height="56" rx="8" class="dg-nodeA"/>
+            <text x="150" y="119" text-anchor="middle" class="dg-label" fill="#2F4BD8">user part 1: text</text>
+            <text x="150" y="137" text-anchor="middle" class="dg-label" fill="#2F4BD8">What's the area of the triangle?</text>
+            <rect x="10" y="172" width="280" height="44" rx="8" class="dg-nodeA"/>
+            <text x="150" y="199" text-anchor="middle" class="dg-label" fill="#2F4BD8">user part 2: image_url</text>
+            <line x1="290" y1="194" x2="316" y2="175" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="290" y1="194" x2="316" y2="239" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="320" y="150" width="240" height="50" rx="8" class="dg-nodeA"/>
+            <text x="440" y="170" text-anchor="middle" class="dg-label" fill="#2F4BD8">base64 data URL</text>
+            <text x="440" y="188" text-anchor="middle" class="dg-label" fill="#2F4BD8">private file, bytes sent</text>
+            <rect x="320" y="214" width="240" height="50" rx="8" class="dg-nodeA"/>
+            <text x="440" y="234" text-anchor="middle" class="dg-label" fill="#2F4BD8">public https URL</text>
+            <text x="440" y="252" text-anchor="middle" class="dg-label" fill="#2F4BD8">OpenAI fetches it</text>
+            <line x1="290" y1="48" x2="596" y2="122" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="290" y1="124" x2="596" y2="134" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="560" y1="175" x2="596" y2="152" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="560" y1="239" x2="596" y2="162" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="600" y="110" width="104" height="60" rx="8" class="dg-nodeA"/>
+            <text x="652" y="145" text-anchor="middle" class="dg-label" fill="#2F4BD8">gpt-4o</text>
+            <line x1="704" y1="140" x2="726" y2="140" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="730" y="104" width="184" height="72" rx="8" class="dg-node"/>
+            <text x="822" y="128" text-anchor="middle" class="dg-label">sides 6, 5, 9</text>
+            <text x="822" y="146" text-anchor="middle" class="dg-label">Heron's formula</text>
+            <text x="822" y="164" text-anchor="middle" class="dg-label">area 10√2, ~14.14</text>
+          </svg>
+          <figcaption>Pattern A: the notebook’s first image call, with the same scanned page sent both ways.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Put text and image parts in one user message</h4>
+            <p>In the Chat Completions API a user message’s content can be a list of typed parts. The notebook’s first image call sends a system message (“Help me with my math homework!”) and a user message with a <code>text</code> part, “What’s the area of the triangle?”, and an <code>image_url</code> part carrying the scanned page.</p>
+          </div>
+          <div class="step">
+            <h4>Choose how the image travels</h4>
+            <p>A <strong>base64 data URL</strong> suits private files, such as a Larkspur customer’s console screenshot. The request carries the bytes, and base64 makes them about a third larger (4 characters for every 3 bytes). A <strong>public <code>https</code> URL</strong> keeps the request small, but OpenAI fetches the image itself, which only works for images anyone can reach.</p>
+          </div>
+          <div class="step">
+            <h4>Grade the reading, not only the arithmetic</h4>
+            <p>From a scanned page of <em>The Algebra of Mohammed Ben Musa</em> (al-Khwarizmi), the model read the triangle’s sides as 6, 5 and 9 and applied Heron’s formula: semi-perimeter 10, area √200 = 10√2, about 14.14. The arithmetic checks out. Whether the sides were read correctly is a question about the scan.</p>
+            <p class="small muted"><strong>Interview signal:</strong> separate “did it read the page right” from “did it reason right”, and grade against values printed on the page.</p>
+          </div>
+        </div>
+
+        <h3>Extraction prompts with an escape</h3>
+        <p>The notebook’s extraction prompts share one shape: a role in the system message, a fixed output format, and an explicit escape for anything the model cannot read.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Image</th><th>Role (system)</th><th>Output format</th><th>Escape</th></tr></thead>
+          <tbody>
+            <tr><td>Clinical note</td><td>Expert in handwritten clinical notes</td><td>Markdown table with columns Symptoms, Present/Denies and Probability; acronyms expanded in an appendix table</td><td>“Do not make up terms, if something is not detectable leave it out.”</td></tr>
+            <tr><td>Handwritten page</td><td>Handwriting expert</td><td>The text “exactly as in the image”</td><td><code>[NOT_EXTRACTED]</code> for any word it cannot read</td></tr>
+            <tr><td>Sales chart</td><td>Data analyst</td><td>A brief summary, then detailed statistics on the top 3 salesmen</td><td>None</td></tr>
+            <tr><td>Two wildfire pages</td><td>Analyst of document scans</td><td>Both questions from lesson 1 of T3.2 in one call</td><td>None</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>An escape marker turns an unreadable word into a visible gap instead of a plausible guess. For Larkspur, a screenshot of a console error gets the same treatment: read the error code exactly, or mark it <code>[NOT_EXTRACTED]</code>.</p>
+
+        <h3>What <code>detail</code> costs</h3>
+        <p>OpenAI’s images and vision guide gives the rule for <code>gpt-4o</code>. At <code>detail="low"</code> an image costs the base <strong>85 tokens</strong> whatever its size. At <code>detail="high"</code> the image is scaled to fit 2048 by 2048, its shortest side is scaled down to 768 if longer, and every 512-pixel tile covering the result adds <strong>170 tokens</strong>.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Image</th><th>Size after scaling</th><th>Tiles</th><th>High</th><th>Low</th></tr></thead>
+          <tbody>
+            <tr><td>Video frame, 1280 by 720</td><td class="num">1280 by 720</td><td class="num">3 by 2</td><td class="num">1,105</td><td class="num">85</td></tr>
+            <tr><td>Screenshot, 1920 by 1080</td><td class="num">1365 by 768</td><td class="num">3 by 2</td><td class="num">1,105</td><td class="num">85</td></tr>
+            <tr><td>Report page, 860 by 1064 (lesson 3 of T3.2)</td><td class="num">768 by 950</td><td class="num">2 by 2</td><td class="num">765</td><td class="num">85</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>A 1280 by 720 frame costs 13 times less at low detail. The 1920 by 1080 screenshot costs the same as the smaller frame, because scaling happens before tiling. The notebook sends its video frames at <code>detail="low"</code>, which matters once a video becomes dozens of images.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Pattern B: a video as sampled frames plus a transcript</h2></div>
+        <p><strong>Frame sampling</strong> turns a video into a list of still images taken at a fixed gap, so a model that reads only text and images can follow it. The notebook was written when the GPT-4o API took text and images only, and it builds the video input itself with OpenCV and moviepy.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 240" role="img" aria-label="A 90-second, 30 frames per second recording is sampled every 90th frame, each frame encoded as JPEG then base64; the audio goes to mp3 at 32k and whisper-1 makes a transcript; one user message with 30 frames and the transcript goes to gpt-4o for a summary">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="94" width="150" height="56" rx="8" class="dg-node"/>
+            <text x="85" y="117" text-anchor="middle" class="dg-label">recording</text>
+            <text x="85" y="135" text-anchor="middle" class="dg-label">90 s, 30 fps</text>
+            <line x1="160" y1="108" x2="196" y2="56" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <line x1="160" y1="136" x2="196" y2="190" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <rect x="200" y="30" width="210" height="48" rx="8" class="dg-nodeB"/>
+            <text x="305" y="59" text-anchor="middle" class="dg-label" fill="#0B7A5C">sample every 90th frame</text>
+            <line x1="410" y1="54" x2="436" y2="54" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <rect x="440" y="30" width="190" height="48" rx="8" class="dg-nodeB"/>
+            <text x="535" y="59" text-anchor="middle" class="dg-label" fill="#0B7A5C">JPEG, then base64</text>
+            <rect x="200" y="166" width="210" height="48" rx="8" class="dg-node"/>
+            <text x="305" y="195" text-anchor="middle" class="dg-label">audio to mp3, 32k</text>
+            <line x1="410" y1="190" x2="436" y2="190" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <rect x="440" y="166" width="190" height="48" rx="8" class="dg-node"/>
+            <text x="535" y="195" text-anchor="middle" class="dg-label">whisper-1 transcript</text>
+            <line x1="630" y1="54" x2="666" y2="98" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <line x1="630" y1="190" x2="666" y2="148" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <rect x="670" y="76" width="240" height="92" rx="8" class="dg-nodeB"/>
+            <text x="790" y="104" text-anchor="middle" class="dg-label" fill="#0B7A5C">one user message</text>
+            <text x="790" y="124" text-anchor="middle" class="dg-label" fill="#0B7A5C">30 frames + transcript</text>
+            <text x="790" y="144" text-anchor="middle" class="dg-label" fill="#0B7A5C">gpt-4o, then summary</text>
+            <text x="305" y="118" text-anchor="middle" class="dg-label" fill="#8A90A0">3 s example gap</text>
+          </svg>
+          <figcaption>Pattern B: a 90-second recording at the notebook’s 3-second example gap gives every 90th frame, 30 frames, plus the transcript.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Read the video’s frame rate and frame count</h4>
+            <p>Everything after this depends on the two numbers OpenCV reports for the file.</p>
+          </div>
+          <div class="step">
+            <h4>Compute the step between sampled frames</h4>
+            <p>The step is frame rate times <code>seconds_per_frame</code>, truncated to a whole number. The notebook uses <code>seconds_per_frame=2</code> as its default and 3 in its example.</p>
+          </div>
+          <div class="step">
+            <h4>Encode the frames</h4>
+            <p>Read every step-th frame, encode it as JPEG, then as base64. The frames go to the model at <code>detail="low"</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Transcribe the soundtrack</h4>
+            <p>Write the soundtrack to an mp3 at a 32k bitrate and transcribe it with <code>whisper-1</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Send frames and transcript together</h4>
+            <p>The notebook writes three summaries of an OpenAI DevDay recap video: from the frames alone, from the transcript alone, and from both in one message. Its own conclusion is that the combined summary is the most accurate. The frames miss what the speaker says, and the transcript misses what is on screen.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Where Gemini differs</span>
+          <p>Gemini takes the video file itself and samples it at 1 frame per second by default, and a request can set a custom rate. Its documentation warns that “fast action sequences might lose detail due to the 1 FPS sampling rate”. At 1 frame per second the lab’s 1.2 s toast always gets a frame.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>The gap decides what the model sees</h2></div>
+        <p><code>seconds_per_frame</code> is the setting that matters. It decides how many frames the model reads, which sets the cost. It also decides which moments the model sees at all: something on screen for less time than the gap may fall between two frames. The lesson calls that failure <strong>the event between frames</strong>.</p>
+        <p>The lesson’s interactive lab runs a port of the notebook’s sampling on a fictional 90-second Larkspur screen recording (30 fps, 1280 by 720) that walks through a data export in eight steps. Two of them are short: a 1.8 s confirm dialog and a 1.2 s “Export ready” toast, the only frame that shows the export finished.</p>
+
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Frame gap against cost and coverage</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old">Notebook default (2 s)</button>
+              <button type="button" id="p-new" class="on">Toast-safe (1 s)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-gap">Gap between frames, seconds <output id="o-gap">1</output></label>
+                <input type="range" id="c-gap" min="0" max="4" value="0" step="1" aria-valuetext="1 second">
+              </div>
+              <div class="fine">The five gaps the lab reports: 1, 2, 2.5, 3 and 10 s. Recording: 90 s at 30 fps, 1280 by 720 frames. Per frame: 85 tokens at low detail, 1,105 at high. Steps seen come from the lab run, out of 8.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-tok">7,650</span> <small>TOKENS AT LOW DETAIL</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Frames</div><div class="v" id="o-fr">90</div></div>
+                <div class="out-cell"><div class="k">Tokens, high</div><div class="v" id="o-hi">99,450</div></div>
+                <div class="out-cell"><div class="k">Steps seen</div><div class="v" id="o-st">8</div></div>
+                <div class="out-cell"><div class="k">Toast</div><div class="v" id="o-ts">guaranteed</div></div>
+              </div>
+              <div class="bench" id="o-bench">Frames = 90 s ÷ gap. Tokens = frames × per-frame price.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Gap (s)</th><th>Frames</th><th>Tokens, low</th><th>Tokens, high</th><th>Steps seen</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td class="num">90</td><td class="num">7,650</td><td class="num">99,450</td><td>8</td></tr>
+            <tr><td class="num">2, the notebook default</td><td class="num">45</td><td class="num">3,825</td><td class="num">49,725</td><td>7, toast missed</td></tr>
+            <tr><td class="num">2.5</td><td class="num">36</td><td class="num">3,060</td><td class="num">39,780</td><td>8</td></tr>
+            <tr><td class="num">3, the notebook example</td><td class="num">30</td><td class="num">2,550</td><td class="num">33,150</td><td>7, toast missed</td></tr>
+            <tr><td class="num">10</td><td class="num">9</td><td class="num">765</td><td class="num">9,945</td><td>6</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <ul>
+          <li><strong>Only a gap shorter than the shortest event guarantees a frame on it.</strong> The toast lasts 1.2 s, and 1 s is the widest gap in the lab that always catches it. At 2.5 s the frames happen to land on both short steps; if the toast came 1.2 s later, the same gap would miss it.</li>
+          <li><strong>Cost grows with the number of frames.</strong> Halving the gap doubles the frames and the tokens. High detail multiplies the bill by 13 again.</li>
+          <li><strong>The transcript is the other source.</strong> A step the narrator mentions survives a missed frame; a silent toast does not.</li>
+        </ul>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The event between frames</div>
+            <span class="k">Risk</span>
+            <p class="small">At the 2 s default, 45 frames go to the model and none shows the 1.2 s toast.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Set the gap below the shortest silent event: 1 s here, 90 frames, 7,650 tokens at low detail.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Count which steps get a frame, as the lab does, before trusting a summary.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Truncated step drifts</div>
+            <span class="k">Planted input</span>
+            <p class="small">29.97 fps and a 3 s gap give a step of 89 frames, one frame every 2.97 s: truncation drops the fraction of 89.91.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Round the step to the nearest whole frame. The 29.97 fps gap comes back to 3.003 s.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The loop never ends</div>
+            <span class="k">Planted input</span>
+            <p class="small">30 fps and a 0.02 s gap: the step truncates to 0 and the frame position never advances.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Give the rounded step a floor of 1, so the loop always advances.</p></div>
+          </div>
+        </div>
+        <p class="muted small">The video setup also needs moviepy 1.x, because moviepy 2 removed the <code>moviepy.editor</code> module the notebook imports; the repo pins <code>moviepy&lt;2</code> for that reason.</p>
+
+        <h3>Choosing a gap and a detail level</h3>
+        <ol>
+          <li><strong>Find the shortest event you must see</strong> and set the gap below that duration.</li>
+          <li><strong>Ask whether the narrator mentions it.</strong> If yes, the transcript covers it and a wider gap is safe.</li>
+          <li><strong>If not, keep the gap</strong> and price the frames at low detail, 85 tokens each.</li>
+          <li><strong>Move to high detail only for small text in frames</strong>, at 13 times the cost.</li>
+        </ol>
+        <p>For the Larkspur export recording, the toast is silent and lasts 1.2 s. The widest lab gap that always catches it is 1 s: 90 frames, 7,650 tokens at low detail. Try low detail on the toast frame first, and move to high only if the model cannot read the toast’s text.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Data URL for private files.</b> A customer’s console screenshot goes in as base64 bytes, never as a URL OpenAI would have to reach.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Role, format, escape.</b> Extraction prompts set a role in the system message, a fixed output format and a marker such as <code>[NOT_EXTRACTED]</code> for anything unreadable.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Low detail by default.</b> The notebook sends its video frames at <code>detail="low"</code>: 85 tokens a frame instead of 1,105.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Frames plus transcript.</b> The notebook’s combined summary beats frames alone and transcript alone, by its own judgement.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Gap from the event.</b> Choose the gap from the shortest silent event, then read the bill.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Round the step, floor it at 1.</b> Fixes both sampler bugs: no drift at 29.97 fps, no endless loop at tiny gaps.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the envelope</h4><p>Typed parts in a user message: <code>text</code> and <code>image_url</code>, with a data URL or an <code>https</code> URL.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Price one image</h4><p>85 at low; 85 plus 170 per 512-pixel tile at high, after scaling. A 1280 by 720 frame is 1,105.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Turn video into input</h4><p>Sample frames with a fixed step, base64 them, add a <code>whisper-1</code> transcript, send in one message.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Pick the gap from the event</h4><p>Shortest silent event 1.2 s, so a 1 s gap: 90 frames, 7,650 tokens at low.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Guard against guessing</h4><p>Role, fixed format, an escape marker; grade the reading against printed values.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Harden the sampler</h4><p>Round the step and floor it at 1; pin moviepy 1.x.</p></div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Input format</strong></td><td>Typed parts, data URL against public URL, base64 adding about a third.</td></tr>
+            <tr><td><strong>Cost</strong></td><td><code>detail</code> rule, scaling before tiling, frames times per-frame price.</td></tr>
+            <tr><td><strong>Coverage</strong></td><td>The event between frames; transcript as the second source; Gemini’s 1 frame per second default.</td></tr>
+            <tr><td><strong>Reliability</strong></td><td>Step rounding, a floor of 1, a pinned moviepy release.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The triangle reply is the only model output the notebook keeps. The extraction prompts and the three video summaries ship without outputs, so “the combined summary is most accurate” is the notebook’s own claim. The lab’s export walkthrough and step timings are invented; its frame counts, token totals and coverage come from a port of the notebook’s sampler. The tile rule and Gemini’s default were checked on 14 November 2026. The step fix is the lesson’s proposal; the notebook still truncates.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Multimodal prompting with OpenAI GPT-4o</h4>
+            <p class="small muted">Image parts as data and public URLs, the extraction prompts, and frame sampling with a <code>whisper-1</code> transcript.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m05_multimodal_prompting/optional/notebook/02a_multimodal_openai_gpt_4o.ipynb" target="_blank" rel="noopener">Open in GitHub</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m05_multimodal_prompting/optional/notebook/02a_multimodal_openai_gpt_4o.ipynb" target="_blank" rel="noopener">Open in Colab</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Interactive</span>
+            <h4>Frame sampling lab</h4>
+            <p class="small muted">The port of the notebook’s sampler over the fictional Larkspur export recording. Change the gap and watch which steps get a frame.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p02_prompt_engineering/m05_multimodal_prompting/optional/theory/02_multimodal_prompting_with_gpt_4o/interactive/frame-sampling-lab.html" target="_blank" rel="noopener">Open in GitHub</a>
+            </div>
+          </div>
+        </div>
+        <p>To run the notebook as written, clone the repository and use its <code>uv</code> environment, which pins a moviepy 1.x release. The notebook’s own install cell takes the newest moviepy, which no longer has <code>moviepy.editor</code>.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Every frame is billed. At high detail a 90-frame run costs 99,450 tokens before the transcript and the question.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Send private images as base64 data URLs and public ones as <code>https</code> URLs. Give extraction prompts a role, a fixed output format and an explicit marker for anything unreadable.</li>
+            <li><code>detail</code> sets the image price: 85 tokens at low, plus 170 per 512-pixel tile at high, so a 1280 by 720 frame costs 13 times more at high.</li>
+            <li>For video, the frame gap sets both cost and coverage. Only a gap shorter than the shortest event guarantees a frame on it, and a transcript covers what the narrator says.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>When should an image part use a base64 data URL rather than a public https URL?</summary>
+          <div class="a"><p>Use a data URL for private files, such as a Larkspur customer’s console screenshot: the request carries the bytes, about a third larger after base64. A public URL keeps the request small, but OpenAI fetches the image itself, and that works only for images anyone can reach.</p></div>
+        </details>
+        <details>
+          <summary>What does a 1920 by 1080 screenshot cost gpt-4o at detail high, and at detail low?</summary>
+          <div class="a"><p>1,105 tokens at high: it fits within 2048 by 2048, its shortest side is scaled to 768 (giving 1365 by 768), and six 512-pixel tiles cost 85 + 6 × 170. At low it costs the base 85 tokens, 13 times less.</p></div>
+        </details>
+        <details>
+          <summary>At the notebook’s default 2-second gap, the lab’s frames never show the Export ready toast. Why, and which gap guarantees it?</summary>
+          <div class="a"><p>The toast lasts 1.2 s, shorter than the gap, and it falls between two frames. Only a gap shorter than the shortest event guarantees a frame on it: 1 s in the lab, at 90 frames and 7,650 tokens at low detail. The 2.5 s gap catches it by luck and would miss it if the toast came 1.2 s later.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Multimodal prompting with GPT-4o · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ROWS=[
+    {g:1,f:90,st:'8',ts:'guaranteed'},
+    {g:2,f:45,st:'7',ts:'missed'},
+    {g:2.5,f:36,st:'8',ts:'by luck'},
+    {g:3,f:30,st:'7',ts:'missed'},
+    {g:10,f:9,st:'6',ts:'not guaranteed'}
+  ];
+  var gap=document.getElementById('c-gap');
+  var oGap=document.getElementById('o-gap'),oTok=document.getElementById('o-tok'),oFr=document.getElementById('o-fr'),
+      oHi=document.getElementById('o-hi'),oSt=document.getElementById('o-st'),oTs=document.getElementById('o-ts'),
+      oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  var fmt=function(n){return n.toLocaleString('en-US');};
+  function render(){
+    var r=ROWS[+gap.value];
+    oGap.textContent=r.g;gap.setAttribute('aria-valuetext',r.g+' seconds');
+    oFr.textContent=r.f;oTok.textContent=fmt(r.f*85);oHi.textContent=fmt(r.f*1105);
+    oSt.textContent=r.st+' of 8';oTs.textContent=r.ts;
+    oBench.innerHTML='Frames = 90 s ÷ '+r.g+' s = '+r.f+'. Low: '+r.f+' × 85 = <b>'+fmt(r.f*85)+'</b>. High: '+r.f+' × 1,105 = <b>'+fmt(r.f*1105)+'</b>. '
+      +(r.g<1.2?'The gap is shorter than the 1.2 s toast, so a frame always lands on it.':'The gap is longer than the 1.2 s toast, so <b>no frame is guaranteed on it</b>.');
+    pOld.classList.toggle('on',r.g===2);
+    pNew.classList.toggle('on',r.g===1);
+  }
+  gap.addEventListener('input',render);
+  pOld.addEventListener('click',function(){gap.value=1;render();});
+  pNew.addEventListener('click',function(){gap.value=0;render();});
+  render();
+})();
+</script>
+</body>
+</html>
