@@ -4,14 +4,14 @@ These eight lessons are the site's teaching copy of module T4.3 "Frameworks: Lan
 
 | # | Lesson | Site slug |
 |---|---|---|
-| 1 | [What a Framework Buys You](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/01_What_a_Framework_Buys_You.md) | `what-a-framework-buys-you` |
-| 2 | [Composing Pipelines with LangChain](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/02_Composing_Pipelines_with_LangChain.md) | `composing-pipelines-with-langchain` |
-| 3 | [Indexing and Retrieval with LlamaIndex](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/03_Indexing_and_Retrieval_with_LlamaIndex.md) | `indexing-and-retrieval-with-llamaindex` |
-| 4 | [Modelling Workflows as State Graphs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/04_Modelling_Workflows_as_State_Graphs.md) | `modelling-workflows-as-state-graphs` |
-| 5 | [The Tool-Calling Loop in LangGraph](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/05_The_Tool_Calling_Loop_in_LangGraph.md) | `the-tool-calling-loop-in-langgraph` |
-| 6 | [Checkpoints, Interrupts, and Human Approval](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/06_Checkpoints_Interrupts_and_Human_Approval.md) | `checkpoints-interrupts-and-human-approval` |
-| 7 | [Retries, Fan-Out, and Streaming](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/07_Retries_Fan_Out_and_Streaming.md) | `retries-fan-out-and-streaming` |
-| 8 | [Practise Framework Interview Questions](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/08_Practise_Framework_Interview_Questions.md) | `practise-framework-interview-questions` |
+| 1 | [What a Framework Buys You](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/01_What_a_Framework_Buys_You.md) | `what-a-framework-buys-you` |
+| 2 | [Composing Pipelines with LangChain](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/02_Composing_Pipelines_with_LangChain.md) | `composing-pipelines-with-langchain` |
+| 3 | [Indexing and Retrieval with LlamaIndex](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/03_Indexing_and_Retrieval_with_LlamaIndex.md) | `indexing-and-retrieval-with-llamaindex` |
+| 4 | [Modelling Workflows as State Graphs](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/04_Modelling_Workflows_as_State_Graphs.md) | `modelling-workflows-as-state-graphs` |
+| 5 | [The Tool-Calling Loop in LangGraph](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/05_The_Tool_Calling_Loop_in_LangGraph.md) | `the-tool-calling-loop-in-langgraph` |
+| 6 | [Checkpoints, Interrupts, and Human Approval](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/06_Checkpoints_Interrupts_and_Human_Approval.md) | `checkpoints-interrupts-and-human-approval` |
+| 7 | [Retries, Fan-Out, and Streaming](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/07_Retries_Fan_Out_and_Streaming.md) | `retries-fan-out-and-streaming` |
+| 8 | [Practise Framework Interview Questions](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/08_Practise_Framework_Interview_Questions.md) | `practise-framework-interview-questions` |
 
 ## Sources
 

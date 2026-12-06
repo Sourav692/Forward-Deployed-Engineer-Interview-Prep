@@ -104,7 +104,7 @@ flowchart LR
 
 *Figure 1: Brisco's ingestion path after the April incident. Quality checks and metadata come before chunking, so every chunk carries its dates and its reference.*
 
-The site's retrieval-augmented generation (RAG) course covers parsers and splitters in depth. See [the document abstraction and metadata design](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/01_the_document_abstraction_and_metadata_design.md), [PDF and Word parser comparison](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/04_pdf_and_word_parser_comparison_and_element_level_parsing.md) and [splitter fundamentals](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m12_chunking/01_splitter_fundamentals_character_recursive_token_and_structure_aware.md). This lesson covers what the customer's real documents demand of those tools.
+The site's retrieval-augmented generation (RAG) course covers parsers and splitters in depth. See [the document abstraction and metadata design](../../../ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/the-document-abstraction-and-metadata-design.md), [PDF and Word parser comparison](../../../ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/pdf-and-word-parser-comparison-and-element-level-parsing.md) and [splitter fundamentals](../../../ai-engineering/llm-and-retrieval/chunking-and-indexing/splitter-fundamentals-character-recursive-token-and-structure-aware.md). This lesson covers what the customer's real documents demand of those tools.
 
 ## Limits of this lesson
 
@@ -122,7 +122,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Sample about 50 documents and sort them by type before choosing tools. Use a layout-aware parser for PDFs, OCR only where there is no text layer, and one record per spreadsheet row with headers repeated. Add quality checks for empty pages and low OCR confidence. Record owner, version and effective dates, mark superseded versions, and filter by date at query time.
 - **Trade-off:** Careful parsing per type costs time. Spend it on the types behind the most questions.
 - **Follow-up to expect:** "Two current documents disagree." Show both with owners and dates, and send the conflict to a named owner.
-- **Go deeper:** [PDF and Word parser comparison](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/04_pdf_and_word_parser_comparison_and_element_level_parsing.md).
+- **Go deeper:** [PDF and Word parser comparison](../../../ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/pdf-and-word-parser-comparison-and-element-level-parsing.md).
 
 </details>
 
@@ -150,7 +150,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Chunk along sections and clauses, keeping the heading with each chunk. Every chunk inherits the document's effective-from and effective-to dates. Where an amendment changes one clause from a later date, store that date on the changed chunks only. At query time, filter to chunks effective on the date the question is about, which defaults to today.
 - **Trade-off:** Per-chunk dates make ingestion more complex. Document-level dates alone return superseded clauses.
 - **Follow-up to expect:** "The user asks about last year." Pass that date to the filter instead of today's.
-- **Go deeper:** [Splitter fundamentals](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m12_chunking/01_splitter_fundamentals_character_recursive_token_and_structure_aware.md).
+- **Go deeper:** [Splitter fundamentals](../../../ai-engineering/llm-and-retrieval/chunking-and-indexing/splitter-fundamentals-character-recursive-token-and-structure-aware.md).
 
 </details>
 
@@ -159,7 +159,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. Amazon Web Services, [Tables in Amazon Textract](https://docs.aws.amazon.com/textract/latest/dg/how-it-works-tables.html), accessed 17 November 2026. Table, cell and merged-cell detection in scanned documents.
 2. Microsoft, [Document Intelligence layout model](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/layout), accessed 17 November 2026. Layout analysis that returns tables and reading order.
 3. Tesseract OCR, [Improving the quality of the output](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html), accessed 17 November 2026. Scan quality and preprocessing that affect OCR accuracy.
-4. The site's [document abstraction and metadata design](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/01_the_document_abstraction_and_metadata_design.md) lesson, the deep dive on document metadata.
+4. The site's [document abstraction and metadata design](../../../ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/the-document-abstraction-and-metadata-design.md) lesson, the deep dive on document metadata.
 
 ## Key takeaways
 

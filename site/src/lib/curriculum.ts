@@ -3455,7 +3455,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'embeddings-and-similarity-search',
     title: 'Embeddings and Similarity Search',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/01_Embeddings_and_Similarity_Search.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/01_Embeddings_and_Similarity_Search.md',
     home: 'how-llms-behave',
     kind: 'sync',
     publish: 'excluded',
@@ -3463,7 +3463,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'choosing-and-changing-embedding-models',
     title: 'Choosing and Changing Embedding Models',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/02_Choosing_and_Changing_Embedding_Models.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/02_Choosing_and_Changing_Embedding_Models.md',
     home: 'how-llms-behave',
     kind: 'sync',
     publish: 'excluded',
@@ -3471,7 +3471,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'context-windows-temperature-and-token-limits',
     title: 'Context Windows, Temperature, and Token Limits',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/03_Context_Windows_Temperature_and_Token_Limits.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/03_Context_Windows_Temperature_and_Token_Limits.md',
     home: 'how-llms-behave',
     kind: 'sync',
     publish: 'excluded',
@@ -3479,7 +3479,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'what-rag-is-and-when-to-use-it',
     title: 'What RAG Is and When to Use It',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/01_What_RAG_Is_and_When_to_Use_It.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/01_What_RAG_Is_and_When_to_Use_It.md',
     home: 'rag-from-first-principles',
     kind: 'sync',
     publish: 'excluded',
@@ -3487,7 +3487,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-rag-pipeline-end-to-end',
     title: 'The RAG Pipeline End to End',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/02_The_RAG_Pipeline_End_to_End.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/02_The_RAG_Pipeline_End_to_End.md',
     home: 'rag-from-first-principles',
     kind: 'sync',
     publish: 'excluded',
@@ -3495,7 +3495,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ingestion-and-preprocessing',
     title: 'Ingestion and Preprocessing',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/03_Ingestion_and_Preprocessing.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/03_Ingestion_and_Preprocessing.md',
     home: 'rag-from-first-principles',
     kind: 'sync',
     publish: 'excluded',
@@ -3503,7 +3503,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'grounded-generation',
     title: 'Grounded Generation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/04_Grounded_Generation.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/04_Grounded_Generation.md',
     home: 'rag-from-first-principles',
     kind: 'sync',
     publish: 'excluded',
@@ -3511,7 +3511,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'evaluating-retrieval-and-generation-separately',
     title: 'Evaluating Retrieval and Generation Separately',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/05_Evaluating_Retrieval_and_Generation_Separately.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/05_Evaluating_Retrieval_and_Generation_Separately.md',
     home: 'rag-from-first-principles',
     kind: 'sync',
     publish: 'excluded',
@@ -3519,7 +3519,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-rag-fundamentals',
     title: 'Practise RAG Fundamentals Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/06_Practise_RAG_Fundamentals_Interview_Questions.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/06_Practise_RAG_Fundamentals_Interview_Questions.md',
     home: 'rag-from-first-principles',
     kind: 'sync',
     publish: 'excluded',
@@ -3529,7 +3529,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-01-rag-fundamentals-core-components',
     title: 'Module 1 – RAG Fundamentals & Core Components (Beginner Guide + Keywords)',
-    source: '01_Concept_Tutorials/GenAI_Engineering_Modules/Module_01_RAG_Fundamentals_Core_Components.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_01_RAG_Fundamentals_Core_Components.md',
     home: 'rag-from-first-principles',
     kind: 'sync',
     publish: 'excluded',
@@ -3538,7 +3538,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-01-embeddings',
     title: 'Embeddings',
-    source: '01_Concept_Tutorials/GenAI_Engineering_Modules/Module_01_RAG_Fundamentals_Core_Components.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_01_RAG_Fundamentals_Core_Components.md',
     home: 'how-llms-behave',
     kind: 'sync',
     publish: 'excluded',
@@ -3557,7 +3557,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'what-rag-actually-is',
     title: 'What RAG Actually Is',
-    source: '01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/01_What_RAG_Actually_Is.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/01_What_RAG_Actually_Is.md',
     home: 'rag-from-first-principles',
     kind: 'sync',
     publish: 'excluded',
@@ -3565,7 +3565,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-02-rag-frameworks-tools-implementation',
     title: 'Module 2 – RAG Frameworks, Tools & Implementation (Beginner Guide + Keywords)',
-    source: '01_Concept_Tutorials/GenAI_Engineering_Modules/Module_02_RAG_Frameworks_Tools_Implementation.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_02_RAG_Frameworks_Tools_Implementation.md',
     home: 'rag-from-first-principles',
     kind: 'sync',
     publish: 'excluded',
@@ -3575,7 +3575,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'why-retrieval-needs-chunks',
     title: 'Why Retrieval Needs Chunks',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/01_Why_Retrieval_Needs_Chunks.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/01_Why_Retrieval_Needs_Chunks.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3583,7 +3583,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'chunking-by-document-type',
     title: 'Chunking by Document Type',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/02_Chunking_by_Document_Type.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/02_Chunking_by_Document_Type.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3591,7 +3591,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'how-vector-search-works',
     title: 'How Vector Search Works',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/03_How_Vector_Search_Works.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/03_How_Vector_Search_Works.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3599,7 +3599,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'choosing-a-database-and-vector-store',
     title: 'Choosing a Database and Vector Store',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/04_Choosing_a_Database_and_Vector_Store.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/04_Choosing_a_Database_and_Vector_Store.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3607,7 +3607,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'vector-indexes-in-production',
     title: 'Vector Indexes in Production',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/05_Vector_Indexes_in_Production.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/05_Vector_Indexes_in_Production.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3615,7 +3615,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'retrieve-small-return-large',
     title: 'Retrieve Small, Return Large',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/06_Retrieve_Small_Return_Large.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/06_Retrieve_Small_Return_Large.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3623,7 +3623,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'advanced-index-structures',
     title: 'Advanced Index Structures',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/07_Advanced_Index_Structures.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/07_Advanced_Index_Structures.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3631,7 +3631,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-chunking-and-indexing',
     title: 'Practise Chunking and Indexing Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/08_Practise_Chunking_and_Indexing_Interview_Questions.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/08_Practise_Chunking_and_Indexing_Interview_Questions.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3641,7 +3641,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'chunking-lab-and-drills',
     title: 'Chunking Strategies by Document Type: one splitter does not fit all',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/chunking/chunking-lab-and-drills.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/chunking/chunking-lab-and-drills.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3649,7 +3649,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'chunking-reference-by-doc-type',
     title: 'Chunking Techniques Across Document Types',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/chunking/chunking-reference-by-doc-type.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/chunking/chunking-reference-by-doc-type.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3657,7 +3657,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'parent-document-retrieval-interview-tutorial',
     title: 'Parent Document Retrieval — Interview Tutorial',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/parent_document_retrieval_INTERVIEW_TUTORIAL.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/parent_document_retrieval_INTERVIEW_TUTORIAL.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3665,7 +3665,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'chunking-retrieval-fusion',
     title: 'Chunking, Retrieval and Fusion',
-    source: '01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/02_Chunking_Retrieval_Fusion.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/02_Chunking_Retrieval_Fusion.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -3674,7 +3674,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'measuring-and-diagnosing-retrieval',
     title: 'Measuring and Diagnosing Retrieval',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/01_Measuring_and_Diagnosing_Retrieval.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/01_Measuring_and_Diagnosing_Retrieval.md',
     home: 'retrieval-hybrid-rerank',
     kind: 'sync',
     publish: 'excluded',
@@ -3682,7 +3682,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'hybrid-search-and-rank-fusion',
     title: 'Hybrid Search and Rank Fusion',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/02_Hybrid_Search_and_Rank_Fusion.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/02_Hybrid_Search_and_Rank_Fusion.md',
     home: 'retrieval-hybrid-rerank',
     kind: 'sync',
     publish: 'excluded',
@@ -3690,7 +3690,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'query-transformation',
     title: 'Query Transformation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/03_Query_Transformation.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/03_Query_Transformation.md',
     home: 'retrieval-hybrid-rerank',
     kind: 'sync',
     publish: 'excluded',
@@ -3698,7 +3698,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'reranking-and-post-retrieval-filtering',
     title: 'Reranking and Post-Retrieval Filtering',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/04_Reranking_and_Post_Retrieval_Filtering.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/04_Reranking_and_Post_Retrieval_Filtering.md',
     home: 'retrieval-hybrid-rerank',
     kind: 'sync',
     publish: 'excluded',
@@ -3708,7 +3708,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'retrieval-control-loops',
     title: 'Retrieval Control Loops',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/05_Retrieval_Control_Loops.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/05_Retrieval_Control_Loops.md',
     home: 'retrieval-hybrid-rerank',
     kind: 'sync',
     publish: 'excluded',
@@ -3718,7 +3718,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'production-retrieval-pipelines',
     title: 'Production Retrieval Pipelines',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/06_Production_Retrieval_Pipelines.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/06_Production_Retrieval_Pipelines.md',
     home: 'retrieval-hybrid-rerank',
     kind: 'sync',
     publish: 'excluded',
@@ -3726,7 +3726,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-retrieval',
     title: 'Practise Retrieval Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/07_Practise_Retrieval_Interview_Questions.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/07_Practise_Retrieval_Interview_Questions.md',
     home: 'retrieval-hybrid-rerank',
     kind: 'sync',
     publish: 'excluded',
@@ -3736,7 +3736,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'rag-and-retrieval-interview-tutorial',
     title: 'Retrieval & RAG — Interview Tutorial',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/04_rag_and_retrieval_INTERVIEW_TUTORIAL.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/04_rag_and_retrieval_INTERVIEW_TUTORIAL.md',
     home: 'retrieval-hybrid-rerank',
     kind: 'sync',
     publish: 'excluded',
@@ -3744,7 +3744,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'advanced-rag-techniques-interview-tutorial',
     title: 'Advanced RAG Techniques — Interview Tutorial',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/08_advanced_rag_techniques_INTERVIEW_TUTORIAL.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/08_advanced_rag_techniques_INTERVIEW_TUTORIAL.md',
     home: 'retrieval-hybrid-rerank',
     kind: 'sync',
     publish: 'excluded',
@@ -3752,7 +3752,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'rag-retrieval-strategies',
     title: 'RAG Retrieval Strategies: A Practical Tutorial',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/retrieval_strategies/rag_retrieval_strategies.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/retrieval_strategies/rag_retrieval_strategies.md',
     home: 'retrieval-hybrid-rerank',
     kind: 'sync',
     publish: 'excluded',
@@ -3760,7 +3760,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'retrieval-hybrid-rerank',
     title: 'Retrieval — Hybrid, Expansion, Rerank',
-    source: '01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/04_Retrieval_Hybrid_Rerank.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/04_Retrieval_Hybrid_Rerank.md',
     home: 'retrieval-hybrid-rerank',
     kind: 'sync',
     publish: 'excluded',
@@ -3769,7 +3769,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'what-a-framework-buys-you',
     title: 'What a Framework Buys You',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/01_What_a_Framework_Buys_You.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/01_What_a_Framework_Buys_You.md',
     home: 'langchain-and-langgraph',
     kind: 'sync',
     publish: 'excluded',
@@ -3777,7 +3777,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'composing-pipelines-with-langchain',
     title: 'Composing Pipelines with LangChain',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/02_Composing_Pipelines_with_LangChain.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/02_Composing_Pipelines_with_LangChain.md',
     home: 'langchain-and-langgraph',
     kind: 'sync',
     publish: 'excluded',
@@ -3785,7 +3785,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'indexing-and-retrieval-with-llamaindex',
     title: 'Indexing and Retrieval with LlamaIndex',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/03_Indexing_and_Retrieval_with_LlamaIndex.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/03_Indexing_and_Retrieval_with_LlamaIndex.md',
     home: 'langchain-and-langgraph',
     kind: 'sync',
     publish: 'excluded',
@@ -3793,7 +3793,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'modelling-workflows-as-state-graphs',
     title: 'Modelling Workflows as State Graphs',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/04_Modelling_Workflows_as_State_Graphs.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/04_Modelling_Workflows_as_State_Graphs.md',
     home: 'langchain-and-langgraph',
     kind: 'sync',
     publish: 'excluded',
@@ -3801,7 +3801,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-tool-calling-loop-in-langgraph',
     title: 'The Tool-Calling Loop in LangGraph',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/05_The_Tool_Calling_Loop_in_LangGraph.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/05_The_Tool_Calling_Loop_in_LangGraph.md',
     home: 'langchain-and-langgraph',
     kind: 'sync',
     publish: 'excluded',
@@ -3809,7 +3809,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'checkpoints-interrupts-and-human-approval',
     title: 'Checkpoints, Interrupts, and Human Approval',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/06_Checkpoints_Interrupts_and_Human_Approval.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/06_Checkpoints_Interrupts_and_Human_Approval.md',
     home: 'langchain-and-langgraph',
     kind: 'sync',
     publish: 'excluded',
@@ -3817,7 +3817,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'retries-fan-out-and-streaming',
     title: 'Retries, Fan-Out, and Streaming',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/07_Retries_Fan_Out_and_Streaming.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/07_Retries_Fan_Out_and_Streaming.md',
     home: 'langchain-and-langgraph',
     kind: 'sync',
     publish: 'excluded',
@@ -3825,7 +3825,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-framework-interview-questions',
     title: 'Practise Framework Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/08_Practise_Framework_Interview_Questions.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/08_Practise_Framework_Interview_Questions.md',
     home: 'langchain-and-langgraph',
     kind: 'sync',
     publish: 'excluded',
@@ -3835,7 +3835,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'langchain-foundations-interview-tutorial',
     title: 'LangChain Fundamentals — Interview Tutorial',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/01_langchain_foundations_INTERVIEW_TUTORIAL.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/01_langchain_foundations_INTERVIEW_TUTORIAL.md',
     home: 'langchain-and-langgraph',
     kind: 'sync',
     publish: 'excluded',
@@ -3843,7 +3843,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'langgraph-fundamentals-interview-tutorial',
     title: 'LangGraph Fundamentals — Interview Tutorial',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/03_langgraph_fundamentals_INTERVIEW_TUTORIAL.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/03_langgraph_fundamentals_INTERVIEW_TUTORIAL.md',
     home: 'langchain-and-langgraph',
     kind: 'sync',
     publish: 'excluded',
@@ -3851,7 +3851,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'same-loop-in-langgraph',
     title: 'The Same Loop in LangGraph',
-    source: '01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/05_Same_Loop_In_LangGraph.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/05_Same_Loop_In_LangGraph.md',
     home: 'langchain-and-langgraph',
     kind: 'sync',
     publish: 'excluded',
@@ -3861,7 +3861,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'what-an-agent-is',
     title: 'What an Agent Is',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/01_What_an_Agent_Is.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/01_What_an_Agent_Is.md',
     home: 'the-tool-calling-loop',
     kind: 'sync',
     publish: 'excluded',
@@ -3869,7 +3869,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-tool-calling-loop-from-scratch',
     title: 'The Tool-Calling Loop From Scratch',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/02_The_Tool_Calling_Loop_From_Scratch.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/02_The_Tool_Calling_Loop_From_Scratch.md',
     home: 'the-tool-calling-loop',
     kind: 'sync',
     publish: 'excluded',
@@ -3877,7 +3877,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'loop-guards-and-termination',
     title: 'Loop Guards and Termination',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/03_Loop_Guards_and_Termination.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/03_Loop_Guards_and_Termination.md',
     home: 'the-tool-calling-loop',
     kind: 'sync',
     publish: 'excluded',
@@ -3885,7 +3885,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-agent-loop-interview-questions',
     title: 'Practise Agent Loop Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/04_Practise_Agent_Loop_Interview_Questions.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/04_Practise_Agent_Loop_Interview_Questions.md',
     home: 'the-tool-calling-loop',
     kind: 'sync',
     publish: 'excluded',
@@ -3893,7 +3893,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'tool-calling-loop-from-scratch',
     title: 'The Tool-Calling Loop From Scratch',
-    source: '01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/04_Tool_Calling_Loop_From_Scratch.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/04_Tool_Calling_Loop_From_Scratch.md',
     home: 'the-tool-calling-loop',
     kind: 'sync',
     publish: 'excluded',
@@ -3901,7 +3901,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'what-an-agent-actually-is',
     title: 'What an Agent Actually Is',
-    source: '01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/03_What_An_Agent_Actually_Is.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/03_What_An_Agent_Actually_Is.md',
     home: 'the-tool-calling-loop',
     kind: 'sync',
     publish: 'excluded',
@@ -3909,7 +3909,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'agent-fundamentals-and-advanced-agentic-systems-interview-tutorial',
     title: 'Agent Fundamentals and Advanced Agentic Systems',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/agent_fundamentals_and_advanced_agentic_systems_INTERVIEW_TUTORIAL.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/agent_fundamentals_and_advanced_agentic_systems_INTERVIEW_TUTORIAL.md',
     home: 'the-tool-calling-loop',
     kind: 'sync',
     publish: 'excluded',
@@ -4076,7 +4076,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'why-agents-need-state',
     title: 'Why Agents Need State',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/01_Why_Agents_Need_State.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/01_Why_Agents_Need_State.md',
     home: 'memory-and-state',
     kind: 'sync',
     publish: 'excluded',
@@ -4084,7 +4084,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'types-of-memory',
     title: 'Types of Memory',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/02_Types_of_Memory.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/02_Types_of_Memory.md',
     home: 'memory-and-state',
     kind: 'sync',
     publish: 'excluded',
@@ -4094,7 +4094,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'short-term-memory-and-the-context-window',
     title: 'Short-Term Memory and the Context Window',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/03_Short_Term_Memory_and_the_Context_Window.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/03_Short_Term_Memory_and_the_Context_Window.md',
     home: 'memory-and-state',
     kind: 'sync',
     publish: 'excluded',
@@ -4102,7 +4102,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'long-term-memory-write-retrieve-forget',
     title: 'Long-Term Memory: Write, Retrieve, and Forget',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/04_Long_Term_Memory_Write_Retrieve_Forget.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/04_Long_Term_Memory_Write_Retrieve_Forget.md',
     home: 'memory-and-state',
     kind: 'sync',
     publish: 'excluded',
@@ -4112,7 +4112,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'advanced-memory-architectures',
     title: 'Advanced Memory Architectures',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/05_Advanced_Memory_Architectures.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/05_Advanced_Memory_Architectures.md',
     home: 'memory-and-state',
     kind: 'sync',
     publish: 'excluded',
@@ -4120,7 +4120,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'memory-in-production',
     title: 'Memory in Production',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/06_Memory_in_Production.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/06_Memory_in_Production.md',
     home: 'memory-and-state',
     kind: 'sync',
     publish: 'excluded',
@@ -4130,7 +4130,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-memory-and-state',
     title: 'Practise Memory and State Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/07_Practise_Memory_and_State_Interview_Questions.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.4_Memory_and_State/07_Practise_Memory_and_State_Interview_Questions.md',
     home: 'memory-and-state',
     kind: 'sync',
     publish: 'excluded',
@@ -4140,7 +4140,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'state-memory-sessions',
     title: 'State, Memory and Sessions',
-    source: '01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/02_State_Memory_Sessions.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/02_State_Memory_Sessions.md',
     home: 'memory-and-state',
     kind: 'sync',
     publish: 'excluded',
@@ -4148,7 +4148,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'memory-and-state-interview-tutorial',
     title: 'Agent Memory & State — Interview Tutorial',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/07_memory_and_state_INTERVIEW_TUTORIAL.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/07_memory_and_state_INTERVIEW_TUTORIAL.md',
     home: 'memory-and-state',
     kind: 'sync',
     publish: 'excluded',
@@ -4156,7 +4156,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-09-memory-databases-caching-for-genai-systems',
     title: 'Databases and Vector Search for GenAI Systems',
-    source: '01_Concept_Tutorials/GenAI_Engineering_Modules/Module_09_Memory_Databases_Caching_for_GenAI_Systems.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_09_Memory_Databases_Caching_for_GenAI_Systems.md',
     home: 'chunking-and-indexing',
     kind: 'sync',
     publish: 'excluded',
@@ -4171,7 +4171,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-09-caching-in-genai-systems',
     title: 'Caching in GenAI Systems',
-    source: '01_Concept_Tutorials/GenAI_Engineering_Modules/Module_09_Memory_Databases_Caching_for_GenAI_Systems.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_09_Memory_Databases_Caching_for_GenAI_Systems.md',
     home: 'cost-and-latency',
     kind: 'sync',
     publish: 'excluded',
@@ -4180,7 +4180,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ch07-knowledge-memory-retrieval',
     title: 'Chapter 7 — Knowledge, Memory, and Retrieval',
-    source: '01_Concept_Tutorials/Agentic_System_Design_Book/ch07_knowledge_memory_retrieval.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Agentic_System_Design_Book/ch07_knowledge_memory_retrieval.md',
     home: 'memory-and-state',
     kind: 'sync',
     publish: 'excluded',
@@ -4265,7 +4265,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'when-multi-agent-is-justified',
     title: 'When Multi-Agent Is Justified',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/01_When_Multi_Agent_Is_Justified.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/01_When_Multi_Agent_Is_Justified.md',
     home: 'multi-agent-systems',
     kind: 'sync',
     publish: 'excluded',
@@ -4273,7 +4273,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'multi-agent-coordination-patterns',
     title: 'Multi-Agent Coordination Patterns',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/02_Multi_Agent_Coordination_Patterns.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/02_Multi_Agent_Coordination_Patterns.md',
     home: 'multi-agent-systems',
     kind: 'sync',
     publish: 'excluded',
@@ -4281,7 +4281,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'shared-state-routing-and-termination',
     title: 'Shared State, Routing, and Termination',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/03_Shared_State_Routing_and_Termination.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/03_Shared_State_Routing_and_Termination.md',
     home: 'multi-agent-systems',
     kind: 'sync',
     publish: 'excluded',
@@ -4289,7 +4289,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'handoffs-and-permission-scope',
     title: 'Handoffs and Permission Scope',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/04_Handoffs_and_Permission_Scope.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/04_Handoffs_and_Permission_Scope.md',
     home: 'multi-agent-systems',
     kind: 'sync',
     publish: 'excluded',
@@ -4297,7 +4297,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'failure-isolation-and-evaluation',
     title: 'Failure Isolation and Evaluation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/05_Failure_Isolation_and_Evaluation.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/05_Failure_Isolation_and_Evaluation.md',
     home: 'multi-agent-systems',
     kind: 'sync',
     publish: 'excluded',
@@ -4305,7 +4305,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'from-supervisor-to-deep-agent',
     title: 'From Supervisor to Deep Agent',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/06_From_Supervisor_to_Deep_Agent.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/06_From_Supervisor_to_Deep_Agent.md',
     home: 'multi-agent-systems',
     kind: 'sync',
     publish: 'excluded',
@@ -4321,7 +4321,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-multi-agent-systems',
     title: 'Practise Multi-Agent Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/08_Practise_Multi_Agent_Interview_Questions.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/08_Practise_Multi_Agent_Interview_Questions.md',
     home: 'multi-agent-systems',
     kind: 'sync',
     publish: 'excluded',
@@ -4329,7 +4329,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'reference-architecture-handoffs',
     title: 'Reference Architecture and Handoffs',
-    source: '01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/02_Reference_Architecture_Handoffs.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/02_Reference_Architecture_Handoffs.md',
     home: 'multi-agent-systems',
     kind: 'sync',
     publish: 'excluded',
@@ -4337,7 +4337,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'case-study-research-platform',
     title: 'Case Study — The Research Platform',
-    source: '01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/04_Case_Study_Research_Platform.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/04_Case_Study_Research_Platform.md',
     home: 'multi-agent-systems',
     kind: 'sync',
     publish: 'excluded',
@@ -4345,7 +4345,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'case-study-supervisor-to-deep-agent',
     title: 'Case Study — From Supervisor to Deep Agent',
-    source: '01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/05_Case_Study_Supervisor_To_Deep_Agent.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/05_Case_Study_Supervisor_To_Deep_Agent.md',
     home: 'multi-agent-systems',
     kind: 'sync',
     publish: 'excluded',
@@ -4353,7 +4353,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'multi-agent-systems-interview-tutorial',
     title: 'Multi-Agent Systems — Interview Tutorial',
-    source: '01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/07_multi_agent_systems_INTERVIEW_TUTORIAL.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/07_multi_agent_systems_INTERVIEW_TUTORIAL.md',
     home: 'multi-agent-systems',
     kind: 'sync',
     publish: 'excluded',

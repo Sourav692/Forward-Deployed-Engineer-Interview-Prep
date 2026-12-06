@@ -140,4 +140,4 @@ Module 06 covers scaling ingestion to twenty million documents; Module 08 covers
 - Describe the tenant-scoped reset bug and its fix.
 - What makes the catalog a *genuine* second opinion rather than a re-read?
 
-**Next →** [Retrieval — Hybrid, Expansion, Rerank](../../../../../01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/04_Retrieval_Hybrid_Rerank.md)
+**Next →** [Retrieval — Hybrid, Expansion, Rerank](04_Retrieval_Hybrid_Rerank.md)

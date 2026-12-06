@@ -4,9 +4,9 @@ These three lessons are the site's teaching copy of module T6.3 "How LLMs behave
 
 | # | Lesson | Site slug |
 |---|---|---|
-| 1 | [Embeddings and Similarity Search](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/01_Embeddings_and_Similarity_Search.md) | `embeddings-and-similarity-search` |
-| 2 | [Choosing and Changing Embedding Models](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/02_Choosing_and_Changing_Embedding_Models.md) | `choosing-and-changing-embedding-models` |
-| 3 | [Context Windows, Temperature, and Token Limits](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/03_Context_Windows_Temperature_and_Token_Limits.md) | `context-windows-temperature-and-token-limits` |
+| 1 | [Embeddings and Similarity Search](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/01_Embeddings_and_Similarity_Search.md) | `embeddings-and-similarity-search` |
+| 2 | [Choosing and Changing Embedding Models](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/02_Choosing_and_Changing_Embedding_Models.md) | `choosing-and-changing-embedding-models` |
+| 3 | [Context Windows, Temperature, and Token Limits](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.1_How_LLMs_Behave/03_Context_Windows_Temperature_and_Token_Limits.md) | `context-windows-temperature-and-token-limits` |
 
 ## Sources
 

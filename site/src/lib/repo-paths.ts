@@ -18,7 +18,7 @@
  *   stay free of runtime imports because the .mjs sync scripts import it.
  * - A provenance comment in paths.ts naming the archived OpenAI and Anthropic pack.
  * - .github/workflows/ci.yml, which YAML cannot import: its "Verify site" drift check lists
- *   `../01_Concept_Tutorials/RAG_Agents_Engineering` (RAG_THEORY).
+ *   `../learn` (LEARN, which holds RAG_THEORY).
  */
 
 export const CONCEPT_TUTORIALS = '01_Concept_Tutorials'
@@ -46,7 +46,8 @@ export const INTERVIEW_VIEW = `${CASEBOOK}/interview-view`
 export const INTERVIEW_VIEW_DIR = 'interview-view'
 export const BLITZY = `${COMPANY_PREP}/blitzy`
 export const CONSOLIDATED_LESSONS = `${CONCEPT_TUTORIALS}/Consolidated_Lessons`
-export const RAG_THEORY = `${CONCEPT_TUTORIALS}/RAG_Agents_Engineering`
+/** The AI Engineering group: the course's vendored theory pages, written by rag-theory-import.mjs. */
+export const RAG_THEORY = `${LEARN}/ai-engineering`
 export const SD_COURSE_LESSONS = `${CONCEPT_TUTORIALS}/AI_System_Design_Course`
 
 /**

@@ -4,14 +4,14 @@ These eight lessons are the site's teaching copy of module T11.3 "Multi-agent sy
 
 | # | Lesson | Site slug |
 |---|---|---|
-| 1 | [When Multi-Agent Is Justified](../../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/01_When_Multi_Agent_Is_Justified.md) | `when-multi-agent-is-justified` |
-| 2 | [Multi-Agent Coordination Patterns](../../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/02_Multi_Agent_Coordination_Patterns.md) | `multi-agent-coordination-patterns` |
-| 3 | [Shared State, Routing, and Termination](../../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/03_Shared_State_Routing_and_Termination.md) | `shared-state-routing-and-termination` |
-| 4 | [Handoffs and Permission Scope](../../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/04_Handoffs_and_Permission_Scope.md) | `handoffs-and-permission-scope` |
-| 5 | [Failure Isolation and Evaluation](../../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/05_Failure_Isolation_and_Evaluation.md) | `failure-isolation-and-evaluation` |
-| 6 | [From Supervisor to Deep Agent](../../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/06_From_Supervisor_to_Deep_Agent.md) | `from-supervisor-to-deep-agent` |
+| 1 | [When Multi-Agent Is Justified](01_When_Multi_Agent_Is_Justified.md) | `when-multi-agent-is-justified` |
+| 2 | [Multi-Agent Coordination Patterns](02_Multi_Agent_Coordination_Patterns.md) | `multi-agent-coordination-patterns` |
+| 3 | [Shared State, Routing, and Termination](03_Shared_State_Routing_and_Termination.md) | `shared-state-routing-and-termination` |
+| 4 | [Handoffs and Permission Scope](04_Handoffs_and_Permission_Scope.md) | `handoffs-and-permission-scope` |
+| 5 | [Failure Isolation and Evaluation](05_Failure_Isolation_and_Evaluation.md) | `failure-isolation-and-evaluation` |
+| 6 | [From Supervisor to Deep Agent](06_From_Supervisor_to_Deep_Agent.md) | `from-supervisor-to-deep-agent` |
 | 7 | [Anatomy of a Deployed Multi-Agent Platform](../../../../../learn/production-ai-engineering/production-ai/agentops/anatomy-of-a-deployed-multi-agent-platform.md) | `anatomy-of-a-deployed-multi-agent-platform` |
-| 8 | [Practise Multi-Agent Interview Questions](../../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/08_Practise_Multi_Agent_Interview_Questions.md) | `practise-multi-agent-systems` |
+| 8 | [Practise Multi-Agent Interview Questions](08_Practise_Multi_Agent_Interview_Questions.md) | `practise-multi-agent-systems` |
 
 ## Sources
 

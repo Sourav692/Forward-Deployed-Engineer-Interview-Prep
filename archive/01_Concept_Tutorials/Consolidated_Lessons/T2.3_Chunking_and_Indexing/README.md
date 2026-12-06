@@ -4,14 +4,14 @@ These eight lessons are the site's teaching copy of module T6.2 "Chunking and in
 
 | # | Lesson | Site slug |
 |---|---|---|
-| 1 | [Why Retrieval Needs Chunks](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/01_Why_Retrieval_Needs_Chunks.md) | `why-retrieval-needs-chunks` |
-| 2 | [Chunking by Document Type](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/02_Chunking_by_Document_Type.md) | `chunking-by-document-type` |
-| 3 | [How Vector Search Works](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/03_How_Vector_Search_Works.md) | `how-vector-search-works` |
-| 4 | [Choosing a Database and Vector Store](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/04_Choosing_a_Database_and_Vector_Store.md) | `choosing-a-database-and-vector-store` |
-| 5 | [Vector Indexes in Production](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/05_Vector_Indexes_in_Production.md) | `vector-indexes-in-production` |
-| 6 | [Retrieve Small, Return Large](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/06_Retrieve_Small_Return_Large.md) | `retrieve-small-return-large` |
-| 7 | [Advanced Index Structures](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/07_Advanced_Index_Structures.md) | `advanced-index-structures` |
-| 8 | [Practise Chunking and Indexing Interview Questions](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/08_Practise_Chunking_and_Indexing_Interview_Questions.md) | `practise-chunking-and-indexing` |
+| 1 | [Why Retrieval Needs Chunks](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/01_Why_Retrieval_Needs_Chunks.md) | `why-retrieval-needs-chunks` |
+| 2 | [Chunking by Document Type](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/02_Chunking_by_Document_Type.md) | `chunking-by-document-type` |
+| 3 | [How Vector Search Works](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/03_How_Vector_Search_Works.md) | `how-vector-search-works` |
+| 4 | [Choosing a Database and Vector Store](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/04_Choosing_a_Database_and_Vector_Store.md) | `choosing-a-database-and-vector-store` |
+| 5 | [Vector Indexes in Production](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/05_Vector_Indexes_in_Production.md) | `vector-indexes-in-production` |
+| 6 | [Retrieve Small, Return Large](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/06_Retrieve_Small_Return_Large.md) | `retrieve-small-return-large` |
+| 7 | [Advanced Index Structures](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/07_Advanced_Index_Structures.md) | `advanced-index-structures` |
+| 8 | [Practise Chunking and Indexing Interview Questions](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.3_Chunking_and_Indexing/08_Practise_Chunking_and_Indexing_Interview_Questions.md) | `practise-chunking-and-indexing` |
 
 ## Sources
 

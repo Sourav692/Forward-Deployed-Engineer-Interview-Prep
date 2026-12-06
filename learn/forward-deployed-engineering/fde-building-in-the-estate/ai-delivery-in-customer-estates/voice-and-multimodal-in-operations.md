@@ -96,7 +96,7 @@ Multimodal models read images. In operations that means screenshots of error mes
 - **Other people's data.** A support screenshot often shows other customers, open tabs or a password manager. Ask for a cropped image, redact before storage, and keep retention short.
 - **Text that gives orders.** Text inside an image is untrusted content, covered in [untrusted content in customer data](untrusted-content-in-customer-data.md).
 
-A support flow that combines voice and screenshots works best when each input confirms the other. At Tarrow, a customer reporting a website error describes it on the call, sends a screenshot by text message, and the agent reads back the order number it sees: "I can see order 88213, a sofa, with a payment error. Is that the one?" See the site's [multimodal prompting](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m05_multimodal_prompting/00_overview.md) module for the mechanics.
+A support flow that combines voice and screenshots works best when each input confirms the other. At Tarrow, a customer reporting a website error describes it on the call, sends a screenshot by text message, and the agent reads back the order number it sees: "I can see order 88213, a sofa, with a payment error. Is that the one?" See the site's [multimodal prompting](../../../ai-engineering/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-overview.md) module for the mechanics.
 
 ## Where automation pays first
 
@@ -129,7 +129,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Speech recognition mishears numbers, codes and names, so confirm key facts before acting. Latency matters more on a call, which favours faster models and streaming. Images help diagnosis. Reading one is extraction: check values against records and redact other people's data. Start with summaries and routing, where errors are cheap, then act with confirmation.
 - **Trade-off:** Confirmations and checks lengthen calls. They prevent costly wrong actions.
 - **Follow-up to expect:** "Where would you start in a contact centre?" After-call summaries, edited by staff.
-- **Go deeper:** [Multimodal prompting](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m05_multimodal_prompting/00_overview.md).
+- **Go deeper:** [Multimodal prompting](../../../ai-engineering/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-overview.md).
 
 </details>
 
@@ -147,7 +147,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. Google Cloud, [Supported class tokens](https://cloud.google.com/speech-to-text/docs/class-tokens), accessed 17 November 2026. Recognition hints for digit sequences and other number formats.
 2. Amazon Web Services, [Confirmation in Amazon Lex V2](https://docs.aws.amazon.com/lexv2/latest/dg/intent-confirm.html), accessed 17 November 2026. Confirmation prompts before an intent is fulfilled.
 3. OWASP, [LLM01: Prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/), accessed 17 November 2026. Instructions hidden in images as an injection route.
-4. The site's [multimodal prompting](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m05_multimodal_prompting/00_overview.md) module, the deep dive on image inputs.
+4. The site's [multimodal prompting](../../../ai-engineering/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-overview.md) module, the deep dive on image inputs.
 
 ## Key takeaways
 

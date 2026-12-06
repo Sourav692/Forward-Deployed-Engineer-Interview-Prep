@@ -158,6 +158,13 @@ def test_site_curriculum_export_is_complete_and_stable():
     assert notebook_only == sum(len(m["lessons"]) for m in modules) - len(pages) - hidden
     assert not export_site_curriculum.SITE_HIDDEN.search(json.dumps([m.get("notebookOnly", []) for m in data["RAG_MODULES"]]))
     assert not any(export_site_curriculum.SITE_HIDDEN.search(les["title"] + les["slug"]) for les in data["RAG_LESSONS"])
+    # Every vendored copy names its course page once, so the site's import can find it.
+    sources = [les["source"] for les in data["RAG_LESSONS"]] + [
+        s["exercisePage"]["source"] for t in data["RAG_TRACKS"] for s in t["sections"] if "exercisePage" in s]
+    pages_of = export_site_curriculum.COURSE_PAGES
+    assert sorted(pages_of) == sorted(sources)
+    assert len(set(pages_of.values())) == len(pages_of)
+    assert all(s.startswith("learn/ai-engineering/") for s in sources)
 
 
 def test_theory_pages_sit_in_their_tier_folders():

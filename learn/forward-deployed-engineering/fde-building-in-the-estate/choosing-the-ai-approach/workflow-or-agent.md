@@ -67,7 +67,7 @@ An agent picks tools from the names and descriptions it is given. More tools giv
 
 **State** is what the current task has done so far: the dispute ID, the current step, the evidence found, the actions taken. Keep it in a structured record that code owns and saves, not only in the conversation history. Code can then check it, resume from it and show it to the case handler.
 
-**Memory** across tasks is a separate store. Write to it on purpose, such as a note that a merchant often settles disputes without evidence, and read it with a query. Unplanned memory turns into stale context that nobody reviews. The site's [agentic workflow patterns](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m24_agentic_workflow_patterns/00_overview.md) and [long-term and agentic memory](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m34_long_term_agentic_memory/00_overview.md) modules cover both in depth.
+**Memory** across tasks is a separate store. Write to it on purpose, such as a note that a merchant often settles disputes without evidence, and read it with a query. Unplanned memory turns into stale context that nobody reviews. The site's [agentic workflow patterns](../../../ai-engineering/agentic-systems/agentic-workflow-patterns/agentic-workflow-patterns-overview.md) and [long-term and agentic memory](../../../ai-engineering/memory-and-multi-agent-rag/memory-and-state/memory-and-state-overview.md) modules cover both in depth.
 
 ## Action boundaries
 
@@ -138,7 +138,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Draw the process with the people who do it. Where the steps can be written down in advance, build a workflow, with model steps for reading or drafting. Use an agent only for a step whose path depends on what it finds, such as an investigation, and keep it inside the workflow so code controls entry, exit and writes.
 - **Trade-off:** An agent handles variety but costs more per task, is harder to test and fails less predictably.
 - **Follow-up to expect:** "The sponsor wants a fully autonomous agent." Show the drawn workflow and the one step that needs agent behaviour, with pilot numbers for both designs.
-- **Go deeper:** [Agentic workflow patterns](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m24_agentic_workflow_patterns/00_overview.md).
+- **Go deeper:** [Agentic workflow patterns](../../../ai-engineering/agentic-systems/agentic-workflow-patterns/agentic-workflow-patterns-overview.md).
 
 </details>
 
@@ -148,7 +148,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** It picks tools from the names and descriptions it receives, so keep the set small and the descriptions distinct. Keep task state in a structured record that code owns and saves after each step. Keep long-term memory in a separate store, written on purpose and read with a query.
 - **Trade-off:** More tools give reach but more wrong picks. More memory gives continuity but more stale context.
 - **Follow-up to expect:** "It keeps choosing the wrong tool." Check which descriptions overlap, cut the set, or give each step its own small set.
-- **Go deeper:** [Long-term and agentic memory](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m34_long_term_agentic_memory/00_overview.md).
+- **Go deeper:** [Long-term and agentic memory](../../../ai-engineering/memory-and-multi-agent-rag/memory-and-state/memory-and-state-overview.md).
 
 </details>
 

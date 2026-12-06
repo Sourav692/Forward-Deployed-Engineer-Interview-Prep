@@ -111,7 +111,7 @@ Three properties make it trustworthy:
 - **Written with the change.** The event and the change commit in the same transaction, so one cannot exist without the other.
 - **Readable by people.** A claim page shows its history in plain words, so a handler or an auditor can follow it without a database query.
 
-With this in place, finance's question has an answer in seconds: the model proposed £4,200, Aisha corrected it to £2,400 with a reason, and Ben's stale approval was refused. The site's [checkpoints, interrupts and human approval](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/06_Checkpoints_Interrupts_and_Human_Approval.md) lesson shows the same pattern inside an agent workflow.
+With this in place, finance's question has an answer in seconds: the model proposed £4,200, Aisha corrected it to £2,400 with a reason, and Ben's stale approval was refused. The site's [checkpoints, interrupts and human approval](../../../../archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/06_Checkpoints_Interrupts_and_Human_Approval.md) lesson shows the same pattern inside an agent workflow.
 
 ## Limits of this lesson
 
@@ -137,7 +137,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. Martin Fowler, [Optimistic Offline Lock](https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html), accessed 17 November 2026. Detecting conflicts between concurrent business transactions with a version check.
 2. IETF, [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110), accessed 17 November 2026. Conditional requests with If-Match and the 412 Precondition Failed status.
 3. NIST CSRC, [Separation of duty](https://csrc.nist.gov/glossary/term/separation_of_duty), accessed 17 November 2026. Definition of separation of duty.
-4. The site's [checkpoints, interrupts and human approval](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/06_Checkpoints_Interrupts_and_Human_Approval.md) lesson, for human approval inside agent workflows.
+4. The site's [checkpoints, interrupts and human approval](../../../../archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/06_Checkpoints_Interrupts_and_Human_Approval.md) lesson, for human approval inside agent workflows.
 
 ## Key takeaways
 

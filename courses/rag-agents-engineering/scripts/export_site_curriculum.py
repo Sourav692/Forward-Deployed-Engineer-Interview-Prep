@@ -10,7 +10,9 @@ Writes RAG_TRACKS, RAG_MODULES and RAG_LESSONS, typed for the site's curriculum.
 
 Each part is one track with one section; each module's lessons are its overview, its lesson
 pages in order and its Interview questions, with `source` set to the copy that
-site/scripts/rag-theory-import.mjs vendors. Lessons without a page are `notebookOnly` items.
+site/scripts/rag-theory-import.mjs vendors, `learn/ai-engineering/<track>/<module>/<lesson slug>.md`.
+RAG_COURSE_PAGES maps each copy to the course page it comes from, `<part>/<module>/<NN_page>.md`
+(`00_overview.md` and `99_interview_questions.md` split the module page), so the import can find it. Lessons without a page are `notebookOnly` items.
 The field-by-field mapping is UX-03 in the integration plan. Same input, same bytes.
 """
 from __future__ import annotations
@@ -28,13 +30,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from curriculum_lib import ROOT, lesson_dir, lesson_folder, load, module_dir, theory_dir  # noqa: E402
 
 GH = "https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/"
-VENDORED = "01_Concept_Tutorials/RAG_Agents_Engineering"
+VENDORED = "learn/ai-engineering"
 WPM = 180  # the site's reading speed
 LAB_MINUTES = 20  # plan assumption A9
 OPTIONAL_PARTS = {"graph", "adapt", "capstone"}  # Parts XII, XIII and XIV (plan 4.1)
 FIRST_PREREQUISITE = "orientation"  # the site's T0, which every track starts from
 # The site serves a part's exercise at /learn/<track>/exercise, so no module may take that slug.
 EXERCISE_SLUG = "exercise"
+# Each vendored copy's course page (see the module docstring), filled by export().
+COURSE_PAGES: dict[str, str] = {}
 DONE_WHEN = "You can answer every module's Interview questions without notes"
 # The site names no vendor platform (owner decision, 2 November 2026), so notebooks that only
 # run on Databricks stay in the course and off the site; the site's import rewrites the prose.
@@ -119,10 +123,12 @@ def first_question(readme: str) -> str:
 def module_entry(m: dict, code: str, track: dict, ids: dict, mistakes: list[str]) -> tuple[dict, list[dict]]:
     tdir = ROOT / theory_dir(m)
     readme = (tdir / "README.md").read_text()
-    vendored = f"{VENDORED}/{module_dir(m)}"
+    vendored = f"{VENDORED}/{track['slug']}/{ids['slug']}"
+    course = module_dir(m)
     title = british(m["title"])
     titles = ids.get("titles", {})  # course lesson title -> the title the site shows
-    lessons = [{"slug": ids["overview"], "title": f"{title}: overview", "source": f"{vendored}/00_overview.md"}]
+    lessons = [{"slug": ids["overview"], "title": f"{title}: overview", "source": f"{vendored}/{ids['overview']}.md"}]
+    COURSE_PAGES[lessons[0]["source"]] = f"{course}/00_overview.md"
     notebook_only = []
     minutes, labs = words(readme) / WPM, 0
     for n, les in enumerate(m["lessons"], 1):
@@ -132,15 +138,18 @@ def module_entry(m: dict, code: str, track: dict, ids: dict, mistakes: list[str]
             lab_count = len(list((page.parent / "interactive").glob("*.html")))
             minutes += words(page.read_text()) / WPM + LAB_MINUTES * lab_count
             labs += lab_count
-            lessons.append({"slug": ids["lessons"][les["title"]], "title": british(titles.get(les["title"], les["title"])),
-                            "source": f"{vendored}/{folder}.md"})
+            slug = ids["lessons"][les["title"]]
+            lessons.append({"slug": slug, "title": british(titles.get(les["title"], les["title"])),
+                            "source": f"{vendored}/{slug}.md"})
+            COURSE_PAGES[lessons[-1]["source"]] = f"{course}/{folder}.md"
         elif items := [it for it in les["items"] if not SITE_HIDDEN.search(it["file"])]:
             notebook_only.append({"title": british(titles.get(les["title"], les["title"])), "notebooks": [
                 {"title": file_title(it["file"]), "href": f"{GH}{module_dir(m)}/{it['folder']}/{it['file']}",
                  "optional": it["tier"] != "mandatory"}
                 for it in items]})
     lessons.append({"slug": ids["interview"], "title": f"{title}: interview questions",
-                    "source": f"{vendored}/99_interview_questions.md"})
+                    "source": f"{vendored}/{ids['interview']}.md"})
+    COURSE_PAGES[lessons[-1]["source"]] = f"{course}/99_interview_questions.md"
     notebook_hours = max(0.0, round((m["hours"] * 60 - minutes) / 30) / 2)
     # The site numbers modules itself, so the course's M-number stays out of the copy.
     scope = f"Practice time includes about {notebook_hours:g} h of notebook work on GitHub" if notebook_hours else ""
@@ -162,18 +171,21 @@ def module_entry(m: dict, code: str, track: dict, ids: dict, mistakes: list[str]
     return module, home
 
 
-def exercise_page(p: dict) -> dict | None:
-    """The part's exercise page, `<part>/exercise/README.md`, if it has one; the site vendors it as `<part>/exercise.md`."""
+def exercise_page(p: dict, track: str) -> dict | None:
+    """The part's exercise page, `<part>/exercise/README.md`, if it has one; the site vendors it as `<track>/exercise.md`."""
     page = ROOT / p["folder"] / "exercise" / "README.md"
     if not page.exists():
         return None
     h1 = re.match(r"# (.+)", page.read_text())
     if not h1:
         raise ValueError(f"{page.relative_to(ROOT)}: no H1")
-    return {"slug": EXERCISE_SLUG, "title": british(h1.group(1).strip()), "source": f"{VENDORED}/{p['folder']}/exercise.md"}
+    source = f"{VENDORED}/{track}/exercise.md"
+    COURSE_PAGES[source] = f"{p['folder']}/exercise.md"
+    return {"slug": EXERCISE_SLUG, "title": british(h1.group(1).strip()), "source": source}
 
 
 def export() -> str:
+    COURSE_PAGES.clear()
     cur = load()
     slugs = yaml.safe_load((ROOT / "docs/fde-site-slugs.yaml").read_text())
     copy = yaml.safe_load((ROOT / "docs/fde-site-copy.yaml").read_text())
@@ -204,7 +216,7 @@ def export() -> str:
                 "interviewRelevance": c["interviewRelevance"],
                 "doneWhen": c.get("doneWhen", DONE_WHEN),
                 "modules": [m["slug"] for m in modules if m["track"] == t["slug"]],
-                **({"exercisePage": ex} if (ex := exercise_page(p)) else {}),
+                **({"exercisePage": ex} if (ex := exercise_page(p, t["slug"])) else {}),
             }],
         })
         prerequisite = t["slug"]
@@ -212,8 +224,9 @@ def export() -> str:
     def ts(name: str, kind: str, rows: list) -> str:
         return f"\nexport const {name}: {kind}[] = {json.dumps(rows, indent=2, ensure_ascii=False)}\n"
 
+    pages = f"\nexport const RAG_COURSE_PAGES: Record<string, string> = {json.dumps(COURSE_PAGES, indent=2, ensure_ascii=False)}\n"
     return HEADER + ts("RAG_TRACKS", "CurriculumTrack", tracks) + ts("RAG_MODULES", "CurriculumModule", modules) \
-        + ts("RAG_LESSONS", "CurriculumLesson", lessons)
+        + ts("RAG_LESSONS", "CurriculumLesson", lessons) + pages
 
 
 if __name__ == "__main__":
