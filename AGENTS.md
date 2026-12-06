@@ -8,7 +8,7 @@
 
 ## Repository layout
 
-- Root directories `00_` through `10_`, `casebook/`, `practice/`, `interview/` and `company-prep/` contain prep material; `archive/` holds files no page uses. Put new material in the directory matching its kind.
+- Root directories `learn/`, `casebook/`, `practice/`, `interview/` and `company-prep/` mirror the site and contain prep material, with the courses in `courses/` (the old numbered folders are gone; `MOVED_PATHS.md` maps them); `archive/` holds files no page uses. Put new material in the directory matching its kind.
 - `site/` is the only JavaScript project. It uses Next.js 16, React 19, Tailwind v4, and npm. Run npm commands from `site/` only.
 - Skills: Claude Code gets the Sourav692 skills from the `sourav-skills` plugin, so this repo has no `.claude/skills/`. Codex skills are npx installs in `.agents/skills/` (tracked in `skills-lock.json`). Update them with `.agents/update-skills.sh`, never `npx skills update`: it re-adds `.claude/skills` symlinks. Add one with `npx skills@latest add <owner/repo> -s <name> -a codex -y`.
 - Before changing Next.js code, read the relevant local Next documentation in `site/node_modules/next/dist/docs/`. Also follow [site/AGENTS.md](site/AGENTS.md).
