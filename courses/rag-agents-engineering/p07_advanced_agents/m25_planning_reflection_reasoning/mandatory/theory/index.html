@@ -603,7 +603,7 @@ th:last-child, td:last-child { padding-right: 0; }
 <li><strong>Caps in code</strong> on sections, searches, page text and steps, each proved without trusting the prompt.</li>
 </ul>
 </blockquote>
-<p>The first version of the report notebook had no cap on sections. One report ran tens of web searches and read well over 100k tokens, and nothing in the graph said so until the bill arrived. The planner had decided how much work existed, and every step it planned was now a workflow of its own.</p>
+<p>The planner decides how much work exists, and every step it plans is a workflow of its own with live web searches. Without caps, one report can run tens of searches and read well over 100k tokens, and nothing in the graph says so until the bill arrives. The report notebook, <code>02a_planning_agent_deep_research.ipynb</code>, caps that work in code.</p>
 <p>Lesson 25.1 planned single searches. This project makes each planned step bigger: a report section that a nested workflow researches and writes, or a sub-question that a whole ReAct agent answers before a replanner decides what is left.</p>
 <p>It adds no new pattern. It combines lesson 25.1&rsquo;s planning and replanning with the Send fan-out from <a href="../../../../p06_agent_foundations/m24_agentic_workflow_patterns/mandatory/theory/index.html">M24</a>. What changes is that each step now costs live web searches, which puts the planner in charge of how much the run spends.</p>
 <h2 id="architecture">Architecture</h2>
@@ -737,14 +737,14 @@ th:last-child, td:last-child { padding-right: 0; }
 </thead>
 <tbody>
 <tr>
-<td>First version</td>
+<td>Without caps</td>
 <td>3</td>
 <td>6</td>
 <td>4,000</td>
 <td>72,000 tokens</td>
 </tr>
 <tr>
-<td>Current knobs</td>
+<td>Notebook caps</td>
 <td>2</td>
 <td>3</td>
 <td>800</td>
@@ -775,7 +775,7 @@ th:last-child, td:last-child { padding-right: 0; }
 </tr>
 <tr>
 <td><strong>Bound the agent&rsquo;s context</strong></td>
-<td>The research tool keeps 4,000 tokens of page text per call (the first version allowed 127,000), and the agent trims its history to 50,000 tokens</td>
+<td>The research tool keeps 4,000 tokens of page text per call (without the cap, one call could keep 127,000), and the agent trims its history to 50,000 tokens</td>
 </tr>
 <tr>
 <td><strong>Overrule the replanner at a step cap</strong></td>
