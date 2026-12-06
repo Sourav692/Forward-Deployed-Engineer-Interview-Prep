@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercise: LlamaIndex Wikipedia agent with Chainlit — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="The retriever-as-a-tool agent behind a chat window, with state kept per session: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.4</span><span class="c-mid">RAG as an Agent Tool</span><span class="c-mid">/</span><span class="c-sm">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.4 · Lesson 3</div>
+    <h1>Exercise: LlamaIndex Wikipedia agent with Chainlit</h1>
+    <p class="standfirst">A small build: the retriever-as-a-tool agent from lesson 1 behind a chat window, with state kept per session. This guide covers the three chat events, where the agent should live, and the problems a notebook never shows once the agent has users.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.4 RAG as an Agent Tool</b></span>
+      <span>Optional exercise</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>One Python process serves every connected user, so a module global is <em>one value shared by every session</em>. Keep the index and the agent per session, and confirm in the chat only once both are ready.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Globals or session</a>
+      <a href="#s3"><span class="n">03</span> Three chat events</a>
+      <a href="#s4"><span class="n">04</span> Where the agent lives</a>
+      <a href="#s5"><span class="n">05</span> What the UI changes</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the exercise</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: two support leads in one chat app</h2></div>
+        <p>Lesson 1 of T9.4 put a retriever behind a tool inside a LangGraph agent. This exercise builds the same pattern in a second framework and puts it behind a chat window. It adds no new retrieval idea; it shows what changes when the agent has users.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Two Larkspur support leads share the same chat app. The first indexes the refund pages and asks about annual refunds. The second indexes the outage pages a moment later. The first lead’s next answer comes from the outage pages, because both sessions were reading one agent.</p>
+        </div>
+        <p>What you build:</p>
+        <ul>
+          <li><strong>A ReAct agent</strong> in LlamaIndex with one tool: a query engine over a vector index of Wikipedia pages.</li>
+          <li><strong>An indexing step</strong> that turns a free-text request such as <em>paris, lagos, lao</em> into a list of page titles and indexes them.</li>
+          <li><strong>A Chainlit chat app</strong> that builds the index and the agent when the user saves settings, and runs the agent on every message.</li>
+          <li><strong>Per-session state</strong>: two people in the app never share an index or an agent.</li>
+        </ul>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You have a working agent in a notebook. What breaks when many people use it through one chat server at once, and how do you keep each user’s index, agent and answers their own?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Module globals or the user session</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Scaffold</span>
+            <h3>Module globals</h3>
+            <ul>
+              <li>The scaffold keeps <code>index</code> and <code>agent</code> in module globals.</li>
+              <li>Chainlit serves every connected user from one Python process.</li>
+              <li>Lead 2’s save rebinds the global index and agent; lead 1’s next message runs that agent.</li>
+            </ul>
+            <p class="fitline">Failure: the <b>shared agent</b>. Nothing in the answer says so.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Fix</span>
+            <h3>Chainlit’s user session</h3>
+            <ul>
+              <li>Store the index and the agent in the user session, which keeps one value per connection.</li>
+              <li>Lead 2’s save writes only to lead 2’s session.</li>
+              <li>Lead 1’s message reads lead 1’s agent, still over the refund pages.</li>
+            </ul>
+            <p class="fitline">Result: each lead gets answers <b>from the pages they indexed</b>.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Module globals</th><th>User session</th></tr></thead>
+          <tbody>
+            <tr><td><strong>How many agents exist?</strong></td><td>one, shared by every session</td><td>one per connection</td></tr>
+            <tr><td><strong>What does a second save do?</strong></td><td>replaces the first session’s index and agent</td><td>writes only to the saving session</td></tr>
+            <tr><td><strong>Lead 1’s refund question</strong></td><td>answered from the outage pages</td><td>answered from the refund pages</td></tr>
+            <tr><td><strong>How long it lasts</strong></td><td>until the next save, from any session</td><td>Chainlit keeps a session for 3,600 seconds after its connection drops</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The 3,600-second session timeout is set by the scaffold’s configuration and by the default file Chainlit 2.x generates.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>The chat UI: three events</h2></div>
+        <p>A <strong>chat UI</strong> is an event-driven host for the agent. The framework calls one of your functions per event (chat opened, settings saved, message sent), and your code decides what each event does to the index and the agent.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="Three Chainlit events. Chat opens: on_chat_start sends a settings panel. Settings saved: setup_agent turns the request into page titles, fetches and indexes them and builds the agent, then confirms in the chat. Message sent: main runs the ReAct agent, which calls the QueryEngineTool over the index.">
+            <defs>
+              <marker id="e3g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="e3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <text x="76" y="22" text-anchor="middle" class="dg-label" fill="#8A90A0">chat opens</text>
+            <rect x="6" y="34" width="140" height="62" rx="8" class="dg-nodeA"/>
+            <text x="76" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">on_chat_start</text>
+            <text x="76" y="78" text-anchor="middle" class="dg-label" fill="#2F4BD8">settings panel</text>
+            <line x1="146" y1="65" x2="184" y2="65" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#e3b)"/>
+            <text x="286" y="22" text-anchor="middle" class="dg-label" fill="#8A90A0">settings saved</text>
+            <rect x="188" y="34" width="196" height="62" rx="8" class="dg-nodeA"/>
+            <text x="286" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">setup_agent</text>
+            <text x="286" y="78" text-anchor="middle" class="dg-label" fill="#2F4BD8">titles, index, agent</text>
+            <line x1="384" y1="65" x2="422" y2="65" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#e3b)"/>
+            <rect x="426" y="34" width="176" height="62" rx="8" class="dg-node"/>
+            <text x="514" y="60" text-anchor="middle" class="dg-label">confirm in chat</text>
+            <text x="514" y="78" text-anchor="middle" class="dg-label">"... indexed"</text>
+            <line x1="602" y1="65" x2="640" y2="65" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#e3b)"/>
+            <text x="744" y="22" text-anchor="middle" class="dg-label" fill="#8A90A0">message sent</text>
+            <rect x="644" y="34" width="200" height="62" rx="8" class="dg-nodeA"/>
+            <text x="744" y="60" text-anchor="middle" class="dg-label" fill="#2F4BD8">main</text>
+            <text x="744" y="78" text-anchor="middle" class="dg-label" fill="#2F4BD8">run the ReAct agent</text>
+            <line x1="744" y1="96" x2="744" y2="140" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#e3b)"/>
+            <rect x="644" y="144" width="200" height="62" rx="8" class="dg-node"/>
+            <text x="744" y="170" text-anchor="middle" class="dg-label">QueryEngineTool</text>
+            <text x="744" y="188" text-anchor="middle" class="dg-label">over the index</text>
+            <text x="300" y="150" text-anchor="middle" class="dg-label" fill="#8A90A0">the index is built while the user waits,</text>
+            <text x="300" y="168" text-anchor="middle" class="dg-label" fill="#8A90A0">between saving settings and the confirmation</text>
+          </svg>
+          <figcaption>One session from open to answer. The chat app owns both the indexing step and the agent.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step"><h4>Chat opens: <code>on_chat_start</code></h4><p>Sends a settings panel with a model choice and an input for the pages to index.</p></div>
+          <div class="step"><h4>Settings saved: <code>setup_agent</code></h4><p>Turns the request into a page list, fetches and indexes the pages, builds the agent, then confirms in the chat. The page list comes from an LLM call with structured output that fills a list of page titles from the user’s free text.</p></div>
+          <div class="step"><h4>Message sent: <code>main</code></h4><p>Runs the agent on the message and sends its reply back. The ReAct agent decides when to call its one tool, a query engine tool over the index.</p></div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Piece</th><th>What it does</th><th>Built on</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Page-list program</strong></td><td>An LLM call with structured output fills a list of page titles from the user’s free text</td><td>Structured output, as in lesson 1’s classifier</td></tr>
+            <tr><td><strong>Indexing step</strong></td><td>Fetches the pages from Wikipedia and builds a vector index</td><td>T5.1’s indexing</td></tr>
+            <tr><td><strong>Query engine tool</strong></td><td>Wraps the index as a tool with a name and a description</td><td>Lesson 1’s retriever tool</td></tr>
+            <tr><td><strong>ReAct agent</strong></td><td>Decides when to call the tool and writes the answer</td><td>T7.2’s ReAct loop</td></tr>
+            <tr><td><strong>Chat app</strong></td><td>Calls the indexing step and the agent from its event functions</td><td></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The tool description matters here exactly as in lesson 1: it is all the ReAct agent knows about what the index holds.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Where the agent lives</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="Left, module globals: session 1 saves refund pages and session 2 saves outage pages into one shared store of index and agent, so there is one agent and the last save wins. Right, per-session state: each session writes to its own store of index and agent.">
+            <defs>
+              <marker id="g4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="g4n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="6" y="16" class="dg-label" fill="#2F4BD8">module globals</text>
+            <rect x="6" y="34" width="140" height="54" rx="8" class="dg-node"/>
+            <text x="76" y="57" text-anchor="middle" class="dg-label">session 1</text>
+            <text x="76" y="75" text-anchor="middle" class="dg-label">refund pages</text>
+            <rect x="6" y="150" width="140" height="54" rx="8" class="dg-node"/>
+            <text x="76" y="173" text-anchor="middle" class="dg-label">session 2</text>
+            <text x="76" y="191" text-anchor="middle" class="dg-label">outage pages</text>
+            <line x1="146" y1="61" x2="200" y2="104" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#g4b)"/>
+            <line x1="146" y1="177" x2="200" y2="134" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#g4b)"/>
+            <rect x="204" y="92" width="166" height="54" rx="8" class="dg-nodeA"/>
+            <text x="287" y="115" text-anchor="middle" class="dg-label" fill="#2F4BD8">one index, agent</text>
+            <text x="287" y="133" text-anchor="middle" class="dg-label" fill="#2F4BD8">last save wins</text>
+
+            <line x1="430" y1="10" x2="430" y2="220" stroke="#DCE0E8" stroke-width="1"/>
+
+            <text x="480" y="16" class="dg-label" fill="#0B7A5C">user session</text>
+            <rect x="480" y="34" width="140" height="54" rx="8" class="dg-node"/>
+            <text x="550" y="57" text-anchor="middle" class="dg-label">session 1</text>
+            <text x="550" y="75" text-anchor="middle" class="dg-label">refund pages</text>
+            <rect x="480" y="150" width="140" height="54" rx="8" class="dg-node"/>
+            <text x="550" y="173" text-anchor="middle" class="dg-label">session 2</text>
+            <text x="550" y="191" text-anchor="middle" class="dg-label">outage pages</text>
+            <line x1="620" y1="61" x2="682" y2="61" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#g4n)"/>
+            <line x1="620" y1="177" x2="682" y2="177" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#g4n)"/>
+            <rect x="686" y="34" width="190" height="54" rx="8" class="dg-nodeB"/>
+            <text x="781" y="57" text-anchor="middle" class="dg-label" fill="#0B7A5C">session 1 store</text>
+            <text x="781" y="75" text-anchor="middle" class="dg-label" fill="#0B7A5C">index, agent</text>
+            <rect x="686" y="150" width="190" height="54" rx="8" class="dg-nodeB"/>
+            <text x="781" y="173" text-anchor="middle" class="dg-label" fill="#0B7A5C">session 2 store</text>
+            <text x="781" y="191" text-anchor="middle" class="dg-label" fill="#0B7A5C">index, agent</text>
+          </svg>
+          <figcaption>Left: the second save replaces the first session’s index and agent. Right: each connection reads only its own.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step"><h4>Lead 1 saves the refund pages</h4><p>Under globals, the global index and agent now hold the refund pages. Under the session, only lead 1’s store does.</p></div>
+          <div class="step"><h4>Lead 2 saves the outage pages</h4><p>Under globals, lead 2’s save rebinds the global index and agent to the outage pages. Under the session, it writes only to lead 2’s session.</p></div>
+          <div class="step"><h4>Lead 1 asks about annual refunds</h4><p>Under globals, lead 1’s message runs the agent over the outage pages, and nothing in the answer says so. Under the session, lead 1’s agent still reads the refund pages.</p></div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">The shared agent</span>
+          <p>The lesson’s name for the globals failure. One process serves every user, so globals leak one user’s data into another’s answers.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Three more things the UI changes</h2></div>
+        <p>Moving the agent behind a chat window adds problems a notebook never shows. Each has a planted case and a guard.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Planted case</th><th>What goes wrong</th><th>Guard</th></tr></thead>
+          <tbody>
+            <tr><td>The user saves new pages and asks at once</td><td>the question reaches no agent, or the agent for the previous pages</td><td>confirm in the chat only after indexing finishes</td></tr>
+            <tr><td>Each user indexes different pages</td><td>a fixed description says nothing about this session’s index</td><td>build the description from the session’s settings</td></tr>
+            <tr><td>A reviewer checks an answer</td><td>the tool calls behind it are hidden</td><td>show each tool call as a step in the chat</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The premature question</div>
+            <span class="k">Risk</span>
+            <p class="small">The index is built when settings are saved, not offline as in T5.1. A question sent before the first confirmation finds no agent. On a later save, it reaches the agent still holding the previous pages: the answer looks normal and comes from the wrong pages.</p>
+            <div class="row"><span class="k ctl">Scaffold detail</span>
+            <p class="small">It sets <code>index = None</code> at module level but never <code>agent</code>, so its <code>if agent:</code> check raises a <code>NameError</code> until you add <code>agent = None</code>.</p></div>
+            <div class="row"><span class="k ctl">Guard</span>
+            <p class="small">Build in the settings event; confirm only after both index and agent are ready.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The generic description</div>
+            <span class="k">Risk</span>
+            <p class="small">A fixed “Wikipedia pages” tells the agent nothing about which pages this session indexed.</p>
+            <div class="row"><span class="k ctl">Guard</span>
+            <p class="small">Write the description from the settings, such as “Wikipedia articles on London, Barcelona and Paris”, passed through the tool’s metadata.</p></div>
+            <div class="row"><span class="k ctl">Why it matters</span>
+            <p class="small">The agent’s routing reads the description, as lesson 1 measured.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Hidden steps</div>
+            <span class="k">Risk</span>
+            <p class="small">A reviewer sees the answer but not the retrieval behind it.</p>
+            <div class="row"><span class="k ctl">Guard</span>
+            <p class="small">Chainlit can show the agent’s intermediate steps. For Larkspur, a visible step per <code>handbook_search</code> call.</p></div>
+            <div class="row"><span class="k ctl">Why it matters</span>
+            <p class="small">A support lead checks the answer against what was retrieved, as lesson 2’s retrieval contents allow.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Version drift in the scaffold</span>
+          <p>Its configuration file was generated by Chainlit 0.7.0 and switches visible steps on with <code>hide_cot = false</code>. Chainlit 2.x, which the course installs (2.12.0), reads <code>.chainlit/config.toml</code> and uses <code>cot</code> (<code>"full"</code>, <code>"tool_call"</code> or <code>"hidden"</code>, default <code>"full"</code>) instead. The old setting does nothing. The folder’s README also notes that the legacy OpenAI program package does not support <code>llama-index-core</code> 0.14; its function-calling or text-completion programs replace it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Index on settings save, confirm when done.</b> The user knows when questions can be answered; a confirmation sent early would hide the premature question.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Index and agent per session.</b> One process serves every user: globals leak one user’s data into another’s answers.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Description built from settings.</b> The agent’s routing reads the description, as lesson 1 measured.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Tool calls shown as steps.</b> A reviewer can compare the answer with its evidence.</p></div>
+
+        <h3>The Larkspur support chat</h3>
+        <p>The same three events host the Larkspur agent from lesson 1:</p>
+        <ol>
+          <li>On chat open, build the agent for this session with <code>handbook_search</code> and <code>web_search</code>, and store it in the session.</li>
+          <li>On each message, read the session’s agent, run it, and send the reply.</li>
+          <li>Show each <code>handbook_search</code> call as a step. A support lead then sees the chunks behind every refund answer.</li>
+        </ol>
+        <p>The handbook index is built once, offline, as in T5.1, so the premature question disappears. The shared-agent risk does not: the conversation history still belongs to one session.</p>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the host</h4><p>A chat UI is event-driven: one function per event, and your code decides what each does to the index and agent.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the process model</h4><p>One Python process serves every connected user, so module globals are shared state.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Scope state per session</h4><p>Index, agent and conversation history in the user session, one value per connection.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Order the readiness</h4><p>Build in the settings event and confirm only when both are ready, so no question reaches a stale or missing agent.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Describe this session’s tool</h4><p>A description built from the settings tells the agent what its index holds.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Make retrieval visible</h4><p>Show tool calls as steps, and test by behaviour with two sessions on different pages.</p></div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Concurrency</strong></td><td>One process, many sessions; globals as shared mutable state.</td></tr>
+            <tr><td><strong>Lifecycle</strong></td><td>When the index is built (settings save or offline), when the user is told it is ready, session timeout.</td></tr>
+            <tr><td><strong>Routing</strong></td><td>The tool description is all the agent knows about the index; build it per session.</td></tr>
+            <tr><td><strong>Observability</strong></td><td>Tool calls shown as steps; the right <code>cot</code> setting for the installed Chainlit version.</td></tr>
+            <tr><td><strong>Dependencies</strong></td><td>Config written for an older framework version silently does nothing; package support across versions.</td></tr>
+            <tr><td><strong>Testing</strong></td><td>Two sessions with different pages, each answering from its own.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The scaffolds are incomplete on purpose: both files have gaps to fill, and the exercise has no expected output to quote. The two-leads scenario is a scripted illustration, not a measured run. Test your build by behaviour: open two sessions with different pages and check that each answers from its own.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the exercise</h2></div>
+        <p>There is no notebook: the app runs with Chainlit from its own folder. It needs an OpenAI API key and the course’s <code>llamaindex</code> dependency group. The scaffold’s Python files ship as <code>.py.txt</code> with gaps to fill.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>LlamaIndex Wikipedia agent</h4>
+            <p class="small muted">The folder’s README: setup, the scaffold files and the notes on package versions.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m31_rag_as_agent_tool/optional/notebook/03a_llamaindex_wikipedia_agent/README.md" target="_blank" rel="noopener">README on GitHub ↗</a>
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p08_agentic_rag/m31_rag_as_agent_tool/optional/notebook/03a_llamaindex_wikipedia_agent" target="_blank" rel="noopener">Folder on GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The app makes live model calls against your OpenAI key and fetches Wikipedia pages each time settings are saved.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A chat UI calls one function per event. Build the index and agent when settings are saved, confirm only once indexing finishes, and run the agent on each message.</li>
+            <li>Keep the index and agent per session, not in module globals, because one Python process serves every connected user.</li>
+            <li>Build each session’s tool description from its settings so the agent knows what its index holds, and show tool calls as steps so a reviewer can check answers against retrieval.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why does keeping the index and agent in module globals break the Chainlit app as soon as two people use it?</summary>
+          <div class="a"><p>Chainlit serves every connected user from one Python process, so the second user to save settings replaces the first user’s index and agent. The first user’s next answer comes from the second user’s pages. Store both in the user session, which keeps one value per connection.</p></div>
+        </details>
+        <details>
+          <summary>A user indexes the Wikipedia pages on London, Barcelona and Paris. What tool description should that session’s agent get?</summary>
+          <div class="a"><p>One built from the user’s settings, such as “Wikipedia articles on London, Barcelona and Paris”, passed in the tool’s metadata. A fixed description such as “Wikipedia pages” tells the agent nothing about what this session’s index holds, and the description is all the agent reads when it decides to call the tool.</p></div>
+        </details>
+        <details>
+          <summary>A user who had indexed London saves Lagos instead and asks about Lagos straight away, and the answer comes from the London page. What went wrong, and what guards against it?</summary>
+          <div class="a"><p>The question arrived before the new index was built, so it reached the agent that still held the previous pages. Build the new index and agent in the settings event, store them in the session, and send the confirmation only after both are ready, so the user knows when questions about the new pages can be answered.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Exercise: LlamaIndex Wikipedia agent with Chainlit · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

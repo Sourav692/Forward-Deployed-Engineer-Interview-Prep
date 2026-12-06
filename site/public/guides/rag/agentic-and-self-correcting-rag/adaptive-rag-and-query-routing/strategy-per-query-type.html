@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strategy per query type — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="A router that sends each question to a retrieval method over one index, what each strategy costs in LLM calls, four faults to fix before reuse and the baseline to beat: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.3</span><span class="c-mid">Adaptive RAG &amp; Query Routing</span><span class="c-sm">/</span><span class="c-sm">Lesson 4</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.3 · Lesson 4</div>
+    <h1>Strategy per query type</h1>
+    <p class="standfirst">Route the question to a retrieval method instead of a place, spend LLM calls where the question needs them, and prove it helps. This guide covers the four strategies, what each costs, the four faults to fix before reusing the notebook and the baseline every strategy must beat.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.3 Adaptive RAG &amp; Query Routing</b></span>
+      <span>Lesson <b>4 of T9.3</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A type router changes <em>how</em> you search one index, and cost follows the method: per-chunk scoring takes <em>up to 11 LLM calls</em>, planning and selecting takes 4. Only a golden set compared with plain top-k shows whether it pays.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Four strategies, two shapes</a>
+      <a href="#s3"><span class="n">03</span> Per-chunk scoring</a>
+      <a href="#s4"><span class="n">04</span> Plan and select</a>
+      <a href="#s5"><span class="n">05</span> Faults and a fair test</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: one index, four kinds of question</h2></div>
+        <p>Lessons 1 to 3 of T9.3 route a question to a place: a knowledge base, a person, the web. This lesson keeps one index and routes the question to a <strong>method</strong>.</p>
+        <p>Three Larkspur questions reach the same handbook index, and each needs something different:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>What it needs</th><th>Plain top-k gives</th></tr></thead>
+          <tbody>
+            <tr><td><em>How long does a refund take?</em></td><td>One chunk, found precisely</td><td>Serves it well</td></tr>
+            <tr><td><em>Should we move from monthly to annual billing?</em></td><td>The billing cycle, the refund window and cancellation: three chunks a single query may not reach together</td><td>Serves it partly</td></tr>
+            <tr><td><em>Which server size do I need?</em></td><td>The customer’s peak memory use, which is not in the question at all</td><td>A size table and no way to choose from it</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The jobs for this page:</p>
+        <ul>
+          <li><strong>Classify</strong> the question by what kind of answer it wants.</li>
+          <li><strong>Retrieve</strong> with a method that fits that kind.</li>
+          <li><strong>Pass the user’s situation</strong> to the method that needs it.</li>
+          <li><strong>Measure</strong> whether any of this beats plain top-k.</li>
+        </ul>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Questions want different kinds of evidence from the same index. How do you pick a retrieval method per question, keep its cost known, and show it beats the simple baseline?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Four strategies, two shapes of cost</h2></div>
+        <p><strong>A per-query strategy router labels each question Factual, Analytical, Opinion or Contextual, and runs a different retrieval strategy for each label over the same index.</strong> The idea is to spend retrieval work where the question needs it: precision for a fact, coverage for an analysis, spread for an opinion, the user’s situation for a contextual question.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 252" role="img" aria-label="The type router: a question is classified by query type, then one of four strategies runs over the same index. Factual rewrites, scores and keeps the top 4, up to 11 LLM calls. Analytical generates sub-questions and selects, 4 calls. Opinion names viewpoints and selects, 4 calls. Contextual adds context and scores, up to 11 calls.">
+            <defs>
+              <marker id="d1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="d1n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="d1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <rect x="6" y="104" width="110" height="48" rx="8" class="dg-node"/>
+            <text x="61" y="132" text-anchor="middle" class="dg-label">question</text>
+            <line x1="116" y1="128" x2="142" y2="128" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#d1g)"/>
+            <rect x="146" y="100" width="170" height="56" rx="8" class="dg-node"/>
+            <text x="231" y="123" text-anchor="middle" class="dg-label">classify</text>
+            <text x="231" y="141" text-anchor="middle" class="dg-label">query type</text>
+            <line x1="316" y1="128" x2="376" y2="38" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1b)"/>
+            <line x1="316" y1="128" x2="376" y2="98" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d1n)"/>
+            <line x1="316" y1="128" x2="376" y2="158" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d1n)"/>
+            <line x1="316" y1="128" x2="376" y2="218" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d1b)"/>
+            <rect x="380" y="14" width="300" height="48" rx="8" class="dg-nodeA"/>
+            <text x="530" y="42" text-anchor="middle" class="dg-label" fill="#2F4BD8">Factual: rewrite, score, top 4</text>
+            <rect x="380" y="74" width="300" height="48" rx="8" class="dg-nodeB"/>
+            <text x="530" y="102" text-anchor="middle" class="dg-label" fill="#0B7A5C">Analytical: sub-questions, select</text>
+            <rect x="380" y="134" width="300" height="48" rx="8" class="dg-nodeB"/>
+            <text x="530" y="162" text-anchor="middle" class="dg-label" fill="#0B7A5C">Opinion: viewpoints, select</text>
+            <rect x="380" y="194" width="300" height="48" rx="8" class="dg-nodeA"/>
+            <text x="530" y="222" text-anchor="middle" class="dg-label" fill="#2F4BD8">Contextual: add context, score</text>
+            <line x1="680" y1="38" x2="736" y2="38" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="680" y1="98" x2="736" y2="98" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="680" y1="158" x2="736" y2="158" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="680" y1="218" x2="736" y2="218" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="740" y="14" width="174" height="48" rx="8" class="dg-node"/>
+            <text x="827" y="42" text-anchor="middle" class="dg-label">up to 11 calls</text>
+            <rect x="740" y="74" width="174" height="48" rx="8" class="dg-node"/>
+            <text x="827" y="102" text-anchor="middle" class="dg-label">4 calls</text>
+            <rect x="740" y="134" width="174" height="48" rx="8" class="dg-node"/>
+            <text x="827" y="162" text-anchor="middle" class="dg-label">4 calls</text>
+            <rect x="740" y="194" width="174" height="48" rx="8" class="dg-node"/>
+            <text x="827" y="222" text-anchor="middle" class="dg-label">up to 11 calls</text>
+          </svg>
+          <figcaption>The type router. Every branch searches the same index; only the method changes. Blue: per-chunk scoring. Green: plan and select.</figcaption>
+        </figure>
+
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Shape A</span>
+            <h3>Per-chunk scoring (Factual, Contextual)</h3>
+            <ul>
+              <li>Rewrite the query, retrieve <strong>8 chunks</strong>, have the LLM score each from 1 to 10, keep the <strong>top 4</strong>.</li>
+              <li>Contextual scores each chunk against the query <em>and</em> the user’s context.</li>
+              <li>Cost grows with the number of chunks retrieved.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>precision</b>, or an answer for <b>this user</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Shape B</span>
+            <h3>Plan, then select (Analytical, Opinion)</h3>
+            <ul>
+              <li>One call plans the searches: <strong>4 sub-questions</strong> or <strong>3 viewpoints</strong>.</li>
+              <li>Retrieve <strong>2 chunks</strong> for each.</li>
+              <li>One call selects the <strong>4</strong> most diverse and relevant, or <strong>3</strong> representative ones.</li>
+            </ul>
+            <p class="fitline">Best fit: <b>coverage</b> or <b>spread</b>, at a fixed cost.</p>
+          </div>
+        </div>
+
+        <h3>LLM calls per question, counted from the code</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Type</th><th>Classify</th><th>Plan or rewrite</th><th>Per-chunk scores</th><th>Select</th><th>Answer</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Factual</strong></td><td class="num">1</td><td class="num">1</td><td class="num">up to 8</td><td class="num">0</td><td class="num">1</td><td class="num"><strong>Up to 11</strong></td></tr>
+            <tr><td><strong>Analytical</strong></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num"><strong>4</strong></td></tr>
+            <tr><td><strong>Opinion</strong></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num"><strong>4</strong></td></tr>
+            <tr><td><strong>Contextual</strong></td><td class="num">1</td><td class="num">1</td><td class="num">up to 8</td><td class="num">0</td><td class="num">1</td><td class="num"><strong>Up to 11</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Plain top-k with one generation, the baseline in section 05, is 1 LLM call.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Shape A: per-chunk scoring for facts and context</h2></div>
+        <div class="steps">
+          <div class="step">
+            <h4>Factual: rewrite, retrieve 8, score, keep 4</h4>
+            <p>A factual question wants one verifiable fact. The strategy rewrites the query, retrieves 8 chunks, has the LLM score each from 1 to 10 and keeps the top 4. On the handbook, <em>How long does a refund take?</em> needs the one refund-timing chunk; precision matters more than coverage.</p>
+          </div>
+          <div class="step">
+            <h4>Contextual: put the user’s situation in the query</h4>
+            <p>A contextual question wants an answer for this user. The strategy rewrites the query with the user’s context, retrieves 8 chunks, scores each against query and context, and keeps the top 4. On the handbook, <em>Which server size do I need?</em> needs the size table read against the customer’s peak memory use, passed in as context.</p>
+          </div>
+          <div class="step">
+            <h4>Know what per-chunk scoring costs</h4>
+            <p>The factual and contextual strategies score chunks one call at a time, and their cost grows with the number retrieved. This pattern, <strong>per-chunk scoring</strong>, is the most precise and the most expensive, and it is the line to cut first when cost matters.</p>
+          </div>
+        </div>
+        <div class="callout blue">
+          <span class="lbl">Interview signal</span>
+          <p>Name the cost driver: up to 8 scoring calls on top of classify, rewrite and answer. Cutting the number of chunks scored cuts the bill directly.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Shape B: plan the searches, then select once</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 214" role="img" aria-label="Two shapes of retrieval. Top, per-chunk scoring: rewrite the query, retrieve 8 chunks, score each chunk with one LLM call per chunk, keep the top 4. Bottom, plan and select: plan the searches in one LLM call, retrieve 2 chunks for each, select in one LLM call, keep 4 or 3.">
+            <defs>
+              <marker id="d2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="d2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="6" y="20" class="dg-label" fill="#2F4BD8">per-chunk scoring: Factual, Contextual</text>
+            <rect x="6" y="34" width="90" height="56" rx="8" class="dg-node"/>
+            <text x="51" y="66" text-anchor="middle" class="dg-label">query</text>
+            <line x1="96" y1="62" x2="116" y2="62" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d2b)"/>
+            <rect x="120" y="34" width="190" height="56" rx="8" class="dg-nodeA"/>
+            <text x="215" y="57" text-anchor="middle" class="dg-label" fill="#2F4BD8">rewrite query</text>
+            <text x="215" y="75" text-anchor="middle" class="dg-label" fill="#2F4BD8">1 LLM call</text>
+            <line x1="310" y1="62" x2="330" y2="62" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d2b)"/>
+            <rect x="334" y="34" width="180" height="56" rx="8" class="dg-nodeA"/>
+            <text x="424" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">retrieve 8 chunks</text>
+            <line x1="514" y1="62" x2="534" y2="62" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d2b)"/>
+            <rect x="538" y="34" width="200" height="56" rx="8" class="dg-nodeA"/>
+            <text x="638" y="57" text-anchor="middle" class="dg-label" fill="#2F4BD8">score each chunk</text>
+            <text x="638" y="75" text-anchor="middle" class="dg-label" fill="#2F4BD8">1 call per chunk</text>
+            <line x1="738" y1="62" x2="758" y2="62" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#d2b)"/>
+            <rect x="762" y="34" width="152" height="56" rx="8" class="dg-nodeA"/>
+            <text x="838" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">keep top 4</text>
+            <text x="6" y="132" class="dg-label" fill="#0B7A5C">plan and select: Analytical, Opinion</text>
+            <rect x="6" y="146" width="90" height="56" rx="8" class="dg-node"/>
+            <text x="51" y="178" text-anchor="middle" class="dg-label">query</text>
+            <line x1="96" y1="174" x2="116" y2="174" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2n)"/>
+            <rect x="120" y="146" width="190" height="56" rx="8" class="dg-nodeB"/>
+            <text x="215" y="169" text-anchor="middle" class="dg-label" fill="#0B7A5C">plan searches</text>
+            <text x="215" y="187" text-anchor="middle" class="dg-label" fill="#0B7A5C">1 LLM call</text>
+            <line x1="310" y1="174" x2="330" y2="174" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2n)"/>
+            <rect x="334" y="146" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="424" y="178" text-anchor="middle" class="dg-label" fill="#0B7A5C">retrieve 2 each</text>
+            <line x1="514" y1="174" x2="534" y2="174" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2n)"/>
+            <rect x="538" y="146" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="638" y="169" text-anchor="middle" class="dg-label" fill="#0B7A5C">LLM selects</text>
+            <text x="638" y="187" text-anchor="middle" class="dg-label" fill="#0B7A5C">1 LLM call</text>
+            <line x1="738" y1="174" x2="758" y2="174" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#d2n)"/>
+            <rect x="762" y="146" width="152" height="56" rx="8" class="dg-nodeB"/>
+            <text x="838" y="178" text-anchor="middle" class="dg-label" fill="#0B7A5C">keep 4 or 3</text>
+          </svg>
+          <figcaption>The two shapes side by side. The top row’s cost grows with the chunks retrieved; the bottom row spends two calls whatever the number of chunks.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Analytical: sub-questions for coverage</h4>
+            <p>An analytical question wants an explanation that covers several aspects. The strategy generates 4 sub-questions, retrieves 2 chunks for each and has the LLM pick the 4 most diverse and relevant. On the handbook, <em>Should we move from monthly to annual billing?</em> needs the billing cycle, the refund window and cancellation together.</p>
+          </div>
+          <div class="step">
+            <h4>Opinion: viewpoints for spread</h4>
+            <p>An opinion question wants several viewpoints. The strategy has the LLM name 3 viewpoints, retrieves 2 chunks for each and has the LLM pick 3 representative ones.</p>
+            <p class="small muted"><strong>Quirk:</strong> it splits the LLM’s viewpoint reply on line breaks, so the number of searches follows the number of lines the model writes, not the 3 it was asked for.</p>
+          </div>
+          <div class="step">
+            <h4>Match the label set to the corpus</h4>
+            <p>On the handbook, <em>Is the starter plan good enough for a small shop?</em> is an opinion question, and the strategy finds little: a handbook states policies, not opinions, and the honest answer lists the facts that bear on the choice. A strategy built to find viewpoints finds little in a corpus that has none, and the label set should match what the corpus can answer.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Four faults to fix, and a test that can fail</h2></div>
+        <p>The notebook’s code runs the idea, but four faults stop it working as written:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Fault</th><th>What happens</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Open label set</strong></td><td>The classifier’s label is free text used as a key into the table of strategies; any other spelling raises a key error</td><td>A closed field, as in lesson 1 of T9.3</td></tr>
+            <tr><td><strong>The split crash</strong></td><td>The opinion selection call already returns a list of integers, and the code then splits it as if it were text, which raises an attribute error</td><td>Iterate over the list</td></tr>
+            <tr><td><strong>Dropped context</strong></td><td>The contextual strategy accepts the user’s context, but the wrapper calls every strategy with the query alone, and it always runs with “No specific context provided”</td><td>Pass the context through the wrapper</td></tr>
+            <tr><td><strong>Four indexes</strong></td><td>Each strategy splits the texts at 800 characters with no overlap, embeds them and builds its own FAISS index, embedding the corpus four times at start-up</td><td>Build one index and share it</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Dropped context is the quietest of the four. The contextual path runs, returns chunks and answers, and nothing looks broken; it has simply stopped being contextual.</p>
+
+        <h3>The flat demo, and the baseline to beat</h3>
+        <p>The notebook’s demo corpus is one sentence about the Earth. Every search returns that one chunk, the four strategies cannot retrieve different evidence, and the demo cannot show that the routing helps. It also hides the cost: with one chunk, per-chunk scoring makes one call where a real corpus would make up to 8. A test that cannot fail is a <strong>flat demo</strong>.</p>
+        <p>To see a difference, run the four sample questions over a real corpus and compare each strategy against <strong>plain top-k retrieval on the same golden set</strong>, the way T5.1 (Why RAG &amp; the RAG Lifecycle) sets a baseline. The baseline is the simplest graph here: question, plain top-k on the same index, generate, answer.</p>
+
+        <h3>Trace the server-size question through three pipelines</h3>
+        <p>A customer asks <em>Which server size do I need?</em> and their account shows a peak of 16 GB of memory (illustrative; the notebook does not run this case):</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Pipeline</th><th>Search</th><th>Evidence</th><th>Answer</th><th>LLM calls</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Plain top-k</strong></td><td>The question as written</td><td>The size table</td><td>Lists the sizes without the customer’s memory, and cannot pick one</td><td class="num">1</td></tr>
+            <tr><td><strong>Contextual, as written</strong></td><td>The wrapper passes the query alone; the rewrite sees “No specific context provided”</td><td>The size table, scored against no context</td><td>The same as plain top-k</td><td class="num">up to 11</td></tr>
+            <tr><td><strong>Contextual, fixed</strong></td><td>“which server size fits a peak memory use of 16 GB”</td><td>8 chunks from the shared index, scored against question and context; the size table ranks first among the top 4</td><td>Reads the table against 16 GB and names a size</td><td class="num">up to 11</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The fixed pipeline wins on this question at up to 11 LLM calls against 1. Only a golden set shows whether it wins often enough to pay for them.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Dropped context</div>
+            <span class="k">Risk</span>
+            <p class="small">The contextual path runs with “No specific context provided” and pays up to 11 calls for a plain top-k answer.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass the user’s context through the wrapper to the strategy.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check the rewritten query for a contextual question contains the context you passed.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Open label set</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>factual</code> or <code>Factual query</code> misses the strategy table and the request crashes with a key error.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A closed schema field listing the four types.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">A near-miss label is rejected at parse, where it can be retried or defaulted.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The flat demo</div>
+            <span class="k">Risk</span>
+            <p class="small">One sentence of corpus makes every strategy return the same chunk, so the demo can neither show a gain nor reveal the real cost.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A real corpus and a golden set, with plain top-k as the baseline.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Each strategy beats top-k on its own question type often enough to pay for its calls.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Route to a method, not a place.</b> One index, four ways of searching it, each matched to the kind of answer the question wants.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Close the type label.</b> A schema field with the four types, so a near-miss is a rejected parse, not a key error.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cut per-chunk scoring first.</b> It is the most precise and the most expensive line; plan-and-select costs 4 calls whatever the chunk count.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pass the context through.</b> A contextual strategy that never receives context is plain top-k at up to 11 calls instead of 1.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Share one index.</b> Embedding the corpus once instead of four times at start-up.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Test on a corpus that can fail.</b> A golden set over real documents, with plain top-k as the baseline.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Separate method from place</h4><p>Earlier routers pick a knowledge base, a person or the web; this one picks how to search one index.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Map type to method</h4><p>Precision for a fact, coverage for an analysis, spread for an opinion, the user’s situation for a contextual question.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Price each branch</h4><p>Up to 11 calls with per-chunk scoring; 4 with plan and select; 1 for plain top-k.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Name the faults</h4><p>Open labels, the split crash, dropped context, four indexes.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Prove it with a baseline</h4><p>Golden set, real corpus, each strategy against plain top-k.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Combine the axes</h4><p>Complexity routing decides how many rounds; type routing decides what each round looks for.</p></div>
+        </div>
+
+        <h3>Two axes of routing</h3>
+        <p class="muted">The Adaptive-RAG paper behind lesson 3 (Jeong et al., NAACL 2024) routes on question complexity: no retrieval, one step or several. The two combine:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Router</th><th>Decides</th><th>Example on the handbook</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Complexity</strong></td><td>How many rounds of retrieval to run</td><td>One round for the refund question, several for the billing comparison</td></tr>
+            <tr><td><strong>Type</strong></td><td>What each round looks for</td><td>Precision for the refund question, coverage for the billing comparison</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The 04a notebook, adapted from N. Diamant’s RAG Techniques collection, implements the four strategies with the four faults above, over a one-sentence demo corpus. The call counts are read from the code, not measured; the handbook examples and the server-size comparison are applied by hand. The lesson reports no golden-set result: say how you would prove the routing helps, not that it does.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Adaptive retrieval RAG techniques</h4>
+            <p class="small muted">The query-type classifier and the four strategies. Fix the four faults before reusing the code.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/04a_adaptive_retrieval_rag_techniques.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m30_adaptive_rag_routing/mandatory/notebook/04a_adaptive_retrieval_rag_techniques.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live LLM and embedding calls against your API keys. As written, the opinion path raises an attribute error and an unexpected label raises a key error.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>A type router sends each question to a retrieval method over the same index. Factual questions get precision, analytical ones coverage, opinions spread and contextual questions the user’s situation.</li>
+            <li>Cost follows the method. Per-chunk scoring takes up to 11 LLM calls per question, while planning the searches and selecting once takes 4.</li>
+            <li>Before reusing the notebook, close the label set, pass the user’s context through and share one index. Prove the routing helps by comparing each strategy with plain top-k on a golden set.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What does the per-query strategy router choose, compared with the routers in the earlier lessons of this module?</summary>
+          <div class="a"><p>The earlier routers send a question to a place: a knowledge base, a person or the web. This one sends it to a method over the same index, spending retrieval work where the question needs it: precision for a fact, coverage for an analysis, spread for an opinion, the user’s situation for a contextual question.</p></div>
+        </details>
+        <details>
+          <summary>A Larkspur customer asks whether to move from monthly to annual billing. Which query type is it, and how does that strategy retrieve?</summary>
+          <div class="a"><p>Analytical. The answer needs the billing cycle, the refund window and cancellation, three chunks a single query may not reach together. The strategy generates 4 sub-questions, retrieves 2 chunks for each and has the LLM pick the 4 most diverse and relevant, for 4 LLM calls in all.</p></div>
+        </details>
+        <details>
+          <summary>In the notebook’s demo all four strategies return the same evidence. Does that show routing by query type does not help?</summary>
+          <div class="a"><p>No. The demo corpus is one sentence about the Earth, so every search returns that one chunk and the strategies cannot differ: a flat demo. Run the four sample questions over a real corpus and compare each strategy with plain top-k retrieval on the same golden set.</p></div>
+        </details>
+        <details>
+          <summary>The contextual path runs and returns answers, yet they never mention the customer’s situation. What is wrong?</summary>
+          <div class="a"><p>Dropped context. The contextual strategy accepts the user’s context, but the wrapper calls every strategy with the query alone, so it always runs with “No specific context provided”. Pass the context through the wrapper; until then the path costs up to 11 calls for a plain top-k answer.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Strategy per query type · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

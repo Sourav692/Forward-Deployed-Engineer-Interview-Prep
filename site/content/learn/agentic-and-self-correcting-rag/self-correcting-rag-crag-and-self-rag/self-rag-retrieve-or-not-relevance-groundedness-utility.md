@@ -13,6 +13,11 @@
 > - **Diagnose** a groundedness check that passes without running, and a retry cap that never bites.
 > - **Choose** where a loop counter must be updated in a LangGraph graph.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/self-rag-retrieve-or-not-relevance-groundedness-utility.html
+title: Self-RAG: retrieve-or-not, relevance, groundedness, utility
+```
+
 Lesson 1 of T9.2 checked the context before generation and never looked at the answer. Self-RAG checks both, and it can also skip retrieval when a question does not need it.
 
 A Larkspur answer can cite real policy and still miss the question. As an *illustrative* case, ask *Can I export my data after I cancel my plan?*, retrieve only the `export` chunk, and the model can write a well-supported paragraph on how to export that never mentions the 30-day retention window. Every sentence is grounded in the context, and the customer still loses their data. Relevance, support and usefulness are three separate properties, and a pipeline that checks one of them misses the other two.

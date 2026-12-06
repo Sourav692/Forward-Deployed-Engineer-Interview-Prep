@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cross-thread memory with a Store — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="A checkpointer remembers one chat and a Store remembers a customer. How namespaces scope long-term memory, where the ids must come from, and how to explain it in an interview.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">The Memory Layer</span><span class="c-mid">/</span><span>T10.2</span><span class="c-mid">Long-Term &amp; Agentic Memory</span><span class="c-sm">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="hero">
+    <div class="eyebrow">T10.2 · Lesson 1</div>
+    <h1>Cross-thread memory with a Store</h1>
+    <p class="standfirst">A checkpointer remembers one chat, a Store remembers a customer, and the namespace is the only wall between customers. This guide covers the two persistence primitives, how a fact crosses threads, the namespace mistakes that leak or forget memory, and how to explain the design in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T10 The Memory Layer</b></span>
+      <span>Module <b>T10.2 Long-Term &amp; Agentic Memory</b></span>
+      <span>Lesson <b>1 of 5</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Nothing inside the store separates customers. <em>Who may read what is decided entirely by how the namespace tuple is built</em>, so every part of it must come from ids the server sets, never from the model.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Checkpointer and Store</a>
+      <a href="#s3"><span class="n">03</span> Store namespaces</a>
+      <a href="#s4"><span class="n">04</span> Where the ids come from</a>
+      <a href="#s5"><span class="n">05</span> Failures and scope</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a customer the assistant forgot</h2></div>
+        <p>T10.1 gave an agent memory inside one conversation: a checkpointer saves the state after every step, keyed by <code>thread_id</code>. This lesson asks what happens when the same customer opens a second conversation.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>On Monday Dana tells the Larkspur Cloud assistant that her shop is on an annual business plan. On Friday she opens a new chat and asks whether she can still get a refund. The assistant asks which plan she is on.</p>
+        </div>
+        <p>Nothing is broken. The new chat has a new <code>thread_id</code>, and a checkpointer keyed by thread starts it empty. Bringing the fact back needs a second persistence primitive, one that is scoped by something other than the conversation.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you let an assistant remember a customer across conversations, without one customer’s memory ever reaching another, and without forgetting it in every new chat?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two persistence primitives, two questions</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Primitive A</span>
+            <h3>Checkpointer: one conversation</h3>
+            <ul>
+              <li>Remembers one conversation’s messages and state.</li>
+              <li>Scoped by <code>thread_id</code>, in the run’s config.</li>
+              <li>Written by the graph, after every step.</li>
+              <li>Attached with <code>compile(checkpointer=...)</code>.</li>
+            </ul>
+            <p class="fitline">Answers <b>“what was said in this chat”</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Primitive B</span>
+            <h3>Store: across conversations</h3>
+            <ul>
+              <li>Remembers anything you put in it, across conversations.</li>
+              <li>Scoped by a namespace tuple you choose.</li>
+              <li>Written by your nodes, tools and admin code.</li>
+              <li>Attached with <code>compile(store=...)</code>.</li>
+            </ul>
+            <p class="fitline">Answers <b>“what do we know about this customer”</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <ol>
+          <li>If the memory belongs to <strong>this chat only</strong>, leave it to the checkpointer and its <code>thread_id</code>.</li>
+          <li>If it must <strong>outlive the thread</strong>, write it to the Store under a namespace.</li>
+          <li>Build that namespace from the <strong>scope the memory should live in</strong>: the user, the visit or the agent.</li>
+          <li>Never key long-term memory by <code>thread_id</code>: it would die with the chat.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Checkpointer</th><th>Store</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Remembers</strong></td><td>One conversation’s messages and state</td><td>Anything you put in it, across conversations</td></tr>
+            <tr><td><strong>Scoped by</strong></td><td><code>thread_id</code>, in the run’s config</td><td>A namespace tuple you choose</td></tr>
+            <tr><td><strong>Written by</strong></td><td>The graph, after every step</td><td>Your nodes, tools and admin code</td></tr>
+            <tr><td><strong>Attached with</strong></td><td><code>compile(checkpointer=...)</code></td><td><code>compile(store=...)</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Only the Store outlives a thread. Mixing up the two keys is how memory either leaks or vanishes.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Store namespaces: follow one fact across threads</h2></div>
+        <p>A <strong>Store</strong> holds JSON items, each addressed by three parts. The <strong>namespace</strong> is a tuple such as <code>("memories", "dana")</code>. The <strong>key</strong> names the item inside it. The <strong>value</strong> is a JSON-serialisable dict. Three operations cover most uses:</p>
+        <ul>
+          <li><code>put(namespace, key, value)</code> creates the item, or overwrites it if the key exists.</li>
+          <li><code>get(namespace, key)</code> reads one item, or returns nothing.</li>
+          <li><code>search(namespace, filter=...)</code> lists a namespace, optionally filtered on value fields.</li>
+        </ul>
+        <p>Threads and namespaces are independent axes. A thread can read and write any namespace its run is allowed to touch.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="Three threads on the left, owned by the checkpointer. Dana's Monday thread writes to the namespace memories, dana; Dana's Friday thread reads it; Omar's thread reads memories, omar and finds nothing.">
+            <defs>
+              <marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="150" y="20" text-anchor="middle" class="dg-label" fill="#2F4BD8">checkpointer: one per thread</text>
+            <rect x="40" y="34" width="220" height="44" rx="8" class="dg-nodeA"/>
+            <text x="150" y="61" text-anchor="middle" class="dg-label" fill="#2F4BD8">thread 1: Dana, Monday</text>
+            <rect x="40" y="98" width="220" height="44" rx="8" class="dg-nodeA"/>
+            <text x="150" y="125" text-anchor="middle" class="dg-label" fill="#2F4BD8">thread 2: Dana, Friday</text>
+            <rect x="40" y="162" width="220" height="44" rx="8" class="dg-nodeA"/>
+            <text x="150" y="189" text-anchor="middle" class="dg-label" fill="#2F4BD8">thread 3: Omar</text>
+
+            <text x="740" y="20" text-anchor="middle" class="dg-label" fill="#0B7A5C">store: one per namespace</text>
+            <rect x="620" y="50" width="240" height="56" rx="8" class="dg-nodeB"/>
+            <text x="740" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">("memories", "dana")</text>
+            <text x="740" y="92" text-anchor="middle" class="dg-label" fill="#0B7A5C">annual business plan</text>
+            <rect x="620" y="150" width="240" height="56" rx="8" class="dg-nodeB"/>
+            <text x="740" y="174" text-anchor="middle" class="dg-label" fill="#0B7A5C">("memories", "omar")</text>
+            <text x="740" y="192" text-anchor="middle" class="dg-label" fill="#0B7A5C">no items</text>
+
+            <line x1="260" y1="56" x2="616" y2="72" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <text x="440" y="54" text-anchor="middle" class="dg-label" fill="#0B7A5C">write</text>
+            <line x1="616" y1="86" x2="260" y2="120" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <text x="440" y="118" text-anchor="middle" class="dg-label" fill="#0B7A5C">read: the fact comes back</text>
+            <line x1="616" y1="182" x2="260" y2="184" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a1g)"/>
+            <text x="440" y="206" text-anchor="middle" class="dg-label">read: finds nothing</text>
+          </svg>
+          <figcaption>Dana’s two threads share one namespace. Omar’s thread reads a different one and finds it empty.</figcaption>
+        </figure>
+
+        <p>The notebook builds a one-node graph that reads and writes the store on every turn. To keep the focus on the store, its write rule is deliberately naive: a message containing “remember” is saved as a memory. The node then loads every item in the user’s namespace into the system prompt. The lesson replayed its three calls with a stub model in place of gpt-4o-mini:</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Thread 1, user123: “Remember my name is Alice.”</h4>
+            <p>The node writes “my name is alice.” under <code>("memories", "user123")</code>. The system prompt carries the memory written this turn.</p>
+          </div>
+          <div class="step">
+            <h4>Thread 2, user123: “What is my name?”</h4>
+            <p>The checkpoint before the call is empty, because the thread is new. The system prompt still carries “my name is alice.”, loaded from the store. Thread 2 can answer although its checkpoint is empty.</p>
+            <p class="small muted"><strong>Interview signal:</strong> this second call is what the store is for.</p>
+          </div>
+          <div class="step">
+            <h4>Thread 3, userxyz: “What is my name?”</h4>
+            <p><code>("memories", "userxyz")</code> holds no items, so the system prompt has no user info at all. Nothing was ever written under that user’s namespace.</p>
+            <p class="small muted"><strong>Interview signal:</strong> this third call is the property you must protect.</p>
+          </div>
+        </div>
+
+        <h3>The default page of ten</h3>
+        <p><code>search</code> has a default that bites later. The lesson wrote 11 synthetic facts into <code>("semantic", "dana")</code> and read them back with an in-memory store, against the repo’s locked langgraph 1.2.18:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Read</th><th>Items returned</th></tr></thead>
+          <tbody>
+            <tr><td><code>search</code> with no limit</td><td class="num">10</td></tr>
+            <tr><td><code>search</code> with <code>limit=100</code></td><td class="num">11</td></tr>
+            <tr><td><code>get</code> on key <code>"0"</code> in <code>("semantic", "omar")</code></td><td class="num">None</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">The silent cap</span>
+          <p>A read without <code>limit=</code> drops the 11th item and raises no error. Lesson 3 of T10.2 meets it again when an agent preloads a customer’s facts.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Where the ids come from</h2></div>
+        <p>Nothing inside the store separates customers. Who may read what is decided entirely by how the namespace tuple is built, so every part of it must come from trusted input.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Login and visit go to the server. The server puts user_id in the run context, which builds the store namespace, and thread_id in the run config, which the checkpointer reads. The model only sends messages to the graph.">
+            <defs>
+              <marker id="a2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="a2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="10" y="62" width="150" height="50" rx="8" class="dg-node"/>
+            <text x="85" y="91" text-anchor="middle" class="dg-label">Login and visit</text>
+            <line x1="160" y1="87" x2="206" y2="87" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <rect x="210" y="62" width="120" height="50" rx="8" class="dg-node"/>
+            <text x="270" y="91" text-anchor="middle" class="dg-label">Server</text>
+
+            <line x1="330" y1="74" x2="446" y2="37" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2b)"/>
+            <text x="372" y="38" text-anchor="middle" class="dg-label" fill="#0B7A5C">user_id</text>
+            <rect x="450" y="12" width="160" height="50" rx="8" class="dg-nodeB"/>
+            <text x="530" y="41" text-anchor="middle" class="dg-label" fill="#0B7A5C">Run context</text>
+            <line x1="610" y1="37" x2="676" y2="37" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#a2b)"/>
+            <rect x="680" y="12" width="210" height="50" rx="8" class="dg-nodeB"/>
+            <text x="785" y="41" text-anchor="middle" class="dg-label" fill="#0B7A5C">Store namespace</text>
+
+            <line x1="330" y1="100" x2="446" y2="137" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2a)"/>
+            <text x="376" y="142" text-anchor="middle" class="dg-label" fill="#2F4BD8">thread_id</text>
+            <rect x="450" y="112" width="160" height="50" rx="8" class="dg-nodeA"/>
+            <text x="530" y="141" text-anchor="middle" class="dg-label" fill="#2F4BD8">Run config</text>
+            <line x1="610" y1="137" x2="676" y2="137" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a2a)"/>
+            <rect x="680" y="112" width="210" height="50" rx="8" class="dg-nodeA"/>
+            <text x="785" y="141" text-anchor="middle" class="dg-label" fill="#2F4BD8">Checkpointer</text>
+
+            <rect x="210" y="190" width="120" height="46" rx="8" class="dg-node"/>
+            <text x="270" y="217" text-anchor="middle" class="dg-label">Model</text>
+            <line x1="330" y1="213" x2="446" y2="213" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a2g)"/>
+            <text x="388" y="205" text-anchor="middle" class="dg-label">messages</text>
+            <rect x="450" y="190" width="160" height="46" rx="8" class="dg-node"/>
+            <text x="530" y="217" text-anchor="middle" class="dg-label">Graph</text>
+            <text x="785" y="217" text-anchor="middle" class="dg-label" fill="#8A90A0">no path to either id</text>
+          </svg>
+          <figcaption>The server sets both ids. The model only ever contributes messages.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Ids travel in the run’s context</h4>
+            <p>The graph declares a context schema, a small dataclass with a <code>user_id</code> field, and the server fills it from the login on every call. A node reads the id and the store through its <code>runtime</code> parameter.</p>
+          </div>
+          <div class="step">
+            <h4>Ids stay out of tool schemas</h4>
+            <p>From lesson 2 of T10.2 on, memory tools receive the store and the context through an injected <code>ToolRuntime</code> parameter that is not part of the schema the model sees. The model cannot ask for <code>user_id="admin"</code>, because there is no such argument.</p>
+          </div>
+          <div class="step">
+            <h4><code>thread_id</code> stays with the checkpointer</h4>
+            <p>It belongs in the run’s config, where the checkpointer reads it, and never becomes part of a long-term namespace.</p>
+            <p class="small muted"><strong>Older code:</strong> declaring a <code>store</code> parameter on a node gives the same store but no context, which leaves the node to find the user id somewhere less trustworthy.</p>
+          </div>
+        </div>
+
+        <h3>Swapping the backend</h3>
+        <p><code>InMemoryStore</code> disappears with the process. <code>PostgresStore</code> implements the same interface: the graph is recompiled with a different store and no node changes. Opened from a connection string, it is a context manager that closes the connection when its block ends, and a one-time setup call creates the tables. The notebook probes for a local Postgres first and skips that part when none is running.</p>
+
+        <div class="callout green">
+          <span class="lbl">Safety principle</span>
+          <p>Fix a leak at the source of the id, never with a filter added after the read.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Planted failures, and choosing a namespace by scope</h2></div>
+        <p>The lesson plants one namespace mistake at a time in the Larkspur assistant (illustrative, not runs) and follows it to what a customer sees:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Planted mistake</th><th>What Dana or Omar sees</th><th>Name</th></tr></thead>
+          <tbody>
+            <tr><td>One global namespace, <code>("memories",)</code></td><td>Omar’s assistant mentions Dana’s annual plan</td><td><strong>Cross-customer leak</strong></td></tr>
+            <tr><td>Namespace built from <code>thread_id</code></td><td>Dana’s Friday chat finds an empty namespace and asks for her plan again</td><td><strong>Per-chat amnesia</strong></td></tr>
+            <tr><td><code>user_id</code> as an ordinary tool argument</td><td>A model that writes <code>user_id="dana"</code> in Omar’s chat reads her memories</td><td><strong>Cross-customer leak</strong></td></tr>
+            <tr><td>A preload with no <code>limit=</code></td><td>Dana’s 11th fact never reaches the prompt</td><td><strong>Silent cap</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Cross-customer leak</div>
+            <span class="k">Risk</span>
+            <p class="small">A global namespace, or a <code>user_id</code> the model can fill in, lets Omar’s chat read Dana’s memories.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Build the namespace from the run’s context, set by the server from the login. Inject the id into tools through <code>ToolRuntime</code>.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Open a second user’s fresh thread and assert that nothing of Dana’s appears.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Per-chat amnesia</div>
+            <span class="k">Risk</span>
+            <p class="small">Keying by <code>thread_id</code> gives every chat a fresh, empty namespace.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Key long-term memory by <code>user_id</code>; keep <code>thread_id</code> for the checkpointer only.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Write in thread 1, read in thread 2 for the same user: the fact must come back.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Silent cap</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>search</code> returns 10 items by default, so the 11th fact is dropped with no error.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Pass an explicit <code>limit=</code> to every search.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Write 11 facts and assert that 11 come back.</p></div>
+          </div>
+        </div>
+
+        <h3>Choosing a namespace by scope</h3>
+        <p>The namespace also decides how long a memory lives, because each id has its own lifetime. A tuple keyed by the visit ends with the visit, and one keyed by the user lasts until someone deletes it:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Namespace</th><th>Scope</th><th>Larkspur example</th><th>Wrong key, and what breaks</th></tr></thead>
+          <tbody>
+            <tr><td><code>("semantic", user_id)</code></td><td>One customer, every visit</td><td>Dana is on an annual business plan</td><td>Global: leaks Dana’s plan to Omar</td></tr>
+            <tr><td><code>("episodic", user_id)</code></td><td>One customer, every visit</td><td>Showed Dana how to export from Settings, then Data</td><td><code>thread_id</code>: gone in the next chat</td></tr>
+            <tr><td><code>("session", session_id)</code></td><td>One visit, any number of threads</td><td>Reply in French for this visit</td><td><code>user_id</code>: the visit never ends</td></tr>
+            <tr><td><code>("procedures", agent_id)</code></td><td>One agent or tenant</td><td>The approved refund procedure</td><td><code>user_id</code>: a customer could own a rule</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Lesson 2 of T10.2 gives each of these layers its own write rule.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put long-term facts in a namespace no thread owns.</b> Dana’s plan goes to <code>("semantic", user_id)</code>, so the Friday chat can load it before the model runs.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Let the server set every id.</b> The <code>user_id</code> lives in the run’s context, where no tool and no message can name a different user.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep ids out of tool schemas.</b> An injected <code>ToolRuntime</code> parameter gives tools the store and the context without giving the model an argument to fill in.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Pass <code>limit=</code> on every search.</b> The default page holds 10 items and drops the rest without an error.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Choose the namespace by scope.</b> <code>user_id</code> for facts and episodes, <code>session_id</code> for one visit, <code>agent_id</code> for procedures.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Test the isolation.</b> A test opens a second user’s fresh thread and asserts that nothing of Dana’s appears.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Separate the two questions</h4><p>The checkpointer answers “what was said in this chat”; the store answers “what do we know about this customer”.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the address</h4><p>Namespace tuple, key, JSON value; <code>put</code>, <code>get</code> and <code>search</code> cover most uses.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Draw the trust boundary</h4><p>The namespace is the only wall between customers, so the server builds it from the login.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Keep ids from the model</h4><p>Context, not tool arguments: the model cannot ask for another user’s namespace.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Scope each layer</h4><p>User, visit or agent, and never the thread for long-term memory.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Name the quiet failures</h4><p>The 10-item default page and the isolation test for a second user.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Requirements</strong></td><td>What must persist past one chat, for whom, and for how long.</td></tr>
+            <tr><td><strong>Data model</strong></td><td>Namespace per memory layer, stable keys, JSON values.</td></tr>
+            <tr><td><strong>Security</strong></td><td>Ids from the server’s context; no id in any tool schema; isolation test per release.</td></tr>
+            <tr><td><strong>Correctness</strong></td><td>Explicit <code>limit=</code> on every read so no fact is dropped silently.</td></tr>
+            <tr><td><strong>Durability</strong></td><td><code>InMemoryStore</code> for tests, <code>PostgresStore</code> behind the same interface for production.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson replayed the notebook’s three calls with a stub model: the system prompts and checkpoints are exact, and whether gpt-4o-mini then answers “Alice” was not tested. The 10-item page ran on <code>InMemoryStore</code>; the Postgres part needs a database server and was not run. Dana, Omar and the planted failures are illustrations. Retention policies, deletion requests and access auditing are extensions to <em>propose</em>, not things the lesson builds.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs the notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Cross-thread memory store</h4>
+            <p class="small muted">A one-node graph that writes in one thread, reads in another, and finds nothing for a second user. Includes the optional <code>PostgresStore</code> swap.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/01a_cross_thread_memory_store.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p09_memory_layer/m34_long_term_agentic_memory/mandatory/notebook/01a_cross_thread_memory_store.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook makes live LLM calls against your API key. The Postgres part runs only when a local Postgres is reachable, and is skipped otherwise.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A checkpointer remembers one thread, and a Store holds items under a namespace tuple across threads. Only the store brings a fact back when Dana opens a new chat.</li>
+            <li>The namespace is the only access boundary in the store. Build it from ids the server puts in the run’s context, keep ids out of tool schemas, and never key long-term memory by <code>thread_id</code>.</li>
+            <li>Choose the namespace by scope: <code>user_id</code> for facts and episodes, <code>session_id</code> for one visit, <code>agent_id</code> for procedures. Pass <code>limit=</code> to every search, because the default page holds 10 items.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Dana gives the assistant her plan in one chat and opens a new chat the next day. Why can the checkpointer not recall it, and what can?</summary>
+          <div class="a"><p>The checkpointer is scoped by <code>thread_id</code>, and a new thread starts with an empty checkpoint. A store is scoped by a namespace tuple you choose, such as <code>("memories", "dana")</code>, so a node in the new thread can read what an earlier thread wrote there.</p></div>
+        </details>
+        <details>
+          <summary>A memory tool takes user_id as an ordinary argument that the model fills in. What is the risk, and how should the id reach the tool instead?</summary>
+          <div class="a"><p>The namespace is the only access boundary in the store, so a model that can choose <code>user_id</code> can read or write another customer’s memories, a cross-customer leak. The server should put the id in the run’s context from the login, and the tool should receive it through an injected <code>ToolRuntime</code> parameter that is not part of the schema the model sees.</p></div>
+        </details>
+        <details>
+          <summary>A team keys the episodic namespace by thread_id, and customers say the assistant forgets past help in every new chat. What went wrong?</summary>
+          <div class="a"><p>Every new chat has a new <code>thread_id</code>, so each chat writes to and reads from a fresh, empty namespace: per-chat amnesia. Key episodes by <code>("episodic", user_id)</code> and keep <code>thread_id</code> for the checkpointer only.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T10.2: lesson 2 replaces the naive “remember” rule with a separate write rule for facts, events, visit settings and procedures.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Cross-thread memory with a Store · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

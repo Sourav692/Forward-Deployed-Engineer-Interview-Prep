@@ -13,6 +13,11 @@
 > - **Compare** two router check orders on the same question.
 > - **Choose** a rewrite bound from the golden set.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/guardrails-query-optimisation-and-a-retry-loop.html
+title: Guardrails, query optimisation and a retry loop
+```
+
 Lesson 1 of T9.1's graph rewrites when the grade fails, but it cannot stop. Two Larkspur questions show the cost. *Do you offer a student discount?* is about pricing, but the handbook has no discount policy. *What's the weather like today?* has nothing to do with Larkspur. In lesson 1 of T9.1's graph both rewrite again and again and never get a reply. Even with a counter, both would end in the same "I couldn't find that" message, which is wrong for the weather question.
 
 ## Topic guardrails

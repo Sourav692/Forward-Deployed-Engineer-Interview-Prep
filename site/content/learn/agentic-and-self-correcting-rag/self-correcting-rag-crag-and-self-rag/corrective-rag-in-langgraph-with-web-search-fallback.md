@@ -13,6 +13,11 @@
 > - **Diagnose** a fallback that fires with both evidence chunks in hand, and one that never fires with half the evidence missing.
 > - **Choose** where missing evidence may come from: the web, the index again, or a refusal.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/corrective-rag-in-langgraph-with-web-search-fallback.html
+title: Corrective RAG in LangGraph with web-search fallback
+```
+
 Take the Larkspur question *What happens if my server goes down?* The [T5.1](/learn/llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview) baseline's TF-IDF retrieval at `k = 3` returns three chunks about reboots, server sizing and exports, and the model writes an answer from them. Nothing in that pipeline notices that none of the three is about outages. We call this **blind generation**: the generator answers from whatever retrieval returned, because nobody checked it first.
 
 [T9.1](/learn/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/agentic-rag-foundations-grading-and-query-rewriting-overview) graded each retrieved chunk and rewrote the question when none passed. Corrective RAG keeps that grader and adds a second exit: when too few chunks pass, it goes outside the index for evidence.

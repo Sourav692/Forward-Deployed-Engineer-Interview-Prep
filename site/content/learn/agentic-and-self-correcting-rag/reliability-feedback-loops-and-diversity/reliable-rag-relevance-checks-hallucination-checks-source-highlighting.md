@@ -13,6 +13,11 @@
 > - **Verify** highlighted quotes against their source text, and handle the ones that fail.
 > - **Count** the extra model calls the three checks add to every answer.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/reliable-rag-relevance-checks-hallucination-checks-source-highlighting.html
+title: Reliable RAG: relevance checks, hallucination checks, source highlighting
+```
+
 [T9.4](/learn/agentic-and-self-correcting-rag/rag-as-an-agent-tool/rag-as-an-agent-tool-overview) made the retriever a tool the agent calls when it decides to. This module asks what happens after the call returns: whether the chunks are on topic, whether the answer stays inside them, and whether the user can see where each claim came from.
 
 A Larkspur customer asks *How long does a refund take?* The answer comes back fluent and confident, with a number of business days that differs from the handbook's 5 to 10. That duration sits in the `refund-timing` chunk, and that chunk was never retrieved. The model found a related passage about refunds, saw no duration in it, and filled the gap from memory. Nothing in a plain RAG pipeline notices.

@@ -13,6 +13,11 @@
 > - **Diagnose** a correction loop that spends calls on evidence it can never reach.
 > - **Choose** a correction design for a private handbook, question type by question type.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/trade-offs-when-correction-is-worth-the-extra-calls.html
+title: Trade-offs: when correction is worth the extra calls
+```
+
 Lessons 1 and 2 of T9.2 built two ways to catch a bad answer: CRAG grades the context before generation, and Self-RAG also checks the answer after it. Both are paid for in model calls, and neither was free on the questions we traced.
 
 Larkspur's product team wants Self-RAG on every support question "to stop hallucinations". The assistant already handles most of Larkspur's support traffic, and on the refund question Self-RAG spends 18 calls and still never sees the chunk that answers it. More calls bought nothing there. This page counts what each pipeline spends, finds where the spending goes, and turns that into a rule for when correction is worth it.

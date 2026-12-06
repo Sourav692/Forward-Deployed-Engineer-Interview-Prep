@@ -13,6 +13,11 @@
 > - **Diagnose** an inverted grade and an unbounded regeneration loop.
 > - **Compare** the LLM calls each path through the graph spends.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/adaptive-rag-vector-store-vs-web-with-hallucination-grading.html
+title: Adaptive RAG: vector store vs web, with hallucination grading
+```
+
 Lessons 1 and 2 of T9.3 chose a knowledge base or a person. This lesson chooses between two sources, the vector store and the web, and then adds the two checks from [T9.1](/learn/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/agentic-rag-foundations-grading-and-query-rewriting-overview) and [T9.2](/learn/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/self-correcting-rag-crag-and-self-rag-overview) behind that choice.
 
 A Larkspur customer asks how to tune Postgres memory on a Larkspur server. The handbook covers server sizing and memory, and a fixed pipeline retrieves those chunks and answers from them. The chunks say how much memory each plan has, and nothing about Postgres settings. The answer sounds grounded and does not help.

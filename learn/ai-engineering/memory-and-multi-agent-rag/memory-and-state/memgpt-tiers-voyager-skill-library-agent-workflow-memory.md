@@ -13,6 +13,11 @@
 > - **Diagnose** an archived fact that never comes back because of the words in the agent's own query.
 > - **Compare** remembering facts with remembering skills (Voyager) and workflows (Agent Workflow Memory).
 
+```guide
+src: /guides/rag/memory-and-multi-agent-rag/memory-and-state/memgpt-tiers-voyager-skill-library-agent-workflow-memory.html
+title: MemGPT tiers, Voyager skill library, Agent Workflow Memory
+```
+
 Lessons 1 to 4 of T10.2 decided in code what to remember and when to read it. This lesson hands part of that decision to the agent, then looks at memories that are capabilities rather than facts.
 
 Dana opens a Larkspur chat by saying her shop is on an annual business plan. In her second message she adds that they bought it 12 days ago and have used 80 GB of outbound traffic. Three unrelated questions later she asks whether she can still get a full refund. The handbook's rule needs both numbers: a full refund within 30 days of purchase if the account used less than 100 GB. By then the traffic message has scrolled out of a short context window.

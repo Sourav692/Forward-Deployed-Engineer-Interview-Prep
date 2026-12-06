@@ -13,6 +13,11 @@
 > - **Measure** tool descriptions on a routing golden set and on held-out questions.
 > - **Diagnose** the planted routing failures: a vocabulary miss, a scope gap and an overfitted description.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/rag-as-an-agent-tool/rag-as-a-tool-inside-a-langgraph-agent.html
+title: RAG as a tool inside a LangGraph agent
+```
+
 [T7.1](/learn/agentic-systems/the-agent-loop-and-tool-calling/the-agent-loop-and-tool-calling-overview) built the agent loop, and [T9.3](/learn/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/adaptive-rag-and-query-routing-overview) routed questions inside a fixed graph where code decided whether to retrieve. This lesson puts the retriever inside the loop and hands that decision to the model.
 
 A Larkspur customer asks *How long does a refund take?* The support agent has a `handbook_search` tool, and the handbook says refunds take 5 to 10 business days. The agent gives a confident, generic answer with no citation. The trace shows one model call and no tool call.

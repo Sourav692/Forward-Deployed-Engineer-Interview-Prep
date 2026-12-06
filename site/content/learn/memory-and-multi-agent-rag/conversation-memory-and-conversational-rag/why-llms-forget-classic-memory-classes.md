@@ -13,6 +13,11 @@
 > - **Diagnose** a half-saved history and the missing save.
 > - **Map** LangChain's classic memory classes to the patterns that replaced them.
 
+```guide
+src: /guides/rag/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/why-llms-forget-classic-memory-classes.html
+title: Why LLMs forget; classic memory classes
+```
+
 T10 starts here. Earlier modules built chains and agents that answered one question at a time. From this lesson on, the Larkspur Cloud support assistant has to hold a conversation.
 
 A customer writes *I'm on the annual Team plan* and gets a friendly reply. Their next message is *Which plan am I on?*, and the assistant has no idea. Nothing crashed and the model works. The second call carried only the second question.

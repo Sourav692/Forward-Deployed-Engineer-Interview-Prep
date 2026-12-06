@@ -17,6 +17,11 @@ Lesson 1 of T9.1 kept its chunks in an in-memory vector store that the notebook 
 
 What changes is who owns the index. The chunks live in a governed table, the platform computes the embeddings and serves the search, and the agent sees only a tool. The support writers update a table, and the assistant searches the latest handbook without anyone rebuilding a vector store.
 
+```guide
+src: /guides/rag/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/the-same-agent-on-a-managed-vector-search-index.html
+title: The same agent on a managed vector search index
+```
+
 ## Architecture
 
 The pieces, from document to answer:

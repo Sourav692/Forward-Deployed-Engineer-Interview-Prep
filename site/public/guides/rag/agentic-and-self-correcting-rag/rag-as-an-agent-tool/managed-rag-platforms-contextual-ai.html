@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Managed RAG platforms: Contextual AI — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="What a managed RAG platform runs for you, what you stop controlling, and why the agent loop stays the same: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.4</span><span class="c-mid">RAG as an Agent Tool</span><span class="c-mid">/</span><span class="c-sm">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.4 · Lesson 2</div>
+    <h1>Managed RAG platforms: Contextual AI</h1>
+    <p class="standfirst">What a managed platform runs for you, what you stop controlling, and why the agent loop stays the same. This guide traces a document from upload to a cited answer, tests the two behaviours a support agent depends on, and sets out the build-or-buy trade.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.4 RAG as an Agent Tool</b></span>
+      <span>Optional lesson</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>A managed platform changes <em>how</em> the tool searches, never <em>when</em> it is called. Keep the tool contract fixed, and the outer agent’s silent skip is still yours to measure.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Build or buy</a>
+      <a href="#s3"><span class="n">03</span> Behind the endpoint</a>
+      <a href="#s4"><span class="n">04</span> Keeping the tool contract</a>
+      <a href="#s5"><span class="n">05</span> Planted cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a policy that changed last week</h2></div>
+        <p>Lesson 1 of T9.4 assembled retrieval from parts you run yourself: an embedding model, a Chroma collection, a retriever and a prompt, wrapped as one tool. Every part is a thing the Larkspur team now maintains.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Larkspur changes its refund policy, and for a week the index holds both versions. A customer asks about annual refunds, the archived rule ranks first, and the agent quotes it. Fixing that by hand touches the parser, the chunker, the index and the reranker.</p>
+        </div>
+        <p>The lesson calls this the <strong>stale-policy win</strong>: the archived version outranks the current one, and the answer quotes it with full confidence.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>When does it make sense to hand retrieval to a managed service, what do you give up, and how do you test that it prefers the current policy and refuses when the handbook has no answer?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to run the same pipeline</h2></div>
+        <p><strong>Managed RAG</strong> is retrieval run as a service. You upload documents to a <strong>datastore</strong>, create an agent over it, and send questions to one endpoint that parses, chunks, indexes, retrieves, reranks and generates.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Option A</span>
+            <h3>Your own pipeline</h3>
+            <ul>
+              <li>Each stage is a component in your own code and infrastructure, as in lesson 1.</li>
+              <li>Every box is a setting you choose and a service you keep running.</li>
+              <li>Chunk size, embedding model and <code>k</code> are yours to set.</li>
+            </ul>
+            <p class="fitline">Gives you: <b>every setting</b>, and every change.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Option B</span>
+            <h3>A managed platform</h3>
+            <ul>
+              <li>The same stages sit behind two objects you create: a datastore and an agent.</li>
+              <li>The answer comes back with the passages behind it.</li>
+              <li>You run the tool wrapper and the evaluation; the platform runs the rest.</li>
+            </ul>
+            <p class="fitline">Gives you: <b>fewer parts</b>, and only the settings the platform exposes.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Your own pipeline</th><th>Managed platform</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Parts you run and maintain</strong></td><td>all of them</td><td>the tool wrapper and the evaluation</td></tr>
+            <tr><td><strong>Chunk size, embedding model, <code>k</code></strong></td><td>yours to set</td><td>the platform’s, unless its configuration exposes them</td></tr>
+            <tr><td><strong>Where documents live</strong></td><td>your infrastructure</td><td>the vendor’s</td></tr>
+            <tr><td><strong>How you measure it</strong></td><td>T5.1 golden set</td><td>the same golden set</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Build or buy, row by row (the lesson’s Table 4).</p>
+        <h3>Fixing the stale-policy win under each</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Your own pipeline</th><th>Managed platform</th></tr></thead>
+          <tbody>
+            <tr><td>Delete the archived chunks from the vector store, or add a date field and filter on it.</td><td>Remove the archived document from the datastore and check that its passages leave the index.</td></tr>
+            <tr><td>Add or retune a reranker that reads dates, then rerun the golden set.</td><td>Pass dates as metadata with a reranker instruction that prefers the current handbook, then rerun the golden set.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">What you give up</span>
+          <p>Your documents leave your infrastructure on the managed side. Check data residency, access control on each datastore, and how a deleted document leaves the index. The notebook’s agent sets only a system prompt, suggested queries and whether multi-turn is on, beyond its name and datastore.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>What runs behind the endpoint</h2></div>
+        <p>The notebook uses Contextual AI’s Python SDK over four PDFs: two quarterly revenue slides and two spurious-correlation reports.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 270" role="img" aria-label="Top row, your own pipeline: handbook files, your parser and chunker, your embedding model and store, your retriever and reranker, your prompt and LLM, answer. Bottom row, the managed platform: handbook PDFs, a datastore that parses, chunks and indexes, an agent that retrieves, reranks and generates, an answer with retrieval contents, and LMUnit unit tests offline.">
+            <defs>
+              <marker id="m2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="m2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="m2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="6" y="18" class="dg-label" fill="#2F4BD8">your own pipeline: every box is yours to run</text>
+            <rect x="6" y="32" width="96" height="56" rx="8" class="dg-node"/>
+            <text x="54" y="56" text-anchor="middle" class="dg-label">handbook</text>
+            <text x="54" y="74" text-anchor="middle" class="dg-label">files</text>
+            <line x1="102" y1="60" x2="134" y2="60" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m2b)"/>
+            <rect x="138" y="32" width="126" height="56" rx="8" class="dg-nodeA"/>
+            <text x="201" y="56" text-anchor="middle" class="dg-label" fill="#2F4BD8">your parser</text>
+            <text x="201" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">and chunker</text>
+            <line x1="264" y1="60" x2="296" y2="60" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m2b)"/>
+            <rect x="300" y="32" width="146" height="56" rx="8" class="dg-nodeA"/>
+            <text x="373" y="56" text-anchor="middle" class="dg-label" fill="#2F4BD8">your embedding</text>
+            <text x="373" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">model + store</text>
+            <line x1="446" y1="60" x2="478" y2="60" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m2b)"/>
+            <rect x="482" y="32" width="146" height="56" rx="8" class="dg-nodeA"/>
+            <text x="555" y="56" text-anchor="middle" class="dg-label" fill="#2F4BD8">your retriever</text>
+            <text x="555" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">and reranker</text>
+            <line x1="628" y1="60" x2="660" y2="60" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m2b)"/>
+            <rect x="664" y="32" width="126" height="56" rx="8" class="dg-nodeA"/>
+            <text x="727" y="56" text-anchor="middle" class="dg-label" fill="#2F4BD8">your prompt</text>
+            <text x="727" y="74" text-anchor="middle" class="dg-label" fill="#2F4BD8">and LLM</text>
+            <line x1="790" y1="60" x2="818" y2="60" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m2b)"/>
+            <rect x="822" y="36" width="92" height="48" rx="8" class="dg-node"/>
+            <text x="868" y="64" text-anchor="middle" class="dg-label">answer</text>
+
+            <line x1="6" y1="124" x2="914" y2="124" stroke="#DCE0E8" stroke-width="1"/>
+            <text x="6" y="152" class="dg-label" fill="#0B7A5C">managed platform: two objects you create</text>
+            <rect x="6" y="168" width="96" height="56" rx="8" class="dg-node"/>
+            <text x="54" y="192" text-anchor="middle" class="dg-label">handbook</text>
+            <text x="54" y="210" text-anchor="middle" class="dg-label">PDFs</text>
+            <line x1="102" y1="196" x2="130" y2="196" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m2n)"/>
+            <rect x="134" y="168" width="186" height="56" rx="8" class="dg-nodeB"/>
+            <text x="227" y="192" text-anchor="middle" class="dg-label" fill="#0B7A5C">datastore</text>
+            <text x="227" y="210" text-anchor="middle" class="dg-label" fill="#0B7A5C">parse, chunk, index</text>
+            <line x1="320" y1="196" x2="348" y2="196" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m2n)"/>
+            <rect x="352" y="168" width="164" height="56" rx="8" class="dg-nodeB"/>
+            <text x="434" y="192" text-anchor="middle" class="dg-label" fill="#0B7A5C">agent: retrieve,</text>
+            <text x="434" y="210" text-anchor="middle" class="dg-label" fill="#0B7A5C">rerank, generate</text>
+            <line x1="516" y1="196" x2="544" y2="196" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m2n)"/>
+            <rect x="548" y="168" width="176" height="56" rx="8" class="dg-node"/>
+            <text x="636" y="192" text-anchor="middle" class="dg-label">answer +</text>
+            <text x="636" y="210" text-anchor="middle" class="dg-label">retrieval_contents</text>
+            <line x1="724" y1="196" x2="752" y2="196" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#m2g)"/>
+            <rect x="756" y="168" width="158" height="56" rx="8" class="dg-node"/>
+            <text x="835" y="192" text-anchor="middle" class="dg-label">LMUnit</text>
+            <text x="835" y="210" text-anchor="middle" class="dg-label">offline tests</text>
+            <text x="835" y="250" text-anchor="middle" class="dg-label" fill="#8A90A0">outside the query path</text>
+          </svg>
+          <figcaption>The same stages, owned differently. The managed answer comes back with the passages behind it.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Component</th><th>What it does in the notebook</th><th>Built by hand in</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Datastore</strong></td><td>Parses, chunks and indexes each upload; a document reports processing until it is completed</td><td>T5.2 to T5.5</td></tr>
+            <tr><td><strong>Parser</strong></td><td>Turns a PDF into Markdown per page, keeping the section hierarchy as structure</td><td>T5.2</td></tr>
+            <tr><td><strong>Reranker</strong></td><td>Reorders passages by relevance and by a plain-language instruction about sources and dates</td><td>T6.3</td></tr>
+            <tr><td><strong>Grounded language model</strong></td><td>Answers only from the passages it is given, or says it has no relevant information</td><td>T9.5</td></tr>
+            <tr><td><strong>Agent</strong></td><td>Runs retrieval, reranking and generation in one request</td><td>T6.4</td></tr>
+            <tr><td><strong>LMUnit</strong></td><td>Scores one answer against one natural-language test, from 1 to 5</td><td>T5.1’s golden set</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Trace one document to a cited answer</h3>
+        <div class="steps">
+          <div class="step"><h4>Create or reuse a datastore</h4><p><code>datastores.list</code>, then <code>datastores.create</code> if the name is new. The state is an empty datastore ID.</p></div>
+          <div class="step"><h4>Ingest each PDF</h4><p><code>datastores.documents.ingest</code>, once per file, returns a document ID. Parsing, chunking and indexing run on the platform; <code>documents.metadata</code> returns the details of one document.</p></div>
+          <div class="step"><h4>Create an agent over it</h4><p><code>agents.create</code> with the datastore ID, a system prompt that says to answer only from the documents, suggested queries, and multi-turn off.</p></div>
+          <div class="step"><h4>Ask a question</h4><p><code>agents.query.create</code> with one user message returns the answer text, a message ID and the retrieval contents.</p></div>
+          <div class="step"><h4>Inspect the evidence</h4><p><code>agents.query.retrieval_info</code> per retrieved passage returns metadata including an image of the source page, for checking a claim against it. This keeps the habit from lesson 1’s lost source.</p></div>
+          <div class="step"><h4>Score the answer offline</h4><p><code>lmunit.create</code> with the query, the response and one unit test returns a score from 1 to 5.</p></div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Keeping the tool contract</h2></div>
+        <p>A managed platform fits behind the tool interface from lesson 1. The outer LangGraph agent keeps a <code>handbook_search</code> tool with the same name, description and one <code>query</code> argument. Only its body changes, from calling your own retriever to calling the platform agent.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 210" role="img" aria-label="The outer LangGraph agent sends a tool call with a query to handbook_search, which keeps the same name, description and one query argument. Its body sends the query to the platform agent, which returns an answer and passages; the tool returns a ToolMessage and the outer agent answers the customer. The outer agent still decides whether to call the tool at all.">
+            <defs>
+              <marker id="c2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="c2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="c2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="40" width="200" height="74" rx="8" class="dg-nodeA"/>
+            <text x="106" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">outer LangGraph agent</text>
+            <text x="106" y="84" text-anchor="middle" class="dg-label" fill="#2F4BD8">decides WHEN</text>
+            <text x="106" y="102" text-anchor="middle" class="dg-label" fill="#2F4BD8">to search</text>
+            <line x1="206" y1="62" x2="320" y2="62" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#c2b)"/>
+            <text x="263" y="52" text-anchor="middle" class="dg-label" fill="#2F4BD8">tool call</text>
+            <rect x="324" y="28" width="236" height="98" rx="8" class="dg-node"/>
+            <text x="442" y="54" text-anchor="middle" class="dg-label">handbook_search</text>
+            <text x="442" y="74" text-anchor="middle" class="dg-label">same name + description</text>
+            <text x="442" y="92" text-anchor="middle" class="dg-label">one query argument</text>
+            <text x="442" y="110" text-anchor="middle" class="dg-label">new body</text>
+            <line x1="560" y1="62" x2="688" y2="62" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#c2n)"/>
+            <text x="624" y="52" text-anchor="middle" class="dg-label" fill="#0B7A5C">query</text>
+            <rect x="692" y="28" width="222" height="98" rx="8" class="dg-nodeB"/>
+            <text x="803" y="54" text-anchor="middle" class="dg-label" fill="#0B7A5C">platform agent</text>
+            <text x="803" y="74" text-anchor="middle" class="dg-label" fill="#0B7A5C">decides HOW:</text>
+            <text x="803" y="92" text-anchor="middle" class="dg-label" fill="#0B7A5C">retrieve, rerank,</text>
+            <text x="803" y="110" text-anchor="middle" class="dg-label" fill="#0B7A5C">grounded answer</text>
+            <path d="M 760 126 C 760 160, 520 160, 500 130" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#c2n)"/>
+            <text x="640" y="172" text-anchor="middle" class="dg-label" fill="#0B7A5C">answer and passages</text>
+            <path d="M 380 126 C 380 160, 160 160, 130 118" fill="none" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#c2g)"/>
+            <text x="270" y="172" text-anchor="middle" class="dg-label">ToolMessage</text>
+            <text x="106" y="200" text-anchor="middle" class="dg-label" fill="#8A90A0">silent skip still possible</text>
+          </svg>
+          <figcaption>The outer agent still decides when to search. The platform decides how.</figcaption>
+        </figure>
+
+        <p>Because the interface is fixed, the routing golden set from lesson 1 still applies unchanged. Swapping the platform in or out is a change to one tool’s implementation.</p>
+        <div class="callout green">
+          <span class="lbl">Pitfall: a grounded answer inside an ungrounded loop</span>
+          <p>The platform refuses when its datastore has no answer, but the outer agent can still skip the tool and answer from memory. The silent skip from lesson 1 does not go away; measure it on the routing golden set.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Planted cases, and what to check</h2></div>
+
+        <h3>Two versions of one policy</h3>
+        <p>An <strong>instruction-following reranker</strong> takes a plain-language instruction alongside the query and orders passages by both. The notebook plants a conflict about enterprise GPU pricing, with the instruction <em>“Prioritize internal sales documents over market analysis reports. More recent documents should be weighted higher. Enterprise portal content supersedes distributor communications.”</em> It passes three passages, each with its date and source as metadata:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Passage</th><th>Metadata</th><th>Role in the test</th></tr></thead>
+          <tbody>
+            <tr><td>Bulk orders run on a $2,899 baseline</td><td>Enterprise sales portal, January 15, 2025, internal</td><td>the current internal figure</td></tr>
+            <tr><td>Bulk orders cost $3,100 to $3,300 per unit</td><td>Analyst report, November 30, 2023</td><td>the older, external figure</td></tr>
+            <tr><td>The GPU needs 450W and 20% cooling overhead</td><td>Enterprise sales portal, January 25, 2025, internal</td><td>recent and internal, but off topic</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The third row makes the test honest. It matches the instruction on date and source, so a reranker that only read the metadata would rank it first. The notebook ranks the passages with the instruction and without it, for comparing the two orders. For Larkspur the instruction would read <em>“Prefer the current handbook over archived handbook versions and community forum posts”</em>, with each chunk’s date and source passed as metadata.</p>
+
+        <h3>A question the handbook cannot answer</h3>
+        <p>The <strong>grounded language model</strong> answers from the passages it is handed. Its flag <code>avoid_commentary</code> decides whether the answer may add context beyond those passages. The notebook runs three cases:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Passages given</th><th>Flag</th><th>What to check</th></tr></thead>
+          <tbody>
+            <tr><td>Solar in rural Africa and its economic impact</td><td>renewable-energy reports</td><td>off</td><td>which sentences go beyond the passages</td></tr>
+            <tr><td>The same question</td><td>the same reports</td><td>on</td><td>that the extra commentary is gone</td></tr>
+            <tr><td>Latest quantum computing hardware</td><td>the same renewable-energy reports</td><td>off</td><td>that the model says it has no relevant information</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>For a support agent the third row is the one to test first. The flag narrows the answer to the evidence. It does not prove the answer is correct, so read the retrieved passages beside it.</p>
+
+        <h3>Unit tests for answers</h3>
+        <p>LMUnit replaces a single quality score with natural-language tests. The notebook writes six, one per property: numerical accuracy, correlation versus causation, multi-document synthesis, stated limitations, evidence, and no unnecessary information. It scores three sample answers against all six and plots each answer’s scores on a polar chart. One worked case asks <em>“Does the response avoid unnecessary information?”</em> of an answer that lists four quarters when the question asked for one. Larkspur would write its own, such as <em>“Does the answer give the refund time from the current handbook?”</em></p>
+
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Stale-policy win</div>
+            <span class="k">Risk</span>
+            <p class="small">The archived rule outranks the current one and is quoted with full confidence.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Dated metadata and a reranker instruction that prefers the current handbook; remove the archived document.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Plant an archived and a current refund rule, plus an off-topic recent passage, and compare orders with and without the instruction.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Plausible policy</div>
+            <span class="k">Risk</span>
+            <p class="small">An answer that sounds like Larkspur’s rules and is not in the handbook.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A grounded model that says it has no relevant information; <code>avoid_commentary</code> to strip extra context.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Ask a question the handbook cannot answer and expect “I don’t have that information”.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Ungrounded loop</div>
+            <span class="k">Risk</span>
+            <p class="small">The outer agent skips <code>handbook_search</code> and answers from memory, so the platform never runs.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">The tool description, as in lesson 1.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Rerun the routing golden set after the swap. It should not move.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Moving the Larkspur handbook to a platform</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Wait for ingestion.</b> Upload the handbook to a datastore and wait until every document reports completed.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the tool contract.</b> Point <code>handbook_search</code> at the platform agent, keeping its name, description and argument.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Compare on one golden set.</b> Run the T5.1 golden set through both pipelines and compare answer quality, refusals and latency.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Plant both cases.</b> An archived and a current refund rule with dated metadata, and a question the handbook cannot answer.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Rerun the routing golden set.</b> It should not move, because the tool interface did not change.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check the data trade.</b> Data residency, access control on each datastore, and how a deleted document leaves the index.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name what moves</h4><p>Parsing, chunking, indexing, reranking and grounded generation go behind one endpoint. The wrapper and the evaluation stay with you.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name what you lose</h4><p>Settings such as chunk size, embedding model and <code>k</code>, and custody of the documents.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Keep the contract</h4><p>Same tool name, description and argument. The outer agent decides when; the platform decides how.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Test freshness</h4><p>Dated metadata and a reranker instruction, with an off-topic recent passage to keep the test honest.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Test refusal</h4><p>A question the handbook cannot answer must get a refusal, never a plausible policy.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Measure both sides</h4><p>The same answer golden set through both pipelines, and the routing golden set after the swap.</p></div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ownership</strong></td><td>Which stages you run, which the vendor runs, which settings the platform exposes.</td></tr>
+            <tr><td><strong>Data</strong></td><td>Residency, access control per datastore, deletion leaving the index.</td></tr>
+            <tr><td><strong>Freshness</strong></td><td>Dates and sources as metadata, an instruction-following reranker, removing archived documents.</td></tr>
+            <tr><td><strong>Grounding</strong></td><td>Refusal on unanswerable questions, <code>avoid_commentary</code>, reading the retrieved passages.</td></tr>
+            <tr><td><strong>Evidence</strong></td><td>Retrieval contents and per-passage source metadata returned with the answer.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>One answer golden set across both pipelines, natural-language unit tests, the routing golden set.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The notebook ships without outputs, so the lesson reports what each run tests and no scores or rankings. The parser, reranker and LMUnit benchmark figures in the notebook are the vendor’s claims. The trade-offs in the build-or-buy table apply to any managed RAG service; the component names and settings are Contextual AI’s. The Larkspur migration is a plan the lesson proposes, not a run it reports.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs the notebook in your browser: install the packages its first cell imports and set the API key it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Agentic RAG with Contextual AI</h4>
+            <p class="small muted">Datastore, ingestion, agent, query and retrieval info, the instruction-following reranker, the grounded model and LMUnit.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m31_rag_as_agent_tool/optional/notebook/02a_agentic_rag_contextual_ai.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m31_rag_as_agent_tool/optional/notebook/02a_agentic_rag_contextual_ai.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook needs a Contextual AI API key, and the four sample PDFs download on first run. It ships without outputs.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>A managed RAG platform runs parsing, chunking, reranking and grounded generation behind one endpoint. Wrap its agent in the same tool, and your own agent still decides when to search.</li>
+            <li>You run fewer parts but control fewer settings, and your documents leave your infrastructure. Check data residency, access control on each datastore and how a deleted document leaves the index.</li>
+            <li>Test the two behaviours a support agent depends on: the current policy outranking an archived one, and a refusal when the handbook has no answer. Run the same golden set through both pipelines.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What do you trade when you replace your own retrieval pipeline with a managed RAG platform?</summary>
+          <div class="a"><p>You run fewer parts, since parsing, chunking, reranking and grounded generation come configured. You control fewer settings, such as chunk size, the embedding model and <code>k</code>, and your documents leave your infrastructure, so check residency, access control and deletion. You measure it the same way, by running the T5.1 golden set through it.</p></div>
+        </details>
+        <details>
+          <summary>After a Larkspur policy change, the index holds an old and a new version of the same rule. How would the instruction-following reranker handle it, and what planted passage keeps the test honest?</summary>
+          <div class="a"><p>Pass each passage’s date and source as metadata with an instruction such as “Prefer the current handbook over archived handbook versions and community forum posts”, and the reranker orders passages by relevance and by that instruction. Include a recent, current-source passage that does not answer the question, as the notebook does with the GPU cooling spec. A reranker that reads only the metadata would rank it first.</p></div>
+        </details>
+        <details>
+          <summary>Larkspur wraps the platform agent as its handbook_search tool, and a customer still gets a refund policy from the model’s memory. Which part failed?</summary>
+          <div class="a"><p>The outer agent’s routing, not the platform. The platform refuses when its datastore lacks an answer, but it only runs when the outer agent calls the tool. The model skipped the call, a silent skip from lesson 1, so the fix is in the tool description and the routing golden set.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T9.4: lesson 3 builds the retriever-as-a-tool agent in LlamaIndex and puts it behind a chat window.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Managed RAG platforms: Contextual AI · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

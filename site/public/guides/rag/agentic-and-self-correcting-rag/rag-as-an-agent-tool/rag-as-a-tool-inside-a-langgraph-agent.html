@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG as a tool inside a LangGraph agent — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Who decides to retrieve, what the model reads before it does, and how to measure a tool description: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Agentic RAG</span><span class="c-mid">/</span><span>T9.4</span><span class="c-mid">RAG as an Agent Tool</span><span class="c-mid">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T9.4 · Lesson 1</div>
+    <h1>RAG as a tool inside a LangGraph agent</h1>
+    <p class="standfirst">Who decides to search, what the model reads before it does, and how to measure a tool description. This guide compares a graph where code decides to retrieve with one where the model decides through a tool call, then scores four tool descriptions on a routing golden set.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T9 Agentic RAG</b></span>
+      <span>Module <b>T9.4 RAG as an Agent Tool</b></span>
+      <span>Builds on <b>T7.1</b> and <b>T9.3</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Once retrieval is a tool, the <em>tool description is a retrieval setting</em>. Score it on a routing golden set and on held-out questions before you hand the model the decision, or a silent skip stays invisible.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Who decides to retrieve</a>
+      <a href="#s3"><span class="n">03</span> The pipeline decides</a>
+      <a href="#s4"><span class="n">04</span> The model decides</a>
+      <a href="#s5"><span class="n">05</span> Measuring descriptions</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a refund answer that cites nothing</h2></div>
+        <p>T7.1 built the agent loop, and T9.3 routed questions inside a fixed graph where code decided whether to retrieve. This lesson puts the retriever inside the loop and hands that decision to the model.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur customer asks <em>“How long does a refund take?”</em> The support agent has a <code>handbook_search</code> tool, and the handbook says refunds take <strong>5 to 10 business days</strong>. The agent gives a confident, generic answer with no citation. The trace shows one model call and no tool call.</p>
+        </div>
+        <p>Two things can cause it. Either the graph gave the model the decision and the model declined it, or the description gave the model no reason to pick the tool. The lesson names the failure a <strong>silent skip</strong>: the model answers a policy question without calling <code>handbook_search</code>, from its training data, with nothing to cite.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>You want an agent that retrieves when it should, skips retrieval for small talk, and can cite what it retrieved. Who should decide when to search, what does that decision read, and how do you prove it routes correctly?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two graphs over one retriever</h2></div>
+        <p>The notebook builds two graphs over one retriever: four short documents about a fictional cafe in Chroma, searched with <code>k = 2</code>. Both spend two model calls on a handbook question. They differ in who decides and in what the retriever receives.</p>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Graph A</span>
+            <h3>The pipeline decides</h3>
+            <ul>
+              <li>A classifier node, <code>topic_decision</code>, asks the model a yes or no question with structured output.</li>
+              <li>A conditional edge sends the question to <code>retrieve</code> and <code>generate_answer</code>, or to a fixed off-topic reply.</li>
+              <li>The retriever searches with the user’s words, unchanged.</li>
+            </ul>
+            <p class="fitline">Failure: a <b>classifier veto</b>. The handbook is never searched.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Graph B</span>
+            <h3>The model decides</h3>
+            <ul>
+              <li>The retriever becomes <code>retriever_tool</code>, beside an <code>off_topic</code> tool.</li>
+              <li>The <code>agent</code> node calls the model and <code>ToolNode</code> runs the tools it asked for.</li>
+              <li>The run loops back to <code>agent</code> while the reply carries tool calls and ends when it carries none.</li>
+            </ul>
+            <p class="fitline">Failure: a <b>silent skip</b>. One model call and nothing to cite.</p>
+          </div>
+        </div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Pipeline decides</th><th>Model decides</th></tr></thead>
+          <tbody>
+            <tr><td><strong>The retrieval decision</strong></td><td><code>topic_decision</code>, then fixed edges</td><td>the model, through <code>tool_calls</code></td></tr>
+            <tr><td><strong>What the decision reads</strong></td><td>the classifier’s system prompt</td><td>each tool’s name, description and argument schema</td></tr>
+            <tr><td><strong>Query sent to the retriever</strong></td><td>the user’s message, unchanged</td><td>the <code>query</code> argument the model writes</td></tr>
+            <tr><td><strong>Retrievals per question</strong></td><td class="num">0 or 1</td><td>0, 1 or more, because <code>tools</code> loops back to <code>agent</code></td></tr>
+            <tr><td><strong>Unrelated questions</strong></td><td><code>off_topic_response</code>, a fixed message</td><td>the <code>off_topic</code> tool, or a direct answer</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The two graphs compared on the same retriever (the lesson’s Table 1).</p>
+        <p>The model-decided graph handles small talk with no retrieval, rewrites a follow-up into a better query, and searches again when the first chunks miss. It pays with a decision you no longer control in code.</p>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Graph A: the pipeline decides</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="Graph A: the question goes to topic_decision, a structured yes or no classifier. Yes leads to retrieve, which searches with the user's words, then generate_answer and the answer. No leads to off_topic_response, a fixed message.">
+            <defs>
+              <marker id="a1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="76" width="110" height="48" rx="8" class="dg-node"/>
+            <text x="61" y="104" text-anchor="middle" class="dg-label">question</text>
+            <line x1="116" y1="100" x2="146" y2="100" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <rect x="150" y="66" width="176" height="68" rx="8" class="dg-nodeA"/>
+            <text x="238" y="94" text-anchor="middle" class="dg-label" fill="#2F4BD8">topic_decision</text>
+            <text x="238" y="112" text-anchor="middle" class="dg-label" fill="#2F4BD8">structured yes/no</text>
+            <path d="M 326 88 L 350 88 L 350 46 L 376 46" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <text x="356" y="34" text-anchor="middle" class="dg-label" fill="#2F4BD8">yes</text>
+            <path d="M 326 112 L 350 112 L 350 156 L 376 156" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#a1g)"/>
+            <text x="356" y="180" text-anchor="middle" class="dg-label">no</text>
+            <rect x="380" y="16" width="194" height="60" rx="8" class="dg-nodeA"/>
+            <text x="477" y="41" text-anchor="middle" class="dg-label" fill="#2F4BD8">retrieve, k = 2</text>
+            <text x="477" y="59" text-anchor="middle" class="dg-label" fill="#2F4BD8">query = user's words</text>
+            <line x1="574" y1="46" x2="604" y2="46" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <rect x="608" y="16" width="170" height="60" rx="8" class="dg-nodeA"/>
+            <text x="693" y="41" text-anchor="middle" class="dg-label" fill="#2F4BD8">generate_answer</text>
+            <text x="693" y="59" text-anchor="middle" class="dg-label" fill="#2F4BD8">from the chunks</text>
+            <line x1="778" y1="46" x2="808" y2="46" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#a1b)"/>
+            <rect x="812" y="22" width="102" height="48" rx="8" class="dg-node"/>
+            <text x="863" y="50" text-anchor="middle" class="dg-label">answer</text>
+            <rect x="380" y="126" width="194" height="60" rx="8" class="dg-node"/>
+            <text x="477" y="151" text-anchor="middle" class="dg-label">off_topic_response</text>
+            <text x="477" y="169" text-anchor="middle" class="dg-label">fixed message</text>
+            <text x="700" y="152" text-anchor="middle" class="dg-label" fill="#8A90A0">a wrong "no" here is</text>
+            <text x="700" y="170" text-anchor="middle" class="dg-label" fill="#8A90A0">a classifier veto</text>
+          </svg>
+          <figcaption>Graph A: every on-topic question is retrieved exactly once, with the user’s words as the query.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Classify with structured output</h4>
+            <p><code>topic_decision</code> asks the model one yes or no question. In the notebook its system prompt reads as a classifier for questions about Cafe Lumiere’s founder, menu pricing or opening hours. Code then reads the structured answer.</p>
+          </div>
+          <div class="step">
+            <h4>Route with fixed edges</h4>
+            <p>A conditional edge sends a yes to <code>retrieve</code> and <code>generate_answer</code>, and a no to <code>off_topic_response</code>. The scope of the retriever lives in the classifier prompt, and the decision is code you can read.</p>
+            <p class="small muted"><strong>Cost:</strong> two model calls when the classifier passes, one when it vetoes.</p>
+          </div>
+          <div class="step">
+            <h4>Retrieve once, with the user’s words</h4>
+            <p>The retriever receives the message unchanged. It cannot rewrite a follow-up into a better query or search again when the first chunks miss.</p>
+          </div>
+        </div>
+        <div class="callout blue">
+          <span class="lbl">Its failure mode</span>
+          <p>The <strong>classifier veto</strong>: a no from <code>topic_decision</code>, and the handbook is never searched. The customer gets the fixed off-topic reply.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Graph B: the model decides, through a tool call</h2></div>
+        <p><strong>Agent-decided retrieval</strong> means the retriever is one of the model’s tools, and the model chooses whether to call it, how often and with which query.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 230" role="img" aria-label="Graph B: the model reads each tool's name, description and argument schema. The agent node calls the model; if the reply carries tool calls, ToolNode runs retriever_tool or off_topic and returns a ToolMessage to the agent node. When the reply carries no tool calls, the run ends with the answer.">
+            <defs>
+              <marker id="b1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b1n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="112" width="130" height="48" rx="8" class="dg-node"/>
+            <text x="71" y="140" text-anchor="middle" class="dg-label">HumanMessage</text>
+            <line x1="136" y1="136" x2="182" y2="136" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <rect x="144" y="6" width="290" height="52" rx="8" class="dg-node"/>
+            <text x="289" y="28" text-anchor="middle" class="dg-label">tool name + description</text>
+            <text x="289" y="46" text-anchor="middle" class="dg-label">+ argument schema (query)</text>
+            <line x1="270" y1="58" x2="270" y2="100" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#b1g)"/>
+            <rect x="186" y="104" width="180" height="64" rx="8" class="dg-nodeB"/>
+            <text x="276" y="131" text-anchor="middle" class="dg-label" fill="#0B7A5C">agent node</text>
+            <text x="276" y="149" text-anchor="middle" class="dg-label" fill="#0B7A5C">calls the model</text>
+            <line x1="366" y1="124" x2="552" y2="124" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b1n)"/>
+            <text x="459" y="114" text-anchor="middle" class="dg-label" fill="#0B7A5C">AIMessage + tool_calls</text>
+            <rect x="556" y="96" width="210" height="80" rx="8" class="dg-nodeB"/>
+            <text x="661" y="122" text-anchor="middle" class="dg-label" fill="#0B7A5C">ToolNode</text>
+            <text x="661" y="140" text-anchor="middle" class="dg-label" fill="#0B7A5C">retriever_tool(query)</text>
+            <text x="661" y="158" text-anchor="middle" class="dg-label" fill="#0B7A5C">or off_topic</text>
+            <path d="M 661 176 C 661 214, 300 214, 290 172" fill="none" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#b1n)"/>
+            <text x="470" y="222" text-anchor="middle" class="dg-label" fill="#0B7A5C">ToolMessage: 2 chunks</text>
+            <path d="M 330 104 C 360 70, 760 50, 806 70" fill="none" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <text x="600" y="54" text-anchor="middle" class="dg-label">no tool_calls</text>
+            <rect x="790" y="74" width="124" height="48" rx="8" class="dg-node"/>
+            <text x="852" y="102" text-anchor="middle" class="dg-label">answer</text>
+          </svg>
+          <figcaption>Graph B: the retriever runs only because the model’s reply asked for it. The dashed box is the model’s whole view of a tool.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The model reads three things per tool</h4>
+            <p>When the model picks a tool it sees the name, the description and the argument schema, and nothing else. It never sees the documents behind the tool. In the notebook the description reads <em>“Information related to pricing, hours, or the founder of Cafe Lumiere”</em>, over one <code>query</code> string argument. That sentence now carries the scope Graph A kept in its classifier prompt, and it also has to separate the retriever from every other tool.</p>
+          </div>
+          <div class="step">
+            <h4>The model writes the query</h4>
+            <p>The reply is an <code>AIMessage</code> with <code>tool_calls</code>, such as <code>handbook_search("refund timing")</code>. <code>ToolNode</code> runs it and returns a <code>ToolMessage</code> with the chunks. The run loops to <code>agent</code> and ends on a reply with no tool calls.</p>
+          </div>
+          <div class="step">
+            <h4>The tool turns Documents into one message</h4>
+            <p>The standard wrapper, <code>create_retriever_tool</code>, joins the chunk texts with a blank line and drops each Document’s metadata. The lesson wrapped a fixed retriever returning one chunk, tagged <code>refund-timing</code>, three ways (run against the installed <code>langchain_core</code> 1.7.0):</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Wrapper setting</th><th>What the model receives</th><th>Source visible to</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Default</strong></td><td>the chunk text only</td><td>nobody</td></tr>
+            <tr><td><strong>A document prompt that prints the source</strong></td><td><code>refund-timing: Refunds take 5 to 10 business days.</code></td><td>the model</td></tr>
+            <tr><td><strong>Content plus artifact</strong></td><td>the chunk text, with the full Documents kept beside it</td><td>your code, not the model</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">The lost source</span>
+          <p>The default row’s failure: the model quotes a correct policy and cannot say where it came from. Print the source into each chunk when the answer must cite, and keep the artifact when your code checks citations.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Measuring tool descriptions, and the planted failures</h2></div>
+        <p>A <strong>tool description</strong> is the short text the model reads to decide whether a tool fits the question. The lesson’s interactive lab gives the Larkspur agent <code>handbook_search</code> and <code>web_search</code> and routes <strong>twenty golden questions</strong> (ten for the handbook, six for the web, four for no tool) plus <strong>five held out</strong>.</p>
+        <p>Its router stands in for the model: the TF-IDF retriever from T5.1 scores each question against the two descriptions and picks the higher, or no tool when neither shares a word. On all 100 preset and question pairs its scores match scikit-learn’s <code>TfidfVectorizer</code> to within 2e-16.</p>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Descriptions</th><th>Golden, of 20</th><th>Wrong tool</th><th>Held out, of 5</th><th>Tokens per call</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Names only:</strong> “Search tool.” for both</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">6</td></tr>
+            <tr><td><strong>Vague:</strong> “Information related to Larkspur Cloud plans and pricing.”</td><td class="num">5</td><td class="num">0</td><td class="num">0</td><td class="num">20</td></tr>
+            <tr><td><strong>Specific:</strong> the topics each tool covers</td><td class="num">15</td><td class="num">1</td><td class="num">2</td><td class="num">84</td></tr>
+            <tr><td><strong>Tuned:</strong> Specific plus words taken from the golden questions</td><td class="num">19</td><td class="num">0</td><td class="num">4</td><td class="num">133</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Tokens are the lab’s estimate of four characters per token.</p>
+        <ul>
+          <li><strong>Names only</strong> gets right only the four questions that needed no tool. The other sixteen are silent skips.</li>
+          <li><strong>Vague</strong> catches <em>“When are monthly plans billed?”</em> on “plans” and nothing else. <em>“Can I export my data after I cancel my plan?”</em> misses because TF-IDF treats “plan” and “plans” as different words.</li>
+          <li><strong>Specific</strong> gets three handbook questions right for a thin reason: <em>goes down</em>, <em>reboot</em> and <em>size</em> match nothing, and the word “server” carries them.</li>
+        </ul>
+
+        <h3>Description cost per question</h3>
+        <p>Each description is sent with every model call, and a handbook question takes two calls. The cost is description tokens per call times model calls per question.</p>
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>What a description costs per question</h3>
+            </div>
+            <div class="calc-presets" style="flex-wrap:wrap">
+              <button type="button" data-p="6">Names only</button>
+              <button type="button" data-p="20">Vague</button>
+              <button type="button" data-p="84">Specific</button>
+              <button type="button" data-p="133" class="on">Tuned</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-d">Description tokens per call <output id="o-d">133</output></label>
+                <input type="range" id="c-d" min="0" max="200" value="133" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-c">Model calls per question <output id="o-c">2</output></label>
+                <input type="range" id="c-c" min="1" max="4" value="2" step="1">
+              </div>
+              <div class="fine">Presets are the lab’s four description sets. A handbook question takes two model calls (tool call, then answer). Golden and held-out scores show only for a preset value.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-tq">266</span> <small>DESCRIPTION TOKENS / QUESTION</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">vs Specific (84)</div><div class="v" id="o-x">+98</div></div>
+                <div class="out-cell"><div class="k">Extra per call</div><div class="v" id="o-pc">+49</div></div>
+                <div class="out-cell"><div class="k">Golden set</div><div class="v" id="o-g">19 / 20</div></div>
+                <div class="out-cell"><div class="k">Held out</div><div class="v" id="o-h">4 / 5</div></div>
+              </div>
+              <div class="bench" id="o-bench">Tuned carries 133 tokens to Specific’s 84: 49 more per call, or 98 more per question.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Specific’s five golden misses</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Routed to</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td><em>How long does a refund take?</em></td><td>no tool</td><td>the description says “refunds”; the question says “refund”</td></tr>
+            <tr><td><em>Is there a major AWS outage right now?</em></td><td>no tool</td><td>the web description says “other cloud providers” and never names AWS or outages</td></tr>
+            <tr><td><em>What is the latest stable PostgreSQL release?</em></td><td>no tool</td><td>the description says “releases” and never names PostgreSQL</td></tr>
+            <tr><td><em>Who won the Champions League final this year?</em></td><td>no tool</td><td>“sports” is in the web description; no word of the question is</td></tr>
+            <tr><td><em>What does Hetzner charge for a 4 GB server?</em></td><td><code>handbook_search</code></td><td>“server” appears only in the handbook description</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Vocabulary miss</div>
+            <span class="k">Risk</span>
+            <p class="small">The description covers the topic in words the question does not use. The first four rows above; a model would catch most of them.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Write the topics in the words users type: refunds, cancelling, data export, outages, server sizing.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Adding “refund” takes Specific to 16 of 20 on the golden set.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Scope gap</div>
+            <span class="k">Risk</span>
+            <p class="small">Neither description says which tool owns other providers’ prices, so a competitor’s price is answered from Larkspur’s handbook. The worst miss in the set.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">State where each tool stops: Larkspur’s own prices and policies to <code>handbook_search</code>, other providers’ prices to <code>web_search</code>.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">More Larkspur words leave the Hetzner question wrong. A model fails on a scope gap the same way the stand-in does.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Overfitted description</div>
+            <span class="k">Risk</span>
+            <p class="small">Tuned copies golden words (PostgreSQL, AWS, Hetzner, Docker, Ubuntu) and fixes every golden row but one.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Score every change on a held-out set as well as the golden set.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">On the held-out five, <em>“What is the newest Node.js version?”</em> still gets no tool.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Say what it searches, and whose data.</b> “The Larkspur Cloud handbook” against “the public web”.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>List the topics in the words users type.</b> Refunds, cancelling, data export, outages, server sizing. This closes vocabulary misses.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Say where each tool stops.</b> Larkspur’s own prices and policies belong to <code>handbook_search</code>; other providers’ prices belong to <code>web_search</code>. This closes the scope gap.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Say what it returns.</b> Handbook passages as plain text, so the model knows what comes back and that it should quote it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the source with the chunk.</b> Print the source into each chunk when the answer must cite; keep the artifact when your code checks citations.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Treat descriptions as a retrieval setting.</b> Keep a routing golden set of questions with the tool each should use, a held-out set, and the misses from production traces added over time. Hand the decision to the model only once that set exists.</p></div>
+        <div class="callout blue">
+          <span class="lbl">Key distinction</span>
+          <p>The routing golden set scores which tool was called; the T5.1 golden set scores the answer. A right tool with a wrong answer is a retrieval or generation failure. Keep both sets.</p>
+        </div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Name the decider</h4><p>Code with a classifier and fixed edges, or the model through a tool call. Say what each one reads.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name each failure</h4><p>Classifier veto in the fixed graph, silent skip in the agent loop. Both leave the handbook unsearched.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Keep the evidence</h4><p>The default retriever tool drops metadata. Print the source into the chunk or keep the Documents as an artifact.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Write the description</h4><p>What it searches, the topics in users’ words, where it stops, what it returns.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Measure routing</h4><p>A routing golden set plus held-out questions, with production misses added. Watch for overfitting.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Count the tokens</h4><p>Descriptions ride on every call: Tuned’s 49 extra tokens per call become 98 per handbook question.</p></div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Control flow</strong></td><td>Classifier and conditional edge, or <code>agent</code> and <code>ToolNode</code> looping while replies carry tool calls.</td></tr>
+            <tr><td><strong>Query quality</strong></td><td>The fixed graph sends the user’s words; the agent writes its own query, can rewrite a follow-up and search again.</td></tr>
+            <tr><td><strong>Citations</strong></td><td>Metadata lost in the default wrapper; source printed for the model or kept as an artifact for code.</td></tr>
+            <tr><td><strong>Routing quality</strong></td><td>Vocabulary miss, scope gap, overfitted description; golden and held-out scores.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Description tokens on every call; two model calls per handbook question in both graphs.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Two golden sets: one for the tool chosen, one for the answer.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson’s routing scores come from a TF-IDF stand-in router, stricter about wording than a model: they show how descriptions fail, not how often a model does. There are no model routing scores yet; the module’s lab solution measures a real model on 20 labelled questions and its results are pending a run. The notebook ships without outputs, and the wrapper table comes from the lesson’s own run. Mining production traces for misses is something to propose, not something the lesson shows.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs the notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>RAG as a tool in agents</h4>
+            <p class="small muted">Both graphs over one Chroma retriever with <code>k = 2</code>: the <code>topic_decision</code> classifier, then <code>retriever_tool</code> and <code>off_topic</code> in an agent loop.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m31_rag_as_agent_tool/mandatory/notebook/01a_rag_as_tool_in_agents.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p08_agentic_rag/m31_rag_as_agent_tool/mandatory/notebook/01a_rag_as_tool_in_agents.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook ships without outputs and makes live model and embedding calls against your API key.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Retrieval as a tool lets the model skip it for small talk, rewrite the query and search again. The cost is a silent skip: a model that answers from memory has nothing to cite.</li>
+            <li>The default retriever tool drops each chunk’s source. Print the source into the chunk text, or keep the Documents beside the text, before you ask the model to cite.</li>
+            <li>Write each description to say what it searches, its topics in users’ words, where it stops and what it returns. Score every change on a routing golden set and on held-out questions, because a description copied from the golden set overfits.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>What does letting the model decide when to retrieve gain over a fixed classifier, and what does it give up?</summary>
+          <div class="a"><p>It handles small talk with no retrieval, rewrites a follow-up into a better query, and searches again when the first chunks miss. It gives up a decision you control in code. A model that answers a refund question without calling <code>handbook_search</code> makes a silent skip: the answer comes from its training data, with nothing to cite.</p></div>
+        </details>
+        <details>
+          <summary>With the Specific descriptions, the question about Hetzner’s price for a 4 GB server goes to the handbook tool. Why, and what fixes it?</summary>
+          <div class="a"><p>“server” appears only in the handbook description, and neither description says which tool owns other providers’ prices, so the router guessed. That is a scope gap, and more Larkspur words do not close it. State where each tool stops: Larkspur’s own prices and policies belong to <code>handbook_search</code>, other providers’ prices to <code>web_search</code>.</p></div>
+        </details>
+        <details>
+          <summary>The Tuned descriptions route 19 of 20 golden questions because they copy words from those questions. What else must you check before trusting them?</summary>
+          <div class="a"><p>The held-out questions, where they reach 4 of 5 and still give the Node.js question no tool, which marks an overfitted description. Check the cost too: 133 tokens on every model call against 84. Score each change against the golden set and the held-out set, and add misses from production traces.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T9.4: lesson 2 puts a managed RAG platform behind the same <code>handbook_search</code> tool.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>RAG as a tool inside a LangGraph agent · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var d=document.getElementById('c-d'),c=document.getElementById('c-c');
+  var oD=document.getElementById('o-d'),oC=document.getElementById('o-c'),oTQ=document.getElementById('o-tq'),
+      oX=document.getElementById('o-x'),oPC=document.getElementById('o-pc'),oG=document.getElementById('o-g'),
+      oH=document.getElementById('o-h'),oBench=document.getElementById('o-bench');
+  var btns=document.querySelectorAll('.calc-presets button');
+  var P={6:['Names only','4 / 20','0 / 5'],20:['Vague','5 / 20','0 / 5'],84:['Specific','15 / 20','2 / 5'],133:['Tuned','19 / 20','4 / 5']};
+  var sg=function(n){return (n>0?'+':'')+n;};
+  function render(){
+    var D=+d.value,C=+c.value;
+    oD.textContent=D;oC.textContent=C;
+    oTQ.textContent=(D*C).toLocaleString('en-US');
+    oX.textContent=sg((D-84)*C);
+    oPC.textContent=sg(D-84);
+    var p=P[D];
+    oG.textContent=p?p[1]:'n/a';oH.textContent=p?p[2]:'n/a';
+    oBench.innerHTML=(p?p[0]+' carries ':'This description carries ')+D+' tokens per call to Specific’s 84: <b>'+sg(D-84)+' per call, '+sg((D-84)*C)+' per question</b> at '+C+' model call'+(C>1?'s':'')+'. Score any change on the golden and held-out sets before paying for it.';
+    btns.forEach(function(b){b.classList.toggle('on',+b.getAttribute('data-p')===D);});
+  }
+  [d,c].forEach(function(el){el.addEventListener('input',render);});
+  btns.forEach(function(b){b.addEventListener('click',function(){d.value=b.getAttribute('data-p');render();});});
+  render();
+})();
+</script>
+</body>
+</html>

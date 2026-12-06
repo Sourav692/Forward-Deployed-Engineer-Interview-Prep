@@ -15,6 +15,11 @@
 
 A shopper types *looking for a tablet*, then *want one which has display larger than 10 inches*, then *need at least 128GB disk space*. The third message names no product. A shop assistant that filters the catalogue on that message alone has lost the tablets: it is the subject loss of lesson 4 of T10.1, now in front of a product filter instead of a retriever.
 
+```guide
+src: /guides/rag/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/memory-apps-product-recommender-and-research-agent-with-sql-memory.html
+title: Memory apps: product recommender and research agent with SQL memory
+```
+
 ## The project: two memory apps
 
 This project adds no new memory pattern. It points the session-keyed SQL history from lesson 2 of T10.1 and the standalone rewrite from lesson 4 of T10.1 at a shop assistant and a web-searching agent.
