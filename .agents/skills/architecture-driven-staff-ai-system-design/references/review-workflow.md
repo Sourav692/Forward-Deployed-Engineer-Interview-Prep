@@ -32,7 +32,7 @@ The review must not edit guides, labs, ADRs, current architecture, coverage, sta
 Run the installed helper from either platform's skill directory:
 
 ```sh
-python <skill-dir>/scripts/audit_stage.py --workspace <repo>/10_AI_System_Design --stage 5 --report-dir <repo>/.system_design_review/stage-05/<run>
+python <skill-dir>/scripts/audit_stage.py --workspace <repo>/courses/staff-ai-system-design --repo-root <repo> --stage 5 --report-dir <repo>/.system_design_review/stage-05/<run>
 ```
 
 It checks available structure and local references, and writes `structural-audit.json` only inside the ignored root. It does not execute code, grade teaching, create an improvement plan, or prove semantic parity, offline behaviour, interactivity, technical correctness or mastery. A missing concept name is a structural finding; a matching name is only a candidate for manual inspection. Do not require existing stages to contain `module-evidence.md` or `stage-review.md`.

@@ -1,9 +1,9 @@
 # Learning workspace
 
-Use `10_AI_System_Design/` at the repository root for generated learning artifacts. Keep the installed skill in `.agents/skills/architecture-driven-staff-ai-system-design/`.
+Use `courses/staff-ai-system-design/` for generated learning artifacts. Keep the installed skill in `.agents/skills/architecture-driven-staff-ai-system-design/`.
 
 ```text
-10_AI_System_Design/
+courses/staff-ai-system-design/
 ├── roadmap.md                       # stage and module index
 ├── architecture/
 │   ├── current-system.md            # currently accepted architecture
