@@ -4,7 +4,7 @@ This skill authors a course through one evolving multi-tenant Enterprise AI Plat
 
 ## Read Stage 0 Before Running the Stage Prompts
 
-Start with [Stage 0: Enterprise Use Case and Target Architecture](../../10_AI_System_Design/stages/00-enterprise-overview/guide.html), or its [Markdown version](../../10_AI_System_Design/stages/00-enterprise-overview/guide.md). It explains Alice’s complete supplier-assistance journey, customer requirements, target architecture, supporting flows, and how the twelve stages reach that destination.
+Start with [Stage 0: Enterprise Use Case and Target Architecture](../../courses/staff-ai-system-design/stages/00-enterprise-overview/guide.html), or its [Markdown version](../../courses/staff-ai-system-design/stages/00-enterprise-overview/guide.md). It explains Alice’s complete supplier-assistance journey, customer requirements, target architecture, supporting flows, and how the twelve stages reach that destination.
 
 Stage 0 is orientation. It does not add a thirteenth instructional stage, reassign any of the 56 modules, or imply that the target platform is already deployed. Stage 1 still begins with requirements and no implemented system.
 

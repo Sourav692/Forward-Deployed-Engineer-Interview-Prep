@@ -74,7 +74,7 @@ flowchart LR
 
 *Figure 1: One event through the integration's own state. Every decision reads a table the worker owns, so a restarted worker makes the same decisions.*
 
-The [modelling entities, keys and constraints](modelling-entities-keys-and-constraints.md) lesson covers keys and constraints in general. For how unique constraints and indexes serve one access path, see the [API and data contracts](../../../../01_Concept_Tutorials/AI_System_Design_Course/01_mvp/02_learn_and_design.md) section of the Staff AI System Design course.
+The [modelling entities, keys and constraints](modelling-entities-keys-and-constraints.md) lesson covers keys and constraints in general. For how unique constraints and indexes serve one access path, see the [API and data contracts](../../../ai-system-design/staff-ai-system-design/mvp/mvp-learn-and-design.md) section of the Staff AI System Design course.
 
 Writes to the CRM need one more guard. If the worker crashes after the CRM accepted a create but before the mapping row commits, a retry could create a second record. Send an idempotency key derived from the source ID with every create, or search the CRM by source ID before creating. **Go deeper:** the same course teaches idempotency keys in its MVP stage, linked above.
 
@@ -114,7 +114,7 @@ Two details matter in practice.
 - **A watermark means contiguous.** If events arrive with sequence numbers 101, 103 and 102 late, the watermark stays at 101 until 102 is applied. Advancing it to 103 hides the gap. Track gaps and reconcile them instead.
 - **Batch size sets the replay window.** Committing every event is simplest and slowest. Committing every 500 is faster but replays up to 500 events after a crash. That is fine when the processed-events table makes replays harmless.
 
-**Go deeper:** the [reliability and consistency](../../../../01_Concept_Tutorials/AI_System_Design_Course/07_reliability_consistency/02_learn_and_design.md) stage of the Staff AI System Design course covers a result and an outbox row in one transaction, and why a watermark must not skip a gap.
+**Go deeper:** the [reliability and consistency](../../../ai-system-design/staff-ai-system-design/reliability-consistency/reliability-consistency-learn-and-design.md) stage of the Staff AI System Design course covers a result and an outbox row in one transaction, and why a watermark must not skip a gap.
 
 The audit log answers a different question: why does this CRM record hold this value? Each row names the source event, the version, the run and the decision, including "rejected as stale". At Wendover, one query over such rows would have shown the retried event and when it was applied.
 
