@@ -263,8 +263,8 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 </tbody>
 </table></div>
 <p>An actual worker that lives longer than its lease needs a bounded heartbeat/renewal policy. This slice instead rejects expired completions and uses explicit logical-clock experiments. A shorter lease can improve recovery time but can create false takeovers during pauses. The epoch protects state writes, not duplicate billing.</p>
-<p>Run the runnable tests from the directory containing <code>10_AI_System_Design/</code>:</p>
-<pre><code class="language-bash">python3 10_AI_System_Design/stages/02-distributed-execution/labs/test_jobs.py
+<p>Run the runnable tests from the directory containing <code>courses/staff-ai-system-design/</code>:</p>
+<pre><code class="language-bash">python3 courses/staff-ai-system-design/stages/02-distributed-execution/labs/test_jobs.py
 </code></pre>
 <p>The tests create a temporary database, instantiate/recreate worker stores, race two claimers, expire a lease, attempt a stale completion, record an external start, exhaust safe retries, enforce a deadline, and reject an unapproved tool. They exercise real SQLite commits with a simulated clock. They do not start an HTTP job endpoint or run a network broker. Inspect <a href="labs/jobs.py">jobs.py</a>, change a lease/deadline, and explain which test should fail before rerunning it.</p>
 <h3 id="checkpoint-2-lease-expiry-is-not-proof-of-failure">Checkpoint 2: Lease Expiry Is Not Proof of Failure</h3>

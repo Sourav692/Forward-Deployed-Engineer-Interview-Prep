@@ -348,13 +348,13 @@ The [Python API](labs/mvp.py) uses standard-library HTTP and SQLite. The model a
 Run from the repository root, with Python 3.10 or newer and SQLite support:
 
 ```bash
-python3 10_AI_System_Design/stages/01-mvp/labs/test_mvp.py
+python3 courses/staff-ai-system-design/stages/01-mvp/labs/test_mvp.py
 ```
 
 In a separate terminal, use a fresh disposable database path:
 
 ```bash
-python3 10_AI_System_Design/stages/01-mvp/labs/mvp.py --database /tmp/stage1-demo.sqlite --port 8767
+python3 courses/staff-ai-system-design/stages/01-mvp/labs/mvp.py --database /tmp/stage1-demo.sqlite --port 8767
 ```
 
 Send one request:
@@ -469,7 +469,7 @@ Unresolved pre-pilot questions include real identity/provider contracts, durable
 
 #### Complete Stage Package
 
-Distribute the whole Stage 1 package, not the two guides alone. The archive `10_AI_System_Design/dist/stage-01-mvp.zip` preserves the `10_AI_System_Design/` root, including this guide’s labs/tests, plan/state, validation, font licences, curriculum/coverage records, current architecture, and ADR-001. Extract it into an empty directory and run the documented Python test command from that directory. The HTML needs no server, build, model key, or network.
+Distribute the whole Stage 1 package, not the two guides alone. The archive `courses/staff-ai-system-design/dist/stage-01-mvp.zip` preserves the `10_AI_System_Design/` root, including this guide’s labs/tests, plan/state, validation, font licences, curriculum/coverage records, current architecture, and ADR-001. Extract it into an empty directory and run the documented Python test command from that directory. The HTML needs no server, build, model key, or network.
 
 The package excludes caches, render captures, databases, credentials, and the archive itself. See [validation](validation.md) for clean-extraction checks and untested production boundaries. Do not treat presence of a file or a passed fixture test as learner completion.
 

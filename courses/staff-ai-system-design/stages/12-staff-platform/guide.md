@@ -278,8 +278,8 @@ Inputs read: migration hours, shared hours a month, overlap months, horizon mont
 Run from repository root with Python 3.10+ and Node:
 
 ```sh
-python3 10_AI_System_Design/stages/12-staff-platform/labs/test_platform.py
-node 10_AI_System_Design/tools/test_simulator.cjs 10_AI_System_Design/stages/12-staff-platform
+python3 courses/staff-ai-system-design/stages/12-staff-platform/labs/test_platform.py
+node courses/staff-ai-system-design/tools/test_simulator.cjs courses/staff-ai-system-design/stages/12-staff-platform
 ```
 
 The SQLite controller stands in for the regional migration controller's change records and one cell's route record. It has no signatures, pull loop or staleness timer. It persists proposal identity and appends shadow reports bound to the route and generation they were compared against. It rejects side-effectful comparison, applies a fixed sample and mismatch floor, and changes route plus generation atomically with a history row. `apply()` stands in for a pulled, signed generation: it needs current eligibility and refuses any generation not above the current one. Rollback needs actor and reason and writes generation N+2 carrying the previous route, so a later attempt to apply N+1 is refused. It also clears the previous pointer, so a rollback cannot itself be rolled back; going forward again needs a fresh, gated change. `inspect()` reports the change's state and the cell's route separately: after a rollback the change still reads `cutover`, while route and generation show what the cell serves. Fourteen tests cover durable restart, lost acknowledgement, stale generation, stale evidence, mismatch retention, history, inspection after revocation, policy blockers, cross-tenant lookup, rollback eligibility, refusal of a rolled-back generation and injected pre-commit failure. Eligibility booleans stand in for trusted evaluation. The controller never migrates a result row or executes a customer request.

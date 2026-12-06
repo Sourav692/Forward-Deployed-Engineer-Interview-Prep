@@ -265,7 +265,7 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 </tbody>
 </table></div>
 <p>The experiment does not verify actual corporate token signatures, source polling or network routes. It demonstrates independent gates. The runnable exercise checks additional signature/scope behaviour using the explicitly public signed-envelope fixture.</p>
-<pre><code class="language-bash">python3 10_AI_System_Design/stages/06-enterprise-security/labs/test_security.py
+<pre><code class="language-bash">python3 courses/staff-ai-system-design/stages/06-enterprise-security/labs/test_security.py
 </code></pre>
 <p><a href="labs/security.py">security.py</a> reuses the actual Stage 3 Knowledge store. Ten tests verify header spoof resistance, signature tampering, issuer/audience/expiry/not-before, rotation/retirement, cross-tenant citation resolution, document revocation, membership age/epoch, worker capability bounds, audit failure/redaction and scoped egress references. The audit contains protected source IDs and decision metadata, never bearer tokens or passage bodies.</p>
 <p>For D3 practice, change one boundary at a time: retire a fixture key, change the audience, revoke a document, advance membership age, and fail the audit insert. Predict whether denial occurs before any context leaves trusted code. Then design a real deployment test plan for key discovery, mTLS service identities, restricted egress and privileged tenant operations. Those integrations are not silently considered complete because local tests pass.</p>

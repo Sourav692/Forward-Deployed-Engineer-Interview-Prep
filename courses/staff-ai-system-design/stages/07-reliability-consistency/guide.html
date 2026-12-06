@@ -353,7 +353,7 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 </tbody>
 </table></div>
 <p>Lag zero stands for a proven minimum version in this toy model, not a real method of measuring replication freshness from wall time alone. The read decision is a data leg; protected disclosure still requires Stage 6's current access and audit gates. A primary authority outage denies protected access even when historical bytes exist elsewhere.</p>
-<pre><code class="language-bash">python3 10_AI_System_Design/stages/07-reliability-consistency/labs/test_reliability.py
+<pre><code class="language-bash">python3 courses/staff-ai-system-design/stages/07-reliability-consistency/labs/test_reliability.py
 </code></pre>
 <p><a href="labs/reliability.py">reliability.py</a> creates separate primary/projection files, explicit event delivery and a logical breaker. Twelve tests cover rollback/outbox atomicity, lost acknowledgement/replay, payload conflict/tenant scope, lag fallback, duplicate and out-of-order projection, unavailable authority/fallback, durable object recreation, breaker opening/recovery, failed probe and concurrent probe limits. No hosted model runs. The saved result is a provided fixture, so no test should be described as exactly-once provider generation.</p>
 <p>For D3 practice, fail before commit, after commit and between delivery/apply acknowledgement. Preserve the same operation key and inspect result/outbox/projection separately. Introduce a missing sequence and show why manual watermark advancement is unsafe. Then write a deployment experiment for actual database promotion, backup restore and provider reconciliation; those are still missing evidence.</p>

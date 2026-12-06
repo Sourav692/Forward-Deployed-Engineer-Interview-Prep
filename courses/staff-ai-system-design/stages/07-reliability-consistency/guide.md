@@ -189,7 +189,7 @@ Open the [consistency/deadline experiment](guide.html#lab). Choose saved history
 Lag zero stands for a proven minimum version in this toy model, not a real method of measuring replication freshness from wall time alone. The read decision is a data leg; protected disclosure still requires Stage 6's current access and audit gates. A primary authority outage denies protected access even when historical bytes exist elsewhere.
 
 ```bash
-python3 10_AI_System_Design/stages/07-reliability-consistency/labs/test_reliability.py
+python3 courses/staff-ai-system-design/stages/07-reliability-consistency/labs/test_reliability.py
 ```
 
 [reliability.py](labs/reliability.py) creates separate primary/projection files, explicit event delivery and a logical breaker. Twelve tests cover rollback/outbox atomicity, lost acknowledgement/replay, payload conflict/tenant scope, lag fallback, duplicate and out-of-order projection, unavailable authority/fallback, durable object recreation, breaker opening/recovery, failed probe and concurrent probe limits. No hosted model runs. The saved result is a provided fixture, so no test should be described as exactly-once provider generation.

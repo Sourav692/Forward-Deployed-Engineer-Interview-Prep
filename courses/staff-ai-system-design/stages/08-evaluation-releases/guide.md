@@ -176,7 +176,7 @@ Open the [release experiment](guide.html#lab). Select good, wrong-rule, known-le
 The experiment computes deterministic arithmetic only. It does not query an LLM judge, send traffic, approve a production release or update the actual fixture controller's gate policy. Its outputs remain readable as static cases without JavaScript.
 
 ```bash
-python3 10_AI_System_Design/stages/08-evaluation-releases/labs/test_releases.py
+python3 courses/staff-ai-system-design/stages/08-evaluation-releases/labs/test_releases.py
 ```
 
 [evaluation.py](labs/evaluation.py) loads the JSON cases, validates coverage/metrics, scores the rubric and binds a report to versions. [releases.py](labs/releases.py) reuses Stage 7's transaction helper for approval and a generation-checked pointer. Fourteen tests cover good/sliced scoring, quality/safety/latency/cost, missing/duplicate/invalid data, dataset/report binding, stale CAS, eligible sticky cohorts, rollback with an actual Stage 7 saved result, shadow policy, telemetry redaction, refusal labels hiding answer text, weakened gate settings and withdrawing a later canary without reverting the current stable bundle.

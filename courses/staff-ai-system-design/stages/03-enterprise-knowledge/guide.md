@@ -169,7 +169,7 @@ Open the [policy/version experiment](guide.html#lab). Two controls vary identity
 Run the Python tests from the workspace’s parent directory:
 
 ```bash
-python3 10_AI_System_Design/stages/03-enterprise-knowledge/labs/test_knowledge.py
+python3 courses/staff-ai-system-design/stages/03-enterprise-knowledge/labs/test_knowledge.py
 ```
 
 [knowledge.py](labs/knowledge.py) uses a real SQLite FTS5 index and immutable/current metadata tables. Tests cover relevant scoped results, duplicate publication, content replacement, tombstone ordering, revocation between search/context, forged/stale hits, orphan publication failure, immutable-version conflict, and query syntax. A pipeline test also uses Stage 2’s durable job store to claim and complete an ingestion event. Python must include SQLite FTS5 and JSON functions; a missing extension is a prerequisite failure, not permission to silently substitute an untested search engine.

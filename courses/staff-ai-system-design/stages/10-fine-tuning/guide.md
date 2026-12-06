@@ -158,8 +158,8 @@ Open the [offline lab](guide.html#lab). Change schema passes (0–200 cases), sa
 Run from the repository root with Python 3.10+ and Node:
 
 ```sh
-python3 10_AI_System_Design/stages/10-fine-tuning/labs/test_lifecycle.py
-node 10_AI_System_Design/tools/test_simulator.cjs 10_AI_System_Design/stages/10-fine-tuning
+python3 courses/staff-ai-system-design/stages/10-fine-tuning/labs/test_lifecycle.py
+node courses/staff-ai-system-design/tools/test_simulator.cjs courses/staff-ai-system-design/stages/10-fine-tuning
 ```
 
 The executable slice freezes example metadata, rejects supplier-group split leakage, scopes job keys, records monotonically increasing checkpoints, binds trusted reports, and checks role and release generation. It uses in-memory records and supplied counts. It does not call the Stage 8 release controller or Stage 9 gateway; those contracts are retained as production integration requirements, not tested composition.

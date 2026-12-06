@@ -2,7 +2,7 @@
 
 Run from repository root:
 python3 10_AI_System_Design/stages/01-mvp/labs/verify_package.py \
-    10_AI_System_Design/dist/stage-01-mvp.zip
+    courses/staff-ai-system-design/dist/stage-01-mvp.zip
 """
 
 import argparse

@@ -299,8 +299,8 @@ Open the [offline lab](guide.html#lab). Four controls change the gap at isolatio
 Run with Python 3.10+ and Node from repository root:
 
 ```sh
-python3 10_AI_System_Design/stages/11-multi-region/labs/test_regions.py
-node 10_AI_System_Design/tools/test_simulator.cjs 10_AI_System_Design/stages/11-multi-region
+python3 courses/staff-ai-system-design/stages/11-multi-region/labs/test_regions.py
+node courses/staff-ai-system-design/tools/test_simulator.cjs courses/staff-ai-system-design/stages/11-multi-region
 ```
 
 Fault task: in `labs/regions.py`, set a withdrawn approval, missing audit, lost quorum, the failed region as destination, or a 41-second gap in `Recovery`, and expect one named blocking reason. A 600-second restore gives no blocking reason, only `meets_rto` false. No real routing changes occur. These are independent design slices; they do not compose earlier runtime fixtures into a deployed multi-region service.

@@ -170,7 +170,7 @@ Open the [identity/freshness experiment](guide.html#lab). One control selects va
 The experiment does not verify actual corporate token signatures, source polling or network routes. It demonstrates independent gates. The runnable exercise checks additional signature/scope behaviour using the explicitly public signed-envelope fixture.
 
 ```bash
-python3 10_AI_System_Design/stages/06-enterprise-security/labs/test_security.py
+python3 courses/staff-ai-system-design/stages/06-enterprise-security/labs/test_security.py
 ```
 
 [security.py](labs/security.py) reuses the actual Stage 3 Knowledge store. Ten tests verify header spoof resistance, signature tampering, issuer/audience/expiry/not-before, rotation/retirement, cross-tenant citation resolution, document revocation, membership age/epoch, worker capability bounds, audit failure/redaction and scoped egress references. The audit contains protected source IDs and decision metadata, never bearer tokens or passage bodies.

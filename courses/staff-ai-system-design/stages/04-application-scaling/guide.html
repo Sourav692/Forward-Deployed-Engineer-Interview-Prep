@@ -282,7 +282,7 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 </table></div>
 <p>“Unserved offered rate” is <code>max(0, offered − planned capacity)</code>. It is a fluid demand shortfall, not a simulated latency percentile or an implemented rejection count. If all excess were queued indefinitely, that rate would grow backlog until a finite limit intervenes. Do not present the model as a production load test.</p>
 <p>Run the Python tests:</p>
-<pre><code class="language-bash">python3 10_AI_System_Design/stages/04-application-scaling/labs/test_scaling.py
+<pre><code class="language-bash">python3 courses/staff-ai-system-design/stages/04-application-scaling/labs/test_scaling.py
 </code></pre>
 <p><a href="labs/scaling.py">scaling.py</a> adds bounded cache behaviour and independent capacity arithmetic. Tests instantiate the actual Stage 1 application against a shared SQLite file to verify cross-replica history and key replay, then use the actual Stage 3 store to test warm policy checks, update/delete/revocation, tenant key separation, TTL/eviction/cache outage, and bottleneck boundaries. These are integration/invariant tests across local objects, not a benchmark or managed-database migration test.</p>
 <p>For D3 practice, instrument offered versus completed requests and dependency time under a controlled local load without paid model calls. Predict the limiting budget before the run. Replace a warm replica with a cold one and record misses/DB calls; distinguish a measured result from this worksheet’s assumed capacity. For D2 caching, explain which property comes from the key, the live gate, TTL, and eviction separately.</p>

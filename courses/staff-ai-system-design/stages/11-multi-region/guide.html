@@ -569,8 +569,8 @@ No. With 1 of 3 votes it cannot obtain a lease or read current policy. From EU-s
 </tbody>
 </table></div>
 <p>Run with Python 3.10+ and Node from repository root:</p>
-<pre><code class="language-sh">python3 10_AI_System_Design/stages/11-multi-region/labs/test_regions.py
-node 10_AI_System_Design/tools/test_simulator.cjs 10_AI_System_Design/stages/11-multi-region
+<pre><code class="language-sh">python3 courses/staff-ai-system-design/stages/11-multi-region/labs/test_regions.py
+node courses/staff-ai-system-design/tools/test_simulator.cjs courses/staff-ai-system-design/stages/11-multi-region
 </code></pre>
 <p>Fault task: in <code>labs/regions.py</code>, set a withdrawn approval, missing audit, lost quorum, the failed region as destination, or a 41-second gap in <code>Recovery</code>, and expect one named blocking reason. A 600-second restore gives no blocking reason, only <code>meets_rto</code> false. No real routing changes occur. These are independent design slices; they do not compose earlier runtime fixtures into a deployed multi-region service.</p>
 <h3 id="checkpoint-2-failover-lost-the-operation-row">Checkpoint 2: Failover Lost the Operation Row</h3>

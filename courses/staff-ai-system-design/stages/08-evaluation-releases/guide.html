@@ -293,7 +293,7 @@ select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid va
 </tbody>
 </table></div>
 <p>The experiment computes deterministic arithmetic only. It does not query an LLM judge, send traffic, approve a production release or update the actual fixture controller's gate policy. Its outputs remain readable as static cases without JavaScript.</p>
-<pre><code class="language-bash">python3 10_AI_System_Design/stages/08-evaluation-releases/labs/test_releases.py
+<pre><code class="language-bash">python3 courses/staff-ai-system-design/stages/08-evaluation-releases/labs/test_releases.py
 </code></pre>
 <p><a href="labs/evaluation.py">evaluation.py</a> loads the JSON cases, validates coverage/metrics, scores the rubric and binds a report to versions. <a href="labs/releases.py">releases.py</a> reuses Stage 7's transaction helper for approval and a generation-checked pointer. Fourteen tests cover good/sliced scoring, quality/safety/latency/cost, missing/duplicate/invalid data, dataset/report binding, stale CAS, eligible sticky cohorts, rollback with an actual Stage 7 saved result, shadow policy, telemetry redaction, refusal labels hiding answer text, weakened gate settings and withdrawing a later canary without reverting the current stable bundle.</p>
 <p>For D3 practice, add a new labelled refusal or retrieval case and observe the dataset digest change. An old report must not approve the changed bundle. Then stage two conflicting promotion commands and explain which succeeds. Inspect the stored result before/after rollback: it must keep its original ID and answer rather than being regenerated to match the new route.</p>

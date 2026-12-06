@@ -163,10 +163,10 @@ Open the [lease experiment](guide.html#lab). Its two controls are the lease inte
 
 An actual worker that lives longer than its lease needs a bounded heartbeat/renewal policy. This slice instead rejects expired completions and uses explicit logical-clock experiments. A shorter lease can improve recovery time but can create false takeovers during pauses. The epoch protects state writes, not duplicate billing.
 
-Run the runnable tests from the directory containing `10_AI_System_Design/`:
+Run the runnable tests from the directory containing `courses/staff-ai-system-design/`:
 
 ```bash
-python3 10_AI_System_Design/stages/02-distributed-execution/labs/test_jobs.py
+python3 courses/staff-ai-system-design/stages/02-distributed-execution/labs/test_jobs.py
 ```
 
 The tests create a temporary database, instantiate/recreate worker stores, race two claimers, expire a lease, attempt a stale completion, record an external start, exhaust safe retries, enforce a deadline, and reject an unapproved tool. They exercise real SQLite commits with a simulated clock. They do not start an HTTP job endpoint or run a network broker. Inspect [jobs.py](labs/jobs.py), change a lease/deadline, and explain which test should fail before rerunning it.

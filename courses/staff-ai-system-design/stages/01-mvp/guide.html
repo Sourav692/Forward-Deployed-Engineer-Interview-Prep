@@ -577,10 +577,10 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <h4 id="build-and-debug-the-representative-slice">Build and Debug the Representative Slice</h4>
 <p>The <a href="labs/mvp.py">Python API</a> uses standard-library HTTP and SQLite. The model and identity integrations are fixtures, while the HTTP requests and database commits are real. Read the adapter’s interface, request state transitions, and scoped queries before running it. Public fixture tokens authenticate local test identities only. Do not expose this server or treat it as a production identity stack.</p>
 <p>Run from the repository root, with Python 3.10 or newer and SQLite support:</p>
-<pre><code class="language-bash">python3 10_AI_System_Design/stages/01-mvp/labs/test_mvp.py
+<pre><code class="language-bash">python3 courses/staff-ai-system-design/stages/01-mvp/labs/test_mvp.py
 </code></pre>
 <p>In a separate terminal, use a fresh disposable database path:</p>
-<pre><code class="language-bash">python3 10_AI_System_Design/stages/01-mvp/labs/mvp.py --database /tmp/stage1-demo.sqlite --port 8767
+<pre><code class="language-bash">python3 courses/staff-ai-system-design/stages/01-mvp/labs/mvp.py --database /tmp/stage1-demo.sqlite --port 8767
 </code></pre>
 <p>Send one request:</p>
 <pre><code class="language-bash">curl -i http://127.0.0.1:8767/requests \
@@ -688,7 +688,7 @@ CREATE INDEX history_scope ON requests(tenant_id, user_id, created_at DESC);
 <p>Keep the request schema, scoped history, adapter interface, no-automatic-retry rule, and commit-before-success contract. A future Stage 2 starts when document processing or another long task blocks interactive requests or must survive a worker crash. It can introduce durable jobs with a migration decision. No Stage 2 artifacts are generated here.</p>
 <p>Unresolved pre-pilot questions include real identity/provider contracts, durable hosting, retention and backup deletion, a recovery policy for uncertain rows, measured load/latency, and cost/quota values. Keep these visible rather than marking the platform production-ready.</p>
 <h4 id="complete-stage-package">Complete Stage Package</h4>
-<p>Distribute the whole Stage 1 package, not the two guides alone. The archive <code>10_AI_System_Design/dist/stage-01-mvp.zip</code> preserves the <code>10_AI_System_Design/</code> root, including this guide’s labs/tests, plan/state, validation, font licences, curriculum/coverage records, current architecture, and ADR-001. Extract it into an empty directory and run the documented Python test command from that directory. The HTML needs no server, build, model key, or network.</p>
+<p>Distribute the whole Stage 1 package, not the two guides alone. The archive <code>courses/staff-ai-system-design/dist/stage-01-mvp.zip</code> preserves the <code>10_AI_System_Design/</code> root, including this guide’s labs/tests, plan/state, validation, font licences, curriculum/coverage records, current architecture, and ADR-001. Extract it into an empty directory and run the documented Python test command from that directory. The HTML needs no server, build, model key, or network.</p>
 <p>The package excludes caches, render captures, databases, credentials, and the archive itself. See <a href="validation.md">validation</a> for clean-extraction checks and untested production boundaries. Do not treat presence of a file or a passed fixture test as learner completion.</p>
 <h3 id="14-self-test-and-recall">14. Self-Test and Recall</h3>
 <ol>

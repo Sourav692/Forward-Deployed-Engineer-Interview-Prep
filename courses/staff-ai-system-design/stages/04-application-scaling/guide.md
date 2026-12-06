@@ -173,7 +173,7 @@ Open the [capacity experiment](guide.html#lab). Adjust replicas (1–8), passage
 Run the Python tests:
 
 ```bash
-python3 10_AI_System_Design/stages/04-application-scaling/labs/test_scaling.py
+python3 courses/staff-ai-system-design/stages/04-application-scaling/labs/test_scaling.py
 ```
 
 [scaling.py](labs/scaling.py) adds bounded cache behaviour and independent capacity arithmetic. Tests instantiate the actual Stage 1 application against a shared SQLite file to verify cross-replica history and key replay, then use the actual Stage 3 store to test warm policy checks, update/delete/revocation, tenant key separation, TTL/eviction/cache outage, and bottleneck boundaries. These are integration/invariant tests across local objects, not a benchmark or managed-database migration test.

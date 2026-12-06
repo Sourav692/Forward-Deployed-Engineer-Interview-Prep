@@ -247,8 +247,8 @@ No. The known safety violation blocks the gate independently of aggregate qualit
 </tbody>
 </table></div>
 <p>Run from the repository root with Python 3.10+ and Node:</p>
-<pre><code class="language-sh">python3 10_AI_System_Design/stages/10-fine-tuning/labs/test_lifecycle.py
-node 10_AI_System_Design/tools/test_simulator.cjs 10_AI_System_Design/stages/10-fine-tuning
+<pre><code class="language-sh">python3 courses/staff-ai-system-design/stages/10-fine-tuning/labs/test_lifecycle.py
+node courses/staff-ai-system-design/tools/test_simulator.cjs courses/staff-ai-system-design/stages/10-fine-tuning
 </code></pre>
 <p>The executable slice freezes example metadata, rejects supplier-group split leakage, scopes job keys, records monotonically increasing checkpoints, binds trusted reports, and checks role and release generation. It uses in-memory records and supplied counts. It does not call the Stage 8 release controller or Stage 9 gateway; those contracts are retained as production integration requirements, not tested composition.</p>
 <p>Inject a safety failure, then attempt approval. Expect a false gate result, a <code>quality gate blocked</code> error, and an unchanged live pointer. Inject a report for another artifact and expect <code>report identity mismatch</code> before approval. A trainer role cannot approve. A stale generation cannot overwrite a newer pointer. In production, alert on blocked promotion count, orphan checkpoint age, spend against budget, invalid lineage, and job queue age; separate configuration errors from genuine model regressions.</p>

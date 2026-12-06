@@ -191,10 +191,10 @@ Default inputs are A=30, B=6, C=6, three slots, no retry copies, four-second dea
 
 ### Implement the Guard, Then Break Its Boundaries
 
-Run from the directory containing `10_AI_System_Design/`:
+Run from the directory containing `courses/staff-ai-system-design/`:
 
 ```bash
-python3 10_AI_System_Design/stages/05-overload-fairness/labs/test_overload.py
+python3 courses/staff-ai-system-design/stages/05-overload-fairness/labs/test_overload.py
 ```
 
 [admission.py](labs/admission.py) uses real SQLite transactions for shared fixture reservations, request/token buckets, per-tenant request buckets, and concurrency. [scheduler.py](labs/scheduler.py) independently computes finite-burst queues and service shares. Tests race concurrent reservation callers, separate request and token limits, refill logical buckets, reject conflicting/replayed keys, retain unknown slots, reject expired work, isolate a noisy tenant, compare four policies, exercise deadlines/empty queues/retry amplification, and integrate a grant with Stage 2’s actual durable worker store.

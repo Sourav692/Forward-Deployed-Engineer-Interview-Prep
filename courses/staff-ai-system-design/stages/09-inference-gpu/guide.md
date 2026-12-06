@@ -195,7 +195,7 @@ Open the [single-device memory experiment](guide.html#lab). Four controls vary t
 A “within” decision means only that this arithmetic sum is below the entered capacity. It is not ready-for-production status, a token-rate prediction, a quality check or proof of memory isolation. The static table remains useful without JavaScript.
 
 ```bash
-python3 10_AI_System_Design/stages/09-inference-gpu/labs/test_inference.py
+python3 courses/staff-ai-system-design/stages/09-inference-gpu/labs/test_inference.py
 ```
 
 [inference.py](labs/inference.py) independently computes memory. [gateway.py](labs/gateway.py) composes actual prior Security, Gate and Releases fixtures plus a durable operation table. Twelve tests check approved dispatch, readiness/private constraints, registry/provider denial, context/output bounds, quota before transport, unknown replay without retry, original bundle preservation across release changes, current revocation on saved replay, input conflicts, memory arithmetic, final-write failure without completed acknowledgement or a second call, and partial revocation of original multi-source evidence.
