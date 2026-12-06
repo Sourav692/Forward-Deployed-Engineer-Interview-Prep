@@ -162,6 +162,8 @@ function resolveHref(href, fromFile) {
  */
 export function rewriteLinks(text, oldFile, newFile, mapPath, isMarkdown = true) {
   return mapLinks(text, isMarkdown, (href) => {
+    // A script's template literal (`href="${url}"`) is not a path: leave it alone.
+    if (href.includes('${')) return null
     const hit = resolveHref(href, oldFile)
     if (!hit) return null
     const moved = mapPath(hit.target)
@@ -501,6 +503,7 @@ function selfTest() {
   // Left alone: absolute URLs, site paths, anchors, code.
   for (const keep of ['[u](https://example.com/y.md)', '[p](/learn/x)', '[h](#top)', '`[y](y.md)`', '```\n[y](y.md)\n```']) assert.equal(fromX(keep), keep)
   // Leftover files: beside an area's sources, and beside none.
+  assert.equal(rewriteLinks('<a href="${u}">', 'a/x.html', 'b/c/x.html', () => null, false), '<a href="${u}">')
   assert.deepEqual(leftoverHome('07_Last_Day_Revision/README.md', 'interview'), ['archive/retired-sources/07_Last_Day_Revision/README.md', 'interview', 'old folder file, archived'])
   assert.deepEqual(leftoverHome('00_Start_Here/CASE_STUDY_INDEX.xlsx', null), ['archive/00_Start_Here/CASE_STUDY_INDEX.xlsx', 'company-prep', 'unlisted file, archived'])
   // A stub README alone in an emptied folder stays put; beside other files it is archived.

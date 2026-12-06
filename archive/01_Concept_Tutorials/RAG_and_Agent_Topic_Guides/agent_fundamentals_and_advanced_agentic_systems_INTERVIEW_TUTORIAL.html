@@ -838,7 +838,7 @@ function qaHtml(id, q, a, srcHtml, role){
 }
 
 $("#top10-list").innerHTML = TOP10.map((t,i)=>qaHtml(`top10-${i}`, t.q, t.a,
-  `<span class="qa-src">Source: <a href="../../../01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/${t.url}" target="_blank" rel="noopener">${esc(t.src)}</a></span>`)).join("");
+  `<span class="qa-src">Source: <a href="${t.url}" target="_blank" rel="noopener">${esc(t.src)}</a></span>`)).join("");
 
 // role tracks
 const trackOrder=["applied","agentic","fde"];
