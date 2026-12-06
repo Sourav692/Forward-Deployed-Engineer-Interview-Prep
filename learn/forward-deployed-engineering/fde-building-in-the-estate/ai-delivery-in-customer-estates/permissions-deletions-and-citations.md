@@ -94,7 +94,7 @@ Hallam's staff search for procedure codes such as `HC-4471` and drug names as of
 - **Check the tokeniser.** Many tokenisers split `HC-4471` into `HC` and `4471`. Index codes as single tokens in a dedicated field.
 - **Measure on real queries.** Pull 200 searches from logs, label the right document, and compare keyword, vector and hybrid on them.
 
-See [dense, sparse and hybrid retrieval](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/02_dense_sparse_hybrid_retrieval_with_bm25_and_ensembleretriever.md) for the mechanics.
+See [dense, sparse and hybrid retrieval](../../../ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/dense-sparse-hybrid-retrieval-with-bm25-and-ensembleretriever.md) for the mechanics.
 
 ## Citations and declining to answer
 
@@ -105,7 +105,7 @@ A **citation** ties a claim in the answer to a passage the user can open. Make i
 - **Link to the source**, using the chunk reference. The user lands on the right page or row.
 - **Decline when unsupported.** If no passage supports an answer, say so and say what is missing, such as "No current protocol covers this. The nearest is HC-4472, which applies to adults."
 
-A decline is a correct answer when the documents do not hold one. Count declines in evaluation and review a sample. A sudden rise usually means an ingestion or permission fault, not a model fault. See [answers with sources and per-claim citations](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/02_answers_with_sources_and_per_claim_citations.md).
+A decline is a correct answer when the documents do not hold one. Count declines in evaluation and review a sample. A sudden rise usually means an ingestion or permission fault, not a model fault. See [answers with sources and per-claim citations](../../../ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/answers-with-sources-and-per-claim-citations.md).
 
 ## Limits of this lesson
 
@@ -123,7 +123,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Vector search matches meaning, and codes have little. Add keyword search and merge the two, or detect code-like queries with a pattern and run an exact match first. Check the tokeniser does not split codes, and index them in their own field. Measure on 200 real logged searches before and after.
 - **Trade-off:** Hybrid search adds latency and an index to maintain. Pure vector search fails every exact lookup.
 - **Follow-up to expect:** "Codes have typos." Allow a small edit distance on the code field and show near matches labelled as such.
-- **Go deeper:** [Dense, sparse and hybrid retrieval](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/02_dense_sparse_hybrid_retrieval_with_bm25_and_ensembleretriever.md).
+- **Go deeper:** [Dense, sparse and hybrid retrieval](../../../ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/dense-sparse-hybrid-retrieval-with-bm25-and-ensembleretriever.md).
 
 </details>
 

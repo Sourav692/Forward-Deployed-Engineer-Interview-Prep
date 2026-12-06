@@ -137,7 +137,7 @@ Retrieval quality is bounded by source quality. Plan time for:
 - showing sources
 - testing search
 
-If nobody owns updates, the system drifts out of date without anyone noticing. That is how Lantern's learners ended up reading stale course material. For the retrieval side in depth, see [evaluating retrieval and generation separately](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/05_Evaluating_Retrieval_and_Generation_Separately.md).
+If nobody owns updates, the system drifts out of date without anyone noticing. That is how Lantern's learners ended up reading stale course material. For the retrieval side in depth, see [evaluating retrieval and generation separately](../../../../archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/05_Evaluating_Retrieval_and_Generation_Separately.md).
 
 ## Write the tests before the pilot
 
@@ -248,7 +248,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. The repository's scoping guide, *Scoping an FDE Project: Complete Guide*, Module 2 "Figure Out What You Are Really Building" (Topics 2.1 to 2.3) and Module 3 Topic 3.1 "Estimate AI as a product, not a single API call", summarised in our own words. The guide is itself based on the fdehandbook.com "Scope a Project" course.
 2. The site's [stakeholder and workflow maps](../customer-discovery/stakeholder-and-workflow-maps.md) lesson, for tracing real workflows and their exceptions.
 3. The site's [golden sets and sample size](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size.md) lesson, for building the test set.
-4. The site's [evaluating retrieval and generation separately](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/05_Evaluating_Retrieval_and_Generation_Separately.md) lesson, for testing document lookup.
+4. The site's [evaluating retrieval and generation separately](../../../../archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/05_Evaluating_Retrieval_and_Generation_Separately.md) lesson, for testing document lookup.
 
 ## Key takeaways
 

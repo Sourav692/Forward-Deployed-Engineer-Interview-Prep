@@ -36,7 +36,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: one question through two providers",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/exercise.md"
+          "source": "learn/ai-engineering/ai-engineering-foundations/exercise.md"
         }
       }
     ]
@@ -72,7 +72,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: one triage task, three prompts, two models",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/exercise.md"
+          "source": "learn/ai-engineering/prompt-and-context-engineering/exercise.md"
         }
       }
     ]
@@ -110,7 +110,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: from a chain to a graph with an approval gate",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/exercise.md"
+          "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/exercise.md"
         }
       }
     ]
@@ -152,7 +152,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: a measured baseline and two chunkings",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/exercise.md"
+          "source": "learn/ai-engineering/llm-and-retrieval/exercise.md"
         }
       }
     ]
@@ -194,7 +194,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: fix the failing questions, then cite every claim",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/exercise.md"
+          "source": "learn/ai-engineering/retrieval-quality-engineering/exercise.md"
         }
       }
     ]
@@ -231,7 +231,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: one task as a workflow and as a ReAct agent",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/exercise.md"
+          "source": "learn/ai-engineering/agentic-systems/exercise.md"
         }
       }
     ]
@@ -268,7 +268,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: a developer, a tester and a gate",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/exercise.md"
+          "source": "learn/ai-engineering/advanced-agents/exercise.md"
         }
       }
     ]
@@ -307,7 +307,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: a relevance grader and a web fallback",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/exercise.md"
+          "source": "learn/ai-engineering/agentic-and-self-correcting-rag/exercise.md"
         }
       }
     ]
@@ -343,7 +343,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: memory that survives a new thread",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/exercise.md"
+          "source": "learn/ai-engineering/memory-and-multi-agent-rag/exercise.md"
         }
       }
     ]
@@ -380,7 +380,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: one agent or a supervisor and two workers",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/exercise.md"
+          "source": "learn/ai-engineering/multi-agent-systems/exercise.md"
         }
       }
     ]
@@ -418,7 +418,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: the course retriever as an MCP server",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/exercise.md"
+          "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/exercise.md"
         }
       }
     ]
@@ -454,7 +454,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: a summary tree against flat retrieval",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/exercise.md"
+          "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/exercise.md"
         }
       }
     ]
@@ -489,7 +489,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: a LoRA adapter against the RAG baseline",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/exercise.md"
+          "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/exercise.md"
         }
       }
     ]
@@ -523,7 +523,7 @@ export const RAG_TRACKS: CurriculumTrack[] = [
         "exercisePage": {
           "slug": "exercise",
           "title": "Exercise: choose an architecture for the support assistant",
-          "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p14_architecture_decisions/exercise.md"
+          "source": "learn/ai-engineering/architecture-synthesis-and-capstone/exercise.md"
         }
       }
     ]
@@ -2068,7 +2068,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "python-and-data-toolkit-refresher-overview",
     "title": "Python & Data Toolkit Refresher: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m01_python_data_refresher/00_overview.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/python-and-data-toolkit-refresher/python-and-data-toolkit-refresher-overview.md",
     "home": "python-and-data-toolkit-refresher",
     "kind": "sync",
     "publish": "own"
@@ -2076,7 +2076,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "numpy-pandas-and-matplotlib",
     "title": "NumPy, pandas and Matplotlib",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m01_python_data_refresher/03_numpy_pandas_and_matplotlib.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/python-and-data-toolkit-refresher/numpy-pandas-and-matplotlib.md",
     "home": "python-and-data-toolkit-refresher",
     "kind": "sync",
     "publish": "own"
@@ -2084,7 +2084,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "databases-from-python-sqlite-mysql-postgresql",
     "title": "Databases from Python: SQLite, MySQL, PostgreSQL",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m01_python_data_refresher/04_databases_from_python_sqlite_mysql_postgresql.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/python-and-data-toolkit-refresher/databases-from-python-sqlite-mysql-postgresql.md",
     "home": "python-and-data-toolkit-refresher",
     "kind": "sync",
     "publish": "own"
@@ -2092,7 +2092,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "concurrency-threads-processes-the-gil-and-asyncio-22-runnable-scripts",
     "title": "Concurrency: threads, processes, the GIL and asyncio (22 runnable scripts)",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m01_python_data_refresher/06_concurrency_threads_processes_the_gil_and_asyncio_22_runnable_scripts.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/python-and-data-toolkit-refresher/concurrency-threads-processes-the-gil-and-asyncio-22-runnable-scripts.md",
     "home": "python-and-data-toolkit-refresher",
     "kind": "sync",
     "publish": "own"
@@ -2100,7 +2100,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "python-and-data-toolkit-refresher-interview-questions",
     "title": "Python & Data Toolkit Refresher: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m01_python_data_refresher/99_interview_questions.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/python-and-data-toolkit-refresher/python-and-data-toolkit-refresher-interview-questions.md",
     "home": "python-and-data-toolkit-refresher",
     "kind": "sync",
     "publish": "own"
@@ -2108,7 +2108,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "llm-provider-apis-and-model-selection-overview",
     "title": "LLM Provider APIs & Model Selection: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/00_overview.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/llm-provider-apis-and-model-selection/llm-provider-apis-and-model-selection-overview.md",
     "home": "llm-provider-apis-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2116,7 +2116,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "calling-commercial-llm-apis-openai-and-gemini",
     "title": "Calling commercial LLM APIs: OpenAI and Gemini",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/01_calling_commercial_llm_apis_openai_and_gemini.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/llm-provider-apis-and-model-selection/calling-commercial-llm-apis-openai-and-gemini.md",
     "home": "llm-provider-apis-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2124,7 +2124,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "open-source-llms-via-hugging-face-inference-and-locally",
     "title": "Open-source LLMs via Hugging Face Inference and locally",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/02_open_source_llms_via_hugging_face_inference_and_locally.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/llm-provider-apis-and-model-selection/open-source-llms-via-hugging-face-inference-and-locally.md",
     "home": "llm-provider-apis-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2132,7 +2132,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "reasoning-vs-non-reasoning-models",
     "title": "Reasoning vs non-reasoning models",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/03_reasoning_vs_non_reasoning_models.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/llm-provider-apis-and-model-selection/reasoning-vs-non-reasoning-models.md",
     "home": "llm-provider-apis-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2140,7 +2140,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "reasoning-effort-levers-and-cost",
     "title": "Reasoning-effort levers and cost",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/04_reasoning_effort_levers_and_cost.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/llm-provider-apis-and-model-selection/reasoning-effort-levers-and-cost.md",
     "home": "llm-provider-apis-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2148,7 +2148,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "llm-provider-apis-and-model-selection-interview-questions",
     "title": "LLM Provider APIs & Model Selection: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m02_llm_apis_and_model_selection/99_interview_questions.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/llm-provider-apis-and-model-selection/llm-provider-apis-and-model-selection-interview-questions.md",
     "home": "llm-provider-apis-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2156,7 +2156,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "hugging-face-models-and-gradio-demos-overview",
     "title": "Hugging Face Models & Gradio Demos: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m03_hugging_face_models/00_overview.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/hugging-face-models-and-gradio-demos/hugging-face-models-and-gradio-demos-overview.md",
     "home": "hugging-face-models-and-gradio-demos",
     "kind": "sync",
     "publish": "own"
@@ -2164,7 +2164,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "hub-setup-datasets-and-models",
     "title": "Hub setup, datasets and models",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m03_hugging_face_models/01_hub_setup_datasets_and_models.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/hugging-face-models-and-gradio-demos/hub-setup-datasets-and-models.md",
     "home": "hugging-face-models-and-gradio-demos",
     "kind": "sync",
     "publish": "own"
@@ -2172,7 +2172,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "pipelines-tokenization-and-pretrained-models",
     "title": "Pipelines, tokenization and pretrained models",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m03_hugging_face_models/02_pipelines_tokenization_and_pretrained_models.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/hugging-face-models-and-gradio-demos/pipelines-tokenization-and-pretrained-models.md",
     "home": "hugging-face-models-and-gradio-demos",
     "kind": "sync",
     "publish": "own"
@@ -2180,7 +2180,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "building-demos-with-gradio",
     "title": "Building demos with Gradio",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m03_hugging_face_models/05_building_demos_with_gradio.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/hugging-face-models-and-gradio-demos/building-demos-with-gradio.md",
     "home": "hugging-face-models-and-gradio-demos",
     "kind": "sync",
     "publish": "own"
@@ -2188,7 +2188,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "hugging-face-models-and-gradio-demos-interview-questions",
     "title": "Hugging Face Models & Gradio Demos: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p01_ai_engineering_foundations/m03_hugging_face_models/99_interview_questions.md",
+    "source": "learn/ai-engineering/ai-engineering-foundations/hugging-face-models-and-gradio-demos/hugging-face-models-and-gradio-demos-interview-questions.md",
     "home": "hugging-face-models-and-gradio-demos",
     "kind": "sync",
     "publish": "own"
@@ -2196,7 +2196,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "prompt-engineering-patterns-overview",
     "title": "Prompt Engineering Patterns: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/00_overview.md",
+    "source": "learn/ai-engineering/prompt-and-context-engineering/prompt-engineering-patterns/prompt-engineering-patterns-overview.md",
     "home": "prompt-engineering-patterns",
     "kind": "sync",
     "publish": "own"
@@ -2204,7 +2204,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "core-prompt-patterns",
     "title": "Core prompt patterns",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/01_core_prompt_patterns.md",
+    "source": "learn/ai-engineering/prompt-and-context-engineering/prompt-engineering-patterns/core-prompt-patterns.md",
     "home": "prompt-engineering-patterns",
     "kind": "sync",
     "publish": "own"
@@ -2212,7 +2212,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "reasoning-prompts-chain-of-thought-self-consistency-least-to-most-react",
     "title": "Reasoning prompts: chain-of-thought, self-consistency, least-to-most, ReAct",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/02_reasoning_prompts_chain_of_thought_self_consistency_least_to_most_react.md",
+    "source": "learn/ai-engineering/prompt-and-context-engineering/prompt-engineering-patterns/reasoning-prompts-chain-of-thought-self-consistency-least-to-most-react.md",
     "home": "prompt-engineering-patterns",
     "kind": "sync",
     "publish": "own"
@@ -2220,7 +2220,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-same-tasks-across-models",
     "title": "The same tasks across models",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/03_the_same_tasks_across_models.md",
+    "source": "learn/ai-engineering/prompt-and-context-engineering/prompt-engineering-patterns/the-same-tasks-across-models.md",
     "home": "prompt-engineering-patterns",
     "kind": "sync",
     "publish": "own"
@@ -2228,7 +2228,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "applied-prompting-on-business-tasks",
     "title": "Applied prompting on business tasks",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/04_applied_prompting_on_business_tasks.md",
+    "source": "learn/ai-engineering/prompt-and-context-engineering/prompt-engineering-patterns/applied-prompting-on-business-tasks.md",
     "home": "prompt-engineering-patterns",
     "kind": "sync",
     "publish": "own"
@@ -2236,7 +2236,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "prompt-engineering-patterns-interview-questions",
     "title": "Prompt Engineering Patterns: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/99_interview_questions.md",
+    "source": "learn/ai-engineering/prompt-and-context-engineering/prompt-engineering-patterns/prompt-engineering-patterns-interview-questions.md",
     "home": "prompt-engineering-patterns",
     "kind": "sync",
     "publish": "own"
@@ -2244,7 +2244,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multimodal-prompting-overview",
     "title": "Multimodal Prompting: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m05_multimodal_prompting/00_overview.md",
+    "source": "learn/ai-engineering/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-overview.md",
     "home": "multimodal-prompting",
     "kind": "sync",
     "publish": "own"
@@ -2252,7 +2252,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multimodal-prompting-with-gemini",
     "title": "Multimodal prompting with Gemini",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m05_multimodal_prompting/01_multimodal_prompting_with_gemini.md",
+    "source": "learn/ai-engineering/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-with-gemini.md",
     "home": "multimodal-prompting",
     "kind": "sync",
     "publish": "own"
@@ -2260,7 +2260,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multimodal-prompting-with-gpt-4o",
     "title": "Multimodal prompting with GPT-4o",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m05_multimodal_prompting/02_multimodal_prompting_with_gpt_4o.md",
+    "source": "learn/ai-engineering/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-with-gpt-4o.md",
     "home": "multimodal-prompting",
     "kind": "sync",
     "publish": "own"
@@ -2268,7 +2268,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "exercise-financial-report-analysis",
     "title": "Exercise: financial report analysis",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m05_multimodal_prompting/03_exercise_financial_report_analysis.md",
+    "source": "learn/ai-engineering/prompt-and-context-engineering/multimodal-prompting/exercise-financial-report-analysis.md",
     "home": "multimodal-prompting",
     "kind": "sync",
     "publish": "own"
@@ -2276,7 +2276,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multimodal-prompting-interview-questions",
     "title": "Multimodal Prompting: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m05_multimodal_prompting/99_interview_questions.md",
+    "source": "learn/ai-engineering/prompt-and-context-engineering/multimodal-prompting/multimodal-prompting-interview-questions.md",
     "home": "multimodal-prompting",
     "kind": "sync",
     "publish": "own"
@@ -2284,7 +2284,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "langchain-core-models-prompts-and-parsers-overview",
     "title": "LangChain Core: Models, Prompts & Parsers: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m06_langchain_core/00_overview.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-core-models-prompts-and-parsers-overview.md",
     "home": "langchain-core-models-prompts-and-parsers",
     "kind": "sync",
     "publish": "own"
@@ -2292,7 +2292,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "langchain-introduction-and-the-1-x-package-split",
     "title": "LangChain introduction and the 1.x package split",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m06_langchain_core/01_langchain_introduction_and_the_1_x_package_split.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-introduction-and-the-1-x-package-split.md",
     "home": "langchain-core-models-prompts-and-parsers",
     "kind": "sync",
     "publish": "own"
@@ -2300,7 +2300,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "commercial-llms-natively-and-with-langchain",
     "title": "Commercial LLMs natively and with LangChain",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m06_langchain_core/02_commercial_llms_natively_and_with_langchain.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/commercial-llms-natively-and-with-langchain.md",
     "home": "langchain-core-models-prompts-and-parsers",
     "kind": "sync",
     "publish": "own"
@@ -2308,7 +2308,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "open-source-llms-transformers-inference-client-groq-langchain",
     "title": "Open-source LLMs: Transformers, Inference Client, Groq, LangChain",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m06_langchain_core/03_open_source_llms_transformers_inference_client_groq_langchain.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/open-source-llms-transformers-inference-client-groq-langchain.md",
     "home": "langchain-core-models-prompts-and-parsers",
     "kind": "sync",
     "publish": "own"
@@ -2316,7 +2316,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "inputs-and-outputs-messages-llm-vs-chat-model",
     "title": "Inputs and outputs: messages, LLM vs chat model",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m06_langchain_core/04_inputs_and_outputs_messages_llm_vs_chat_model.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/inputs-and-outputs-messages-llm-vs-chat-model.md",
     "home": "langchain-core-models-prompts-and-parsers",
     "kind": "sync",
     "publish": "own"
@@ -2324,7 +2324,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "prompt-templates-and-few-shot-composition",
     "title": "Prompt templates and few-shot composition",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m06_langchain_core/05_prompt_templates_and_few_shot_composition.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/prompt-templates-and-few-shot-composition.md",
     "home": "langchain-core-models-prompts-and-parsers",
     "kind": "sync",
     "publish": "own"
@@ -2332,7 +2332,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "output-parsers",
     "title": "Output parsers",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m06_langchain_core/06_output_parsers.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/output-parsers.md",
     "home": "langchain-core-models-prompts-and-parsers",
     "kind": "sync",
     "publish": "own"
@@ -2340,7 +2340,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "langchain-1-x-recap-course-ending-in-a-structured-output-q-and-a-bot",
     "title": "LangChain 1.x recap course, ending in a structured-output Q&A bot",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m06_langchain_core/07_langchain_1_x_recap_course_ending_in_a_structured_output_q_a_bot.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-1-x-recap-course-ending-in-a-structured-output-q-and-a-bot.md",
     "home": "langchain-core-models-prompts-and-parsers",
     "kind": "sync",
     "publish": "own"
@@ -2348,7 +2348,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "langchain-core-models-prompts-and-parsers-interview-questions",
     "title": "LangChain Core: Models, Prompts & Parsers: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m06_langchain_core/99_interview_questions.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-core-models-prompts-and-parsers/langchain-core-models-prompts-and-parsers-interview-questions.md",
     "home": "langchain-core-models-prompts-and-parsers",
     "kind": "sync",
     "publish": "own"
@@ -2356,7 +2356,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "lcel-runnables-and-chains-overview",
     "title": "LCEL, Runnables & Chains: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/00_overview.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-runnables-and-chains-overview.md",
     "home": "lcel-runnables-and-chains",
     "kind": "sync",
     "publish": "own"
@@ -2364,7 +2364,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "lcel-and-the-runnable-interface",
     "title": "LCEL and the Runnable interface",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/01_lcel_and_the_runnable_interface.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-and-the-runnable-interface.md",
     "home": "lcel-runnables-and-chains",
     "kind": "sync",
     "publish": "own"
@@ -2372,7 +2372,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "lcel-deep-dive",
     "title": "LCEL deep dive",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/02_lcel_deep_dive.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-deep-dive.md",
     "home": "lcel-runnables-and-chains",
     "kind": "sync",
     "publish": "own"
@@ -2380,7 +2380,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "branching-routing-and-merging-chains",
     "title": "Branching, routing and merging chains",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/03_branching_routing_and_merging_chains.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/branching-routing-and-merging-chains.md",
     "home": "lcel-runnables-and-chains",
     "kind": "sync",
     "publish": "own"
@@ -2388,7 +2388,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "legacy-chains-and-migration-to-lcel",
     "title": "Legacy chains and migration to LCEL",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/04_legacy_chains_and_migration_to_lcel.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/legacy-chains-and-migration-to-lcel.md",
     "home": "lcel-runnables-and-chains",
     "kind": "sync",
     "publish": "own"
@@ -2396,7 +2396,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "summarization-stuff-map-reduce-refine",
     "title": "Summarisation: stuff, map-reduce, refine",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/05_summarization_stuff_map_reduce_refine.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/summarization-stuff-map-reduce-refine.md",
     "home": "lcel-runnables-and-chains",
     "kind": "sync",
     "publish": "own"
@@ -2404,7 +2404,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "lcel-runnables-and-chains-interview-questions",
     "title": "LCEL, Runnables & Chains: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m07_lcel_runnables_and_chains/99_interview_questions.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/lcel-runnables-and-chains/lcel-runnables-and-chains-interview-questions.md",
     "home": "lcel-runnables-and-chains",
     "kind": "sync",
     "publish": "own"
@@ -2412,7 +2412,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "langchain-and-langgraph-overview",
     "title": "LangGraph Core: Graphs, State & Control Flow: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m08_langgraph_core/00_overview.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/langchain-and-langgraph-overview.md",
     "home": "langchain-and-langgraph",
     "kind": "sync",
     "publish": "own"
@@ -2420,7 +2420,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "state-graphs-and-reducers",
     "title": "State, graphs and reducers",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m08_langgraph_core/01_state_graphs_and_reducers.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/state-graphs-and-reducers.md",
     "home": "langchain-and-langgraph",
     "kind": "sync",
     "publish": "own"
@@ -2428,7 +2428,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "conditional-edges-and-llm-nodes",
     "title": "Conditional edges and LLM nodes",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m08_langgraph_core/02_conditional_edges_and_llm_nodes.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/conditional-edges-and-llm-nodes.md",
     "home": "langchain-and-langgraph",
     "kind": "sync",
     "publish": "own"
@@ -2436,7 +2436,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "state-schemas-and-validation",
     "title": "State schemas and validation",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m08_langgraph_core/03_state_schemas_and_validation.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/state-schemas-and-validation.md",
     "home": "langchain-and-langgraph",
     "kind": "sync",
     "publish": "own"
@@ -2444,7 +2444,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "nodes-runtime-context-and-command",
     "title": "Nodes, runtime context and Command",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m08_langgraph_core/04_nodes_runtime_context_and_command.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/nodes-runtime-context-and-command.md",
     "home": "langchain-and-langgraph",
     "kind": "sync",
     "publish": "own"
@@ -2452,7 +2452,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "input-output-schemas-and-configuration",
     "title": "Input/output schemas and configuration",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m08_langgraph_core/05_input_output_schemas_and_configuration.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/input-output-schemas-and-configuration.md",
     "home": "langchain-and-langgraph",
     "kind": "sync",
     "publish": "own"
@@ -2460,7 +2460,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "langchain-and-langgraph-interview-questions",
     "title": "LangGraph Core: Graphs, State & Control Flow: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m08_langgraph_core/99_interview_questions.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langchain-and-langgraph/langchain-and-langgraph-interview-questions.md",
     "home": "langchain-and-langgraph",
     "kind": "sync",
     "publish": "own"
@@ -2468,7 +2468,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "langgraph-runtime-persistence-hitl-and-streaming-overview",
     "title": "LangGraph Runtime: Persistence, HITL & Streaming: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m09_langgraph_runtime/00_overview.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/langgraph-runtime-persistence-hitl-and-streaming-overview.md",
     "home": "langgraph-runtime-persistence-hitl-and-streaming",
     "kind": "sync",
     "publish": "own"
@@ -2476,7 +2476,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "checkpointing-and-threads",
     "title": "Checkpointing and threads",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m09_langgraph_runtime/01_checkpointing_and_threads.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/checkpointing-and-threads.md",
     "home": "langgraph-runtime-persistence-hitl-and-streaming",
     "kind": "sync",
     "publish": "own"
@@ -2484,7 +2484,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "interrupts-and-human-in-the-loop",
     "title": "Interrupts and human-in-the-loop",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m09_langgraph_runtime/02_interrupts_and_human_in_the_loop.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/interrupts-and-human-in-the-loop.md",
     "home": "langgraph-runtime-persistence-hitl-and-streaming",
     "kind": "sync",
     "publish": "own"
@@ -2492,7 +2492,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "subgraphs",
     "title": "Subgraphs",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m09_langgraph_runtime/03_subgraphs.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/subgraphs.md",
     "home": "langgraph-runtime-persistence-hitl-and-streaming",
     "kind": "sync",
     "publish": "own"
@@ -2500,7 +2500,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "async-and-streaming",
     "title": "Async and streaming",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m09_langgraph_runtime/04_async_and_streaming.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/async-and-streaming.md",
     "home": "langgraph-runtime-persistence-hitl-and-streaming",
     "kind": "sync",
     "publish": "own"
@@ -2508,7 +2508,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "retry-policies-and-bounded-cycles",
     "title": "Retry policies and bounded cycles",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m09_langgraph_runtime/05_retry_policies_and_bounded_cycles.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/retry-policies-and-bounded-cycles.md",
     "home": "langgraph-runtime-persistence-hitl-and-streaming",
     "kind": "sync",
     "publish": "own"
@@ -2516,7 +2516,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "state-management-in-practice",
     "title": "State management in practice",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m09_langgraph_runtime/06_state_management_in_practice.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/state-management-in-practice.md",
     "home": "langgraph-runtime-persistence-hitl-and-streaming",
     "kind": "sync",
     "publish": "own"
@@ -2524,7 +2524,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "langgraph-runtime-persistence-hitl-and-streaming-interview-questions",
     "title": "LangGraph Runtime: Persistence, HITL & Streaming: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p03_llm_application_frameworks/m09_langgraph_runtime/99_interview_questions.md",
+    "source": "learn/ai-engineering/langchain-and-langgraph-fundamentals/langgraph-runtime-persistence-hitl-and-streaming/langgraph-runtime-persistence-hitl-and-streaming-interview-questions.md",
     "home": "langgraph-runtime-persistence-hitl-and-streaming",
     "kind": "sync",
     "publish": "own"
@@ -2532,7 +2532,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "rag-from-first-principles-overview",
     "title": "Why RAG & the RAG Lifecycle: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m10_rag_lifecycle/00_overview.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-overview.md",
     "home": "rag-from-first-principles",
     "kind": "sync",
     "publish": "own"
@@ -2540,7 +2540,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-knowledge-problem-hallucination-freshness-context-window-growth-rag-vs-fine",
     "title": "The knowledge problem: hallucination, freshness, context-window growth, RAG vs fine-tuning vs long context",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m10_rag_lifecycle/01_the_knowledge_problem_hallucination_freshness_context_window_growth_rag_vs_fine_tuning_vs_long_context.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/the-knowledge-problem-hallucination-freshness-context-window-growth-rag-vs-fine.md",
     "home": "rag-from-first-principles",
     "kind": "sync",
     "publish": "own"
@@ -2548,7 +2548,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "indexing-from-scratch-with-tf-idf-and-nearest-neighbours",
     "title": "Indexing from scratch with TF-IDF and nearest neighbours",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m10_rag_lifecycle/02_indexing_from_scratch_with_tf_idf_and_nearest_neighbours.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/indexing-from-scratch-with-tf-idf-and-nearest-neighbours.md",
     "home": "rag-from-first-principles",
     "kind": "sync",
     "publish": "own"
@@ -2556,7 +2556,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "semantic-retrieval-with-embedding-similarity",
     "title": "Semantic retrieval with embedding similarity",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m10_rag_lifecycle/03_semantic_retrieval_with_embedding_similarity.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/semantic-retrieval-with-embedding-similarity.md",
     "home": "rag-from-first-principles",
     "kind": "sync",
     "publish": "own"
@@ -2564,7 +2564,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "your-first-langchain-rag-with-chroma",
     "title": "Your first LangChain RAG with Chroma",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m10_rag_lifecycle/04_your_first_langchain_rag_with_chroma.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/your-first-langchain-rag-with-chroma.md",
     "home": "rag-from-first-principles",
     "kind": "sync",
     "publish": "own"
@@ -2572,7 +2572,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-rag-lifecycle-and-a-measured-baseline",
     "title": "The RAG lifecycle and a measured baseline",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m10_rag_lifecycle/05_the_rag_lifecycle_and_a_measured_baseline.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/the-rag-lifecycle-and-a-measured-baseline.md",
     "home": "rag-from-first-principles",
     "kind": "sync",
     "publish": "own"
@@ -2580,7 +2580,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "rag-from-first-principles-interview-questions",
     "title": "Why RAG & the RAG Lifecycle: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m10_rag_lifecycle/99_interview_questions.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/rag-from-first-principles/rag-from-first-principles-interview-questions.md",
     "home": "rag-from-first-principles",
     "kind": "sync",
     "publish": "own"
@@ -2588,7 +2588,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "document-ingestion-and-metadata-design-overview",
     "title": "Document Ingestion & Metadata Design: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/00_overview.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/document-ingestion-and-metadata-design-overview.md",
     "home": "document-ingestion-and-metadata-design",
     "kind": "sync",
     "publish": "own"
@@ -2596,7 +2596,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-document-abstraction-and-metadata-design",
     "title": "The Document abstraction and metadata design",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/01_the_document_abstraction_and_metadata_design.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/the-document-abstraction-and-metadata-design.md",
     "home": "document-ingestion-and-metadata-design",
     "kind": "sync",
     "publish": "own"
@@ -2604,7 +2604,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "plain-text-and-markdown-single-vs-element-mode",
     "title": "Plain text and Markdown (single vs element mode)",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/02_plain_text_and_markdown_single_vs_element_mode.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/plain-text-and-markdown-single-vs-element-mode.md",
     "home": "document-ingestion-and-metadata-design",
     "kind": "sync",
     "publish": "own"
@@ -2612,7 +2612,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "semi-structured-sources-csv-rows-and-json-jsonl-with-jq-schemas",
     "title": "Semi-structured sources: CSV rows and JSON / JSONL with jq schemas",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/03_semi_structured_sources_csv_rows_and_json_jsonl_with_jq_schemas.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/semi-structured-sources-csv-rows-and-json-jsonl-with-jq-schemas.md",
     "home": "document-ingestion-and-metadata-design",
     "kind": "sync",
     "publish": "own"
@@ -2620,7 +2620,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "pdf-and-word-parser-comparison-and-element-level-parsing",
     "title": "PDF and Word: parser comparison and element-level parsing",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/04_pdf_and_word_parser_comparison_and_element_level_parsing.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/pdf-and-word-parser-comparison-and-element-level-parsing.md",
     "home": "document-ingestion-and-metadata-design",
     "kind": "sync",
     "publish": "own"
@@ -2628,7 +2628,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "web-youtube-and-arxiv-sources-bulk-directory-loading",
     "title": "Web, YouTube and arXiv sources; bulk directory loading",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/05_web_youtube_and_arxiv_sources_bulk_directory_loading.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/web-youtube-and-arxiv-sources-bulk-directory-loading.md",
     "home": "document-ingestion-and-metadata-design",
     "kind": "sync",
     "publish": "own"
@@ -2636,7 +2636,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "custom-loaders-with-lazy-loading",
     "title": "Custom loaders with lazy loading",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/06_custom_loaders_with_lazy_loading.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/custom-loaders-with-lazy-loading.md",
     "home": "document-ingestion-and-metadata-design",
     "kind": "sync",
     "publish": "own"
@@ -2644,7 +2644,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "document-ingestion-and-metadata-design-interview-questions",
     "title": "Document Ingestion & Metadata Design: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m11_document_ingestion/99_interview_questions.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/document-ingestion-and-metadata-design/document-ingestion-and-metadata-design-interview-questions.md",
     "home": "document-ingestion-and-metadata-design",
     "kind": "sync",
     "publish": "own"
@@ -2652,7 +2652,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "chunking-and-indexing-overview",
     "title": "Chunking Strategies: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m12_chunking/00_overview.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/chunking-and-indexing/chunking-and-indexing-overview.md",
     "home": "chunking-and-indexing",
     "kind": "sync",
     "publish": "own"
@@ -2660,7 +2660,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "splitter-fundamentals-character-recursive-token-and-structure-aware",
     "title": "Splitter fundamentals: character, recursive, token and structure-aware",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m12_chunking/01_splitter_fundamentals_character_recursive_token_and_structure_aware.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/chunking-and-indexing/splitter-fundamentals-character-recursive-token-and-structure-aware.md",
     "home": "chunking-and-indexing",
     "kind": "sync",
     "publish": "own"
@@ -2668,7 +2668,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "semantic-chunking-breakpoints-on-embedding-distance",
     "title": "Semantic chunking: breakpoints on embedding distance",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m12_chunking/02_semantic_chunking_breakpoints_on_embedding_distance.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/chunking-and-indexing/semantic-chunking-breakpoints-on-embedding-distance.md",
     "home": "chunking-and-indexing",
     "kind": "sync",
     "publish": "own"
@@ -2676,7 +2676,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "proposition-chunking-with-llm-quality-checks",
     "title": "Proposition chunking with LLM quality checks",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m12_chunking/03_proposition_chunking_with_llm_quality_checks.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/chunking-and-indexing/proposition-chunking-with-llm-quality-checks.md",
     "home": "chunking-and-indexing",
     "kind": "sync",
     "publish": "own"
@@ -2684,7 +2684,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "choosing-chunk-size-empirically-retrieval-quality-faithfulness-latency",
     "title": "Choosing chunk size empirically: retrieval quality, faithfulness, latency",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m12_chunking/04_choosing_chunk_size_empirically_retrieval_quality_faithfulness_latency.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/chunking-and-indexing/choosing-chunk-size-empirically-retrieval-quality-faithfulness-latency.md",
     "home": "chunking-and-indexing",
     "kind": "sync",
     "publish": "own"
@@ -2692,7 +2692,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "chunking-and-indexing-interview-questions",
     "title": "Chunking Strategies: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m12_chunking/99_interview_questions.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/chunking-and-indexing/chunking-and-indexing-interview-questions.md",
     "home": "chunking-and-indexing",
     "kind": "sync",
     "publish": "own"
@@ -2700,7 +2700,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "embeddings-and-model-selection-overview",
     "title": "Embeddings & Model Selection: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m13_embeddings/00_overview.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/embeddings-and-model-selection-overview.md",
     "home": "embeddings-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2708,7 +2708,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "embedding-fundamentals-similarity-metrics-and-model-selection",
     "title": "Embedding fundamentals, similarity metrics and model selection",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m13_embeddings/01_embedding_fundamentals_similarity_metrics_and_model_selection.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/embedding-fundamentals-similarity-metrics-and-model-selection.md",
     "home": "embeddings-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2716,7 +2716,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "hosted-embeddings-openai-models-and-dimensions",
     "title": "Hosted embeddings: OpenAI models and dimensions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m13_embeddings/02_hosted_embeddings_openai_models_and_dimensions.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/hosted-embeddings-openai-models-and-dimensions.md",
     "home": "embeddings-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2724,7 +2724,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "open-source-embeddings-with-hugging-face",
     "title": "Open-source embeddings with Hugging Face",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m13_embeddings/03_open_source_embeddings_with_hugging_face.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/open-source-embeddings-with-hugging-face.md",
     "home": "embeddings-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2732,7 +2732,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "production-concerns-batching-caching-and-similarity-behaviour",
     "title": "Production concerns: batching, caching and similarity behaviour",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m13_embeddings/04_production_concerns_batching_caching_and_similarity_behaviour.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/production-concerns-batching-caching-and-similarity-behaviour.md",
     "home": "embeddings-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2740,7 +2740,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "benchmarking-embedding-models-with-mlflow-on-a-managed-platform",
     "title": "Benchmarking embedding models with MLflow on a managed platform",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m13_embeddings/05_benchmarking_embedding_models_with_mlflow_databricks.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/benchmarking-embedding-models-with-mlflow-on-a-managed-platform.md",
     "home": "embeddings-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2748,7 +2748,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "embeddings-and-model-selection-interview-questions",
     "title": "Embeddings & Model Selection: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m13_embeddings/99_interview_questions.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/embeddings-and-model-selection/embeddings-and-model-selection-interview-questions.md",
     "home": "embeddings-and-model-selection",
     "kind": "sync",
     "publish": "own"
@@ -2756,7 +2756,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "vector-stores-and-index-operations-overview",
     "title": "Vector Stores & Index Operations: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m14_vector_stores/00_overview.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/vector-stores-and-index-operations-overview.md",
     "home": "vector-stores-and-index-operations",
     "kind": "sync",
     "publish": "own"
@@ -2764,7 +2764,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "index-operations-create-query-update-delete-persist",
     "title": "Index operations: create, query, update, delete, persist",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m14_vector_stores/01_index_operations_create_query_update_delete_persist.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/index-operations-create-query-update-delete-persist.md",
     "home": "vector-stores-and-index-operations",
     "kind": "sync",
     "publish": "own"
@@ -2772,7 +2772,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "embedded-stores-chroma-and-faiss",
     "title": "Embedded stores: Chroma and FAISS",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m14_vector_stores/02_embedded_stores_chroma_and_faiss.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/embedded-stores-chroma-and-faiss.md",
     "home": "vector-stores-and-index-operations",
     "kind": "sync",
     "publish": "own"
@@ -2780,7 +2780,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "managed-stores-astra-db-and-pinecone",
     "title": "Managed stores: Astra DB and Pinecone",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m14_vector_stores/03_managed_stores_astra_db_and_pinecone.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/managed-stores-astra-db-and-pinecone.md",
     "home": "vector-stores-and-index-operations",
     "kind": "sync",
     "publish": "own"
@@ -2788,7 +2788,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "postgres-pgvector-with-metadata-filtered-search",
     "title": "Postgres + pgvector with metadata-filtered search",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m14_vector_stores/04_postgres_pgvector_with_metadata_filtered_search.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/postgres-pgvector-with-metadata-filtered-search.md",
     "home": "vector-stores-and-index-operations",
     "kind": "sync",
     "publish": "own"
@@ -2796,7 +2796,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "incremental-indexing-indexing-api-and-record-manager",
     "title": "Incremental indexing: Indexing API and record manager",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m14_vector_stores/05_incremental_indexing_indexing_api_and_record_manager.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/incremental-indexing-indexing-api-and-record-manager.md",
     "home": "vector-stores-and-index-operations",
     "kind": "sync",
     "publish": "own"
@@ -2804,7 +2804,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "vector-stores-and-index-operations-interview-questions",
     "title": "Vector Stores & Index Operations: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m14_vector_stores/99_interview_questions.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/vector-stores-and-index-operations/vector-stores-and-index-operations-interview-questions.md",
     "home": "vector-stores-and-index-operations",
     "kind": "sync",
     "publish": "own"
@@ -2812,7 +2812,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "advanced-indexing-strategies-overview",
     "title": "Advanced Indexing Strategies: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m15_advanced_indexing/00_overview.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/advanced-indexing-strategies-overview.md",
     "home": "advanced-indexing-strategies",
     "kind": "sync",
     "publish": "own"
@@ -2820,7 +2820,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multi-representation-indexing-search-summaries-return-documents",
     "title": "Multi-representation indexing: search summaries, return documents",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m15_advanced_indexing/01_multi_representation_indexing_search_summaries_return_documents.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/multi-representation-indexing-search-summaries-return-documents.md",
     "home": "advanced-indexing-strategies",
     "kind": "sync",
     "publish": "own"
@@ -2828,7 +2828,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "parent-document-retrieval-in-memory-and-on-postgres",
     "title": "Parent-document retrieval, in memory and on Postgres",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m15_advanced_indexing/02_parent_document_retrieval_in_memory_and_on_postgres.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/parent-document-retrieval-in-memory-and-on-postgres.md",
     "home": "advanced-indexing-strategies",
     "kind": "sync",
     "publish": "own"
@@ -2836,7 +2836,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "hierarchical-indices-summary-tier-and-detail-tier",
     "title": "Hierarchical indices: summary tier and detail tier",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m15_advanced_indexing/03_hierarchical_indices_summary_tier_and_detail_tier.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/hierarchical-indices-summary-tier-and-detail-tier.md",
     "home": "advanced-indexing-strategies",
     "kind": "sync",
     "publish": "own"
@@ -2844,7 +2844,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "question-side-indexing-hype-and-document-augmentation",
     "title": "Question-side indexing: HyPE and document augmentation",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m15_advanced_indexing/04_question_side_indexing_hype_and_document_augmentation.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/question-side-indexing-hype-and-document-augmentation.md",
     "home": "advanced-indexing-strategies",
     "kind": "sync",
     "publish": "own"
@@ -2852,7 +2852,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "context-aware-chunks-contextual-headers-and-contextual-retrieval",
     "title": "Context-aware chunks: contextual headers and contextual retrieval",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m15_advanced_indexing/05_context_aware_chunks_contextual_headers_and_contextual_retrieval.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/context-aware-chunks-contextual-headers-and-contextual-retrieval.md",
     "home": "advanced-indexing-strategies",
     "kind": "sync",
     "publish": "own"
@@ -2860,7 +2860,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "advanced-indexing-strategies-interview-questions",
     "title": "Advanced Indexing Strategies: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p04_rag_foundations/m15_advanced_indexing/99_interview_questions.md",
+    "source": "learn/ai-engineering/llm-and-retrieval/advanced-indexing-strategies/advanced-indexing-strategies-interview-questions.md",
     "home": "advanced-indexing-strategies",
     "kind": "sync",
     "publish": "own"
@@ -2868,7 +2868,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "retrieval-hybrid-rerank-overview",
     "title": "Retrievers & Hybrid Search: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/00_overview.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/retrieval-hybrid-rerank-overview.md",
     "home": "retrieval-hybrid-rerank",
     "kind": "sync",
     "publish": "own"
@@ -2876,7 +2876,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-retriever-interface-and-its-search-modes",
     "title": "The retriever interface and its search modes",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/01_the_retriever_interface_and_its_search_modes.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/the-retriever-interface-and-its-search-modes.md",
     "home": "retrieval-hybrid-rerank",
     "kind": "sync",
     "publish": "own"
@@ -2884,7 +2884,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "dense-sparse-hybrid-retrieval-with-bm25-and-ensembleretriever",
     "title": "Dense + sparse hybrid retrieval with BM25 and EnsembleRetriever",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/02_dense_sparse_hybrid_retrieval_with_bm25_and_ensembleretriever.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/dense-sparse-hybrid-retrieval-with-bm25-and-ensembleretriever.md",
     "home": "retrieval-hybrid-rerank",
     "kind": "sync",
     "publish": "own"
@@ -2892,7 +2892,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "fusion-retrieval-score-normalisation-vs-rank-fusion",
     "title": "Fusion retrieval: score normalisation vs rank fusion",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/03_fusion_retrieval_score_normalisation_vs_rank_fusion.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/fusion-retrieval-score-normalisation-vs-rank-fusion.md",
     "home": "retrieval-hybrid-rerank",
     "kind": "sync",
     "publish": "own"
@@ -2900,7 +2900,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "maximal-marginal-relevance-for-diversity",
     "title": "Maximal Marginal Relevance for diversity",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/04_maximal_marginal_relevance_for_diversity.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/maximal-marginal-relevance-for-diversity.md",
     "home": "retrieval-hybrid-rerank",
     "kind": "sync",
     "publish": "own"
@@ -2908,7 +2908,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multi-faceted-filtering",
     "title": "Multi-faceted filtering",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/05_multi_faceted_filtering.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/multi-faceted-filtering.md",
     "home": "retrieval-hybrid-rerank",
     "kind": "sync",
     "publish": "own"
@@ -2916,7 +2916,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "retriever-patterns-compared-hybrid-rerank-in-a-managed-vector-store",
     "title": "Retriever patterns compared; hybrid + rerank in a managed vector store",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/06_retriever_patterns_compared_hybrid_rerank_on_databricks_vector_search.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/retriever-patterns-compared-hybrid-rerank-in-a-managed-vector-store.md",
     "home": "retrieval-hybrid-rerank",
     "kind": "sync",
     "publish": "own"
@@ -2924,7 +2924,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "retrieval-hybrid-rerank-interview-questions",
     "title": "Retrievers & Hybrid Search: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/99_interview_questions.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/retrieval-hybrid-rerank/retrieval-hybrid-rerank-interview-questions.md",
     "home": "retrieval-hybrid-rerank",
     "kind": "sync",
     "publish": "own"
@@ -2932,7 +2932,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "query-transformation-and-routing-overview",
     "title": "Query Transformation & Routing: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/00_overview.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/query-transformation-and-routing/query-transformation-and-routing-overview.md",
     "home": "query-transformation-and-routing",
     "kind": "sync",
     "publish": "own"
@@ -2940,7 +2940,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "query-rewriting-and-expansion",
     "title": "Query rewriting and expansion",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/01_query_rewriting_and_expansion.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/query-transformation-and-routing/query-rewriting-and-expansion.md",
     "home": "query-transformation-and-routing",
     "kind": "sync",
     "publish": "own"
@@ -2948,7 +2948,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multi-query-retrieval",
     "title": "Multi-query retrieval",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/02_multi_query_retrieval.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/query-transformation-and-routing/multi-query-retrieval.md",
     "home": "query-transformation-and-routing",
     "kind": "sync",
     "publish": "own"
@@ -2956,7 +2956,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "rag-fusion-with-reciprocal-rank-fusion",
     "title": "RAG-Fusion with Reciprocal Rank Fusion",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/03_rag_fusion_with_reciprocal_rank_fusion.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/query-transformation-and-routing/rag-fusion-with-reciprocal-rank-fusion.md",
     "home": "query-transformation-and-routing",
     "kind": "sync",
     "publish": "own"
@@ -2964,7 +2964,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "step-back-prompting",
     "title": "Step-back prompting",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/04_step_back_prompting.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/query-transformation-and-routing/step-back-prompting.md",
     "home": "query-transformation-and-routing",
     "kind": "sync",
     "publish": "own"
@@ -2972,7 +2972,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "hyde-embed-a-hypothetical-answer",
     "title": "HyDE: embed a hypothetical answer",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/05_hyde_embed_a_hypothetical_answer.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/query-transformation-and-routing/hyde-embed-a-hypothetical-answer.md",
     "home": "query-transformation-and-routing",
     "kind": "sync",
     "publish": "own"
@@ -2980,7 +2980,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "query-decomposition-for-multi-hop-questions",
     "title": "Query decomposition for multi-hop questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/06_query_decomposition_for_multi_hop_questions.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/query-transformation-and-routing/query-decomposition-for-multi-hop-questions.md",
     "home": "query-transformation-and-routing",
     "kind": "sync",
     "publish": "own"
@@ -2988,7 +2988,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "routing-llm-classifier-and-semantic-routing",
     "title": "Routing: LLM classifier and semantic routing",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/07_routing_llm_classifier_and_semantic_routing.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/query-transformation-and-routing/routing-llm-classifier-and-semantic-routing.md",
     "home": "query-transformation-and-routing",
     "kind": "sync",
     "publish": "own"
@@ -2996,7 +2996,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "self-querying-natural-language-to-metadata-filter",
     "title": "Self-querying: natural language to metadata filter",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/08_self_querying_natural_language_to_metadata_filter.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/query-transformation-and-routing/self-querying-natural-language-to-metadata-filter.md",
     "home": "query-transformation-and-routing",
     "kind": "sync",
     "publish": "own"
@@ -3004,7 +3004,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "query-transformation-and-routing-interview-questions",
     "title": "Query Transformation & Routing: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m17_query_transformation/99_interview_questions.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/query-transformation-and-routing/query-transformation-and-routing-interview-questions.md",
     "home": "query-transformation-and-routing",
     "kind": "sync",
     "publish": "own"
@@ -3012,7 +3012,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "post-retrieval-optimisation-and-reranking-overview",
     "title": "Post-Retrieval Optimisation & Reranking: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/00_overview.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/post-retrieval-optimisation-and-reranking-overview.md",
     "home": "post-retrieval-optimisation-and-reranking",
     "kind": "sync",
     "publish": "own"
@@ -3020,7 +3020,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "two-stage-retrieval-retrieve-wide-rerank-narrow",
     "title": "Two-stage retrieval: retrieve wide, rerank narrow",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/01_two_stage_retrieval_retrieve_wide_rerank_narrow.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/two-stage-retrieval-retrieve-wide-rerank-narrow.md",
     "home": "post-retrieval-optimisation-and-reranking",
     "kind": "sync",
     "publish": "own"
@@ -3028,7 +3028,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "cross-encoder-reranking-in-a-rag-chain",
     "title": "Cross-encoder reranking in a RAG chain",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/02_cross_encoder_reranking_in_a_rag_chain.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/cross-encoder-reranking-in-a-rag-chain.md",
     "home": "post-retrieval-optimisation-and-reranking",
     "kind": "sync",
     "publish": "own"
@@ -3036,7 +3036,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "llm-reranking-vs-cross-encoder-reranking",
     "title": "LLM reranking vs cross-encoder reranking",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/03_llm_reranking_vs_cross_encoder_reranking.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/llm-reranking-vs-cross-encoder-reranking.md",
     "home": "post-retrieval-optimisation-and-reranking",
     "kind": "sync",
     "publish": "own"
@@ -3044,7 +3044,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "contextual-compression",
     "title": "Contextual compression",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/04_contextual_compression.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/contextual-compression.md",
     "home": "post-retrieval-optimisation-and-reranking",
     "kind": "sync",
     "publish": "own"
@@ -3052,7 +3052,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "context-enrichment-windows",
     "title": "Context enrichment windows",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/05_context_enrichment_windows.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/context-enrichment-windows.md",
     "home": "post-retrieval-optimisation-and-reranking",
     "kind": "sync",
     "publish": "own"
@@ -3060,7 +3060,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "relevant-segment-extraction",
     "title": "Relevant segment extraction",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/06_relevant_segment_extraction.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/relevant-segment-extraction.md",
     "home": "post-retrieval-optimisation-and-reranking",
     "kind": "sync",
     "publish": "own"
@@ -3068,7 +3068,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "post-retrieval-optimisation-and-reranking-interview-questions",
     "title": "Post-Retrieval Optimisation & Reranking: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/99_interview_questions.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking/post-retrieval-optimisation-and-reranking-interview-questions.md",
     "home": "post-retrieval-optimisation-and-reranking",
     "kind": "sync",
     "publish": "own"
@@ -3076,7 +3076,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "end-to-end-rag-systems-overview",
     "title": "End-to-End RAG Systems: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/00_overview.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/end-to-end-rag-systems-overview.md",
     "home": "end-to-end-rag-systems",
     "kind": "sync",
     "publish": "own"
@@ -3084,7 +3084,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "environment-setup-and-a-complete-rag-system",
     "title": "Environment setup and a complete RAG system",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/01_environment_setup_and_a_complete_rag_system.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/environment-setup-and-a-complete-rag-system.md",
     "home": "end-to-end-rag-systems",
     "kind": "sync",
     "publish": "own"
@@ -3092,7 +3092,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "answers-with-sources-and-per-claim-citations",
     "title": "Answers with sources and per-claim citations",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/02_answers_with_sources_and_per_claim_citations.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/answers-with-sources-and-per-claim-citations.md",
     "home": "end-to-end-rag-systems",
     "kind": "sync",
     "publish": "own"
@@ -3100,7 +3100,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "explainable-retrieval",
     "title": "Explainable retrieval",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/03_explainable_retrieval.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/explainable-retrieval.md",
     "home": "end-to-end-rag-systems",
     "kind": "sync",
     "publish": "own"
@@ -3108,7 +3108,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "rag-over-structured-data-csv-and-json",
     "title": "RAG over structured data: CSV and JSON",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/04_rag_over_structured_data_csv_and_json.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/rag-over-structured-data-csv-and-json.md",
     "home": "end-to-end-rag-systems",
     "kind": "sync",
     "publish": "own"
@@ -3116,7 +3116,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "fully-local-rag-with-hugging-face-and-faiss",
     "title": "Fully local RAG with Hugging Face and FAISS",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/05_fully_local_rag_with_hugging_face_and_faiss.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/fully-local-rag-with-hugging-face-and-faiss.md",
     "home": "end-to-end-rag-systems",
     "kind": "sync",
     "publish": "own"
@@ -3124,7 +3124,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "end-to-end-rag-systems-interview-questions",
     "title": "End-to-End RAG Systems: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/99_interview_questions.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/end-to-end-rag-systems/end-to-end-rag-systems-interview-questions.md",
     "home": "end-to-end-rag-systems",
     "kind": "sync",
     "publish": "own"
@@ -3132,7 +3132,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multimodal-rag-overview",
     "title": "Multimodal RAG: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/00_overview.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/multimodal-rag/multimodal-rag-overview.md",
     "home": "multimodal-rag",
     "kind": "sync",
     "publish": "own"
@@ -3140,7 +3140,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "shared-text-image-embedding-space-with-clip",
     "title": "Shared text–image embedding space with CLIP",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/01_shared_text_image_embedding_space_with_clip.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/multimodal-rag/shared-text-image-embedding-space-with-clip.md",
     "home": "multimodal-rag",
     "kind": "sync",
     "publish": "own"
@@ -3148,7 +3148,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "caption-then-index-with-a-vision-llm",
     "title": "Caption-then-index with a vision LLM",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/02_caption_then_index_with_a_vision_llm.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/multimodal-rag/caption-then-index-with-a-vision-llm.md",
     "home": "multimodal-rag",
     "kind": "sync",
     "publish": "own"
@@ -3156,7 +3156,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "page-image-retrieval-with-colpali",
     "title": "Page-image retrieval with ColPali",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/03_page_image_retrieval_with_colpali.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/multimodal-rag/page-image-retrieval-with-colpali.md",
     "home": "multimodal-rag",
     "kind": "sync",
     "publish": "own"
@@ -3164,7 +3164,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multimodal-rag-interview-questions",
     "title": "Multimodal RAG: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/99_interview_questions.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/multimodal-rag/multimodal-rag-interview-questions.md",
     "home": "multimodal-rag",
     "kind": "sync",
     "publish": "own"
@@ -3172,7 +3172,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "framework-fluency-llamaindex-overview",
     "title": "Framework Fluency: LlamaIndex: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/00_overview.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/framework-fluency-llamaindex/framework-fluency-llamaindex-overview.md",
     "home": "framework-fluency-llamaindex",
     "kind": "sync",
     "publish": "own"
@@ -3180,7 +3180,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "simple-pdf-and-csv-rag-in-llamaindex",
     "title": "Simple PDF and CSV RAG in LlamaIndex",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/01_simple_pdf_and_csv_rag_in_llamaindex.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/framework-fluency-llamaindex/simple-pdf-and-csv-rag-in-llamaindex.md",
     "home": "framework-fluency-llamaindex",
     "kind": "sync",
     "publish": "own"
@@ -3188,7 +3188,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "fusion-retrieval-with-queryfusionretriever",
     "title": "Fusion retrieval with QueryFusionRetriever",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/02_fusion_retrieval_with_queryfusionretriever.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/framework-fluency-llamaindex/fusion-retrieval-with-queryfusionretriever.md",
     "home": "framework-fluency-llamaindex",
     "kind": "sync",
     "publish": "own"
@@ -3196,7 +3196,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "reranking-with-node-postprocessors",
     "title": "Reranking with node postprocessors",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/03_reranking_with_node_postprocessors.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/framework-fluency-llamaindex/reranking-with-node-postprocessors.md",
     "home": "framework-fluency-llamaindex",
     "kind": "sync",
     "publish": "own"
@@ -3204,7 +3204,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "sentence-window-retrieval",
     "title": "Sentence-window retrieval",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/04_sentence_window_retrieval.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/framework-fluency-llamaindex/sentence-window-retrieval.md",
     "home": "framework-fluency-llamaindex",
     "kind": "sync",
     "publish": "own"
@@ -3212,7 +3212,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "framework-fluency-llamaindex-interview-questions",
     "title": "Framework Fluency: LlamaIndex: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p05_retrieval_quality_and_rag_apps/m21_llamaindex/99_interview_questions.md",
+    "source": "learn/ai-engineering/retrieval-quality-engineering/framework-fluency-llamaindex/framework-fluency-llamaindex-interview-questions.md",
     "home": "framework-fluency-llamaindex",
     "kind": "sync",
     "publish": "own"
@@ -3220,7 +3220,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-agent-loop-and-tool-calling-overview",
     "title": "The Agent Loop & Tool Calling: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/00_overview.md",
+    "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/the-agent-loop-and-tool-calling-overview.md",
     "home": "the-agent-loop-and-tool-calling",
     "kind": "sync",
     "publish": "own"
@@ -3228,7 +3228,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "agentic-patterns-from-scratch-reflection-tool-use-react-planning",
     "title": "Agentic patterns from scratch: reflection, tool use, ReAct planning",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/01_agentic_patterns_from_scratch_reflection_tool_use_react_planning.md",
+    "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/agentic-patterns-from-scratch-reflection-tool-use-react-planning.md",
     "home": "the-agent-loop-and-tool-calling",
     "kind": "sync",
     "publish": "own"
@@ -3236,7 +3236,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "a-real-world-agent-on-raw-api-calls-hacker-news-chatbot",
     "title": "A real-world agent on raw API calls (Hacker News chatbot)",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/02_a_real_world_agent_on_raw_api_calls_hacker_news_chatbot.md",
+    "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/a-real-world-agent-on-raw-api-calls-hacker-news-chatbot.md",
     "home": "the-agent-loop-and-tool-calling",
     "kind": "sync",
     "publish": "own"
@@ -3244,7 +3244,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "defining-tools-and-binding-them-to-a-model",
     "title": "Defining tools and binding them to a model",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/03_defining_tools_and_binding_them_to_a_model.md",
+    "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/defining-tools-and-binding-them-to-a-model.md",
     "home": "the-agent-loop-and-tool-calling",
     "kind": "sync",
     "publish": "own"
@@ -3252,7 +3252,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-manual-tool-loop-and-the-augmented-llm-in-langgraph",
     "title": "The manual tool loop and the augmented LLM in LangGraph",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/04_the_manual_tool_loop_and_the_augmented_llm_in_langgraph.md",
+    "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/the-manual-tool-loop-and-the-augmented-llm-in-langgraph.md",
     "home": "the-agent-loop-and-tool-calling",
     "kind": "sync",
     "publish": "own"
@@ -3260,7 +3260,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "tool-errors-and-evaluating-tool-calls",
     "title": "Tool errors and evaluating tool calls",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/05_tool_errors_and_evaluating_tool_calls.md",
+    "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/tool-errors-and-evaluating-tool-calls.md",
     "home": "the-agent-loop-and-tool-calling",
     "kind": "sync",
     "publish": "own"
@@ -3268,7 +3268,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "hosted-vs-client-side-tools-code-execution-and-image-generation",
     "title": "Hosted vs client-side tools: code execution and image generation",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/06_hosted_vs_client_side_tools_code_execution_and_image_generation.md",
+    "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/hosted-vs-client-side-tools-code-execution-and-image-generation.md",
     "home": "the-agent-loop-and-tool-calling",
     "kind": "sync",
     "publish": "own"
@@ -3276,7 +3276,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-agent-loop-and-tool-calling-interview-questions",
     "title": "The Agent Loop & Tool Calling: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m22_agent_loop_and_tools/99_interview_questions.md",
+    "source": "learn/ai-engineering/agentic-systems/the-agent-loop-and-tool-calling/the-agent-loop-and-tool-calling-interview-questions.md",
     "home": "the-agent-loop-and-tool-calling",
     "kind": "sync",
     "publish": "own"
@@ -3284,7 +3284,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "react-agents-and-langchain-create-agent-overview",
     "title": "ReAct Agents & LangChain create_agent: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m23_react_agents/00_overview.md",
+    "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/react-agents-and-langchain-create-agent-overview.md",
     "home": "react-agents-and-langchain-create-agent",
     "kind": "sync",
     "publish": "own"
@@ -3292,7 +3292,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-react-loop-in-langgraph-tool-calling-vs-react",
     "title": "The ReAct loop in LangGraph; tool calling vs ReAct",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m23_react_agents/01_the_react_loop_in_langgraph_tool_calling_vs_react.md",
+    "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/the-react-loop-in-langgraph-tool-calling-vs-react.md",
     "home": "react-agents-and-langchain-create-agent",
     "kind": "sync",
     "publish": "own"
@@ -3300,7 +3300,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "react-with-langchain-create-agent",
     "title": "ReAct with LangChain `create_agent`",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m23_react_agents/02_react_with_langchain_create_agent.md",
+    "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/react-with-langchain-create-agent.md",
     "home": "react-agents-and-langchain-create-agent",
     "kind": "sync",
     "publish": "own"
@@ -3308,7 +3308,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "models-messages-and-structured-output-in-langchain-1-x",
     "title": "Models, messages and structured output in LangChain 1.x",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m23_react_agents/03_models_messages_and_structured_output_in_langchain_1_x.md",
+    "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/models-messages-and-structured-output-in-langchain-1-x.md",
     "home": "react-agents-and-langchain-create-agent",
     "kind": "sync",
     "publish": "own"
@@ -3316,7 +3316,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "middleware-including-human-in-the-loop",
     "title": "Middleware, including human-in-the-loop",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m23_react_agents/04_middleware_including_human_in_the_loop.md",
+    "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/middleware-including-human-in-the-loop.md",
     "home": "react-agents-and-langchain-create-agent",
     "kind": "sync",
     "publish": "own"
@@ -3324,7 +3324,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "exercise-intelligent-travel-assistant-agent-with-solution",
     "title": "Exercise: intelligent travel assistant agent (with solution)",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m23_react_agents/05_exercise_intelligent_travel_assistant_agent_with_solution.md",
+    "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/exercise-intelligent-travel-assistant-agent-with-solution.md",
     "home": "react-agents-and-langchain-create-agent",
     "kind": "sync",
     "publish": "own"
@@ -3332,7 +3332,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "react-agents-and-langchain-create-agent-interview-questions",
     "title": "ReAct Agents & LangChain create_agent: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m23_react_agents/99_interview_questions.md",
+    "source": "learn/ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/react-agents-and-langchain-create-agent-interview-questions.md",
     "home": "react-agents-and-langchain-create-agent",
     "kind": "sync",
     "publish": "own"
@@ -3340,7 +3340,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "agentic-workflow-patterns-overview",
     "title": "Agentic Workflow Patterns: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m24_agentic_workflow_patterns/00_overview.md",
+    "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/agentic-workflow-patterns-overview.md",
     "home": "agentic-workflow-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3348,7 +3348,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "prompt-chaining-with-quality-gates",
     "title": "Prompt chaining with quality gates",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m24_agentic_workflow_patterns/01_prompt_chaining_with_quality_gates.md",
+    "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/prompt-chaining-with-quality-gates.md",
     "home": "agentic-workflow-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3356,7 +3356,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "routing-by-handler-and-by-model-tier",
     "title": "Routing by handler and by model tier",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m24_agentic_workflow_patterns/02_routing_by_handler_and_by_model_tier.md",
+    "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/routing-by-handler-and-by-model-tier.md",
     "home": "agentic-workflow-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3364,7 +3364,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "parallelization-sectioning-and-voting",
     "title": "Parallelization: sectioning and voting",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m24_agentic_workflow_patterns/03_parallelization_sectioning_and_voting.md",
+    "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/parallelization-sectioning-and-voting.md",
     "home": "agentic-workflow-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3372,7 +3372,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "orchestrator-worker-with-the-send-api",
     "title": "Orchestrator–worker with the Send API",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m24_agentic_workflow_patterns/04_orchestrator_worker_with_the_send_api.md",
+    "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/orchestrator-worker-with-the-send-api.md",
     "home": "agentic-workflow-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3380,7 +3380,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "evaluator-optimizer-loops-always-bounded-langgraph-vs-lcel",
     "title": "Evaluator–optimiser loops, always bounded: LangGraph vs LCEL",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m24_agentic_workflow_patterns/05_evaluator_optimizer_loops_always_bounded_langgraph_vs_lcel.md",
+    "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/evaluator-optimizer-loops-always-bounded-langgraph-vs-lcel.md",
     "home": "agentic-workflow-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3388,7 +3388,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "agentic-workflow-patterns-interview-questions",
     "title": "Agentic Workflow Patterns: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m24_agentic_workflow_patterns/99_interview_questions.md",
+    "source": "learn/ai-engineering/agentic-systems/agentic-workflow-patterns/agentic-workflow-patterns-interview-questions.md",
     "home": "agentic-workflow-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3396,7 +3396,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "planning-reflection-and-reasoning-patterns-overview",
     "title": "Planning, Reflection & Reasoning Patterns: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m25_planning_reflection_reasoning/00_overview.md",
+    "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/planning-reflection-and-reasoning-patterns-overview.md",
     "home": "planning-reflection-and-reasoning-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3404,7 +3404,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "plan-and-execute-vs-react-decompose-execute-replan",
     "title": "Plan-and-execute vs ReAct; decompose, execute, replan",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m25_planning_reflection_reasoning/01_plan_and_execute_vs_react_decompose_execute_replan.md",
+    "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/plan-and-execute-vs-react-decompose-execute-replan.md",
     "home": "planning-reflection-and-reasoning-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3412,7 +3412,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "deep-research-and-reflective-dynamic-planners",
     "title": "Deep-research and reflective dynamic planners",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m25_planning_reflection_reasoning/02_deep_research_and_reflective_dynamic_planners.md",
+    "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/deep-research-and-reflective-dynamic-planners.md",
     "home": "planning-reflection-and-reasoning-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3420,7 +3420,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "reflection-and-reflexion-agents",
     "title": "Reflection and Reflexion agents",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m25_planning_reflection_reasoning/03_reflection_and_reflexion_agents.md",
+    "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/reflection-and-reflexion-agents.md",
     "home": "planning-reflection-and-reasoning-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3428,7 +3428,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "chain-of-verification-and-constitutional-critique",
     "title": "Chain-of-verification and constitutional critique",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m25_planning_reflection_reasoning/04_chain_of_verification_and_constitutional_critique.md",
+    "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/chain-of-verification-and-constitutional-critique.md",
     "home": "planning-reflection-and-reasoning-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3436,7 +3436,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "self-discover-and-reflective-code-generation",
     "title": "Self-Discover and reflective code generation",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m25_planning_reflection_reasoning/05_self_discover_and_reflective_code_generation.md",
+    "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/self-discover-and-reflective-code-generation.md",
     "home": "planning-reflection-and-reasoning-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3444,7 +3444,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "self-consistency-tree-of-thoughts-and-lats",
     "title": "Self-consistency, tree of thoughts and LATS",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m25_planning_reflection_reasoning/06_self_consistency_tree_of_thoughts_and_lats.md",
+    "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/self-consistency-tree-of-thoughts-and-lats.md",
     "home": "planning-reflection-and-reasoning-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3452,7 +3452,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "simulator-in-the-loop-metacognition-and-exemplar-memory",
     "title": "Simulator-in-the-loop, metacognition and exemplar memory",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m25_planning_reflection_reasoning/07_simulator_in_the_loop_metacognition_and_exemplar_memory.md",
+    "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/simulator-in-the-loop-metacognition-and-exemplar-memory.md",
     "home": "planning-reflection-and-reasoning-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3460,7 +3460,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "planning-reflection-and-reasoning-patterns-interview-questions",
     "title": "Planning, Reflection & Reasoning Patterns: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m25_planning_reflection_reasoning/99_interview_questions.md",
+    "source": "learn/ai-engineering/advanced-agents/planning-reflection-and-reasoning-patterns/planning-reflection-and-reasoning-patterns-interview-questions.md",
     "home": "planning-reflection-and-reasoning-patterns",
     "kind": "sync",
     "publish": "own"
@@ -3468,7 +3468,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "coding-computer-use-and-deep-agents-overview",
     "title": "Coding, Computer-Use & Deep Agents: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/00_overview.md",
+    "source": "learn/ai-engineering/advanced-agents/coding-computer-use-and-deep-agents/coding-computer-use-and-deep-agents-overview.md",
     "home": "coding-computer-use-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -3476,7 +3476,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "applied-react-web-research-swe-and-computer-use-agents",
     "title": "Applied ReAct: web research, SWE and computer-use agents",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/01_applied_react_web_research_swe_and_computer_use_agents.md",
+    "source": "learn/ai-engineering/advanced-agents/coding-computer-use-and-deep-agents/applied-react-web-research-swe-and-computer-use-agents.md",
     "home": "coding-computer-use-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -3484,7 +3484,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "developer-vs-tester-agents",
     "title": "Developer vs tester agents",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/02_developer_vs_tester_agents.md",
+    "source": "learn/ai-engineering/advanced-agents/coding-computer-use-and-deep-agents/developer-vs-tester-agents.md",
     "home": "coding-computer-use-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -3492,7 +3492,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "deep-agents-orchestrator-sub-agents-skills-and-long-term-memory",
     "title": "Deep agents: orchestrator, sub-agents, skills and long-term memory",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/03_deep_agents_orchestrator_sub_agents_skills_and_long_term_memory.md",
+    "source": "learn/ai-engineering/advanced-agents/coding-computer-use-and-deep-agents/deep-agents-orchestrator-sub-agents-skills-and-long-term-memory.md",
     "home": "coding-computer-use-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -3500,7 +3500,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "coding-computer-use-and-deep-agents-interview-questions",
     "title": "Coding, Computer-Use & Deep Agents: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m26_coding_computer_use_and_deep_agents/99_interview_questions.md",
+    "source": "learn/ai-engineering/advanced-agents/coding-computer-use-and-deep-agents/coding-computer-use-and-deep-agents-interview-questions.md",
     "home": "coding-computer-use-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -3508,7 +3508,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "human-approval-and-applied-single-agent-builds-overview",
     "title": "Human Approval & Applied Single-Agent Builds: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m27_human_approval_applied_agents/00_overview.md",
+    "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/human-approval-and-applied-single-agent-builds-overview.md",
     "home": "human-approval-and-applied-single-agent-builds",
     "kind": "sync",
     "publish": "own"
@@ -3516,7 +3516,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "dry-run-harness-and-human-approval",
     "title": "Dry-run harness and human approval",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m27_human_approval_applied_agents/01_dry_run_harness_and_human_approval.md",
+    "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/dry-run-harness-and-human-approval.md",
     "home": "human-approval-and-applied-single-agent-builds",
     "kind": "sync",
     "publish": "own"
@@ -3524,7 +3524,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "research-and-competitive-intelligence-agents",
     "title": "Research and competitive-intelligence agents",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m27_human_approval_applied_agents/02_research_and_competitive_intelligence_agents.md",
+    "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/research-and-competitive-intelligence-agents.md",
     "home": "human-approval-and-applied-single-agent-builds",
     "kind": "sync",
     "publish": "own"
@@ -3532,7 +3532,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "financial-analyst-agent",
     "title": "Financial analyst agent",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m27_human_approval_applied_agents/03_financial_analyst_agent.md",
+    "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/financial-analyst-agent.md",
     "home": "human-approval-and-applied-single-agent-builds",
     "kind": "sync",
     "publish": "own"
@@ -3540,7 +3540,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "text-to-sql-workflow-vs-react-agent",
     "title": "Text-to-SQL: workflow vs ReAct agent",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m27_human_approval_applied_agents/04_text_to_sql_workflow_vs_react_agent.md",
+    "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/text-to-sql-workflow-vs-react-agent.md",
     "home": "human-approval-and-applied-single-agent-builds",
     "kind": "sync",
     "publish": "own"
@@ -3548,7 +3548,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "llm-workflow-apps-review-analyst-it-support-desk-tailored-writer-quiz-generator",
     "title": "LLM workflow apps: review analyst, IT support desk, tailored writer, quiz generator",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m27_human_approval_applied_agents/05_llm_workflow_apps_review_analyst_it_support_desk_tailored_writer_quiz_generator.md",
+    "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/llm-workflow-apps-review-analyst-it-support-desk-tailored-writer-quiz-generator.md",
     "home": "human-approval-and-applied-single-agent-builds",
     "kind": "sync",
     "publish": "own"
@@ -3556,7 +3556,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "human-approval-and-applied-single-agent-builds-interview-questions",
     "title": "Human Approval & Applied Single-Agent Builds: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p07_advanced_agents/m27_human_approval_applied_agents/99_interview_questions.md",
+    "source": "learn/ai-engineering/advanced-agents/human-approval-and-applied-single-agent-builds/human-approval-and-applied-single-agent-builds-interview-questions.md",
     "home": "human-approval-and-applied-single-agent-builds",
     "kind": "sync",
     "publish": "own"
@@ -3564,7 +3564,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "agentic-rag-foundations-grading-and-query-rewriting-overview",
     "title": "Agentic RAG Foundations: Grading & Query Rewriting: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/00_overview.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/agentic-rag-foundations-grading-and-query-rewriting-overview.md",
     "home": "agentic-rag-foundations-grading-and-query-rewriting",
     "kind": "sync",
     "publish": "own"
@@ -3572,7 +3572,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "retriever-as-a-tool-grade-then-rewrite-in-langgraph",
     "title": "Retriever as a tool; grade then rewrite in LangGraph",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/01_retriever_as_a_tool_grade_then_rewrite_in_langgraph.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/retriever-as-a-tool-grade-then-rewrite-in-langgraph.md",
     "home": "agentic-rag-foundations-grading-and-query-rewriting",
     "kind": "sync",
     "publish": "own"
@@ -3580,7 +3580,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-same-agent-on-a-managed-vector-search-index",
     "title": "The same agent on a managed vector search index",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/02_the_same_agent_on_databricks_vector_search.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/the-same-agent-on-a-managed-vector-search-index.md",
     "home": "agentic-rag-foundations-grading-and-query-rewriting",
     "kind": "sync",
     "publish": "own"
@@ -3588,7 +3588,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "guardrails-query-optimisation-and-a-retry-loop",
     "title": "Guardrails, query optimisation and a retry loop",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/03_guardrails_query_optimisation_and_a_retry_loop.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/guardrails-query-optimisation-and-a-retry-loop.md",
     "home": "agentic-rag-foundations-grading-and-query-rewriting",
     "kind": "sync",
     "publish": "own"
@@ -3596,7 +3596,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "agentic-rag-foundations-grading-and-query-rewriting-interview-questions",
     "title": "Agentic RAG Foundations: Grading & Query Rewriting: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m28_retrieval_grading_rewriting/99_interview_questions.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/agentic-rag-foundations-grading-and-query-rewriting/agentic-rag-foundations-grading-and-query-rewriting-interview-questions.md",
     "home": "agentic-rag-foundations-grading-and-query-rewriting",
     "kind": "sync",
     "publish": "own"
@@ -3604,7 +3604,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "self-correcting-rag-crag-and-self-rag-overview",
     "title": "Self-Correcting RAG: CRAG & Self-RAG: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m29_crag_and_self_rag/00_overview.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/self-correcting-rag-crag-and-self-rag-overview.md",
     "home": "self-correcting-rag-crag-and-self-rag",
     "kind": "sync",
     "publish": "own"
@@ -3612,7 +3612,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "corrective-rag-in-langgraph-with-web-search-fallback",
     "title": "Corrective RAG in LangGraph with web-search fallback",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m29_crag_and_self_rag/01_corrective_rag_in_langgraph_with_web_search_fallback.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/corrective-rag-in-langgraph-with-web-search-fallback.md",
     "home": "self-correcting-rag-crag-and-self-rag",
     "kind": "sync",
     "publish": "own"
@@ -3620,7 +3620,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "self-rag-retrieve-or-not-relevance-groundedness-utility",
     "title": "Self-RAG: retrieve-or-not, relevance, groundedness, utility",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m29_crag_and_self_rag/02_self_rag_retrieve_or_not_relevance_groundedness_utility.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/self-rag-retrieve-or-not-relevance-groundedness-utility.md",
     "home": "self-correcting-rag-crag-and-self-rag",
     "kind": "sync",
     "publish": "own"
@@ -3628,7 +3628,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "trade-offs-when-correction-is-worth-the-extra-calls",
     "title": "Trade-offs: when correction is worth the extra calls",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m29_crag_and_self_rag/03_trade_offs_when_correction_is_worth_the_extra_calls.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/trade-offs-when-correction-is-worth-the-extra-calls.md",
     "home": "self-correcting-rag-crag-and-self-rag",
     "kind": "sync",
     "publish": "own"
@@ -3636,7 +3636,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "self-correcting-rag-crag-and-self-rag-interview-questions",
     "title": "Self-Correcting RAG: CRAG & Self-RAG: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m29_crag_and_self_rag/99_interview_questions.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/self-correcting-rag-crag-and-self-rag/self-correcting-rag-crag-and-self-rag-interview-questions.md",
     "home": "self-correcting-rag-crag-and-self-rag",
     "kind": "sync",
     "publish": "own"
@@ -3644,7 +3644,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "adaptive-rag-and-query-routing-overview",
     "title": "Adaptive RAG & Query Routing: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m30_adaptive_rag_routing/00_overview.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/adaptive-rag-and-query-routing-overview.md",
     "home": "adaptive-rag-and-query-routing",
     "kind": "sync",
     "publish": "own"
@@ -3652,7 +3652,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "router-agentic-rag-over-multiple-knowledge-bases",
     "title": "Router agentic RAG over multiple knowledge bases",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m30_adaptive_rag_routing/01_router_agentic_rag_over_multiple_knowledge_bases.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/router-agentic-rag-over-multiple-knowledge-bases.md",
     "home": "adaptive-rag-and-query-routing",
     "kind": "sync",
     "publish": "own"
@@ -3660,7 +3660,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "customer-facing-routing-with-sentiment-and-human-escalation",
     "title": "Customer-facing routing with sentiment and human escalation",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m30_adaptive_rag_routing/02_customer_facing_routing_with_sentiment_and_human_escalation.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/customer-facing-routing-with-sentiment-and-human-escalation.md",
     "home": "adaptive-rag-and-query-routing",
     "kind": "sync",
     "publish": "own"
@@ -3668,7 +3668,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "adaptive-rag-vector-store-vs-web-with-hallucination-grading",
     "title": "Adaptive RAG: vector store vs web, with hallucination grading",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m30_adaptive_rag_routing/03_adaptive_rag_vector_store_vs_web_with_hallucination_grading.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/adaptive-rag-vector-store-vs-web-with-hallucination-grading.md",
     "home": "adaptive-rag-and-query-routing",
     "kind": "sync",
     "publish": "own"
@@ -3676,7 +3676,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "strategy-per-query-type",
     "title": "Strategy per query type",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m30_adaptive_rag_routing/04_strategy_per_query_type.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/strategy-per-query-type.md",
     "home": "adaptive-rag-and-query-routing",
     "kind": "sync",
     "publish": "own"
@@ -3684,7 +3684,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "adaptive-rag-and-query-routing-interview-questions",
     "title": "Adaptive RAG & Query Routing: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m30_adaptive_rag_routing/99_interview_questions.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/adaptive-rag-and-query-routing-interview-questions.md",
     "home": "adaptive-rag-and-query-routing",
     "kind": "sync",
     "publish": "own"
@@ -3692,7 +3692,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "rag-as-an-agent-tool-overview",
     "title": "RAG as an Agent Tool: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m31_rag_as_agent_tool/00_overview.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/rag-as-an-agent-tool/rag-as-an-agent-tool-overview.md",
     "home": "rag-as-an-agent-tool",
     "kind": "sync",
     "publish": "own"
@@ -3700,7 +3700,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "rag-as-a-tool-inside-a-langgraph-agent",
     "title": "RAG as a tool inside a LangGraph agent",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m31_rag_as_agent_tool/01_rag_as_a_tool_inside_a_langgraph_agent.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/rag-as-an-agent-tool/rag-as-a-tool-inside-a-langgraph-agent.md",
     "home": "rag-as-an-agent-tool",
     "kind": "sync",
     "publish": "own"
@@ -3708,7 +3708,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "managed-rag-platforms-contextual-ai",
     "title": "Managed RAG platforms: Contextual AI",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m31_rag_as_agent_tool/02_managed_rag_platforms_contextual_ai.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/rag-as-an-agent-tool/managed-rag-platforms-contextual-ai.md",
     "home": "rag-as-an-agent-tool",
     "kind": "sync",
     "publish": "own"
@@ -3716,7 +3716,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "exercise-llamaindex-wikipedia-agent-with-chainlit",
     "title": "Exercise: LlamaIndex Wikipedia agent with Chainlit",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m31_rag_as_agent_tool/03_exercise_llamaindex_wikipedia_agent_with_chainlit.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/rag-as-an-agent-tool/exercise-llamaindex-wikipedia-agent-with-chainlit.md",
     "home": "rag-as-an-agent-tool",
     "kind": "sync",
     "publish": "own"
@@ -3724,7 +3724,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "rag-as-an-agent-tool-interview-questions",
     "title": "RAG as an Agent Tool: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m31_rag_as_agent_tool/99_interview_questions.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/rag-as-an-agent-tool/rag-as-an-agent-tool-interview-questions.md",
     "home": "rag-as-an-agent-tool",
     "kind": "sync",
     "publish": "own"
@@ -3732,7 +3732,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "reliability-feedback-loops-and-diversity-overview",
     "title": "Reliability, Feedback Loops & Diversity: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m32_reliability_feedback/00_overview.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/reliability-feedback-loops-and-diversity-overview.md",
     "home": "reliability-feedback-loops-and-diversity",
     "kind": "sync",
     "publish": "own"
@@ -3740,7 +3740,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "reliable-rag-relevance-checks-hallucination-checks-source-highlighting",
     "title": "Reliable RAG: relevance checks, hallucination checks, source highlighting",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m32_reliability_feedback/01_reliable_rag_relevance_checks_hallucination_checks_source_highlighting.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/reliable-rag-relevance-checks-hallucination-checks-source-highlighting.md",
     "home": "reliability-feedback-loops-and-diversity",
     "kind": "sync",
     "publish": "own"
@@ -3748,7 +3748,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "retrieval-with-a-user-feedback-loop",
     "title": "Retrieval with a user-feedback loop",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m32_reliability_feedback/02_retrieval_with_a_user_feedback_loop.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/retrieval-with-a-user-feedback-loop.md",
     "home": "reliability-feedback-loops-and-diversity",
     "kind": "sync",
     "publish": "own"
@@ -3756,7 +3756,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "dartboard-rag-relevance-and-diversity-together",
     "title": "Dartboard RAG: relevance and diversity together",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m32_reliability_feedback/03_dartboard_rag_relevance_and_diversity_together.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/dartboard-rag-relevance-and-diversity-together.md",
     "home": "reliability-feedback-loops-and-diversity",
     "kind": "sync",
     "publish": "own"
@@ -3764,7 +3764,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "reliability-feedback-loops-and-diversity-interview-questions",
     "title": "Reliability, Feedback Loops & Diversity: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p08_agentic_rag/m32_reliability_feedback/99_interview_questions.md",
+    "source": "learn/ai-engineering/agentic-and-self-correcting-rag/reliability-feedback-loops-and-diversity/reliability-feedback-loops-and-diversity-interview-questions.md",
     "home": "reliability-feedback-loops-and-diversity",
     "kind": "sync",
     "publish": "own"
@@ -3772,7 +3772,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "conversation-memory-and-conversational-rag-overview",
     "title": "Short-Term Memory & Conversation State: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m33_short_term_memory_conversation_state/00_overview.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/conversation-memory-and-conversational-rag-overview.md",
     "home": "conversation-memory-and-conversational-rag",
     "kind": "sync",
     "publish": "own"
@@ -3780,7 +3780,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "why-llms-forget-classic-memory-classes",
     "title": "Why LLMs forget; classic memory classes",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m33_short_term_memory_conversation_state/01_why_llms_forget_classic_memory_classes.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/why-llms-forget-classic-memory-classes.md",
     "home": "conversation-memory-and-conversational-rag",
     "kind": "sync",
     "publish": "own"
@@ -3788,7 +3788,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "runnablewithmessagehistory-multi-user-sessions-and-persistence",
     "title": "RunnableWithMessageHistory, multi-user sessions and persistence",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m33_short_term_memory_conversation_state/02_runnablewithmessagehistory_multi_user_sessions_and_persistence.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/runnablewithmessagehistory-multi-user-sessions-and-persistence.md",
     "home": "conversation-memory-and-conversational-rag",
     "kind": "sync",
     "publish": "own"
@@ -3796,7 +3796,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "trimming-windowing-and-summary-memory",
     "title": "Trimming, windowing and summary memory",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m33_short_term_memory_conversation_state/03_trimming_windowing_and_summary_memory.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/trimming-windowing-and-summary-memory.md",
     "home": "conversation-memory-and-conversational-rag",
     "kind": "sync",
     "publish": "own"
@@ -3804,7 +3804,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "conversational-rag-with-history-aware-retrieval",
     "title": "Conversational RAG with history-aware retrieval",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m33_short_term_memory_conversation_state/04_conversational_rag_with_history_aware_retrieval.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/conversational-rag-with-history-aware-retrieval.md",
     "home": "conversation-memory-and-conversational-rag",
     "kind": "sync",
     "publish": "own"
@@ -3812,7 +3812,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "memory-apps-product-recommender-and-research-agent-with-sql-memory",
     "title": "Memory apps: product recommender and research agent with SQL memory",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m33_short_term_memory_conversation_state/05_memory_apps_product_recommender_and_research_agent_with_sql_memory.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/memory-apps-product-recommender-and-research-agent-with-sql-memory.md",
     "home": "conversation-memory-and-conversational-rag",
     "kind": "sync",
     "publish": "own"
@@ -3820,7 +3820,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "langgraph-threads-checkpoints-and-memory-optimisations",
     "title": "LangGraph threads, checkpoints and memory optimisations",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m33_short_term_memory_conversation_state/06_langgraph_threads_checkpoints_and_memory_optimisations.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/langgraph-threads-checkpoints-and-memory-optimisations.md",
     "home": "conversation-memory-and-conversational-rag",
     "kind": "sync",
     "publish": "own"
@@ -3828,7 +3828,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "conversation-memory-and-conversational-rag-interview-questions",
     "title": "Short-Term Memory & Conversation State: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m33_short_term_memory_conversation_state/99_interview_questions.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/conversation-memory-and-conversational-rag/conversation-memory-and-conversational-rag-interview-questions.md",
     "home": "conversation-memory-and-conversational-rag",
     "kind": "sync",
     "publish": "own"
@@ -3836,7 +3836,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "memory-and-state-overview",
     "title": "Long-Term & Agentic Memory: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m34_long_term_agentic_memory/00_overview.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/memory-and-state-overview.md",
     "home": "memory-and-state",
     "kind": "sync",
     "publish": "own"
@@ -3844,7 +3844,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "cross-thread-memory-with-a-store",
     "title": "Cross-thread memory with a Store",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m34_long_term_agentic_memory/01_cross_thread_memory_with_a_store.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/cross-thread-memory-with-a-store.md",
     "home": "memory-and-state",
     "kind": "sync",
     "publish": "own"
@@ -3852,7 +3852,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "session-semantic-episodic-and-procedural-memory-on-sqlite",
     "title": "Session, semantic, episodic and procedural memory on SQLite",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m34_long_term_agentic_memory/02_session_semantic_episodic_and_procedural_memory_on_sqlite.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/session-semantic-episodic-and-procedural-memory-on-sqlite.md",
     "home": "memory-and-state",
     "kind": "sync",
     "publish": "own"
@@ -3860,7 +3860,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "a-combined-memory-agent",
     "title": "A combined-memory agent",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m34_long_term_agentic_memory/03_a_combined_memory_agent.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/a-combined-memory-agent.md",
     "home": "memory-and-state",
     "kind": "sync",
     "publish": "own"
@@ -3868,7 +3868,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "episodic-semantic-stack-and-multi-hop-graph-memory",
     "title": "Episodic + semantic stack and multi-hop graph memory",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m34_long_term_agentic_memory/04_episodic_semantic_stack_and_multi_hop_graph_memory.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/episodic-semantic-stack-and-multi-hop-graph-memory.md",
     "home": "memory-and-state",
     "kind": "sync",
     "publish": "own"
@@ -3876,7 +3876,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "memgpt-tiers-voyager-skill-library-agent-workflow-memory",
     "title": "MemGPT tiers, Voyager skill library, Agent Workflow Memory",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m34_long_term_agentic_memory/05_memgpt_tiers_voyager_skill_library_agent_workflow_memory.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/memgpt-tiers-voyager-skill-library-agent-workflow-memory.md",
     "home": "memory-and-state",
     "kind": "sync",
     "publish": "own"
@@ -3884,7 +3884,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "memory-and-state-interview-questions",
     "title": "Long-Term & Agentic Memory: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p09_memory_layer/m34_long_term_agentic_memory/99_interview_questions.md",
+    "source": "learn/ai-engineering/memory-and-multi-agent-rag/memory-and-state/memory-and-state-interview-questions.md",
     "home": "memory-and-state",
     "kind": "sync",
     "publish": "own"
@@ -3892,7 +3892,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multi-agent-architectures-overview",
     "title": "Multi-Agent Architectures: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m35_multi_agent_architectures/00_overview.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/multi-agent-architectures-overview.md",
     "home": "multi-agent-architectures",
     "kind": "sync",
     "publish": "own"
@@ -3900,7 +3900,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "monolithic-vs-multi-agent-a-crew-from-scratch",
     "title": "Monolithic vs multi-agent; a crew from scratch",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m35_multi_agent_architectures/01_monolithic_vs_multi_agent_a_crew_from_scratch.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/monolithic-vs-multi-agent-a-crew-from-scratch.md",
     "home": "multi-agent-architectures",
     "kind": "sync",
     "publish": "own"
@@ -3908,7 +3908,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-five-multi-agent-architectures-and-agent-communication",
     "title": "The five multi-agent architectures and agent communication",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m35_multi_agent_architectures/02_the_five_multi_agent_architectures_and_agent_communication.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/the-five-multi-agent-architectures-and-agent-communication.md",
     "home": "multi-agent-architectures",
     "kind": "sync",
     "publish": "own"
@@ -3916,7 +3916,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "supervisor-workflow-with-human-review",
     "title": "Supervisor workflow with human review",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m35_multi_agent_architectures/03_supervisor_workflow_with_human_review.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/supervisor-workflow-with-human-review.md",
     "home": "multi-agent-architectures",
     "kind": "sync",
     "publish": "own"
@@ -3924,7 +3924,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "supervisors-and-hierarchical-teams",
     "title": "Supervisors and hierarchical teams",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m35_multi_agent_architectures/04_supervisors_and_hierarchical_teams.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/supervisors-and-hierarchical-teams.md",
     "home": "multi-agent-architectures",
     "kind": "sync",
     "publish": "own"
@@ -3932,7 +3932,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "handoffs-and-swarms",
     "title": "Handoffs and swarms",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m35_multi_agent_architectures/05_handoffs_and_swarms.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/handoffs-and-swarms.md",
     "home": "multi-agent-architectures",
     "kind": "sync",
     "publish": "own"
@@ -3940,7 +3940,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multi-agent-architectures-interview-questions",
     "title": "Multi-Agent Architectures: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m35_multi_agent_architectures/99_interview_questions.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-architectures/multi-agent-architectures-interview-questions.md",
     "home": "multi-agent-architectures",
     "kind": "sync",
     "publish": "own"
@@ -3948,7 +3948,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "collaboration-control-and-parallel-agents-overview",
     "title": "Collaboration, Control & Parallel Agents: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/00_overview.md",
+    "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/collaboration-control-and-parallel-agents-overview.md",
     "home": "collaboration-control-and-parallel-agents",
     "kind": "sync",
     "publish": "own"
@@ -3956,7 +3956,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "blackboard-architectures",
     "title": "Blackboard architectures",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/01_blackboard_architectures.md",
+    "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/blackboard-architectures.md",
     "home": "collaboration-control-and-parallel-agents",
     "kind": "sync",
     "publish": "own"
@@ -3964,7 +3964,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "debate",
     "title": "Debate",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/02_debate.md",
+    "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/debate.md",
     "home": "collaboration-control-and-parallel-agents",
     "kind": "sync",
     "publish": "own"
@@ -3972,7 +3972,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "storm-multi-perspective-research-and-writing",
     "title": "STORM: multi-perspective research and writing",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/03_storm_multi_perspective_research_and_writing.md",
+    "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/storm-multi-perspective-research-and-writing.md",
     "home": "collaboration-control-and-parallel-agents",
     "kind": "sync",
     "publish": "own"
@@ -3980,7 +3980,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "meta-controllers-ensembles-and-emergent-systems",
     "title": "Meta-controllers, ensembles and emergent systems",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/04_meta_controllers_ensembles_and_emergent_systems.md",
+    "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/meta-controllers-ensembles-and-emergent-systems.md",
     "home": "collaboration-control-and-parallel-agents",
     "kind": "sync",
     "publish": "own"
@@ -3988,7 +3988,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "parallel-agents-async-nodes-and-streaming",
     "title": "Parallel agents, async nodes and streaming",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/05_parallel_agents_async_nodes_and_streaming.md",
+    "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/parallel-agents-async-nodes-and-streaming.md",
     "home": "collaboration-control-and-parallel-agents",
     "kind": "sync",
     "publish": "own"
@@ -3996,7 +3996,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "collaboration-control-and-parallel-agents-interview-questions",
     "title": "Collaboration, Control & Parallel Agents: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m36_collaboration_parallel_agents/99_interview_questions.md",
+    "source": "learn/ai-engineering/multi-agent-systems/collaboration-control-and-parallel-agents/collaboration-control-and-parallel-agents-interview-questions.md",
     "home": "collaboration-control-and-parallel-agents",
     "kind": "sync",
     "publish": "own"
@@ -4004,7 +4004,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multi-agent-applied-builds-and-deep-agents-overview",
     "title": "Multi-Agent Applied Builds: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/00_overview.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/multi-agent-applied-builds-and-deep-agents-overview.md",
     "home": "multi-agent-applied-builds-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -4012,7 +4012,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "hotel-system-environment-coordinator-reservation-agent-compliance",
     "title": "Hotel system: environment, coordinator, reservation agent, compliance",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/01_hotel_system_environment_coordinator_reservation_agent_compliance.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/hotel-system-environment-coordinator-reservation-agent-compliance.md",
     "home": "multi-agent-applied-builds-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -4020,7 +4020,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "hardening-edge-cases-testing-and-system-wide-error-handling",
     "title": "Hardening: edge cases, testing and system-wide error handling",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/02_hardening_edge_cases_testing_and_system_wide_error_handling.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/hardening-edge-cases-testing-and-system-wide-error-handling.md",
     "home": "multi-agent-applied-builds-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -4028,7 +4028,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "scaling-parallel-agents-memory-merging-language-and-sentiment-web-search",
     "title": "Scaling: parallel agents, memory merging, language and sentiment, web search",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/03_scaling_parallel_agents_memory_merging_language_and_sentiment_web_search.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/scaling-parallel-agents-memory-merging-language-and-sentiment-web-search.md",
     "home": "multi-agent-applied-builds-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -4036,7 +4036,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "research-systems-supervisor-financial-research-summarisation-full-research-syste",
     "title": "Research systems: supervisor financial research, summarisation, full research system",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/04_research_systems_supervisor_financial_research_summarisation_full_research_system.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/research-systems-supervisor-financial-research-summarisation-full-research-syste.md",
     "home": "multi-agent-applied-builds-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -4044,7 +4044,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "five-practical-agent-patterns-side-by-side",
     "title": "Five practical agent patterns, side by side",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/05_five_practical_agent_patterns_side_by_side.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/five-practical-agent-patterns-side-by-side.md",
     "home": "multi-agent-applied-builds-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -4052,7 +4052,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multi-agent-applied-builds-and-deep-agents-interview-questions",
     "title": "Multi-Agent Applied Builds: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/99_interview_questions.md",
+    "source": "learn/ai-engineering/multi-agent-systems/multi-agent-applied-builds-and-deep-agents/multi-agent-applied-builds-and-deep-agents-interview-questions.md",
     "home": "multi-agent-applied-builds-and-deep-agents",
     "kind": "sync",
     "publish": "own"
@@ -4060,7 +4060,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "mcp-foundations-overview",
     "title": "MCP Foundations: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/00_overview.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/mcp-foundations-overview.md",
     "home": "mcp-foundations",
     "kind": "sync",
     "publish": "own"
@@ -4068,7 +4068,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "from-a-tool-calling-chatbot-to-mcp",
     "title": "From a tool-calling chatbot to MCP",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/01_from_a_tool_calling_chatbot_to_mcp.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/from-a-tool-calling-chatbot-to-mcp.md",
     "home": "mcp-foundations",
     "kind": "sync",
     "publish": "own"
@@ -4076,7 +4076,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "building-an-mcp-server",
     "title": "Building an MCP server",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/02_building_an_mcp_server.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-server.md",
     "home": "mcp-foundations",
     "kind": "sync",
     "publish": "own"
@@ -4084,7 +4084,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "building-an-mcp-client",
     "title": "Building an MCP client",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/03_building_an_mcp_client.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/building-an-mcp-client.md",
     "home": "mcp-foundations",
     "kind": "sync",
     "publish": "own"
@@ -4092,7 +4092,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "connecting-to-reference-servers",
     "title": "Connecting to reference servers",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/04_connecting_to_reference_servers.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/connecting-to-reference-servers.md",
     "home": "mcp-foundations",
     "kind": "sync",
     "publish": "own"
@@ -4100,7 +4100,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "prompts-and-resources",
     "title": "Prompts and resources",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/05_prompts_and_resources.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/prompts-and-resources.md",
     "home": "mcp-foundations",
     "kind": "sync",
     "publish": "own"
@@ -4108,7 +4108,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "remote-servers-and-deployment",
     "title": "Remote servers and deployment",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/06_remote_servers_and_deployment.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/remote-servers-and-deployment.md",
     "home": "mcp-foundations",
     "kind": "sync",
     "publish": "own"
@@ -4116,7 +4116,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "mcp-foundations-interview-questions",
     "title": "MCP Foundations: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m38_mcp_foundations/99_interview_questions.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-foundations/mcp-foundations-interview-questions.md",
     "home": "mcp-foundations",
     "kind": "sync",
     "publish": "own"
@@ -4124,7 +4124,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "building-mcp-servers-and-clients-overview",
     "title": "Building MCP Servers & Clients: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/00_overview.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/building-mcp-servers-and-clients/building-mcp-servers-and-clients-overview.md",
     "home": "building-mcp-servers-and-clients",
     "kind": "sync",
     "publish": "own"
@@ -4132,7 +4132,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "single-server-mcp-with-resources",
     "title": "Single-server MCP, with resources",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/01_single_server_mcp_with_resources.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/building-mcp-servers-and-clients/single-server-mcp-with-resources.md",
     "home": "building-mcp-servers-and-clients",
     "kind": "sync",
     "publish": "own"
@@ -4140,7 +4140,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "multi-server-mcp",
     "title": "Multi-server MCP",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/02_multi_server_mcp.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/building-mcp-servers-and-clients/multi-server-mcp.md",
     "home": "building-mcp-servers-and-clients",
     "kind": "sync",
     "publish": "own"
@@ -4148,7 +4148,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "your-own-client-and-a-multi-server-client",
     "title": "Your own client and a multi-server client",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/04_your_own_client_and_a_multi_server_client.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/building-mcp-servers-and-clients/your-own-client-and-a-multi-server-client.md",
     "home": "building-mcp-servers-and-clients",
     "kind": "sync",
     "publish": "own"
@@ -4156,7 +4156,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "transports-sse-and-streamable-http",
     "title": "Transports: SSE and streamable HTTP",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/05_transports_sse_and_streamable_http.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/building-mcp-servers-and-clients/transports-sse-and-streamable-http.md",
     "home": "building-mcp-servers-and-clients",
     "kind": "sync",
     "publish": "own"
@@ -4164,7 +4164,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "building-mcp-servers-and-clients-interview-questions",
     "title": "Building MCP Servers & Clients: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m39_building_mcp_servers_and_clients/99_interview_questions.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/building-mcp-servers-and-clients/building-mcp-servers-and-clients-interview-questions.md",
     "home": "building-mcp-servers-and-clients",
     "kind": "sync",
     "publish": "own"
@@ -4172,7 +4172,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "mcp-applications-and-rag-over-mcp-overview",
     "title": "MCP Applications & RAG over MCP: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m40_mcp_applications/00_overview.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/mcp-applications-and-rag-over-mcp-overview.md",
     "home": "mcp-applications-and-rag-over-mcp",
     "kind": "sync",
     "publish": "own"
@@ -4180,7 +4180,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "your-first-mcp-server-and-a-local-agent",
     "title": "Your first MCP server and a local agent",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m40_mcp_applications/01_your_first_mcp_server_and_a_local_agent.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/your-first-mcp-server-and-a-local-agent.md",
     "home": "mcp-applications-and-rag-over-mcp",
     "kind": "sync",
     "publish": "own"
@@ -4188,7 +4188,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "mcp-servers-with-claude-desktop",
     "title": "MCP servers with Claude Desktop",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m40_mcp_applications/02_mcp_servers_with_claude_desktop.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/mcp-servers-with-claude-desktop.md",
     "home": "mcp-applications-and-rag-over-mcp",
     "kind": "sync",
     "publish": "own"
@@ -4196,7 +4196,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "mcp-servers-for-data-analysis",
     "title": "MCP servers for data analysis",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m40_mcp_applications/03_mcp_servers_for_data_analysis.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/mcp-servers-for-data-analysis.md",
     "home": "mcp-applications-and-rag-over-mcp",
     "kind": "sync",
     "publish": "own"
@@ -4204,7 +4204,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "tools-resources-and-prompts-together",
     "title": "Tools, resources and prompts together",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m40_mcp_applications/04_tools_resources_and_prompts_together.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/tools-resources-and-prompts-together.md",
     "home": "mcp-applications-and-rag-over-mcp",
     "kind": "sync",
     "publish": "own"
@@ -4212,7 +4212,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "rag-over-mcp-with-langchain",
     "title": "RAG over MCP with LangChain",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m40_mcp_applications/05_rag_over_mcp_with_langchain.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/rag-over-mcp-with-langchain.md",
     "home": "mcp-applications-and-rag-over-mcp",
     "kind": "sync",
     "publish": "own"
@@ -4220,7 +4220,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "research-assistant-with-mcp-and-langgraph",
     "title": "Research assistant with MCP and LangGraph",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m40_mcp_applications/06_research_assistant_with_mcp_and_langgraph.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/research-assistant-with-mcp-and-langgraph.md",
     "home": "mcp-applications-and-rag-over-mcp",
     "kind": "sync",
     "publish": "own"
@@ -4228,7 +4228,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "deploying-an-mcp-server-on-ec2",
     "title": "Deploying an MCP server on EC2",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m40_mcp_applications/07_deploying_an_mcp_server_on_ec2.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/deploying-an-mcp-server-on-ec2.md",
     "home": "mcp-applications-and-rag-over-mcp",
     "kind": "sync",
     "publish": "own"
@@ -4236,7 +4236,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "mcp-applications-and-rag-over-mcp-interview-questions",
     "title": "MCP Applications & RAG over MCP: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m40_mcp_applications/99_interview_questions.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/mcp-applications-and-rag-over-mcp/mcp-applications-and-rag-over-mcp-interview-questions.md",
     "home": "mcp-applications-and-rag-over-mcp",
     "kind": "sync",
     "publish": "own"
@@ -4244,7 +4244,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "a2a-agent-to-agent-protocol-overview",
     "title": "A2A: Agent-to-Agent Protocol: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m41_a2a_protocol/00_overview.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/a2a-agent-to-agent-protocol/a2a-agent-to-agent-protocol-overview.md",
     "home": "a2a-agent-to-agent-protocol",
     "kind": "sync",
     "publish": "own"
@@ -4252,7 +4252,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "a2a-basics-agent-cards-tasks-messages",
     "title": "A2A basics: Agent Cards, tasks, messages",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m41_a2a_protocol/01_a2a_basics_agent_cards_tasks_messages.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/a2a-agent-to-agent-protocol/a2a-basics-agent-cards-tasks-messages.md",
     "home": "a2a-agent-to-agent-protocol",
     "kind": "sync",
     "publish": "own"
@@ -4260,7 +4260,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "a-langgraph-agent-over-a2a",
     "title": "A LangGraph agent over A2A",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m41_a2a_protocol/02_a_langgraph_agent_over_a2a.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/a2a-agent-to-agent-protocol/a-langgraph-agent-over-a2a.md",
     "home": "a2a-agent-to-agent-protocol",
     "kind": "sync",
     "publish": "own"
@@ -4268,7 +4268,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "cross-framework-agent-interop",
     "title": "Cross-framework agent interop",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m41_a2a_protocol/03_cross_framework_agent_interop.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/a2a-agent-to-agent-protocol/cross-framework-agent-interop.md",
     "home": "a2a-agent-to-agent-protocol",
     "kind": "sync",
     "publish": "own"
@@ -4276,7 +4276,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "capstone-agentic-rag-with-mcp-and-a2a",
     "title": "Capstone: agentic RAG with MCP and A2A",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m41_a2a_protocol/04_capstone_agentic_rag_with_mcp_and_a2a.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/a2a-agent-to-agent-protocol/capstone-agentic-rag-with-mcp-and-a2a.md",
     "home": "a2a-agent-to-agent-protocol",
     "kind": "sync",
     "publish": "own"
@@ -4284,7 +4284,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "a2a-agent-to-agent-protocol-interview-questions",
     "title": "A2A: Agent-to-Agent Protocol: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p11_agent_protocols/m41_a2a_protocol/99_interview_questions.md",
+    "source": "learn/ai-engineering/agent-protocols-mcp-and-a2a/a2a-agent-to-agent-protocol/a2a-agent-to-agent-protocol-interview-questions.md",
     "home": "a2a-agent-to-agent-protocol",
     "kind": "sync",
     "publish": "own"
@@ -4292,7 +4292,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "hierarchical-and-memory-augmented-retrieval-overview",
     "title": "Hierarchical & Memory-Augmented Retrieval: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m42_hierarchical_memory_rag/00_overview.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/hierarchical-and-memory-augmented-retrieval-overview.md",
     "home": "hierarchical-and-memory-augmented-retrieval",
     "kind": "sync",
     "publish": "own"
@@ -4300,7 +4300,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "raptor-clustering-and-recursive-summarisation",
     "title": "RAPTOR: clustering and recursive summarisation",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m42_hierarchical_memory_rag/01_raptor_clustering_and_recursive_summarisation.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/raptor-clustering-and-recursive-summarisation.md",
     "home": "hierarchical-and-memory-augmented-retrieval",
     "kind": "sync",
     "publish": "own"
@@ -4308,7 +4308,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "memorag-global-memory-and-clue-guided-retrieval",
     "title": "MemoRAG: global memory and clue-guided retrieval",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m42_hierarchical_memory_rag/02_memorag_global_memory_and_clue_guided_retrieval.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/memorag-global-memory-and-clue-guided-retrieval.md",
     "home": "hierarchical-and-memory-augmented-retrieval",
     "kind": "sync",
     "publish": "own"
@@ -4316,7 +4316,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "lightrag-low-level-and-high-level-graph-retrieval",
     "title": "LightRAG: low-level and high-level graph retrieval",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m42_hierarchical_memory_rag/03_lightrag_low_level_and_high_level_graph_retrieval.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/lightrag-low-level-and-high-level-graph-retrieval.md",
     "home": "hierarchical-and-memory-augmented-retrieval",
     "kind": "sync",
     "publish": "own"
@@ -4324,7 +4324,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "hierarchical-and-memory-augmented-retrieval-interview-questions",
     "title": "Hierarchical & Memory-Augmented Retrieval: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m42_hierarchical_memory_rag/99_interview_questions.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/hierarchical-and-memory-augmented-retrieval-interview-questions.md",
     "home": "hierarchical-and-memory-augmented-retrieval",
     "kind": "sync",
     "publish": "own"
@@ -4332,7 +4332,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "knowledge-graphs-with-neo4j-overview",
     "title": "Knowledge Graphs with Neo4j: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/00_overview.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/knowledge-graphs-with-neo4j-overview.md",
     "home": "knowledge-graphs-with-neo4j",
     "kind": "sync",
     "publish": "own"
@@ -4340,7 +4340,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "graph-fundamentals-and-cypher",
     "title": "Graph fundamentals and Cypher",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/01_graph_fundamentals_and_cypher.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/graph-fundamentals-and-cypher.md",
     "home": "knowledge-graphs-with-neo4j",
     "kind": "sync",
     "publish": "own"
@@ -4348,7 +4348,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "from-csv-to-knowledge-graph",
     "title": "From CSV to knowledge graph",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/02_from_csv_to_knowledge_graph.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/from-csv-to-knowledge-graph.md",
     "home": "knowledge-graphs-with-neo4j",
     "kind": "sync",
     "publish": "own"
@@ -4356,7 +4356,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "natural-language-graph-qa-text-to-cypher",
     "title": "Natural-language graph QA (text-to-Cypher)",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/03_natural_language_graph_qa_text_to_cypher.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/natural-language-graph-qa-text-to-cypher.md",
     "home": "knowledge-graphs-with-neo4j",
     "kind": "sync",
     "publish": "own"
@@ -4364,7 +4364,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "vector-indexes-on-graph-nodes",
     "title": "Vector indexes on graph nodes",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/04_vector_indexes_on_graph_nodes.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/vector-indexes-on-graph-nodes.md",
     "home": "knowledge-graphs-with-neo4j",
     "kind": "sync",
     "publish": "own"
@@ -4372,7 +4372,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "llm-entity-and-relationship-extraction",
     "title": "LLM entity and relationship extraction",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/05_llm_entity_and_relationship_extraction.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/llm-entity-and-relationship-extraction.md",
     "home": "knowledge-graphs-with-neo4j",
     "kind": "sync",
     "publish": "own"
@@ -4380,7 +4380,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "end-to-end-knowledge-graph-rag",
     "title": "End-to-end knowledge-graph RAG",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/06_end_to_end_knowledge_graph_rag.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/end-to-end-knowledge-graph-rag.md",
     "home": "knowledge-graphs-with-neo4j",
     "kind": "sync",
     "publish": "own"
@@ -4388,7 +4388,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "knowledge-graphs-with-neo4j-interview-questions",
     "title": "Knowledge Graphs with Neo4j: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/99_interview_questions.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/knowledge-graphs-with-neo4j-interview-questions.md",
     "home": "knowledge-graphs-with-neo4j",
     "kind": "sync",
     "publish": "own"
@@ -4396,7 +4396,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "graphrag-techniques-overview",
     "title": "GraphRAG Techniques: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m44_graphrag/00_overview.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/graphrag-techniques/graphrag-techniques-overview.md",
     "home": "graphrag-techniques",
     "kind": "sync",
     "publish": "own"
@@ -4404,7 +4404,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "concept-graph-traversal",
     "title": "Concept-graph traversal",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m44_graphrag/01_concept_graph_traversal.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/graphrag-techniques/concept-graph-traversal.md",
     "home": "graphrag-techniques",
     "kind": "sync",
     "publish": "own"
@@ -4412,7 +4412,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "local-graphrag-with-source-attribution",
     "title": "Local GraphRAG with source attribution",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m44_graphrag/02_local_graphrag_with_source_attribution.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/graphrag-techniques/local-graphrag-with-source-attribution.md",
     "home": "graphrag-techniques",
     "kind": "sync",
     "publish": "own"
@@ -4420,7 +4420,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "microsoft-graphrag-communities-global-vs-local-search",
     "title": "Microsoft GraphRAG: communities, global vs local search",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m44_graphrag/03_microsoft_graphrag_communities_global_vs_local_search.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/graphrag-techniques/microsoft-graphrag-communities-global-vs-local-search.md",
     "home": "graphrag-techniques",
     "kind": "sync",
     "publish": "own"
@@ -4428,7 +4428,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "graph-expansion-inside-a-vector-database-milvus",
     "title": "Graph expansion inside a vector database (Milvus)",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m44_graphrag/04_graph_expansion_inside_a_vector_database_milvus.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/graphrag-techniques/graph-expansion-inside-a-vector-database-milvus.md",
     "home": "graphrag-techniques",
     "kind": "sync",
     "publish": "own"
@@ -4436,7 +4436,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "graphrag-techniques-interview-questions",
     "title": "GraphRAG Techniques: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p12_knowledge_graphs_and_graph_rag/m44_graphrag/99_interview_questions.md",
+    "source": "learn/ai-engineering/hierarchical-memory-and-graph-rag/graphrag-techniques/graphrag-techniques-interview-questions.md",
     "home": "graphrag-techniques",
     "kind": "sync",
     "publish": "own"
@@ -4444,7 +4444,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "fine-tuning-fundamentals-overview",
     "title": "Fine-Tuning & Model Adaptation: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/00_overview.md",
+    "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/fine-tuning-fundamentals-overview.md",
     "home": "fine-tuning-fundamentals",
     "kind": "sync",
     "publish": "own"
@@ -4452,7 +4452,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "why-fine-tune",
     "title": "Why fine-tune",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/01_why_fine_tune.md",
+    "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/why-fine-tune.md",
     "home": "fine-tuning-fundamentals",
     "kind": "sync",
     "publish": "own"
@@ -4460,7 +4460,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "where-fine-tuning-fits",
     "title": "Where fine-tuning fits",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/02_where_fine_tuning_fits.md",
+    "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/where-fine-tuning-fits.md",
     "home": "fine-tuning-fundamentals",
     "kind": "sync",
     "publish": "own"
@@ -4468,7 +4468,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "instruction-tuning",
     "title": "Instruction tuning",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/03_instruction_tuning.md",
+    "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/instruction-tuning.md",
     "home": "fine-tuning-fundamentals",
     "kind": "sync",
     "publish": "own"
@@ -4476,7 +4476,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "data-preparation",
     "title": "Data preparation",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/04_data_preparation.md",
+    "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/data-preparation.md",
     "home": "fine-tuning-fundamentals",
     "kind": "sync",
     "publish": "own"
@@ -4484,7 +4484,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "training",
     "title": "Training",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/05_training.md",
+    "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/training.md",
     "home": "fine-tuning-fundamentals",
     "kind": "sync",
     "publish": "own"
@@ -4492,7 +4492,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "evaluation",
     "title": "Evaluation",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/06_evaluation.md",
+    "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/evaluation.md",
     "home": "fine-tuning-fundamentals",
     "kind": "sync",
     "publish": "own"
@@ -4500,7 +4500,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "fine-tuning-llama-2-with-autotrain",
     "title": "Fine-tuning Llama 2 with AutoTrain",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/07_fine_tuning_llama_2_with_autotrain.md",
+    "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/fine-tuning-llama-2-with-autotrain.md",
     "home": "fine-tuning-fundamentals",
     "kind": "sync",
     "publish": "own"
@@ -4508,7 +4508,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "fine-tuning-fundamentals-interview-questions",
     "title": "Fine-Tuning & Model Adaptation: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p13_fine_tuning/m45_fine_tuning_model_adaptation/99_interview_questions.md",
+    "source": "learn/ai-engineering/fine-tuning-and-model-adaptation/fine-tuning-fundamentals/fine-tuning-fundamentals-interview-questions.md",
     "home": "fine-tuning-fundamentals",
     "kind": "sync",
     "publish": "own"
@@ -4516,7 +4516,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "agentic-rag-architectures-choosing-a-design-overview",
     "title": "Architecture Synthesis: Choosing a System Design: overview",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p14_architecture_decisions/m46_architecture_synthesis/00_overview.md",
+    "source": "learn/ai-engineering/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/agentic-rag-architectures-choosing-a-design-overview.md",
     "home": "agentic-rag-architectures-choosing-a-design",
     "kind": "sync",
     "publish": "own"
@@ -4524,7 +4524,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "the-agentic-rag-architecture-map",
     "title": "The agentic RAG architecture map",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p14_architecture_decisions/m46_architecture_synthesis/01_the_agentic_rag_architecture_map.md",
+    "source": "learn/ai-engineering/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/the-agentic-rag-architecture-map.md",
     "home": "agentic-rag-architectures-choosing-a-design",
     "kind": "sync",
     "publish": "own"
@@ -4532,7 +4532,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "end-to-end-rag-ecosystem-walkthrough-incl-colbert-and-ragas",
     "title": "End-to-end RAG ecosystem walkthrough (incl. ColBERT and RAGAS)",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p14_architecture_decisions/m46_architecture_synthesis/02_end_to_end_rag_ecosystem_walkthrough_incl_colbert_and_ragas.md",
+    "source": "learn/ai-engineering/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/end-to-end-rag-ecosystem-walkthrough-incl-colbert-and-ragas.md",
     "home": "agentic-rag-architectures-choosing-a-design",
     "kind": "sync",
     "publish": "own"
@@ -4540,7 +4540,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "decision-framework-picking-the-simplest-architecture-that-works",
     "title": "Decision framework: picking the simplest architecture that works",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p14_architecture_decisions/m46_architecture_synthesis/03_decision_framework_picking_the_simplest_architecture_that_works.md",
+    "source": "learn/ai-engineering/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/decision-framework-picking-the-simplest-architecture-that-works.md",
     "home": "agentic-rag-architectures-choosing-a-design",
     "kind": "sync",
     "publish": "own"
@@ -4548,7 +4548,7 @@ export const RAG_LESSONS: CurriculumLesson[] = [
   {
     "slug": "agentic-rag-architectures-choosing-a-design-interview-questions",
     "title": "Architecture Synthesis: Choosing a System Design: interview questions",
-    "source": "01_Concept_Tutorials/RAG_Agents_Engineering/p14_architecture_decisions/m46_architecture_synthesis/99_interview_questions.md",
+    "source": "learn/ai-engineering/architecture-synthesis-and-capstone/agentic-rag-architectures-choosing-a-design/agentic-rag-architectures-choosing-a-design-interview-questions.md",
     "home": "agentic-rag-architectures-choosing-a-design",
     "kind": "sync",
     "publish": "own"

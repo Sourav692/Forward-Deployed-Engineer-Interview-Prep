@@ -40,7 +40,7 @@ Design the schema for the decisions downstream, not for the document:
 - **Nullable fields with a reason.** A field that may be absent is `null` plus a reason code, never an empty string.
 - **Evidence.** For fields that drive money, the page and text span the value came from.
 
-The site's [structured output lesson](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m23_react_agents/03_models_messages_and_structured_output_in_langchain_1_x.md) covers the mechanics. This lesson covers what to add around them.
+The site's [structured output lesson](../../../ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/models-messages-and-structured-output-in-langchain-1-x.md) covers the mechanics. This lesson covers what to add around them.
 
 ## Checks beyond the schema
 
@@ -135,7 +135,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** A schema checks types and required fields, not facts. A total can be a valid number and still be wrong. Add checks in code: arithmetic, cross-field rules, lookups against the system of record and duplicates. Ask for evidence spans on money fields. Route failures to review, and measure field-level error on a labelled sample.
 - **Trade-off:** Each check needs an owner as rules change. Without checks, errors surface only in audits.
 - **Follow-up to expect:** "Which check first?" The one guarding the most money, usually arithmetic on totals.
-- **Go deeper:** [Structured output in LangChain 1.x](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m23_react_agents/03_models_messages_and_structured_output_in_langchain_1_x.md).
+- **Go deeper:** [Structured output in LangChain 1.x](../../../ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/models-messages-and-structured-output-in-langchain-1-x.md).
 
 </details>
 
@@ -161,7 +161,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 
 1. JSON Schema, [Understanding JSON Schema](https://json-schema.org/understanding-json-schema/about), accessed 17 November 2026. What a schema can and cannot constrain.
 2. OWASP, [LLM01: Prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/), accessed 17 November 2026. Indirect injection through content a model processes.
-3. The site's [structured output lesson](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p06_agent_foundations/m23_react_agents/03_models_messages_and_structured_output_in_langchain_1_x.md), the deep dive on schema-constrained responses.
+3. The site's [structured output lesson](../../../ai-engineering/agentic-systems/react-agents-and-langchain-create-agent/models-messages-and-structured-output-in-langchain-1-x.md), the deep dive on schema-constrained responses.
 4. The author's own field experience, the basis for the review-threshold method.
 
 ## Key takeaways

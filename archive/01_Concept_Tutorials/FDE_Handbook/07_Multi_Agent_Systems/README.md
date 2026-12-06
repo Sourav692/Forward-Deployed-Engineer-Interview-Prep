@@ -10,11 +10,11 @@ Multi-agent is the most over-reached-for architecture in AI system design. This 
 
 | # | Doc | What you get | Time |
 |---|---|---|---|
-| 1 | [When Multi-Agent Is Justified](../../../../01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/01_When_Multi_Agent_Is_Justified.md) | Single-agent multi-step vs true multi-agent; the default; the two triggers; the empirical evidence of a monolith failing | 25 min |
-| 2 | [Reference Architecture and Handoffs](../../../../01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/02_Reference_Architecture_Handoffs.md) | Triage / answer / record / escalation / drafting; the handoff package; permission scope carried, not re-derived; supervisor vs deep-agent shapes | 25 min |
-| 3 | [Failure Isolation and Evaluation](../../../../01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/03_Failure_Isolation_And_Evaluation.md) | Per-agent breakers, hop caps, health-aware routing; per-agent and per-handoff evaluation; the leak gate across every agent | 20 min |
-| 4 | [Case Study — The Research Platform](../../../../01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/04_Case_Study_Research_Platform.md) | Nine layers of a deployed AWS system: entry, cache and memory, the four-agent Critic loop, gateway with fallback, output guardrails, storage, LangSmith, PyRIT, Terraform and CI/CD | 45 min |
-| 5 | [Case Study — From Supervisor to Deep Agent](../../../../01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/05_Case_Study_Supervisor_To_Deep_Agent.md) | Three stages and two pivots; why LangGraph; the eight-node supervisor; four specialists and their trade-offs; governance underneath; results stated honestly | 30 min |
+| 1 | [When Multi-Agent Is Justified](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/01_When_Multi_Agent_Is_Justified.md) | Single-agent multi-step vs true multi-agent; the default; the two triggers; the empirical evidence of a monolith failing | 25 min |
+| 2 | [Reference Architecture and Handoffs](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/02_Reference_Architecture_Handoffs.md) | Triage / answer / record / escalation / drafting; the handoff package; permission scope carried, not re-derived; supervisor vs deep-agent shapes | 25 min |
+| 3 | [Failure Isolation and Evaluation](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/03_Failure_Isolation_And_Evaluation.md) | Per-agent breakers, hop caps, health-aware routing; per-agent and per-handoff evaluation; the leak gate across every agent | 20 min |
+| 4 | [Case Study — The Research Platform](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/04_Case_Study_Research_Platform.md) | Nine layers of a deployed AWS system: entry, cache and memory, the four-agent Critic loop, gateway with fallback, output guardrails, storage, LangSmith, PyRIT, Terraform and CI/CD | 45 min |
+| 5 | [Case Study — From Supervisor to Deep Agent](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/07_Multi_Agent_Systems/05_Case_Study_Supervisor_To_Deep_Agent.md) | Three stages and two pivots; why LangGraph; the eight-node supervisor; four specialists and their trade-offs; governance underneath; results stated honestly | 30 min |
 
 ## Reference material
 

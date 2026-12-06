@@ -149,4 +149,4 @@ The architecture evolved into a **deep agent** pattern — an orchestrator deleg
 - What triggered the second pivot, and what did the deep-agent shape cost?
 - Why does the results section call the adoption signal "correlational"?
 
-**Next →** [Module 08 · AgentOps and Platform](../../../archive/01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/README.md)
+**Next →** [Module 08 · AgentOps and Platform](../../../../01_Concept_Tutorials/FDE_Handbook/08_AgentOps_And_Platform/README.md)

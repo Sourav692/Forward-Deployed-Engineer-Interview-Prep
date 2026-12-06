@@ -89,7 +89,7 @@ LangGraph builds the pause into the graph. A node raises `NodeInterrupt` with a 
 
 A hand-built gate needs the same guarantee. Give every call that is not a pure read an idempotency key: an id the caller supplies and the system remembers, so a repeated call returns the first result instead of acting twice. A refund tool keyed by booking ID plus a generated request ID cannot double-pay, even if a human approves and the run resumes twice.
 
-Read the paused state, not the printed stream. A run stopped by `NodeInterrupt` ends abruptly, with the interrupt buried in the saved state's task list. It is easy to mistake for a crash. Check the state's `next` field, which names the node waiting to run, and the interrupts on its tasks. That is how logs tell "waiting for approval" apart from "failed". [Checkpoints, Interrupts, and Human Approval](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/06_Checkpoints_Interrupts_and_Human_Approval.md) covers the framework mechanics in full.
+Read the paused state, not the printed stream. A run stopped by `NodeInterrupt` ends abruptly, with the interrupt buried in the saved state's task list. It is easy to mistake for a crash. Check the state's `next` field, which names the node waiting to run, and the interrupts on its tasks. That is how logs tell "waiting for approval" apart from "failed". [Checkpoints, Interrupts, and Human Approval](../../../../archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.5_LangChain_and_LangGraph/06_Checkpoints_Interrupts_and_Human_Approval.md) covers the framework mechanics in full.
 
 ## Worked Example: Two Requests to Close a Ticket
 

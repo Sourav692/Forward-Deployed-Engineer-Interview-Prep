@@ -4,7 +4,7 @@
 
 ◷ 10 min
 
-In a deployed multi-agent system the agents are one layer of nine, and most of the engineering sits around them. Read the platform one layer at a time, asking what each does and why, as [Failure Isolation and Evaluation](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/05_Failure_Isolation_and_Evaluation.md) did per agent.
+In a deployed multi-agent system the agents are one layer of nine, and most of the engineering sits around them. Read the platform one layer at a time, asking what each does and why, as [Failure Isolation and Evaluation](../../../../archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.6_Multi_Agent_Systems/05_Failure_Isolation_and_Evaluation.md) did per agent.
 
 > **What you'll learn**
 >

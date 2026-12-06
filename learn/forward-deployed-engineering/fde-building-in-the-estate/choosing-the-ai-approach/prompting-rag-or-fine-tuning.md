@@ -66,7 +66,7 @@ Four rules keep the template reliable:
 - **Label the sources.** Every passage carries an ID. An answer can cite it and you can trace it.
 - **Log the final prompt.** When an answer changes, diff the logged prompts before guessing.
 
-Each edit to the template reruns the evaluation set. The site's [deterministic context assembly](../../../production-ai-engineering/production-ai/context-engineering/deterministic-context-assembly.md) lesson covers the assembly in depth, and the [prompt engineering patterns](../../../../01_Concept_Tutorials/RAG_Agents_Engineering/p02_prompt_engineering/m04_prompt_engineering_patterns/00_overview.md) module covers the instructions themselves.
+Each edit to the template reruns the evaluation set. The site's [deterministic context assembly](../../../production-ai-engineering/production-ai/context-engineering/deterministic-context-assembly.md) lesson covers the assembly in depth, and the [prompt engineering patterns](../../../ai-engineering/prompt-and-context-engineering/prompt-engineering-patterns/prompt-engineering-patterns-overview.md) module covers the instructions themselves.
 
 ## When RAG earns its place
 

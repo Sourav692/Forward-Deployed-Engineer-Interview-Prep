@@ -48,7 +48,7 @@ The fix is not cleverness. It is a decision, written down. Say whether "maximum 
 
 A guard stops a loop. It does not stop the loop wasting its budget first. That waste usually has a specific cause: the tool's error tells the model nothing new.
 
-A tool error is part of the prompt. It becomes the next thing the model reads. A bare `"Error"` gives the model no reason to do anything different, so it calls the same tool with the same arguments again. A model cannot correct a mistake that nobody described to it. A specific error, such as "room 105 already booked 2025-04-22 to 2025-04-25", lets it pick a different room on the next step. Design errors so the model's next action differs from its last one. [Typed Tool Results and Teachable Errors](../../../learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md) turns this into a result contract.
+A tool error is part of the prompt. It becomes the next thing the model reads. A bare `"Error"` gives the model no reason to do anything different, so it calls the same tool with the same arguments again. A model cannot correct a mistake that nobody described to it. A specific error, such as "room 105 already booked 2025-04-22 to 2025-04-25", lets it pick a different room on the next step. Design errors so the model's next action differs from its last one. [Typed Tool Results and Teachable Errors](../../../../../learn/production-ai-engineering/production-ai/tool-design-mcp-a2a/typed-tool-results-and-teachable-errors.md) turns this into a result contract.
 
 ## Worked Example: The Agent That Loops on 3% of Requests
 

@@ -4,10 +4,10 @@ These four lessons are the site's teaching copy of module T9.1 "What an agent is
 
 | # | Lesson | Site slug |
 |---|---|---|
-| 1 | [What an Agent Is](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/01_What_an_Agent_Is.md) | `what-an-agent-is` |
-| 2 | [The Tool-Calling Loop From Scratch](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/02_The_Tool_Calling_Loop_From_Scratch.md) | `the-tool-calling-loop-from-scratch` |
-| 3 | [Loop Guards and Termination](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/03_Loop_Guards_and_Termination.md) | `loop-guards-and-termination` |
-| 4 | [Practise Agent Loop Interview Questions](../../../../01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/04_Practise_Agent_Loop_Interview_Questions.md) | `practise-agent-loop-interview-questions` |
+| 1 | [What an Agent Is](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/01_What_an_Agent_Is.md) | `what-an-agent-is` |
+| 2 | [The Tool-Calling Loop From Scratch](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/02_The_Tool_Calling_Loop_From_Scratch.md) | `the-tool-calling-loop-from-scratch` |
+| 3 | [Loop Guards and Termination](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/03_Loop_Guards_and_Termination.md) | `loop-guards-and-termination` |
+| 4 | [Practise Agent Loop Interview Questions](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T3.1_The_Tool_Calling_Loop/04_Practise_Agent_Loop_Interview_Questions.md) | `practise-agent-loop-interview-questions` |
 
 ## Sources
 

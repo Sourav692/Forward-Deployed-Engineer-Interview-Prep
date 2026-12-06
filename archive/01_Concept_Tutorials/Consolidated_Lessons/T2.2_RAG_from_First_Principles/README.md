@@ -4,12 +4,12 @@ These six lessons are the site's teaching copy of module T5.1 "RAG from first pr
 
 | # | Lesson | Site slug |
 |---|---|---|
-| 1 | [What RAG Is and When to Use It](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/01_What_RAG_Is_and_When_to_Use_It.md) | `what-rag-is-and-when-to-use-it` |
-| 2 | [The RAG Pipeline End to End](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/02_The_RAG_Pipeline_End_to_End.md) | `the-rag-pipeline-end-to-end` |
-| 3 | [Ingestion and Preprocessing](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/03_Ingestion_and_Preprocessing.md) | `ingestion-and-preprocessing` |
-| 4 | [Grounded Generation](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/04_Grounded_Generation.md) | `grounded-generation` |
-| 5 | [Evaluating Retrieval and Generation Separately](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/05_Evaluating_Retrieval_and_Generation_Separately.md) | `evaluating-retrieval-and-generation-separately` |
-| 6 | [Practise RAG Fundamentals Interview Questions](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/06_Practise_RAG_Fundamentals_Interview_Questions.md) | `practise-rag-fundamentals` |
+| 1 | [What RAG Is and When to Use It](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/01_What_RAG_Is_and_When_to_Use_It.md) | `what-rag-is-and-when-to-use-it` |
+| 2 | [The RAG Pipeline End to End](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/02_The_RAG_Pipeline_End_to_End.md) | `the-rag-pipeline-end-to-end` |
+| 3 | [Ingestion and Preprocessing](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/03_Ingestion_and_Preprocessing.md) | `ingestion-and-preprocessing` |
+| 4 | [Grounded Generation](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/04_Grounded_Generation.md) | `grounded-generation` |
+| 5 | [Evaluating Retrieval and Generation Separately](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/05_Evaluating_Retrieval_and_Generation_Separately.md) | `evaluating-retrieval-and-generation-separately` |
+| 6 | [Practise RAG Fundamentals Interview Questions](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.2_RAG_from_First_Principles/06_Practise_RAG_Fundamentals_Interview_Questions.md) | `practise-rag-fundamentals` |
 
 ## Sources
 

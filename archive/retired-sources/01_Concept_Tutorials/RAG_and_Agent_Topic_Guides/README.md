@@ -31,7 +31,7 @@ flowchart LR
 | 04 | [RAG & Retrieval](04_rag_and_retrieval_INTERVIEW_TUTORIAL.md) | `02_Core/04_Retrieval_and_RAG` (subfolders 01-06) | Retrieval and generation fail independently |
 | 03 | [LangGraph Fundamentals](03_langgraph_fundamentals_INTERVIEW_TUTORIAL.md) | `02_Core/03_LangGraph_Fundamentals` (whole folder) | Checkpointing gives you memory, approval and time travel |
 | 07 | [Multi-Agent Systems](07_multi_agent_systems_INTERVIEW_TUTORIAL.md) | `03_Advanced/07_Advanced_Agentic_Systems/Multi_Agent_Orchestration/Production_Course_Multi_Agent` | Most multi-agent systems should be one agent |
-| 12 | [Production & Operations](../../archive/retired-sources/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/12_production_and_operations_INTERVIEW_TUTORIAL.md) | `03_Advanced/12_Production_and_Observability` (whole folder, evaluation excluded) | If you can't measure it, you can't defend it |
+| 12 | [Production & Operations](12_production_and_operations_INTERVIEW_TUTORIAL.md) | `03_Advanced/12_Production_and_Observability` (whole folder, evaluation excluded) | If you can't measure it, you can't defend it |
 
 ## Standalone tutorials
 
@@ -146,12 +146,12 @@ at the top level, and none of the six were listed here.
 
 | Folder | What's in it |
 |---|---|
-| [`Cost_Latency_Optimization/`](../../archive/retired-sources/01_Concept_Tutorials/Cost_and_Latency_Optimization/) | The largest body of work here — the GenAI FDE cost/latency playbook PDF, two cram sheets (full playbook + §15–16), `CORE_8_DRIVERS_MEMORIZE.md`, additions beyond the playbook, and two drill decks |
+| [`Cost_Latency_Optimization/`](../Cost_and_Latency_Optimization/) | The largest body of work here — the GenAI FDE cost/latency playbook PDF, two cram sheets (full playbook + §15–16), `CORE_8_DRIVERS_MEMORIZE.md`, additions beyond the playbook, and two drill decks |
 | [`chunking/`](chunking/) | Two complementary docs, md + html each. `chunking-reference-by-doc-type` is the reference guide (per-type breakdown, comparison table, decision framework, Databricks notes); `chunking-lab-and-drills` is the lab writeup plus 5 interview drills. Renamed 2026-09-19 — they were `chunking-by-doc-type` and `01-chunking-strategies-by-doc-type`, near-identical names for different documents |
 | [`retrieval_strategies/`](retrieval_strategies/) | `rag_retrieval_strategies` — retrieval strategy walkthrough, md + html |
-| [`multi_agent/`](../../archive/01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/multi_agent/) | `multi_agent_coordination_patterns` (md + html) and `multi_agent_systems_qa_reference.html`. Companion material to tutorial 07, at more depth |
-| [`callbacks/`](../../archive/99_Reference_Library/Callbacks/) | Callbacks in agentic systems: the LangGraph + OpenAI tutorial PDF and its companion notebook `LangGraph_Agent_Callbacks_OpenAI.ipynb` |
-| [`reference/`](../../archive/99_Reference_Library/Study_Guides_Reference/) | Two standalone PDFs kept for reading, not generated from this repo: the AI Engineer interview kit (RAG/agents/production failure scenarios) and *Async Operation in AI Agents* |
+| [`multi_agent/`](../../../01_Concept_Tutorials/RAG_and_Agent_Topic_Guides/multi_agent/) | `multi_agent_coordination_patterns` (md + html) and `multi_agent_systems_qa_reference.html`. Companion material to tutorial 07, at more depth |
+| [`callbacks/`](../../../99_Reference_Library/Callbacks/) | Callbacks in agentic systems: the LangGraph + OpenAI tutorial PDF and its companion notebook `LangGraph_Agent_Callbacks_OpenAI.ipynb` |
+| [`reference/`](../../../99_Reference_Library/Study_Guides_Reference/) | Two standalone PDFs kept for reading, not generated from this repo: the AI Engineer interview kit (RAG/agents/production failure scenarios) and *Async Operation in AI Agents* |
 
 **`multi_agent_systems_qa_reference.html` has no markdown source** — it is the only file
 here that cannot be regenerated if the format changes. Worth knowing before editing it.

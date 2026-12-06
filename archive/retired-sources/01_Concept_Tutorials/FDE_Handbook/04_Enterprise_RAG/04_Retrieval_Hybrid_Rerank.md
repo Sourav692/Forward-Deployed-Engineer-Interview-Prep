@@ -1,7 +1,7 @@
 # Retrieval — Hybrid, Expansion, Rerank
 
 > **Level** 🟡 Building Production Systems · **Module** 04 · **Doc** 4 of 10 · **Time** ~35 min
-> **Prerequisites:** Module 01 doc 2; [The Ingestion Pipeline](../../../archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/03_Ingestion_Pipeline.md)
+> **Prerequisites:** Module 01 doc 2; [The Ingestion Pipeline](03_Ingestion_Pipeline.md)
 > **Source material:** `05_Projects/Enterprise_RAG_Platform/docs/06-architecture-end-to-end.md` §4–5; `docs/05-src-modules-reference.md` (`retrieval/*`); `README.md` (strategy comparison)
 > **Companion implementation:** `05_Projects/Enterprise_RAG_Platform/notebooks/02-hands-on-parts/part05-hybrid-search.ipynb`, `part06-query-transformation.ipynb`, `part07-reranking.ipynb`
 
@@ -110,4 +110,4 @@ That paragraph is itself a lesson: the discipline of not overclaiming what a dem
 - State the interaction between reranking and ACL enforcement in one sentence.
 - Why should the strategy-comparison table *not* be used to justify HyDE?
 
-**Next →** [The Query Graph](../../../archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/04_Enterprise_RAG/05_The_Query_Graph.md)
+**Next →** [The Query Graph](05_The_Query_Graph.md)

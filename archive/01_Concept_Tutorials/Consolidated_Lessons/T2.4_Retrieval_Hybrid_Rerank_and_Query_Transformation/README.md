@@ -4,13 +4,13 @@ These seven lessons are the site's teaching copy of module T7.1 "Retrieval: hybr
 
 | # | Lesson | Site slug |
 |---|---|---|
-| 1 | [Measuring and Diagnosing Retrieval](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/01_Measuring_and_Diagnosing_Retrieval.md) | `measuring-and-diagnosing-retrieval` |
-| 2 | [Hybrid Search and Rank Fusion](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/02_Hybrid_Search_and_Rank_Fusion.md) | `hybrid-search-and-rank-fusion` |
-| 3 | [Query Transformation](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/03_Query_Transformation.md) | `query-transformation` |
-| 4 | [Reranking and Post-Retrieval Filtering](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/04_Reranking_and_Post_Retrieval_Filtering.md) | `reranking-and-post-retrieval-filtering` |
-| 5 | [Retrieval Control Loops](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/05_Retrieval_Control_Loops.md) | `retrieval-control-loops` |
-| 6 | [Production Retrieval Pipelines](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/06_Production_Retrieval_Pipelines.md) | `production-retrieval-pipelines` |
-| 7 | [Practise Retrieval Interview Questions](../../../../01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/07_Practise_Retrieval_Interview_Questions.md) | `practise-retrieval` |
+| 1 | [Measuring and Diagnosing Retrieval](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/01_Measuring_and_Diagnosing_Retrieval.md) | `measuring-and-diagnosing-retrieval` |
+| 2 | [Hybrid Search and Rank Fusion](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/02_Hybrid_Search_and_Rank_Fusion.md) | `hybrid-search-and-rank-fusion` |
+| 3 | [Query Transformation](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/03_Query_Transformation.md) | `query-transformation` |
+| 4 | [Reranking and Post-Retrieval Filtering](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/04_Reranking_and_Post_Retrieval_Filtering.md) | `reranking-and-post-retrieval-filtering` |
+| 5 | [Retrieval Control Loops](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/05_Retrieval_Control_Loops.md) | `retrieval-control-loops` |
+| 6 | [Production Retrieval Pipelines](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/06_Production_Retrieval_Pipelines.md) | `production-retrieval-pipelines` |
+| 7 | [Practise Retrieval Interview Questions](../../../retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T2.4_Retrieval_Hybrid_Rerank_and_Query_Transformation/07_Practise_Retrieval_Interview_Questions.md) | `practise-retrieval` |
 
 ## Sources
 

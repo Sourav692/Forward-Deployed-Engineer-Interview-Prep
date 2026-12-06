@@ -1,7 +1,7 @@
 # Retry, Fallback, Memoization and the Confirmation Gate
 
 > **Level** 🟡 Building Production Systems · **Module** 03 · **Doc** 1 of 5 · **Time** ~35 min + lab
-> **Prerequisites:** Module 01 (especially [The Tool-Calling Loop From Scratch](../../../../../01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/04_Tool_Calling_Loop_From_Scratch.md))
+> **Prerequisites:** Module 01 (especially [The Tool-Calling Loop From Scratch](../01_LLM_Systems_Foundations/04_Tool_Calling_Loop_From_Scratch.md))
 > **Source material:** `1. Company_Wise_Preparation/2. DevRev/Coding_Round/agent_tool_calling_demo/src/robustness.py`, `docs/DESIGN.md` §4, `tests/test_agent.py` *(source not in this repo — the DevRev coding-round material was removed; kept as provenance)*
 > **Companion implementation:** `projects/01_foundational_projects/01_agent_tool_calling_foundations/src/robustness.py` and its tests
 
@@ -178,4 +178,4 @@ When asked "how do you make tool calls robust?", the answer is the executor's th
 - Write `execute_tool` from memory.
 - A tool fails with a 503 four times in a row. Walk through exactly what happens with `retries=3` and a declared fallback.
 
-**Next →** [State, Memory and Sessions](../../../../../01_Concept_Tutorials/FDE_Handbook/03_Robust_Agents/02_State_Memory_Sessions.md)
+**Next →** [State, Memory and Sessions](02_State_Memory_Sessions.md)

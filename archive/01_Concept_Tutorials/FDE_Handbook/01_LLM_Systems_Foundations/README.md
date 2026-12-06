@@ -9,11 +9,11 @@ Two ideas underlie every system in this handbook: **retrieve** (find the right t
 
 | # | Doc | What you get | Time |
 |---|---|---|---|
-| 1 | [What RAG Actually Is](../../../../01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/01_What_RAG_Actually_Is.md) | The two-box idea; why enterprise changes it; the ingestion and query pipelines and the two security positions in them | 20 min |
-| 2 | [Chunking, Retrieval and Fusion](../../../../01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/02_Chunking_Retrieval_Fusion.md) | Structure-aware chunking; dense vs BM25 and why you need both; RRF, Multi-Query, HyDE, decomposition, reranking | 30 min |
-| 3 | [What an Agent Actually Is](../../../../01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/03_What_An_Agent_Actually_Is.md) | Tools, brain, loop; the `destructive` flag; why the hard part is trust, not mechanics | 25 min |
-| 4 | [The Tool-Calling Loop From Scratch](../../../../01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/04_Tool_Calling_Loop_From_Scratch.md) | `Agent.run` line by line; `Session`; the three exits; swapping a rule-based brain for an LLM | 35 min + lab |
-| 5 | [The Same Loop in LangGraph](../../../../01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/05_Same_Loop_In_LangGraph.md) | `StateGraph`, reducers, the two nodes and conditional edge; what the framework gives you and what it does not | 30 min + lab |
+| 1 | [What RAG Actually Is](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/01_What_RAG_Actually_Is.md) | The two-box idea; why enterprise changes it; the ingestion and query pipelines and the two security positions in them | 20 min |
+| 2 | [Chunking, Retrieval and Fusion](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/02_Chunking_Retrieval_Fusion.md) | Structure-aware chunking; dense vs BM25 and why you need both; RRF, Multi-Query, HyDE, decomposition, reranking | 30 min |
+| 3 | [What an Agent Actually Is](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/03_What_An_Agent_Actually_Is.md) | Tools, brain, loop; the `destructive` flag; why the hard part is trust, not mechanics | 25 min |
+| 4 | [The Tool-Calling Loop From Scratch](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/04_Tool_Calling_Loop_From_Scratch.md) | `Agent.run` line by line; `Session`; the three exits; swapping a rule-based brain for an LLM | 35 min + lab |
+| 5 | [The Same Loop in LangGraph](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/01_LLM_Systems_Foundations/05_Same_Loop_In_LangGraph.md) | `StateGraph`, reducers, the two nodes and conditional edge; what the framework gives you and what it does not | 30 min + lab |
 
 ## Implementation reference
 
