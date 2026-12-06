@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page-image retrieval with ColPali — Forward Deployed Prep</title>
+<meta name="description" content="How late interaction and MaxSim score a page token by token, what page-level retrieval sends to the answer model, and what pages cost in storage, generation and citations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.5</span><span class="c-mid">Multimodal RAG</span><span class="c-sm">/</span><span class="c-sm">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.5 · Lesson 3 · Optional</div>
+    <h1>Page-image retrieval with ColPali</h1>
+    <p class="standfirst">Retrieve the printed page itself, scored token by token against every patch. This guide covers late interaction and MaxSim, what page-level retrieval sends to the answer model, what pages cost in storage, generation and citations, and how to explain the choice in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.5 Multimodal RAG</b></span>
+      <span>Based on <b>ColBERT</b> (SIGIR 2020) and <b>ColPali</b> (Faysse et al., 2024)</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Late interaction keeps <em>one vector per query token and per page patch</em> and scores a page as the sum of each token’s best match. Nothing is pooled before the question arrives, and the page reaches the model as printed.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> One vector or many</a>
+      <a href="#s3"><span class="n">03</span> Late interaction</a>
+      <a href="#s4"><span class="n">04</span> Page-level retrieval</a>
+      <a href="#s5"><span class="n">05</span> Costs and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: every earlier design takes the page apart</h2></div>
+        <p>Lesson 1 of T6.5 ranked figures on a different scale from text; lesson 2 turned figures into text and trusted a vision model’s reading forever. Both start by taking the page apart. ColPali keeps the page whole.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>Three Larkspur status-report pages: availability (page 1), refunds (page 2) and server plans (page 3). The question is <em>Which month missed the 99.95% availability target?</em>, and the answer sits on a chart on page 1.</p>
+        </div>
+        <p>Retrieval so far has used two kinds of model. A <strong>single-vector retriever</strong> squeezes a chunk into one vector and a question into another, and compares them once. A <strong>cross-encoder</strong> (T6.3) reads question and chunk together, which is accurate and too slow to run over a whole index.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A chart, a table’s grid and a scanned form lose their meaning when extracted, split or captioned. How do you retrieve the page as printed, keep fine-grained matching, and still encode documents ahead of time?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>One vector per page, or one per patch</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Design A</span>
+            <h3>Single-vector retrieval</h3>
+            <ul>
+              <li>The design every earlier retrieval lesson used.</li>
+              <li>Everything the page says is pooled into one vector before any question exists.</li>
+              <li>One dot product is the score.</li>
+              <li>Cheap to store and to search.</li>
+            </ul>
+            <p class="fitline">Loss: <b>early pooling</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Design B</span>
+            <h3>Late interaction</h3>
+            <ul>
+              <li>Document and question are still encoded separately, so pages are encoded ahead of time.</li>
+              <li>One vector per token or patch instead of one per text.</li>
+              <li>Vectors are compared only at query time, with MaxSim.</li>
+              <li>ColBERT for text passages; ColPali for page images.</li>
+            </ul>
+            <p class="fitline">Cost: <b>1,139 × 128 numbers per page</b>.</p>
+          </div>
+        </div>
+
+        <h3>The decision rule</h3>
+        <p class="muted">Choose by where the meaning lives:</p>
+        <ol>
+          <li><strong>Layout carries meaning, or there is no text layer?</strong> Scans, slides, forms and dense tables suit page images.</li>
+          <li><strong>Text-heavy documents with a few charts?</strong> Cheaper to serve with captions (lesson 2 of T6.5).</li>
+          <li><strong>A large collection?</strong> A cheap single-vector first stage, with MaxSim only on its shortlist.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Single-vector</th><th>Late interaction</th><th>Cross-encoder</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Encodes documents ahead of time</strong></td><td class="num">✓</td><td class="num">✓</td><td class="num">✗</td></tr>
+            <tr><td><strong>Vectors per document</strong></td><td>One</td><td>One per token or patch</td><td>None stored; reads question and chunk together</td></tr>
+            <tr><td><strong>When question and document meet</strong></td><td>One dot product</td><td>MaxSim at query time</td><td>Inside the model</td></tr>
+            <tr><td><strong>Practical over a whole index</strong></td><td class="num">✓</td><td>✓, at a storage cost</td><td>✗ Too slow</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Late interaction: MaxSim, token by token</h2></div>
+        <p>ColBERT introduced late interaction for text passages (Khattab and Zaharia, SIGIR 2020). ColPali applies it to page images (Faysse et al., <em>ColPali: Efficient Document Retrieval with Vision Language Models</em>, 2024): a vision language model reads the rendered page, and every image patch gets its own vector.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 200" role="img" aria-label="MaxSim on one page: the page image becomes 1,139 patch vectors of 128 dimensions and the question becomes 24 token vectors of 128 dimensions, 14 for its tokens and 10 appended. Each token keeps its best patch, and the sum of the 24 maxima is the page score, 15.95 for page 1.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- "page image" 10 => 96 -->
+            <rect x="6" y="16" width="130" height="56" rx="8" class="dg-node"/>
+            <text x="71" y="40" text-anchor="middle" class="dg-label">page image</text>
+            <text x="71" y="58" text-anchor="middle" class="dg-label">850 x 1100</text>
+            <line x1="136" y1="44" x2="154" y2="44" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- "1,139 x 128" 11; "patch vectors" 13 => 117.6 -->
+            <rect x="158" y="16" width="180" height="56" rx="8" class="dg-nodeB"/>
+            <text x="248" y="40" text-anchor="middle" class="dg-label" fill="#0B7A5C">patch vectors</text>
+            <text x="248" y="58" text-anchor="middle" class="dg-label" fill="#0B7A5C">1,139 x 128</text>
+            <rect x="6" y="128" width="130" height="56" rx="8" class="dg-node"/>
+            <text x="71" y="161" text-anchor="middle" class="dg-label">question</text>
+            <line x1="136" y1="156" x2="154" y2="156" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- "14 + 10 appended" 16 => 139.2 -->
+            <rect x="158" y="120" width="180" height="72" rx="8" class="dg-nodeB"/>
+            <text x="248" y="142" text-anchor="middle" class="dg-label" fill="#0B7A5C">token vectors</text>
+            <text x="248" y="160" text-anchor="middle" class="dg-label" fill="#0B7A5C">24 x 128</text>
+            <text x="248" y="178" text-anchor="middle" class="dg-label" fill="#0B7A5C">14 + 10 appended</text>
+            <!-- "each token keeps" 16 => 139.2 -->
+            <line x1="338" y1="44" x2="372" y2="88" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <line x1="338" y1="156" x2="372" y2="112" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <rect x="376" y="72" width="190" height="56" rx="8" class="dg-nodeB"/>
+            <text x="471" y="96" text-anchor="middle" class="dg-label" fill="#0B7A5C">each token keeps</text>
+            <text x="471" y="114" text-anchor="middle" class="dg-label" fill="#0B7A5C">its best patch</text>
+            <line x1="566" y1="100" x2="584" y2="100" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN)"/>
+            <!-- "sum of 24 maxima" 16 => 139.2 -->
+            <rect x="588" y="72" width="164" height="56" rx="8" class="dg-nodeB"/>
+            <text x="670" y="96" text-anchor="middle" class="dg-label" fill="#0B7A5C">sum of 24 maxima</text>
+            <text x="670" y="114" text-anchor="middle" class="dg-label" fill="#0B7A5C">MaxSim</text>
+            <line x1="752" y1="100" x2="770" y2="100" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- "15.95 on page 1" 15 => 132 -->
+            <rect x="774" y="72" width="140" height="56" rx="8" class="dg-node"/>
+            <text x="844" y="96" text-anchor="middle" class="dg-label">page score</text>
+            <text x="844" y="114" text-anchor="middle" class="dg-label">15.95 on page 1</text>
+          </svg>
+          <figcaption>Late interaction on one page. The figures are from a real run with <code>vidore/colSmol-256M</code>.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Compare every query vector with every page vector</h4>
+            <p>Each query vector is compared with every document vector by dot product.</p>
+          </div>
+          <div class="step">
+            <h4>Keep each query vector’s best match</h4>
+            <p>Each query vector keeps only the maximum over the document’s vectors.</p>
+          </div>
+          <div class="step">
+            <h4>Sum the maxima</h4>
+            <p>The page score is the sum of those maxima, one per query vector. This is MaxSim.</p>
+          </div>
+        </div>
+
+        <h3>Per-token maxima for the availability question</h3>
+        <p><code>03a</code>’s model needs a GPU stack, so the Larkspur lab pages were scored with <code>vidore/colSmol-256M</code>, a small model of the same family, through the ColPali engine library. Each 850 by 1100 page image became 1,139 vectors of 128 dimensions, and each question 24 vectors: its own tokens plus 10 end-of-utterance tokens the processor appends, which count in the sum like any other. A hand-written MaxSim matched the library’s scoring to within 2e-6.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Query token</th><th>Page 1 (availability)</th><th>Page 2 (refunds)</th><th>Page 3 (server plans)</th></tr></thead>
+          <tbody>
+            <tr><td><code>month</code></td><td class="num">0.65</td><td class="num">0.61</td><td class="num">0.42</td></tr>
+            <tr><td><code>%</code></td><td class="num">0.73</td><td class="num">0.45</td><td class="num">0.22</td></tr>
+            <tr><td><code>availability</code></td><td class="num">0.75</td><td class="num">0.25</td><td class="num">0.25</td></tr>
+            <tr><td><code>target</code></td><td class="num">0.65</td><td class="num">0.20</td><td class="num">0.28</td></tr>
+            <tr><td>14 question tokens, summed</td><td class="num">9.04</td><td class="num">6.80</td><td class="num">3.89</td></tr>
+            <tr><td>10 appended tokens, summed</td><td class="num">6.91</td><td class="num">2.94</td><td class="num">2.93</td></tr>
+            <tr><td><strong>MaxSim score</strong></td><td class="num"><strong>15.95</strong></td><td class="num"><strong>9.74</strong></td><td class="num"><strong>6.82</strong></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p><code>month</code> scores 0.65 and 0.61 on pages 1 and 2, so it barely separates them. <code>availability</code> and <code>target</code> do: each finds a strong match on page 1 and nothing better than 0.28 elsewhere. One vector per page would have pooled those signals before the question was known. That loss is <strong>early pooling</strong>; late interaction keeps the signals apart until the question arrives.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Page-level retrieval in notebook 03a</h2></div>
+        <p>In <strong>page-level retrieval</strong> the unit of retrieval is the page, and the answer model receives the page as an image. Nothing is extracted, split or captioned, so a chart, a table’s grid and a scanned form arrive as they were printed.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 210" role="img" aria-label="Page-level retrieval in notebook 03a: the Attention PDF is rendered into page images, which needs the poppler tools; vidore/colpali-v1.2 embeds each page's patches into an index that also keeps a base64 copy of every page. At query time the question searches the index at k equals 1, which returns the page id, score and stored page image, and a vision model receives the page image with the question.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrN2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- row 1: "Attention PDF" 13 => 117.6 -->
+            <rect x="6" y="16" width="128" height="56" rx="8" class="dg-node"/>
+            <text x="70" y="49" text-anchor="middle" class="dg-label">Attention PDF</text>
+            <line x1="134" y1="44" x2="152" y2="44" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- "needs poppler" 13 => 117.6 -->
+            <rect x="156" y="16" width="146" height="56" rx="8" class="dg-node"/>
+            <text x="229" y="40" text-anchor="middle" class="dg-label">render pages</text>
+            <text x="229" y="58" text-anchor="middle" class="dg-label">needs poppler</text>
+            <line x1="302" y1="44" x2="320" y2="44" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <!-- "vidore/colpali-v1.2" 19 => 160.8 -->
+            <rect x="324" y="16" width="178" height="56" rx="8" class="dg-nodeB"/>
+            <text x="413" y="40" text-anchor="middle" class="dg-label" fill="#0B7A5C">embed patches</text>
+            <text x="413" y="58" text-anchor="middle" class="dg-label" fill="#0B7A5C">vidore/colpali-v1.2</text>
+            <line x1="502" y1="44" x2="520" y2="44" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <!-- "base64 page copies" 18 => 153.6 -->
+            <rect x="524" y="16" width="196" height="56" rx="8" class="dg-nodeB"/>
+            <text x="622" y="40" text-anchor="middle" class="dg-label" fill="#0B7A5C">index: patch vectors</text>
+            <text x="622" y="58" text-anchor="middle" class="dg-label" fill="#0B7A5C">and base64 page copies</text>
+            <!-- row 2 -->
+            <rect x="6" y="136" width="128" height="56" rx="8" class="dg-node"/>
+            <text x="70" y="169" text-anchor="middle" class="dg-label">question</text>
+            <line x1="134" y1="164" x2="520" y2="164" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <line x1="622" y1="72" x2="622" y2="132" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <!-- "page id, score, image" 21 => 175.2 -->
+            <rect x="524" y="136" width="196" height="56" rx="8" class="dg-nodeB"/>
+            <text x="622" y="160" text-anchor="middle" class="dg-label" fill="#0B7A5C">search, k = 1</text>
+            <text x="622" y="178" text-anchor="middle" class="dg-label" fill="#0B7A5C">page id, score, image</text>
+            <line x1="720" y1="164" x2="736" y2="164" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <!-- "page image + question" 21 => 175.2 -->
+            <rect x="740" y="136" width="176" height="56" rx="8" class="dg-node"/>
+            <text x="828" y="160" text-anchor="middle" class="dg-label">vision model</text>
+            <text x="828" y="178" text-anchor="middle" class="dg-label">page + question</text>
+          </svg>
+          <figcaption>Page-level retrieval: keeping the page images in the index lets search return the image with the hit.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Load</h4>
+            <p><code>03a</code> loads <code>vidore/colpali-v1.2</code> with the byaldi library.</p>
+          </div>
+          <div class="step">
+            <h4>Index</h4>
+            <p>Renders every page of the Attention paper and embeds its patches, keeping a base64 copy of each page in the index, so search can return the image instead of a pointer to re-render.</p>
+          </div>
+          <div class="step">
+            <h4>Search</h4>
+            <p>Returns the top page with its document id, page number, score, metadata and the stored page image.</p>
+          </div>
+          <div class="step">
+            <h4>Answer</h4>
+            <p>Decodes the page image and sends it with the question to a vision-capable Gemini model.</p>
+          </div>
+        </div>
+
+        <h3>Why the course marks this lesson platform-specific</h3>
+        <p>The library’s source (byaldi 0.0.7) shows three things to settle before deploying <code>03a</code>’s code:</p>
+        <ul>
+          <li><strong>It defaults to a CUDA GPU.</strong> On a machine without CUDA, pass the Apple-silicon or CPU device instead. Weights load in bfloat16.</li>
+          <li><strong>PDFs go through a converter that needs the poppler tools</strong> installed on the machine.</li>
+          <li><strong>The Hugging Face token is read from a token argument or the <code>HF_TOKEN</code> environment variable.</strong> <code>03a</code> sets a variable spelled <code>HF_token</code>, which the library never reads. This is the <strong>misspelt token</strong>: it fails only when the model needs authentication.</li>
+        </ul>
+
+        <h3>Page scores for the three golden questions</h3>
+        <p>In the module’s interactive chart retrieval lab, with Page images chosen, ColSmol ranks the right page first for all three questions, by clear margins.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Right page</th><th>Runner-up</th></tr></thead>
+          <tbody>
+            <tr><td><em>Which month missed the 99.95% availability target?</em></td><td class="num">15.95</td><td class="num">9.74</td></tr>
+            <tr><td><em>How many business days did a refund take in May?</em></td><td class="num">15.93</td><td class="num">10.66</td></tr>
+            <tr><td><em>How much memory does the Medium server have?</em></td><td class="num">12.97</td><td class="num">6.41</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>At <code>k = 1</code> the model receives the page with the chart on it, so every answer is in what it reads. Some of page 1’s lead comes from its paragraph, which says “availability” and “target”; that is fine, because the page brings its chart along.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>What pages cost, and the failure cases</h2></div>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Cost</th><th>Page images</th><th>Text chunks</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Storage</strong></td><td>1,139 × 128 = 145,792 numbers per page, about 583 KB in float32</td><td>384 numbers per <code>all-MiniLM-L6-v2</code> chunk vector, about 1.5 KB</td></tr>
+            <tr><td><strong>Generation</strong></td><td>A whole page image to a vision model per hit, so <code>k</code> stays small</td><td>A few hundred tokens per hit</td></tr>
+            <tr><td><strong>Granularity</strong></td><td>A page with five topics is retrieved whole; a citation can point only to the page</td><td>A citation can point to a chunk or a quote</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <!-- ===== signature: storage calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Index storage, before you build it</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-old">ColPali page (1,139 × 128)</button>
+              <button type="button" id="p-new" class="on">Text chunk (1 × 384)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-v">Vectors per item <output id="o-v">1</output></label>
+                <input type="range" id="c-v" min="1" max="1500" value="1" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-d">Dimensions per vector <output id="o-d">384</output></label>
+                <input type="range" id="c-d" min="64" max="768" value="384" step="64">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-b">Bytes per number <output id="o-b">4</output></label>
+                <input type="range" id="c-b" min="1" max="4" value="4" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-n">Items in the index <output id="o-n">1,000</output></label>
+                <input type="range" id="c-n" min="100" max="100000" value="1000" step="100">
+              </div>
+              <div class="fine">Presets set the per-item shape from the lesson; float32 is 4 bytes per number. The number of items is yours to choose: the lesson states no collection size. Arithmetic only, with no compression and no index overhead.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-kb">1.5</span> <small>KB PER ITEM</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Numbers per item</div><div class="v" id="o-num">384</div></div>
+                <div class="out-cell"><div class="k">Whole index</div><div class="v" id="o-tot">1.5 MB</div></div>
+                <div class="out-cell"><div class="k">× a text chunk</div><div class="v" id="o-x">1×</div></div>
+                <div class="out-cell"><div class="k">Chunk baseline</div><div class="v">1.5 KB</div></div>
+              </div>
+              <div class="bench" id="o-bench">Storage = vectors × dimensions × bytes per number × items.</div>
+            </div>
+          </div>
+        </div>
+
+        <p>Lower precision, pooled patch vectors, or a cheap first stage with MaxSim only on its shortlist keep a large collection affordable.</p>
+
+        <h3>Three failures worth naming</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Early pooling</div>
+            <span class="k">Risk</span>
+            <p class="small">One vector per page pools <code>availability</code> and <code>target</code> with everything else before the question is known, so the tokens that separate the pages lose their pull.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Late interaction: one vector per patch, compared only at query time.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Inspect per-token maxima for a golden question, as Table 2 above does.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The misspelt token</div>
+            <span class="k">Risk</span>
+            <p class="small"><code>03a</code> sets <code>HF_token</code>; byaldi reads <code>HF_TOKEN</code> or a token argument. It fails only when the model needs authentication.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Fix the variable name and pin the device before deploying.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Load the model on a clean machine with no cached credentials.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Appended tokens that are not neutral</div>
+            <span class="k">Risk</span>
+            <p class="small">The 10 appended tokens supply 6.91 of page 1’s 15.95, and they reward whatever page they happen to match.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Treat their help on this corpus as an observation, not a guarantee.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Test on pages that share vocabulary, where margins shrink.</p></div>
+          </div>
+        </div>
+
+        <h3>In practice: page retrieval for Larkspur</h3>
+        <div class="choice"><span class="tick">1</span><p><b>Use pages for status reports and scanned invoices</b>, where charts and grids carry the answer.</p></div>
+        <div class="choice"><span class="tick">2</span><p><b>Keep the handbook in text chunks</b>, with captions for its few figures.</p></div>
+        <div class="choice"><span class="tick">3</span><p><b>Shortlist first</b>: a cheap single-vector search picks 20 pages, MaxSim reranks them.</p></div>
+        <div class="choice"><span class="tick">4</span><p><b>Fix the token variable</b> and pin the device before deploying <code>03a</code>’s code.</p></div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Encode pages ahead of time, compare late.</b> Late interaction keeps the offline encoding of single vectors and the fine matching of per-token scores.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Store the page image with its vectors.</b> Search returns the image with the hit, so nothing re-renders at query time.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep <code>k</code> small.</b> Each hit is a whole page image to a vision model.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Shortlist, then MaxSim.</b> A cheap first stage picks candidates and late interaction reranks only those.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check a hand-written MaxSim against the library.</b> The lab’s matched to within 2e-6, which makes per-token tables trustworthy.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Mix units by document type.</b> Pages for scans and reports, chunks and captions for text-heavy handbooks.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Place it between two models</h4><p>Single vectors pool early; cross-encoders are too slow for a whole index. Late interaction sits between them.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Define MaxSim</h4><p>Every query vector against every page vector, keep each maximum, sum them.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Show a token that separates</h4><p><code>availability</code> scores 0.75 on page 1 and 0.25 elsewhere; <code>month</code> barely separates.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Say what reaches the model</h4><p>The page as printed: chart, table grid or scan, with nothing extracted or captioned.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Count the cost</h4><p>About 583 KB per page in float32 against about 1.5 KB per chunk vector, a page image per hit, page-level citations.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Choose by where meaning lives</h4><p>Pages for scans, slides, forms and dense tables; captions for text-heavy documents.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Scoring</strong></td><td>MaxSim; 1,139 patch vectors and 24 query vectors of 128 dimensions; appended end-of-utterance tokens count in the sum.</td></tr>
+            <tr><td><strong>Pipeline</strong></td><td>Load, index with base64 page copies, search at <code>k = 1</code>, answer with a vision model.</td></tr>
+            <tr><td><strong>Deployment</strong></td><td>CUDA default, bfloat16 weights, poppler for PDFs, the <code>HF_TOKEN</code> spelling.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>Storage per page, generation per hit, citations at page level; lower precision, pooling or a shortlist.</td></tr>
+            <tr><td><strong>Choice</strong></td><td>Pages for layout-heavy or text-less documents, chunks and captions for the rest.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The Larkspur scores come from <code>vidore/colSmol-256M</code>, because <code>03a</code>’s <code>vidore/colpali-v1.2</code> needs a GPU stack; the mechanism is the same, and the exact scores and margins will differ. Each lab page holds one topic, so clear margins are expected. About 583 KB per page is arithmetic that assumes float32 and no compression; no real index was measured. The shortlist of 20 pages and the compression options are designs you would propose, not code the notebook runs.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. This one wants a GPU runtime. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Multimodal RAG with ColPali</h4>
+            <p class="small muted">Indexes the Attention paper’s pages with <code>vidore/colpali-v1.2</code> through byaldi and answers from the retrieved page image.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/optional/notebook/03a_multimodal_rag_with_colpali.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m20_multimodal_rag/optional/notebook/03a_multimodal_rag_with_colpali.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The library defaults to a CUDA GPU and needs the poppler tools for PDFs. Set <code>HF_TOKEN</code>, not the notebook’s <code>HF_token</code>, if the model asks for authentication. The answer step calls a vision model against your API key and quota.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Late interaction keeps one vector per query token and per page patch, and scores a page as the sum of each token’s best match (MaxSim). Pages are still encoded ahead of time, and no signal is pooled early.</li>
+            <li>Page-level retrieval sends whole page images to a vision model, so charts, table grids and scans arrive as printed, with nothing extracted or captioned. On the Larkspur pages it ranks the right page first for all three questions.</li>
+            <li>Pages cost more in storage (about 583 KB per page in float32), in generation and in citation granularity. Use them for scans, slides, forms and dense tables; caption text-heavy documents instead.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>For the availability question, the token month scores 0.65 on page 1 and 0.61 on page 2. Which tokens actually separate the pages, and why does that matter?</summary>
+          <div class="a"><p><code>availability</code> and <code>target</code>: each matches page 1 strongly (0.75 and 0.65) and nothing better than 0.28 elsewhere. Late interaction keeps each token’s best match separate until the question is known; a single page vector would have pooled those signals in advance.</p></div>
+        </details>
+        <details>
+          <summary>ColPali stores 1,139 vectors of 128 dimensions per page. How does that compare with a text chunk, and how do you keep a large collection affordable?</summary>
+          <div class="a"><p>145,792 numbers per page, about 583 KB in float32, against 384 numbers for an <code>all-MiniLM-L6-v2</code> chunk vector. Use lower precision, pool patch vectors, or run a cheap first stage and apply MaxSim only to its shortlist.</p></div>
+        </details>
+        <details>
+          <summary>Larkspur has a text-heavy handbook with a few charts, and a folder of scanned invoices. Where would you use page-image retrieval?</summary>
+          <div class="a"><p>For the scanned invoices, which have no text layer and whose layout carries meaning. The handbook is cheaper and more precise as text chunks, with captions for its few figures, since page retrieval costs more storage, sends whole images to the model and can cite only a page.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">This is the last lesson of T6.5. The module’s interview questions put all three designs side by side.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Page-image retrieval with ColPali · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var v=document.getElementById('c-v'),d=document.getElementById('c-d'),
+      bt=document.getElementById('c-b'),n=document.getElementById('c-n');
+  var oV=document.getElementById('o-v'),oD=document.getElementById('o-d'),
+      oB=document.getElementById('o-b'),oN=document.getElementById('o-n'),
+      oKb=document.getElementById('o-kb'),oNum=document.getElementById('o-num'),
+      oTot=document.getElementById('o-tot'),oX=document.getElementById('o-x'),
+      oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  var fmt=function(x,dp){return x.toLocaleString('en-GB',{maximumFractionDigits:dp||0});};
+  var CHUNK=384*4;
+  function size(bytes){
+    if(bytes>=1e9)return fmt(bytes/1e9,1)+' GB';
+    if(bytes>=1e6)return fmt(bytes/1e6,1)+' MB';
+    return fmt(bytes/1e3,1)+' KB';
+  }
+  function render(){
+    var V=+v.value,D=+d.value,B=+bt.value,N=+n.value;
+    oV.textContent=fmt(V);oD.textContent=D;oB.textContent=B;oN.textContent=fmt(N);
+    var nums=V*D,bytes=nums*B,total=bytes*N;
+    oKb.textContent=fmt(bytes/1e3,1);
+    oNum.textContent=fmt(nums);
+    oTot.textContent=size(total);
+    oX.textContent=fmt(bytes/CHUNK,0)+'×';
+    oBench.innerHTML='Storage = vectors × dimensions × bytes × items = '
+      +fmt(V)+' × '+D+' × '+B+' × '+fmt(N)+' = <b>'+size(total)+'</b>. '
+      +'The lesson’s figure: 1,139 × 128 = 145,792 numbers, <b>about 583 KB per page in float32</b>, against about 1.5 KB for a 384-number chunk vector.';
+    pOld.classList.toggle('on',V===1139&&D===128&&B===4);
+    pNew.classList.toggle('on',V===1&&D===384&&B===4);
+  }
+  [v,d,bt,n].forEach(function(el){el.addEventListener('input',render);});
+  pOld.addEventListener('click',function(){v.value=1139;d.value=128;bt.value=4;render();});
+  pNew.addEventListener('click',function(){v.value=1;d.value=384;bt.value=4;render();});
+  render();
+})();
+</script>
+</body>
+</html>

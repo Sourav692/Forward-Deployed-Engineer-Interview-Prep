@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retriever patterns compared; hybrid + rerank in a managed vector store — Forward Deployed Prep</title>
+<meta name="description" content="Match retriever patterns to the failures they fix, count the LLM calls nested retrievers spend, and choose where hybrid search runs: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.1</span><span class="c-mid">Retrievers &amp; Hybrid Search</span><span class="c-sm">/</span><span class="c-sm">Lesson 6</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.1 · Lesson 6</div>
+    <h1>Retriever patterns compared; hybrid + rerank in a managed vector store</h1>
+    <p class="standfirst">Each retriever pattern fixes one failure at its own price, and the prices add up when they nest. This guide covers choosing a pattern from the failure, counting the LLM calls a nested retriever spends, where hybrid search should run, and how to treat a reranker's quality claim.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.1 Retrievers &amp; Hybrid Search</b></span>
+      <span>Notebooks <b>06a</b> and an optional managed-store notebook</span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Pick a pattern from <em>the failure you saw</em>, not from the list you have heard of. Count the calls before you nest, and treat any reranker gain you have not measured as <em>a hypothesis</em>.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Four patterns, four failures</a>
+      <a href="#s3"><span class="n">03</span> Nesting and call stacking</a>
+      <a href="#s4"><span class="n">04</span> Where hybrid search runs</a>
+      <a href="#s5"><span class="n">05</span> One diagnosis + failure cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> Explaining it in an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways &amp; self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: every fix at once</h2></div>
+        <p>Lessons 1 to 5 of T6.1 each fixed one retrieval failure: forced top-k, the dense miss on exact codes, the merge of two lists, redundant chunks, and chunks that should never be allowed. This lesson puts the fixes side by side as patterns a team can pick from.</p>
+        <div class="callout blue">
+          <span class="lbl">The example team</span>
+          <p>Larkspur's team wants better answers and adds every pattern they have heard of: multi-query in front, compression behind, an ensemble underneath.</p>
+        </div>
+        <p>Answers improve a little, and the cost per question rises several times over. Nobody counted the calls before stacking them.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Given a retrieval failure on the golden set, which pattern fixes it, <strong>what does it cost per question</strong>, and where should the work run?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Four patterns, four failures</h2></div>
+        <p>Notebook <code>06a</code> runs four patterns over the same eight topic-tagged documents in Chroma. Each fixes a different failure and costs something different:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Pattern</th><th>Fixes</th><th>Extra cost per question</th><th><code>06a</code> setup</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Multi-query</strong></td><td>Wording that misses the documents</td><td>1 LLM call, then one search per variant</td><td>Base retriever <code>k = 2</code>, temperature 0.3</td></tr>
+            <tr><td><strong>Contextual compression</strong></td><td>Chunks full of text the question does not need</td><td>1 LLM call per retrieved chunk</td><td>Base retriever <code>k = 4</code></td></tr>
+            <tr><td><strong>Ensemble</strong> (BM25 + dense)</td><td>Exact terms the dense retriever misses</td><td>One more search; no LLM call</td><td><code>k = 3</code> each, weights 0.4 BM25 and 0.6 dense</td></tr>
+            <tr><td><strong>Parent document</strong></td><td>Small chunks that match well but lack context</td><td>A docstore lookup</td><td>200-character children (20 overlap) inside 800-character parents (100 overlap)</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Pick the pattern from the failure</h3>
+        <p class="muted">Choosing starts from the failure seen on the golden set, not from the pattern list. One check at a time:</p>
+        <ol>
+          <li><strong>Is the evidence missing from the top k?</strong> If yes, ask whether the question quotes a code or name. Yes: an <strong>ensemble</strong> of BM25 and dense. No: <strong>multi-query</strong>.</li>
+          <li><strong>If the evidence is there, is it the right chunk with too much text?</strong> Yes: <strong>compression</strong>.</li>
+          <li><strong>Otherwise</strong>, if the matching chunk is cut off from its context: <strong>parent document</strong>.</li>
+        </ol>
+        <div class="callout green">
+          <span class="lbl">The shape of a fair comparison</span>
+          <p><code>06a</code>'s ensemble demo prints the top result from BM25, dense and the ensemble side by side for three questions. A team's own comparison should take that shape: golden questions of each kind, every retriever's answer next to the others.</p>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Nesting patterns, and call stacking</h2></div>
+        <p>Because every pattern is a retriever, they nest. <code>06a</code>'s last demo wraps multi-query inside compression and feeds the result to a prompt.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 210" role="img" aria-label="Multi-query inside compression: the question goes to a MultiQueryRetriever where an LLM writes variants, then Chroma with k equals 3 per variant, then an LLMChainExtractor that keeps relevant text, then a prompt with gpt-4o-mini, then the answer. Illustrative LLM calls: 1 for variants, 0 for search, 7 for compression, 1 for the answer, 9 in total">
+            <defs>
+              <marker id="m6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <text x="209" y="34" text-anchor="middle" class="dg-label" fill="#9A4A0A">1 LLM call</text>
+            <text x="400" y="34" text-anchor="middle" class="dg-label" fill="#9A4A0A">0 calls, 4 searches</text>
+            <text x="590" y="34" text-anchor="middle" class="dg-label" fill="#9A4A0A">7 calls (1 per chunk)</text>
+            <text x="790" y="34" text-anchor="middle" class="dg-label" fill="#9A4A0A">1 LLM call</text>
+            <rect x="4" y="52" width="96" height="56" rx="8" class="dg-node"/>
+            <text x="52" y="84" text-anchor="middle" class="dg-label">question</text>
+            <line x1="100" y1="80" x2="117" y2="80" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m6a)"/>
+            <rect x="121" y="52" width="176" height="56" rx="8" class="dg-nodeA"/>
+            <text x="209" y="76" text-anchor="middle" class="dg-label" fill="#2F4BD8">MultiQueryRetriever</text>
+            <text x="209" y="94" text-anchor="middle" class="dg-label" fill="#2F4BD8">LLM writes variants</text>
+            <line x1="297" y1="80" x2="316" y2="80" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m6a)"/>
+            <rect x="320" y="52" width="160" height="56" rx="8" class="dg-nodeA"/>
+            <text x="400" y="76" text-anchor="middle" class="dg-label" fill="#2F4BD8">Chroma</text>
+            <text x="400" y="94" text-anchor="middle" class="dg-label" fill="#2F4BD8">k = 3 per variant</text>
+            <line x1="480" y1="80" x2="498" y2="80" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m6a)"/>
+            <rect x="502" y="52" width="176" height="56" rx="8" class="dg-nodeA"/>
+            <text x="590" y="76" text-anchor="middle" class="dg-label" fill="#2F4BD8">LLMChainExtractor</text>
+            <text x="590" y="94" text-anchor="middle" class="dg-label" fill="#2F4BD8">keeps relevant text</text>
+            <line x1="678" y1="80" x2="696" y2="80" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m6a)"/>
+            <rect x="700" y="52" width="180" height="56" rx="8" class="dg-nodeA"/>
+            <text x="790" y="76" text-anchor="middle" class="dg-label" fill="#2F4BD8">prompt +</text>
+            <text x="790" y="94" text-anchor="middle" class="dg-label" fill="#2F4BD8">gpt-4o-mini</text>
+            <line x1="790" y1="108" x2="790" y2="138" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m6a)"/>
+            <rect x="740" y="142" width="100" height="38" rx="8" class="dg-node"/>
+            <text x="790" y="165" text-anchor="middle" class="dg-label">answer</text>
+            <text x="360" y="150" text-anchor="middle" class="dg-label">recall: widen the pool  →  precision: narrow each chunk</text>
+            <text x="360" y="176" text-anchor="middle" class="dg-label" fill="#9A4A0A">9 LLM calls in total, against 1 for plain retrieval plus an answer</text>
+          </svg>
+          <figcaption>Multi-query inside compression, as 06a builds it. Call counts are illustrative: the union size depends on how much the variants overlap.</figcaption>
+        </figure>
+
+        <p>Multi-query widens the pool for recall and compression narrows each chunk for precision. The two pull in opposite directions on purpose. The calls add up, and the middle term grows with the union of results.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Write variants: 1 call</h4>
+            <p>One LLM call returns three rewordings of the customer's question.</p>
+          </div>
+          <div class="step">
+            <h4>Search: 0 calls</h4>
+            <p>Four searches (the question plus 3 variants) of 3 results each: 12 results, 7 unique after de-duplication. Searches cost no LLM call.</p>
+          </div>
+          <div class="step">
+            <h4>Compress: 7 calls</h4>
+            <p>One extraction call per unique chunk keeps only the relevant text. Calls so far: 8.</p>
+          </div>
+          <div class="step">
+            <h4>Answer: 1 call</h4>
+            <p>One call writes the answer from the trimmed chunks. Total: 9, every one before the user sees a word.</p>
+            <p class="small muted"><strong>Interview phrasing:</strong> “Each wrapper's cost is reasonable alone; the product of them is what the bill shows.”</p>
+          </div>
+        </div>
+
+        <!-- ===== signature: call calculator ===== -->
+        <div class="calc" id="calc">
+          <div class="calc-head">
+            <div>
+              <span class="lbl">Interactive</span>
+              <h3>Count the calls before you nest</h3>
+            </div>
+            <div class="calc-presets">
+              <button type="button" id="p-new" class="on">Illustrated (7 unique)</button>
+              <button type="button" id="p-old">No overlap (12 unique)</button>
+            </div>
+          </div>
+          <div class="calc-body">
+            <div class="calc-in">
+              <div class="ctrl">
+                <label class="lab" for="c-v">Variants the LLM writes <output id="o-v">3</output></label>
+                <input type="range" id="c-v" min="1" max="6" value="3" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-k">Results per search (k) <output id="o-k">3</output></label>
+                <input type="range" id="c-k" min="1" max="6" value="3" step="1">
+              </div>
+              <div class="ctrl">
+                <label class="lab" for="c-u">Unique chunks after de-duplication <output id="o-u">7</output></label>
+                <input type="range" id="c-u" min="1" max="12" value="7" step="1">
+              </div>
+              <div class="fine">Searches are the question plus each variant. Unique chunks cannot exceed searches × k; the slider is capped there. One variant-writing call, one compression call per unique chunk, one answer call.</div>
+            </div>
+            <div class="calc-out">
+              <div class="big"><span id="o-calls">9</span> <small>LLM CALLS PER QUESTION</small></div>
+              <div class="out-grid" style="margin-top:16px">
+                <div class="out-cell"><div class="k">Searches</div><div class="v" id="o-s">4</div></div>
+                <div class="out-cell"><div class="k">Results</div><div class="v" id="o-r">12</div></div>
+                <div class="out-cell"><div class="k">Compression calls</div><div class="v" id="o-c">7</div></div>
+                <div class="out-cell"><div class="k">× plain retrieval</div><div class="v" id="o-x">9×</div></div>
+              </div>
+              <div class="bench" id="o-bench">Calls = 1 + unique chunks + 1. Plain retrieval plus an answer spends 1.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Pitfall: call stacking</span>
+          <p>Count calls per question before nesting, and measure each layer's gain on the golden set separately. A layer that adds two calls and no recall comes out. Nine calls in sequence also means nine round trips of latency before the user sees a word.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Where hybrid search runs: the store or the application</h2></div>
+        <p>The optional notebook moves hybrid search and reranking into a managed vector store. It embeds the question with <code>BAAI/bge-large-en-v1.5</code> (1,024 dimensions, normalised) and makes one call per mode, returning 5 results:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Mode</th><th>What the call adds</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Vector only</strong></td><td>The query vector</td></tr>
+            <tr><td><strong>Hybrid</strong></td><td>The query text and a hybrid query type</td></tr>
+            <tr><td><strong>Hybrid + rerank</strong></td><td>A reranker over the text column</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">In the store</span>
+            <h3>One request carries vector and text</h3>
+            <ul>
+              <li>The application embeds the question; one store call sends the vector and the query text.</li>
+              <li>The server fuses vector and keyword hits, with an optional server rerank of the top 5.</li>
+              <li>The keyword index lives next to the vectors and is kept in sync by the store.</li>
+            </ul>
+            <p class="fitline">Suits: <b>scale and many writers</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">In the application</span>
+            <h3>Two lists, merged in your code</h3>
+            <ul>
+              <li>The vector store returns a dense top k; a BM25 index in application memory returns a keyword list.</li>
+              <li><code>EnsembleRetriever</code> merges them with RRF in code you can read and log.</li>
+              <li>The BM25 index is built from the full document list and rebuilt when the corpus changes.</li>
+            </ul>
+            <p class="fitline">Suits: <b>inspection, tuning, small corpora</b>.</p>
+          </div>
+        </div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 236" role="img" aria-label="Hybrid in the store: embed in the application, one store call with vector and query text, the server fuses vector and keyword hits, optional server rerank of the top 5. Ensemble in the application: a vector store dense top k and an in-memory BM25 index both feed an EnsembleRetriever that merges with RRF in your code into a merged list">
+            <defs>
+              <marker id="m6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="m6c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <text x="70" y="44" text-anchor="middle" class="dg-label" fill="#2F4BD8">hybrid in</text>
+            <text x="70" y="62" text-anchor="middle" class="dg-label" fill="#2F4BD8">the store</text>
+            <rect x="150" y="24" width="150" height="56" rx="8" class="dg-nodeA"/>
+            <text x="225" y="48" text-anchor="middle" class="dg-label" fill="#2F4BD8">embed in</text>
+            <text x="225" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">the application</text>
+            <line x1="300" y1="52" x2="326" y2="52" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m6b)"/>
+            <rect x="330" y="24" width="180" height="56" rx="8" class="dg-nodeA"/>
+            <text x="420" y="48" text-anchor="middle" class="dg-label" fill="#2F4BD8">one store call</text>
+            <text x="420" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">vector + query text</text>
+            <line x1="510" y1="52" x2="536" y2="52" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m6b)"/>
+            <rect x="540" y="24" width="160" height="56" rx="8" class="dg-nodeA"/>
+            <text x="620" y="48" text-anchor="middle" class="dg-label" fill="#2F4BD8">server fuses</text>
+            <text x="620" y="66" text-anchor="middle" class="dg-label" fill="#2F4BD8">vector + keyword</text>
+            <line x1="700" y1="52" x2="726" y2="52" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#m6b)"/>
+            <rect x="730" y="24" width="180" height="56" rx="8" class="dg-node"/>
+            <text x="820" y="48" text-anchor="middle" class="dg-label">optional rerank</text>
+            <text x="820" y="66" text-anchor="middle" class="dg-label">top 5</text>
+            <line x1="150" y1="104" x2="910" y2="104" stroke="#DCE0E8" stroke-width="1" stroke-dasharray="4 4"/>
+            <text x="70" y="166" text-anchor="middle" class="dg-label" fill="#0B7A5C">ensemble in</text>
+            <text x="70" y="184" text-anchor="middle" class="dg-label" fill="#0B7A5C">the application</text>
+            <rect x="150" y="122" width="170" height="46" rx="8" class="dg-nodeB"/>
+            <text x="235" y="141" text-anchor="middle" class="dg-label" fill="#0B7A5C">vector store</text>
+            <text x="235" y="158" text-anchor="middle" class="dg-label" fill="#0B7A5C">dense top k</text>
+            <rect x="150" y="182" width="170" height="46" rx="8" class="dg-nodeB"/>
+            <text x="235" y="201" text-anchor="middle" class="dg-label" fill="#0B7A5C">BM25 index</text>
+            <text x="235" y="218" text-anchor="middle" class="dg-label" fill="#0B7A5C">in memory</text>
+            <line x1="320" y1="145" x2="396" y2="168" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m6c)"/>
+            <line x1="320" y1="205" x2="396" y2="184" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m6c)"/>
+            <rect x="400" y="148" width="200" height="56" rx="8" class="dg-nodeB"/>
+            <text x="500" y="172" text-anchor="middle" class="dg-label" fill="#0B7A5C">EnsembleRetriever</text>
+            <text x="500" y="190" text-anchor="middle" class="dg-label" fill="#0B7A5C">RRF in your code</text>
+            <line x1="600" y1="176" x2="636" y2="176" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#m6c)"/>
+            <rect x="640" y="152" width="140" height="48" rx="8" class="dg-node"/>
+            <text x="710" y="181" text-anchor="middle" class="dg-label">merged list</text>
+          </svg>
+          <figcaption>Top: the keyword index and the fusion live on the server. Bottom: both lists and the merge are visible to your logs.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Hybrid in the store</th><th>Ensemble in the application</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Keyword index lives</strong></td><td>Next to the vectors, kept in sync by the store</td><td>In application memory, built from the full document list</td></tr>
+            <tr><td><strong>Corpus changes</strong></td><td>Indexed with the rest</td><td>The BM25 index is rebuilt</td></tr>
+            <tr><td><strong>Fusion</strong></td><td>On the server, one round trip</td><td>In code you can read and log</td></tr>
+            <tr><td><strong>Suits</strong></td><td>Scale and many writers</td><td>Inspection, tuning, small corpora</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">A reranker claim is a hypothesis</span>
+          <p>The optional notebook describes the store's reranker as about <strong>15%</strong> better in quality for <strong>1 to 1.5 seconds</strong> of extra latency. It states those figures without measuring them. Measure the gain and the latency on your own golden set before paying for it. T6.3 covers rerankers and the retrieve-wide, rerank-narrow design.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>One diagnosis, and its failure cases</h2></div>
+        <h3>The ensemble demo in <code>06a</code></h3>
+        <p>Three questions chosen to separate the halves of the ensemble. The notebook prints the top result from BM25, dense and the ensemble for each, side by side:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Kind</th><th>Which half should help</th></tr></thead>
+          <tbody>
+            <tr><td><em>ACID transactions</em></td><td>Keyword-heavy</td><td>BM25</td></tr>
+            <tr><td><em>How do I store AI model outputs for later retrieval?</em></td><td>Worded unlike any document</td><td>Dense</td></tr>
+            <tr><td><em>fast similarity lookup for embeddings</em></td><td>Mixed</td><td>Both</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The demo prints, it does not score: there is no golden set or recall figure behind it.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Call stacking</div>
+            <span class="k">Risk</span>
+            <p class="small">Multi-query inside compression can spend about 9 LLM calls where plain retrieval spends 1, all before the user sees a word.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Count calls per question before nesting; a layer that adds two calls and no recall comes out.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Measure each layer's gain on the golden set separately.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Picking from the list</div>
+            <span class="k">Risk</span>
+            <p class="small">Adding every pattern raises cost several times over for a small improvement.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Run the golden set and sort the misses into the diagnosis checks before choosing.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Each pattern in the stack maps to a failure seen on the golden set.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">An unmeasured reranker</div>
+            <span class="k">Risk</span>
+            <p class="small">The 15% gain and 1 to 1.5 seconds are stated, not measured, and were not reproduced for the lesson.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Treat the figure as a hypothesis until your own golden set confirms it.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Keep the reranker only if the measured gain is worth the measured latency.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Diagnose first.</b> Run the golden set, and sort misses into the checks from section 02.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Ensemble for codes.</b> Error codes and plan names were the dense misses in lesson 2 of T6.1; BM25 plus dense with RRF fixes them for one extra search and no LLM call.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Hold multi-query</b> until paraphrase misses remain after the ensemble, and count its calls when it goes in. T6.2 picks up the full family of query rewrites.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Choose the location by scale.</b> An application ensemble while the handbook is small and changing; the store's hybrid mode once many teams write to it.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Use parent documents for cut-off context.</b> Search the small children, return the larger parents, for a docstore lookup and no LLM call.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Start from the miss</h4><p>Evidence missing, too much text, or context cut off: sort golden-set failures before naming a pattern.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Match pattern to failure</h4><p>Ensemble for codes and names, multi-query for wording, compression for noise, parent document for context.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Price each one</h4><p>No LLM call for ensemble or parent document; one call for multi-query; one per chunk for compression.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Count before nesting</h4><p>Multi-query inside compression: 1 + unique chunks + 1, about 9 against 1.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Place hybrid search</h4><p>In the store for scale and many writers; in the application for inspection and small corpora.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Challenge vendor numbers</h4><p>A stated reranker gain is a hypothesis until your golden set measures it.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Diagnosis</strong></td><td>Golden questions of each kind; sort misses before choosing a pattern.</td></tr>
+            <tr><td><strong>Cost</strong></td><td>LLM calls per question per pattern, and the product when they nest.</td></tr>
+            <tr><td><strong>Latency</strong></td><td>Sequential calls are sequential round trips; a reranker adds its own seconds.</td></tr>
+            <tr><td><strong>Placement</strong></td><td>Keyword index in the store and kept in sync, or in memory and rebuilt on corpus change.</td></tr>
+            <tr><td><strong>Observability</strong></td><td>An application ensemble shows both lists and the merge in your logs; server fusion is one round trip.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Measure each layer's gain separately; keep a layer only if it earns its calls.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The 9-call count is arithmetic: the union of 7 chunks is an assumption, and no latency was measured. <code>06a</code>'s demos print top results without a golden set or recall figure. The reranker's 15% and 1 to 1.5 seconds are the notebook's claim and were not reproduced. Present measurement on a golden set as what you would do, not as something the lesson shows.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys it reads. To run every notebook as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Advanced retriever patterns</h4>
+            <p class="small muted">Multi-query, compression, the BM25 and dense ensemble, parent documents, and multi-query nested inside compression, over eight documents in Chroma.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/06a_advanced_retriever_patterns.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/mandatory/notebook/06a_advanced_retriever_patterns.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Hybrid search and reranking in a managed vector store</h4>
+            <p class="small muted">Vector only, hybrid, and hybrid plus rerank against a managed vector store index. It runs against a managed vector store index, so it needs access to one.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/tree/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m16_retrievers_hybrid_search/optional/notebook" target="_blank" rel="noopener">Optional notebooks folder ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The nested demo in <code>06a</code> makes several live LLM calls per question against your API key; count them as you run it.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Each pattern fixes one failure at its own price: multi-query fixes wording, compression trims noisy chunks at one LLM call each, an ensemble catches exact terms, and parent documents restore missing context.</li>
+            <li>Patterns nest because each is a retriever, but calls multiply (call stacking): multi-query inside compression can spend about 9 LLM calls where plain retrieval spends 1.</li>
+            <li>Hybrid in the store fuses on the server and stays in sync; an application ensemble is easier to inspect. Measure any reranker's gain and latency on your golden set before enabling it.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>In the nested pipeline, why do multi-query and compression pull in opposite directions, and what drives their LLM call count?</summary>
+          <div class="a"><p>Multi-query widens the pool for recall; compression narrows each chunk for precision. They cost one call for the variants, one per unique chunk in the union for extraction, and one for the answer, so the count grows with the size of the union.</p></div>
+        </details>
+        <details>
+          <summary>Small 200-character chunks match Larkspur questions well, but the passages that reach the model lack context. Which pattern fixes that, and at what cost?</summary>
+          <div class="a"><p>The parent document retriever. It searches the small child chunks and returns the larger parents that contain them (800 characters in <code>06a</code>). The extra cost is a docstore lookup, with no LLM call.</p></div>
+        </details>
+        <details>
+          <summary>A notebook says a managed store's reranker is about 15% better for 1 to 1.5 seconds of extra latency. Should Larkspur turn it on on that basis?</summary>
+          <div class="a"><p>Not on that basis. The notebook states the figures without measuring them. Measure the quality gain and the added latency on Larkspur's own golden set first, and keep the reranker only if the gain is worth the latency.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Retriever patterns compared · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var v=document.getElementById('c-v'),k=document.getElementById('c-k'),u=document.getElementById('c-u');
+  var oV=document.getElementById('o-v'),oK=document.getElementById('o-k'),oU=document.getElementById('o-u'),
+      oCalls=document.getElementById('o-calls'),oS=document.getElementById('o-s'),oR=document.getElementById('o-r'),
+      oC=document.getElementById('o-c'),oX=document.getElementById('o-x'),oBench=document.getElementById('o-bench');
+  var pOld=document.getElementById('p-old'),pNew=document.getElementById('p-new');
+  function render(){
+    var V=+v.value,K=+k.value,S=V+1,R=S*K;
+    u.max=R; if(+u.value>R) u.value=R;
+    var U=+u.value, calls=1+U+1;
+    oV.textContent=V;oK.textContent=K;oU.textContent=U;
+    oCalls.textContent=calls;oS.textContent=S;oR.textContent=R;oC.textContent=U;oX.textContent=calls+'×';
+    oBench.innerHTML='Calls = 1 (variants) + '+U+' (one per unique chunk) + 1 (answer) = <b>'+calls+' LLM calls</b>. Plain retrieval plus an answer spends 1. Measure each layer\'s gain on the golden set before keeping it.';
+    pNew.classList.toggle('on',V===3&&K===3&&U===7);
+    pOld.classList.toggle('on',V===3&&K===3&&U===12);
+  }
+  [v,k,u].forEach(function(el){el.addEventListener('input',render);});
+  pNew.addEventListener('click',function(){v.value=3;k.value=3;render();u.value=7;render();});
+  pOld.addEventListener('click',function(){v.value=3;k.value=3;render();u.value=12;render();});
+  render();
+})();
+</script>
+</body>
+</html>

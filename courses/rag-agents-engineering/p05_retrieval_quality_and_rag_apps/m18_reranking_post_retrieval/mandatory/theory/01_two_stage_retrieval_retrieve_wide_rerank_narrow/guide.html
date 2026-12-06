@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two-stage retrieval: retrieve wide, rerank narrow — Forward Deployed Prep</title>
+<meta name="description" content="Why retrieval splits into a cheap wide stage and a slow narrow reranker, how to pick the depth, and how to explain it in an interview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.3</span><span class="c-mid">Post-Retrieval Optimisation &amp; Reranking</span><span class="c-sm">/</span><span class="c-sm">Lesson 1</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.3 · Lesson 1</div>
+    <h1>Two-stage retrieval: retrieve wide, rerank narrow</h1>
+    <p class="standfirst">Give retrieval one job and reranking another, and judge each by its own number. This guide covers why the work splits into a cheap wide stage and a slow narrow one, how to pick the first-stage depth, why a reranker can never fetch what stage 1 missed, and why a short cut, best first, serves the model reading it.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.3 Post-Retrieval Optimisation &amp; Reranking</b></span>
+      <span>Lesson <b>1 of T6.3</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Judge stage 1 on <em>recall at its depth</em> and stage 2 on <em>precision at the cut</em>. A reranker reorders the candidates it is given; it cannot fetch the ones stage 1 left out.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two stages, two jobs</a>
+      <a href="#s3"><span class="n">03</span> Stage 1: retrieve wide</a>
+      <a href="#s4"><span class="n">04</span> Stage 2: rerank narrow</a>
+      <a href="#s5"><span class="n">05</span> Four questions and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: evidence found too low</h2></div>
+        <p>T6.1 and T6.2 widened what retrieval can find: two kinds of search, fused, and several phrasings of the question. A wider net catches more evidence and more noise with it. T6.3 decides what survives the cut to the model.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur customer asks <em>“Do I get compensated when Larkspur has an outage?”</em> Three chunks of the 100-chunk handbook in the module’s lab answer it: <code>sla</code>, <code>sla-claim</code> and <code>sla-exclusions</code>. The embedding retriever ranks them <strong>1st, 9th and 11th</strong>. The top 5 holds one of them and four distractors, including <code>payment-methods</code> and <code>transfer</code>: precision@5 is <strong>0.20</strong>.</p>
+        </div>
+        <p>The evidence was found. It was found too low. Raising the number of chunks sent to the model would include it, along with more distractors and a longer prompt for the model to get lost in. Sending fewer chunks drops it.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>How do you search wide enough to catch every piece of evidence, yet send the model only a few chunks with the evidence on top, and know which stage to fix when an answer comes back wrong?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two stages, each with one job and one metric</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Stage 1</span>
+            <h3>Retrieve wide</h3>
+            <ul>
+              <li>Embedding search scores every chunk cheaply.</li>
+              <li>Returns the top <code>k</code> candidates: 10, 20 or 50 in the lab.</li>
+              <li>Job: get the evidence somewhere into the candidate list.</li>
+              <li>Cost: one query embedding and an index lookup, nearly the same at any depth.</li>
+            </ul>
+            <p class="fitline">Judged on <b>recall@50</b>.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Stage 2</span>
+            <h3>Rerank narrow</h3>
+            <ul>
+              <li>A cross-encoder reads the question and each candidate together.</li>
+              <li>Rescores only the <code>k</code> candidates stage 1 returned.</li>
+              <li>Job: put the evidence at the top and cut the rest.</li>
+              <li>Cost: one reranker pass per candidate, so 50 passes at depth 50.</li>
+            </ul>
+            <p class="fitline">Judged on <b>precision@5</b>.</p>
+          </div>
+        </div>
+
+        <h3>The candidate ceiling</h3>
+        <p>The lesson’s heading reads “recall@50 → precision@5”, and the arrow is a ceiling. The top 5 after reranking is a subset of the candidates before it, so recall@5 after the rerank can never exceed recall at the first-stage depth. A reranker reorders; it cannot fetch. The lesson calls this the <strong>candidate ceiling</strong>.</p>
+
+        <h3>The decision rule: debug the stages in order</h3>
+        <p class="muted">When an answer is wrong, the two metrics say which stage to fix. Ask three questions, and stop at the first “no”:</p>
+        <ol>
+          <li><strong>Is the evidence in the top 50?</strong> If not, fix stage 1: hybrid search (T6.1) or query rewriting (T6.2).</li>
+          <li><strong>Is the evidence in the top 5 after the rerank?</strong> If not, fix stage 2: the reranker model or its input truncation.</li>
+          <li><strong>Does the answer use the evidence?</strong> If not, fix the context: its order and budget (lessons 4 to 6 of T6.3).</li>
+          <li>All three pass: the stages agree, so check the prompt.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>Job</th><th>Metric</th><th>Cost per question</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Retrieve wide</strong></td><td>Get the evidence somewhere into the candidate list</td><td>Recall@50</td><td>One query embedding and an index lookup, nearly the same at any depth</td></tr>
+            <tr><td><strong>2. Rerank narrow</strong></td><td>Put the evidence at the top and cut the rest</td><td>Precision@5</td><td>One reranker pass per candidate: 50 passes at depth 50</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Stage 1: retrieve wide, and choose the depth</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 215" role="img" aria-label="The two stages in the lab: a question goes to stage 1, embedding search scoring all 100 chunks, which returns the top k candidates; stage 2, a cross-encoder, rescores only those candidates and keeps the top 5 best first for the model. Stage 1 is judged on recall at 50, stage 2 on precision at 5, and a chunk outside the candidates can never come back.">
+            <defs>
+              <marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <!-- question: "question" 8 => 82 -->
+            <rect x="4" y="68" width="84" height="52" rx="8" class="dg-node"/>
+            <text x="46" y="98" text-anchor="middle" class="dg-label">question</text>
+            <line x1="88" y1="94" x2="110" y2="94" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#g1)"/>
+            <!-- stage 1: "100 chunks scored" 17 => 147 -->
+            <rect x="114" y="46" width="156" height="96" rx="8" class="dg-nodeA"/>
+            <text x="192" y="70" text-anchor="middle" class="dg-label" fill="#2F4BD8">stage 1</text>
+            <text x="192" y="88" text-anchor="middle" class="dg-label" fill="#2F4BD8">retrieve wide</text>
+            <text x="192" y="106" text-anchor="middle" class="dg-label" fill="#2F4BD8">embedding search</text>
+            <text x="192" y="124" text-anchor="middle" class="dg-label" fill="#2F4BD8">100 chunks scored</text>
+            <line x1="270" y1="94" x2="292" y2="94" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1)"/>
+            <!-- candidates: "top k candidates" 16 => 140 -->
+            <rect x="296" y="68" width="150" height="52" rx="8" class="dg-node"/>
+            <text x="371" y="89" text-anchor="middle" class="dg-label">top k candidates</text>
+            <text x="371" y="107" text-anchor="middle" class="dg-label">k = 10, 20, 50</text>
+            <line x1="446" y1="94" x2="468" y2="94" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#e1)"/>
+            <!-- stage 2: "cross-encoder reads" 19 => 161 -->
+            <rect x="472" y="46" width="170" height="96" rx="8" class="dg-nodeB"/>
+            <text x="557" y="70" text-anchor="middle" class="dg-label" fill="#0B7A5C">stage 2</text>
+            <text x="557" y="88" text-anchor="middle" class="dg-label" fill="#0B7A5C">rerank narrow</text>
+            <text x="557" y="106" text-anchor="middle" class="dg-label" fill="#0B7A5C">cross-encoder reads</text>
+            <text x="557" y="124" text-anchor="middle" class="dg-label" fill="#0B7A5C">question + chunk</text>
+            <line x1="642" y1="94" x2="664" y2="94" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#e1)"/>
+            <!-- top 5: "best first" 10 => 96 -->
+            <rect x="668" y="68" width="108" height="52" rx="8" class="dg-node"/>
+            <text x="722" y="89" text-anchor="middle" class="dg-label">top 5</text>
+            <text x="722" y="107" text-anchor="middle" class="dg-label">best first</text>
+            <line x1="776" y1="94" x2="798" y2="94" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#g1)"/>
+            <!-- model: "model writes" 12 => 110.4 -->
+            <rect x="802" y="68" width="114" height="52" rx="8" class="dg-node"/>
+            <text x="859" y="89" text-anchor="middle" class="dg-label">model writes</text>
+            <text x="859" y="107" text-anchor="middle" class="dg-label">the answer</text>
+            <!-- metrics -->
+            <text x="192" y="166" text-anchor="middle" class="dg-label" fill="#2F4BD8">judged on recall@50</text>
+            <text x="557" y="166" text-anchor="middle" class="dg-label" fill="#0B7A5C">judged on precision@5</text>
+            <!-- ceiling -->
+            <line x1="371" y1="122" x2="371" y2="186" stroke="#8A90A0" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="371" y="204" text-anchor="middle" class="dg-label">candidate ceiling: a chunk past k never comes back</text>
+            <text x="192" y="28" text-anchor="middle" class="dg-label" fill="#8A90A0">cheap, every chunk</text>
+            <text x="557" y="28" text-anchor="middle" class="dg-label" fill="#8A90A0">slow, only the k</text>
+          </svg>
+          <figcaption>The two stages in the module’s lab. Stage 1 scores every chunk cheaply; stage 2 rescores only the k it returned.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Score every chunk cheaply</h4>
+            <p>Stage 1 in the lab is <code>all-MiniLM-L6-v2</code>, a dense embedding model over the 100-chunk handbook. Answering a question costs one query embedding and an index lookup, and that cost is nearly the same whether you keep 10 candidates or 50.</p>
+            <p class="small muted"><strong>Lab choice:</strong> the lab keeps stage 1 dense only, so its numbers isolate the reranker. A hybrid first stage (T6.1) would likely move every recall figure.</p>
+          </div>
+          <div class="step">
+            <h4>Measure recall at each depth on the golden set</h4>
+            <p>Recall at depth <code>k</code> never falls as <code>k</code> grows, because a deeper list contains the shallower one. For the outage question, recall is <strong>0.67 at k = 10</strong> and <strong>1.00 from k = 20</strong>: <code>sla-exclusions</code> sits at stage-1 rank 11, just outside a list of 10.</p>
+            <p class="small muted"><strong>Rule:</strong> plot stage-1 recall by depth on the golden set and find where it flattens. Past that point a deeper list only adds rerank latency.</p>
+          </div>
+          <div class="step">
+            <h4>Respect the candidate ceiling</h4>
+            <p>The PostgreSQL question (<em>“Which plan should I pick for a PostgreSQL database?”</em>) has its <code>disk-iops</code> evidence at stage-1 rank <strong>52</strong>, past any depth the lab offers. No reranker can reach it. The fix belongs in stage 1: hybrid search or query rewriting, never a bigger reranker.</p>
+          </div>
+          <div class="step">
+            <h4>Price the depth against the reranker</h4>
+            <p>Rerank cost rises with every candidate, and with the larger model it rises fast. The table below is the lab’s measured latency on a laptop CPU.</p>
+          </div>
+        </div>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Depth <code>k</code></th><th><code>ms-marco-MiniLM-L-6-v2</code> (22M)</th><th><code>bge-reranker-v2-m3</code> (568M)</th></tr></thead>
+          <tbody>
+            <tr><td class="num">10</td><td class="num">21 ms</td><td class="num">296 ms</td></tr>
+            <tr><td class="num">20</td><td class="num">39 ms</td><td class="num">623 ms</td></tr>
+            <tr><td class="num">50</td><td class="num">95 ms</td><td class="num">1,606 ms</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>For the outage question the depth stops mattering at 20: all three evidence chunks are candidates, and 50 costs <strong>2.6 times</strong> as much for the same precision@5. The small model costs a sixteenth of the large one at <code>k = 20</code> and lifts nothing on this set: it leaves the outage question at 0.20.</p>
+        <div class="callout blue">
+          <span class="lbl">Interview signal</span>
+          <p>Name the depth from data: the shallowest depth on the flat part of the recall curve that fits the latency budget. Then say that a reranker’s size is not its value on your data, and measure each one on the golden set.</p>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Stage 2: rerank narrow, then cut small</h2></div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Rescore only the candidates</h4>
+            <p>The lab’s stage 2 is one of two real cross-encoders: <code>ms-marco-MiniLM-L-6-v2</code> (22M) or <code>BAAI/bge-reranker-v2-m3</code> (568M). Each reads the question and one candidate together and returns a relevance score, one pass per candidate. Lesson 2 of T6.3 opens the model itself.</p>
+            <p class="small muted"><strong>Trade-off:</strong> reading the pair judges relevance better than comparing two vectors, but nothing can be precomputed, so the cost scales with the depth.</p>
+          </div>
+          <div class="step">
+            <h4>The smallest version: one listwise LLM call</h4>
+            <p>Notebook <code>01a</code> builds the idea at its smallest. A vector search returns <strong>8</strong> chunks, and a small LLM (<code>llama-3.1-8b-instant</code>) reads all eight in one prompt and returns their indices in order of relevance: “retrieve many, keep few”.</p>
+            <p class="small muted"><strong>Watch for:</strong> the parser keeps only the comma-separated tokens that are digits. An index the model omits or garbles drops that chunk without an error.</p>
+          </div>
+          <div class="step">
+            <h4>Cut to 5, best first</h4>
+            <p>For the outage question at <code>k = 20</code> with the bge reranker, the evidence moves from ranks 1, 9, 11 to <strong>1, 3, 2</strong>. The top 5 sent is <code>sla</code>, <code>sla-exclusions</code>, <code>sla-claim</code>, <code>dns</code>, <code>community</code>: precision@5 rises from 0.20 to <strong>0.60</strong> at 623 ms of rerank time.</p>
+          </div>
+        </div>
+
+        <h3>Lost in the middle</h3>
+        <p>Liu et al. (<em>Lost in the Middle: How Language Models Use Long Contexts</em>, 2023) gave models a question with many retrieved passages and moved the one that held the answer through the list. Accuracy was highest with the answer near the start or the end of the context and lowest with it in the middle. T5.1 met the same effect when it raised <code>k</code>.</p>
+        <p>The lesson calls this <strong>buried evidence</strong>: the chunk reached the prompt and the model still did not use it. For a RAG pipeline it has three consequences.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Consequence</th><th>Why</th><th>In this module</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Send fewer chunks</strong></td><td>With five chunks there is little middle to get lost in.</td><td>If stage 1 sends 20 chunks for the export question and <code>retention</code> sits at position 11, it is in the part of the prompt the model reads least reliably.</td></tr>
+            <tr><td><strong>Send them in rank order, best first</strong></td><td>The chunk judged most relevant leads the prompt.</td><td><code>01a</code>’s last step rebuilds the list from the LLM’s ranking.</td></tr>
+            <tr><td><strong>If you must send many, put the strongest at the edges</strong></td><td>The weakest go where the model reads least.</td><td>LangChain’s long-context reorder transformer does this. The module’s notebooks do not use it; reranking and a small cut usually make it unnecessary.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>Precision@5 measures whether the evidence reached the cut. Lost in the middle is about whether the model used it once there. A small cut, best first, serves both.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Four questions through both stages, and the failures</h2></div>
+        <p>The lab runs four Larkspur questions through <code>all-MiniLM-L6-v2</code>, then <code>BAAI/bge-reranker-v2-m3</code> over 20 candidates. Latency was measured on a laptop CPU.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question</th><th>Evidence ranks, stage 1</th><th>P@5, stage 1</th><th>Ranks after rerank</th><th>P@5 after</th><th>Rerank time</th></tr></thead>
+          <tbody>
+            <tr><td><em>Do I get compensated when Larkspur has an outage?</em></td><td class="num">1, 9, 11</td><td class="num">0.20</td><td class="num">1, 3, 2</td><td class="num"><strong>0.60</strong></td><td class="num">623 ms</td></tr>
+            <tr><td><em>Can I export my data after I cancel my plan?</em></td><td class="num">5, 1, 2</td><td class="num">0.60</td><td class="num">3, 1, 2</td><td class="num">0.60</td><td class="num">623 ms</td></tr>
+            <tr><td><em>How long until a refund shows up on my card?</em></td><td class="num">2, 1</td><td class="num">0.40</td><td class="num">1, 2</td><td class="num">0.40</td><td class="num">623 ms</td></tr>
+            <tr><td><em>Which plan should I pick for a PostgreSQL database?</em></td><td class="num">5, 52, 1</td><td class="num">0.40</td><td class="num">2, none, 3</td><td class="num">0.40</td><td class="num">623 ms</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Only the outage question gains. The export and refund questions already had their evidence in the top 5, and the reranker spends 623 ms reshuffling it. The PostgreSQL question shows the candidate ceiling.</p>
+
+        <h3>The same 20 candidates through each second stage</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Second stage</th><th>Top 5 sent</th><th>Evidence ranks</th><th>P@5</th><th>Rerank time</th></tr></thead>
+          <tbody>
+            <tr><td><strong>No reranker</strong></td><td><code>sla</code>, <code>payment-methods</code>, <code>transfer</code>, <code>compliance</code>, <code>community</code></td><td class="num">1, 9, 11</td><td class="num">0.20</td><td class="num">0 ms</td></tr>
+            <tr><td><strong>MiniLM-L6 (22M)</strong></td><td><code>sla</code>, <code>payment-methods</code>, <code>transfer</code>, <code>data-residency</code>, <code>dns</code></td><td class="num">1, 11, 12</td><td class="num">0.20</td><td class="num">39 ms</td></tr>
+            <tr><td><strong>bge-reranker-v2-m3 (568M)</strong></td><td><code>sla</code>, <code>sla-exclusions</code>, <code>sla-claim</code>, <code>dns</code>, <code>community</code></td><td class="num">1, 3, 2</td><td class="num">0.60</td><td class="num">623 ms</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">With the small model the two claim chunks fall further. The lesson recomputed every value from the lab’s stored scores; the stored cross-encoder scores came from real model runs.</p>
+
+        <h3>Debugging a wrong answer</h3>
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 250" role="img" aria-label="Debug the stages in order. Is the evidence in the top 50? If no, fix stage 1 with hybrid search or query rewriting. If yes, is it in the top 5 after the rerank? If no, fix stage 2: the reranker model or input truncation. If yes, does the answer use the evidence? If no, fix the context order and budget. If yes, the stages agree; check the prompt.">
+            <defs>
+              <marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+            </defs>
+            <!-- questions row; widest "evidence in top 5" 17 => 146 -->
+            <rect x="20" y="20" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="115" y="45" text-anchor="middle" class="dg-label">evidence in</text>
+            <text x="115" y="63" text-anchor="middle" class="dg-label">the top 50?</text>
+            <line x1="210" y1="50" x2="246" y2="50" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#g2)"/>
+            <text x="230" y="40" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="250" y="20" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="345" y="45" text-anchor="middle" class="dg-label">evidence in top 5</text>
+            <text x="345" y="63" text-anchor="middle" class="dg-label">after the rerank?</text>
+            <line x1="440" y1="50" x2="476" y2="50" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#g2)"/>
+            <text x="460" y="40" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="480" y="20" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="575" y="45" text-anchor="middle" class="dg-label">answer uses</text>
+            <text x="575" y="63" text-anchor="middle" class="dg-label">the evidence?</text>
+            <line x1="670" y1="50" x2="706" y2="50" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#g2)"/>
+            <text x="690" y="40" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="710" y="20" width="190" height="60" rx="8" class="dg-node"/>
+            <text x="805" y="45" text-anchor="middle" class="dg-label">stages agree;</text>
+            <text x="805" y="63" text-anchor="middle" class="dg-label">check the prompt</text>
+            <!-- no arrows -->
+            <line x1="115" y1="80" x2="115" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#g2)"/>
+            <text x="128" y="118" class="dg-label">no</text>
+            <line x1="345" y1="80" x2="345" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#g2)"/>
+            <text x="358" y="118" class="dg-label">no</text>
+            <line x1="575" y1="80" x2="575" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#g2)"/>
+            <text x="588" y="118" class="dg-label">no</text>
+            <!-- fixes; widest "query rewriting, T6.2" 21 => 175 -->
+            <rect x="20" y="150" width="190" height="80" rx="8" class="dg-nodeA"/>
+            <text x="115" y="174" text-anchor="middle" class="dg-label" fill="#2F4BD8">fix stage 1</text>
+            <text x="115" y="194" text-anchor="middle" class="dg-label" fill="#2F4BD8">hybrid search, T6.1</text>
+            <text x="115" y="212" text-anchor="middle" class="dg-label" fill="#2F4BD8">query rewriting, T6.2</text>
+            <rect x="250" y="150" width="190" height="80" rx="8" class="dg-nodeB"/>
+            <text x="345" y="174" text-anchor="middle" class="dg-label" fill="#0B7A5C">fix stage 2</text>
+            <text x="345" y="194" text-anchor="middle" class="dg-label" fill="#0B7A5C">reranker model</text>
+            <text x="345" y="212" text-anchor="middle" class="dg-label" fill="#0B7A5C">input truncation</text>
+            <rect x="480" y="150" width="190" height="80" rx="8" class="dg-node"/>
+            <text x="575" y="174" text-anchor="middle" class="dg-label">fix the context</text>
+            <text x="575" y="194" text-anchor="middle" class="dg-label">order and budget</text>
+            <text x="575" y="212" text-anchor="middle" class="dg-label">T6.3 lessons 4 to 6</text>
+          </svg>
+          <figcaption>Debug the stages in order. Each “no” names the stage to fix.</figcaption>
+        </figure>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">Evidence below the depth</div>
+            <span class="k">Risk</span>
+            <p class="small">The PostgreSQL question’s <code>disk-iops</code> sits at stage-1 rank 52. Recall at the depth caps everything after it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Route ceiling misses back to stage 1: hybrid search (T6.1) or query rewriting (T6.2), never a bigger reranker.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Check whether the evidence is in the top 50 before touching stage 2.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A reranker that buys nothing</div>
+            <span class="k">Risk</span>
+            <p class="small">The export and refund questions spend 623 ms each for no change in precision@5; the 22M model leaves the outage question at 0.20.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Measure each reranker on your golden set, and pick the depth where stage-1 recall flattens.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Log which questions the reranker changed: in the lab, one of four.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Buried evidence</div>
+            <span class="k">Risk</span>
+            <p class="small">The evidence reaches the prompt at position 11 of 20, and the answer ignores it.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Rerank, then send few chunks in rank order, best first; put the strongest at the edges if many must go.</p></div>
+            <div class="row"><span class="k ctl">Source limitation</span>
+            <p class="small">No notebook here measures this; the guidance follows the cited paper.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>One metric per stage.</b> Recall at the first-stage depth for retrieval, precision at the cut for the reranker. Each wrong answer then points at one stage.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Depth from the recall curve.</b> Plot stage-1 recall at each depth on the golden set, stop where it flattens, and check the rerank latency at that depth fits the budget. For the outage question that is 20, not 50.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep stage 1 dense while you measure the reranker.</b> The lab does this so its numbers isolate the reranker; add hybrid search afterwards and re-measure every recall figure.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cut small and send best first.</b> Five chunks in rank order leave little middle for evidence to get lost in.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Log what the reranker changed.</b> Record which questions it moved and route PostgreSQL-style ceiling misses back to stage 1.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Check a listwise parser’s output.</b> <code>01a</code>’s parser drops any index the model omits or garbles without an error; that is the behaviour to guard against when you copy it.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain it in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Split the jobs</h4><p>A cheap stage that scores every chunk to get the evidence into the candidates, and a slow stage that reads question and chunk together to put it on top.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Name the metrics</h4><p>Recall@50 for stage 1, precision@5 for stage 2. The candidate ceiling links them.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Choose the depth</h4><p>Where stage-1 recall flattens on the golden set, within the latency budget: 20 at 623 ms rather than 50 at 1,606 ms for the outage question.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Choose the reranker by measurement</h4><p>The 568M model lifts the outage question to 0.60; the 22M model costs a sixteenth as much and lifts nothing on this set.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Cut for the reader</h4><p>Few chunks, best first, because models read the middle of a long context least reliably.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Debug in order</h4><p>Top 50, then top 5 after the rerank, then whether the answer uses it. The first “no” names the stage to fix.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Requirements</strong></td><td>Golden set with labelled evidence chunks, latency budget for the rerank step, how many chunks the prompt can hold.</td></tr>
+            <tr><td><strong>Stage 1</strong></td><td>Dense or hybrid search, recall at each depth, the candidate ceiling, routing ceiling misses to query rewriting.</td></tr>
+            <tr><td><strong>Stage 2</strong></td><td>Cross-encoder versus listwise LLM, cost per candidate, model size against measured gain, input truncation.</td></tr>
+            <tr><td><strong>Context</strong></td><td>Cut size, rank order, buried evidence, long-context reorder as a fallback.</td></tr>
+            <tr><td><strong>Cost and latency</strong></td><td>Rerank latency by depth and model (21 ms to 1,606 ms in the lab), measured on the hardware you serve from.</td></tr>
+            <tr><td><strong>Observability</strong></td><td>Evidence rank before and after the rerank, which questions the reranker changed, ceiling misses per stage.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The lesson’s numbers come from 4 golden questions over a 100-chunk handbook, a dense-only stage 1 and one laptop CPU (the fastest of repeated batches). They show the method, not a depth to copy. Lost in the middle is an external result that no notebook here measures. A hybrid first stage, a GPU or hosted reranker, and the long-context reorder are proposals to make explicitly, not things the lesson measured.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>The lesson is backed by one hands-on notebook. The lesson page also carries the interactive rerank precision lab, where you can move the depth and switch rerankers.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Two-stage reranking</h4>
+            <p class="small muted">Vector search returns 8 chunks; <code>llama-3.1-8b-instant</code> reranks them listwise in one prompt, and the list is rebuilt best first.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/01a_two_stage_reranking.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m18_reranking_post_retrieval/mandatory/notebook/01a_two_stage_reranking.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <h3>Depth and cut across the module’s notebooks</h3>
+        <p class="muted">The notebooks in T6.3 sit at the shallow end of the depth range.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Notebook</th><th>First stage returns</th><th>Reranker</th><th>Keeps</th></tr></thead>
+          <tbody>
+            <tr><td><code>01a</code></td><td>8</td><td>LLM, one listwise call</td><td>All 8, reordered</td></tr>
+            <tr><td><code>02a</code></td><td>LangChain’s default <code>k</code></td><td><code>BAAI/bge-reranker-base</code></td><td>3</td></tr>
+            <tr><td><code>02b</code> (optional)</td><td>10</td><td><code>ms-marco-MiniLM-L-6-v2</code></td><td>All 10, reordered</td></tr>
+            <tr><td><code>03a</code>, LLM</td><td>15, or 30 in its custom retriever</td><td>An LLM, one call per chunk</td><td>3, or 2</td></tr>
+            <tr><td><code>03a</code>, cross-encoder</td><td>10</td><td><code>ms-marco-MiniLM-L-6-v2</code></td><td>5</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>To run the notebook as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages the notebook imports and set the API keys it requires.</p>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Judge stage 1 on recall at its depth and stage 2 on precision at the cut. A reranker reorders and cannot fetch (the candidate ceiling): <code>disk-iops</code> at rank 52 is out of reach at any lab depth.</li>
+            <li>Pick the depth where stage-1 recall flattens, and measure each reranker on your data: on the outage question the 568M model reaches 0.60 precision@5 at <code>k = 20</code> (623 ms) and gains nothing more at 50 (1,606 ms), while the 22M model stays at 0.20.</li>
+            <li>Models read the middle of a long context least reliably (buried evidence). Send few chunks, best first.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The PostgreSQL question’s disk-iops chunk sits at stage-1 rank 52. Why can no reranker in the lab fix it, and where does the fix belong?</summary>
+          <div class="a"><p>A reranker reorders the candidates it is given and cannot fetch others. The lab’s deepest candidate list is 50, so <code>disk-iops</code> is never a candidate, and recall after the rerank can never exceed recall at the first-stage depth. The fix belongs in stage 1: hybrid search (T6.1) or query rewriting (T6.2).</p></div>
+        </details>
+        <details>
+          <summary>With the bge reranker, the outage question scores precision@5 of 0.40 at k = 10 and 0.60 at both k = 20 and k = 50. Which depth do you pick, and why?</summary>
+          <div class="a"><p>20. At 10, <code>sla-exclusions</code> (stage-1 rank 11) is outside the candidates. At 20 all three evidence chunks are candidates, and 50 adds nothing but latency: 1,606 ms against 623 ms. Pick the shallowest depth on the flat part of the recall curve that fits the budget.</p></div>
+        </details>
+        <details>
+          <summary>Stage 1 sends 20 chunks for the export question, retention lands at position 11, and the answer ignores it. Why, and what should change?</summary>
+          <div class="a"><p>Buried evidence: models use passages near the start or end of the context most reliably and the middle least, so position 11 of 20 is where evidence gets lost. Rerank, then send fewer chunks in rank order with the best first. If many must go, put the strongest at the edges.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Two-stage retrieval: retrieve wide, rerank narrow · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/retrieval-quality-engineering/post-retrieval-optimisation-and-reranking">More in T6.3 →</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

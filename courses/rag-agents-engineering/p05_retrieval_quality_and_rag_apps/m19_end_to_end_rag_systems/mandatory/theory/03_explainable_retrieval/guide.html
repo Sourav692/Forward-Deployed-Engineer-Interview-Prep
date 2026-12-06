@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explainable retrieval — Forward Deployed Prep</title>
+<meta name="description" content="Why an explanation written after the ranking defends ranking errors, what one call per chunk costs, and how to turn the explainer into a relevance grader: an interview guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Retrieval Quality &amp; RAG Applications</span><span class="c-mid">/</span><span>T6.4</span><span class="c-mid">End-to-End RAG Systems</span><span class="c-sm">/</span><span class="c-sm">Lesson 3</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T6.4 · Lesson 3</div>
+    <h1>Explainable retrieval</h1>
+    <p class="standfirst">An explainable retriever writes a paragraph on why each chunk fits the query. This guide shows what that costs, why the paragraph defends ranking errors instead of exposing them, and how to turn the explainer into a relevance grader that can say no.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T6 Retrieval Quality &amp; RAG Applications</b></span>
+      <span>Module <b>T6.4 End-to-End RAG Systems</b></span>
+      <span>Notebook <b>03a</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>An explanation written after the ranking describes <em>the text</em>, not why it was ranked. Debug retrieval with <em>scores and ranks</em>; ask the model a question it can answer “no” to.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Explainer or grader</a>
+      <a href="#s3"><span class="n">03</span> The explainer</a>
+      <a href="#s4"><span class="n">04</span> The relevance grader</a>
+      <a href="#s5"><span class="n">05</span> One query and failures</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: why were these chunks picked?</h2></div>
+        <p>Lesson 2 of T6.4 linked each answer to the chunks that support it. A user can still ask the step before that: why did the system pick these chunks at all?</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>On the Larkspur handbook’s TF-IDF index from lesson 2 of T5.1, <em>What happens if my server goes down?</em> ranks the <code>reboot</code> chunk first, on the shared word “server”. The chunks that answer the question, <code>sla</code> and <code>incidents</code>, score zero.</p>
+        </div>
+        <p>Notebook 03a answers “why” with an <strong>explainable retriever</strong>. It wraps a FAISS index with <code>k = 5</code> and, for every chunk it returns, makes one more LLM call that writes a paragraph on why the chunk fits the query. The output is a list of pairs: the chunk’s content and its explanation.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>A user wants to know why a source is there, and an engineer wants to know why retrieval went wrong. What should the system show each of them, and what does each answer cost?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two ways to ask the model about a chunk</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Design A · 03a</span>
+            <h3>The explainer</h3>
+            <ul>
+              <li>Asks “Explain why this context is relevant to the query”.</li>
+              <li>Sees the query and one chunk’s text; not the score, the rank or the other chunks.</li>
+              <li>Returns one free-text paragraph per retrieved chunk.</li>
+              <li>Has no way to answer “this chunk is not relevant”.</li>
+            </ul>
+            <p class="fitline">Serves: <b>a reader who wants a reason</b>, and misleads an engineer.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Design B · proposed</span>
+            <h3>The relevance grader</h3>
+            <ul>
+              <li>Asks “Is this context relevant to the query? Answer yes or no, then quote the sentence that decides it.”</li>
+              <li>Returns a structured result: verdict, verbatim evidence quote, retriever score.</li>
+              <li>Runs only on chunks the answer used, or the ones a user expands.</li>
+              <li>Can say no, and a filter can act on it.</li>
+            </ul>
+            <p class="fitline">Serves: <b>the user and the filter</b>; the score log serves the engineer.</p>
+          </div>
+        </div>
+        <h3>From explainer to grader</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>03a asks</th><th>Ask instead</th></tr></thead>
+          <tbody>
+            <tr><td>Why is this context relevant?</td><td>Is this context relevant to the query? Answer yes or no, then quote the sentence that decides it.</td></tr>
+            <tr><td>One free-text paragraph</td><td>A structured result: relevant or not, a verbatim evidence quote, and the retriever’s score</td></tr>
+            <tr><td>Every retrieved chunk</td><td>Only the chunks the answer used, or the ones a user expands</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Design A: the explainable retriever</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 232" role="img" aria-label="Explainable retriever: one query goes to a FAISS retriever with k equal to 5; each returned chunk gets its own LLM call that sees only the query and that chunk; the output is a list of content and explanation pairs">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="6" y="91" width="100" height="50" rx="8" class="dg-node"/>
+            <text x="56" y="120" text-anchor="middle" class="dg-label">query</text>
+            <line x1="106" y1="116" x2="132" y2="116" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <!-- "FAISS retriever" 15 => 132 -->
+            <rect x="136" y="83" width="170" height="66" rx="8" class="dg-nodeA"/>
+            <text x="221" y="111" text-anchor="middle" class="dg-label" fill="#2F4BD8">FAISS retriever</text>
+            <text x="221" y="129" text-anchor="middle" class="dg-label" fill="#2F4BD8">k = 5</text>
+            <!-- chunks -->
+            <line x1="306" y1="100" x2="342" y2="38" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="306" y1="116" x2="342" y2="116" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="306" y1="132" x2="342" y2="194" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="346" y="13" width="120" height="50" rx="8" class="dg-node"/>
+            <text x="406" y="42" text-anchor="middle" class="dg-label">chunk 1</text>
+            <rect x="346" y="91" width="120" height="50" rx="8" class="dg-node"/>
+            <text x="406" y="120" text-anchor="middle" class="dg-label">chunk 2</text>
+            <rect x="346" y="169" width="120" height="50" rx="8" class="dg-node"/>
+            <text x="406" y="198" text-anchor="middle" class="dg-label">chunk k</text>
+            <!-- "query + chunk 1 only" 20 => 168 -->
+            <line x1="466" y1="38" x2="502" y2="38" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="466" y1="116" x2="502" y2="116" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <line x1="466" y1="194" x2="502" y2="194" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrB)"/>
+            <rect x="506" y="13" width="210" height="50" rx="8" class="dg-nodeA"/>
+            <text x="611" y="33" text-anchor="middle" class="dg-label" fill="#2F4BD8">LLM call: explain</text>
+            <text x="611" y="51" text-anchor="middle" class="dg-label" fill="#2F4BD8">query + chunk 1 only</text>
+            <rect x="506" y="91" width="210" height="50" rx="8" class="dg-nodeA"/>
+            <text x="611" y="111" text-anchor="middle" class="dg-label" fill="#2F4BD8">LLM call: explain</text>
+            <text x="611" y="129" text-anchor="middle" class="dg-label" fill="#2F4BD8">query + chunk 2 only</text>
+            <rect x="506" y="169" width="210" height="50" rx="8" class="dg-nodeA"/>
+            <text x="611" y="189" text-anchor="middle" class="dg-label" fill="#2F4BD8">LLM call: explain</text>
+            <text x="611" y="207" text-anchor="middle" class="dg-label" fill="#2F4BD8">query + chunk k only</text>
+            <!-- output: "(content, text)" 15 => 132 -->
+            <line x1="716" y1="38" x2="760" y2="100" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="716" y1="116" x2="760" y2="116" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <line x1="716" y1="194" x2="760" y2="132" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrA)"/>
+            <rect x="764" y="83" width="150" height="66" rx="8" class="dg-node"/>
+            <text x="839" y="111" text-anchor="middle" class="dg-label">list of pairs</text>
+            <text x="839" y="129" text-anchor="middle" class="dg-label">content, reason</text>
+          </svg>
+          <figcaption>One retrieval, then one explanation call per chunk. No call sees the score, the rank or the other chunks.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Retrieve once</h4>
+            <p>The explainable retriever wraps a FAISS index with <code>k = 5</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Explain each chunk, one after another</h4>
+            <p>The loop calls the explanation chain <code>k</code> times. Each call receives the query and one chunk’s text, and the prompt says “Explain why this context is relevant to the query”.</p>
+          </div>
+          <div class="step">
+            <h4>Return content and explanation pairs</h4>
+            <p>At <code>k = 5</code>, a single search becomes five model calls before any answer is written.</p>
+          </div>
+        </div>
+
+        <h3>Calls per question for three explanation policies</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Explained chunks</th><th>Explanation calls</th><th>With the answer call</th></tr></thead>
+          <tbody>
+            <tr><td>All 5 retrieved</td><td class="num">5</td><td class="num">6</td></tr>
+            <tr><td>Only the 2 the answer cites</td><td class="num">2</td><td class="num">3</td></tr>
+            <tr><td>Only the one a user expands</td><td class="num">1, on demand</td><td class="num">1 + 1</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Run the calls as one batch to cut the wait, or explain only what a reader will look at.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Design B: a relevance grader that can say no</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="Relevance grader: the query goes to a retriever that returns chunks with scores; one LLM call per chunk returns relevant yes or no with an evidence quote; yes keeps the chunk and shows the quote and score; no drops it and logs its rank and score">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+            </defs>
+            <rect x="6" y="85" width="100" height="50" rx="8" class="dg-node"/>
+            <text x="56" y="114" text-anchor="middle" class="dg-label">query</text>
+            <line x1="106" y1="110" x2="132" y2="110" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <!-- "chunks + scores" 15 => 132 -->
+            <rect x="136" y="78" width="180" height="64" rx="8" class="dg-nodeB"/>
+            <text x="226" y="105" text-anchor="middle" class="dg-label" fill="#0B7A5C">retriever</text>
+            <text x="226" y="123" text-anchor="middle" class="dg-label" fill="#0B7A5C">chunks + scores</text>
+            <line x1="316" y1="110" x2="352" y2="110" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <!-- "LLM call per chunk:" 19 => 161 -->
+            <rect x="356" y="68" width="230" height="84" rx="8" class="dg-nodeB"/>
+            <text x="471" y="92" text-anchor="middle" class="dg-label" fill="#0B7A5C">LLM call per chunk:</text>
+            <text x="471" y="111" text-anchor="middle" class="dg-label" fill="#0B7A5C">relevant, yes or no</text>
+            <text x="471" y="130" text-anchor="middle" class="dg-label" fill="#0B7A5C">+ evidence quote</text>
+            <!-- "yes: keep, show quote" 21 => 175 -->
+            <line x1="586" y1="92" x2="656" y2="48" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrD)"/>
+            <text x="612" y="58" text-anchor="middle" class="dg-label" fill="#0B7A5C">yes</text>
+            <rect x="660" y="14" width="254" height="62" rx="8" class="dg-nodeB"/>
+            <text x="787" y="40" text-anchor="middle" class="dg-label" fill="#0B7A5C">keep, show quote</text>
+            <text x="787" y="58" text-anchor="middle" class="dg-label" fill="#0B7A5C">and score</text>
+            <line x1="586" y1="128" x2="656" y2="172" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrC)"/>
+            <text x="612" y="172" text-anchor="middle" class="dg-label">no</text>
+            <rect x="660" y="144" width="254" height="62" rx="8" class="dg-node"/>
+            <text x="787" y="170" text-anchor="middle" class="dg-label">drop, log rank</text>
+            <text x="787" y="188" text-anchor="middle" class="dg-label">and score</text>
+          </svg>
+          <figcaption>The relevance grader. A verdict of “no” removes the chunk and leaves a trace an engineer can read.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Keep the scores with the chunks</h4>
+            <p>The retriever returns its scores alongside the chunks, so every later step can show a weak match as weak.</p>
+          </div>
+          <div class="step">
+            <h4>Ask a yes-or-no question with a deciding quote</h4>
+            <p>On the <code>reboot</code> chunk the grader can return “no”, with the score beside it, which is the signal the explainer could never give.</p>
+          </div>
+          <div class="step">
+            <h4>Act on the verdict</h4>
+            <p>Keep and show the chunks marked relevant, with the evidence quote as the explanation. Drop the rest and log their rank and score. T9.1 uses this grader to filter chunks and rewrite the query, and lesson 1 of T9.5 adds a hallucination check and source highlighting on top.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <span class="lbl">Key distinction</span>
+          <p>An explanation can guide a user and mislead an engineer. To debug retrieval, print the scores and the rank of the chunk you expected, never the explanation.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>One query through all three views, and failure cases</h2></div>
+
+        <h3>What the ranking actually did</h3>
+        <p class="muted small">Scores recomputed with scikit-learn’s TF-IDF and English stop words over the twelve chunks of the T5.1 index, which reproduces that lab.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Rank</th><th>Chunk</th><th>TF-IDF score</th><th>Evidence for the question</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td><code>reboot</code></td><td class="num">0.416</td><td>No</td></tr>
+            <tr><td class="num">2</td><td><code>sizing</code></td><td class="num">0.389</td><td>No</td></tr>
+            <tr><td class="num">3</td><td><code>export</code></td><td class="num">0.217</td><td>No</td></tr>
+            <tr><td class="num">tied at 0</td><td><code>sla</code>, <code>incidents</code></td><td class="num">0.000</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>What each design reports about the top chunk</h3>
+        <p class="muted small">Illustrative model replies; the scores are the real ones above.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Design</th><th>Question asked</th><th>Reply</th><th>What a reader learns</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Explainer (03a)</strong></td><td>Why is this context relevant?</td><td>“Rebooting is one way to recover a server that has gone down.”</td><td>A plausible reason; the ranking error is hidden</td></tr>
+            <tr><td><strong>Relevance grader</strong></td><td>Is this context relevant? Yes or no, with the deciding sentence</td><td>No; the chunk describes a manual reboot, not what happens during an outage; score 0.416</td><td>The chunk should be dropped, and the top score was a weak signal</td></tr>
+            <tr><td><strong>Score log</strong></td><td>None; no model call</td><td><code>reboot</code> 0.416, <code>sizing</code> 0.389, <code>export</code> 0.217; <code>sla</code> and <code>incidents</code> 0</td><td>The evidence never matched; the fix belongs in retrieval (embeddings or query rewriting), not in the prompt</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>The score log tells an engineer the problem is vocabulary: “goes down” never meets “outage”. The explanation for <code>reboot</code> hides it.</p>
+
+        <h3>Three failure cases</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The rationalised miss</div>
+            <span class="k">Risk</span>
+            <p class="small">Asked why <code>reboot</code> is relevant, with no way to say it is not, the model writes a reason for a ranking error.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Ask yes or no with a deciding quote; debug with scores and ranks.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">One call per chunk</div>
+            <span class="k">Risk</span>
+            <p class="small">At <code>k = 5</code>, five sequential model calls before any answer.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Batch the calls; explain only cited chunks, or the one a user expands.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Forced top-k in the demo</div>
+            <span class="k">Source behaviour</span>
+            <p class="small">03a indexes three sentences with <code>k = 5</code>. FAISS returns all three, so the sky-is-blue question gets explanations for texts on photosynthesis and global warming.</p>
+            <div class="row"><span class="k ctl">Lesson</span>
+            <p class="small">Forced top-k (lesson 1 of T6.1), now with a paragraph defending each forced pick.</p></div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Running 03a today</span>
+          <p>Its retriever call uses a method that the current LangChain core no longer has, so it raises an attribute error; the current call is the retriever’s standard invoke. The missing method was checked against the installed <code>langchain-core</code> 1.7.0.</p>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Explain on demand.</b> A support agent clicks a source to see why it is there; no call is spent otherwise.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Grade, then explain.</b> Ask the yes-or-no question first, and show the verbatim evidence quote as the explanation.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Show the score beside every explanation</b>, so a weak match is visible as weak.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Debug with ranks.</b> Log scores and the rank of the expected chunk per query; never read explanation text as a diagnosis.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Batch what you must call.</b> When several chunks need a verdict, send the calls as one batch instead of a loop.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Measure the grader.</b> It is also a model call and can be wrong in both directions, so its verdicts need the same golden-set measurement as any other judge.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain the design in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Separate the two readers</h4><p>A user wants a reason a source is there; an engineer wants to know why ranking failed.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Price the explainer</h4><p>One model call per chunk; five at <code>k = 5</code> before the answer.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the rationalised miss</h4><p>A “why is this relevant” prompt defends ranking errors because it cannot say no.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Propose the grader</h4><p>Yes or no, a verbatim deciding quote and the retriever’s score, acted on by a filter.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Debug with numbers</h4><p>Scores and the rank of the expected chunk show the vocabulary gap the paragraph hides.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Measure the judge</h4><p>The grader can be wrong both ways; check it on a golden set.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>User experience</strong></td><td>Explanations on demand, evidence quote and score beside each source</td></tr>
+            <tr><td><strong>Cost and latency</strong></td><td>One call per explained chunk; batch, or explain only cited or expanded chunks</td></tr>
+            <tr><td><strong>Prompt design</strong></td><td>A question that permits “no”; structured output with verdict, quote and score</td></tr>
+            <tr><td><strong>Debugging</strong></td><td>Score logs and expected-chunk rank per query, not explanation text</td></tr>
+            <tr><td><strong>Quality</strong></td><td>Grader accuracy on a golden set; false drops and false keeps</td></tr>
+            <tr><td><strong>Retrieval fixes</strong></td><td>When both evidence chunks score zero, change embeddings or rewrite the query</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>03a implements the explainer only, on a demo corpus of three science sentences, and ships without outputs. The explanation and grader replies on this page are illustrative. The TF-IDF scores come from the T5.1 index; 03a ranks with OpenAI embeddings, which would score the outage question differently. The relevance grader is the lesson’s proposal, built in later modules.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>The lesson is backed by one notebook from the course repository:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>03a Explainable retrieval</h4>
+            <p class="small muted">The explainable retriever: a FAISS index with <code>k = 5</code> and one explanation call per chunk.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/03a_explainable_retrieval.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p05_retrieval_quality_and_rag_apps/m19_end_to_end_rag_systems/mandatory/notebook/03a_explainable_retrieval.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>To run the notebook as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages the notebook imports and set the API keys it requires.</p>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>Replace the old retriever method with the standard invoke before running, and expect one model call per retrieved chunk against your <strong>API quota</strong>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with five lines</h2>
+          <ol>
+            <li>An explainable retriever adds one LLM call per chunk. Batch the calls, or explain only the chunks the answer cites or a user expands.</li>
+            <li>A prompt that asks why a chunk is relevant gets a reason even for a ranking error: the rationalised miss.</li>
+            <li>The paragraph explains the text, not the ranking. Debug retrieval with scores and ranks.</li>
+            <li>Ask a yes-or-no relevance question with a verbatim quote and the retriever’s score. That turns the explainer into a relevance grader that can say no.</li>
+            <li>The grader is a model call too; measure it on a golden set like any judge.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The explainable retriever runs with k = 5. How many LLM calls does one question cost before the answer, and how would you reduce them?</summary>
+          <div class="a"><p>Five, one explanation per retrieved chunk, made one after another. Batch them to cut the wait, and explain only the chunks the answer cites, or only the one a user expands, to cut the count.</p></div>
+        </details>
+        <details>
+          <summary>For “What happens if my server goes down?”, the explainer says the reboot chunk is relevant because rebooting recovers a server. Why should an engineer distrust this?</summary>
+          <div class="a"><p>It is a rationalised miss. TF-IDF ranked <code>reboot</code> first only because it shares the word “server”, and the prompt asked why the chunk is relevant with no option to say it is not. The paragraph describes the text after the fact; the score and the rank of the expected chunks show what actually happened.</p></div>
+        </details>
+        <details>
+          <summary>How do you change the explainer so it can flag the reboot chunk as a bad retrieval?</summary>
+          <div class="a"><p>Ask a yes-or-no question instead: is this context relevant, then quote the sentence that decides it. Return a structured result with the verdict, the verbatim evidence and the retriever’s score. That relevance grader can answer “no” for <code>reboot</code>, which the “why is this relevant” prompt never could.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Explainable retrieval · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics →</a></span>
+  </div>
+</footer>
+</body>
+</html>
