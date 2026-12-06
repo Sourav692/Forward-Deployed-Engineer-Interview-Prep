@@ -370,9 +370,10 @@ export function buildTable(files = trackedFiles()) {
 // ------------------------------------------------------------------ apply
 
 function apply(area, table) {
-  if (IMPORTED.has(area)) {
-    throw new Error(`${area} comes from an import script: change the importer's output folder and re-run it (plan steps 16 and 17); --apply does not move generated copies.`)
-  }
+  // An imported area's generated copies move by re-running its importer with the new output
+  // folder (plan steps 16 and 17). --apply moves the area's other files (retired sources, a
+  // course) and still rewrites links, source strings and MOVED_PATHS.md for the copies.
+  const generated = (f) => IMPORTED.has(area) && [RAG_THEORY, SD_COURSE_LESSONS].some((r) => under(f, r))
   const moves = [...table.moves].filter(([, m]) => m.area === area)
   if (!moves.length) return console.log(`${area}: nothing to move`)
   const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: REPO, encoding: 'utf8' })
@@ -404,12 +405,13 @@ function apply(area, table) {
   const rewritten = []
   for (const f of texts) {
     const abs = join(REPO, f)
-    if (!existsSync(abs)) continue
+    if (!existsSync(abs) || generated(f)) continue
     const before = readFileSync(abs, 'utf8')
     const after = rewriteLinks(before, f, mapped.get(f) ?? f, mapPath, f.endsWith('.md'))
     if (after !== before) rewritten.push([f, after])
   }
   for (const [from, to] of mapped) {
+    if (generated(from)) continue
     mkdirSync(dirname(join(REPO, to)), { recursive: true })
     execFileSync('git', ['mv', from, to], { cwd: REPO })
   }
