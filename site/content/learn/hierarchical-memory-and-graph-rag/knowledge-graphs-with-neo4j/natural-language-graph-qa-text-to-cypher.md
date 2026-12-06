@@ -13,6 +13,11 @@
 > - **Diagnose** the silent empty result and the right query over a wrong graph.
 > - **Bound** a generated query with database permissions, not prompt instructions.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/natural-language-graph-qa-text-to-cypher.html
+title: Natural-language graph QA (text-to-Cypher)
+```
+
 Lesson 2 of T13.2 loaded a graph from a file. A support engineer at Larkspur will not write a two-arm `MATCH` to ask which plans support export in the EU; they will type the question. Something has to translate.
 
 The failure this page is about looks like success. The assistant answers "No plan currently supports export in the EU" in a confident sentence. The generated query had `AVAILABLE_IN` pointing the wrong way, matched nothing, and the model phrased an empty result as a fact.

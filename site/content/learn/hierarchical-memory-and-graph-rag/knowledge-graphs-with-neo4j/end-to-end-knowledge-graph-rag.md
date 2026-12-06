@@ -13,6 +13,11 @@
 > - **Diagnose** the neighbourhood budget, run-on facts and the uncited fact.
 > - **Plan** an evaluation that compares vector-only, graph-only and combined retrieval.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/end-to-end-knowledge-graph-rag.html
+title: End-to-end knowledge-graph RAG
+```
+
 Lessons 1 to 5 of T13.2 built the pieces one at a time: a model, a query language, an import, a vector index and extraction. This lesson runs all of them in one pipeline, on documents in and answers out.
 
 A Larkspur customer asks *Can EU Team export my data, and where does it say so?* The system answers "Yes, EU Team supports export in the EU." The graph had the edge. Nobody can check the answer, because the passage that asserted the edge never reached the model, and the approval condition from lesson 5 of T13.2 was in that passage.

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>End-to-end knowledge-graph RAG — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="How one system extracts a graph from documents, retrieves graph facts and text side by side, and carries each fact&#x27;s source passage into the answer: an interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-sm">Learn</span><span class="c-sm">/</span><span class="c-mid">Knowledge Graphs &amp; GraphRAG</span><span class="c-mid">/</span><span>T13.2</span><span class="c-mid">Knowledge Graphs with Neo4j</span><span class="c-sm">/</span><span class="c-sm">Lesson 6</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T13.2 · Lesson 6</div>
+    <h1>End-to-end knowledge-graph RAG</h1>
+    <p class="standfirst">One system extracts a graph from documents, retrieves graph facts and text side by side, and should carry each fact’s source passage into the answer. This guide covers the notebook’s ingestion and its two retrieval branches, the caps that are not relevance rules, three planted failures and an evaluation plan you can defend in an interview.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T13 Knowledge Graphs &amp; GraphRAG</b></span>
+      <span>Module <b>T13.2 Knowledge Graphs with Neo4j</b></span>
+      <span>Stack <b>Neo4j, LangChain, hybrid search</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Every graph assertion must <em>travel with its supporting passage</em>. A relation line with no source gives the model a claim nobody can check, even when ingestion stored the source.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Two branches</a>
+      <a href="#s3"><span class="n">03</span> Building the graph</a>
+      <a href="#s4"><span class="n">04</span> Retrieval, step by step</a>
+      <a href="#s5"><span class="n">05</span> Failures and evaluation</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebook</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: an answer nobody can check</h2></div>
+        <p>Lessons 1 to 5 of T13.2 built the pieces one at a time: a model, a query language, an import, a vector index and extraction. This lesson runs all of them in one pipeline, documents in and answers out.</p>
+        <div class="callout blue">
+          <span class="lbl">The running example</span>
+          <p>A Larkspur customer asks <em>“Can EU Team export my data, and where does it say so?”</em> The system answers “Yes, EU Team supports export in the EU.” The graph had the edge. Nobody can check the answer, because the passage that asserted the edge never reached the model, and the approval condition from lesson 5 of T13.2 was in that passage.</p>
+        </div>
+        <p>The notebook builds the system on Wikipedia pages about the Roman Empire. Larkspur would substitute versioned handbook passages and keep the links from every extracted entity back to its source text.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>Combine graph facts and text passages in one context so the answer is both connected and checkable. What does each branch contribute, where do its limits sit, and how do you prove the combination beats either branch alone?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two retrieval branches, side by side</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Branch A</span>
+            <h3>Text: hybrid search over chunks</h3>
+            <ul>
+              <li>Combines keyword and vector scores over the <code>Document</code> chunks.</li>
+              <li>Keeps the search’s default of 4 chunks.</li>
+              <li>Joins them with the marker <code>#Document </code>.</li>
+              <li>Brings passages, with their wording, into the context.</li>
+            </ul>
+            <p class="fitline">Contributes: <b>4 passages</b> under “Unstructured data”.</p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Branch B</span>
+            <h3>Graph: the entity neighbourhood</h3>
+            <ul>
+              <li>A model extracts person and organisation names from the question.</li>
+              <li>A full-text index finds matching entities.</li>
+              <li>Returns each match’s incoming and outgoing relationships, leaving out <code>MENTIONS</code>.</li>
+              <li>Capped at 2 entities and 50 rows per name.</li>
+            </ul>
+            <p class="fitline">Contributes: <b>relation lines</b> under “Structured data”.</p>
+          </div>
+        </div>
+
+        <h3>How they combine</h3>
+        <p class="muted">The final context is two labelled blocks, and the answer prompt says to answer only from that context:</p>
+        <ol>
+          <li><strong>“Structured data”</strong> holds the graph branch’s relation lines.</li>
+          <li><strong>“Unstructured data”</strong> holds the text branch’s retrieved chunks.</li>
+          <li><strong>The step this lesson adds:</strong> each relation line carries its supporting passage identifier and text. The notebook stops at combining.</li>
+        </ol>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th></th><th>Text branch</th><th>Graph branch</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Starts from</strong></td><td>the question’s wording</td><td>names extracted from the question</td></tr>
+            <tr><td><strong>Lookup</strong></td><td>hybrid keyword and vector search</td><td>full-text index over entities, then their relationships</td></tr>
+            <tr><td><strong>Limit</strong></td><td>4 chunks (the search default)</td><td>2 entities and 50 rows per name</td></tr>
+            <tr><td><strong>Output</strong></td><td>passages with source text</td><td>bare relation strings</td></tr>
+            <tr><td><strong>Main risk</strong></td><td>relevant passage outside the 4</td><td>a busy entity fills the 50 rows; no source on any line</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Building the graph from documents</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 236" role="img" aria-label="Ingestion: a Wikipedia search for The Roman empire keeps the first 3 documents, a splitter makes 512-token chunks with 24 tokens of overlap, about 4.7 percent, a model-driven graph transformer extracts nodes and relationships from every chunk, and the store writes entities and relationships with their sources and a shared base label. Each Document chunk gets a MENTIONS edge to every entity it names.">
+            <defs>
+              <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <!-- load: "first 3 documents" 17 => 146.4 -->
+            <rect x="80" y="40" width="170" height="84" rx="8" class="dg-node"/>
+            <text x="165" y="68" text-anchor="middle" class="dg-label">load</text>
+            <text x="165" y="86" text-anchor="middle" class="dg-label">Wikipedia search</text>
+            <text x="165" y="104" text-anchor="middle" class="dg-label">first 3 documents</text>
+            <line x1="250" y1="82" x2="276" y2="82" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <!-- split: "24 overlap" 10 => 96 -->
+            <rect x="280" y="40" width="140" height="84" rx="8" class="dg-nodeA"/>
+            <text x="350" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">split</text>
+            <text x="350" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">512 tokens</text>
+            <text x="350" y="104" text-anchor="middle" class="dg-label" fill="#2F4BD8">24 overlap</text>
+            <line x1="420" y1="82" x2="446" y2="82" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- extract: "graph transformer" 17 => 146.4 -->
+            <rect x="450" y="40" width="170" height="84" rx="8" class="dg-nodeA"/>
+            <text x="535" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">extract</text>
+            <text x="535" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">graph transformer</text>
+            <text x="535" y="104" text-anchor="middle" class="dg-label" fill="#2F4BD8">every chunk</text>
+            <line x1="620" y1="82" x2="646" y2="82" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI)"/>
+            <!-- store: "entities, relations" 19 => 160.8 -->
+            <rect x="650" y="40" width="190" height="84" rx="8" class="dg-nodeA"/>
+            <text x="745" y="68" text-anchor="middle" class="dg-label" fill="#2F4BD8">store with sources</text>
+            <text x="745" y="86" text-anchor="middle" class="dg-label" fill="#2F4BD8">entities, relations</text>
+            <text x="745" y="104" text-anchor="middle" class="dg-label" fill="#2F4BD8">base label on all</text>
+            <text x="350" y="148" text-anchor="middle" class="dg-label">overlap about 4.7%</text>
+            <!-- mentions -->
+            <line x1="745" y1="124" x2="745" y2="150" stroke="#8A90A0" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <!-- "Document chunk" 14 => 124.8 -->
+            <rect x="530" y="160" width="150" height="48" rx="8" class="dg-node"/>
+            <text x="605" y="189" text-anchor="middle" class="dg-label">Document chunk</text>
+            <line x1="680" y1="184" x2="796" y2="184" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG)"/>
+            <text x="738" y="176" text-anchor="middle" class="dg-label">MENTIONS</text>
+            <rect x="800" y="160" width="110" height="48" rx="8" class="dg-node"/>
+            <text x="855" y="189" text-anchor="middle" class="dg-label">entity</text>
+          </svg>
+          <figcaption>Ingestion. The <code>MENTIONS</code> edges are how a fact could find its passage again; retrieval later leaves them out.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Step</th><th>Notebook setting</th><th>What it produces</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Load</strong></td><td>Wikipedia search for “The Roman empire”, first 3 documents kept</td><td>raw pages</td></tr>
+            <tr><td><strong>Split</strong></td><td>512-token chunks with 24 tokens of overlap</td><td><code>Document</code> text chunks</td></tr>
+            <tr><td><strong>Extract</strong></td><td>a model-driven graph transformer over every chunk</td><td>nodes and relationships per chunk</td></tr>
+            <tr><td><strong>Store</strong></td><td>graph documents written with their sources, every entity also given a shared base label</td><td>entities, relationships, and <code>MENTIONS</code> edges from each chunk to its entities</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">These are the notebook’s choices, not measured optimums.</p>
+
+        <div class="steps">
+          <div class="step">
+            <h4>The overlap is small</h4>
+            <p>24 of 512 tokens is about 4.7%. A sentence longer than 24 tokens that straddles a boundary is whole in neither chunk.</p>
+          </div>
+          <div class="step">
+            <h4>The base label matters later</h4>
+            <p>The full-text index that resolves question entities covers every entity through the shared base label.</p>
+          </div>
+          <div class="step">
+            <h4>Sources are stored</h4>
+            <p>Each chunk keeps a <code>MENTIONS</code> link to the entities it names. That link is the raw material for citing a graph fact, if retrieval uses it.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Retrieval, one question at a time</h2></div>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 320" role="img" aria-label="Retrieval: the question, rewritten if there is chat history, goes to two branches. The text branch runs hybrid keyword and vector search over Document chunks and keeps 4 by default. The graph branch extracts person and organisation names, queries a full-text index with fuzzy terms joined by AND, and fetches a neighbourhood capped at 2 entities and 50 rows, excluding MENTIONS edges. Both feed a context of Structured data and Unstructured data, which goes to the answer step. The step this lesson adds attaches a source passage to each fact.">
+            <defs>
+              <marker id="arrG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="arrI2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+              <marker id="arrN2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="arrW2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <!-- question: "rewritten if" 12 => 110.4 -->
+            <rect x="6" y="114" width="130" height="72" rx="8" class="dg-node"/>
+            <text x="71" y="138" text-anchor="middle" class="dg-label">question</text>
+            <text x="71" y="156" text-anchor="middle" class="dg-label">rewritten if</text>
+            <text x="71" y="174" text-anchor="middle" class="dg-label">chat history</text>
+            <!-- forks -->
+            <path d="M 136 136 L 148 136 L 148 54 L 156 54" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <path d="M 136 164 L 148 164 L 148 250 L 156 250" fill="none" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <!-- text branch: "text branch: hybrid keyword + vector search" 43 => 333.6 -->
+            <rect x="160" y="24" width="500" height="60" rx="8" class="dg-nodeA"/>
+            <text x="410" y="49" text-anchor="middle" class="dg-label" fill="#2F4BD8">text branch: hybrid keyword + vector search</text>
+            <text x="410" y="67" text-anchor="middle" class="dg-label" fill="#2F4BD8">over Document chunks, default 4 kept</text>
+            <!-- graph branch -->
+            <text x="410" y="200" text-anchor="middle" class="dg-label" fill="#0B7A5C">graph branch</text>
+            <!-- names: "extract names" 13 => 117.6 -->
+            <rect x="160" y="212" width="140" height="76" rx="8" class="dg-nodeB"/>
+            <text x="230" y="244" text-anchor="middle" class="dg-label" fill="#0B7A5C">extract names</text>
+            <text x="230" y="262" text-anchor="middle" class="dg-label" fill="#0B7A5C">person, org</text>
+            <line x1="300" y1="250" x2="316" y2="250" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <!-- full-text: "word~2 AND ..." 14 => 124.8 -->
+            <rect x="320" y="212" width="170" height="76" rx="8" class="dg-nodeB"/>
+            <text x="405" y="244" text-anchor="middle" class="dg-label" fill="#0B7A5C">full-text index</text>
+            <text x="405" y="262" text-anchor="middle" class="dg-label" fill="#0B7A5C">word~2 AND ...</text>
+            <line x1="490" y1="250" x2="506" y2="250" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#arrN2)"/>
+            <!-- neighbourhood: "max 2 entities" 14 => 124.8 -->
+            <rect x="510" y="212" width="150" height="76" rx="8" class="dg-warn"/>
+            <text x="585" y="236" text-anchor="middle" class="dg-label" fill="#9A4A0A">neighbourhood</text>
+            <text x="585" y="254" text-anchor="middle" class="dg-label" fill="#9A4A0A">max 2 entities</text>
+            <text x="585" y="272" text-anchor="middle" class="dg-label" fill="#9A4A0A">max 50 rows</text>
+            <text x="585" y="308" text-anchor="middle" class="dg-label">MENTIONS edges excluded</text>
+            <!-- joins -->
+            <path d="M 660 54 L 675 54 L 675 136 L 686 136" fill="none" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#arrI2)"/>
+            <path d="M 660 250 L 675 250 L 675 164 L 686 164" fill="none" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#arrW2)"/>
+            <!-- context: "Unstructured data" 17 => 146.4 -->
+            <rect x="690" y="114" width="180" height="72" rx="8" class="dg-node"/>
+            <text x="780" y="138" text-anchor="middle" class="dg-label">context</text>
+            <text x="780" y="156" text-anchor="middle" class="dg-label">Structured data</text>
+            <text x="780" y="174" text-anchor="middle" class="dg-label">Unstructured data</text>
+            <!-- added step: "passage per fact" 16 => 139.2 -->
+            <rect x="690" y="20" width="210" height="60" rx="8" class="dg-nodeB" stroke-dasharray="5 4"/>
+            <text x="795" y="45" text-anchor="middle" class="dg-label" fill="#0B7A5C">lesson adds:</text>
+            <text x="795" y="63" text-anchor="middle" class="dg-label" fill="#0B7A5C">passage per fact</text>
+            <line x1="780" y1="80" x2="780" y2="110" stroke="#0B7A5C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrN2)"/>
+            <!-- answer: "context only" 12 => 110.4 -->
+            <line x1="780" y1="186" x2="780" y2="222" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#arrG2)"/>
+            <rect x="690" y="226" width="180" height="62" rx="8" class="dg-node"/>
+            <text x="780" y="252" text-anchor="middle" class="dg-label">answer</text>
+            <text x="780" y="270" text-anchor="middle" class="dg-label">from context only</text>
+          </svg>
+          <figcaption>The two branches joined into one context. Amber marks the caps in code; the dashed box is the step the notebook does not have.</figcaption>
+        </figure>
+
+        <h3>One question through the chain</h3>
+        <p class="muted small">Names and rows are illustrative; the shapes come from the notebook’s code.</p>
+        <div class="steps">
+          <div class="step">
+            <h4>The question</h4>
+            <p>“Who was Octavian?”, with no chat history. The rewrite is skipped: with no history the question passes through unchanged.</p>
+          </div>
+          <div class="step">
+            <h4>Extract names</h4>
+            <p>Structured output returns a list of person and organisation names: Octavian. The full-text query is <code>Octavian~2</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Fetch the neighbourhood</h4>
+            <p>At most 2 matching entities, and at most 50 relation lines shared by both matches, in no particular order.</p>
+          </div>
+          <div class="step">
+            <h4>Search the text</h4>
+            <p>Hybrid keyword and vector search over the chunks keeps 4, joined with the marker <code>#Document </code>.</p>
+          </div>
+          <div class="step">
+            <h4>Build the context</h4>
+            <p>“Structured data” holds the relation lines, with no source passage. “Unstructured data” holds the 4 chunks.</p>
+          </div>
+          <div class="step">
+            <h4>Answer</h4>
+            <p>The prompt says to answer only from the context, concisely. No citations: no line in the context names its source.</p>
+          </div>
+        </div>
+
+        <h3>What the full-text query actually asks for</h3>
+        <p>The query is built word by word: each word becomes a fuzzy term that tolerates two character edits, and the terms are joined with AND. The lesson ran the notebook’s builder:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Name extracted from the question</th><th>Full-text query</th></tr></thead>
+          <tbody>
+            <tr><td>EU Team</td><td><code>EU~2 AND Team~2</code></td></tr>
+            <tr><td>Larkspur EU-Team (2026)</td><td><code>Larkspur~2 AND EU~2 AND Team~2 AND 2026~2</code></td></tr>
+            <tr><td>Octavian</td><td><code>Octavian~2</code></td></tr>
+            <tr><td>Augustus (Octavian)</td><td><code>Augustus~2 AND Octavian~2</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Punctuation is stripped before the terms are built.</p>
+        <div class="callout">
+          <span class="lbl">AND is strict</span>
+          <p>Every word must match the same entity. An extracted name with an extra word, such as “Augustus (Octavian)”, misses an entity stored only as “Augustus”. A name made only of punctuation leaves no words, and the builder raises an <code>IndexError</code> that stops the whole chain.</p>
+        </div>
+
+        <h3>Follow-up questions</h3>
+        <p>When a chat history is present, a model first rewrites the follow-up into a standalone question (“When did he become the first emperor?” becomes a question naming the person), and both branches retrieve with the rewrite. That rewrite runs on a separate OpenAI chat model at temperature 0, not on the model that answers. If it resolves “he” to the wrong person, both branches go to the wrong entity together.</p>
+        <p>Record the rewritten question beside the original. The answer step never sees the rewrite: its question slot receives the whole input as text, the chat history included.</p>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>Three failures and an evaluation plan</h2></div>
+
+        <h3>The caps per extracted name</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>Value</th><th>What it limits</th><th>What it cannot guarantee</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Entities per name</strong></td><td class="num">2</td><td>how many full-text matches are expanded</td><td>that the right entity is among them</td></tr>
+            <tr><td><strong>Rows per name</strong></td><td class="num">50</td><td>relation lines sent to the model</td><td>that the needed relationship is among them</td></tr>
+            <tr><td><strong>Text chunks</strong></td><td class="num">4</td><td>passages in “Unstructured data”</td><td>that the supporting passage is retrieved</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">These are the notebook’s choices; none was tuned or measured.</p>
+
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">The neighbourhood budget</div>
+            <span class="k">Risk</span>
+            <p class="small">Nothing orders the 50 rows by usefulness, so a highly connected entity can fill the budget before the needed relationship appears.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Treat 2 and 50 as caps, not relevance rules.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Log which entity each name matched, its score, and whether the 50-row cap was hit.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">Run-on facts</div>
+            <span class="k">Risk</span>
+            <p class="small">The branch joins each name’s rows with line breaks, then appends the next name’s rows with no separator. Two relations become one garbled line.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Separate every name’s block, and every row, explicitly.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Render the context for a two-name question and read it.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The uncited fact</div>
+            <span class="k">Risk</span>
+            <p class="small">Ingestion keeps <code>MENTIONS</code>; retrieval excludes it and returns bare relation strings. The graph knows where the fact came from, and retrieval throws that away.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Follow each relationship back to the chunk that mentions both endpoints and put the passage beside the line.</p></div>
+            <div class="row"><span class="k">Verify</span>
+            <p class="small">Every “Structured data” line carries a passage id and text.</p></div>
+          </div>
+        </div>
+
+        <h3>Run-on facts, reproduced</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Rows for name 1</th><th>Rows for name 2</th><th>Text sent to the model</th></tr></thead>
+          <tbody>
+            <tr><td><code>EU Team - SUPPORTS -&gt; Export</code> and <code>EU Team - AVAILABLE_IN -&gt; EU</code></td><td><code>Export - REQUIRES -&gt; Approval</code></td><td><code>EU Team - AVAILABLE_IN -&gt; EUExport - REQUIRES -&gt; Approval</code> as one line</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">Reproduced with the notebook’s join logic.</p>
+
+        <h3>The evidence contract</h3>
+        <p>One rule fixes the uncited fact: every graph assertion travels with its supporting passage identifier and text.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Contract</th><th>Line in “Structured data”</th><th>What a reviewer can check</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Notebook</strong></td><td><code>EU Team - SUPPORTS -&gt; Export</code></td><td>nothing: the line has no source</td></tr>
+            <tr><td><strong>With evidence</strong></td><td>the same line, plus passage id and text: “EU Team may support exports after approval.”</td><td>the claim, its condition and the handbook version it came from</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The second line is a Larkspur illustration. Larkspur’s answer can then quote the approval sentence, or the reviewer can see that it was missing.</p>
+
+        <h3>An evaluation plan</h3>
+        <p>No notebook output shows that the combined system beats either branch alone on Larkspur. That needs a comparison on fixed questions:</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Question type</th><th>Larkspur example</th><th>What it tests</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Local entity</strong></td><td>What does EU Team include?</td><td>entity resolution and one hop</td></tr>
+            <tr><td><strong>Relationship join</strong></td><td>Which plans support export in the EU?</td><td>the shared-plan pattern from lesson 1 of T13.2</td></tr>
+            <tr><td><strong>Paraphrase</strong></td><td>Which plan lets me pull data out of Frankfurt?</td><td>the vector branch finding a start</td></tr>
+            <tr><td><strong>Unsupported claim</strong></td><td>Does EU Team include phone support?</td><td>an honest “not found”</td></tr>
+            <tr><td><strong>Changed version</strong></td><td>Export policy after the handbook update</td><td>provenance and deletion of old assertions</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Run each type through vector-only, graph-only and combined retrieval. Report retrieved evidence, answer correctness, unsupported claims, latency and indexing work as separate columns; one blended score hides which branch failed. The T13.2 module lab runs a version of this comparison on Larkspur’s team and incident records.</p>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Store sources at ingestion.</b> <code>MENTIONS</code> edges from each chunk to its entities are what make a fact citable later.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Give every entity a shared base label,</b> so one full-text index can resolve any name in a question.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Label the context blocks.</b> “Structured data” and “Unstructured data” keep the two branches distinguishable to the model and to a reviewer.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Cap the graph branch, then log the caps.</b> Matched entity, score and whether the 50-row cap was hit.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Carry the passage with the fact.</b> Passage id and text beside every relation line.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Record the rewrite.</b> Keep the rewritten follow-up beside the original question.</p></div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>How to explain it in an interview</h2></div>
+        <h3>A six-beat answer</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Ingest with sources</h4><p>Load, split at 512 tokens with 24 overlap, extract per chunk, store with <code>MENTIONS</code> edges and a base label.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Run two branches</h4><p>Hybrid text search for 4 passages, and the entity neighbourhood from names in the question.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Name the caps</h4><p>2 entities and 50 rows per name: caps, not relevance guarantees.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Show the uncited fact</h4><p>Retrieval drops <code>MENTIONS</code>, so graph claims arrive with no passage.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>State the contract</h4><p>Every assertion travels with its passage id and text.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Prove the combination</h4><p>Vector-only, graph-only and combined on five question types, with separate columns.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ingestion</strong></td><td>Chunk size and overlap (about 4.7%), extraction per chunk, sources stored with <code>MENTIONS</code>.</td></tr>
+            <tr><td><strong>Entity resolution</strong></td><td>Fuzzy terms joined with AND; extra words miss; punctuation-only names raise an error.</td></tr>
+            <tr><td><strong>Context assembly</strong></td><td>Two labelled blocks, explicit separators, a passage beside every relation line.</td></tr>
+            <tr><td><strong>Conversation</strong></td><td>Standalone rewrite on a separate model at temperature 0; a wrong rewrite misleads both branches.</td></tr>
+            <tr><td><strong>Evaluation</strong></td><td>Five question types, three retrieval modes, evidence, correctness, unsupported claims, latency and indexing work.</td></tr>
+            <tr><td><strong>Operations</strong></td><td>Full-text <code>SEARCH</code> clause versus the deprecated procedure; the graph transformer’s package is no longer maintained.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>No database, model or Wikipedia call ran for the lesson’s evidence. The query builder, the row join and the answer prompt were run from the notebook’s own code; the walkthrough’s names and rows are illustrative. The caps and settings are the notebook’s, untuned. The notebook stops at combining: the evidence contract, the logging of caps and the three-way evaluation are what you would propose on top. Neo4j’s full-text documentation prefers the <code>SEARCH</code> clause from 2026.09 and deprecates <code>db.index.fulltext.queryNodes</code> in Cypher 25 as of 2026.10, and LangChain marks the experimental package that holds the graph transformer as no longer maintained.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebook</h2></div>
+        <p>Colab runs a notebook in your browser: install the packages its first cell imports and set the API keys and database connection it reads. To run it as written, clone the repository and use its <code>uv</code> environment.</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Roman Empire graph RAG</h4>
+            <p class="small muted">Loads Wikipedia pages, builds the graph with sources, and answers questions from hybrid text search and the entity neighbourhood, with follow-up rewriting.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/mandatory/notebook/06a_roman_empire_graph_rag.ipynb" target="_blank" rel="noopener">GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p12_knowledge_graphs_and_graph_rag/m43_knowledge_graphs_neo4j/mandatory/notebook/06a_roman_empire_graph_rag.ipynb" target="_blank" rel="noopener">Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="lbl">Heads-up</span>
+          <p>The notebook needs a running Neo4j database and makes live model calls for every chunk at ingestion, plus several per question. Start with the 3 documents it keeps before loading more.</p>
+        </div>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">Three lines to keep</h2>
+          <ol>
+            <li>Knowledge-graph RAG runs hybrid keyword and vector search over text beside an entity neighbourhood from the graph, and joins both into the context.</li>
+            <li>The limits of 2 entities and 50 rows per name are caps, not relevance guarantees. Log the matched entity and whether the cap was hit, since a highly connected entity can fill the budget.</li>
+            <li>Carry each graph assertion’s passage identifier and text into the prompt, record rewritten follow-up questions, and compare vector-only, graph-only and combined retrieval on the same questions.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>The end-to-end notebook combines two kinds of retrieval. What does each one contribute to the context?</summary>
+          <div class="a"><p>The text branch runs hybrid keyword and vector search over the <code>Document</code> chunks and contributes 4 passages. The graph branch extracts names from the question, resolves them through a full-text index and contributes their incoming and outgoing relationships as relation lines. The context holds both, in two labelled blocks.</p></div>
+        </details>
+        <details>
+          <summary>A question about a highly connected entity misses the relationship it needs. Which caps in the graph branch could explain it?</summary>
+          <div class="a"><p>Each extracted name keeps at most 2 matching entities and 50 relationship rows, and nothing orders those rows by usefulness. A highly connected entity can use up the 50 rows before the needed relationship appears. Log the matched entity and whether the cap was hit.</p></div>
+        </details>
+        <details>
+          <summary>Ingestion stored sources, yet the answer model cannot cite a passage for any graph claim. Why not, and what fixes it?</summary>
+          <div class="a"><p>The graph branch excludes <code>MENTIONS</code> edges and returns bare relation strings, so the passages never reach the prompt. Retrieve the supporting passage identifier and text with each graph assertion and put them beside the relation line in the context.</p></div>
+        </details>
+        <p class="muted small" style="margin-top:18px">Next in T13.2: the module’s interview questions, which test these six lessons together.</p>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>End-to-end knowledge-graph RAG · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

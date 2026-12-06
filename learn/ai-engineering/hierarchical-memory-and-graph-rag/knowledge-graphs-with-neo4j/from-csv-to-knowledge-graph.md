@@ -13,6 +13,11 @@
 > - **Diagnose** identity by attributes, name fan-out and the flattened row.
 > - **Design** import checks: key validation, typed values, endpoint matching and source provenance.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/from-csv-to-knowledge-graph.html
+title: From CSV to knowledge graph
+```
+
 Lesson 1 of T13.2 built a graph by hand. Real graphs come from files, and the import code decides which rows become the same entity.
 
 Larkspur loads its plan catalogue from a CSV every night. One morning the graph holds twice as many plans as the catalogue lists. Nothing failed; a product manager had reworded several plan descriptions, and the import treated each reworded plan as a new one. The text-to-Cypher assistant now answers "which plans support export in the EU" with both the old and the new EU Team.

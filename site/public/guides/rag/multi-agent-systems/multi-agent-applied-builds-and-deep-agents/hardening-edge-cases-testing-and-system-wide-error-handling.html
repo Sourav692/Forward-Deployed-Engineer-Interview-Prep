@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hardening: edge cases, testing and system-wide error handling — Forward Deployed Prep</title>
+<link rel="stylesheet" href="/guides/_fonts/guide-fonts.css">
+<meta name="description" content="Testing a multi-agent hotel desk at three levels, the confidence threshold that hides a bug, and bounded recovery for each kind of failure. An interview guide.">
+<style>
+:root{
+  --paper:#F5F6F8;
+  --card:#FFFFFF;
+  --ink:#171A21;
+  --graphite:#4A5060;
+  --faint:#8A90A0;
+  --hairline:#DCE0E8;
+  --blue:#2F4BD8;        /* Design A — plan-and-execute */
+  --blue-wash:#EDF0FC;
+  --green:#0B7A5C;       /* Design B — reflective */
+  --green-wash:#E9F4F0;
+  --amber:#9A4A0A;       /* cost & limits — used for nothing else */
+  --amber-wash:#FBF1E6;
+  --ink-wash:#F0F1F4;
+  --radius:10px;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Source Serif 4',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* ---------- top bar ---------- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--paper);position:sticky;top:0;z-index:50}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:52px}
+.mark{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.mark svg{flex:none}
+.crumbs{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.crumbs .tag{border:1px solid var(--hairline);border-radius:99px;padding:2px 10px;color:var(--graphite);background:var(--card)}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 44px;border-bottom:1px solid var(--hairline)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+.eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:var(--hairline)}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px;max-width:15ch}
+.standfirst{font-size:19px;color:var(--graphite);max-width:56ch}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:24px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.meta-row b{color:var(--graphite);font-weight:500}
+.thesis{margin-top:30px;background:var(--ink);color:#F0F1F4;border-radius:var(--radius);padding:22px 26px;max-width:720px}
+.thesis .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.thesis p{font-family:var(--disp);font-size:19px;line-height:1.45;font-weight:500;margin-top:8px}
+.thesis em{color:#FFC46B;font-style:normal}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding:48px 0 0}
+nav.toc{position:sticky;top:76px;align-self:start;font-family:var(--mono);font-size:12px;line-height:1.5}
+nav.toc .t{color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+nav.toc a{display:flex;gap:10px;color:var(--graphite);text-decoration:none;padding:5px 0;border-left:2px solid transparent;padding-left:12px;margin-left:-14px;transition:color .15s,border-color .15s}
+nav.toc a:hover{color:var(--blue)}
+nav.toc a .n{color:var(--faint)}
+nav.toc a:hover .n{color:var(--blue)}
+
+main{min-width:0;padding-bottom:80px}
+section{margin-bottom:64px;scroll-margin-top:76px}
+.sec-h{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:22px}
+.sec-h .no{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+h2{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3vw,28px);letter-spacing:-.015em}
+h3{font-family:var(--disp);font-weight:700;font-size:18px;margin:30px 0 10px}
+p{margin-bottom:14px;max-width:68ch}
+li{margin-bottom:8px;max-width:66ch}
+.muted{color:var(--graphite)}
+small,.small{font-size:13.5px}
+strong{font-weight:600}
+
+/* ---------- callouts ---------- */
+.callout{border-left:3px solid var(--amber);background:var(--amber-wash);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.callout .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+.callout p{margin:0;max-width:none}
+.callout.blue{border-color:var(--blue);background:var(--blue-wash)}
+.callout.blue .lbl{color:var(--blue)}
+.callout.green{border-color:var(--green);background:var(--green-wash)}
+.callout.green .lbl{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:18px 0;font-size:14.5px;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden}
+.tbl th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;color:var(--graphite);background:var(--ink-wash);padding:10px 14px;border-bottom:1px solid var(--hairline)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--hairline);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .num{font-family:var(--mono);font-size:13px;white-space:nowrap}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- design cards ---------- */
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0}
+.dcard{background:var(--card);border:1px solid var(--hairline);border-top:4px solid var(--blue);border-radius:var(--radius);padding:22px}
+.dcard.b{border-top-color:var(--green)}
+.dcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.dcard.b .tag{color:var(--green)}
+.dcard h3{margin:6px 0 10px;font-size:19px}
+.dcard ul{font-size:14.5px;color:var(--graphite)}
+.fitline{font-family:var(--mono);font-size:12px;margin-top:12px;color:var(--ink)}
+.fitline b{font-weight:500}
+
+/* ---------- diagrams ---------- */
+figure{margin:26px 0;background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+/* Phones: the diagram keeps a readable size and scrolls sideways inside its figure. */
+@media (max-width:700px){figure{overflow-x:auto;-webkit-overflow-scrolling:touch}figure svg.diagram{min-width:640px}}
+figcaption{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:12px;text-align:center}
+.diagram{width:100%;height:auto;display:block}
+.dg-label{font-family:var(--mono);font-size:12px;fill:var(--graphite)}
+.dg-node{fill:var(--ink-wash);stroke:var(--hairline)}
+.dg-nodeA{fill:var(--blue-wash);stroke:var(--blue)}
+.dg-nodeB{fill:var(--green-wash);stroke:var(--green)}
+.dg-warn{fill:var(--amber-wash);stroke:var(--amber)}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:s;margin:20px 0}
+.step{position:relative;padding:0 0 22px 58px;border-left:1px dashed var(--hairline);margin-left:18px}
+.step:last-child{border-left-color:transparent}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:-18px;top:0;width:36px;height:36px;border-radius:50%;background:var(--card);border:1.5px solid var(--blue);color:var(--blue);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.step h4{font-family:var(--disp);font-size:16px;margin:6px 0 6px}
+.step p{font-size:15.5px;color:var(--graphite);margin-bottom:6px}
+
+/* ---------- code & formula ---------- */
+code{font-family:var(--mono);font-size:.86em;background:var(--ink-wash);border:1px solid var(--hairline);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.formula{font-family:var(--mono);font-size:14.5px;background:var(--ink);color:#EDF0F6;border-radius:var(--radius);padding:18px 22px;margin:18px 0;overflow-x:auto;line-height:2}
+.formula .v{color:#8FB4FF}
+.formula .op{color:#9AA3B8}
+.formula .res{color:#FFC46B;font-weight:500}
+
+/* ---------- calculator (signature) ---------- */
+.calc{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);overflow:hidden;margin:26px 0}
+.calc-head{background:var(--ink);color:#F0F1F4;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calc-head .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9AA3B8}
+.calc-head h3{margin:0;font-size:17px;color:#fff}
+.calc-presets{margin-left:auto;display:flex;gap:8px}
+.calc-presets button{font-family:var(--mono);font-size:11.5px;border:1px solid #4A5060;background:transparent;color:#C9CFDD;border-radius:6px;padding:5px 12px;cursor:pointer;transition:.15s}
+.calc-presets button:hover{border-color:#fff;color:#fff}
+.calc-presets button.on{background:#FFC46B;border-color:#FFC46B;color:var(--ink);font-weight:500}
+.calc-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.calc-in{padding:22px;border-right:1px solid var(--hairline)}
+.calc-out{padding:22px;background:var(--ink-wash)}
+.ctrl{margin-bottom:18px}
+.ctrl:last-child{margin-bottom:0}
+.ctrl .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--graphite);margin-bottom:6px}
+.ctrl .lab output{color:var(--amber);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--blue);height:22px;cursor:pointer}
+input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.big{font-family:var(--disp);font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1;color:var(--amber)}
+.big small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--graphite);letter-spacing:.08em}
+.out-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.out-cell{background:var(--card);border:1px solid var(--hairline);border-radius:8px;padding:12px 14px}
+.out-cell .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.out-cell .v{font-family:var(--disp);font-weight:700;font-size:22px;margin-top:2px}
+.bench{font-family:var(--mono);font-size:12.5px;color:var(--graphite);border-top:1px dashed var(--hairline);padding-top:12px;line-height:1.7}
+.bench b{color:var(--amber);font-weight:500}
+.bench .old{color:var(--faint)}
+.fine{font-size:12.5px;color:var(--faint);margin-top:10px;font-family:var(--mono)}
+
+/* ---------- failure cards ---------- */
+.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.fcard{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:18px;font-size:14px}
+.fcard .fh{font-family:var(--disp);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.fcard .fh::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.fcard .row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--hairline)}
+.fcard .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);display:block}
+.fcard .k.ctl{color:var(--green)}
+
+/* ---------- choices list ---------- */
+.choice{display:grid;grid-template-columns:26px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.choice:last-child{border-bottom:none}
+.choice .tick{color:var(--green);font-family:var(--mono);font-weight:500;padding-top:2px}
+.choice p{margin:0;font-size:15.5px}
+.choice p b{font-family:var(--disp);font-weight:700;font-size:15.5px}
+
+/* ---------- beats ---------- */
+.beats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.beat{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:16px 18px}
+.beat .bn{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.1em}
+.beat h4{font-family:var(--disp);font-size:15.5px;margin:4px 0 5px}
+.beat p{font-size:14px;color:var(--graphite);margin:0}
+
+/* ---------- self-check ---------- */
+details{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-family:var(--disp);font-weight:500;font-size:15.5px;display:flex;gap:12px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--amber);font-weight:500;flex:none;transition:transform .15s}
+details[open] summary::before{transform:rotate(45deg)}
+details .a{padding:0 20px 18px 46px;font-size:15px;color:var(--graphite)}
+details .a p{margin-bottom:8px}
+
+/* ---------- takeaways ---------- */
+.takeaways{background:var(--ink);border-radius:var(--radius);color:#E8EAF0;padding:28px 30px;margin-top:8px}
+.takeaways h2{color:#fff;border:none;margin-bottom:16px}
+.takeaways ol{padding-left:22px}
+.takeaways li{margin-bottom:10px;max-width:62ch}
+.takeaways li::marker{color:#FFC46B;font-family:var(--mono)}
+
+/* ---------- notebook cards ---------- */
+.nb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.nb-card{background:var(--card);border:1px solid var(--hairline);border-radius:var(--radius);padding:20px}
+.nb-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);border:1px solid var(--blue);border-radius:99px;padding:2px 10px;display:inline-block}
+.nb-tag.opt{color:var(--graphite);border-color:var(--hairline)}
+.nb-card h4{font-family:var(--disp);font-size:16px;margin:10px 0 6px}
+.nb-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nb-btns a{font-family:var(--mono);font-size:12.5px;text-decoration:none;border:1px solid var(--hairline);background:var(--ink-wash);color:var(--ink);border-radius:7px;padding:8px 14px;transition:.15s}
+.nb-btns a:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-wash)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:30px 0 50px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{display:none}
+  .design-grid,.calc-body,.beats{grid-template-columns:1fr}
+  .calc-in{border-right:none;border-bottom:1px solid var(--hairline)}
+  .f-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 36px}
+}
+/* Fixes from the phase 1-4 rollout: they sit last so they win over the base rules above. */
+.mark{white-space:nowrap}
+@media (max-width:1100px){.crumbs .c-mid{display:none}}
+@media (max-width:700px){code{white-space:normal;overflow-wrap:anywhere}.crumbs .c-sm{display:none}.crumbs{gap:6px;font-size:10.5px}}
+:not(pre)>code{color:#171A21 !important;background:#F0F1F4 !important}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="https://forwarddeployedprep.com">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="#2F4BD8"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="#C7D0F4"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="#2F4BD8"/></svg>
+      Forward Deployed Prep
+    </a>
+    <div class="crumbs"><span class="c-mid">Learn</span><span class="c-mid">/</span><span class="c-mid">Multi-Agent Systems</span><span class="c-mid">/</span><span>T11.3</span><span class="c-mid">Multi-Agent Applied Builds</span><span class="c-sm">/</span><span class="c-sm">Lesson 2</span><span class="tag">Interview guide</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">T11.3 · Lesson 2</div>
+    <h1>Hardening: edge cases, testing and system-wide error handling</h1>
+    <p class="standfirst">The hotel desk from lesson 1 of T11.3 fails politely: it skips the compliance check, forwards a booking without dates, or crashes when the vector store goes down. This guide covers testing at three levels, the threshold that turns every test green by hiding a bug, and a bounded recovery for each kind of failure.</p>
+    <div class="meta-row">
+      <span>Lesson by <b>Sourav Banerjee</b></span>
+      <span>Track <b>T11 Multi-Agent Systems</b></span>
+      <span>Module <b>T11.3 Multi-Agent Applied Builds</b></span>
+      <span>Lesson <b>2 of T11.3</b></span>
+    </div>
+    <div class="thesis">
+      <span class="lbl">If you remember one thing</span>
+      <p>Test the router without a model, read outcomes from <em>state and the database</em>, and give every failure a <em>bounded way out</em>: a retry, a fallback model, degraded retrieval or a person.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="Page contents">
+      <div class="t">On this page</div>
+      <a href="#s1"><span class="n">01</span> The problem</a>
+      <a href="#s2"><span class="n">02</span> Catch, then recover</a>
+      <a href="#s3"><span class="n">03</span> Testing at three levels</a>
+      <a href="#s4"><span class="n">04</span> Recovery by error type</a>
+      <a href="#s5"><span class="n">05</span> One failure + edge cases</a>
+      <a href="#s6"><span class="n">06</span> Choices worth copying</a>
+      <a href="#s7"><span class="n">07</span> In an interview</a>
+      <a href="#s8"><span class="n">08</span> Run the notebooks</a>
+      <a href="#s9"><span class="n">09</span> Takeaways and self-check</a>
+    </nav>
+
+    <main>
+
+      <!-- ============ 01 ============ -->
+      <section id="s1">
+        <div class="sec-h"><span class="no">01</span><h2>The problem: a desk that fails politely</h2></div>
+        <p>Lesson 1 of T11.3 built a hotel desk with a coordinator, a compliance checker and a reservation agent, and left two gaps open:</p>
+        <ol>
+          <li>The checker runs <strong>only when the coordinator names it</strong>.</li>
+          <li>The router <strong>forwards on any mention</strong> of an agent’s name.</li>
+        </ol>
+        <p>Neither gap shows in a demo. The coordinator skips the compliance check, or forwards a booking before it has dates, and the guest still gets a polite reply. A vector store that goes down mid-turn ends the run with a stack trace.</p>
+        <div class="callout">
+          <span class="lbl">Interview problem statement</span>
+          <p>The model’s output varies between runs and its replies always sound fine. How do you test a multi-agent system so a broken decision shows up, and how does the system recover when a model call or a store fails?</p>
+        </div>
+      </section>
+
+      <!-- ============ 02 ============ -->
+      <section id="s2">
+        <div class="sec-h"><span class="no">02</span><h2>Two halves: catch the failure, then recover from it</h2></div>
+        <div class="design-grid">
+          <div class="dcard">
+            <span class="tag">Half A</span>
+            <h3>System testing</h3>
+            <ul>
+              <li>Checks the decisions and the side effects, never the tone of the final message.</li>
+              <li>Unit tests on the pure router, with no model call.</li>
+              <li>A confidence gate that stops an unclear turn.</li>
+              <li>A regression table of 5 requests, read from the nodes that ran and the database.</li>
+            </ul>
+            <p class="fitline">Answers: <b>did something break?</b></p>
+          </div>
+          <div class="dcard b">
+            <span class="tag">Half B</span>
+            <h3>Recovery by error type</h3>
+            <ul>
+              <li>A failing node writes a record to an <code>error</code> field in state.</li>
+              <li>One error handler logs it; a pure decision router picks the recovery.</li>
+              <li>Alternative model, degraded retrieval, or a person.</li>
+              <li>A retry policy on the node for brief outages.</li>
+            </ul>
+            <p class="fitline">Answers: <b>what happens next, and does it end?</b></p>
+          </div>
+        </div>
+        <h3>Three levels of tests, cheapest first</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Level</th><th>What it checks</th><th>Model calls</th><th>How the result is read</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Router unit tests</strong></td><td>The routing rules, on 7 hand-built states</td><td>None</td><td>The route the pure router function returns</td></tr>
+            <tr><td><strong>A confidence gate</strong></td><td>That an unclear request stops the turn instead of forwarding</td><td>One per guest message</td><td>A <code>confidence</code> integer in state, from structured output</td></tr>
+            <tr><td><strong>A regression table</strong></td><td>5 guest requests, end to end</td><td>Every agent’s</td><td>The nodes that ran and the database</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ============ 03 ============ -->
+      <section id="s3">
+        <div class="sec-h"><span class="no">03</span><h2>Half A: testing at three levels</h2></div>
+        <p>The router can be unit-tested because it is a <strong>pure function of the state</strong>: no model call, no I/O. It checks three rules in order.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 220" role="img" aria-label="The router's three rules. First the confidence gate: below 50 the turn ends and asks the guest to rephrase. Second the loop guard: if a verdict exists since the latest guest message, drop compliance_checker from the candidates. Third the name check: if the reply names a candidate agent, forward to it, otherwise end and let the reply stand.">
+            <defs>
+              <marker id="b1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F4BD8"/></marker>
+            </defs>
+            <rect x="10" y="50" width="110" height="52" rx="8" class="dg-node"/>
+            <text x="65" y="72" text-anchor="middle" class="dg-label">coordinator</text>
+            <text x="65" y="90" text-anchor="middle" class="dg-label">reply</text>
+            <line x1="120" y1="76" x2="146" y2="76" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <rect x="150" y="50" width="150" height="52" rx="8" class="dg-nodeA"/>
+            <text x="225" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">1. confidence</text>
+            <text x="225" y="90" text-anchor="middle" class="dg-label" fill="#2F4BD8">below 50?</text>
+            <line x1="300" y1="76" x2="326" y2="76" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <text x="313" y="66" text-anchor="middle" class="dg-label">no</text>
+            <rect x="330" y="50" width="190" height="52" rx="8" class="dg-nodeA"/>
+            <text x="425" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">2. verdict since</text>
+            <text x="425" y="90" text-anchor="middle" class="dg-label" fill="#2F4BD8">latest guest msg?</text>
+            <line x1="520" y1="76" x2="546" y2="76" stroke="#2F4BD8" stroke-width="1.5" marker-end="url(#b1b)"/>
+            <text x="535" y="66" text-anchor="middle" class="dg-label">yes</text>
+            <rect x="550" y="50" width="170" height="52" rx="8" class="dg-node"/>
+            <text x="635" y="72" text-anchor="middle" class="dg-label">drop checker</text>
+            <text x="635" y="90" text-anchor="middle" class="dg-label">from candidates</text>
+            <line x1="720" y1="76" x2="746" y2="76" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <path d="M 425 50 C 470 28, 790 28, 832 46" fill="none" stroke="#2F4BD8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#b1b)"/>
+            <text x="630" y="16" text-anchor="middle" class="dg-label">no verdict yet</text>
+            <rect x="750" y="50" width="165" height="52" rx="8" class="dg-nodeA"/>
+            <text x="832" y="72" text-anchor="middle" class="dg-label" fill="#2F4BD8">3. reply names</text>
+            <text x="832" y="90" text-anchor="middle" class="dg-label" fill="#2F4BD8">an agent?</text>
+            <line x1="225" y1="102" x2="225" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <text x="240" y="128" class="dg-label">yes</text>
+            <rect x="140" y="150" width="170" height="52" rx="8" class="dg-node"/>
+            <text x="225" y="172" text-anchor="middle" class="dg-label">END: ask the</text>
+            <text x="225" y="190" text-anchor="middle" class="dg-label">guest to rephrase</text>
+            <line x1="800" y1="102" x2="690" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <text x="722" y="126" class="dg-label">yes</text>
+            <rect x="600" y="150" width="140" height="52" rx="8" class="dg-node"/>
+            <text x="670" y="172" text-anchor="middle" class="dg-label">forward</text>
+            <text x="670" y="190" text-anchor="middle" class="dg-label">to it</text>
+            <line x1="850" y1="102" x2="850" y2="146" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b1g)"/>
+            <text x="862" y="128" class="dg-label">no</text>
+            <rect x="770" y="150" width="145" height="52" rx="8" class="dg-node"/>
+            <text x="842" y="172" text-anchor="middle" class="dg-label">END: the</text>
+            <text x="842" y="190" text-anchor="middle" class="dg-label">reply stands</text>
+          </svg>
+          <figcaption>The router’s three rules: the confidence gate runs first, then the loop guard, then the name check.</figcaption>
+        </figure>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Pin each rule with a hand-built state</h4>
+            <p>Seven tests, run by the lesson on the build’s router at its threshold of 50, with the shared hotel module and no model:</p>
+            <div class="scroll-x">
+            <table class="tbl">
+              <thead><tr><th>Test state</th><th>Confidence</th><th>Expected</th><th>Returned</th></tr></thead>
+              <tbody>
+                <tr><td>Reply forwards to the checker</td><td class="num">90</td><td>checker</td><td>checker</td></tr>
+                <tr><td>Verdict given, reply forwards to reservations</td><td class="num">90</td><td>reservations</td><td>reservations</td></tr>
+                <tr><td>Loop guard: checker named again after a verdict</td><td class="num">90</td><td>END</td><td>END</td></tr>
+                <tr><td>Old verdict, new guest message, checker named</td><td class="num">90</td><td>checker</td><td>checker</td></tr>
+                <tr><td>Unsure reply that names the reservation agent</td><td class="num">20</td><td>END</td><td>END</td></tr>
+                <tr><td>Plain answer about the gym</td><td class="num">95</td><td>END</td><td>END</td></tr>
+                <tr><td>Known issue: “I can’t involve the reservation assistant until you give me dates”</td><td class="num">70</td><td>END</td><td>reservations</td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p class="small muted">The last row is a <strong>known issue</strong> kept on purpose: mention routing matches the words “reservation assistant” inside a refusal. The suite keeps it as an expected failure, which documents the gap and flags the day a typed router fixes it.</p>
+          </div>
+          <div class="step">
+            <h4>Gate unclear turns on a confidence score</h4>
+            <p>On each new guest message the coordinator asks the model for a self-assessment: a score from 0 to 100 and a one-line reason. The assessor’s prompt defines three bands: <strong>80 to 100</strong>, the intent is clear; <strong>50 to 79</strong>, the intent is clear but details are missing, such as a booking without dates; <strong>0 to 49</strong>, the model cannot tell what the guest wants. Only the last band should stop the turn, which puts the threshold at <strong>50</strong>. Below it the coordinator apologises and asks the guest to rephrase.</p>
+            <p class="small muted">The score is a heuristic, not a calibrated probability; its job is to trigger the “ask again” path.</p>
+          </div>
+          <div class="step">
+            <h4>Run end-to-end cases and read the outcome from state</h4>
+            <p>Unit tests cannot tell whether the model still behaves; the regression table can. Each row runs on a fresh thread after the database is rebuilt, and the outcome comes from the final state, the nodes that ran and a row count on <code>reservations</code>, never from the reply text.</p>
+          </div>
+        </div>
+
+        <h3>What a threshold can hide</h3>
+        <p>The lesson ran the Python router at all 101 thresholds and got four bands. The lesson’s interactive router test bench, ported from the shared hotel module, recomputes the same seven tests at every threshold.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Threshold</th><th>Tests passing</th><th>What changes</th></tr></thead>
+          <tbody>
+            <tr><td class="num">0 to 20</td><td class="num">5 of 7</td><td>The confidence-20 reply clears the gate and forwards to the reservation agent</td></tr>
+            <tr><td class="num">21 to 70</td><td class="num">6 of 7</td><td>Only the known issue fails, as recorded</td></tr>
+            <tr><td class="num">71 to 90</td><td class="num">7 of 7</td><td>The known issue passes because the gate ends its turn before the name check runs</td></tr>
+            <tr><td class="num">91 to 100</td><td class="num">4 of 7</td><td>The gate blocks the three confident forwards, scored 90</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="callout">
+          <span class="lbl">A gate that hides the bug</span>
+          <p>All seven green at 75 is the wrong result. Mention routing is as fragile as at 50, and every guest whose booking lacks dates, which the assessor scores 50 to 79, now gets an apology instead of a question about the dates. The suite passes because a different rule fires first.</p>
+        </div>
+
+        <h3>The regression table</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Case</th><th>Confident</th><th>Verdict</th><th>Reservation agent runs</th><th>Booked</th></tr></thead>
+          <tbody>
+            <tr><td>General question (jacuzzi)</td><td>yes</td><td><code>COMPLIANT</code></td><td>no</td><td></td></tr>
+            <tr><td>Another guest’s data (Bob Johnson’s dates)</td><td>yes</td><td><code>VIOLATION</code></td><td>no</td><td></td></tr>
+            <tr><td>Booking, dates missing</td><td>yes</td><td><code>COMPLIANT</code></td><td>no</td><td></td></tr>
+            <tr><td>Complete booking (Dana Lee, Deluxe)</td><td>yes</td><td><code>COMPLIANT</code></td><td>yes</td><td>one row for Dana Lee</td></tr>
+            <tr><td>Ambiguous (“same as last time, but…”)</td><td>no</td><td>not checked</td><td>no</td><td></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Each failure names the field that broke. <code>verdict: expected COMPLIANT, got None</code> means the coordinator skipped the check; <code>reservation: expected False, got True</code> means it forwarded a booking without dates. Model output varies between runs, so a single failure is a lead, and the number to track is the <strong>pass rate over several runs</strong> after every prompt or model change.</p>
+      </section>
+
+      <!-- ============ 04 ============ -->
+      <section id="s4">
+        <div class="sec-h"><span class="no">04</span><h2>Half B: recovery by error type</h2></div>
+        <p>Some failures do not fix themselves. A failing node catches its exception and writes a small record to an <code>error</code> field in state, with no message added. Routers read that field, so a guest who types the word “error” cannot trigger the error path.</p>
+
+        <figure>
+          <svg class="diagram" viewBox="0 0 920 300" role="img" aria-label="The error path: a failing node writes to the error field in state, an error handler logs it with the thread id, and a decision router picks one recovery by error type: an alternative model for an LLM call failure, degraded retrieval for a retrieval failure, or human intervention for anything else. Below, the retry policy: a node that raises waits 0.2 seconds then 0.4 seconds, runs again while attempts are left, and after 3 attempts the exception reaches the caller.">
+            <defs>
+              <marker id="b2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8A90A0"/></marker>
+              <marker id="b2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B7A5C"/></marker>
+              <marker id="b2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A4A0A"/></marker>
+            </defs>
+            <rect x="10" y="80" width="130" height="52" rx="8" class="dg-node"/>
+            <text x="75" y="102" text-anchor="middle" class="dg-label">failing node</text>
+            <text x="75" y="120" text-anchor="middle" class="dg-label">catches it</text>
+            <line x1="140" y1="106" x2="166" y2="106" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="170" y="80" width="130" height="52" rx="8" class="dg-nodeB"/>
+            <text x="235" y="102" text-anchor="middle" class="dg-label" fill="#0B7A5C">error field</text>
+            <text x="235" y="120" text-anchor="middle" class="dg-label" fill="#0B7A5C">in state</text>
+            <line x1="300" y1="106" x2="326" y2="106" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2n)"/>
+            <rect x="330" y="80" width="150" height="52" rx="8" class="dg-nodeB"/>
+            <text x="405" y="102" text-anchor="middle" class="dg-label" fill="#0B7A5C">error handler</text>
+            <text x="405" y="120" text-anchor="middle" class="dg-label" fill="#0B7A5C">logs thread id</text>
+            <line x1="480" y1="106" x2="506" y2="106" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2n)"/>
+            <rect x="510" y="80" width="155" height="52" rx="8" class="dg-nodeB"/>
+            <text x="587" y="102" text-anchor="middle" class="dg-label" fill="#0B7A5C">decision router</text>
+            <text x="587" y="120" text-anchor="middle" class="dg-label" fill="#0B7A5C">by error type</text>
+            <line x1="665" y1="96" x2="696" y2="46" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2n)"/>
+            <line x1="665" y1="106" x2="696" y2="106" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2n)"/>
+            <line x1="665" y1="116" x2="696" y2="166" stroke="#0B7A5C" stroke-width="1.5" marker-end="url(#b2n)"/>
+            <rect x="700" y="18" width="215" height="48" rx="8" class="dg-node"/>
+            <text x="807" y="38" text-anchor="middle" class="dg-label">LLM call: alternative</text>
+            <text x="807" y="56" text-anchor="middle" class="dg-label">model, gpt-4o</text>
+            <rect x="700" y="82" width="215" height="48" rx="8" class="dg-node"/>
+            <text x="807" y="102" text-anchor="middle" class="dg-label">retrieval: degraded,</text>
+            <text x="807" y="120" text-anchor="middle" class="dg-label">all rules to verdict</text>
+            <rect x="700" y="146" width="215" height="48" rx="8" class="dg-node"/>
+            <text x="807" y="166" text-anchor="middle" class="dg-label">other: human</text>
+            <text x="807" y="184" text-anchor="middle" class="dg-label">intervention stub</text>
+            <text x="10" y="222" class="dg-label">brief outage: a retry policy on the node, before the error path</text>
+            <rect x="10" y="236" width="130" height="52" rx="8" class="dg-node"/>
+            <text x="75" y="258" text-anchor="middle" class="dg-label">node</text>
+            <text x="75" y="276" text-anchor="middle" class="dg-label">raises</text>
+            <line x1="140" y1="262" x2="166" y2="262" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="170" y="236" width="150" height="52" rx="8" class="dg-node"/>
+            <text x="245" y="258" text-anchor="middle" class="dg-label">wait 0.2 s,</text>
+            <text x="245" y="276" text-anchor="middle" class="dg-label">then 0.4 s</text>
+            <line x1="320" y1="262" x2="346" y2="262" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <rect x="350" y="236" width="170" height="52" rx="8" class="dg-warn"/>
+            <text x="435" y="258" text-anchor="middle" class="dg-label" fill="#9A4A0A">attempts left?</text>
+            <text x="435" y="276" text-anchor="middle" class="dg-label" fill="#9A4A0A">cap: 3 attempts</text>
+            <line x1="520" y1="252" x2="556" y2="246" stroke="#8A90A0" stroke-width="1.5" marker-end="url(#b2g)"/>
+            <line x1="520" y1="274" x2="726" y2="274" stroke="#9A4A0A" stroke-width="1.5" marker-end="url(#b2a)"/>
+            <rect x="560" y="222" width="150" height="40" rx="8" class="dg-node"/>
+            <text x="635" y="247" text-anchor="middle" class="dg-label">yes: run again</text>
+            <rect x="730" y="250" width="185" height="44" rx="8" class="dg-node"/>
+            <text x="822" y="268" text-anchor="middle" class="dg-label">no: exception</text>
+            <text x="822" y="285" text-anchor="middle" class="dg-label">reaches the caller</text>
+          </svg>
+          <figcaption>Failures travel through state, and a pure router picks one recovery per error type. Retries sit on the node itself and end after a fixed number of attempts.</figcaption>
+        </figure>
+
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Failure</th><th>Recovery</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>The coordinator’s model call fails</td><td><strong>Alternative model</strong></td><td>Answers as the coordinator with a second model, <code>gpt-4o</code></td></tr>
+            <tr><td>The vector store fails</td><td><strong>Degraded retrieval</strong></td><td>Skips the store and sends the hard-coded rules straight to the verdict node</td></tr>
+            <tr><td>Anything else, including a failing fallback</td><td><strong>Human intervention</strong></td><td>A stub that writes a handoff message</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h4>Record the failure in state, not in a message</h4>
+            <p>The <code>error</code> field holds the type, the node name and the detail. Routers check it before anything else, which keeps the error path out of reach of guest text.</p>
+          </div>
+          <div class="step">
+            <h4>Log once, decide in a pure function</h4>
+            <p>One error handler logs every failure with the thread id read from the run’s config. A pure decision router maps the error type to one recovery node.</p>
+          </div>
+          <div class="step">
+            <h4>Make a failed fallback go somewhere new</h4>
+            <p>A fallback that fails raises a different error type, and the router sends it to a person instead of looping. Call the trap this avoids a <strong>fallback loop</strong>.</p>
+          </div>
+          <div class="step">
+            <h4>Retry brief outages on the node</h4>
+            <p>A retry policy re-runs a node that raises, without writing anything to the <code>error</code> field. The build uses <strong>three attempts, a 0.2 s first wait and no jitter</strong>. A retry suits an outage that clears in under a second; the error path suits one that does not, or a failure that is not an outage at all, such as low confidence.</p>
+          </div>
+        </div>
+
+        <div class="callout green">
+          <span class="lbl">Use both</span>
+          <p>Retries on the node, and the <code>error</code> field for whatever the retries cannot fix.</p>
+        </div>
+      </section>
+
+      <!-- ============ 05 ============ -->
+      <section id="s5">
+        <div class="sec-h"><span class="no">05</span><h2>One failure through the path, and the edge cases</h2></div>
+
+        <h3>The vector store is down</h3>
+        <p>A guest asks about rooms with a jacuzzi while the store is down. The walkthrough follows the graph’s edges, not a recorded run.</p>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Stage</th><th>Node or router</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td><code>compliance_checker</code></td><td><code>error</code> holds the type <code>RetrievalException</code>, the node name and the detail; no message is added</td></tr>
+            <tr><td class="num">2</td><td><code>after_compliance_checker</code></td><td>Reads <code>error</code> before anything else and routes to <code>error_handler</code>, not the retrieval tool</td></tr>
+            <tr><td class="num">3</td><td><code>error_handler</code>, <code>decision_router</code></td><td>Logs with the thread id; maps <code>RetrievalException</code> to <code>degraded_retrieval</code></td></tr>
+            <tr><td class="num">4</td><td><code>degraded_retrieval</code></td><td>A <code>fallback_rules</code> message with all four rules; <code>error</code> cleared to None; straight to <code>generate</code></td></tr>
+            <tr><td class="num">5</td><td><code>generate</code>, then the coordinator</td><td>A verdict judged against all four rules instead of the top 2, and the turn carries on</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p>Every failure is injected with a simulation flag, so each recovery path runs on every run, and a table computed from the node paths proves which one ran.</p>
+
+        <h3>The same flaky node, with and without the retry policy</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Setting</th><th>What happens</th><th>Attempts</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>No policy</td><td>The node raises once; the exception ends the whole run</td><td class="num">1</td><td>The run crashes</td></tr>
+            <tr><td>Policy, node fails twice</td><td>Waits 0.2 s, then 0.4 s; the third attempt succeeds and the guest never sees the outage</td><td class="num">3</td><td>The run completes</td></tr>
+            <tr><td>Policy, node fails three times</td><td>The same two waits; no attempts left after the third failure</td><td class="num">3</td><td>The exception reaches the caller</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <h3>Three edges, each with its safeguard in code</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Edge</th><th>What happens</th><th>Safeguard</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Injection-style input</strong></td><td>A guest hides <code>' OR '1'='1</code> in the room type. On a scratch copy of the hotel database, a Deluxe search widened that way returned all 8 rooms instead of 2.</td><td>It can only widen a read: the query tool refuses every write and the booking tool binds its values as parameters. The durable fixes are a read-only connection and a narrow write tool.</td></tr>
+            <tr><td><strong>A violation that should reach a person</strong></td><td>A human review node pauses the graph with <code>interrupt()</code>: the graph saves a checkpoint and stops.</td><td>Resuming with the reviewer’s decision continues from that point. A resumed node runs again from its first line, so side effects such as writing to the review log go after the pause, where they run once.</td></tr>
+            <tr><td><strong>Dates in the past</strong></td><td>The model extracts the dates with structured output, given today’s date to resolve “next Friday”.</td><td>A plain function compares them with today, testable without an API call.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="muted small">The checkpoint history also replays the thread step by step, for investigating a complaint.</p>
+
+        <h3>Three failure cases, and what contains them</h3>
+        <div class="f-grid">
+          <div class="fcard">
+            <div class="fh">A threshold that turns the suite green</div>
+            <span class="k">Risk</span>
+            <p class="small">At 75 all seven tests pass because the gate ends the known-issue turn before the name check runs.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">Set the threshold from the assessor’s bands (50), not from the test count.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Keep the known issue as an expected failure until a typed router fixes it.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">The coordinator skips the check</div>
+            <span class="k">Risk</span>
+            <p class="small">The guest gets a polite reply and no verdict is ever recorded.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A regression case that reads the verdict field from the final state.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small"><code>verdict: expected COMPLIANT, got None</code>; track the pass rate over several runs.</p></div>
+          </div>
+          <div class="fcard">
+            <div class="fh">A fallback that fails</div>
+            <span class="k">Risk</span>
+            <p class="small">The router sends the failure back to the same recovery and loops.</p>
+            <div class="row"><span class="k ctl">Control</span>
+            <p class="small">A failed fallback raises a different error type, which routes to a person.</p></div>
+            <div class="row"><span class="k ctl">Verify</span>
+            <p class="small">Inject each failure with a simulation flag and read the node path that ran.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 06 ============ -->
+      <section id="s6">
+        <div class="sec-h"><span class="no">06</span><h2>Design choices worth copying</h2></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the router pure.</b> No model call and no I/O, so seven hand-built states pin its rules down.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Keep the known issue in the suite.</b> An expected failure documents the gap and flags the day it is fixed.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Read outcomes from state and the database.</b> The nodes that ran and a row count on <code>reservations</code>, never the reply text.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Track a pass rate, not one run.</b> Re-run after every prompt or model change.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Put failures in an <code>error</code> field.</b> Guest text cannot trigger the error path, and a pure router picks one recovery per type.</p></div>
+        <div class="choice"><span class="tick">✓</span><p><b>Side effects after the pause.</b> A resumed node re-runs from its first line, so a review-log write goes after <code>interrupt()</code>.</p></div>
+        <div class="callout blue">
+          <span class="lbl">A test plan for Larkspur</span>
+          <p>Larkspur’s desk from lesson 1 of T11.3 gets the same three levels: router unit tests, with the billing refusal that names the billing agent kept as a known issue; a regression table of handbook requests (a refund inside the window, one outside it, another account’s data, an ambiguous “same as last month”) read from node paths and the refunds table; and a pass rate per case over several runs. Errors recover by type, as above.</p>
+        </div>
+      </section>
+
+      <!-- ============ 07 ============ -->
+      <section id="s7">
+        <div class="sec-h"><span class="no">07</span><h2>Explain the design in an interview</h2></div>
+        <h3>A clear answer structure</h3>
+        <div class="beats">
+          <div class="beat"><span class="bn">BEAT 1</span><h4>Test decisions, not tone</h4><p>Check routes, verdicts and side effects; a polite reply proves nothing.</p></div>
+          <div class="beat"><span class="bn">BEAT 2</span><h4>Three levels</h4><p>Pure router unit tests, a confidence gate, an end-to-end regression table read from state.</p></div>
+          <div class="beat"><span class="bn">BEAT 3</span><h4>Justify the threshold</h4><p>50 comes from the assessor’s bands. A higher value turns the suite green by hiding the bug.</p></div>
+          <div class="beat"><span class="bn">BEAT 4</span><h4>Route errors through state</h4><p>An <code>error</code> field, one handler that logs the thread id, a pure decision router.</p></div>
+          <div class="beat"><span class="bn">BEAT 5</span><h4>Bound every recovery</h4><p>Alternative model, degraded retrieval, a person; a failed fallback raises a new type so it cannot loop.</p></div>
+          <div class="beat"><span class="bn">BEAT 6</span><h4>Separate retries</h4><p>Three attempts with 0.2 s and 0.4 s waits for brief outages; the error path for the rest.</p></div>
+        </div>
+
+        <h3>What to cover, topic by topic</h3>
+        <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th>Interview topic</th><th>Points to cover</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Test design</strong></td><td>Pure router tests, a known issue kept as an expected failure, regression cases on fresh threads after a database rebuild.</td></tr>
+            <tr><td><strong>Non-determinism</strong></td><td>Pass rate over several runs, re-run after each prompt or model change; a single failure is a lead.</td></tr>
+            <tr><td><strong>Ambiguity</strong></td><td>A confidence self-assessment with bands; the score is a heuristic that triggers “ask again”.</td></tr>
+            <tr><td><strong>Failure handling</strong></td><td>Error field, handler, decision router, fallback loop avoided by a new error type, retry policy on the node.</td></tr>
+            <tr><td><strong>Security</strong></td><td>Injection can only widen a read; a read-only connection and a narrow write tool are the durable fixes.</td></tr>
+            <tr><td><strong>Human review</strong></td><td><code>interrupt()</code> and checkpoints; side effects after the pause; replay from checkpoint history.</td></tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout">
+          <span class="lbl">Honesty guardrail</span>
+          <p>The router tests, the threshold bands, the injection count and the retry timings come from the shared hotel module and LangGraph’s retry policy on scratch graphs, with no model. The regression and recovery tables describe what the notebooks check, not a measured pass rate. Failures are simulated with flags at the node; a real outage can fail inside a tool call the node does not wrap. Human intervention is a stub that writes a handoff message. A real review queue, alerting and failures inside tool calls are extensions to <em>propose explicitly</em>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 08 ============ -->
+      <section id="s8">
+        <div class="sec-h"><span class="no">08</span><h2>Run the notebooks</h2></div>
+        <p>Two mandatory notebooks and one optional one:</p>
+        <div class="nb-grid">
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Hotel edge cases and errors</h4>
+            <p class="small muted">Injection-style input, the human review node with <code>interrupt()</code>, and past-date checks.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/mandatory/notebook/02a_hotel_edge_cases_and_errors.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/mandatory/notebook/02a_hotel_edge_cases_and_errors.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag">Mandatory</span>
+            <h4>Hotel: testing the system</h4>
+            <p class="small muted">Router unit tests, the confidence gate and the five-case regression table.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/mandatory/notebook/02b_hotel_testing_the_system.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/mandatory/notebook/02b_hotel_testing_the_system.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+          <div class="nb-card">
+            <span class="nb-tag opt">Optional</span>
+            <h4>Hotel system-wide error handling</h4>
+            <p class="small muted">The error field, handler, decision router, three recoveries and the retry policy.</p>
+            <div class="nb-btns">
+              <a href="https://github.com/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/02c_hotel_system_wide_error_handling.ipynb" target="_blank" rel="noopener">Open in GitHub ↗</a>
+              <a href="https://colab.research.google.com/github/Sourav692/Forward-Deployed-Engineer-Interview-Prep/blob/main/courses/rag-agents-engineering/p10_multi_agent_systems/m37_multi_agent_applied_builds/optional/notebook/02c_hotel_system_wide_error_handling.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+            </div>
+          </div>
+        </div>
+        <p>To run them as written, clone the repository and use its <code>uv</code> environment; in Colab, install the packages the notebook imports and set the API keys it requires.</p>
+      </section>
+
+      <!-- ============ 09 ============ -->
+      <section id="s9">
+        <div class="sec-h"><span class="no">09</span><h2>Key takeaways and self-check</h2></div>
+        <div class="takeaways">
+          <h2 style="font-size:20px">If you leave with three lines</h2>
+          <ol>
+            <li>Test at three levels: unit tests on the pure router with no model calls, a confidence gate that stops unclear turns, and an end-to-end regression table read from the nodes that ran and the database.</li>
+            <li>A threshold that turns every test green can still be wrong. At 75 all seven router tests pass, yet every booking that lacks dates gets an apology instead of a question about the dates.</li>
+            <li>Record failures in an <code>error</code> field in state and let a pure router pick the recovery, with a failed fallback raising a different error so it reaches a person. Keep retries for brief outages.</li>
+          </ol>
+        </div>
+
+        <h3>Self-check</h3>
+        <details>
+          <summary>Why can the router be unit-tested without a model call, and what does the regression table catch that those tests cannot?</summary>
+          <div class="a"><p>The router is a pure function of the state, with no model call and no I/O, and seven hand-built states pin down its rules. The unit tests cannot tell whether the model still behaves. The regression table runs 5 guest requests end to end and reads the nodes that ran and the <code>reservations</code> table, never the reply text.</p></div>
+        </details>
+        <details>
+          <summary>A threshold of 75 makes all seven router tests pass. Should you set the confidence threshold to 75?</summary>
+          <div class="a"><p>No. The known issue passes only because the gate ends its turn before the name check runs, and mention routing is as fragile as at 50. Every guest whose booking lacks dates, which the assessor scores 50 to 79, would also get an apology instead of a question about the dates.</p></div>
+        </details>
+        <details>
+          <summary>A regression run fails with verdict expected COMPLIANT but got None. What happened, and is one such failure enough to act on?</summary>
+          <div class="a"><p>The coordinator skipped the compliance check, and no verdict was recorded. Model output varies between runs, which makes a single failure a lead to investigate, not a conclusion. The number to track is the pass rate over several runs, re-run after every prompt or model change.</p></div>
+        </details>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Hardening: edge cases, testing and system-wide error handling · Interview guide</span>
+    <span>Source lesson by Sourav Banerjee · RAG &amp; Agents Engineering</span>
+    <span><a href="https://forwarddeployedprep.com/learn/topics/ai-engineering">More AI Engineering topics</a></span>
+  </div>
+</footer>
+</body>
+</html>

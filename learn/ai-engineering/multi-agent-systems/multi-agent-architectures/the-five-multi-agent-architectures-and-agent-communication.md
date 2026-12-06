@@ -13,6 +13,11 @@
 > - **Diagnose** a runaway loop, and stop it with `recursion_limit`.
 > - **Choose** what agents exchange: messages, typed fields or a draft and its critique.
 
+```guide
+src: /guides/rag/multi-agent-systems/multi-agent-architectures/the-five-multi-agent-architectures-and-agent-communication.html
+title: The five multi-agent architectures and agent communication
+```
+
 Lesson 1 of T11.1 ended on a fixed graph: a crew whose order is known before it runs. Larkspur's support requests do not come in a fixed order. *How long does a refund take?* needs billing alone. *My server went down last night. Do I get service credits?* needs operations, then billing. The [T9.3](../../agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/adaptive-rag-and-query-routing-overview.md) router picks one knowledge base once, and on the outage request it answers the outage and never reaches the credits. Something has to decide, at run time, which agent runs next.
 
 ## Five architectures, one primitive

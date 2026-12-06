@@ -13,6 +13,11 @@
 > - **Diagnose** the cross-product match, where two conditions are met by two different plans.
 > - **Separate** a missing edge from a false claim before anyone phrases an answer.
 
+```guide
+src: /guides/rag/hierarchical-memory-and-graph-rag/knowledge-graphs-with-neo4j/graph-fundamentals-and-cypher.html
+title: Graph fundamentals and Cypher
+```
+
 [T13.1](/learn/hierarchical-memory-and-graph-rag/hierarchical-and-memory-augmented-retrieval/hierarchical-and-memory-augmented-retrieval-overview) ended with lightweight graph retrieval as one option among summaries and memory. This module builds the graph itself, in Neo4j, and asks it questions that similarity search cannot settle.
 
 A Larkspur support engineer asks: *Which plans support data export in the EU?* A vector index returns two passages that both look relevant. One says a plan supports export. The other says a plan is available in the EU region. Nothing in either passage says they describe the same plan. The question is a **join**: one entity has to satisfy two facts, and text similarity has no notion of "the same entity".

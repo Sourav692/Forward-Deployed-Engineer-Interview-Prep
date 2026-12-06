@@ -13,6 +13,11 @@
 > - **Count** the routing calls a supervisor and a hierarchy spend on one Larkspur request.
 > - **Diagnose** a counter that comes out too high after crossing a team boundary.
 
+```guide
+src: /guides/rag/multi-agent-systems/multi-agent-architectures/supervisors-and-hierarchical-teams.html
+title: Supervisors and hierarchical teams
+```
+
 Lesson 3 of T11.1 routed with a fixed rule: the first failing check. This lesson lets a model choose the next specialist, and keeps the parts that must not fail in code.
 
 A Larkspur customer writes: *My server went down last night. Do I get service credits?* The [T9.3](/learn/agentic-and-self-correcting-rag/adaptive-rag-and-query-routing/adaptive-rag-and-query-routing-overview) router classifies the request once and sends it to one specialist. Operations explains the outage, nothing comes back to the router, and nobody answers the credit claim. The request needs two specialists in turn, and something has to notice that the first answer left half of it open.
