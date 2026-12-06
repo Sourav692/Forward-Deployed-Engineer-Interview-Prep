@@ -36,7 +36,7 @@ When you exceed a limit, an HTTP system usually answers with status 429, "Too Ma
 - **Limit yourself first.** Keep a client-side budget, such as a token bucket, set below the published limit. Hitting the limit should be rare, not your steady state.
 - **Use bulk interfaces.** Many systems offer a call that updates many records at once. It costs fewer requests per record.
 
-The server side of the same idea is taught in [protect the endpoint from abuse and cost](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/04_Protect_the_Endpoint_From_Abuse_and_Cost.md). Sizing the workers for a large one-off transfer inside the same budget is taught in [moving large datasets](../partner-apis-and-bulk-transfer/02_Moving_Large_Datasets.md).
+The server side of the same idea is taught in [protect the endpoint from abuse and cost](../../../../learn/start-here/engineering-foundations/apis-and-backend/protect-the-endpoint-from-abuse-and-cost.md). Sizing the workers for a large one-off transfer inside the same budget is taught in [moving large datasets](../partner-apis-and-bulk-transfer/02_Moving_Large_Datasets.md).
 
 ## Drain a backlog with arithmetic
 
@@ -89,7 +89,7 @@ Many systems push changes as **webhooks**, HTTP calls to your endpoint when some
 
 - **Providers differ.** Limits, bulk interfaces and retry schedules vary. Read each provider's documentation.
 - **Some conflicts need a person.** No rule resolves every case. Size the review queue and staff it.
-- **Replaying a sync that stopped.** Checkpoints, replay and reconciliation for a one-way sync are taught in [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md).
+- **Replaying a sync that stopped.** Checkpoints, replay and reconciliation for a one-way sync are taught in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md).
 - **Composite engagement.** Hexworth Retail, its staff and its figures are illustrative, not a real customer.
 
 ## Interview angle

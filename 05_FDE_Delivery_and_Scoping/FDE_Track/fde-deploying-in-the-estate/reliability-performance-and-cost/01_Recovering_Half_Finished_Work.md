@@ -44,7 +44,7 @@ flowchart LR
 
 The hardest case is a **timeout**. A timeout does not mean the call failed. It means you do not know. The payment provider may have charged the card and the reply was lost. Before you retry or undo anything, find out what happened, by asking the other system for the result under a known key.
 
-Record each step's state in the order record (reserved, charged, paid, shipped) with the provider's reference. Then a reconciliation job can find orders stuck between states and finish them. The T1.5 lesson on [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md) covers reconciliation in depth.
+Record each step's state in the order record (reserved, charged, paid, shipped) with the provider's reference. Then a reconciliation job can find orders stuck between states and finish them. The T1.5 lesson on [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md) covers reconciliation in depth.
 
 ## Duplicates and events out of order
 
@@ -56,7 +56,7 @@ Most queues and webhook senders deliver **at least once**. A message can arrive 
 
 When the event carries a full snapshot of the record, the newest version wins and older ones can be dropped. When events carry changes ("add 5 units"), you cannot drop one. Apply them in sequence and hold any that arrive early.
 
-The T1.5 lesson on [duplicates in both directions](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/02_Duplicates_in_Both_Directions.md) covers deduplication stores in depth, and [the webhook receiver](../../enterprise-integration/receiving-webhooks-safely/01_The_Webhook_Receiver.md) applies both rules at a partner's front door.
+The T1.5 lesson on [duplicates in both directions](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md) covers deduplication stores in depth, and [the webhook receiver](../../enterprise-integration/receiving-webhooks-safely/01_The_Webhook_Receiver.md) applies both rules at a partner's front door.
 
 ## Retries that help and retries that hurt
 
@@ -87,7 +87,7 @@ A **dead-letter queue** holds messages that failed after their retries. It stops
 3. Replay through the normal, idempotent consumer at a limited rate.
 4. Count what succeeded and what failed again, and record both.
 
-A replay tool with filters, a rate cap and an audit trail is built in [keeping a message pipeline healthy](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/03_Keeping_a_Message_Pipeline_Healthy.md).
+A replay tool with filters, a rate cap and an audit trail is built in [keeping a message pipeline healthy](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/keeping-a-message-pipeline-healthy.md).
 
 ## Finishing or undoing the work
 

@@ -20,7 +20,7 @@ import type {
 import { parseReading, type ReadingDocument } from './reading'
 import { parseExercise, type Exercise } from './exercise'
 import { studyTime, type StudyTime } from './study-time'
-import { CASEBOOK, CASE_STUDIES, CONCEPT_TUTORIALS, DELIVERY, INTERVIEW, PRACTICE, START_HERE } from './repo-paths'
+import { CASEBOOK, CASE_STUDIES, CONCEPT_TUTORIALS, DELIVERY, INTERVIEW, LEARN, PRACTICE, START_HERE } from './repo-paths'
 import type { ModuleInput } from '@/components/learn/progress-model'
 
 /**
@@ -394,6 +394,9 @@ const SOURCE_NOTES: [prefix: string, note: string][] = [
   [`${CASEBOOK}/`, 'From the System Design Case Studies'],
   // Consolidated lessons that moved to interview/: no source note, as before the move.
   [`${INTERVIEW}/mock-interviews/`, ''],
+  // Start Here lessons, all consolidated before the move. A later Learn move that brings in a
+  // source with a note (FDE Handbook, topic guides…) needs a more specific prefix here.
+  [`${LEARN}/start-here/`, ''],
   [`${PRACTICE}/Problem_Decomposition_Bank/`, 'From the Problem Decomposition Bank'],
   [`${PRACTICE}/`, 'From the Practice Worksheets'],
   [`${DELIVERY}/Delivery_Framework/`, 'From the FDE Delivery Framework'],

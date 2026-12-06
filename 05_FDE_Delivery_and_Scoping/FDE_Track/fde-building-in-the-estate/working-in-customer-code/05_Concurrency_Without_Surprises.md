@@ -38,7 +38,7 @@ Concurrency means making progress on several tasks over the same period. The rig
 
 *Table 1: Three concurrency tools. Waiting on the network suits async or threads. Computing suits processes.*
 
-Most field code waits: on databases, partner APIs and files. Async handles thousands of such waits cheaply, but only if every library on the path cooperates with the loop. Threads work with any library, blocking or not, at a higher cost per task. Processes are for work that keeps a CPU busy, because in standard Python only separate processes run Python code in parallel. For the async and sync basics in a service you design yourself, see [keep the request path free](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/01_Keep_the_Request_Path_Free.md). This lesson covers the harder case: a customer's service you did not design, with libraries you cannot change.
+Most field code waits: on databases, partner APIs and files. Async handles thousands of such waits cheaply, but only if every library on the path cooperates with the loop. Threads work with any library, blocking or not, at a higher cost per task. Processes are for work that keeps a CPU busy, because in standard Python only separate processes run Python code in parallel. For the async and sync basics in a service you design yourself, see [keep the request path free](../../../../learn/start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md). This lesson covers the harder case: a customer's service you did not design, with libraries you cannot change.
 
 Resources follow the same choice. Every concurrent task can hold a connection, a file handle or memory. Open them with context managers so they close on errors, and share pools, such as one HTTP client or one database pool per process, instead of opening one per task.
 
@@ -67,7 +67,7 @@ flowchart LR
 
 *Figure 1: Garrow's fix. The blocking SDK runs in a thread pool behind a semaphore, and the event loop stays free for other requests and health checks.*
 
-The site's [keep the request path free](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/01_Keep_the_Request_Path_Free.md) lesson covers matching async and sync to the work and handing long jobs to a task queue.
+The site's [keep the request path free](../../../../learn/start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md) lesson covers matching async and sync to the work and handing long jobs to a task queue.
 
 ## Bounded concurrency
 
@@ -136,7 +136,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. Python Software Foundation, [Coroutines and tasks](https://docs.python.org/3/library/asyncio-task.html), accessed 17 November 2026. `asyncio.to_thread`, timeouts, cancellation and gathering tasks.
 2. Python Software Foundation, [Synchronisation primitives](https://docs.python.org/3/library/asyncio-sync.html), accessed 17 November 2026. The asyncio semaphore used to bound concurrency.
 3. FastAPI, [Concurrency and async / await](https://fastapi.tiangolo.com/async/), accessed 17 November 2026. When to declare path operations async, and what blocking calls do inside them.
-4. The site's [keep the request path free](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/01_Keep_the_Request_Path_Free.md) lesson, for async and task queues in API design.
+4. The site's [keep the request path free](../../../../learn/start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md) lesson, for async and task queues in API design.
 
 ## Key takeaways
 

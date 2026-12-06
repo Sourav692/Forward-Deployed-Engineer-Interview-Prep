@@ -7,7 +7,7 @@
       "module": "how-the-platform-works",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/01_How_the_Material_Is_Built.md",
+      "source": "learn/start-here/orientation/how-the-platform-works/how-the-material-is-built.md",
       "estMinutes": 7,
       "href": "/learn/orientation/how-the-platform-works/how-the-material-is-built",
       "updated": "2026-11-18"
@@ -19,7 +19,7 @@
       "module": "the-fde-role",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/01_Three_Roles_Three_Questions.md",
+      "source": "learn/start-here/orientation/the-fde-role/three-roles-three-questions.md",
       "estMinutes": 6,
       "href": "/learn/orientation/the-fde-role/three-roles-three-questions",
       "updated": "2026-11-18"
@@ -31,7 +31,7 @@
       "module": "the-fde-role",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/02_The_Three_Lenses_of_FDE_Work.md",
+      "source": "learn/start-here/orientation/the-fde-role/the-three-lenses-of-fde-work.md",
       "estMinutes": 4,
       "href": "/learn/orientation/the-fde-role/the-three-lenses-of-fde-work",
       "updated": "2026-11-18"
@@ -43,7 +43,7 @@
       "module": "the-fde-role",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/03_A_Senior_FDEs_Day.md",
+      "source": "learn/start-here/orientation/the-fde-role/a-senior-fdes-day.md",
       "estMinutes": 5,
       "href": "/learn/orientation/the-fde-role/a-senior-fdes-day",
       "updated": "2026-11-18"
@@ -55,7 +55,7 @@
       "module": "the-fde-role",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/04_Practise_FDE_Role_Interview_Questions.md",
+      "source": "learn/start-here/orientation/the-fde-role/practise-fde-role.md",
       "estMinutes": 5,
       "href": "/learn/orientation/the-fde-role/practise-fde-role",
       "updated": "2026-11-18"
@@ -67,7 +67,7 @@
       "module": "first-ten-minutes",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T0.3_First_Ten_Minutes/01_Ask_Before_You_Architect.md",
+      "source": "learn/start-here/orientation/first-ten-minutes/ask-before-you-architect.md",
       "estMinutes": 6,
       "href": "/learn/orientation/first-ten-minutes/ask-before-you-architect",
       "updated": "2026-11-18"
@@ -79,7 +79,7 @@
       "module": "first-ten-minutes",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T0.3_First_Ten_Minutes/02_Let_the_Answers_Change_the_Design.md",
+      "source": "learn/start-here/orientation/first-ten-minutes/let-the-answers-change-the-design.md",
       "estMinutes": 4,
       "href": "/learn/orientation/first-ten-minutes/let-the-answers-change-the-design",
       "updated": "2026-11-18"
@@ -91,7 +91,7 @@
       "module": "cloud-containers-deployment",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/01_Package_the_Service_and_Keep_Secrets_Out.md",
+      "source": "learn/start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md",
       "estMinutes": 5,
       "href": "/learn/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out",
       "updated": "2026-11-18"
@@ -103,7 +103,7 @@
       "module": "cloud-containers-deployment",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/02_Choose_a_Runtime_and_Scale_It.md",
+      "source": "learn/start-here/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it.md",
       "estMinutes": 7,
       "href": "/learn/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it",
       "updated": "2026-11-18"
@@ -115,7 +115,7 @@
       "module": "cloud-containers-deployment",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/03_Gate_Releases_on_Quality.md",
+      "source": "learn/start-here/engineering-foundations/cloud-containers-deployment/gate-releases-on-quality.md",
       "estMinutes": 6,
       "href": "/learn/engineering-foundations/cloud-containers-deployment/gate-releases-on-quality",
       "updated": "2026-11-18"
@@ -127,7 +127,7 @@
       "module": "cloud-containers-deployment",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/04_Roll_Out_Changes_Gradually.md",
+      "source": "learn/start-here/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually.md",
       "estMinutes": 5,
       "href": "/learn/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually",
       "updated": "2026-11-18"
@@ -139,7 +139,7 @@
       "module": "cloud-containers-deployment",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/05_Observe_the_Running_Service.md",
+      "source": "learn/start-here/engineering-foundations/cloud-containers-deployment/observe-the-running-service.md",
       "estMinutes": 6,
       "href": "/learn/engineering-foundations/cloud-containers-deployment/observe-the-running-service",
       "updated": "2026-11-18"
@@ -151,7 +151,7 @@
       "module": "cloud-containers-deployment",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/06_Degrade_Gracefully_and_Load_Test.md",
+      "source": "learn/start-here/engineering-foundations/cloud-containers-deployment/degrade-gracefully-and-load-test.md",
       "estMinutes": 5,
       "href": "/learn/engineering-foundations/cloud-containers-deployment/degrade-gracefully-and-load-test",
       "updated": "2026-11-18"
@@ -163,7 +163,7 @@
       "module": "cloud-containers-deployment",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/07_Practise_Deployment_Interview_Questions.md",
+      "source": "learn/start-here/engineering-foundations/cloud-containers-deployment/practise-deployment.md",
       "estMinutes": 8,
       "href": "/learn/engineering-foundations/cloud-containers-deployment/practise-deployment",
       "updated": "2026-11-18"
@@ -175,7 +175,7 @@
       "module": "apis-and-backend",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/01_Keep_the_Request_Path_Free.md",
+      "source": "learn/start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md",
       "estMinutes": 6,
       "href": "/learn/engineering-foundations/apis-and-backend/keep-the-request-path-free",
       "updated": "2026-11-18"
@@ -187,7 +187,7 @@
       "module": "apis-and-backend",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/02_Structure_the_Service_and_Decide_What_to_Build.md",
+      "source": "learn/start-here/engineering-foundations/apis-and-backend/structure-the-service-and-decide-what-to-build.md",
       "estMinutes": 6,
       "href": "/learn/engineering-foundations/apis-and-backend/structure-the-service-and-decide-what-to-build",
       "updated": "2026-11-18"
@@ -199,7 +199,7 @@
       "module": "apis-and-backend",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/03_Define_the_API_Contract_With_Typed_Schemas.md",
+      "source": "learn/start-here/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas.md",
       "estMinutes": 5,
       "href": "/learn/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas",
       "updated": "2026-11-18"
@@ -211,7 +211,7 @@
       "module": "apis-and-backend",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/04_Protect_the_Endpoint_From_Abuse_and_Cost.md",
+      "source": "learn/start-here/engineering-foundations/apis-and-backend/protect-the-endpoint-from-abuse-and-cost.md",
       "estMinutes": 5,
       "href": "/learn/engineering-foundations/apis-and-backend/protect-the-endpoint-from-abuse-and-cost",
       "updated": "2026-11-18"
@@ -223,7 +223,7 @@
       "module": "apis-and-backend",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/05_Build_a_Streaming_Chat_Endpoint.md",
+      "source": "learn/start-here/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint.md",
       "estMinutes": 6,
       "href": "/learn/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint",
       "updated": "2026-11-18"
@@ -235,7 +235,7 @@
       "module": "apis-and-backend",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/06_Cache_Answers_Without_Serving_Wrong_Ones.md",
+      "source": "learn/start-here/engineering-foundations/apis-and-backend/cache-answers-without-serving-wrong-ones.md",
       "estMinutes": 5,
       "href": "/learn/engineering-foundations/apis-and-backend/cache-answers-without-serving-wrong-ones",
       "updated": "2026-11-18"
@@ -247,7 +247,7 @@
       "module": "apis-and-backend",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/07_Practise_API_and_Backend_Interview_Questions.md",
+      "source": "learn/start-here/engineering-foundations/apis-and-backend/practise-api-and-backend.md",
       "estMinutes": 7,
       "href": "/learn/engineering-foundations/apis-and-backend/practise-api-and-backend",
       "updated": "2026-11-18"
@@ -259,7 +259,7 @@
       "module": "distributed-systems-essentials",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/01_Queues_Topics_and_Acknowledgements.md",
+      "source": "learn/start-here/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements.md",
       "estMinutes": 11,
       "href": "/learn/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements",
       "updated": "2026-11-18"
@@ -271,7 +271,7 @@
       "module": "distributed-systems-essentials",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/02_Duplicates_in_Both_Directions.md",
+      "source": "learn/start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md",
       "estMinutes": 11,
       "href": "/learn/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions",
       "updated": "2026-11-20"
@@ -283,7 +283,7 @@
       "module": "distributed-systems-essentials",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/03_Keeping_a_Message_Pipeline_Healthy.md",
+      "source": "learn/start-here/engineering-foundations/distributed-systems-essentials/keeping-a-message-pipeline-healthy.md",
       "estMinutes": 11,
       "href": "/learn/engineering-foundations/distributed-systems-essentials/keeping-a-message-pipeline-healthy",
       "updated": "2026-11-18"
@@ -295,7 +295,7 @@
       "module": "distributed-systems-essentials",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md",
+      "source": "learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md",
       "estMinutes": 12,
       "href": "/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs",
       "updated": "2026-11-20"
@@ -307,7 +307,7 @@
       "module": "distributed-systems-essentials",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/05_Practise_Distributed_Systems_Interview_Questions.md",
+      "source": "learn/start-here/engineering-foundations/distributed-systems-essentials/practise-distributed-systems-interview-questions.md",
       "estMinutes": 7,
       "href": "/learn/engineering-foundations/distributed-systems-essentials/practise-distributed-systems-interview-questions",
       "updated": "2026-11-18"
@@ -319,7 +319,7 @@
       "module": "apis-and-backend",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/08_Pagination_Filtering_and_Versioning.md",
+      "source": "learn/start-here/engineering-foundations/apis-and-backend/pagination-filtering-and-versioning.md",
       "estMinutes": 13,
       "href": "/learn/engineering-foundations/apis-and-backend/pagination-filtering-and-versioning",
       "updated": "2026-11-17"
@@ -331,7 +331,7 @@
       "module": "apis-and-backend",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/09_Authorise_Every_Object.md",
+      "source": "learn/start-here/engineering-foundations/apis-and-backend/authorise-every-object.md",
       "estMinutes": 12,
       "href": "/learn/engineering-foundations/apis-and-backend/authorise-every-object",
       "updated": "2026-11-17"
@@ -343,7 +343,7 @@
       "module": "apis-and-backend",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/10_Idempotent_Writes_and_Long_Running_Jobs.md",
+      "source": "learn/start-here/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs.md",
       "estMinutes": 14,
       "href": "/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs",
       "updated": "2026-11-20"
@@ -355,7 +355,7 @@
       "module": "sql-and-data-modelling",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/01_SQL_for_Business_Questions.md",
+      "source": "learn/start-here/engineering-foundations/sql-and-data-modelling/sql-for-business-questions.md",
       "estMinutes": 12,
       "href": "/learn/engineering-foundations/sql-and-data-modelling/sql-for-business-questions",
       "updated": "2026-11-18"
@@ -367,7 +367,7 @@
       "module": "sql-and-data-modelling",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/02_Modelling_Entities_Keys_and_Constraints.md",
+      "source": "learn/start-here/engineering-foundations/sql-and-data-modelling/modelling-entities-keys-and-constraints.md",
       "estMinutes": 10,
       "href": "/learn/engineering-foundations/sql-and-data-modelling/modelling-entities-keys-and-constraints",
       "updated": "2026-11-18"
@@ -379,7 +379,7 @@
       "module": "sql-and-data-modelling",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/03_Indexes_and_Query_Plans.md",
+      "source": "learn/start-here/engineering-foundations/sql-and-data-modelling/indexes-and-query-plans.md",
       "estMinutes": 12,
       "href": "/learn/engineering-foundations/sql-and-data-modelling/indexes-and-query-plans",
       "updated": "2026-11-18"
@@ -391,7 +391,7 @@
       "module": "sql-and-data-modelling",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/04_Transactions_Locking_and_Isolation.md",
+      "source": "learn/start-here/engineering-foundations/sql-and-data-modelling/transactions-locking-and-isolation.md",
       "estMinutes": 11,
       "href": "/learn/engineering-foundations/sql-and-data-modelling/transactions-locking-and-isolation",
       "updated": "2026-11-18"
@@ -403,7 +403,7 @@
       "module": "sql-and-data-modelling",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/06_Modelling_the_Integrations_Own_State.md",
+      "source": "learn/start-here/engineering-foundations/sql-and-data-modelling/modelling-the-integrations-own-state.md",
       "estMinutes": 14,
       "href": "/learn/engineering-foundations/sql-and-data-modelling/modelling-the-integrations-own-state",
       "updated": "2026-11-18"
@@ -415,7 +415,7 @@
       "module": "sql-and-data-modelling",
       "kind": "sync",
       "publish": "own",
-      "source": "01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/05_Practise_SQL_and_Data_Modelling.md",
+      "source": "learn/start-here/engineering-foundations/sql-and-data-modelling/practise-sql-and-data-modelling.md",
       "estMinutes": 8,
       "href": "/learn/engineering-foundations/sql-and-data-modelling/practise-sql-and-data-modelling",
       "updated": "2026-11-18"

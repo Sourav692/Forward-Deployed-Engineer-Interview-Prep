@@ -50,7 +50,7 @@ This pattern is often called **N+1 queries**: one query for a list, then one mor
 - **Measure them.** Mossgiel's 51 queries took about 4 ms each, 204 ms of database time per page. At 60 pages a second, that is 3,060 queries and about 12.2 seconds of database time every second. The database has 8 cores, so the work cannot keep up and queues.
 - **Fix them.** Fetch all 50 orders' items in one query with a join or an `IN` list. Mossgiel's single query took 12 ms. Then check its plan, and add an index on the items table's order ID if it scans.
 
-The T1.4 lesson on [indexes and query plans](../../../../01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/03_Indexes_and_Query_Plans.md) covers reading plans in depth. The switcher compares the three fixes Mossgiel considered.
+The T1.4 lesson on [indexes and query plans](../../../../learn/start-here/engineering-foundations/sql-and-data-modelling/indexes-and-query-plans.md) covers reading plans in depth. The switcher compares the three fixes Mossgiel considered.
 
 <div class="learning-widget evidence-switcher" id="bottleneck-switcher">
 <p class="widget-intro">60 order history pages a second, 51 queries each, on a database with 8 cores and a limit of 300 connections. Choose a fix. Simplified figures that treat query time as CPU time.</p>
@@ -99,7 +99,7 @@ flowchart LR
 - **Cache per user only what is per user.** Shared data, such as a product, can be shared across users within a brand. Anything that depends on who asks needs the user or role in the key.
 - **Never cache permissions longer than you can tolerate a revoked user keeping access.** Mossgiel cached each staff member's "can refund" check for an hour. A team leader removed from the refunds role kept refunding for 40 minutes. Cache permission checks for seconds, and delete them on a revoke event from the identity system.
 
-For caching model answers, see [caching in GenAI systems](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/05_Caching_in_GenAI_Systems.md) in T16.10 and [cache answers without serving wrong ones](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/06_Cache_Answers_Without_Serving_Wrong_Ones.md).
+For caching model answers, see [caching in GenAI systems](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.5_Cost_and_Latency/05_Caching_in_GenAI_Systems.md) in T16.10 and [cache answers without serving wrong ones](../../../../learn/start-here/engineering-foundations/apis-and-backend/cache-answers-without-serving-wrong-ones.md).
 
 ## Limits of this lesson
 
@@ -144,7 +144,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** Turn on query tracing or the database's statement statistics, and count queries per request grouped by shape. A shape that runs once per row is the suspect. Confirm with a trace: a list query followed by many near-identical lookups. Replace them with one query using a join or an `IN` list, or the object-relational mapper's eager loading. Check the new query's plan and add an index if it scans. Measure database time per request before and after.
 - **Trade-off:** One large query can fetch more than needed. Many small ones multiply round trips.
 - **Follow-up to expect:** "You cannot change the code." Cache the per-row lookups, or ask for a database view.
-- **Go deeper:** [Indexes and query plans](../../../../01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/03_Indexes_and_Query_Plans.md).
+- **Go deeper:** [Indexes and query plans](../../../../learn/start-here/engineering-foundations/sql-and-data-modelling/indexes-and-query-plans.md).
 
 </details>
 

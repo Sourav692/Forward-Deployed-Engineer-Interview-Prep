@@ -66,7 +66,7 @@ Read the secret when the service starts, and fail at once if it is missing, as [
 - **Prefer a mounted file or a direct fetch to an environment variable.** Environment variables are inherited by child processes and often appear in crash reports and debug pages.
 - **Never log configuration as a whole.** Log which settings loaded, not their values, and redact anything shaped like a credential at the logger. [Telemetry the customer can use](../operating-after-go-live/01_Telemetry_the_Customer_Can_Use.md#keeping-sensitive-data-out-of-logs) covers keeping other sensitive data out of logs.
 
-The site's [package the service and keep secrets out](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/01_Package_the_Service_and_Keep_Secrets_Out.md) lesson covers building the image, and [secrets and per-tenant encryption keys](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/02_Secrets_and_Per_Tenant_Encryption_Keys.md) covers key hierarchies.
+The site's [package the service and keep secrets out](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md) lesson covers building the image, and [secrets and per-tenant encryption keys](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.4_Security_Tenancy_and_Prompt_Injection/02_Secrets_and_Per_Tenant_Encryption_Keys.md) covers key hierarchies.
 
 ## Rotating without downtime
 

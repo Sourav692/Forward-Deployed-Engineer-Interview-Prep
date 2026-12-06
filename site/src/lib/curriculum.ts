@@ -3163,7 +3163,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'how-to-use-this-handbook',
     title: 'How To Use This Handbook',
-    source: '01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md',
     home: 'how-the-platform-works',
     kind: 'sync',
     publish: 'excluded',
@@ -3171,7 +3171,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'repository-coverage-guide',
     title: 'FDE Interview Preparation Coverage Guide',
-    source: '00_Start_Here/REPOSITORY_COVERAGE_GUIDE.md',
+    source: 'archive/retired-sources/00_Start_Here/REPOSITORY_COVERAGE_GUIDE.md',
     home: 'how-the-platform-works',
     kind: 'sync',
     publish: 'excluded',
@@ -3179,7 +3179,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'how-the-material-is-built',
     title: 'How the Material Is Built',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/01_How_the_Material_Is_Built.md',
+    source: 'learn/start-here/orientation/how-the-platform-works/how-the-material-is-built.md',
     home: 'how-the-platform-works',
     kind: 'sync',
     publish: 'own',
@@ -3187,7 +3187,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'choose-a-reading-path',
     title: 'Choose a Reading Path',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/02_Choose_a_Reading_Path.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/02_Choose_a_Reading_Path.md',
     home: 'how-the-platform-works',
     kind: 'sync',
     publish: 'excluded',
@@ -3195,7 +3195,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'find-material-by-interview-area',
     title: 'Find Material by Interview Area',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/03_Find_Material_by_Interview_Area.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/Consolidated_Lessons/T0.1_How_the_Platform_Works/03_Find_Material_by_Interview_Area.md',
     home: 'how-the-platform-works',
     kind: 'sync',
     publish: 'excluded',
@@ -3203,7 +3203,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-three-roles',
     title: 'The Three Roles',
-    source: '01_Concept_Tutorials/FDE_Handbook/00_Orientation/02_The_Three_Roles.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/02_The_Three_Roles.md',
     home: 'the-fde-role',
     kind: 'sync',
     publish: 'excluded',
@@ -3211,7 +3211,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'senior-fde-day-to-day',
     title: 'A Day in the Life — Senior Forward Deployed Engineer',
-    source: '05_FDE_Delivery_and_Scoping/Senior_FDE_Day_to_Day.md',
+    source: 'archive/retired-sources/05_FDE_Delivery_and_Scoping/Senior_FDE_Day_to_Day.md',
     home: 'the-fde-role',
     kind: 'sync',
     publish: 'excluded',
@@ -3219,7 +3219,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'three-roles-three-questions',
     title: 'Three Roles, Three Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/01_Three_Roles_Three_Questions.md',
+    source: 'learn/start-here/orientation/the-fde-role/three-roles-three-questions.md',
     home: 'the-fde-role',
     kind: 'sync',
     publish: 'own',
@@ -3227,7 +3227,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-three-lenses-of-fde-work',
     title: 'The Three Lenses of FDE Work',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/02_The_Three_Lenses_of_FDE_Work.md',
+    source: 'learn/start-here/orientation/the-fde-role/the-three-lenses-of-fde-work.md',
     home: 'the-fde-role',
     kind: 'sync',
     publish: 'own',
@@ -3235,7 +3235,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'a-senior-fdes-day',
     title: 'A Senior FDE\'s Day',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/03_A_Senior_FDEs_Day.md',
+    source: 'learn/start-here/orientation/the-fde-role/a-senior-fdes-day.md',
     home: 'the-fde-role',
     kind: 'sync',
     publish: 'own',
@@ -3243,7 +3243,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-fde-role',
     title: 'Practise FDE Role Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/04_Practise_FDE_Role_Interview_Questions.md',
+    source: 'learn/start-here/orientation/the-fde-role/practise-fde-role.md',
     home: 'the-fde-role',
     kind: 'sync',
     publish: 'own',
@@ -3259,7 +3259,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'the-first-ten-minutes',
     title: 'The First Ten Minutes',
-    source: '01_Concept_Tutorials/FDE_Handbook/00_Orientation/03_The_First_Ten_Minutes.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/03_The_First_Ten_Minutes.md',
     home: 'first-ten-minutes',
     kind: 'sync',
     publish: 'excluded',
@@ -3267,7 +3267,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'ask-before-you-architect',
     title: 'Ask Before You Architect',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T0.3_First_Ten_Minutes/01_Ask_Before_You_Architect.md',
+    source: 'learn/start-here/orientation/first-ten-minutes/ask-before-you-architect.md',
     home: 'first-ten-minutes',
     kind: 'sync',
     publish: 'own',
@@ -3275,7 +3275,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'let-the-answers-change-the-design',
     title: 'Let the Answers Change the Design',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T0.3_First_Ten_Minutes/02_Let_the_Answers_Change_the_Design.md',
+    source: 'learn/start-here/orientation/first-ten-minutes/let-the-answers-change-the-design.md',
     home: 'first-ten-minutes',
     kind: 'sync',
     publish: 'own',
@@ -3291,7 +3291,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-10-backend-fastapi-deployment',
     title: 'Backend, FastAPI and LLM Serving APIs',
-    source: '01_Concept_Tutorials/GenAI_Engineering_Modules/Module_10_Backend_FastAPI_Deployment.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_10_Backend_FastAPI_Deployment.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'excluded',
@@ -3300,7 +3300,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'module-10-deployment-and-operations',
     title: 'Deployment, Infrastructure and Production Operations',
-    source: '01_Concept_Tutorials/GenAI_Engineering_Modules/Module_10_Backend_FastAPI_Deployment.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/GenAI_Engineering_Modules/Module_10_Backend_FastAPI_Deployment.md',
     home: 'cloud-containers-deployment',
     kind: 'sync',
     publish: 'excluded',
@@ -3309,7 +3309,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'package-the-service-and-keep-secrets-out',
     title: 'Package the Service and Keep Secrets Out',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/01_Package_the_Service_and_Keep_Secrets_Out.md',
+    source: 'learn/start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md',
     home: 'cloud-containers-deployment',
     kind: 'sync',
     publish: 'own',
@@ -3317,7 +3317,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'choose-a-runtime-and-scale-it',
     title: 'Choose a Runtime and Scale It',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/02_Choose_a_Runtime_and_Scale_It.md',
+    source: 'learn/start-here/engineering-foundations/cloud-containers-deployment/choose-a-runtime-and-scale-it.md',
     home: 'cloud-containers-deployment',
     kind: 'sync',
     publish: 'own',
@@ -3325,7 +3325,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'gate-releases-on-quality',
     title: 'Gate Releases on Quality',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/03_Gate_Releases_on_Quality.md',
+    source: 'learn/start-here/engineering-foundations/cloud-containers-deployment/gate-releases-on-quality.md',
     home: 'cloud-containers-deployment',
     kind: 'sync',
     publish: 'own',
@@ -3333,7 +3333,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'roll-out-changes-gradually',
     title: 'Roll Out Changes Gradually',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/04_Roll_Out_Changes_Gradually.md',
+    source: 'learn/start-here/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually.md',
     home: 'cloud-containers-deployment',
     kind: 'sync',
     publish: 'own',
@@ -3341,7 +3341,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'observe-the-running-service',
     title: 'Observe the Running Service',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/05_Observe_the_Running_Service.md',
+    source: 'learn/start-here/engineering-foundations/cloud-containers-deployment/observe-the-running-service.md',
     home: 'cloud-containers-deployment',
     kind: 'sync',
     publish: 'own',
@@ -3349,7 +3349,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'degrade-gracefully-and-load-test',
     title: 'Degrade Gracefully and Load Test',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/06_Degrade_Gracefully_and_Load_Test.md',
+    source: 'learn/start-here/engineering-foundations/cloud-containers-deployment/degrade-gracefully-and-load-test.md',
     home: 'cloud-containers-deployment',
     kind: 'sync',
     publish: 'own',
@@ -3357,7 +3357,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-deployment',
     title: 'Practise Deployment Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/07_Practise_Deployment_Interview_Questions.md',
+    source: 'learn/start-here/engineering-foundations/cloud-containers-deployment/practise-deployment.md',
     home: 'cloud-containers-deployment',
     kind: 'sync',
     publish: 'own',
@@ -3365,7 +3365,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'caching-streaming-cicd-buildvsbuy',
     title: 'Caching, Streaming, CI/CD Rigor and Build vs Buy',
-    source: '01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/03_Caching_Streaming_CICD_BuildVsBuy.md',
+    source: 'archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/06_Cross_Cutting_Concerns/03_Caching_Streaming_CICD_BuildVsBuy.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'excluded',
@@ -3373,7 +3373,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'keep-the-request-path-free',
     title: 'Keep the Request Path Free',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/01_Keep_the_Request_Path_Free.md',
+    source: 'learn/start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'own',
@@ -3381,7 +3381,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'structure-the-service-and-decide-what-to-build',
     title: 'Structure the Service and Decide What to Build',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/02_Structure_the_Service_and_Decide_What_to_Build.md',
+    source: 'learn/start-here/engineering-foundations/apis-and-backend/structure-the-service-and-decide-what-to-build.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'own',
@@ -3389,7 +3389,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'define-the-api-contract-with-typed-schemas',
     title: 'Define the API Contract With Typed Schemas',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/03_Define_the_API_Contract_With_Typed_Schemas.md',
+    source: 'learn/start-here/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'own',
@@ -3397,7 +3397,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'protect-the-endpoint-from-abuse-and-cost',
     title: 'Protect the Endpoint From Abuse and Cost',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/04_Protect_the_Endpoint_From_Abuse_and_Cost.md',
+    source: 'learn/start-here/engineering-foundations/apis-and-backend/protect-the-endpoint-from-abuse-and-cost.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'own',
@@ -3405,7 +3405,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'build-a-streaming-chat-endpoint',
     title: 'Build a Streaming Chat Endpoint',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/05_Build_a_Streaming_Chat_Endpoint.md',
+    source: 'learn/start-here/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'own',
@@ -3413,7 +3413,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'cache-answers-without-serving-wrong-ones',
     title: 'Cache Answers Without Serving Wrong Ones',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/06_Cache_Answers_Without_Serving_Wrong_Ones.md',
+    source: 'learn/start-here/engineering-foundations/apis-and-backend/cache-answers-without-serving-wrong-ones.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'own',
@@ -3421,7 +3421,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-api-and-backend',
     title: 'Practise API and Backend Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/07_Practise_API_and_Backend_Interview_Questions.md',
+    source: 'learn/start-here/engineering-foundations/apis-and-backend/practise-api-and-backend.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'own',
@@ -6412,7 +6412,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'queues-topics-and-acknowledgements',
     title: 'Queues, Topics and Acknowledgements',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/01_Queues_Topics_and_Acknowledgements.md',
+    source: 'learn/start-here/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements.md',
     home: 'distributed-systems-essentials',
     kind: 'sync',
     publish: 'own',
@@ -6420,7 +6420,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'duplicates-in-both-directions',
     title: 'Duplicates in Both Directions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/02_Duplicates_in_Both_Directions.md',
+    source: 'learn/start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md',
     home: 'distributed-systems-essentials',
     kind: 'sync',
     publish: 'own',
@@ -6428,7 +6428,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'keeping-a-message-pipeline-healthy',
     title: 'Keeping a Message Pipeline Healthy',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/03_Keeping_a_Message_Pipeline_Healthy.md',
+    source: 'learn/start-here/engineering-foundations/distributed-systems-essentials/keeping-a-message-pipeline-healthy.md',
     home: 'distributed-systems-essentials',
     kind: 'sync',
     publish: 'own',
@@ -6436,7 +6436,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'recoverable-data-syncs',
     title: 'Recoverable Data Syncs',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md',
+    source: 'learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md',
     home: 'distributed-systems-essentials',
     kind: 'sync',
     publish: 'own',
@@ -6444,7 +6444,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-distributed-systems-interview-questions',
     title: 'Practise Distributed Systems Interview Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/05_Practise_Distributed_Systems_Interview_Questions.md',
+    source: 'learn/start-here/engineering-foundations/distributed-systems-essentials/practise-distributed-systems-interview-questions.md',
     home: 'distributed-systems-essentials',
     kind: 'sync',
     publish: 'own',
@@ -6788,7 +6788,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'pagination-filtering-and-versioning',
     title: 'Pagination, Filtering and Versioning',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/08_Pagination_Filtering_and_Versioning.md',
+    source: 'learn/start-here/engineering-foundations/apis-and-backend/pagination-filtering-and-versioning.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'own',
@@ -6796,7 +6796,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'authorise-every-object',
     title: 'Authorise Every Object',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/09_Authorise_Every_Object.md',
+    source: 'learn/start-here/engineering-foundations/apis-and-backend/authorise-every-object.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'own',
@@ -6804,7 +6804,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'idempotent-writes-and-long-running-jobs',
     title: 'Idempotent Writes and Long-running Jobs',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/10_Idempotent_Writes_and_Long_Running_Jobs.md',
+    source: 'learn/start-here/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs.md',
     home: 'apis-and-backend',
     kind: 'sync',
     publish: 'own',
@@ -6812,7 +6812,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'sql-for-business-questions',
     title: 'SQL for Business Questions',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/01_SQL_for_Business_Questions.md',
+    source: 'learn/start-here/engineering-foundations/sql-and-data-modelling/sql-for-business-questions.md',
     home: 'sql-and-data-modelling',
     kind: 'sync',
     publish: 'own',
@@ -6820,7 +6820,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'modelling-entities-keys-and-constraints',
     title: 'Modelling Entities, Keys and Constraints',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/02_Modelling_Entities_Keys_and_Constraints.md',
+    source: 'learn/start-here/engineering-foundations/sql-and-data-modelling/modelling-entities-keys-and-constraints.md',
     home: 'sql-and-data-modelling',
     kind: 'sync',
     publish: 'own',
@@ -6828,7 +6828,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'indexes-and-query-plans',
     title: 'Indexes and Query Plans',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/03_Indexes_and_Query_Plans.md',
+    source: 'learn/start-here/engineering-foundations/sql-and-data-modelling/indexes-and-query-plans.md',
     home: 'sql-and-data-modelling',
     kind: 'sync',
     publish: 'own',
@@ -6836,7 +6836,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'transactions-locking-and-isolation',
     title: 'Transactions, Locking and Isolation',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/04_Transactions_Locking_and_Isolation.md',
+    source: 'learn/start-here/engineering-foundations/sql-and-data-modelling/transactions-locking-and-isolation.md',
     home: 'sql-and-data-modelling',
     kind: 'sync',
     publish: 'own',
@@ -6844,7 +6844,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'modelling-the-integrations-own-state',
     title: 'Modelling the Integration\'s Own State',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/06_Modelling_the_Integrations_Own_State.md',
+    source: 'learn/start-here/engineering-foundations/sql-and-data-modelling/modelling-the-integrations-own-state.md',
     home: 'sql-and-data-modelling',
     kind: 'sync',
     publish: 'own',
@@ -6852,7 +6852,7 @@ export const LESSONS: CurriculumLesson[] = [
   {
     slug: 'practise-sql-and-data-modelling',
     title: 'Practise SQL and Data Modelling',
-    source: '01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/05_Practise_SQL_and_Data_Modelling.md',
+    source: 'learn/start-here/engineering-foundations/sql-and-data-modelling/practise-sql-and-data-modelling.md',
     home: 'sql-and-data-modelling',
     kind: 'sync',
     publish: 'own',

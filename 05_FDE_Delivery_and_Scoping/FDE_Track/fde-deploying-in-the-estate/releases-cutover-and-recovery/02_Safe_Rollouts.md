@@ -55,7 +55,7 @@ For each canary, pick one business metric that the change could hurt, and compar
 
 Size the canary so the business metric means something. Thornbury's 10% canary saw about 600 booking attempts an hour. Completion normally varies by about 2 points hour to hour, so a fall of 8 points within the first hour is a clear signal, and a fall of 1 point is noise. Run the canary long enough to cover a full workflow, including any step that happens hours later, and halt it automatically when a guardrail is crossed.
 
-The site's [roll out changes gradually](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/04_Roll_Out_Changes_Gradually.md) lesson covers canary stages and automated canary decisions in depth.
+The site's [roll out changes gradually](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually.md) lesson covers canary stages and automated canary decisions in depth.
 
 ## What rollback restores, and what blocks it
 
@@ -164,7 +164,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. Martin Fowler, [Parallel Change](https://martinfowler.com/bliki/ParallelChange.html), accessed 17 November 2026. The expand, migrate and contract pattern for breaking changes.
 2. Pete Hodgson on martinfowler.com, [Feature Toggles (aka Feature Flags)](https://martinfowler.com/articles/feature-toggles.html), accessed 17 November 2026. Kinds of toggles and how long each should live.
 3. Google, [Canarying Releases](https://sre.google/workbook/canarying-releases/), Site Reliability Workbook, accessed 17 November 2026. Canary population, duration and metric selection.
-4. The site lesson [Roll out changes gradually](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/04_Roll_Out_Changes_Gradually.md), the deep dive on canary stages.
+4. The site lesson [Roll out changes gradually](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually.md), the deep dive on canary stages.
 
 ## Key takeaways
 

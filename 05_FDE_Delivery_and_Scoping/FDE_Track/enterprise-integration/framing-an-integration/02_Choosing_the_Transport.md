@@ -47,7 +47,7 @@ Neither is better in general. Pull puts control with the receiver. Push puts it 
 
 *Table 1: Four transports. Two companies' systems mostly use the first three. WebSockets suit a user's screen.*
 
-Two lessons elsewhere cover the parts of this choice inside your own service. [Keep the request path free](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/01_Keep_the_Request_Path_Free.md) explains when to answer synchronously and when to hand work to a queue. [Build a streaming chat endpoint](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/05_Build_a_Streaming_Chat_Endpoint.md) compares streaming responses and WebSockets by direction of traffic. This lesson stays at the boundary between organisations.
+Two lessons elsewhere cover the parts of this choice inside your own service. [Keep the request path free](../../../../learn/start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md) explains when to answer synchronously and when to hand work to a queue. [Build a streaming chat endpoint](../../../../learn/start-here/engineering-foundations/apis-and-backend/build-a-streaming-chat-endpoint.md) compares streaming responses and WebSockets by direction of traffic. This lesson stays at the boundary between organisations.
 
 Polling is the oldest of the four and the easiest to dismiss. Hohpe and Woolf call it a polling consumer: the receiver asks when it is ready and never gets more than it can handle. For a partner with no events, it is the only option. For a partner with events, it is still useful, as the next section shows.
 
@@ -72,7 +72,7 @@ A **backstop poll** catches these. On a schedule, ask the partner for everything
 
 The alert in the third design matters. If the backstop poll keeps finding events the webhooks missed, the push channel is broken, and someone should know before customers do.
 
-Set the poll interval from how late a missed event may be, not from how fresh normal events must be. The webhook handles freshness. The poll handles completeness. Overlap each poll with the previous window by a minute or two, because the partner's "changed since" timestamps can lag. Duplicates from the overlap are harmless when processing skips what it has seen. Go deeper: [duplicates in both directions](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/02_Duplicates_in_Both_Directions.md).
+Set the poll interval from how late a missed event may be, not from how fresh normal events must be. The webhook handles freshness. The poll handles completeness. Overlap each poll with the previous window by a minute or two, because the partner's "changed since" timestamps can lag. Duplicates from the overlap are harmless when processing skips what it has seen. Go deeper: [duplicates in both directions](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md).
 
 ## The usual combination
 
@@ -82,7 +82,7 @@ Put the three together and each does one job:
 2. **A REST call fetches the current state.** Read the booking from the partner's API. Now you have its latest version, even if webhooks arrived out of order or an older one is delayed in a retry.
 3. **The poll catches what the webhook missed.** It feeds the same processor as the webhooks, so a missed event and a pushed one are handled identically.
 
-Fetching after the signal costs one call per event. It removes two hard problems: ordering, because you always read the latest state, and trust in the payload, because the data comes from an authenticated call you made. Where the partner's rate limit cannot take the extra calls, use the webhook payload and compare its version with the one you hold. Add a first full load and a scheduled comparison against the source, and this combination becomes a recoverable sync, taught in [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md).
+Fetching after the signal costs one call per event. It removes two hard problems: ordering, because you always read the latest state, and trust in the payload, because the data comes from an authenticated call you made. Where the partner's rate limit cannot take the extra calls, use the webhook payload and compare its version with the one you hold. Add a first full load and a scheduled comparison against the source, and this combination becomes a recoverable sync, taught in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md).
 
 ## Acknowledge fast, work later
 
@@ -90,11 +90,11 @@ A webhook sender waits for your response, often for 10 seconds or less. Lamorna'
 
 The transport choice is a **hybrid**: synchronous at the edge, asynchronous behind it. The receiver checks the request, stores it in a durable queue and replies straight away. A worker takes it from the queue, fetches the current booking and calls the slow system at its own pace. The same shape works for an inbound REST call that starts slow work: return `202 Accepted` with a status link, and let a worker finish.
 
-What the receiver checks, why it replies only after the queue confirms the write, and how the worker stays safe to repeat are taught in [the webhook receiver](../receiving-webhooks-safely/01_The_Webhook_Receiver.md). Idempotent workers and status links for long jobs are in [idempotent writes and long-running jobs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/10_Idempotent_Writes_and_Long_Running_Jobs.md).
+What the receiver checks, why it replies only after the queue confirms the write, and how the worker stays safe to repeat are taught in [the webhook receiver](../receiving-webhooks-safely/01_The_Webhook_Receiver.md). Idempotent workers and status links for long jobs are in [idempotent writes and long-running jobs](../../../../learn/start-here/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs.md).
 
 ## Limits of this lesson
 
-- **Partners decide what exists.** Many offer only polling. Some send webhooks without a "changed since" query, which leaves reconciliation as the only backstop, taught in [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md).
+- **Partners decide what exists.** Many offer only polling. Some send webhooks without a "changed since" query, which leaves reconciliation as the only backstop, taught in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md).
 - **Retry windows vary.** Read each partner's documented schedule before you size your outage tolerance.
 - **Composite engagement.** Lamorna Holidays, Kwame and the figures are illustrative, not a real customer.
 

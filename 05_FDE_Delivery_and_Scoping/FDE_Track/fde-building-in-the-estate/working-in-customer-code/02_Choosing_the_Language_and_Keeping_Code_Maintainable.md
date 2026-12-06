@@ -92,7 +92,7 @@ Jessop's part code rule was "two upper-case letters, then six digits". The form 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-The shared schema suits a team that already generates types. Shared test cases suit an estate where the two codebases live in different repositories or teams. Either beats two copies with nothing joining them. The server-side check stays authoritative in every case, because a browser check can be skipped. The site's [typed schemas lesson](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/03_Define_the_API_Contract_With_Typed_Schemas.md) covers validating at the API boundary.
+The shared schema suits a team that already generates types. Shared test cases suit an estate where the two codebases live in different repositories or teams. Either beats two copies with nothing joining them. The server-side check stays authoritative in every case, because a browser check can be skipped. The site's [typed schemas lesson](../../../../learn/start-here/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas.md) covers validating at the API boundary.
 
 ## Shortcuts to refuse under a deadline
 

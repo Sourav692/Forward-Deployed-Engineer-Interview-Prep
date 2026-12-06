@@ -87,7 +87,7 @@ sequenceDiagram
 
 *Figure 1: An idempotent start for a long job. The retry carries the same key, so the service returns the existing job instead of starting a second plan.*
 
-Two details matter in practice. Store the key and the job record in the same transaction. A crash then cannot record one without the other. And decide how long keys live: long enough to cover any realistic retry, such as 24 hours for an evening plan. The site's [idempotent writes and long-running jobs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/10_Idempotent_Writes_and_Long_Running_Jobs.md) lesson covers the server side: key storage, two requests with the same key at once, and the job's status endpoint.
+Two details matter in practice. Store the key and the job record in the same transaction. A crash then cannot record one without the other. And decide how long keys live: long enough to cover any realistic retry, such as 24 hours for an evening plan. The site's [idempotent writes and long-running jobs](../../../../learn/start-here/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs.md) lesson covers the server side: key storage, two requests with the same key at once, and the job's status endpoint.
 
 ## Long-running work as a job
 
@@ -114,7 +114,7 @@ The walkthrough is a scripted illustration. One plan runs, and every message on 
 
 ## Limits of this lesson
 
-- **The server mechanics are outlined.** This lesson covers what the operator sees and what makes it true. Key storage and job endpoints are in [idempotent writes and long-running jobs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/10_Idempotent_Writes_and_Long_Running_Jobs.md), and task queues in [keep the request path free](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/01_Keep_the_Request_Path_Free.md).
+- **The server mechanics are outlined.** This lesson covers what the operator sees and what makes it true. Key storage and job endpoints are in [idempotent writes and long-running jobs](../../../../learn/start-here/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs.md), and task queues in [keep the request path free](../../../../learn/start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md).
 - **Idempotency keys need a stable intent.** If the operator changes the inputs, that is a new action with a new key.
 - **Composite engagement.** Quorn Logistics and its figures are illustrative, not a real customer.
 

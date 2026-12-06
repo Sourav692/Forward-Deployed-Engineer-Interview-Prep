@@ -41,7 +41,7 @@ Taught in [the webhook receiver](01_The_Webhook_Receiver.md).
 - **Answer:** Read the raw request bytes before parsing. Recompute the HMAC over the timestamp and those bytes as the courier documents, and compare in constant time. Reject requests older than five minutes. In one transaction, insert the event ID and raw body into an inbox table with a unique constraint on the ID, and keep IDs for seven days, longer than the three-day retry period. A duplicate gets a success reply and nothing else. A new event gets its reply as soon as the insert commits. Workers process it later and use the parcel's version to ignore older events. Accept two secrets during rotation.
 - **Trade-off:** The ID table grows with traffic. A shorter retention risks processing a late retry twice.
 - **Follow-up to expect:** "Why not process first, then reply?" Slow processing times out, the courier retries, and you get the duplicates you were avoiding.
-- **Go deeper:** [Duplicates in both directions](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/02_Duplicates_in_Both_Directions.md).
+- **Go deeper:** [Duplicates in both directions](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions.md).
 
 </details>
 

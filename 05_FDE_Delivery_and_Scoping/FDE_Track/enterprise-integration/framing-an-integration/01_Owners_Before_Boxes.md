@@ -87,7 +87,7 @@ The integration sits between systems, so it is tempting to let it hold everythin
 
 Everything else belongs to someone else. If the integration keeps a cached copy of visits for speed, that cache follows the rules of the previous section. It is not a fifth kind of integration state.
 
-How to store these four in a database, and what must survive a restart, is taught in [modelling the integration's own state](../../../../01_Concept_Tutorials/Consolidated_Lessons/SQL_and_Data_Modelling/06_Modelling_the_Integrations_Own_State.md).
+How to store these four in a database, and what must survive a restart, is taught in [modelling the integration's own state](../../../../learn/start-here/engineering-foundations/sql-and-data-modelling/modelling-the-integrations-own-state.md).
 
 ```mermaid
 flowchart LR
@@ -121,7 +121,7 @@ Before you draw an architecture, settle five questions with the system owners. T
 
 The walkthrough is a scripted illustration. Step 1 alone would have caught the snow-week failure, because payroll would have been named as a participant.
 
-The fifth question is where retries, timeouts and queues come in. This lesson does not re-teach them. Go deeper: [queues, topics and acknowledgements](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/01_Queues_Topics_and_Acknowledgements.md) and [retries, circuit breakers and bulkheads](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md). How the integration hears about the change is the subject of the next lesson, [choosing the transport](02_Choosing_the_Transport.md).
+The fifth question is where retries, timeouts and queues come in. This lesson does not re-teach them. Go deeper: [queues, topics and acknowledgements](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/queues-topics-and-acknowledgements.md) and [retries, circuit breakers and bulkheads](../../../../01_Concept_Tutorials/Consolidated_Lessons/T4.6_Scaling_and_Reliability/04_Retries_Circuit_Breakers_and_Bulkheads.md). How the integration hears about the change is the subject of the next lesson, [choosing the transport](02_Choosing_the_Transport.md).
 
 ## Limits of this lesson
 

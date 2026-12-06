@@ -13,7 +13,8 @@ Folders are grouped by the kind of material they hold, numbered in study order.
 
 | Folder | What it holds |
 |---|---|
-| `00_Start_Here/` | Platform blueprint, repository coverage guide, companion-course pointer, case-study index |
+| `learn/` | Learn lessons by topic group, track and module, in site order (`start-here/` so far); each folder has a generated README index |
+| `00_Start_Here/` | Companion-course pointer |
 | `01_Concept_Tutorials/` | Explanatory tutorials: the FDE Handbook, GenAI engineering modules, RAG and agent topic guides, the agentic system design book, system design fundamentals, production judgment, cost and latency |
 | `casebook/` | The 33 five-section casebooks shown at /design, one folder per case, with its interview view in `interview-view/` |
 | `02_System_Design_Case_Studies/` | The classic design walkthroughs |

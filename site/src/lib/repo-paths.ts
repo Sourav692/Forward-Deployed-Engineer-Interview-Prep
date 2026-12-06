@@ -28,6 +28,7 @@ export const PRACTICE = '03_Practice_Worksheets_and_Keys'
 export const PRACTICE_AREA = 'practice'
 export const DELIVERY = '05_FDE_Delivery_and_Scoping'
 export const INTERVIEW = 'interview'
+export const LEARN = 'learn'
 export const COMPANY_PREP = 'company-prep'
 export const STUDY_PLANS = '09_Study_Plans'
 export const SD_COURSE = '10_AI_System_Design'
@@ -57,6 +58,7 @@ export const SD_COURSE_LESSONS = `${CONCEPT_TUTORIALS}/AI_System_Design_Course`
  * a new private folder stays private until someone adds it here.
  */
 export const ALLOWED_ROOTS = [
+  `${LEARN}/`,
   `${START_HERE}/`,
   `${CONCEPT_TUTORIALS}/`,
   `${CASE_STUDIES}/`,

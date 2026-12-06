@@ -56,7 +56,7 @@ The details that decide whether it works:
 - **Lag.** Measure the time between a commit on the source and its arrival on the target. At cutover you wait for lag to reach zero. Its size decides the length of the write freeze.
 - **Schema changes.** A column added to the source mid-migration must reach the transform, or the stream fails or drops the field.
 
-Change capture is one of four ways to catch changes in a source. [Recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md) compares them, and its rule that a checkpoint moves only after the target commits applies to the apply step here. Re-running history inside a live pipeline, without moving the system, is [backfills while live](../../fde-building-in-the-estate/customer-data-pipelines/05_Backfills_While_Live.md).
+Change capture is one of four ways to catch changes in a source. [Recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md) compares them, and its rule that a checkpoint moves only after the target commits applies to the apply step here. Re-running history inside a live pipeline, without moving the system, is [backfills while live](../../fde-building-in-the-estate/customer-data-pipelines/05_Backfills_While_Live.md).
 
 ## Reconciliation beyond row counts
 
@@ -102,7 +102,7 @@ A **parallel run** puts both systems through the same real workload over days, o
 
 *Table 1: Who may act during a parallel run. The system under test proves what it would have done, without doing it.*
 
-Compare the intended-actions log with what the old system did each day: same collections, same amounts, same recipients. Also give every action an **idempotency key** derived from the booking, such as the booking ID plus the action type, and have the haulier integration reject a repeat, as [idempotent writes](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/10_Idempotent_Writes_and_Long_Running_Jobs.md) describes. That second layer turns any slip in the first rule into a rejected duplicate instead of a lorry.
+Compare the intended-actions log with what the old system did each day: same collections, same amounts, same recipients. Also give every action an **idempotency key** derived from the booking, such as the booking ID plus the action type, and have the haulier integration reject a repeat, as [idempotent writes](../../../../learn/start-here/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs.md) describes. That second layer turns any slip in the first rule into a rejected duplicate instead of a lorry.
 
 Thornbury restarted its parallel run a fortnight later with the new system in compare mode. Over seven days the intended-actions log matched the old system's actions for all but 14 collections, each traced to a known rounding rule.
 

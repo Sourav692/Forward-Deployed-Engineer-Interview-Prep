@@ -59,7 +59,7 @@ Two further differences matter in interviews:
 - **Against product engineering**, the FDE trades depth for breadth. A product engineer goes deep on one capability for many customers. An FDE goes wide across one customer's stack, then reports what recurs so the product team can build it once.
 - **Against consulting**, the FDE leaves running software behind, not only a recommendation. The FDE also carries the product's interests into the room: a request that would fork the product for one customer gets pushed back on, even when the customer is paying.
 
-The site's [three roles lesson](../../../../01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/01_Three_Roles_Three_Questions.md) compares the FDE with AI engineers and agentic engineers. This lesson covers the roles a customer meets.
+The site's [three roles lesson](../../../../learn/start-here/orientation/the-fde-role/three-roles-three-questions.md) compares the FDE with AI engineers and agentic engineers. This lesson covers the roles a customer meets.
 
 ## The same week under two ways of working
 
@@ -168,7 +168,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 
 ## References
 
-1. The site's [three roles, three questions](../../../../01_Concept_Tutorials/Consolidated_Lessons/T0.2_The_FDE_Role/01_Three_Roles_Three_Questions.md) lesson, for the FDE compared with AI engineers and agentic engineers.
+1. The site's [three roles, three questions](../../../../learn/start-here/orientation/the-fde-role/three-roles-three-questions.md) lesson, for the FDE compared with AI engineers and agentic engineers.
 2. The site's [telling a delivery story in six stages](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/01_Telling_a_Delivery_Story_in_Six_Stages.md) lesson, for presenting an engagement in an interview.
 3. The site's [role-gated stage gates](../../../../01_Concept_Tutorials/Consolidated_Lessons/T6.3_Delivery_Six_Stages_Gates_and_Two_Week_Launch/03_Role_Gated_Stage_Gates.md) lesson, for exit evidence at each stage.
 4. The author's own field experience of customer engagements, the basis for the role definition and Table 1.

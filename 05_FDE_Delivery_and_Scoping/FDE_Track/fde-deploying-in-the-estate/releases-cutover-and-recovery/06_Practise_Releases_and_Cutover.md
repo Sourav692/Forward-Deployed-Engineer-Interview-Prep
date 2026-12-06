@@ -87,7 +87,7 @@ Taught in [safe rollouts](02_Safe_Rollouts.md).
 - **Answer:** Expand: add a nullable column. Change the API to accept the field, store it when present and record a missing reason when not. Release app versions that send it, and track the share of traffic from old versions. Backfill existing open applications from the consent records system, listing gaps for the compliance team. When old versions fall below an agreed share, require the field in the API, return a clear upgrade message to old apps, then add the database constraint.
 - **Trade-off:** Waiting for old apps delays the rule. Forcing it early blocks customers mid-application.
 - **Follow-up to expect:** "Compliance needs it now." Collect it on a follow-up screen for old apps.
-- **Go deeper:** [Roll out changes gradually](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/04_Roll_Out_Changes_Gradually.md).
+- **Go deeper:** [Roll out changes gradually](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually.md).
 
 </details>
 

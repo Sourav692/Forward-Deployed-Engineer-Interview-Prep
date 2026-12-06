@@ -9,9 +9,9 @@ Before any architecture, three things: how this handbook is built, which role yo
 
 | # | Doc | What you get | Time |
 |---|---|---|---|
-| 1 | [How To Use This Handbook](../../../../01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md) | The level structure, the document conventions, the three role tracks, how the labs work | 10 min |
-| 2 | [The Three Roles](../../../../01_Concept_Tutorials/FDE_Handbook/00_Orientation/02_The_Three_Roles.md) | AI Engineer, Agentic Systems Designer, Forward Deployed Engineer — what each is actually judged on, and how the same material serves all three | 15 min |
-| 3 | [The First Ten Minutes](../../../../01_Concept_Tutorials/FDE_Handbook/00_Orientation/03_The_First_Ten_Minutes.md) | The five areas to question before you touch a whiteboard, and why *visibly adapting* to the answers is the signal | 20 min |
+| 1 | [How To Use This Handbook](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md) | The level structure, the document conventions, the three role tracks, how the labs work | 10 min |
+| 2 | [The Three Roles](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/02_The_Three_Roles.md) | AI Engineer, Agentic Systems Designer, Forward Deployed Engineer — what each is actually judged on, and how the same material serves all three | 15 min |
+| 3 | [The First Ten Minutes](../../../retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/03_The_First_Ten_Minutes.md) | The five areas to question before you touch a whiteboard, and why *visibly adapting* to the answers is the signal | 20 min |
 
 ## Checkpoint
 

@@ -51,7 +51,7 @@ The rule that follows is short: the container's own file system is scratch space
 
 ## Non-root users and pinned dependencies
 
-Two image choices decide how the container behaves in a customer's estate. The site's [package the service and keep secrets out](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/01_Package_the_Service_and_Keep_Secrets_Out.md) lesson teaches the build itself: two-stage builds, settings and secrets. Here are the field consequences.
+Two image choices decide how the container behaves in a customer's estate. The site's [package the service and keep secrets out](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md) lesson teaches the build itself: two-stage builds, settings and secrets. Here are the field consequences.
 
 | Choice | What to do | Why it matters on site |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ In a disconnected or on-premises estate, object storage means an S3-compatible s
 
 ## Limits of this lesson
 
-- **The build is taught elsewhere.** Multi-stage builds, image size and secrets are in [package the service and keep secrets out](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/01_Package_the_Service_and_Keep_Secrets_Out.md).
+- **The build is taught elsewhere.** Multi-stage builds, image size and secrets are in [package the service and keep secrets out](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md).
 - **Memory figures depend on the language runtime.** Garbage-collected runtimes may hold memory they no longer need. Measure the real process under load.
 - **Composite engagement.** Yarrow Health, Sian, the letters and the memory figures are illustrative, not a real customer.
 
@@ -152,7 +152,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 1. Docker, [Building best practices](https://docs.docker.com/build/building/best-practices/), accessed 17 November 2026. Pinning base images and running as a non-root user.
 2. Docker, [Volumes](https://docs.docker.com/engine/storage/volumes/), accessed 17 November 2026. Data that outlives a container.
 3. Kubernetes, [Resource management for pods and containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/), accessed 17 November 2026. Memory requests, limits and OOM kills.
-4. The site's [package the service and keep secrets out](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.4_Cloud_Containers_and_Deployment/01_Package_the_Service_and_Keep_Secrets_Out.md) lesson, the deep dive on building images.
+4. The site's [package the service and keep secrets out](../../../../learn/start-here/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out.md) lesson, the deep dive on building images.
 
 ## Key takeaways
 

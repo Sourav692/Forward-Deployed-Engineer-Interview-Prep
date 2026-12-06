@@ -100,7 +100,7 @@ Late uploads bring a second problem. A machine that loses its connection mid-upl
 
 The rule: **the deduplication window must cover the lateness window.** Norland deduplicates on machine ID plus the machine's transaction number, against every transaction with an event time in the last seven days. That covers the two-day lateness with room to spare. The [duplicates and entity resolution](03_Duplicates_and_Entity_Resolution.md) lesson covers choosing the key.
 
-Replays and checkpoint recovery are taught in [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md).
+Replays and checkpoint recovery are taught in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md).
 
 ## Limits of this lesson
 

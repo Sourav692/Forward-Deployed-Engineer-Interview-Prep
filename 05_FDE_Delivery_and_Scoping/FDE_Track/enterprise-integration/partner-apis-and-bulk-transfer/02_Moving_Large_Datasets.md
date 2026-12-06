@@ -29,7 +29,7 @@ Fowey Foods, a food wholesaler, was moving 2,000,000 customer accounts from its 
 
 ## Paging over data that moves
 
-**Offset paging** ("skip 300,000, take 1,000") counts positions. When rows are added, removed or re-sorted above the read position, every later page shifts. You get repeats and gaps. **Cursor paging** ("the next 1,000 after this key") starts each page after the last key read, so changes elsewhere do not move it. [Pagination, filtering and versioning](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/08_Pagination_Filtering_and_Versioning.md) shows both in detail. For a bulk transfer, two choices follow.
+**Offset paging** ("skip 300,000, take 1,000") counts positions. When rows are added, removed or re-sorted above the read position, every later page shifts. You get repeats and gaps. **Cursor paging** ("the next 1,000 after this key") starts each page after the last key read, so changes elsewhere do not move it. [Pagination, filtering and versioning](../../../../learn/start-here/engineering-foundations/apis-and-backend/pagination-filtering-and-versioning.md) shows both in detail. For a bulk transfer, two choices follow.
 
 - **Sort by a key that never changes.** For a full copy, page by account ID. Fowey sorted by last-modified time, and every update during the run moved an account to the end of the list. Sorted by ID, an account stays where it is however often it changes.
 - **Catch changes in a second pass.** A full copy by ID reads each account once, at some moment during the run. Accounts that change after their page was read are stale in the target. Record when the transfer started. When it finishes, read every account changed since then, minus a few minutes of overlap, and send those again. Why the overlap is needed (ties and late commits at the boundary) is taught in [incremental loads and watermarks](../../fde-building-in-the-estate/customer-data-pipelines/02_Incremental_Loads_and_Watermarks.md).
@@ -55,7 +55,7 @@ With per-item results, sort each failure into one of three classes.
 
 With an all-or-nothing endpoint, split a failed batch in half and resend each half. Repeat until the bad record is alone, then move it to the review list. A batch of 500 with one bad record takes about 9 halvings to isolate it.
 
-Every write should be an **upsert keyed on the source ID**: "create account F-102938, or update it if it exists". Fowey's script created records, and every repeated page made a duplicate. With upserts, a page sent twice changes nothing the second time. That property is what makes retries and resumes safe. Go deeper: [idempotent writes and long-running jobs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/10_Idempotent_Writes_and_Long_Running_Jobs.md).
+Every write should be an **upsert keyed on the source ID**: "create account F-102938, or update it if it exists". Fowey's script created records, and every repeated page made a duplicate. With upserts, a page sent twice changes nothing the second time. That property is what makes retries and resumes safe. Go deeper: [idempotent writes and long-running jobs](../../../../learn/start-here/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs.md).
 
 ## Concurrency inside the rate limit
 
@@ -69,7 +69,7 @@ Put a limiter in front of the workers as well as the cap. It stops a run of fast
 
 ## Checkpoints you can resume from
 
-A **checkpoint** records how far the transfer has safely got. It turns a crash at hour six into a resume from hour six. The core rule, advance it only after the records it covers are committed and store it outside the process, is taught in [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md). Two points are specific to a bulk transfer.
+A **checkpoint** records how far the transfer has safely got. It turns a crash at hour six into a resume from hour six. The core rule, advance it only after the records it covers are committed and store it outside the process, is taught in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md). Two points are specific to a bulk transfer.
 
 - **A page is committed when every record has a result.** Accepted, queued for retry or on the review list. A page with records still unaccounted for is not done.
 - **With parallel workers, save the low-water mark.** Pages finish out of order. The checkpoint is the last page such that it and every page before it are complete.
@@ -105,7 +105,7 @@ The walkthrough re-runs Fowey's transfer with everything above. The partner allo
 
 The walkthrough is a scripted illustration, and the failure rate and call time are assumptions. Measure both in a trial run of a few thousand records first. The trial also shows whether the old platform can serve reads at the pace you need.
 
-The reconciliation in step 5 is what lets you tell the business "complete". Counting per range of IDs shows where a gap is, not only that one exists. Hashing buckets and comparing row by row only where they differ is taught in [recoverable data syncs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.5_Distributed_Systems_Essentials/04_Recoverable_Data_Syncs.md). The review list is part of the answer: 4,000 accounts that a person must correct at the source, each with the reason the partner gave.
+The reconciliation in step 5 is what lets you tell the business "complete". Counting per range of IDs shows where a gap is, not only that one exists. Hashing buckets and comparing row by row only where they differ is taught in [recoverable data syncs](../../../../learn/start-here/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs.md). The review list is part of the answer: 4,000 accounts that a person must correct at the source, each with the reason the partner gave.
 
 ## Limits of this lesson
 

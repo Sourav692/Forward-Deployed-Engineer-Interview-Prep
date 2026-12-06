@@ -35,7 +35,7 @@ A partner builds against your API once and then depends on it for years. They ca
 - **Stability.** A written statement of what will not change without a new version. It should cover more than field names and types. Units, meaning, defaults, sort order, error codes and limits are all things partners' code depends on.
 - **A deprecation window.** A published minimum time between announcing that something will be removed and removing it. Partners plan their work around it.
 
-Typed request and response schemas make the shape of the contract checkable. [Define the API contract with typed schemas](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/03_Define_the_API_Contract_With_Typed_Schemas.md) teaches that inside one service. A partner contract adds what a schema cannot express: what a field means, and how long that meaning lasts.
+Typed request and response schemas make the shape of the contract checkable. [Define the API contract with typed schemas](../../../../learn/start-here/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas.md) teaches that inside one service. A partner contract adds what a schema cannot express: what a field means, and how long that meaning lasts.
 
 Glaisdale's schema said `net_pay` was a number. Its documentation said "net pay". Neither said "in pounds, to two decimal places", so a change of unit looked safe to Ines and broke the partner.
 
@@ -51,7 +51,7 @@ Additive change works only if partners read tolerantly. Martin Fowler's **tolera
 
 The rule that matters most is this one: **never change the meaning of an existing field.** Units, currency, time zone, sign and what counts as included are all meaning. Glaisdale's correct change was to add `net_pay_pence` and keep `net_pay` in pounds. Partners could move to the new field when ready, and the old one could be retired later on the published timetable.
 
-[Pagination, filtering and versioning](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/08_Pagination_Filtering_and_Versioning.md) has a table of common changes and whether each breaks clients. Use it as a review checklist. When unsure, treat a change as breaking.
+[Pagination, filtering and versioning](../../../../learn/start-here/engineering-foundations/apis-and-backend/pagination-filtering-and-versioning.md) has a table of common changes and whether each breaks clients. Use it as a review checklist. When unsure, treat a change as breaking.
 
 ```mermaid
 flowchart TD

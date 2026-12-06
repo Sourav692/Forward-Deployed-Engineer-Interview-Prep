@@ -149,7 +149,7 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 - **Answer:** List every request accepted with no completion record, using IDs from the entry point. For each, check the systems it writes to for side effects tagged with its ID. Complete only the missing steps, and replay with the request ID as the idempotency key, so nothing happens twice. Tell affected users. Then fix the cause: a durable queue and a draining shutdown.
 - **Trade-off:** Checking each request is slow. Replaying blindly can pay or credit twice.
 - **Follow-up to expect:** "There are no request IDs." Reconstruct from logs, and add IDs first in the follow-up.
-- **Go deeper:** [Idempotent writes and long-running jobs](../../../../01_Concept_Tutorials/Consolidated_Lessons/T1.2_APIs_and_Backend/10_Idempotent_Writes_and_Long_Running_Jobs.md).
+- **Go deeper:** [Idempotent writes and long-running jobs](../../../../learn/start-here/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs.md).
 
 </details>
 

@@ -10,7 +10,7 @@ These two lessons are the site's teaching copy of module T27.1 "Capstone build".
 ## Sources
 
 - `00_Start_Here/COMPANION_COURSE.md` (own material): the module's only source.
-- `01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md` (own material): the "grounded in implementations" and "honest about what is proven" principles.
+- `archive/retired-sources/01_Concept_Tutorials/FDE_Handbook/00_Orientation/01_How_To_Use_This_Handbook.md` (own material): the "grounded in implementations" and "honest about what is proven" principles.
 
 The repository holds no capstone briefs and no hands-on lab code, so the module stays Partly ready and keeps its gap note. These lessons present the companion-project map honestly as a capstone menu and explain the pinned-revision rule; they do not invent briefs or rubrics.
 
