@@ -3,10 +3,9 @@
 
 ## Start with the step that looked redundant
 
-- Halden Council, a local authority, brought in an FDE to cut the time from small-business grant application to payment, then six weeks.
-- Every grant above £25,000 went through a legal review, and legal had approved the last 200 without a change. The FDE proposed removing the step and the grants manager agreed.
-- Two days before go-live, the council's finance officer stopped it: a national funding scheme required that legal check, and skipping it would have put the council's funding at risk.
-- The grants manager owned the process but not that rule, and nobody had asked who did. Call this **the invisible owner**: a person or rule with authority over a step, missing from the map.
+- **Proposed change.** Halden Council planned to remove legal review for grants above £25,000 after 200 reviews passed without changes.
+- **Missed dependency.** The funding scheme required the review. Finance blocked go-live two days before release.
+- **Discovery check.** Map who owns the workflow and who can change each control.
 
 > **What you'll learn**
 >
@@ -18,8 +17,8 @@
 
 ## Who is in the room, and what they decide
 
-- A stakeholder map lists everyone who affects or is affected by the change, and what each can decide. Titles do not tell you that.
-- Ask each person what they approve, what they can block and who they answer to.
+- **Ask what each person can approve or block.** Include users, sponsors, system owners, control owners and affected teams outside the meeting.
+- **Name one accountable person per decision.** Use RACI as a checklist. Ask each contact who else needs to agree.
 
 | Role | Typical person at Halden | What they decide or know |
 | --- | --- | --- |
@@ -32,24 +31,10 @@
 
 *Table 1: A stakeholder map by role. The control owners row is the one teams most often leave empty.*
 
-- Two cautions. One person can hold several roles. One role can sit with someone nobody mentioned, such as the external funder at Halden.
-- When you meet a new person, ask, "Who else needs to agree to a change here?"
-
-- The **RACI** convention names who is responsible, accountable, consulted and informed for each activity. Use it as a checklist, not a deliverable: the goal is one accountable person per decision.
-
 ## Current and proposed workflow maps
 
-- A workflow map shows the path of one case through people and systems. Draw it in **swimlanes**, one lane per team, so every handoff crosses a line and stands out.
-- BPMN, the standard notation for business processes, uses the same idea of lanes, though a whiteboard sketch is usually enough.
-
-Mark four things on the current map:
-
-- **Handoffs**, where a case moves between teams or systems. Delays and losses cluster here.
-- **Exceptions**, the side paths for cases that do not fit, with how often each happens.
-- **Controls**, the steps that exist because a rule, policy or audit requires them, with the rule named.
-- **Systems of record** for each step, so you know where each fact is written.
-
-Figure 1 is Halden's current map, simplified.
+- **Current state.** Draw one swimlane per team. Mark handoffs, exception frequency, required controls and systems of record. A simple sketch can carry the same information as a formal BPMN model.
+- **Proposed state.** Keep the same lanes and highlight changes. Halden retained legal review, prepared the evidence pack in advance and agreed a five-day service level.
 
 ```mermaid
 flowchart LR
@@ -73,18 +58,12 @@ flowchart LR
 
 *Figure 1: Halden's current grants workflow. The dotted line is the most common exception: an application sent back for missing documents. The legal step is a control, labelled with its rule.*
 
-- The proposed map uses the same lanes and shows only what changes. Halden's kept the legal check and changed what fed it: a pre-filled evidence pack and a five-day service level, agreed with legal.
-- Showing current and proposed side by side lets each stakeholder see what moves in their lane.
-
 ## One owner per step, across teams
 
-- Most delays sit at handoffs, because each team owns its own lane and nobody owns the line between them. Give every step and every handoff one named owner.
-- Where a step has no owner, the case waits until someone notices.
+- **Assign a handoff owner.** Name who notices stalled cases and acts when they cross lanes.
+- **Escalate gaps to the sponsor.** Propose an interim owner for the pilot and settle permanent ownership during handover.
 
-- When the process has no owner at all, which is common in work that grew across teams, do not appoint one yourself.
-- Name the gap to the sponsor, propose an interim owner for the engagement, and make a permanent owner part of the handover.
-
-- The walkthrough shows how the FDE could have built Halden's map in four short sessions.
+The walkthrough shows when to identify the funding condition and who to involve.
 
 <div class="walkthrough learning-widget" id="map-walkthrough">
 <p class="widget-intro">Build Halden's map before proposing any change. Each step shows the session, who joins and what it catches.</p>
@@ -93,36 +72,25 @@ flowchart LR
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-- The walkthrough is a scripted illustration. Step 3 would have found the funder's condition in week one instead of two days before go-live.
-
 ## When two systems disagree
 
-- At Halden the CRM showed some grants as paid that the finance ledger showed as pending, because officers marked them paid when they sent the request to finance. Each team trusted its own system.
+Halden's CRM meant “sent to finance” by paid. The ledger meant the funds had moved.
 
-Decide the **source of truth** per fact, not per system:
-
-- **Name the system of record for each field.** Payment status belongs to the ledger, because it records the money moving. Applicant details belong to the CRM.
-- **Copy facts one way only.** Other systems read from the system of record. Nobody edits a copy.
-- **Reconcile and report.** Run a regular comparison and send mismatches to a named owner.
-- **Agree it in writing** with both system owners, because changing a field's home changes their work.
-
-Never pick the truth by which system is easier to integrate with. That choice moves the disagreement into your build.
+1. **Assign authority per field.** Payment status comes from the ledger. Applicant details come from the CRM.
+2. **Copy in one direction.** Other systems read the authoritative value.
+3. **Agree and reconcile.** Document ownership with both teams and route mismatches to a named owner.
 
 ## Conflicting requirements
 
-Stakeholders often want incompatible things. At Halden the sponsor wanted payment in two weeks, legal wanted five working days per review, and officers wanted fewer forms. Handle conflicts in three moves:
-
-1. **Trace each requirement to its reason.** A law, a contract, a policy or a preference.
-2. **Sort by how fixed it is.** A law or funding condition is a constraint. A preference can be traded.
-3. **Take open conflicts to the person who can decide.** Usually the sponsor, with the options and their costs.
-
-The two-week target survived, because the grants team cut the missing-documents loop with a better form. The legal step stayed, made faster but not removed.
+1. **Trace each request to its reason.** Identify whether it comes from law, contract, policy or preference.
+2. **Settle the decisions at the right level.** Take unresolved trade-offs, with their costs, to whoever can decide.
+3. **Change the workflow within the constraint.** Halden met its two-week target by reducing missing documents and making legal review faster.
 
 ## An approval that looks redundant
 
-- An approval that always says yes looks like waste. Before proposing to remove it, find out why it exists. Ask for the rule, the owner of the rule and the evidence the approver checks.
-- If the rule is real, make the step cheaper instead: prepare the evidence automatically, batch reviews, or agree a service level.
-- If nobody can name a rule, take the proposal to the control owner, not the process owner.
+- **Confirm the control.** Ask who owns it, which rule requires it and what evidence the reviewer checks.
+- **Simplify how it runs.** Prefill evidence, batch reviews or agree a service level.
+- **Bring any removal proposal to the control owner.** Their approval determines whether the workflow can change.
 
 ## Limits of this lesson
 

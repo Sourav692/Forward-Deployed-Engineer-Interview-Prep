@@ -3,11 +3,9 @@
 
 ## Start with the invoices nobody was waiting on
 
-- Redfern Health, a group of three hospitals, brought in an FDE to put AI on supplier invoices.
-- The finance director's brief was clear: accounts payable keys 3,000 invoices a month by hand, and late payments are costing the group penalty fees.
-- The FDE asked to sit with the team for a morning before agreeing anything.
-- Keying an invoice took about two minutes, yet invoices were spending ten days in the system, and the penalties did not line up with the keying at all.
-- Call this gap between the described work and the done work **the stated pain**.
+- **Stated problem.** Redfern Health keys 3,000 supplier invoices a month and pays late fees.
+- **Observed workflow.** An invoice takes two minutes to enter and ten days to clear. The elapsed time comes mostly from waiting.
+- **Decision.** Trace the causes of the late fees before funding faster data entry.
 
 > **What you'll learn**
 >
@@ -19,51 +17,30 @@
 
 ## What interviews miss
 
-- An interview gives you the process as the speaker understands it. Managers describe the process as designed.
-- Experienced staff describe it as they remember it, and they leave out the steps they no longer notice: the spreadsheet they keep on the side, the colleague they message for a missing code, the case they park until Friday.
+**Contextual inquiry** means watching someone do real work and asking about decisions as they happen. Look for three signals you rarely get from a process description.
 
-- Observation fills those gaps. **Contextual inquiry**, a method from user research, pairs the two: you watch someone do their real work in their own setting and ask about it as it happens.
-- Nielsen Norman Group describes it as a way to learn about tasks and context that people cannot easily recall in an interview.
-
-Three things are almost always missing from interviews:
-
-- **Workarounds.** Side spreadsheets, sticky notes and personal checklists that hold the process together.
-- **Waiting.** People report their own effort, not the hours a case spends in a queue.
-- **Exceptions.** The odd cases feel unusual to staff, so they leave them out of "how it works", even when they take most of the time.
+- **Workarounds.** Side spreadsheets, messages and personal checklists.
+- **Waiting.** Queues and pauses between teams or approvals.
+- **Exceptions.** Cases that leave the normal path, even when staff describe them as unusual.
 
 ## Running an observation session
 
-An observation session needs a few hours and permission, not a research team. A plan that works in most engagements:
-
-1. **Ask for real work, not a demo.** Sit beside someone working their live queue. A demonstration shows the happy path.
-2. **Cover each role once.** Watch at least one person in each role that touches the case, for two or three hours each.
-3. **Note times and events.** Write down when a case starts, waits, moves to someone else, gets sent back or is parked.
-4. **Ask "what are you waiting for?"** Whenever someone stops, ask what they need and from whom.
-5. **Collect the artefacts.** Ask for a copy of the side spreadsheet, the checklist and the template email.
-6. **Do not fix anything.** Offering a fix mid-session changes what people show you. Note the idea and keep watching.
-
-Afterwards, read the system's own records for the same cases. Timestamps in the ticket or invoice system show how long the waiting lasts across hundreds of cases, which a morning of watching cannot.
+1. **Get permission and observe a live queue.** Spend two or three hours with at least one person in each role.
+2. **Record the case timeline.** Note starts, waits, handoffs, rework and cases set aside. Ask what each person needs to move the case forward.
+3. **Collect the working artefacts.** Ask for the checklists, templates and spreadsheets staff rely on. Save proposed fixes for after the session.
+4. **Validate the pattern.** Compare the observed cases with system timestamps across a larger sample.
 
 > **Pitfall:** Treating one morning as the whole picture. Observation tells you what to measure. The system data tells you how often it happens.
 
 ## When you are only offered managers
 
-- Many customers offer the FDE a meeting with managers and keep frontline staff away, out of worry about workload, union agreements or what staff might say.
-- Push for access, because the people who do the work hold the facts you need.
-
-Ways to get access without a fight:
-
-- **Explain the risk in the sponsor's terms.** "If we build from the manager view only, we may automate the wrong step and the money is wasted."
-- **Make it small.** Ask for two hours with two people, not a week with the team.
-- **Invite the manager.** A manager in the room often relaxes the request, though you will hear less about workarounds.
-- **Offer other channels.** A screen recording of a real shift, a short anonymous survey or a review of the ticket history.
-- **Respect the rules.** Where a works council or union must agree, go through it. A blocked session costs less than a broken relationship.
-
-If access is still refused, say what the design will be missing and record the risk in the scope.
+- **Ask for a bounded session.** Explain the risk of automating the wrong step and request two hours with two staff. Offer to include the manager if it helps secure access.
+- **Use available evidence.** A permitted recording, anonymous survey or ticket history can reveal part of the workflow. Record what you still cannot verify.
+- **Respect access rules.** Follow any union or works-council process. If access is refused, capture the evidence gap as a scope risk.
 
 ## Where the time goes
 
-- Every minute a case spends in a process falls into one of four kinds. Keep them separate, because each one has a different fix.
+Distinguish active work, waiting, handoff and rework. Each points to a different fix. In Redfern's illustrative sample, approval delays account for most of the ten days. Use a value-stream map to check where elapsed time accumulates before choosing what to automate.
 
 | Kind | What it looks like at Redfern | Usual fix |
 | --- | --- | --- |
@@ -73,9 +50,6 @@ If access is still refused, say what the design will be missing and record the r
 | Exceptions | Price or quantity does not match the purchase order | A dedicated path with an owner and a deadline |
 
 *Table 1: The four kinds of elapsed time. AI mostly helps with active work, which is often the smallest share.*
-
-- At Redfern, most of an invoice's ten days went on waiting for a budget holder to approve it. Figure 1 shows how the ten days split across the four kinds, averaged over a month of invoices.
-- The figures are illustrative.
 
 ```mermaid
 pie showData
@@ -88,18 +62,11 @@ pie showData
 
 *Figure 1: Share of elapsed time by kind, in per cent. Active work, the only part invoice-reading AI would speed up, is the smallest slice.*
 
-**Lean** practitioners draw the same split in a value-stream map, which records the process time and the waiting time between steps. The idea carries over directly: measure the waiting before deciding what to automate.
-
 ## The rare exceptions that cost the most
 
-- Exceptions are easy to dismiss because they are rare. Count them by cost, not by frequency.
-- A simple product does the work: how often an exception happens, multiplied by what each one costs in staff time, penalties or customer harm.
-
-- At Redfern, about 6% of invoices did not match their purchase order on price or quantity, about 180 a month.
-- Each took around 25 minutes of emails and calls to settle: 75 hours of staff time, close to the 100 hours spent on keying.
-- Because they sat in inboxes past the due date, they also caused nearly all the penalty fees. A small group of cases held most of the loss.
-
-- The switcher compares the problem as Redfern described it with the problem the FDE observed.
+- **Frequency.** About 6% of Redfern invoices have a price or quantity mismatch, around 180 each month.
+- **Cost.** At 25 minutes each, exceptions consume 75 staff hours per month versus roughly 100 for all keying. Exceptions also caused nearly all late fees.
+- **Decision.** Prioritise exceptions by frequency × impact. Invoice-line matching may help once the team understands where the exception sits and who can resolve it.
 
 <div class="learning-widget evidence-switcher" id="observation-switcher">
 <p class="widget-intro">Redfern asked for invoice-reading AI. Compare the problem as described in meetings with the problem seen at the desk.</p>
@@ -112,18 +79,9 @@ pie showData
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-- AI may still earn a place later, for example in matching invoice lines to purchase orders. Observation decided the order.
-
 ## Choosing which bottleneck to solve
 
-Observation usually turns up more problems than one engagement can fix. Rank each candidate on four questions:
-
-- **How often does it happen?** Use the system data, not memory.
-- **What does each occurrence cost?** Staff time, money, risk or customer harm.
-- **Can the engagement change it?** A delay caused by a supplier you cannot reach is a poor first target.
-- **Does the data exist to measure it?** Without a baseline you cannot show the fix worked.
-
-The best first target is frequent or costly, within reach, and measurable. This ranking picks which problem to work on. [Choosing the first use case](/learn/forward-deployed/customer-discovery/choosing-the-first-use-case) then ranks the possible solutions to it, adding risk, data readiness and evaluation difficulty.
+Rank each bottleneck by **frequency, cost per case, ability to change it and baseline quality**. Use observed cases to identify the mechanism and system records to estimate its scale. Then use [Choosing the First Use Case](/learn/forward-deployed/customer-discovery/choosing-the-first-use-case) to compare possible fixes.
 
 ## Limits of this lesson
 

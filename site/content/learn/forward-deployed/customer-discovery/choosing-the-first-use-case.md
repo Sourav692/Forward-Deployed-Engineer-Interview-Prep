@@ -3,10 +3,9 @@
 
 ## Start with the demo that never shipped
 
-- Penhallow Bank, a retail bank, ran an internal competition for AI ideas and brought in an FDE to build the winner: an agent that read a customer complaint, decided the compensation and paid it into the account.
-- The board loved the demo. Five months later it was still in review.
-- Risk wanted evidence on decisions that moved money, legal wanted an audit trail that did not exist, and a third of past complaints had no recorded outcome to evaluate against.
-- Call this **the demo-first pick**: choosing the first use case by how impressive it looks rather than by whether it can ship.
+- **Winning demo.** Penhallow Bank's agent read a complaint, chose compensation and paid it out.
+- **Why it stalled.** Risk needed evidence for money-moving decisions, legal needed an audit trail and about a third of past complaints had no recorded outcome.
+- **Pilot decision.** Keep the complaint workflow and narrow what the agent can decide or execute.
 
 > **What you'll learn**
 >
@@ -17,40 +16,25 @@
 
 ## Rank use cases on more than value
 
-- The first use case is not the most impressive demo on the list. It is the one with a measurable outcome, available data and a risk the customer can live with. Ranking only asks whether an outcome can be measured. The next lesson, [success metrics and evaluation data](/learn/forward-deployed/customer-discovery/success-metrics-and-evaluation-data), defines how to measure the one you choose.
+Score the shortlist on ten dimensions.
 
-An executive hands over 30 possible AI use cases and asks which to build first. Use a prioritisation matrix with ten columns:
+- **Customer value.** Business value, user pain, time to value, adoption likelihood and reusability.
+- **Delivery.** Feasibility, data availability and integration complexity.
+- **Risk and evidence.** Exposure from errors and evaluation difficulty.
 
-- **Why it matters:** business value, user pain, time to value, adoption likelihood and reusability.
-- **Whether it can be built:** feasibility, data availability and integration complexity.
-- **What could go wrong:** risk and evaluation difficulty.
-
-Value is one column of ten. A use case with high value but no data, no integration path or no way to evaluate it will stall. So the winner needs six things together: a measurable outcome, a realistic path to adoption, manageable risk, available data, a practical integration path and a credible evaluation strategy. Avoid selecting the most impressive demo.
+Choose a candidate with a usable baseline, reachable users and a credible path to evaluation. Define its pilot measures in [Success Metrics and Evaluation Data](/learn/forward-deployed/customer-discovery/success-metrics-and-evaluation-data).
 
 ## Narrow the risky use case instead of dropping it
 
-- The common follow-up is "the highest-value use case is also the riskiest. What do you recommend?" Dropping it gives up the value. Building it whole risks the customer.
-- The middle path shrinks the exposure while keeping the use case.
-
-The levers:
-
-- Narrow the initial scope.
-- Add human approval.
-- Start with decision support rather than automation.
-- Limit the user population.
-- Run in shadow mode.
-- Define explicit go/no-go gates.
-- Expand only after measured evidence.
-
-Each lever reduces the cost of a mistake without changing what the system is for.
-
-- The same levers answer the regulated-industry version: "the business wants to skip the governance review for the MVP." Keep both speed and safety by narrowing the scope, using synthetic or masked data where possible, starting read-only or assistive, defining explicit approval gates, and getting security and legal review before any production exposure.
+- **Limit exposure.** Narrow the workflow or users. Start read-only, with decision support, or in shadow mode.
+- **Keep a human approval step** for high-risk decisions. Set go/no-go thresholds before increasing autonomy.
+- **Preserve governance.** Use synthetic or masked data where appropriate and get security and legal approval before production exposure.
 
 > **Warning:** "We'll add governance after the MVP" is how sensitive data reaches production unreviewed. Narrow the MVP until the review is cheap enough to do now. Never skip the review to protect the date.
 
 ## Climb the autonomy ladder one rung at a time
 
-- Autonomy is earned, not configured. An incident-response case asks whether an agent should restart production services automatically. The safe progression has four rungs, shown in Figure 1.
+Move up the ladder using evidence from the previous stage. For incident response, restrict autonomous restarts to services and actions you have shown to be low-risk and reversible. For claims, start with extraction and triage. Use evidence at each rung to challenge unsupported automation targets.
 
 ```mermaid
 flowchart TD
@@ -61,26 +45,14 @@ flowchart TD
 
 *Figure 1: The autonomy ladder. Each rung is reached only with evidence from the rung below, and the top rung covers only low-risk, reversible operations.*
 
-- The same shape appears in a claims case, which starts with extraction, triage, summarisation and missing-information detection before any automated adjudication. It also appears in a support case, where the trade-offs include assistive copilot versus autonomous agent, read-only versus write-capable tools, and automation rate versus customer-impact risk.
-- When a customer asks for 80% autonomous resolution in six months, these rungs are the basis for challenging the target.
-
 ## Check whether the data can support the outcome
 
-- Sometimes the right first step is not a use case at all. When the customer's data is incomplete, inconsistent and poorly documented, do not begin with model selection.
-- First find out whether the available data can support a measurable workflow improvement.
-
-That investigation has its own checklist:
-
-- Profile data quality and find the owners.
-- Measure missingness and duplicates.
-- Look for schema inconsistencies, poor labels and stale records.
-- Then consider data contracts, human-in-the-loop correction and a narrower first use case.
-
-Keep open the possibility that AI is not the right solution.
+- **Profile the available data.** Identify owners and measure missingness, duplicates, schema drift, stale records and label quality.
+- **Decide if a pilot is measurable.** Consider a narrower scope, data contracts or human correction. A workflow improvement may be possible without AI.
 
 ## Worked example: re-ranking Penhallow's shortlist
 
-- Go back to Penhallow. Three ideas from the competition survive a first pass on data and risk. Score them on the matrix. The switcher shows how each one scores and what happens to it.
+Compare the three surviving candidates. Check which can run first, which needs a constrained pilot and which lacks the evidence to start.
 
 <div class="learning-widget evidence-switcher" id="candidate-switcher">
 <p class="widget-intro">Three candidates survive the first pass. Compare how each scores on the matrix and what the decision is.</p>
@@ -94,8 +66,6 @@ Keep open the possibility that AI is not the right solution.
 <section id="incident-result" class="mode-panel" data-announcement="Incident assistant selected. Strong value, heavy integration."><h4>Incident-diagnosis assistant</h4><ul><li>Value: strong.</li><li>Integration: needs logs, traces and topology joined across many systems.</li></ul><p>Decision: not first. The integration path is the longest of the three.</p></section>
 <p class="switch-status" aria-live="polite"></p>
 </div>
-
-- The matrix chose the order, and the narrowing levers kept the high-value idea alive.
 
 ## Limits of this lesson
 
