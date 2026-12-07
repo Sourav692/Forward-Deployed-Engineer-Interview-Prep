@@ -17,12 +17,7 @@ tags: [data pipelines, schema drift, data contracts, late data, event time]
 
 ## Start with the fares that shrank
 
-- Norland Rail, a train operator, loaded ticket sales from the machines at its 180 stations every night, and a revenue assistant answered managers' questions from the result.
-- Femi, the forward deployed engineer, had built the pipeline against the vendor's file format. One Tuesday the vendor shipped an update.
-- The `fare` field changed from whole pence, such as `1250`, to pounds as text, such as `"12.50"`, and the pipeline kept treating the number as pence: daily revenue fell from about £184,000 to about £1,840.
-- The same update renamed `railcard_code` to `discount_card`, the old field arrived empty, and railcard use dropped to zero in every report. Every row loaded without error, so nobody was paged.
-- Finance spotted it three days later, and the change had been in release notes nobody on the data team received.
-- Call this **the quiet contract change**: a source that changes shape or meaning without telling the pipeline.
+Norland's fare feed changed from integer pence to text pounds. Consumers saw amounts shrink. Validate units and meaning as well as field types at ingestion, then quarantine data that violates the contract.
 
 > **What you'll learn**
 >
@@ -33,7 +28,7 @@ tags: [data pipelines, schema drift, data contracts, late data, event time]
 
 ## Four kinds of drift
 
-**Schema drift** is any change in the shape or meaning of incoming data that nobody agreed with you. It comes in four kinds.
+Distinguish added or missing fields, type and shape changes, and semantic changes such as units. Log violations with producer and sample window. Agree which changes can be accepted automatically and which need a new version.
 
 | Kind | Example | How to detect | Default response |
 | --- | --- | --- | --- |
@@ -43,8 +38,6 @@ tags: [data pipelines, schema drift, data contracts, late data, event time]
 | Meaning change | Pence to pounds, same type | Value range or totals shift sharply | Hold the batch, alert |
 
 *Table 1: Kinds of schema drift. Additions are usually safe. Removals, type changes and meaning changes are not.*
-
-- The fourth kind is the most dangerous, because the type may not change at all. If the vendor had sent `1250` and later `12.5`, both are numbers. Only a range or total check catches it.
 
 ## A contract at the door
 

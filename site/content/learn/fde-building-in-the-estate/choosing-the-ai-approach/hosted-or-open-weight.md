@@ -3,10 +3,7 @@
 
 ## Start with the boundary found late
 
-- Mirelle Pharma, a drug maker, receives about 30,000 adverse-event reports a month and wants a model to draft their coding and flag serious cases.
-- Hana, the forward deployed engineer, built a prototype on a public model API in six weeks, using synthetic reports, and it worked well.
-- When she asked to send the first real report, Ilse, the data-protection officer, said no: reports hold patient health data, and Mirelle's policy keeps that data inside its own cloud account.
-- The rebuild for a different deployment took a month. Call this **the boundary found late**: a deployment choice made by default and found by the customer's data owner after the build.
+Mirelle's six-week prototype used a public model API and synthetic reports. Real reports could not cross the customer's boundary. Decide where prompts, outputs and logs may go before evaluating a hosted or self-managed model.
 
 > **What you'll learn**
 >
@@ -17,7 +14,7 @@
 
 ## Three places a model can run
 
-- The useful question is where the prompt goes and who runs the thing that answers it. There are three common answers, shown in Figure 1.
+Compare public API, privately managed service and customer-hosted open weights. For each, name the data path, serving owner, security responsibility and scaling burden. Eliminate options that violate the customer's policy.
 
 ```mermaid
 flowchart LR
@@ -29,12 +26,6 @@ flowchart LR
 ```
 
 *Figure 1: Where the prompt goes. A public API sends it outside the customer's boundary. A managed model in their own cloud account and an open-weight model on their GPUs keep it inside.*
-
-- **Public model API.** The application calls the model provider's endpoint over the internet. The provider runs everything.
-- **Managed model in the customer's cloud account.** The customer's cloud provider serves the model in their account and chosen region, under the contract they already have. Amazon Bedrock and Azure OpenAI are examples, and both document how prompts and outputs are handled.
-- **Open-weight model on the customer's GPUs.** The customer downloads published model weights and serves them on their own graphics processing units (GPUs), in their cloud network or their data centre. Their team runs it.
-
-Table 1 compares the three on what a customer will ask.
 
 | Question | Public API | Managed in their account | Open-weight on their GPUs |
 | --- | --- | --- | --- |

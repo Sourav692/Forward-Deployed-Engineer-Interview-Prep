@@ -3,10 +3,7 @@
 
 ## Start with page three
 
-- Orwell Housing, a housing association with 14,000 homes, asked for "one dashboard for everything", and Kofi, the forward deployed engineer, built it: 22 charts, a map and a table of every open repair job, sorted by the date the job was created.
-- On a cold Monday in January, an 84-year-old tenant who lived alone reported no heating, which made the job an emergency under Orwell's own policy. It was row 61.
-- Priya, the scheduler, worked from the top of the list and filled the day's engineer slots with older routine jobs, and the emergency sat on page three until the tenant's daughter phoned at 16:00.
-- Every fact Priya needed was on the screen, and none of it was arranged around the decision she was making: which jobs go to which engineers today. Call this **the dashboard of everything**.
+Orwell's all-purpose dashboard put an emergency repair on row 61. A scheduler needed evidence to prioritise the next job. Arrange the screen around the action, the risk and the time available.
 
 > **What you'll learn**
 >
@@ -18,13 +15,7 @@
 
 ## Start from the decision
 
-Before drawing a screen, write down three things:
-
-1. **Who decides.** A named role, such as the repairs scheduler, not "users".
-2. **What they decide, and how often.** Priya assigns about 120 jobs a day to 30 engineers, every morning and again after lunch.
-3. **What they need to see to decide well.** Urgency, tenant vulnerability, location, the skill the job needs and engineer availability.
-
-Anything on the screen that does not serve those three answers competes for attention with what does. Figure 1 shows the chain from decision to screen element.
+Name the decision maker, decision and deadline. Show only the evidence and controls that help them act. Design what the next person sees when the decision changes the case.
 
 ```mermaid
 flowchart LR
@@ -39,8 +30,6 @@ flowchart LR
 ```
 
 *Figure 1: From one decision to the screen. Each element on the screen traces back to a question the scheduler asks.*
-
-- The trace also tells you what to leave off. Orwell's 22 charts answered questions the scheduler never asked at 08:00.
 
 ## Four screen types, four kinds of decision
 

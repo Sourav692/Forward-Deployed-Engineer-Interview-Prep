@@ -3,11 +3,7 @@
 
 ## Start with the one-way release
 
-- Thornbury Freight takes bookings for lorry collections through a system extended by a team that Bisi, the forward deployed engineer, leads.
-- A release moved collection slots out of a text column on the bookings table into a new `slots` reference table, copied the data across and dropped the old column. It went to a canary at 10% of traffic for two hours, and error rate and latency stayed flat.
-- The new code rejected bookings whose slot text matched no row in the new table, such as "AM, gate 3", with a polite validation message instead of an error, and completed bookings in the canary fell from 92 in every 100 attempts to 84.
-- A dispatcher noticed. Bisi's team tried to roll back, and the old code crashed at startup because the column it read no longer existed: the release had removed its own rollback.
-- Call this **the one-way release**: a change that is judged on the wrong signals and cannot be undone once it starts.
+Thornbury moved slots to a new table and dropped the old column. Its 10% canary had flat errors and latency, but old code could no longer run. Measure the business outcome and maintain rollback compatibility.
 
 > **What you'll learn**
 >
@@ -18,22 +14,11 @@
 
 ## Deploy is not release
 
-- A **deploy** puts new code on servers. A **release** exposes new behaviour to users. Keeping them apart lets you deploy at any time and release on a decision.
-- A **feature flag** is a runtime switch the code checks to choose between old and new behaviour.
-
-Flags come in kinds, and each is managed differently:
-
-- **Release flags** hide unfinished or risky behaviour until it is ready. Remove them within weeks of full release.
-- **Operational flags,** or kill switches, turn off an expensive or failing feature during an incident. They stay.
-- **Permission flags** give a feature to chosen customers or users first. Thornbury could release new booking screens to one depot.
-
-Three rules keep flags safe. The default when the flag service is unreachable is the old, known behaviour. Every flag change is logged with who made it, because a flag change is a production change. Each release flag has an owner and a removal date, because two dozen stale flags make every bug a puzzle about combinations.
+A deploy makes a version available. A release exposes its behaviour to users. Decouple them with routing or a flag, and keep schema changes compatible while old and new versions can both run.
 
 ## Canaries judged on business outcomes
 
-- A **canary** sends a small share of real traffic to the new version and compares it with the rest. The comparison is only as good as its metrics. Error rates and latency catch crashes. They miss a change that works, technically, and does the wrong thing for the business.
-
-For each canary, pick one business metric that the change could hurt, and compare canary against control over the same period:
+Compare a representative canary with a control across reliability and a business metric the release might hurt. Agree exposure, duration and stop thresholds before launch. Halt on a meaningful outcome regression even if errors and latency are flat.
 
 | Signal | Thornbury measure | What it catches |
 | --- | --- | --- |
@@ -43,12 +28,6 @@ For each canary, pick one business metric that the change could hurt, and compar
 | Downstream effect | Collections dispatched per 100 bookings | Data that downstream systems cannot use |
 
 *Table 1: Canary signals for a booking change. The outcome rows caught the fault that the first two missed.*
-
-- Size the canary so the business metric means something. Thornbury's 10% canary saw about 600 booking attempts an hour.
-- Completion normally varies by about 2 points hour to hour, so a fall of 8 points within the first hour is a clear signal, and a fall of 1 point is noise.
-- Run the canary long enough to cover a full workflow, including any step that happens hours later, and halt it automatically when a guardrail is crossed.
-
-- The site's [roll out changes gradually](/learn/engineering-foundations/cloud-containers-deployment/roll-out-changes-gradually) lesson covers canary stages and automated canary decisions in depth.
 
 ## What rollback restores, and what blocks it
 

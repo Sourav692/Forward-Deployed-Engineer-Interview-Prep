@@ -3,10 +3,7 @@
 
 ## Start with the disposable disk
 
-- Yarrow Health, a fictional group of outpatient clinics, ran a referral-letter service as a container on a host in its own data centre, and the service saved each scanned upload to `/app/uploads`, a folder inside the container.
-- On Thursday Sian, the vendor's forward deployed engineer, shipped a fix: the operator pulled the new image, stopped the old container and started a new one, which came up cleanly.
-- On Friday a clinician asked for a letter uploaded on Monday and got "file not found", as did all 412 letters uploaded since the previous deploy. They had lived in the old container's writable layer, which was deleted with the container.
-- Nothing had failed. The container did what containers do. Call this **the disposable disk**.
+Yarrow stored scanned uploads in the container's writable layer. Replacing the container removed access to those uploads even though the service started normally. Put durable state on storage with an owner, backup and restore plan.
 
 > **What you'll learn**
 >
@@ -17,13 +14,7 @@
 
 ## Image against container
 
-- An **image** is a read-only template: a stack of file-system layers plus metadata such as the command to run and the user to run it as. It is built once and does not change.
-- A **container** is a running instance of an image. The runtime adds a thin writable layer on top of the image's layers, and every file the process writes lands there.
-
-- That writable layer belongs to that one container. Replace the container, for an upgrade, a restart on another host or a crash, and the layer is gone.
-- Run three containers from the same image and each has its own layer, invisible to the other two.
-
-Figure 1 shows where data can live.
+An image is the immutable template. A container adds an instance-specific writable layer. Treat that layer as disposable, mount or use external storage for durable data, and test replacement before go-live.
 
 ```mermaid
 flowchart TB
@@ -37,8 +28,6 @@ flowchart TB
 ```
 
 *Figure 1: One image, two containers. Each writable layer dies with its container. Volumes, object storage and databases live outside it.*
-
-- The rule that follows is short: the container's own file system is scratch space. Anything that must survive a deploy goes outside it.
 
 ## Non-root users and pinned dependencies
 

@@ -3,11 +3,7 @@
 
 ## Start with four yeses on a Monday
 
-- Hana, a Tilford Software forward deployed engineer, covered two customers, Wenlow Water and Craven Council.
-- On one Monday, four requests arrived: Wenlow's work orders had stopped reaching its field crews at 07:00; Craven's steering group expected a working pilot demonstration on Thursday, a date in the contract; Tilford's platform team wanted help reproducing a connector bug that affected four customers, all with a workaround; and sales wanted a tailored demonstration for a prospect on Wednesday.
-- Hana said yes to all four and worked on whichever was loudest that hour, and nobody heard about the trade-offs.
-- The incident ran into Tuesday, the sales demonstration was rushed, and Craven's sponsor learned at 08:30 on Thursday that the pilot was not ready. Every requester had assumed their work was in progress.
-- Call this **the silent queue**.
+Hana got four requests on a Monday across two customers and the platform team. A live incident, a contractual pilot date and a shared connector issue competed for the same time. Make the queue visible before saying yes.
 
 > **What you'll learn**
 >
@@ -18,8 +14,7 @@
 
 ## Rank by what delay costs
 
-- When demands collide, the order they arrived in tells you nothing. Ask what each day of waiting costs, whether the date is fixed, and whether someone else can do the work.
-- Cost of delay is the product-management name for the first question.
+Rank by customer impact, cost of delay, commitments and whether another owner can help. Reserve time for incident response. Revisit the order when evidence changes and show which commitment each new request displaces.
 
 | Demand | Cost of each day's delay | Fixed date? | Only you? | Decision |
 | --- | --- | --- | --- | --- |
@@ -29,8 +24,6 @@
 | Sales demonstration | One prospect meeting | Usually movable | No: the standard demonstration covers most of it | Hand to a solutions engineer or move the date |
 
 *Table 1: Four demands ranked by cost of delay. The incident comes first because harm grows every hour.*
-
-- The switcher compares the Monday as it happened with the same Monday ranked.
 
 <div class="learning-widget evidence-switcher" id="monday-switcher">
 <p class="widget-intro">The same four requests, handled two ways. Hana has about 30 working hours from Monday to Wednesday.</p>
@@ -43,7 +36,7 @@
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-- Ranking is your call within one engagement. When two customers compete for the same hours, it belongs to your manager. Bring the table and a recommendation, and let them decide. Inside one engagement, more requests than the team can build is a scope negotiation, taught in [negotiating scope and deadlines](/learn/fde-in-the-field/stakeholder-communication/negotiating-scope-and-deadlines).
+**Related lessons.** [negotiating scope and deadlines](/learn/fde-in-the-field/stakeholder-communication/negotiating-scope-and-deadlines).
 
 ## Make the queue visible
 

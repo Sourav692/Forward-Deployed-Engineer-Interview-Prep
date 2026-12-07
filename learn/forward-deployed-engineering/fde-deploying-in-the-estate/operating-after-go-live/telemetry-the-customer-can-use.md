@@ -17,12 +17,7 @@ tags: [observability, logging, tracing, dashboards, redaction]
 
 ## Start with the green dashboard over an empty warehouse
 
-- Pennick Logistics, a fulfilment company, takes about 2,500 orders an hour during the day.
-- An order API puts each order on a queue, and an allocation worker sends a pick list through an adapter to the warehouse system. At 10:40 one Tuesday the adapter's credential expired.
-- The worker caught the error, wrote it to a debug log nobody read and marked each message done, so the API kept returning 200, the queues stayed empty and CPU sat at 35%.
-- The operations dashboard said "updated 1 minute ago" over a reporting table whose load had stopped at 09:00.
-- At 12:00 a warehouse supervisor phoned Gwen, the forward deployed engineer, to ask why the pick lists had stopped: about 3,300 orders had been accepted and none had reached a warehouse.
-- Call this **the green dashboard over an empty warehouse**: every part reports healthy while the outcome the customer pays for has stopped.
+Pennick's order API returned 200 after the warehouse credential expired because a worker marked failed work complete. Trace accepted work to its end result and alert when those counts diverge.
 
 > **What you'll learn**
 >
@@ -34,7 +29,7 @@ tags: [observability, logging, tracing, dashboards, redaction]
 
 ## Three signals, three questions
 
-- Telemetry is the data a running system emits about itself. It comes in three kinds, and each answers a different question.
+Use metrics for frequency and trends, logs for events and context, and traces for a request across hops. Propagate an identifier through both HTTP and queues, and avoid customer payloads in telemetry unless explicitly approved.
 
 | Signal | Question it answers | Pennick example |
 | --- | --- | --- |
@@ -44,10 +39,7 @@ tags: [observability, logging, tracing, dashboards, redaction]
 
 *Table 1: Metrics count, logs describe, traces connect.*
 
-- Metrics are cheap to keep and good for alerts and trends, but they lose the individual case. Logs keep the detail and cost more to store and search.
-- A **trace** is a tree of timed steps, called spans, that share one trace ID. It shows the path of one request through several services.
-
-- In the field, the customer's engineers will use what you leave behind. Write logs as structured records with named fields, not free text. Use the customer's existing platform where you can, through an open standard such as OpenTelemetry, so their team can read your telemetry in tools they already know. The site's [logs, metrics and traces](../../../production-ai-engineering/production-ai/observability-and-diagnosis/logs-metrics-and-traces.md) lesson covers the signals in depth, and [standard tracing and customer-facing dashboards](../../../production-ai-engineering/production-ai/observability-and-diagnosis/standard-tracing-and-customer-facing-dashboards.md) covers exporting spans into the customer's tools.
+**Related lessons.** [standard tracing and customer-facing dashboards](../../../production-ai-engineering/production-ai/observability-and-diagnosis/standard-tracing-and-customer-facing-dashboards.md).
 
 ## Following one order across queues and workers
 

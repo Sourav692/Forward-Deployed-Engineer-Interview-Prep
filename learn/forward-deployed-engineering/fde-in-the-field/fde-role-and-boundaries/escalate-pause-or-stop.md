@@ -17,11 +17,7 @@ tags: [escalation, risk, dependencies, stopping an engagement]
 
 ## Start with the status report that stayed green
 
-- Ines, a forward deployed engineer, leads a team building a meter-fault predictor for Fenwick Energy, a utility. It depends on Fenwick's data platform team delivering a feed of hourly meter readings by week four.
-- In week four the feed is not ready.
-- Ines marks the project amber in her notes but green in the steering report, because the platform team promises it "next week", and the same promise comes in weeks five, six and seven.
-- In week nine the sponsor learns the predictor will miss the winter peak it was bought for, and asks why she was not told in week four, when she could still have moved the platform team's priorities.
-- Call this **the watermelon report**: green on the outside, red inside. Each week's optimism was small. Together they removed the sponsor's chance to act.
+Fenwick's meter-fault predictor depended on hourly readings by week four. The feed slipped, but the steering report stayed green while the team accepted repeated promises of “next week”. Report the missing dependency and its effect on the launch date while someone can still act.
 
 > **What you'll learn**
 >
@@ -32,16 +28,7 @@ tags: [escalation, risk, dependencies, stopping an engagement]
 
 ## Escalation is a request for a decision
 
-- To **escalate** is to take a problem to someone with the authority to decide what you cannot. It is not complaining and it is not blame.
-- The sponsor at Fenwick had authority the FDE lacked: she could reprioritise the platform team. An escalation in week four would have given her that choice.
-
-Escalate when any of these is true:
-
-- **A date the customer depends on is at risk**, and you cannot recover it with your own team.
-- **A dependency has slipped twice.** The second slip is a pattern, not bad luck.
-- **The agreed outcome no longer looks reachable**, for example because the pilot data shows the approach does not work.
-- **Someone asks you to do something outside your authority**, such as a production change without approval.
-- **A safety, security or legal concern** appears, whatever the schedule.
+Escalate with a decision, options, impact, owner and deadline. Ask the person with authority to reprioritise the dependency or change the commitment. Keep ownership of the customer outcome and track what happens after the decision.
 
 > **Pitfall:** Waiting until you have a solution before raising a problem. The person who can decide often has options you do not, and every week of waiting removes some.
 

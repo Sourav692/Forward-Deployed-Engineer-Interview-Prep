@@ -17,9 +17,7 @@ tags: [practice, interview, AI system design, extraction, agents, evaluation, pr
 
 ## How to use this practice
 
-- These questions ask you to design something: a prompt, a schema, a pipeline, an evaluation set or a recovery path. Answer aloud as if at a whiteboard, sketching the parts. Then compare with the outline.
-
-Every customer and figure below is fictional.
+Sketch the input, pipeline or decision requested in each question. Name the validation evidence and the fallback when a value or action is unsafe. Compare your design with the outline and answer the follow-up aloud.
 
 > **What you'll practise**
 >

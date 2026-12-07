@@ -3,11 +3,7 @@
 
 ## Start with the deadline shortcut
 
-- Jessop Engineering asked for a nightly import that matched customer order lines against its parts catalogue. Marta, the forward deployed engineer, had one week.
-- She wrote it in Python and tested it on 500 order lines, where it finished in about 6 seconds.
-- The first real night had 40,000 lines against 250,000 parts, and the job took about 8 minutes against a 5-minute timeout, so it failed every night.
-- The same week, the order form's TypeScript check accepted lower-case part codes that the Python import rejected: two copies of one rule had drifted apart.
-- Call both problems **the deadline shortcut**: code that passes on small samples and one happy path, and breaks on the customer's real data.
+Jessop's Python import handled 500 order lines but timed out on 40,000 against a catalogue of 250,000 parts. Measure the repeated lookup at production scale and keep the stack maintainable for the customer.
 
 > **What you'll learn**
 >
@@ -18,7 +14,7 @@
 
 ## When Python fits and when it does not
 
-- The first question is not which language you prefer. It is who will maintain the code after you leave. A tidy Go service is a liability for a team that only writes Python.
+Choose a language the receiving team can test, run and support. Profile runtime, memory and integration limits before changing stacks. Prefer a better data structure or database operation when it removes the actual bottleneck.
 
 | Situation | Usual fit | Why |
 | --- | --- | --- |
@@ -29,11 +25,6 @@
 | A CPU-bound hot loop at high volume | A compiled language, or Python calling vectorised libraries | Pure Python loops are slow for heavy arithmetic |
 
 *Table 1: Language fit by situation. The customer's ability to maintain the code outranks the rest.*
-
-- Python's limits are specific. Pure Python loops run much slower than compiled code for heavy arithmetic.
-- In the standard interpreter, the global interpreter lock (GIL) lets only one thread run Python code at a time, which limits CPU-bound threading. Neither matters for most field work, which waits on networks, databases and files. Both matter for a service that parses millions of records a minute.
-
-- When you choose a language the customer does not use, write down why, and agree it with whoever will own the code. Otherwise match their stack, even if you would write it faster in another.
 
 ## Data structures for parsing and transforming
 

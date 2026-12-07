@@ -3,11 +3,7 @@
 
 ## Start with the four-user load test
 
-- Kestrel Telecom, a mobile operator, runs an open-weight model on its own graphics processing units (GPUs) to summarise about 90,000 support chats a month into the customer record.
-- Ravi, the forward deployed engineer, load-tested it with four people clicking at once on short chats, and every summary came back in about 4 seconds.
-- At go-live, 60 agents summarised long chats in the same few minutes at the end of the evening shift.
-- The server held about half of them, the slowest summaries took 48 seconds, and agents went back to writing notes by hand.
-- The test had checked that the model worked, not how many requests one GPU could hold at once. Call this **the four-user load test**.
+Kestrel's four-user test returned short summaries in about four seconds. At launch 60 agents submitted long chats together and exposed the capacity limit. Test peak concurrency and the actual input and output lengths.
 
 > **What you'll learn**
 >
@@ -18,13 +14,7 @@
 
 ## Where GPU memory goes
 
-A model served on a GPU uses its memory in three parts:
-
-- **Weights.** The model's parameters. An 8-billion-parameter model stored at 16 bits per parameter needs 16 GB. This part is fixed.
-- **Working memory.** Space the server and the calculations need. A few GB, roughly fixed.
-- **The key-value (KV) cache.** For every token of every request in progress, the model keeps intermediate values so it does not recompute them. This part grows with the number of requests and with each request's length.
-
-The KV cache is what runs out. Its size per token depends on the model's shape: two values (key and value), times the number of layers, times the number of key-value heads, times the size of each head, times the bytes per number. For the illustrative model in Table 1, that is 2 × 32 × 8 × 128 × 2 bytes, or 128 KiB, about 0.13 MB per token.
+Budget GPU memory for weights, per-request KV cache and runtime overhead. Weight memory follows parameter count and precision. KV cache grows with tokens and active sequences. Measure queue age, tail latency and useful throughput at the burst.
 
 | Item | Value |
 | --- | --- |
@@ -38,9 +28,6 @@ The KV cache is what runs out. Its size per token depends on the model's shape: 
 
 *Table 1: An illustrative memory budget for one GPU serving an 8-billion-parameter model. Real figures depend on the model and the server.*
 
-- Divide the cache space by the size of one request. At Kestrel's longest chats, 12,000 tokens including instructions and output, about 33 requests fit at once. At the typical 4,000 tokens, about 99 fit.
-- Figure 1 shows the split.
-
 ```mermaid
 flowchart LR
   G["One GPU, 72 GB usable"] --> W["Weights: 16 GB, fixed"]
@@ -51,9 +38,6 @@ flowchart LR
 ```
 
 *Figure 1: Fixed weights and working memory come off the top. What is left holds the cache for requests in progress, and longer requests mean fewer at once.*
-
-- Modern inference servers, such as vLLM, allocate the cache in small blocks as each request grows. The PagedAttention paper that introduced this design shows it wastes far less memory than reserving the maximum length up front.
-- When the cache is full, the server queues new requests or pauses running ones. Either way, users wait. That is what Kestrel's agents saw at 18:00.
 
 ## What to change when memory runs out
 

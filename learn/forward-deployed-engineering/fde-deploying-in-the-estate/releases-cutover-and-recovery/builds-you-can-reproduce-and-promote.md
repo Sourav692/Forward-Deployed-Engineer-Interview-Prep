@@ -17,10 +17,7 @@ tags: [builds, release pipeline, infrastructure as code, approval gates, environ
 
 ## Start with the build nobody tested
 
-- Lanark Bank runs a document service that reads loan applicants' payslips and bank statements and extracts the figures its loan officers need.
-- Owain, the forward deployed engineer on the account, shipped a release that passed every test in staging on a Tuesday.
-- The bank's change board approved it on Wednesday, and on Thursday the pipeline deployed it to production, where about one upload in five failed to parse. Staging and production ran the same commit. They did not run the same build: the pipeline rebuilt the image for each environment, the dependency file allowed any minor version of the PDF library, and a new minor version shipped between Tuesday and Thursday.
-- The change board had approved one thing and the bank received another. Call this **the build nobody tested**: an artefact assembled after the tests ran, from inputs nobody pinned, carrying an approval it never earned.
+Lanark's staging build passed, but a separately generated production release failed on about one in five uploads. Promote the tested artefact and verify its digest before release.
 
 > **What you'll learn**
 >
@@ -32,8 +29,7 @@ tags: [builds, release pipeline, infrastructure as code, approval gates, environ
 
 ## What makes a build reproducible
 
-- A build is **reproducible** when the same source and the same declared inputs give the same artefact, byte for byte or close enough that any difference is explained. The commit is only one input.
-- Table 1 lists the others and how each drifts.
+Pin source, dependencies, build image, tools and declared inputs. Capture provenance and compare digests. Apply environment configuration separately when deploying the already tested artefact.
 
 | Input | How it drifts | How to pin it |
 | --- | --- | --- |
@@ -44,11 +40,6 @@ tags: [builds, release pipeline, infrastructure as code, approval gates, environ
 | Network fetches during the build | A download changes or disappears | Fetch through a controlled mirror, or vendor the files |
 
 *Table 1: Build inputs beyond the commit, and how to stop each one moving.*
-
-- Pinning also needs a record. **Provenance** is signed metadata that states what was built, from which commit, by which builder, with which inputs. Supply-chain frameworks such as SLSA describe levels of provenance.
-- For an FDE the field use is simple: when a customer's auditor asks "what is running in production and where did it come from?", you answer with the artefact's digest and its provenance record, not with a branch name.
-
-- Lanark's PDF library was a version range in the dependency file with no lockfile. A lockfile would have produced the tested version on Thursday too.
 
 ## Build once, promote the artefact
 

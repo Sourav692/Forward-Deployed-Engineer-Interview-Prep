@@ -3,13 +3,7 @@
 
 ## Start with the promotion case that described four good projects
 
-- Tom was a senior FDE at Dunholme Systems, an AI platform company. In two years he led four engagements, including Sedbergh Health and Wigton Ports. Every sponsor renewed, and two asked for him again by name.
-- His manager put him forward for staff, and the committee turned the case down: "Strong delivery. All the impact we can find sits inside engagements Tom led.
-- We could not find evidence of scope beyond them." Tom had done more than that.
-- He had written the release rollback checklist other teams copied, and he had spent a month helping a struggling team at a third customer.
-- None of it was in the case, because none of it was written down, and nobody on the committee had seen it.
-
-- Call this **the excellent-delivery plateau**: a record of strong engagements that proves you are a very good senior FDE, and nothing more.
+Tom led four successful engagements, but the promotion committee could only find impact inside the projects he owned. Build evidence that other teams can deliver differently because of a capability or decision you led.
 
 > **What you'll learn**
 >
@@ -20,14 +14,7 @@
 
 ## What a staff case has to show
 
-The [beyond one engagement](/learn/fde-in-the-field/staff-fde-leadership/beyond-one-engagement) lesson sets out the staff bar: problems that cross engagements, solved so the fix lasts. A promotion committee looks for evidence of that bar, usually from people who were not in the room when the work happened. It needs to see:
-
-- **Scope.** Work whose effect reached several deployments, teams or the product.
-- **Durable impact.** Changes that kept working after you moved on: a standard, a platform capability, a process.
-- **Influence without authority.** Other teams, product or leadership changed course because of your evidence.
-- **Others' growth.** Engineers who now lead work you once did.
-
-Figure 1 shows how one piece of field work grows into staff-scope impact.
+Show the recurring problem, the teams affected, what you changed, who adopted it and the result. Use evidence of sustained impact and name your contribution alongside the people who helped.
 
 ```mermaid
 flowchart LR
@@ -40,6 +27,8 @@ flowchart LR
 *Figure 1: The path from senior to staff scope. Tom stopped after the third box, and never wrote down that he had reached it.*
 
 > **Key distinction:** Staff is not a reward for years or for a run of good engagements. It is a description of the scope you already work at, with evidence.
+
+**Related lessons.** [beyond one engagement](/learn/fde-in-the-field/staff-fde-leadership/beyond-one-engagement).
 
 ## Choosing work with staff scope
 

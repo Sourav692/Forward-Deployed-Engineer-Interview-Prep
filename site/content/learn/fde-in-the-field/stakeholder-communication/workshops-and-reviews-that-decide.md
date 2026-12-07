@@ -3,9 +3,7 @@
 
 ## Start with forty sticky notes
 
-- Saltcote Housing, from the [previous lesson](/learn/fde-in-the-field/stakeholder-communication/one-design-three-audiences), needed to agree how planners would work with its new repairs triage assistant. Ruth, the FDE lead, booked a two-hour workshop with twelve people from repairs, tenant services, IT and finance, and the invitation said only "Workshop: triage workflow. Let's discuss." Nobody had read anything beforehand, because nothing had been sent, so the first hour went on explaining the assistant and the second produced forty sticky notes of concerns, ideas and questions. The meeting ended with a request for a follow-up workshop, which revisited half the same notes. Three weeks after the first invitation nothing had been decided, and the build team was waiting.
-
-- Call this **the sticky-note harvest**: a meeting that collects opinions well and decides nothing.
+Twelve people joined a two-hour Saltcote workshop with no pre-reading or decision request. The group spent its time understanding the workflow. Send a concrete proposal and ask for a named decision before booking the review.
 
 > **What you'll learn**
 >
@@ -14,18 +12,11 @@
 > - Run a session that sorts objections and ends with decisions.
 > - Handle a review that drifts into implementation preferences.
 
+**Related lessons.** [previous lesson](/learn/fde-in-the-field/stakeholder-communication/one-design-three-audiences).
+
 ## Name the decision before you book the room
 
-- Every meeting has one of three purposes. It **informs** people of something already decided, it **consults** them to gather views, or it **decides**.
-- The sticky-note harvest was booked as a decision meeting and run as a consultation. Nobody knew which it was, so nobody felt able to decide.
-
-Before booking a decision meeting, write each decision as a closed question with options. For Saltcote:
-
-1. For the first three months, does a planner approve every job, or only drafts below a confidence level?
-2. Which repair types are kept away from the assistant at launch?
-3. Who owns the list of emergency words that send a report straight to a planner?
-
-Each question names one **approver**, the single person whose decision it is. Atlassian's DACI framework names the roles: a driver who runs the process, one approver, contributors who give input and people who are informed. One approver matters. With two, a question can sit between them for weeks.
+Say whether the meeting informs, consults or decides. For a decision, invite the owner and required reviewers, send the options and trade-offs, and record the result, owner and revisit trigger.
 
 > **Key distinction:** A topic ("the triage workflow") invites discussion. A question with options and an approver ("planners approve every job: yes or no, decided by the head of repairs") invites a decision.
 

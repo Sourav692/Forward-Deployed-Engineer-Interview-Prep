@@ -3,11 +3,7 @@
 
 ## Start with the minor change that moved the money
 
-- Glaisdale Payroll runs payroll for small employers, and about 40 accounting partners build against its API: each payday they read every payslip and post the wages to their clients' ledgers.
-- Ines, the forward deployed engineer embedded in Glaisdale's platform team, changed one field, `net_pay`, from take-home pay in pounds, such as `1842.50`, to whole pence, `184250`, to avoid rounding errors.
-- The schema still said "number", the release was marked minor, and the changelog had one line about it.
-- On the next payday one partner's import read `184250` as pounds and posted wages a hundred times too large to the ledgers of 60 employers, whose accountants spent two days reversing entries.
-- Glaisdale's support team learned of it from an angry email, not from a test. Nothing in the shape of the API had changed; its meaning had. Call this **the minor change that moved the money**.
+Glaisdale changed net pay from pounds to pence without changing the field name. Partner ledgers broke even though the schema still accepted the value. Units and behaviour are part of the contract.
 
 > **What you'll learn**
 >
@@ -19,15 +15,9 @@
 
 ## The contract is a promise
 
-A partner builds against your API once and then depends on it for years. They cannot see your code or your plans. What they rely on is the contract, and it has three parts.
+Document semantics, examples, auth, errors, retry behaviour and limits. Add consumer contract tests for values that can keep their type while changing meaning. Give partners a supported migration window for incompatible changes.
 
-- **Documentation.** A reference for every endpoint and field, with types, units, allowed values and examples. An error catalogue that says which errors are worth retrying. The rate limits. A changelog that says what changed and whether it can break anything.
-- **Stability.** A written statement of what will not change without a new version. It should cover more than field names and types. Units, meaning, defaults, sort order, error codes and limits are all things partners' code depends on.
-- **A deprecation window.** A published minimum time between announcing that something will be removed and removing it. Partners plan their work around it.
-
-Typed request and response schemas make the shape of the contract checkable. [Define the API contract with typed schemas](/learn/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas) teaches that inside one service. A partner contract adds what a schema cannot express: what a field means, and how long that meaning lasts.
-
-- Glaisdale's schema said `net_pay` was a number. Its documentation said "net pay". Neither said "in pounds, to two decimal places", so a change of unit looked safe to Ines and broke the partner.
+**Related lessons.** [Define the API contract with typed schemas](/learn/engineering-foundations/apis-and-backend/define-the-api-contract-with-typed-schemas).
 
 ## Additive change by default
 

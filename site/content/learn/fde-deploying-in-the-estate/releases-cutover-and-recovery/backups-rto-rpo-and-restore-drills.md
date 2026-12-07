@@ -3,12 +3,7 @@
 
 ## Start with the backup that was not a restore
 
-- Lanark Bank's recovery policy gives its loan document service a four-hour recovery target, and the service's database backups had reported success every night for 14 months.
-- The first restore drill, run by Owain, the forward deployed engineer, started at 09:00 in a clean recovery account, and the database came back by 10:00. Then the problems queued up.
-- The database was encrypted with a key held in the production account's key management service, and the recovery account had no permission to use it.
-- Uploaded documents lived in object storage that no backup covered, the configuration and secret references existed only in the production deploy settings, and the search index had no rebuild procedure.
-- The service answered its first request at 04:00 the next morning, 19 hours after the start. Every backup had worked, and the restore had not.
-- Call this **the backup that was not a restore**: copies of the data with nothing else a recovery needs, never tested end to end.
+Lanark had 14 months of successful backup reports. Its first restore drill exposed dependencies outside the database copy, including key access in the recovery environment. Time recovery through usable customer service.
 
 > **What you'll learn**
 >
@@ -20,12 +15,7 @@
 
 ## RTO and RPO
 
-Two numbers define what recovery must achieve:
-
-- **Recovery time objective** (RTO): the longest the service may be down after a disaster, measured until users can work again.
-- **Recovery point objective** (RPO): the most data, measured in time, the business accepts losing. An RPO of 15 minutes means a restore may lose at most the last 15 minutes of changes.
-
-The business sets these, per process, because they trade money against harm. Lanark's loan service has an RTO of 4 hours and an RPO of 15 minutes. Its internal reporting has 24 hours for both. Your job is to say what each target costs, design to meet it and prove the design works. Lower numbers cost more: shorter RPOs need continuous copying, and shorter RTOs need standby capacity that sits idle.
+RTO is the acceptable recovery duration. RPO is the acceptable loss window. Test both by restoring the data, infrastructure, keys and permissions to a clean environment and confirming the latest usable state.
 
 ## Choosing a recovery design
 

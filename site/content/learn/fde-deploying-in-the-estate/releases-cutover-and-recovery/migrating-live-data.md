@@ -3,11 +3,7 @@
 
 ## Start with the parallel run that did the work twice
 
-- Thornbury Freight is replacing its 15-year-old booking system with a new one built by Bisi's team; Bisi is the forward deployed engineer.
-- To gain confidence, the plan was a one-week parallel run: every booking went into both systems, and a nightly script compared their records. Both systems were fully live, and each sent collection requests to Thornbury's subcontracted hauliers and a confirmation email to the customer.
-- By noon on the first day, 340 collections had been requested twice. Two hauliers sent lorries to the same warehouse for the same pallets, and customers received two confirmations with different reference numbers.
-- The run was stopped and the hauliers were paid for the wasted trips. The data comparison had been designed with care, and the side effects had not been designed at all.
-- Call this **the parallel run that did the work twice**: a test that runs the new system for real, in a world where only one system is allowed to act.
+Thornbury ran both booking systems live during a comparison and duplicated collection requests and emails. Keep one system authoritative for external effects during parallel validation.
 
 > **What you'll learn**
 >
@@ -18,12 +14,7 @@
 
 ## Copying data that keeps changing
 
-A database that takes bookings all day cannot be frozen for the hours a full copy takes. The usual pattern has two parts:
-
-1. **A bulk copy** of every row as of a known point in the source's transaction log.
-2. **Change data capture** (CDC) from that same point onwards. CDC reads the source database's log of committed changes, such as PostgreSQL's write-ahead log, and turns each insert, update and delete into an event. Tools such as Debezium do this. A consumer applies the events to the target.
-
-Figure 1 shows the flow.
+Bulk copy a stable snapshot and then replay changes past its watermark. Catch up to an agreed lag, reconcile values and versions, then transfer write ownership. Keep shadow traffic from emitting real side effects.
 
 ```mermaid
 flowchart LR
@@ -38,19 +29,11 @@ flowchart LR
 
 *Figure 1: The bulk copy and the change stream start at the same log position, so no change falls between them. Reconciliation reads both sides.*
 
-The details that decide whether it works:
-
-- **Start position.** The bulk copy and the change stream must share one log position. A gap loses changes. An overlap is fine only if applying is idempotent.
-- **Idempotent apply.** Applying the same event twice must give the same result. Upsert by primary key and carry the source's log position. An older event must never overwrite a newer row.
-- **Deletes.** CDC emits deletes as their own events. A consumer that only handles inserts and updates leaves deleted bookings alive in the target.
-- **Lag.** Measure the time between a commit on the source and its arrival on the target. At cutover you wait for lag to reach zero. Its size decides the length of the write freeze.
-- **Schema changes.** A column added to the source mid-migration must reach the transform, or the stream fails or drops the field.
-
-Change capture is one of four ways to catch changes in a source. [Recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs) compares them, and its rule that a checkpoint moves only after the target commits applies to the apply step here. Re-running history inside a live pipeline, without moving the system, is [backfills while live](/learn/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live).
+**Related lessons.** [Recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs), [backfills while live](/learn/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live).
 
 ## Reconciliation beyond row counts
 
-**Reconciliation** proves the target matches the source. Row counts are the first check and the weakest. Thornbury's migration of 1,204,310 bookings is used below to show what each level catches. The switcher shows three checks run against the same copy.
+Reconcile Thornbury's 1,204,310 bookings in layers. Start with counts by partition, compare checksums of stable fields, then verify business invariants and a sample of real bookings. Resolve discrepancies before moving write ownership.
 
 <div class="learning-widget evidence-switcher" id="reconcile-switcher">
 <p class="widget-intro">The same migrated copy of 1,204,310 bookings, checked three ways. Each check reads both databases.</p>
@@ -64,10 +47,6 @@ Change capture is one of four ways to catch changes in a source. [Recoverable da
 <section id="totals-result" class="mode-panel" data-announcement="Business totals selected. 57 open bookings missing from the new system's workload."><h4>Business totals</h4><ul><li>Compare what the business runs on: open collections per depot for the next seven days, and chargeable weight per customer per month.</li><li>Old: 8,412 open collections. New: 8,355.</li><li>The 57 missing are bookings on hold, which the mapping turned into cancelled. Their fields matched the transform's rule exactly.</li></ul><p>Result: a mapping fault that checksums cannot see, because both sides agreed with a wrong rule.</p></section>
 <p class="switch-status" aria-live="polite"></p>
 </div>
-
-- Run all three, at increasing cost. Counts run every few minutes during the copy. Checksums run per partition, such as per day. A mismatch then narrows quickly to a few rows.
-- Business totals need someone from the business to name the figures they would notice first, and they catch errors where the migration did exactly what it was told.
-- Agree in advance what difference is acceptable, such as zero for open bookings and a listed set of known legacy errors, so reconciliation ends in a decision.
 
 ## Shadow traffic
 

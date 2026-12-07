@@ -17,11 +17,7 @@ tags: [air gap, disconnected install, offline bundle, artefact verification, hyb
 
 ## Start with the phone-home install
 
-- Zennor Energy, a fictional electricity distributor, wanted a fault-report assistant inside its operations network, which has no route to the internet by design.
-- Callum, the vendor's forward deployed engineer, got a two-hour escorted window on a Saturday morning at a workstation inside that network. The installer tried to pull container images from a public registry and failed.
-- Callum's USB drive of images had not been scanned, so the security officer took it away.
-- The images he could load started, then tried to install Python packages and to check the licence with the vendor's server, and both calls hung until they timed out.
-- When the two hours ended nothing was running, and the next window was three weeks away. Every step assumed a network the customer had said, in writing, did not exist. Call this **the phone-home install**.
+Zennor's operations network had no internet route. An installer expected a public registry, and the delivery team had only a two-hour escorted window. Rehearse installation using the approved bundle and the same network constraints.
 
 > **What you'll learn**
 >
@@ -33,7 +29,7 @@ tags: [air gap, disconnected install, offline bundle, artefact verification, hyb
 
 ## Three kinds of limited network
 
-"No internet" covers several situations. Ask which one you face, because each changes the design.
+Determine whether the environment is fully disconnected, permits controlled outbound access, or uses a split local and hosted installation. List every dependency and its allowed path. Package what must run locally and prove installation and rollback offline.
 
 | Site type | What it allows | Typical example | What changes for you |
 | --- | --- | --- | --- |
@@ -43,24 +39,9 @@ tags: [air gap, disconnected install, offline bundle, artefact verification, hyb
 
 *Table 1: Three kinds of limited network. Ask which one before writing the install plan.*
 
-- Zennor's operations network is the first kind. Its corporate network is the second kind, and its plan to send summaries to a cloud dashboard would make the whole system the third kind.
-- One customer can present all three.
-
 ## Package everything the install needs
 
-A disconnected install works only if the bundle contains everything. List every place the system reaches outside itself, then remove each one or bring it inside:
-
-- **Container images.** Export them, including base images, and load them into a registry inside the customer's network.
-- **Language packages.** Install them at build time, never at startup. A container that runs a package install when it starts has a network dependency.
-- **Models and data.** Model weights, tokenisers and reference data go into the bundle or a separate data package.
-- **Licences and telemetry.** Offline licence files, and telemetry that is off or written locally.
-- **Time and certificates.** An internal time server and the customer's certificate authority, because public ones are unreachable.
-
-Test the bundle where it will run: a build environment with the network cable pulled, or a cloud network with no outbound route. Every hidden call fails there instead of on the customer's Saturday.
-
-**Verify before you run.** Files that crossed an air gap need proof that they are what you built. Ship a checksum list signed with your key, and image signatures that can be checked offline. Tools such as Sigstore's cosign can verify a signature against a public key with no network access. Supply-chain frameworks such as Supply-chain Levels for Software Artifacts (SLSA) describe provenance: a signed record of how and from what source each artefact was built. The customer's security team checks the signatures before anything enters the internal registry.
-
-Figure 1 shows the whole path.
+Inventory images, packages, models, configuration, licences, certificates and operating tools. Package pinned versions, checksums and signatures for approved transfer. Rehearse installation, backup and rollback on a network as restricted as the customer's.
 
 ```mermaid
 flowchart LR

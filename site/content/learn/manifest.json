@@ -6845,9 +6845,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/what-an-fde-owns.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/fde-in-the-field/fde-role-and-boundaries/what-an-fde-owns",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "the-role-across-companies",
@@ -6857,9 +6857,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/the-role-across-companies.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-in-the-field/fde-role-and-boundaries/the-role-across-companies",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "where-the-role-ends",
@@ -6869,9 +6869,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/where-the-role-ends.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-in-the-field/fde-role-and-boundaries/where-the-role-ends",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "judgement-under-uncertainty",
@@ -6881,9 +6881,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/judgement-under-uncertainty.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-in-the-field/fde-role-and-boundaries/judgement-under-uncertainty",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "escalate-pause-or-stop",
@@ -6893,9 +6893,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/escalate-pause-or-stop.md",
-      "estMinutes": 10,
+      "estMinutes": 8,
       "href": "/learn/fde-in-the-field/fde-role-and-boundaries/escalate-pause-or-stop",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-the-role-questions",
@@ -6907,7 +6907,7 @@
       "source": "learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/practise-the-role-questions.md",
       "estMinutes": 7,
       "href": "/learn/fde-in-the-field/fde-role-and-boundaries/practise-the-role-questions",
-      "updated": "2026-11-21"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-fde-role-and-boundaries-decomposition",
@@ -6917,9 +6917,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/fde-role-and-boundaries/practise-fde-role-and-boundaries-decomposition.md",
-      "estMinutes": 6,
+      "estMinutes": 5,
       "href": "/learn/fde-in-the-field/fde-role-and-boundaries/practise-fde-role-and-boundaries-decomposition",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "reusable-need-or-one-off",
@@ -6929,9 +6929,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/field-to-product/reusable-need-or-one-off.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-in-the-field/field-to-product/reusable-need-or-one-off",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "configure-template-or-custom",
@@ -6941,9 +6941,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/field-to-product/configure-template-or-custom.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/fde-in-the-field/field-to-product/configure-template-or-custom",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "capacity-and-cross-team-delivery",
@@ -6953,9 +6953,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/field-to-product/capacity-and-cross-team-delivery.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-in-the-field/field-to-product/capacity-and-cross-team-delivery",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-field-to-product",
@@ -6967,7 +6967,7 @@
       "source": "learn/forward-deployed-engineering/fde-in-the-field/field-to-product/practise-field-to-product.md",
       "estMinutes": 8,
       "href": "/learn/fde-in-the-field/field-to-product/practise-field-to-product",
-      "updated": "2026-11-21"
+      "updated": "2026-12-07"
     },
     {
       "slug": "beyond-one-engagement",
@@ -6977,9 +6977,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/staff-fde-leadership/beyond-one-engagement.md",
-      "estMinutes": 13,
+      "estMinutes": 10,
       "href": "/learn/fde-in-the-field/staff-fde-leadership/beyond-one-engagement",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "growing-other-fdes",
@@ -6989,9 +6989,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/staff-fde-leadership/growing-other-fdes.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-in-the-field/staff-fde-leadership/growing-other-fdes",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "platform-investment-from-field-evidence",
@@ -7001,9 +7001,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/staff-fde-leadership/platform-investment-from-field-evidence.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-in-the-field/staff-fde-leadership/platform-investment-from-field-evidence",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "career-growth-from-fde-to-staff",
@@ -7013,9 +7013,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/staff-fde-leadership/career-growth-from-fde-to-staff.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-in-the-field/staff-fde-leadership/career-growth-from-fde-to-staff",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-staff-questions",
@@ -7027,7 +7027,7 @@
       "source": "learn/forward-deployed-engineering/fde-in-the-field/staff-fde-leadership/practise-staff-questions.md",
       "estMinutes": 9,
       "href": "/learn/fde-in-the-field/staff-fde-leadership/practise-staff-questions",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "one-design-three-audiences",
@@ -7037,9 +7037,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/one-design-three-audiences.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-in-the-field/stakeholder-communication/one-design-three-audiences",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "workshops-and-reviews-that-decide",
@@ -7049,9 +7049,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/workshops-and-reviews-that-decide.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/fde-in-the-field/stakeholder-communication/workshops-and-reviews-that-decide",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "demos-that-tell-the-truth",
@@ -7061,9 +7061,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/demos-that-tell-the-truth.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-in-the-field/stakeholder-communication/demos-that-tell-the-truth",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "updates-decision-notes-and-bad-news",
@@ -7073,9 +7073,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/updates-decision-notes-and-bad-news.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/fde-in-the-field/stakeholder-communication/updates-decision-notes-and-bad-news",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "negotiating-scope-and-deadlines",
@@ -7085,9 +7085,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/negotiating-scope-and-deadlines.md",
-      "estMinutes": 13,
+      "estMinutes": 12,
       "href": "/learn/fde-in-the-field/stakeholder-communication/negotiating-scope-and-deadlines",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-stakeholder-communication",
@@ -7099,7 +7099,7 @@
       "source": "learn/forward-deployed-engineering/fde-in-the-field/stakeholder-communication/practise-stakeholder-communication.md",
       "estMinutes": 10,
       "href": "/learn/fde-in-the-field/stakeholder-communication/practise-stakeholder-communication",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "the-discovery-conversation",
@@ -7685,9 +7685,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/etl-elt-batch-or-stream.md",
-      "estMinutes": 9,
+      "estMinutes": 8,
       "href": "/learn/fde-building-in-the-estate/customer-data-pipelines/etl-elt-batch-or-stream",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "incremental-loads-and-watermarks",
@@ -7697,9 +7697,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/incremental-loads-and-watermarks.md",
-      "estMinutes": 10,
+      "estMinutes": 8,
       "href": "/learn/fde-building-in-the-estate/customer-data-pipelines/incremental-loads-and-watermarks",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "duplicates-and-entity-resolution",
@@ -7709,9 +7709,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/duplicates-and-entity-resolution.md",
-      "estMinutes": 9,
+      "estMinutes": 8,
       "href": "/learn/fde-building-in-the-estate/customer-data-pipelines/duplicates-and-entity-resolution",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "schema-drift-and-late-data",
@@ -7723,7 +7723,7 @@
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/schema-drift-and-late-data.md",
       "estMinutes": 9,
       "href": "/learn/fde-building-in-the-estate/customer-data-pipelines/schema-drift-and-late-data",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "backfills-while-live",
@@ -7733,9 +7733,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live.md",
-      "estMinutes": 10,
+      "estMinutes": 8,
       "href": "/learn/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-customer-data-pipelines",
@@ -7747,7 +7747,7 @@
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/customer-data-pipelines/practise-customer-data-pipelines.md",
       "estMinutes": 5,
       "href": "/learn/fde-building-in-the-estate/customer-data-pipelines/practise-customer-data-pipelines",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "rules-ml-or-an-llm",
@@ -7757,9 +7757,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/rules-ml-or-an-llm.md",
-      "estMinutes": 13,
+      "estMinutes": 12,
       "href": "/learn/fde-building-in-the-estate/choosing-the-ai-approach/rules-ml-or-an-llm",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "picking-a-model-for-a-customer",
@@ -7769,9 +7769,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/picking-a-model-for-a-customer.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-building-in-the-estate/choosing-the-ai-approach/picking-a-model-for-a-customer",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "hosted-or-open-weight",
@@ -7781,9 +7781,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/hosted-or-open-weight.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-building-in-the-estate/choosing-the-ai-approach/hosted-or-open-weight",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "self-hosted-inference-capacity",
@@ -7793,9 +7793,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/self-hosted-inference-capacity.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/fde-building-in-the-estate/choosing-the-ai-approach/self-hosted-inference-capacity",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "prompting-rag-or-fine-tuning",
@@ -7805,9 +7805,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/prompting-rag-or-fine-tuning.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-building-in-the-estate/choosing-the-ai-approach/prompting-rag-or-fine-tuning",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "workflow-or-agent",
@@ -7819,7 +7819,7 @@
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/workflow-or-agent.md",
       "estMinutes": 11,
       "href": "/learn/fde-building-in-the-estate/choosing-the-ai-approach/workflow-or-agent",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-choosing-the-approach",
@@ -7829,9 +7829,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/choosing-the-ai-approach/practise-choosing-the-approach.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-building-in-the-estate/choosing-the-ai-approach/practise-choosing-the-approach",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "inputs-as-they-really-arrive",
@@ -7841,9 +7841,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/inputs-as-they-really-arrive.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/inputs-as-they-really-arrive",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "extraction-you-can-trust",
@@ -7853,9 +7853,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/extraction-you-can-trust.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/extraction-you-can-trust",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "permissions-deletions-and-citations",
@@ -7865,9 +7865,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/permissions-deletions-and-citations.md",
-      "estMinutes": 10,
+      "estMinutes": 8,
       "href": "/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/permissions-deletions-and-citations",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "agents-that-touch-business-systems",
@@ -7877,9 +7877,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "evaluating-on-the-customers-work",
@@ -7889,9 +7889,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/evaluating-on-the-customers-work.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/evaluating-on-the-customers-work",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "untrusted-content-in-customer-data",
@@ -7901,9 +7901,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/untrusted-content-in-customer-data.md",
-      "estMinutes": 10,
+      "estMinutes": 8,
       "href": "/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/untrusted-content-in-customer-data",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "voice-and-multimodal-in-operations",
@@ -7913,9 +7913,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/voice-and-multimodal-in-operations.md",
-      "estMinutes": 9,
+      "estMinutes": 8,
       "href": "/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/voice-and-multimodal-in-operations",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-ai-delivery",
@@ -7927,7 +7927,7 @@
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/practise-ai-delivery.md",
       "estMinutes": 12,
       "href": "/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/practise-ai-delivery",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-ai-engineering-in-the-field-1",
@@ -7939,7 +7939,7 @@
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/ai-delivery-in-customer-estates/practise-ai-engineering-in-the-field-1.md",
       "estMinutes": 22,
       "href": "/learn/fde-building-in-the-estate/ai-delivery-in-customer-estates/practise-ai-engineering-in-the-field-1",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "reading-an-unfamiliar-codebase",
@@ -7949,9 +7949,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/reading-an-unfamiliar-codebase.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-building-in-the-estate/working-in-customer-code/reading-an-unfamiliar-codebase",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "choosing-the-language-and-keeping-code-maintainable",
@@ -7961,9 +7961,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/choosing-the-language-and-keeping-code-maintainable.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-building-in-the-estate/working-in-customer-code/choosing-the-language-and-keeping-code-maintainable",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "reproduce-isolate-fix",
@@ -7973,9 +7973,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/reproduce-isolate-fix.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-building-in-the-estate/working-in-customer-code/reproduce-isolate-fix",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "data-handling-for-real-exports",
@@ -7985,9 +7985,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/data-handling-for-real-exports.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/fde-building-in-the-estate/working-in-customer-code/data-handling-for-real-exports",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "concurrency-without-surprises",
@@ -7997,9 +7997,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/concurrency-without-surprises.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/fde-building-in-the-estate/working-in-customer-code/concurrency-without-surprises",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "reviewing-ai-generated-changes",
@@ -8009,9 +8009,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/reviewing-ai-generated-changes.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-building-in-the-estate/working-in-customer-code/reviewing-ai-generated-changes",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-customer-code",
@@ -8023,7 +8023,7 @@
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/working-in-customer-code/practise-customer-code.md",
       "estMinutes": 8,
       "href": "/learn/fde-building-in-the-estate/working-in-customer-code/practise-customer-code",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "screens-built-around-decisions",
@@ -8033,9 +8033,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/screens-built-around-decisions.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-building-in-the-estate/building-for-operators/screens-built-around-decisions",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "honest-async-ux",
@@ -8045,9 +8045,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/honest-async-ux.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-building-in-the-estate/building-for-operators/honest-async-ux",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "human-review-and-approval",
@@ -8057,9 +8057,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/human-review-and-approval.md",
-      "estMinutes": 10,
+      "estMinutes": 8,
       "href": "/learn/fde-building-in-the-estate/building-for-operators/human-review-and-approval",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "testing-what-the-customer-will-break",
@@ -8069,9 +8069,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/testing-what-the-customer-will-break.md",
-      "estMinutes": 13,
+      "estMinutes": 12,
       "href": "/learn/fde-building-in-the-estate/building-for-operators/testing-what-the-customer-will-break",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "acceptance-with-the-customer",
@@ -8081,9 +8081,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/acceptance-with-the-customer.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-building-in-the-estate/building-for-operators/acceptance-with-the-customer",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-building-for-operators",
@@ -8095,7 +8095,7 @@
       "source": "learn/forward-deployed-engineering/fde-building-in-the-estate/building-for-operators/practise-building-for-operators.md",
       "estMinutes": 8,
       "href": "/learn/fde-building-in-the-estate/building-for-operators/practise-building-for-operators",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "crm-erp-and-ticketing-systems",
@@ -8105,9 +8105,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/crm-erp-and-ticketing-systems.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/enterprise-integration/connecting-enterprise-systems/crm-erp-and-ticketing-systems",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "authenticating-as-whom",
@@ -8117,9 +8117,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/authenticating-as-whom.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/enterprise-integration/connecting-enterprise-systems/authenticating-as-whom",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "legacy-feeds-soap-sftp-and-csv",
@@ -8129,9 +8129,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/legacy-feeds-soap-sftp-and-csv.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/enterprise-integration/connecting-enterprise-systems/legacy-feeds-soap-sftp-and-csv",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "rate-limits-backlogs-and-two-way-sync",
@@ -8141,9 +8141,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-connecting-enterprise-systems",
@@ -8155,7 +8155,7 @@
       "source": "learn/forward-deployed-engineering/enterprise-integration/connecting-enterprise-systems/practise-connecting-enterprise-systems.md",
       "estMinutes": 8,
       "href": "/learn/enterprise-integration/connecting-enterprise-systems/practise-connecting-enterprise-systems",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "designing-a-retailer-marketplace-integration",
@@ -8165,9 +8165,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/enterprise-integration/a-worked-partner-integration/designing-a-retailer-marketplace-integration.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/enterprise-integration/a-worked-partner-integration/designing-a-retailer-marketplace-integration",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "the-integration-design-interview",
@@ -8177,9 +8177,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/enterprise-integration/a-worked-partner-integration/the-integration-design-interview.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/enterprise-integration/a-worked-partner-integration/the-integration-design-interview",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "the-webhook-receiver",
@@ -8189,9 +8189,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/enterprise-integration/receiving-webhooks-safely/the-webhook-receiver.md",
-      "estMinutes": 14,
+      "estMinutes": 13,
       "href": "/learn/enterprise-integration/receiving-webhooks-safely/the-webhook-receiver",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-receiving-webhooks",
@@ -8203,7 +8203,7 @@
       "source": "learn/forward-deployed-engineering/enterprise-integration/receiving-webhooks-safely/practise-receiving-webhooks.md",
       "estMinutes": 8,
       "href": "/learn/enterprise-integration/receiving-webhooks-safely/practise-receiving-webhooks",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "an-api-partners-build-against",
@@ -8213,9 +8213,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/enterprise-integration/partner-apis-and-bulk-transfer/an-api-partners-build-against.md",
-      "estMinutes": 13,
+      "estMinutes": 12,
       "href": "/learn/enterprise-integration/partner-apis-and-bulk-transfer/an-api-partners-build-against",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "moving-large-datasets",
@@ -8225,9 +8225,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/enterprise-integration/partner-apis-and-bulk-transfer/moving-large-datasets.md",
-      "estMinutes": 14,
+      "estMinutes": 12,
       "href": "/learn/enterprise-integration/partner-apis-and-bulk-transfer/moving-large-datasets",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-partner-apis-and-bulk-transfer",
@@ -8239,7 +8239,7 @@
       "source": "learn/forward-deployed-engineering/enterprise-integration/partner-apis-and-bulk-transfer/practise-partner-apis-and-bulk-transfer.md",
       "estMinutes": 8,
       "href": "/learn/enterprise-integration/partner-apis-and-bulk-transfer/practise-partner-apis-and-bulk-transfer",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "owners-before-boxes",
@@ -8249,9 +8249,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/enterprise-integration/framing-an-integration/owners-before-boxes.md",
-      "estMinutes": 14,
+      "estMinutes": 12,
       "href": "/learn/enterprise-integration/framing-an-integration/owners-before-boxes",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "choosing-the-transport",
@@ -8261,9 +8261,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/enterprise-integration/framing-an-integration/choosing-the-transport.md",
-      "estMinutes": 13,
+      "estMinutes": 12,
       "href": "/learn/enterprise-integration/framing-an-integration/choosing-the-transport",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-framing-an-integration",
@@ -8275,7 +8275,7 @@
       "source": "learn/forward-deployed-engineering/enterprise-integration/framing-an-integration/practise-framing-an-integration.md",
       "estMinutes": 8,
       "href": "/learn/enterprise-integration/framing-an-integration/practise-framing-an-integration",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "saas-customer-cloud-or-on-prem",
@@ -8285,9 +8285,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/saas-customer-cloud-or-on-prem.md",
-      "estMinutes": 13,
+      "estMinutes": 12,
       "href": "/learn/fde-deploying-in-the-estate/deployment-models-and-environments/saas-customer-cloud-or-on-prem",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "tenancy-and-isolation",
@@ -8297,9 +8297,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/tenancy-and-isolation.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/fde-deploying-in-the-estate/deployment-models-and-environments/tenancy-and-isolation",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "disconnected-and-hybrid-installs",
@@ -8309,9 +8309,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/disconnected-and-hybrid-installs.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/fde-deploying-in-the-estate/deployment-models-and-environments/disconnected-and-hybrid-installs",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "linux-processes-permissions-and-limits",
@@ -8321,9 +8321,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/linux-processes-permissions-and-limits.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-deploying-in-the-estate/deployment-models-and-environments/linux-processes-permissions-and-limits",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "containers-and-persistent-data",
@@ -8333,9 +8333,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/containers-and-persistent-data.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-deploying-in-the-estate/deployment-models-and-environments/containers-and-persistent-data",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "config-compute-and-kubernetes-choices",
@@ -8345,9 +8345,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-deployment-models",
@@ -8359,7 +8359,7 @@
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/deployment-models-and-environments/practise-deployment-models.md",
       "estMinutes": 11,
       "href": "/learn/fde-deploying-in-the-estate/deployment-models-and-environments/practise-deployment-models",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "following-a-request-through-the-network",
@@ -8369,9 +8369,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/networks-and-identity/following-a-request-through-the-network.md",
-      "estMinutes": 13,
+      "estMinutes": 12,
       "href": "/learn/fde-deploying-in-the-estate/networks-and-identity/following-a-request-through-the-network",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "sso-oidc-and-tokens",
@@ -8381,9 +8381,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/networks-and-identity/sso-oidc-and-tokens.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/fde-deploying-in-the-estate/networks-and-identity/sso-oidc-and-tokens",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "service-accounts-and-least-privilege",
@@ -8393,9 +8393,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/networks-and-identity/service-accounts-and-least-privilege.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-deploying-in-the-estate/networks-and-identity/service-accounts-and-least-privilege",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "secrets-and-leaks",
@@ -8405,9 +8405,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/networks-and-identity/secrets-and-leaks.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-deploying-in-the-estate/networks-and-identity/secrets-and-leaks",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-networks-and-identity",
@@ -8419,7 +8419,7 @@
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/networks-and-identity/practise-networks-and-identity.md",
       "estMinutes": 11,
       "href": "/learn/fde-deploying-in-the-estate/networks-and-identity/practise-networks-and-identity",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "threat-modelling-a-deployment",
@@ -8429,9 +8429,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/security-reviews-and-compliance/threat-modelling-a-deployment.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/fde-deploying-in-the-estate/security-reviews-and-compliance/threat-modelling-a-deployment",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "encryption-keys-and-audit-evidence",
@@ -8441,9 +8441,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/security-reviews-and-compliance/encryption-keys-and-audit-evidence.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/fde-deploying-in-the-estate/security-reviews-and-compliance/encryption-keys-and-audit-evidence",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "residency-retention-and-deletion",
@@ -8453,9 +8453,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/security-reviews-and-compliance/residency-retention-and-deletion.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-deploying-in-the-estate/security-reviews-and-compliance/residency-retention-and-deletion",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-the-security-review",
@@ -8465,9 +8465,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/security-reviews-and-compliance/practise-the-security-review.md",
-      "estMinutes": 8,
+      "estMinutes": 7,
       "href": "/learn/fde-deploying-in-the-estate/security-reviews-and-compliance/practise-the-security-review",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "builds-you-can-reproduce-and-promote",
@@ -8477,9 +8477,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/builds-you-can-reproduce-and-promote.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/builds-you-can-reproduce-and-promote",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "safe-rollouts",
@@ -8489,9 +8489,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/safe-rollouts.md",
-      "estMinutes": 13,
+      "estMinutes": 10,
       "href": "/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/safe-rollouts",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "migrating-live-data",
@@ -8501,9 +8501,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/migrating-live-data.md",
-      "estMinutes": 10,
+      "estMinutes": 8,
       "href": "/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/migrating-live-data",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "cutover-and-rollback-decisions",
@@ -8513,9 +8513,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/cutover-and-rollback-decisions.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/cutover-and-rollback-decisions",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "backups-rto-rpo-and-restore-drills",
@@ -8525,9 +8525,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/backups-rto-rpo-and-restore-drills",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-releases-and-cutover",
@@ -8539,7 +8539,7 @@
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/releases-cutover-and-recovery/practise-releases-and-cutover.md",
       "estMinutes": 13,
       "href": "/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/practise-releases-and-cutover",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "telemetry-the-customer-can-use",
@@ -8549,9 +8549,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/operating-after-go-live/telemetry-the-customer-can-use.md",
-      "estMinutes": 14,
+      "estMinutes": 13,
       "href": "/learn/fde-deploying-in-the-estate/operating-after-go-live/telemetry-the-customer-can-use",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "slos-and-alerts-that-match-impact",
@@ -8561,9 +8561,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/operating-after-go-live/slos-and-alerts-that-match-impact.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-deploying-in-the-estate/operating-after-go-live/slos-and-alerts-that-match-impact",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "incidents-with-a-customer-watching",
@@ -8573,9 +8573,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/operating-after-go-live/incidents-with-a-customer-watching.md",
-      "estMinutes": 14,
+      "estMinutes": 12,
       "href": "/learn/fde-deploying-in-the-estate/operating-after-go-live/incidents-with-a-customer-watching",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "maintenance-and-drift",
@@ -8585,9 +8585,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/operating-after-go-live/maintenance-and-drift.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/fde-deploying-in-the-estate/operating-after-go-live/maintenance-and-drift",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-operating-after-go-live",
@@ -8599,7 +8599,7 @@
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/operating-after-go-live/practise-operating-after-go-live.md",
       "estMinutes": 12,
       "href": "/learn/fde-deploying-in-the-estate/operating-after-go-live/practise-operating-after-go-live",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "recovering-half-finished-work",
@@ -8609,9 +8609,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/recovering-half-finished-work.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/recovering-half-finished-work",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "latency-queues-and-load-tests",
@@ -8621,9 +8621,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/latency-queues-and-load-tests.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/latency-queues-and-load-tests",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "finding-the-real-bottleneck",
@@ -8633,9 +8633,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/finding-the-real-bottleneck.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/finding-the-real-bottleneck",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "ai-cost-per-successful-task",
@@ -8645,9 +8645,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/ai-cost-per-successful-task.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/ai-cost-per-successful-task",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-reliability-performance-and-cost-1",
@@ -8659,7 +8659,7 @@
       "source": "learn/forward-deployed-engineering/fde-deploying-in-the-estate/reliability-performance-and-cost/practise-reliability-performance-and-cost-1.md",
       "estMinutes": 19,
       "href": "/learn/fde-deploying-in-the-estate/reliability-performance-and-cost/practise-reliability-performance-and-cost-1",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "the-vague-ai-for-operations-request",

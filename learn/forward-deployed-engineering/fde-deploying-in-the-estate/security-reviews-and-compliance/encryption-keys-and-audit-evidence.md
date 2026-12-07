@@ -17,11 +17,7 @@ tags: [encryption, key management, audit logging, security review, evidence]
 
 ## Start with the yes that proves nothing
 
-- Sandling Pay, a payments firm, was reviewing a document service before sending it chargeback evidence.
-- One questionnaire row asked whether data was encrypted at rest, and Ama, the forward deployed engineer, wrote "Yes, AES-256." The reviewer asked whose key it was, who could use it to decrypt Sandling's documents, and for the record of the last time a vendor engineer read one.
-- The storage used the cloud provider's default key, which Sandling could not see or revoke. Any engineer with read access to the bucket could read every file, because the storage decrypted on read.
-- The support console logged sign-ins but not which documents an engineer opened, and kept those logs for 14 days where the same engineers could delete them. The review paused for three weeks.
-- Call this **the yes that proves nothing**: a control stated as a fact, with no account of what it stops or how anyone could check it.
+Sandling's security questionnaire said “AES-256”. The reviewer asked who controlled decrypt access and for the last access record. Show the ownership, roles and audit evidence behind the encryption claim.
 
 > **What you'll learn**
 >
@@ -32,7 +28,7 @@ tags: [encryption, key management, audit logging, security review, evidence]
 
 ## What each layer of encryption stops
 
-- Encryption protects data from anyone who gets the bytes without the key. Each layer hands the key to someone different, which decides what it stops.
+Separate transport, storage and application-layer encryption by which actors can decrypt. Name the key owner and access policy for each layer. Verify rotation, access logs and recovery, including behaviour when a key is unavailable.
 
 | Layer | Stops | Does not stop |
 | --- | --- | --- |
@@ -43,13 +39,9 @@ tags: [encryption, key management, audit logging, security review, evidence]
 
 *Table 1: Each layer of encryption stops a different reader. None of them stops the service itself.*
 
-- Storage-level encryption was the layer Sandling's team had. It is worth having and costs nothing. It does nothing against an engineer with bucket access, which was Sandling's real question.
-- Encrypt within the service as well, between internal components, not only at the edge. Internal traffic crosses networks that others share.
-
 ## Envelope encryption and who holds the key
 
-- Services do not encrypt every file with one master key. They use **envelope encryption**. Each object gets its own **data encryption key** (DEK).
-- The DEK is itself encrypted by a **key encryption key** (KEK) that never leaves a key management service (KMS). The encrypted DEK is stored beside the data.
+Envelope encryption encrypts data with a data key and stores the encrypted data key alongside it. A key-management service protects the wrapping key. Show which identities can unwrap keys, how rotation works and what logs prove a decrypt was legitimate.
 
 ```mermaid
 flowchart LR
@@ -61,10 +53,6 @@ flowchart LR
 ```
 
 *Figure 1: Envelope encryption. Each document has its own data key. Only the key service can unwrap it, and it logs every request.*
-
-- Two properties make this the default. Reading any document needs a call to the KMS, which is logged and can be refused. And rotating the KEK never means re-encrypting every file: old key versions still unwrap existing DEKs, and re-wrapping, where a policy asks for it, touches only the small DEKs. With a separate KEK per tenant, one customer's data can be made unreadable without touching another's. The key hierarchy itself is covered in [secrets and per-tenant encryption keys](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/secrets-and-per-tenant-encryption-keys.md).
-
-The question a customer cares about is who holds the KEK.
 
 <div class="learning-widget evidence-switcher" data-comparison id="key-holder-switcher">
 <p class="widget-intro">Sandling's documents are encrypted with envelope encryption. Choose who holds the key encryption key to see who can decrypt, what happens if Sandling revokes it, and what it costs.</p>
@@ -78,10 +66,6 @@ The question a customer cares about is who holds the KEK.
 <section id="external-result" class="mode-panel" data-announcement="Key held outside your cloud. Every decrypt depends on Sandling's system."><h4>Key held outside your cloud</h4><ul><li>The KEK stays in Sandling's own key manager. Each unwrap calls it across the network.</li><li>Sandling has full control, and your cloud provider cannot use the key either.</li><li>Every read depends on Sandling's system being up and reachable. Latency and outages are now shared.</li></ul><p>For the strictest customers. Agree availability targets for their key manager before you promise yours.</p></section>
 <p class="switch-status" aria-live="polite"></p>
 </div>
-
-- Sandling chose a customer-managed key. The team added a per-tenant KEK, an alert when Sandling's key became unavailable, and a yearly rotation.
-- When a KEK rotates, the KMS keeps old versions to unwrap existing DEKs, and new writes use the new version. NIST SP 800-57 calls the period a key may be used its **cryptoperiod**.
-- Agree one with the customer and write it down.
 
 ## Audit trails that survive an insider
 

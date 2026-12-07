@@ -3,10 +3,7 @@
 
 ## How to use this practice
 
-- Each question puts you in a customer's estate. Some describe a fault in a running system and ask you to diagnose it; others ask you to build a part of one.
-- Say aloud what you would build, check and tell the customer, then compare with the outline. The deep dives linked under each heading teach the engineering.
-
-Every customer and figure below is fictional.
+For a design question, name what you would build, how you would verify it and what can fail. For a running fault, start with safe containment and the next observation. Answer aloud, then use the linked lesson and outline to check gaps.
 
 > **What you'll practise**
 >

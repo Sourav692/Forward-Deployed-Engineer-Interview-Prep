@@ -3,11 +3,7 @@
 
 ## Start with the demo sign-off
 
-- Orwell Housing, the housing association from the first lesson in this module, commissioned a new repairs scheduling screen, and Kofi, the forward deployed engineer, demonstrated it to the repairs manager, Gareth, on 50 tidy test jobs.
-- Every search worked and every assignment saved, and Gareth replied: "Looks good, happy to go live." On Monday the schedulers used it on real work.
-- A search for a tenant called O'Neill returned nothing, because the apostrophe broke the search, the migrated job history held 1,100 duplicate jobs, and nobody had written down how to go back to the old screen.
-- Orwell scheduled from spreadsheets for three days.
-- Gareth had accepted a demonstration, not the system: no scheduler had tried it, no real data had passed through it and nothing on the release list had evidence behind it. Call this **the demo sign-off**.
+Orwell's repairs manager signed off after a demo on 50 neat test jobs. Real searches then exposed data cases the demo never exercised. Have operators run their own work against agreed acceptance criteria.
 
 > **What you'll learn**
 >
@@ -19,14 +15,7 @@
 
 ## What acceptance is for
 
-**User acceptance testing (UAT)** is the customer confirming that the system does what they need, in their own work, before it goes live. Your own tests check that the system does what you built it to do. UAT checks that what you built is what they needed. Those are different questions, and only the customer can answer the second.
-
-Two roles matter:
-
-- **Testers** are the people who will use the system: Orwell's schedulers and call handlers, not their manager.
-- **The accepter** is the person with authority to say yes for the business: here, Gareth. He decides from the testers' results, not from a demonstration.
-
-Acceptance criteria should already exist from the requirements. If they do not, write them with the customer before UAT starts, as the site's [requirements you can test](/learn/forward-deployed/requirements-and-solution-design/requirements-you-can-test) lesson describes. UAT against criteria nobody wrote down turns into a debate about taste.
+UAT establishes whether the customer can do the task in their environment. Agree on representative cases, roles, pass criteria, defect owners and who can sign. Exercise exceptions and fallback before go-live.
 
 ## Planning UAT
 

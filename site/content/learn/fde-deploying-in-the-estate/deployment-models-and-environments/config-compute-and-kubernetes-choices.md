@@ -3,11 +3,7 @@
 
 ## Start with the quiet default
 
-- Wardle Bank, a fictional retail bank, ran a vendor's payments-status service that read its settings from environment variables.
-- One of them, the address of the bank's payments API, defaulted in the code to the vendor's sandbox, so developers could run the service without setting anything.
-- Monday evening's production deploy used a new template that missed that one variable. The service started, passed its health check and for three hours reported statuses from the sandbox, which answers "settled" to everything.
-- Branch staff told 140 customers their payments had cleared, and eleven had not. Marek, the vendor's forward deployed engineer, traced it to one missing value that had been allowed to look like a valid one.
-- Call this **the quiet default**.
+Wardle's production template omitted a payments API setting. A sandbox default let the service start and pass health checks. Require destination settings and validate them before serving traffic.
 
 > **What you'll learn**
 >
@@ -18,8 +14,7 @@
 
 ## One image, configuration per environment
 
-- Build the image once and promote the same image through test, staging and production.
-- What changes between environments is **configuration**: addresses, feature switches, sizes, log levels. **Secrets** are configuration that grants access, such as database passwords and API keys, and they need stricter handling.
+Promote the same image through test, staging and production. Supply addresses, limits and secrets as environment configuration. Validate required values and destinations and check readiness against the configured dependency.
 
 | Item | Where it lives | Differs per environment? | Example |
 | --- | --- | --- | --- |
@@ -30,21 +25,11 @@
 
 *Table 1: What lives in the image and what the environment supplies.*
 
-- The Twelve-Factor App names the rule: strict separation of configuration from code. The site's [package the service and keep secrets out](/learn/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out) lesson shows how to load settings into one typed class and give each environment its own secrets. In a customer's estate, add two habits: list every setting with its owner (you or the customer's platform team), and keep the production values in the customer's secret store, never in your repository.
+**Related lessons.** [package the service and keep secrets out](/learn/engineering-foundations/cloud-containers-deployment/package-the-service-and-keep-secrets-out).
 
 ## Validate configuration at startup
 
-- Defaults are useful for values that are safe everywhere, such as a timeout. They are dangerous for anything that points somewhere: an address, a bucket, a key. Those must be required, and their absence must stop the service.
-
-Startup validation runs before the service accepts any request:
-
-1. **Every required setting is present.** No defaults for environment-specific values.
-2. **Every value has the right shape.** A URL parses, a number is in range, an enum is one of its allowed values.
-3. **Values agree with the environment.** Production must not point at a sandbox host. Check a short deny-list of known non-production addresses.
-4. **Dependencies answer.** The database accepts a connection, and the payments API answers a cheap call.
-5. **Report and exit.** On failure, log every problem at once, without secret values, and exit with an error. The platform keeps the old version running.
-
-The readiness check, which tells the platform the instance may receive traffic, should pass only after these steps. The switcher replays Wardle's Monday deploy both ways.
+Validate that settings are present, well-formed and allowed for the environment before traffic is accepted. Fail closed when a required endpoint or storage destination is absent. A safe timeout default is different from a default that silently routes customer data.
 
 <div class="learning-widget evidence-switcher" id="startup-switcher">
 <p class="widget-intro">The production template omits the payments API address. Choose how the service treats a missing setting.</p>
@@ -57,7 +42,7 @@ The readiness check, which tells the platform the instance may receive traffic, 
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-- The figures are illustrative. A rolling deploy with readiness checks only protects you if the checks test something real. [Safe rollouts](/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/safe-rollouts) covers the rollout itself.
+**Related lessons.** [Safe rollouts](/learn/fde-deploying-in-the-estate/releases-cutover-and-recovery/safe-rollouts).
 
 ## Sizing compute, storage and databases from measurements
 

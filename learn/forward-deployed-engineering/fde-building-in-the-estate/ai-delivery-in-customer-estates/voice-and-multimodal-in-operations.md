@@ -17,11 +17,7 @@ tags: [voice, speech recognition, confirmation, multimodal, screenshots, support
 
 ## Start with the fifty that was fifteen
 
-- Tarrow Retail runs a trade counter for builders and fitters, and Martha, the forward deployed engineer, added a voice agent to the trade phone line so customers could place repeat orders without waiting for staff.
-- A fitter called from a van on a busy road and ordered "fifteen boxes of the grey oak floor tiles".
-- The speech recogniser heard "fifty", the agent placed the order, and the warehouse delivered 50 boxes the next morning.
-- Returning the extra 35 boxes at £42 each sent £1,470 of stock back through the warehouse and left an annoyed customer.
-- Call this **the fifty that was fifteen**: the agent did exactly what it heard, and nobody checked what it heard.
+A fitter asked Tarrow for fifteen boxes. Road noise turned it into fifty and the agent placed the order. Confirm high-impact fields before acting and transfer the case when confirmation is unclear.
 
 > **What you'll learn**
 >
@@ -32,14 +28,7 @@ tags: [voice, speech recognition, confirmation, multimodal, screenshots, support
 
 ## Where speech goes wrong
 
-**Automatic speech recognition (ASR)** turns audio into text. It does well on everyday words and worse on exactly what operations depend on:
-
-- **Numbers that sound alike.** Fifteen and fifty, thirteen and thirty, especially on a phone line with background noise.
-- **Codes and references.** Order numbers, postcodes and product codes, where every character matters and nothing in the language helps.
-- **Names.** Customer and street names, often outside the recogniser's vocabulary.
-- **Accents and line quality.** Error rates rise on mobile calls from vans and building sites, which is where Tarrow's trade customers call from.
-
-Recognisers let you help them. Google's Speech-to-Text, for example, supports class tokens for digit sequences, and most services accept phrase hints such as the customer's product names. Use them, and measure the error on recorded calls from the customer's own lines, labelled by a person. Vendor accuracy figures come from other audio.
+Test recognisers on numbers, addresses, part codes, accents, noise and interruptions from the actual channel. Evaluate field accuracy and task completion. Use read-back or a separate confirmation path for quantity and identity.
 
 ## Confirm before acting
 

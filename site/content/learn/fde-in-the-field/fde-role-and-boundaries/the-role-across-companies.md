@@ -3,13 +3,7 @@
 
 ## Start with two offers for the same title
 
-- Priya, a fictional engineer, holds two offers. Both say "Forward Deployed Engineer". The first company sells a data platform to hospitals.
-- The second sells access to a language model and wants enterprise customers to build on it.
-
-- In her first month at the platform company, she would configure the product inside one hospital's network, map their records into its data model and stay with that hospital for most of a year.
-- At the model provider, she would help six customers in a quarter design their first application, write sample code with them and move on once they could carry on alone.
-
-- Same title, different job. Priya's mistake would be preparing for one and joining the other. Call it **title matching**: judging a role by its name instead of by what it delivers and for how long.
+Priya has two FDE offers. One involves deploying a data platform inside a hospital's network. The other helps enterprises build on a language model. Compare a typical engagement, where code runs, how long you stay and who owns production after launch.
 
 > **What you'll learn**
 >
@@ -20,9 +14,7 @@
 
 ## Four employer patterns
 
-- The [previous lesson](/learn/fde-in-the-field/fde-role-and-boundaries/what-an-fde-owns) defined the role by what it owns: a working system in use, judged by the customer's outcome. Employers keep that core and change three things around it: what you deploy, how long you stay and how much of the work is selling.
-
-Table 1 compares the four patterns you will meet most.
+Compare employers by what they sell and what the customer needs to adopt it. Ask how work divides among implementation, product feedback, custom code and operations. Use the employer patterns to make adjacent titles comparable.
 
 | Pattern | What you deploy | Typical engagement | Work mix | Signal in the job post |
 | --- | --- | --- | --- | --- |
@@ -32,13 +24,6 @@ Table 1 compares the four patterns you will meet most.
 | Services-led company | A solution assembled from several vendors for the customer | Fixed-scope projects | Delivery to a statement of work, handover | "Client delivery", utilisation targets |
 
 *Table 1: Four employer patterns. Real companies mix them, so treat the table as a set of questions to ask, not a set of boxes.*
-
-The patterns pull the role in different directions:
-
-- **Depth with one customer** at a platform company. You learn one estate thoroughly and carry the long tail of its exceptions.
-- **Breadth across customers** at a model provider. You see many first builds and few production years, and enablement becomes as important as code.
-- **Product influence** at a startup. Your field notes may become next month's roadmap, because there is no one else to write them.
-- **Scope discipline** at a services-led company. The contract defines done, and the FDE's job includes stopping the scope from drifting while still caring whether the outcome lands.
 
 > **Pitfall:** At a services-led company, outcome ownership competes with utilisation targets. Ask in the interview who decides when a project should stop because it will not deliver value.
 

@@ -17,11 +17,7 @@ tags: [model selection, evaluation, latency, token cost, privacy]
 
 ## Start with the leaderboard pick
 
-- Arden Bank, a retail bank, receives about 120,000 written complaints a month, and regulators expect each one logged with three facts: what went wrong, what the customer asks for, and the date the bank must reply by.
-- Tom, the forward deployed engineer, picked a model from the top of a public leaderboard and built a summariser in four weeks.
-- In week five the bank's security team found the provider's endpoint ran outside the region Arden allows for customer data, and the work stopped.
-- While it waited, a case handler checked 50 summaries against the letters: the model often missed the customer's request when a letter raised two problems.
-- Call this **the leaderboard pick**: a model chosen on someone else's test, before the customer's limits were written down.
+Arden's leaderboard pick looked promising on complaint summarisation. The endpoint failed the bank's deployment rules. Start with policy and workload constraints, then test candidate models on representative complaints and deadlines.
 
 > **What you'll learn**
 >
@@ -32,7 +28,7 @@ tags: [model selection, evaluation, latency, token cost, privacy]
 
 ## The four limits
 
-- Every model choice for a customer answers four questions. Write the answer to each before you look at any model.
+Screen for data-handling and deployment constraints first. Compare task quality, tail latency and cost at expected load. Track the model version and include the work needed to evaluate and operate an alternate provider.
 
 | Limit | Question to ask | Arden's answer |
 | --- | --- | --- |
@@ -42,14 +38,6 @@ tags: [model selection, evaluation, latency, token cost, privacy]
 | Privacy | Where may the data go, who may keep it, and may it train a model? | Processed in an approved region, not stored by the provider, never used for training |
 
 *Table 1: The four limits, with the answers Arden's complaints lead gave in the first week.*
-
-- Two of these are **hard limits**. A model that breaks the privacy rule is out, however well it scores. A model whose cost at full volume breaks the budget is out too.
-- The other two are **scores**: among the models that pass the hard limits, you rank by quality first and latency second.
-
-- Latency deserves a second question. Arden's summaries run in the background. A six-second response harms nobody. A feature that drafts a reply while the handler watches is different.
-- There, the 95th percentile (p95) response time matters, because the slowest one in twenty calls is the one a handler remembers.
-
-- Figure 1 shows the order: filter on hard limits, then test, then rank.
 
 ```mermaid
 flowchart LR

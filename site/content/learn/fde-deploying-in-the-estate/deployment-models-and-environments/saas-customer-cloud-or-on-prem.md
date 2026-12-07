@@ -3,11 +3,7 @@
 
 ## Start with the disk at two in the morning
 
-- Wardle Bank, a fictional retail bank, had a vendor's document-review service installed in the bank's own cloud account, because the data could not leave it.
-- The contract said the vendor would "operate the service", and the bank's cloud team owned the account. Five weeks after go-live the database disk filled at 02:10 and the service stopped accepting documents.
-- The alert went to the bank's monitoring tool, and the bank's on-call engineer found that the database belonged to the vendor's application.
-- Nobody paged Elin, the vendor's forward deployed engineer, until 08:30, and she had no access to the account until the bank approved a request at 11:00.
-- A ten-minute fix took nine hours, because nobody had written down who watches the disk, who gets paged and who may log in. Call this **the ownerless gap**.
+Wardle hosted the service in its own cloud while the vendor had agreed to operate it. At 02:10 a database disk filled and the alert went only to the bank's tooling. Assign every operational action before launch.
 
 > **What you'll learn**
 >
@@ -18,7 +14,7 @@
 
 ## Three places the system can run
 
-- A **deployment model** answers two questions: whose infrastructure runs the system, and whose people operate it. The three common answers are below.
+Compare vendor SaaS, customer cloud and on-premises by data boundary, control over changes and who handles incidents. Write down who provisions, monitors, patches, backs up and restores each part. Test that the agreed owner can act with their own access.
 
 | Model | Runs in | Operated by | Customer gets | Fits when |
 | --- | --- | --- | --- | --- |
@@ -27,14 +23,6 @@
 | On-premises | Customer's data centre | Customer, with vendor support | Full physical control | Regulation, latency or policy rules out the public cloud |
 
 *Table 1: Three deployment models, told apart by where the system runs and who operates it.*
-
-- SaaS is the easiest to operate well, because one team runs one estate with one set of tools.
-- Each step away from it moves infrastructure into the customer's estate and adds a boundary between the people who know the software and the people who own the machines.
-
-- Customer cloud splits into two common forms. In one, the vendor operates the system inside the customer's account, with access the customer grants. In the other, the customer's platform team operates it from the vendor's runbooks.
-- The bank above had the first form on paper and the second form in practice, which is how the gap opened.
-
-- NIST's definition of cloud computing describes the same split in its own terms: who controls the infrastructure, the platform and the application. That framing helps when a security reviewer asks which model you are proposing.
 
 ## Who operates what: the responsibility matrix
 

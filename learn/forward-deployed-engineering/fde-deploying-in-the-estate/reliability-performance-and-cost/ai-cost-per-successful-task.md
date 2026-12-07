@@ -17,10 +17,7 @@ tags: [cost, tokens, model routing, retrieval-augmented generation, batching]
 
 ## Start with the cheaper answer that costs more
 
-- Hartfell Energy, a utility, gave its field engineers a retrieval-augmented generation (RAG) assistant over equipment manuals and past work orders, answering about 200,000 questions a month.
-- When finance asked for the model bill to come down, the team cut the retrieved context from 12 passages to 4, and the bill fell from $6,000 to $3,600 a month.
-- Within two weeks failed answers rose from 15 to 30 per cent, engineers phoned the support desk instead, and Hartfell reckons each failed answer costs about $4 in desk time and delay.
-- Nkem, the forward deployed engineer, was asked why the cheaper assistant was costing more. Call this **the cheaper answer that costs more**: a saving measured per model call that raised the cost of each job done.
+Hartfell trimmed 12 retrieved passages to four and cut its model bill from $6,000 to $3,600. Failed answers rose from 15% to 30%. Include retries, escalations and missed tasks in the cost decision.
 
 > **What you'll learn**
 >
@@ -32,11 +29,7 @@ tags: [cost, tokens, model routing, retrieval-augmented generation, batching]
 
 ## Cost per successful task
 
-**Cost per successful task** divides everything a task costs by the tasks that succeeded. For Hartfell that includes model tokens, reranking and the $4 each failure costs downstream. A cost per call ignores failures, so it rewards changes that make answers cheaper and worse.
-
-- Success needs a definition the customer agrees with. Building the graded set behind it is covered in [evaluating on the customer's work](../../fde-building-in-the-estate/ai-delivery-in-customer-estates/evaluating-on-the-customers-work.md). Hartfell counts an answer as successful when the engineer did not escalate and a weekly graded sample confirms it was correct and cited the right manual.
-
-- The switcher compares three context settings on the same questions. Prices are illustrative: $3 per million input tokens and $15 per million output tokens, with 400 output tokens per answer.
+Divide total workflow cost by tasks that meet the agreed quality and completion bar. Include retrieval, inference, reranking and human fallback. Compare against a stable workload and report quality by segment alongside cost.
 
 <div class="learning-widget evidence-switcher" id="context-switcher">
 <p class="widget-intro">Hartfell's assistant, 200,000 questions a month. A failed answer costs $4 downstream. Choose a context setting.</p>
@@ -51,18 +44,11 @@ tags: [cost, tokens, model routing, retrieval-augmented generation, batching]
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-- Count model cost per request alone and the 4-passage setting looks best, at $0.018. That is why the metric must include failures.
+**Related lessons.** [evaluating on the customer's work](../../fde-building-in-the-estate/ai-delivery-in-customer-estates/evaluating-on-the-customers-work.md).
 
 ## Context budgets
 
-A **context budget** sets how many tokens each part of a prompt may use: instructions, retrieved passages, conversation history and the question. Cutting tokens cuts cost, but only cutting the right ones keeps quality.
-
-- **Cut by relevance, not position.** Retrieve widely, rerank, and keep the best passages. A blunt limit drops whatever ranked lower in a rough first search.
-- **Trim history before evidence.** Summarise earlier turns, and keep the passages the answer depends on.
-- **Reuse the fixed part.** Providers discount a repeated prompt prefix, such as long instructions, through prompt caching.
-- **Test every cut as an experiment.** Run the old and new budget on the same graded question set, and compare success and cost per success, not tokens.
-
-More context is not always better either. Models can miss facts placed in the middle of a long context, so a large budget of weak passages can lower accuracy too.
+Allocate tokens across instructions, evidence, history and the request. Rerank and remove low-value or duplicate context before cutting the evidence the model needs. Evaluate success and fallback cost by task slice before keeping the cheaper setting.
 
 ## Routing and fallback quality
 

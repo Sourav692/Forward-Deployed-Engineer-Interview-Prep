@@ -17,11 +17,7 @@ tags: [integration, OAuth, service accounts, scopes, tokens, refresh]
 
 ## Start with the assistant that saw everything
 
-- Coverack Insurance, a commercial insurer, wanted an assistant for its broker-support staff that answered questions about policies and renewals from the customer relationship management (CRM) system.
-- To get going quickly, Omar, the forward deployed engineer, connected it with one integration account, and the CRM administrator gave that account a role that could read every account, "so it never hits a permission error".
-- Coverack's 40 largest clients were restricted in the CRM to the key-accounts team.
-- In week three, a support assistant in her first month asked about one of them by name, and the assistant returned the renewal premium, the claims history and a note about a pricing dispute: an account she could not have opened in the CRM's own screens.
-- The CRM checked permissions on every call, but it checked them for the integration account, which could see everything. Call this **the assistant that saw everything**.
+Coverack gave its connector an account that could read every CRM policy. A broker using the assistant could then receive records outside their role. Define whose authority each request carries before choosing a credential.
 
 > **What you'll learn**
 >
@@ -32,12 +28,7 @@ tags: [integration, OAuth, service accounts, scopes, tokens, refresh]
 
 ## Two identities for one connector
 
-Every call a connector makes runs as someone. The [service accounts and least privilege](../../fde-deploying-in-the-estate/networks-and-identity/service-accounts-and-least-privilege.md) lesson introduces delegated and service access. Here is how each looks when you connect to a customer's software-as-a-service system with OAuth 2.0, the common standard for issuing access tokens.
-
-- **On behalf of a user.** The user signs in to the customer's identity provider and agrees to let your application act for them. Your application receives an **access token**, which carries that user's permissions, and usually a **refresh token** to get new access tokens later. This is the authorisation code flow.
-- **As a service account.** Your application authenticates as itself, with a client ID and a secret or a signed assertion, and receives an access token for its own account. No user is involved, and the client credentials flow does not issue a refresh token. The application asks for a new access token when the old one expires.
-
-The switcher replays Coverack's question with each identity.
+Use delegated identity for an interactive user action when the source enforces that user's permissions. Use a scoped service identity for approved background work. Treat tenant, user, action and purpose as explicit boundaries when the source only offers a service account.
 
 <div class="learning-widget evidence-switcher" id="identity-switcher">
 <p class="widget-intro">A new support assistant asks: "What is the renewal premium for Penhallow Marine?" The account is restricted to the key-accounts team.</p>
@@ -49,9 +40,6 @@ The switcher replays Coverack's question with each identity.
 <section id="delegated-result" class="mode-panel" data-announcement="On behalf of the user selected. The CRM refuses access."><h4>Token issued for the support assistant</h4><ul><li>The CRM sees the support assistant's identity and her role.</li><li>It refuses the restricted account, as its own screens would.</li><li>The assistant replies that she does not have access and names the team that does.</li></ul><p>The CRM enforces its own rules, and the audit log names the person.</p></section>
 <p class="switch-status" aria-live="polite"></p>
 </div>
-
-- The scenario is illustrative. Its point: when the connector runs as the user, the customer's system keeps doing the permission checks it already does well.
-- When it runs as a service account, your code must reproduce those checks, and it rarely reproduces all of them.
 
 ## Scopes ask for less
 

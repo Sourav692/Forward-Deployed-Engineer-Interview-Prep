@@ -3,12 +3,7 @@
 
 ## How to use this practice
 
-- These questions ask you to design a connector or recover one from a short brief. Answer aloud as if at a whiteboard. Sketch the systems, name the owner of each field, and work through the numbers.
-- Then compare with the outline. The concept questions sit in each lesson's Interview angle.
-
-- The design questions are larger than the lesson questions. Give yourself five minutes for each before opening the outline.
-
-Every customer and figure below is fictional.
+Take five minutes per question. Draw the flow, name the owner of each field and state which identity calls each system. For backlog cases, calculate live demand and drain capacity before proposing recovery. Compare with the original outline and follow-up.
 
 > **What you'll practise**
 >

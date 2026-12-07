@@ -3,19 +3,15 @@
 
 ## How to use this practice
 
-These questions test whether you can apply the module in a live answer, not recite it. Each one names the lesson that teaches its idea. Work through them in order:
-
-1. Read the question and set a two-minute timer.
-2. Answer aloud, as you would to an interviewer.
-3. Open the outline and compare. Note what you missed, not only what you got right.
-
-Every customer below is a composite and every figure illustrative, not a real customer. The questions on breaking down an unfamiliar problem have their own practice lesson, [practise breaking down the unknown](/learn/fde-in-the-field/fde-role-and-boundaries/practise-fde-role-and-boundaries-decomposition).
+Answer each question aloud in two minutes. State what you owned, which decision belonged to someone else and how you measured the outcome. Open the outline afterwards and identify the assumption or trade-off you omitted. The cases are illustrative.
 
 > **What you'll practise**
 >
 > - Trading tests and scope against a fixed date.
 > - Delivering inside another team's rules and splitting who does what.
 > - Judging, reviewing and recording shortcuts.
+
+**Related lessons.** [practise breaking down the unknown](/learn/fde-in-the-field/fde-role-and-boundaries/practise-fde-role-and-boundaries-decomposition).
 
 ## Deadlines and trade-offs
 

@@ -3,10 +3,7 @@
 
 ## Start with the inbox nobody measured
 
-- Brookmere Water, a regional utility, asks for "AI to sort the customer inbox": about 9,000 messages a month that agents move into six queues (billing, meter readings, payment plans, moving home, complaints, and supply and leaks).
-- A previous vendor's LLM classifier looked accurate in the demo, then a burst-main report sat in the billing queue for a day.
-- When Priya, the forward deployed engineer brought in to replace it, asks whether the old process would have caught that report, nobody can say, because nobody had measured the old process.
-- Call this **AI before baseline**: a model arrived before anyone knew what it had to beat.
+A demo classifier looked good at Brookmere. In production a burst-main report sat in billing for a day. Compare approaches on real messages, with separate thresholds for errors that misroute emergencies.
 
 > **What you'll learn**
 >
@@ -17,10 +14,7 @@
 
 ## Three families of mechanism
 
-- A **rule** is logic a person wrote down: if the message mentions "no water", send it to supply and leaks. **Classical machine learning (ML)** learns a mapping from labelled examples, usually over structured features such as account age or past arrears.
-- A **large language model (LLM)** reads open text and produces text, and it can follow a written instruction without task-specific training.
-
-- Table 1 compares them on the questions a customer will ask you.
+Use deterministic rules for fixed requirements, classical ML when representative labels cover a stable decision, and an LLM for ambiguous language that earns the additional cost. Check per-class mistakes, handoff rates and operating burden on a common baseline.
 
 | Question | Rules | Classical ML | LLM |
 | --- | --- | --- | --- |
@@ -31,8 +25,6 @@
 | Cost per decision | Near zero | Near zero once trained | Tokens on every call |
 
 *Table 1: The three mechanisms compared on what they need, how they fail and what they cost.*
-
-- The table shows no winner. Each column is the right answer to a different kind of decision, and the next step is finding out which kind Brookmere has.
 
 ## Build the baseline before the model
 

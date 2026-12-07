@@ -17,12 +17,7 @@ tags: [integration, framing, source of truth, ownership, boundaries, design inte
 
 ## Start with the copy that became the owner
 
-- Bronwen, a forward deployed engineer, was sent to Tiverton Home Care, a care agency whose carers visit about 900 clients a day, after its family portal went wrong.
-- Coordinators plan visits in a rostering system, carers check in on a phone app and payroll pays for the visits made.
-- The project team had drawn four boxes and copied every scheduled visit into the integration's own database to keep the portal fast, and within a month payroll was reading that copy too.
-- In a week of snow, coordinators cancelled 140 visits, but the copy only heard about new ones: families saw visits that were not coming, and payroll paid £2,380 for visits that never happened.
-- When finance asked who should fix it, the rostering team said its system was right and the integration team said it only copied data.
-- The copy had become the place other systems trusted, and nobody owned it. Call this **the copy that became the owner**.
+Tiverton copied scheduled visits into its integration database and treated the copy as authoritative. A cancellation could reach the roster without reaching families. Identify who can cancel and how the portal learns the current state.
 
 > **What you'll learn**
 >
@@ -34,27 +29,13 @@ tags: [integration, framing, source of truth, ownership, boundaries, design inte
 
 ## Tell the story first
 
-- Start with one sentence a person in the business would recognise.
-- At Tiverton it would read: "When a coordinator cancels a visit, the family stops expecting it, the carer stops being sent, and payroll stops paying for it."
+Write one business sentence that identifies the trigger, actor and expected outcome. Trace the facts that sentence depends on. Give each one an authority, consumer and freshness requirement.
 
-- That sentence does work a diagram cannot. It names the event that starts everything (a cancellation). It names who cares about the result (families, carers, payroll). It also exposes the gap at once.
-- The first design handled only new visits, and the story is about a cancellation.
-
-- Write the story for each event the integration must handle: a visit is booked, moved, cancelled, completed. If you cannot tell the story for an event, you do not yet know enough to design for it. Ask the people who do the work, as taught in [stakeholder and workflow maps](../../forward-deployed/customer-discovery/stakeholder-and-workflow-maps.md).
-
-Then name each system by the job it does, not by its product name or a letter:
-
-- **Rostering** decides who visits whom, and when.
-- **Check-in app** records that a visit happened, and for how long.
-- **Payroll** decides what each carer is paid.
-- **Family portal** tells relatives what to expect.
-
-A box labelled by its job tells you whom to ask about it. "System B" tells you nothing. A vendor name invites arguments about the product instead of the work.
+**Related lessons.** [stakeholder and workflow maps](../../forward-deployed/customer-discovery/stakeholder-and-workflow-maps.md).
 
 ## One owner per fact
 
-- For each fact the story mentions, name the one system that creates and changes it. That system is the **source of truth** for the fact.
-- Everyone else reads it from there or holds a copy of it.
+Assign each fact to the system that creates or changes it. Rostering owns the planned visit, the check-in app owns attendance, and payroll owns payment. A copy needs a refresh expectation and reconciliation path.
 
 | Fact | Owner | Who reads it |
 | --- | --- | --- |
@@ -64,11 +45,6 @@ A box labelled by its job tells you whom to ask about it. "System B" tells you n
 | A carer is owed £17 for it | Payroll | Nobody else |
 
 *Table 1: Tiverton's facts and their owners. Payroll pays from the check-in record, not from the plan.*
-
-- Own facts, not systems. Rostering owns the plan, but it does not own whether a visit happened. The check-in app does. Choosing one owner per whole system is the mistake [CRM, ERP and ticketing systems](../connecting-enterprise-systems/crm-erp-and-ticketing-systems.md) warns against, and that lesson shows how to build the field-level map. This lesson stays one level up, at the facts the business story depends on.
-
-- Notice what the table does to the snow week. Payroll should never have paid from a list of planned visits. Its fact is "a visit happened", and the check-in app owns that.
-- Had the owners been agreed first, the copy would never have been read for pay.
 
 ## A stored copy is not ownership
 

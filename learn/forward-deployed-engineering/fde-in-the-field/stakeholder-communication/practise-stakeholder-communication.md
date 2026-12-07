@@ -17,13 +17,7 @@ tags: [practice, interview, behavioural, stakeholders, communication]
 
 ## How to use this practice
 
-These questions come up in behavioural and customer rounds. The interviewer wants a real situation, what you did, the result and what you would change. Each model answer below uses a composite engagement to show that shape. Replace it with your own story when you practise.
-
-1. Read the question and set a two-minute timer.
-2. Answer aloud, as you would to an interviewer, from one of your own engagements.
-3. Open the outline and compare. Check that you named what you did yourself, gave a result with a number or a decision, and said what you would change.
-
-How to build and rehearse the stories themselves is taught in the Career lesson [three formats for one project](../../../career/communication-and-behavioural/telling-the-build-story/three-formats-for-one-project.md). Saltcote Housing and Brackley Media are composites, not real customers, and every figure below is illustrative.
+Use a real engagement and answer in two minutes. Describe the decision the audience owned, what you showed, what changed and what you would do differently. Review the outline for missing evidence before taking the follow-up.
 
 > **What you'll practise**
 >

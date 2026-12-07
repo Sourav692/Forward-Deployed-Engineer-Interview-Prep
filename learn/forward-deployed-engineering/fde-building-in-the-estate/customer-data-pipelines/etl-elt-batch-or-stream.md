@@ -17,12 +17,7 @@ tags: [data pipelines, ETL, ELT, batch, streaming, freshness]
 
 ## Start with the missing half-hours
 
-- Kilbride Energy, an energy supplier, asked for an assistant that helps billing agents answer "why is my bill so high?" from each customer's meter readings.
-- Aisha, the forward deployed engineer, built what her last project had used: a streaming pipeline that read every reading as it arrived, turned the 48 half-hourly readings per meter into one daily total and discarded the raw half-hours to save space.
-- Within three months two problems surfaced.
-- The meter data provider delivered readings once a day, in a file at 06:00, so the pipeline sat idle for 23 hours and paged an engineer whenever the file came late.
-- Then Kilbride launched a time-of-use tariff, agents needed each customer's use between 16:00 and 19:00, and the daily totals could not answer. The provider took six weeks to resend 13 months of files.
-- Call this **the shape chosen by habit**: a pipeline shaped by the last project, not by the customer's workflow and source.
+Kilbride streamed half-hourly meter readings, stored daily totals and discarded the detail. Agents could no longer explain which time of day made a bill high. Decide which granularity the task needs before choosing a processing mode.
 
 > **What you'll learn**
 >
@@ -33,10 +28,7 @@ tags: [data pipelines, ETL, ELT, batch, streaming, freshness]
 
 ## Where the transform runs
 
-Every pipeline extracts data from a source, transforms it and loads it into a target. The order of the last two steps is the first choice.
-
-- **ETL (extract, transform, load).** Data is cleaned and reshaped on the way, and only the result reaches the target.
-- **ELT (extract, load, transform).** Raw data lands in the target first, then transforms run inside it, usually as SQL in a warehouse.
+ETL transforms before loading and can keep restricted raw fields out of the target. ELT keeps an approved raw copy and lets you transform or replay inside the platform. Compare freshness, minimisation, lineage and operating cost.
 
 | Question | ETL fits | ELT fits |
 | --- | --- | --- |
@@ -46,12 +38,6 @@ Every pipeline extracts data from a source, transforms it and loads it into a ta
 | Who writes transforms? | Engineers, in pipeline code | Analysts too, in SQL |
 
 *Table 1: ETL against ELT. The deciding questions are about the customer's target and rules.*
-
-- Kilbride's mistake was an ETL pattern with no raw copy. ELT would have kept the half-hourly readings, and the tariff question would have been a new SQL view.
-- In a customer's estate the choice is often set for you. A hospital may forbid identifiable fields from landing in the analytics account, which forces at least the masking step before load.
-- Ask the security team before you design.
-
-- A common middle path keeps three layers: raw (as received, append-only, restricted access), cleaned (typed, deduplicated, validated) and served (shaped for one use, such as the assistant's lookup table).
 
 ## How fresh the data must be
 

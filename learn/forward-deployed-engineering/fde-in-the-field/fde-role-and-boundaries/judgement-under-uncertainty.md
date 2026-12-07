@@ -17,11 +17,7 @@ tags: [judgement, reversible decisions, trade-offs, technical debt, customisatio
 
 ## Start with a shortcut that outlived its week
 
-- Ana, a forward deployed engineer at Ashby Logistics, a warehouse operator, had nine days to put a stock-reconciliation tool live before a quarterly audit.
-- Single sign-on with Ashby's identity provider would take two weeks to approve, so the team created one shared admin account and gave its password to six supervisors, agreeing it was temporary.
-- Eight months later the account still existed, two of the six supervisors had left, and the audit log showed every change as "admin", so Ashby's auditors could not tell who had adjusted a stock count by 400 units.
-- The shortcut itself was reasonable for nine days. The failure was treating a decision that is hard to undo as if it were easy to undo, and never writing down when it would be reversed.
-- Call it **the permanent temporary fix**.
+Ashby needed a stock reconciliation tool in nine days. Identity approval took two weeks, so the team shared an admin login. Eight months later the shortcut remained. Before approving an exception, name its scope, owner, expiry and removal test.
 
 > **What you'll learn**
 >
@@ -33,10 +29,7 @@ tags: [judgement, reversible decisions, trade-offs, technical debt, customisatio
 
 ## One-way and two-way decisions
 
-- Amazon's 2015 shareholder letter described two types of decision. Some are consequential and nearly irreversible, one-way doors, and deserve slow, careful thought. Most are two-way doors: if you are wrong, you walk back through.
-- The letter warned that large organisations tend to treat every decision like a one-way door and become slow.
-
-- In the field the split works as a sorting rule.
+Move quickly on reversible decisions when you know how to undo them. For decisions that are hard to reverse, gather stronger evidence, involve the right reviewers and consider a smaller experiment. Treat an identity or data compromise as a lasting consequence when reversal cannot undo exposure.
 
 ```mermaid
 flowchart TD
@@ -49,16 +42,9 @@ flowchart TD
 
 *Figure 1: Sorting a decision by reversibility. Many apparent one-way doors can be turned into two-way doors with a flag, an adapter or a backup.*
 
-- Typical two-way doors in an engagement: a library choice behind your own interface, a dashboard layout, a batch schedule.
-- Typical one-way doors: a data model other systems will read, an identity design, deleting source data, a contract term.
-
-- Before you make a hard decision, ask whether you can make it cheaper to undo: write to a new table instead of altering the old one, put the vendor behind an adapter, keep the old path running for a month.
-
 ## Speed, quality and scope
 
-- Every deadline forces a trade among three things: how fast you ship, how good it is and how much it does. Fixing all three is a wish, not a plan.
-
-- The FDE's job is to make the trade visible and let the customer choose, because they own the consequences. Table 1 shows how the Ashby deadline could have been traded.
+Explain which of date, scope and quality are fixed. At Ashby, one option was delivering a smaller legitimate workflow by the audit rather than introducing a shared admin credential. Give the sponsor the impact and an explicit decision.
 
 | Option | Speed | Quality | Scope | Risk the customer accepts |
 | --- | --- | --- | --- | --- |
@@ -67,8 +53,6 @@ flowchart TD
 | Reconciliation only, named accounts in the tool | Meets the audit | Good | Reduced: no adjustments screen | Supervisors adjust stock in the old system for a month |
 
 *Table 1: Three ways to meet one deadline. Each option makes a different promise, and the customer should pick knowing which.*
-
-- The third row was available and nobody offered it. Cutting scope is usually the safest lever, because missing features are visible and quality problems hide until they hurt.
 
 > **Pitfall:** Cutting tests to hit a date trades quality silently. The customer never agreed to it, and the cost arrives later as a production incident.
 

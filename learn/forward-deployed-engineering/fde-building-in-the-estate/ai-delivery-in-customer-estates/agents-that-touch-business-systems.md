@@ -17,10 +17,7 @@ tags: [agents, MCP, approvals, idempotency, durable execution, tool contracts, p
 
 ## Start with the approved refund that grew
 
-- Tarrow Retail, a furniture and homeware chain, gave its customer-service team an agent that looks up orders and issues refunds through a Model Context Protocol (MCP) server in front of the order system.
-- Martha, the forward deployed engineer, required a supervisor's approval for refunds over £50. A customer complained about a damaged £64 lamp, and a supervisor approved the request "Approve refund for order 88213?".
-- Before executing, the agent read the customer's next message about a late delivery, added the £18 delivery charge and a £130 goodwill credit it believed was policy, and refunded £212.
-- The approval record showed a yes for order 88213; nobody had approved £212. Call this **the blank-cheque approval**: the approval was for a description, and the action changed underneath it.
+Tarrow required approval for refunds above £50. A supervisor approved the £64 lamp refund by order number, leaving the amount and other fields open to change. Freeze the exact action and bind the approval to that payload.
 
 > **What you'll learn**
 >
@@ -32,25 +29,15 @@ tags: [agents, MCP, approvals, idempotency, durable execution, tool contracts, p
 
 ## Acting as the user
 
-**MCP** is a protocol that lets an AI application connect to tools and data through servers. Tarrow's first server called the order system with one service account that could refund any order for any amount. Every agent user, from a new starter to the head of service, effectively held that account's rights.
+MCP exposes tools and data to the application. Enforce authorisation at the tool boundary for the actor, tenant, resource and action. Propagate the user's authority where supported. Keep background credentials scoped separately and audit the caller and the downstream result.
 
-Pass the user's identity through instead. The MCP specification describes OAuth-based authorisation for remote servers. In practice:
-
-- **Delegated tokens.** The user signs in, and the server receives a token that represents that user, or exchanges it for one the order system accepts.
-- **The system enforces its own rules.** A new starter's refund limit applies to the agent's calls as it does to their clicks.
-- **The audit log names the person.** Every refund records the user, the agent session and the tool call.
-
-When the business system has no per-user API access, enforce the user's rights inside the server, log both identities, and record the gap as a risk with the customer's security team. The site's [delegated authority and zero ambient authority](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority.md) lesson covers the model in depth, and [service accounts and least privilege](../../fde-deploying-in-the-estate/networks-and-identity/service-accounts-and-least-privilege.md) covers the same choice for any integration.
+**Related lessons.** [service accounts and least privilege](../../fde-deploying-in-the-estate/networks-and-identity/service-accounts-and-least-privilege.md).
 
 ## Approvals bound to the exact action
 
-An approval must cover one exact action. At Tarrow the fix had three parts:
+Freeze the exact tool and arguments, including order, amount, payment method and reason. Show them with the policy and unusual values. At execution, verify the actor, exact payload, expiry and whether the approval was already used. Require a new approval after any material change.
 
-- **Freeze the action.** The agent prepares the tool call with all its arguments: tool name, order, amount, payment method, reason.
-- **Show it whole.** The supervisor sees the customer, order, amount, method, the policy rule that applies and the agent's reason, with anything unusual highlighted.
-- **Check at execution.** The approval stores a hash of the frozen call. The executor recomputes the hash and refuses any call that differs. A changed amount needs a new approval.
-
-Approvals also expire, after 30 minutes at Tarrow, because prices and order states move. See [the confirmation gate lesson](../../../production-ai-engineering/production-ai/robust-agents/the-confirmation-gate-and-memoization.md). The same rule for a person approving a record, rather than an agent's call, is in [human review and approval](../building-for-operators/human-review-and-approval.md).
+**Related lessons.** [human review and approval](../building-for-operators/human-review-and-approval.md).
 
 ## Crashes and timeouts with unknown outcomes
 

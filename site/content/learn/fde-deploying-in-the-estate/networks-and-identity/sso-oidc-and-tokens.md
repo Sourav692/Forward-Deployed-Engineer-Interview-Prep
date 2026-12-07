@@ -3,10 +3,7 @@
 
 ## Start with the session that never asked again
 
-- Bexley Council, a local authority, gave its housing officers an assistant that drafts case notes from case files, with sign-in through the council's single sign-on (SSO).
-- Femi, a contractor, finished on a Friday, and IT disabled his account at 17:00. On Monday an audit report showed him opening three case files from his own laptop.
-- Rohan, the forward deployed engineer who had wired up the sign-in, traced it within the hour: the assistant had checked Femi's identity once, at sign-in two weeks earlier, then issued its own session cookie valid for 30 days and never asked the identity provider again.
-- SSO had worked as designed. The application had not. Call this **the session that never asked again**: an application session that outlives the identity it was built on.
+Bexley disabled Femi's account at 17:00 on Friday, but an application session still let him open files on Monday. Define how local sessions and cached grants expire or get revoked when the identity provider changes access.
 
 > **What you'll learn**
 >
@@ -17,14 +14,7 @@
 
 ## Federation: who vouches for whom
 
-**Federation** means your application trusts another system to say who a user is. The customer's **identity provider** (IdP) holds the accounts, passwords and multi-factor rules. Your application is the **relying party**: it accepts a signed statement from the IdP and never sees the password.
-
-Trust is set up once, by exchanging configuration: the IdP's issuer address, its signing keys and the addresses it may send users back to. Two protocols carry the statement:
-
-- **SAML** sends a signed XML assertion through the browser. It is common in older enterprise applications.
-- **OpenID Connect** (OIDC) adds a sign-in layer to OAuth 2.0 and sends signed JSON tokens. It suits browser apps, mobile apps and APIs.
-
-For an FDE, federation moves the hard parts to the customer. They own password policy, multi-factor rules and leavers. You own three things: validating what the IdP sends, mapping it to your roles and keeping your own sessions honest.
+Federation lets the application trust an identity provider for sign-in. The application still owns session lifetime, token validation, local authorisation and failure handling. Test that a disabled user loses access within the agreed window.
 
 ## OIDC login for a browser app and its API
 

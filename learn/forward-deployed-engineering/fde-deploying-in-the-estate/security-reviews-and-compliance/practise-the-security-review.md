@@ -17,11 +17,7 @@ tags: [practice, interview, security review, threat modelling, evidence, AI syst
 
 ## How to use this practice
 
-- A security review ends with an evidence pack: the documents and artefacts the customer's reviewer signs off against.
-- The first two questions build its two main parts, and the third tests the deletion promise most packs make. Answer each aloud as if the reviewer is on the call, then compare with the outline.
-- Sketch on paper as you go, since both answers are easier to give with a diagram in front of you.
-
-Every customer and figure below is fictional.
+Build the review pack in three parts: the data-flow and trust boundaries, evidence against each material control, and how a deletion request is verified across copies. Explain which owner signs each decision before opening the outline.
 
 > **What you'll practise**
 >

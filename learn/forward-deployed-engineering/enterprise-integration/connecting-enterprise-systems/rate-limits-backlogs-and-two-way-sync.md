@@ -17,14 +17,7 @@ tags: [integration, rate limits, backlogs, bidirectional sync, conflicts]
 
 ## Start with the stale change that won
 
-- Hexworth Retail, an appliance retailer, kept customer details in its customer relationship management (CRM) system, which the website updates, and in its ticketing system, where agents handle delivery problems.
-- Leah, the forward deployed engineer, ran the connector that synced contact details both ways.
-- One morning it stopped at 06:00, when its credentials expired, and nobody noticed until 12:00, by which time 90,000 changes were queued from both sides.
-- Two belonged to the same customer: at 08:50 she changed her address on the website, and at 09:30 she phoned about a delivery and gave the agent a newer address, because she was moving that week.
-- When the connector restarted, eight workers pulled from the queue as fast as they could against a CRM that allows 10 requests a second.
-- Most calls were rejected and retried at once, changes landed in whatever order the workers finished, and the last write won. The 09:30 change landed first.
-- The 08:50 change landed 20 minutes later and overwrote both systems with the older address, and her replacement fridge went to the flat she had left. The connector compared nothing.
-- Call this **the stale change that won**.
+After a credential outage, Hexworth replayed accumulated two-way customer updates. A stale write could win while live traffic competed for quota. Protect live capacity and use source ownership and versions to decide which updates can apply.
 
 > **What you'll learn**
 >
@@ -35,22 +28,13 @@ tags: [integration, rate limits, backlogs, bidirectional sync, conflicts]
 
 ## Read the limits first
 
-- A **rate limit** caps how many requests a client may make in a period.
-- Systems express it in different ways: requests per second, a daily quota, a cap on calls in flight at once, or a cost per call that depends on its size.
-- Many systems share one quota across every integration a customer runs, so your connector competes with others.
+Find per-second limits, longer quotas and concurrency caps. Respect server guidance on retry timing, bound retries and add headroom for live traffic. Show how a recovery worker stays inside the shared budget.
 
-When you exceed a limit, an HTTP system usually answers with status 429, "Too Many Requests", often with a `Retry-After` header saying how long to wait. Treat that as an instruction:
-
-- **Wait as told.** Honour `Retry-After`. If there is none, back off exponentially with random jitter so your workers do not retry in step.
-- **Limit yourself first.** Keep a client-side budget, such as a token bucket, set below the published limit. Hitting the limit should be rare, not your steady state.
-- **Use bulk interfaces.** Many systems offer a call that updates many records at once. It costs fewer requests per record.
-
-The server side of the same idea is taught in [protect the endpoint from abuse and cost](../../../start-here/engineering-foundations/apis-and-backend/protect-the-endpoint-from-abuse-and-cost.md). Sizing the workers for a large one-off transfer inside the same budget is taught in [moving large datasets](../partner-apis-and-bulk-transfer/moving-large-datasets.md).
+**Related lessons.** [protect the endpoint from abuse and cost](../../../start-here/engineering-foundations/apis-and-backend/protect-the-endpoint-from-abuse-and-cost.md), [moving large datasets](../partner-apis-and-bulk-transfer/moving-large-datasets.md).
 
 ## Drain a backlog with arithmetic
 
-- After an outage, the backlog and the live traffic both need the same limited budget. Live changes matter more, because people are waiting for them now.
-- The switcher compares Hexworth's first restart with the one Leah ran after the incident.
+Subtract live traffic and safety headroom from the sustainable quota. Drain time is the backlog divided by the remaining rate. When the budget is zero, slow intake, raise quota or accept a longer recovery window. Watch age, retries and version conflicts as the backlog clears.
 
 <div class="learning-widget evidence-switcher" id="drain-switcher">
 <p class="widget-intro">12:00. 90,000 queued changes for 30,000 customers. The CRM allows 10 requests a second. Live changes arrive at about 2 a second.</p>
@@ -62,10 +46,6 @@ The server side of the same idea is taught in [protect the endpoint from abuse a
 <section id="paced-result" class="mode-panel" data-announcement="Paced selected. The backlog clears in about 83 minutes with live changes first."><h4>Two lanes, paced and coalesced</h4><ul><li>The connector keeps to 8 requests a second, below the limit. Live changes get 2 a second in their own lane.</li><li>The backlog is coalesced to the latest change per customer and field: 30,000 writes instead of 90,000.</li><li>At 6 a second the backlog clears in 5,000 seconds, about 83 minutes, and each write is checked against the base value.</li></ul><p>No rejected calls, live changes on time, and a finish time to tell the customer.</p></section>
 <p class="switch-status" aria-live="polite"></p>
 </div>
-
-- The numbers are illustrative but the method is general.
-- Work out the budget, reserve the live share and some headroom, divide the backlog by what is left, and tell the customer the finish time. **Coalescing** removes intermediate states.
-- If a field changed three times while the connector was down, only the last value needs writing. Coalesce per field, not per record, or a change to one field can drop a change to another.
 
 ## One owner per field
 

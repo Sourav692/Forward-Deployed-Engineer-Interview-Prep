@@ -3,10 +3,7 @@
 
 ## Start with the total that added up to nothing
 
-- Penwith Insurance, a motor insurer, receives about 6,000 repair invoices a month from garages.
-- Chloe, the forward deployed engineer, built the extractor: a model reads each invoice and returns garage, claim number, line items and total, and invoices under £2,000 with a valid claim number are paid without review.
-- The output always matched the schema. In its third month, an auditor found an invoice whose line items summed to £1,480 while the extracted total read £1,840, two digits swapped from a smudged scan. It had been paid, and a search found 37 more like it.
-- The schema checked that a total existed and was a number, not that it was the right number. Call this **the well-formed wrong number**.
+Penwith paid valid-looking invoices under £2,000 without review. An invoice passed the schema with line items that did not match its total. Validate the extracted values against the document, arithmetic and the claims system.
 
 > **What you'll learn**
 >
@@ -18,19 +15,7 @@
 
 ## A schema proves shape, not truth
 
-**Structured output** constrains a model to return data in a declared format, usually a JSON Schema. It removes a whole class of failures: missing brackets, wrong types, invented field names. Use it.
-
-- It cannot tell you whether the values are true. A schema can require that `total` is a number above zero. It cannot know that this invoice's total is £1,480.
-- Treat a schema-valid response as parsed, not as correct.
-
-Design the schema for the decisions downstream, not for the document:
-
-- **Types and formats.** Amounts as numbers in pence, dates as ISO 8601 dates, codes matched against a pattern.
-- **Enumerations.** Closed lists for categories, such as repair type, with an explicit `other` value.
-- **Nullable fields with a reason.** A field that may be absent is `null` plus a reason code, never an empty string.
-- **Evidence.** For fields that drive money, the page and text span the value came from.
-
-The site's [structured output lesson](/learn/agentic-systems/react-agents-and-langchain-create-agent/models-messages-and-structured-output-in-langchain-1-x) covers the mechanics. This lesson covers what to add around them.
+Structured output checks the format, types and fields. A schema-valid amount can still be wrong. Add deterministic checks for sums, currency, duplicates and identifiers. Route uncertain or inconsistent results to review before payment.
 
 ## Checks beyond the schema
 

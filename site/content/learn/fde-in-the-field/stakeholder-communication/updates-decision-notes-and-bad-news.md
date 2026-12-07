@@ -3,12 +3,7 @@
 
 ## Start with three weeks of "exploring improvements"
 
-- At Saltcote Housing, Ruth, the FDE lead on the repairs triage assistant, recommended training a small model on 20,000 past repair jobs to suggest the trade for each new report.
-- The sponsor agreed in week 2, with a target of 85 correct trades in 100. In week 5 the first test on 600 labelled reports scored 71 in 100.
-- The weekly updates for weeks 5, 6 and 7 each said "Model training in progress. Exploring improvements." Each was true.
-- In week 8 a repairs planner mentioned to the sponsor that the assistant "still gets nearly a third of jobs wrong", and the sponsor asked why she was hearing it from a planner.
-
-- Call this **the activity update**: a report of what the team did, which hides what it found.
+Saltcote's trade classifier scored 71 in 100 against a target of 85 on 600 labels. Three weeks of “exploring improvements” hid the decision the sponsor needed. Report the gap, its impact and the next decision as soon as the evidence changes.
 
 > **What you'll learn**
 >
@@ -20,8 +15,7 @@
 
 ## An update says what changed
 
-- An update has one job: let the reader know whether to act. A list of activity does not do that.
-- Table 1 shows a shape that does, filled in with what Saltcote's week 5 update should have said.
+Lead with what changed since the last update and whether the reader needs to act. Include the measured result, impact, owner and next checkpoint. For a decision, give options and a deadline.
 
 | Part | What it holds | Saltcote, week 5 |
 | --- | --- | --- |
@@ -33,17 +27,9 @@
 
 *Table 1: A weekly update. The reader can decide in a minute whether to act.*
 
-- Write it in that order. The first two rows alone, written plainly, do most of the work. Keep the same format every week. A change of colour then stands out.
-
 ## Decision notes with a revisit trigger
 
-- A **decision note** records one decision: the context, the options considered, what was chosen, the consequences, and when to revisit it. For architecture decisions this is an architecture decision record, taught in [decision records and design reviews](/learn/forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews). The same shape works for any decision a customer will later ask about.
-
-- The field that matters most for bad news is the **revisit trigger**: the result or date that would reopen the decision.
-- Saltcote's week 2 note said "Revisit if the trained model scores below 85 in 100 on the week 5 test." That line turned the week 5 result from an embarrassment into a planned check.
-- The lead did not need to argue that the decision should be reopened. The note already said so.
-
-- Figure 1 shows how a test result flows into an update when the decision note has a trigger.
+Keep one note per decision. State the situation, options, choice, owner and consequence. Write a measurable revisit trigger. For architecture choices, use the [design review and decision record format](/learn/forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews).
 
 ```mermaid
 flowchart TD

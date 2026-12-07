@@ -17,12 +17,7 @@ tags: [practice, interview, integration, framing, transport, webhooks, polling]
 
 ## How to use this practice
 
-- These questions start from a short brief, as an integration design round often does. Answer aloud as if at a whiteboard.
-- Tell the business story first, name each system by its job, give each fact an owner, then choose how data moves. Compare with the outline afterwards. The concept questions sit in each lesson's Interview angle.
-
-Give yourself five minutes for each question before opening the outline.
-
-Every customer and figure below is fictional.
+Take five minutes per design. Begin with the business event, then name systems by job and assign each fact an owner. Choose the transport using freshness, replay and failure requirements. Test your reasoning against the follow-up.
 
 > **What you'll practise**
 >

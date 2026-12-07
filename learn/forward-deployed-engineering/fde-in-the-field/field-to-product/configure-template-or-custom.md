@@ -17,11 +17,7 @@ tags: [configuration, templates, connectors, forks, upgrades, release management
 
 ## Start with the fork nobody upgraded
 
-- Tilford Software had built a connector between its platform and Wenlow Water's asset-management system. Craven Council ran the same asset product, but an older version with 14 extra fields.
-- To meet Craven's date, Owen, a Tilford forward deployed engineer, copied the connector code into a separate Craven branch and changed the field names in the code.
-- Five months later, a platform release changed the interface every connector uses. The main connector was updated and tested against Wenlow, but the Craven branch sat outside the release pipeline and nobody tested it.
-- When Craven upgraded, its connector failed without raising an alert, and for two days 640 repair jobs never reached the asset system. The copy had saved a week. It cost two days of lost data, an apology to Craven's director and a month of rework.
-- Call this **the quiet fork**.
+Craven needed 14 additional fields on an older version of a system that Tilford already supported. Copying the connector met the date and left a customer fork to upgrade. Choose where the variation lives before writing it into the shared contract.
 
 > **What you'll learn**
 >
@@ -32,7 +28,7 @@ tags: [configuration, templates, connectors, forks, upgrades, release management
 
 ## Four homes for a difference
 
-Every customer differs from the next. The question is where each difference lives, because that decides who carries it through every upgrade. From cheapest to most expensive:
+Try configuration first, then a reusable template, then a supported extension. Require a clear owner, upgrade story and exit cost for a custom fork. Put a difference in shared product code only when it represents a reusable capability.
 
 | Home | What varies per customer | Who carries it through upgrades | Upgrade cost |
 | --- | --- | --- | --- |
@@ -42,8 +38,6 @@ Every customer differs from the next. The question is where each difference live
 | Fork | A copy of product code | The fork's owner, merging every release by hand | High, and it grows each release |
 
 *Table 1: Four homes for a customer difference. Choose the highest row that can hold it.*
-
-- Ask the questions in Figure 1 in order. Stop at the first yes.
 
 ```mermaid
 flowchart TD
@@ -58,19 +52,11 @@ flowchart TD
 
 *Figure 1: Where a difference should live. A fork is the last answer, never the first.*
 
-- The Twelve-Factor App guidance on storing configuration outside the code applies here. So does feature-flag practice, which lets one code base behave differently per customer without copies.
-
 ## Connectors and deployment templates across customers
 
-Two connectors to the same product can differ in ways that look small: the product version, custom fields, how it authenticates, its rate limits and the quality of its data. Copying the connector for each one is the quiet fork waiting to happen. Instead, split it in three:
+Share paging, retries, authentication contracts and logging. Keep customer field mapping, quotas and version-specific behaviour explicit at the adapter boundary. Use test fixtures for each supported variant and a deployment template for repeatable wiring.
 
-- **A shared core** that handles paging, retries, errors and logging, written once.
-- **A per-customer mapping file** that names fields, the product version, the authentication method and limits. Craven's 14 extra fields live here, not in code.
-- **Version adapters** selected by configuration, when two product versions need different calls.
-
-Then add a **contract test** per customer: run each customer's mapping against the shared core on every release, with a recorded sample of their data. A release that breaks Craven fails in Tilford's pipeline, not in Craven's estate.
-
-- Deployment works the same way. A **deployment template** describes the infrastructure each customer gets: network, sizes, single sign-on provider and region, with those as parameters. Version the template like code. Customers start from a released version and change only parameters. The site's [config, compute and Kubernetes choices](../../fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices.md) lesson covers configuration per environment in depth.
+**Related lessons.** [config, compute and Kubernetes choices](../../fde-deploying-in-the-estate/deployment-models-and-environments/config-compute-and-kubernetes-choices.md).
 
 ## A request for a permanent fork
 

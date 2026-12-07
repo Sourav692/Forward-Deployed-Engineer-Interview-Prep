@@ -3,10 +3,7 @@
 
 ## How to use this practice
 
-- These questions ask you to produce something: a baseline plan, a comparison, a cost, a diagnosis, a test plan or a design. Answer aloud as if at a whiteboard, and write the numbers down.
-- Then compare with the outline.
-
-- Every customer, price and figure below is fictional. Check a provider's current prices before quoting one in a real engagement.
+State the customer's task, hard constraints and the cheapest credible baseline. Measure proposed quality, latency and cost under the same assumptions. Work the numbers before checking the outline. The prices and customer figures are illustrative.
 
 > **What you'll practise**
 >

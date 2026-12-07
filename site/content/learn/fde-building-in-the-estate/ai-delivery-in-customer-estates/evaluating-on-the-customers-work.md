@@ -3,11 +3,7 @@
 
 ## Start with the exam the team wrote
 
-- Brisco Utilities built an assistant that helps contact-centre agents answer billing questions.
-- Imran, the forward deployed engineer, and the project team wrote 300 test questions, each with one clear answer in one document; the assistant scored 92%, and the sponsor approved the rollout.
-- Within a month agents rated it poorly and many stopped using it.
-- Their real questions were long, had several parts, mixed two accounts or concerned a disputed bill where the answer depended on the customer's history, and a sample of 200 of them scored 64%.
-- Call this **the exam the team wrote for itself**: the test set measured what the team expected people to ask.
+Brisco's assistant scored 92% on 300 questions the team wrote. Agents abandoned it when their real multi-part billing questions performed worse. Build the release set from the questions and policies handled on live shifts.
 
 > **What you'll learn**
 >
@@ -19,19 +15,13 @@
 
 ## Sample the real work
 
-An evaluation set should look like the work the system will do. Build it from the customer's records, not from imagination:
+Sample real work across roles, intent, complexity and difficult cases. Retain relevant policy versions, redact sensitive data, and have domain experts agree acceptable outcomes. Keep a representative held-out set and separate slices for rare, costly failure modes.
 
-- **Pull real requests.** Take questions from call notes, tickets or search logs across at least a full billing cycle, so seasonal topics appear.
-- **Stratify by category.** Make sure each kind of request appears, in rough proportion to how often it occurs.
-- **Over-sample the costly cases.** Disconnections, vulnerable customers and complaints are rare and expensive to get wrong. Include enough to measure them, at least 25 each.
-- **Have experts label.** Brisco's team leaders wrote the expected answer and the source passage for each case. A smaller set with expert labels beats a larger one with guessed labels.
-- **Freeze a test split.** Keep a set you never tune against, and a separate development set you look at freely.
-
-For a policy assistant the same steps apply, with two additions: include questions whose answer changed when a policy was updated, and questions the policies do not answer, where the right response is to decline. The site's [golden sets and sample size](/learn/production-ai/evaluation-and-release-gates/golden-sets-and-sample-size) lesson covers how many cases a given confidence needs. The same set can pick the model, as in [picking a model for a customer](/learn/fde-building-in-the-estate/choosing-the-ai-approach/picking-a-model-for-a-customer).
+**Related lessons.** [picking a model for a customer](/learn/fde-building-in-the-estate/choosing-the-ai-approach/picking-a-model-for-a-customer).
 
 ## Three levels of success
 
-A system can produce good answers and still fail the business. Measure at three levels, at different speeds:
+Separate output correctness, workflow performance and business impact. Agree a baseline, threshold and owner for each. If answer quality rises but the business metric stays flat, inspect eligibility, adoption, manual rework and workflow completion.
 
 | Level | Brisco example | How measured | How often |
 | --- | --- | --- | --- |
@@ -41,10 +31,7 @@ A system can produce good answers and still fail the business. Measure at three 
 
 *Table 1: Three levels of success at Brisco. The sponsor signed for the third.*
 
-- Agreeing these measures and their bars with the sponsor is discovery work, covered in [success metrics and evaluation data](/learn/forward-deployed/customer-discovery/success-metrics-and-evaluation-data).
-
-- When output quality rises and the business outcome does not move, look outside the model. At Brisco, agents re-checked every answer in the billing system because early answers had been wrong.
-- Handling time fell only after trust returned.
+**Related lessons.** [success metrics and evaluation data](/learn/forward-deployed/customer-discovery/success-metrics-and-evaluation-data).
 
 ## Retrieval and answer accuracy together
 

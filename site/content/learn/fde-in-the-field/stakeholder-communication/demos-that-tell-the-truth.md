@@ -3,13 +3,7 @@
 
 ## Start with five perfect searches
 
-- Brackley Media holds an archive of about 400,000 video clips, and each clip's licence lives in a separate rights database.
-- Megan, the FDE lead, built a prototype assistant that takes a producer's plain-language request and returns matching clips with their licence status, and she demonstrated it to Brackley's chief executive with five rehearsed searches.
-- Every result was a well-labelled clip with a clean licence, and the chief executive approved a newsroom pilot that afternoon.
-- In the first pilot week, about 1 in 4 searches returned at least one clip whose rights record was incomplete, and the prototype showed those clips as available, because it treated a missing licence as no restriction.
-- A producer nearly put an unlicensed clip on air. About 3 in 100 clips in the archive had incomplete rights records, and none of them had appeared in the demo.
-
-- Call this **the showroom demo**: a demo that shows only the cases that work, so the audience believes the product is ready.
+Brackley executives saw five perfect archive searches. Real clips could have missing or ambiguous licences. A truthful demo shows a representative case and an exception, including what the user can do next.
 
 > **What you'll learn**
 >
@@ -20,22 +14,13 @@
 
 ## A demo is evidence
 
-- An audience watching a demo assumes what it sees is typical. Five clean searches told Brackley's chief executive that searches come back clean. That conclusion was reasonable from what she saw, and it was wrong.
-- The demo, not the audience, was at fault.
-
-A **representative demo** shows the work as users will meet it. It has four properties:
-
-- **Realistic data.** Real records, or a copy with the same mess: missing fields, odd wording, duplicates.
-- **Typical tasks.** The requests users make most often, chosen from logs or interviews, not the ones that look best.
-- **One exception and its recovery.** A case the system cannot handle alone, and what happens next.
-- **Stated limits.** What is not built yet, said aloud at the start and the end.
+Label the environment, data and any manual steps. Show evidence that supports the claim you are making. Give the audience the limitation and recovery path before they infer the demo covers production.
 
 > **Key distinction:** A showroom demo proves the system can work. A representative demo shows how it behaves on the work it will meet. Executives fund the second, whether or not they know it.
 
 ## Show the exception and its recovery path
 
-- The exception is the most persuasive part of a demo, because it shows the system is safe when it is unsure. At Brackley, the right exception was a clip with no licence record.
-- Figure 1 shows the path the corrected prototype took.
+Show a clip with no licence record. The useful behaviour is to expose the uncertainty and route rights clearance to a person before the clip can be used. Explain what remains out of scope after showing the path.
 
 ```mermaid
 flowchart LR
@@ -49,8 +34,6 @@ flowchart LR
 
 *Figure 1: The exception path at Brackley. A clip with an incomplete rights record is held back and routed to a person, never shown as available.*
 
-- The switcher compares the two scripts the FDE lead could have run, and what the chief executive would conclude from each.
-
 <div class="learning-widget evidence-switcher" id="demo-switcher">
 <p class="widget-intro">The same prototype, the same ten minutes, the same chief executive. Only the script changes.</p>
 <div class="mode-controls" hidden role="group" aria-label="Demo script">
@@ -61,9 +44,6 @@ flowchart LR
 <section id="representative-result" class="mode-panel" data-announcement="Representative script selected. Typical searches, one held-back clip, limits stated."><h4>Representative script</h4><ul><li>Three searches taken from producers' real requests, one with vague wording.</li><li>One search returns a clip with no licence record. It is held back and sent to the rights desk in one click.</li><li>The lead ends with what is not built: sign-in with Brackley accounts and a live rights connection.</li></ul><p>The chief executive concludes the assistant is promising, safe when unsure and not yet production. The pilot matches what she saw.</p></section>
 <p class="switch-status" aria-live="polite"></p>
 </div>
-
-- Stating limits feels risky in front of an executive. In practice it is what makes the rest believable.
-- An audience that hears "here is what it cannot do yet" trusts the parts you say it can do.
 
 ## When the demo fails in front of an executive
 

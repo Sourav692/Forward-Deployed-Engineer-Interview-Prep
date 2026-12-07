@@ -3,10 +3,7 @@
 
 ## Start with the merged father and son
 
-- Maddox Health, a group of private clinics, wanted one view of each patient for its reception assistant. Patients lived in two systems with no shared identifier: 410,000 records in booking and 380,000 in billing.
-- Ruth, the forward deployed engineer, matched them with a rule: if two of name, postcode and home phone agree, the records are the same person. It merged about 290,000 pairs in one night.
-- Six weeks later a receptionist read out a penicillin allergy to a patient who had none. The record belonged to his son, who shared his name, address and landline.
-- Their dates of birth differed by 30 years, and the rule never looked. Call this **the confident merge**: counting agreements and ignoring a disagreement that should have stopped the match.
+Maddox joined patient records when two of name, postcode and home phone matched. That rule merged a father and son. Distinguish an exact redelivery from a possible match between different records.
 
 > **What you'll learn**
 >
@@ -17,8 +14,7 @@
 
 ## Exact duplicates are a key problem
 
-- An **exact duplicate** is the same record delivered more than once. Pipelines create them constantly: a retried request, an export that overlaps the previous one, a replay after a crash.
-- Removing them is **deduplication**, and it needs a key that identifies the record.
+Choose a stable source key or reliable event ID for exact duplicates. Enforce idempotency when writing and define which version wins. Use separate linkage, review and undo for uncertain identity matches.
 
 | Cause | Key to deduplicate on | Keep |
 | --- | --- | --- |
@@ -28,9 +24,7 @@
 
 *Table 1: Exact duplicates. Each cause has a key, and each key has a rule for which copy survives.*
 
-- Duplicate messages from webhooks and retried API calls, deduplicated by event ID on the way in and by an idempotency key on the way out, are taught in [duplicates in both directions](/learn/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions). Deduplicate as early as the key allows, in the cleaned layer, and keep the raw copies. The [incremental loads](/learn/fde-building-in-the-estate/customer-data-pipelines/incremental-loads-and-watermarks) lesson shows how upserts absorb re-reads, which removes one cause at the write. When one import file holds many versions of each record, [data handling for real exports](/learn/fde-building-in-the-estate/working-in-customer-code/data-handling-for-real-exports) keeps the latest per key while streaming.
-
-- Exact deduplication cannot help Maddox. The father and son are two real people with two records each, and the booking and billing records for one patient share no key. That is a different problem.
+**Related lessons.** [duplicates in both directions](/learn/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions), [data handling for real exports](/learn/fde-building-in-the-estate/working-in-customer-code/data-handling-for-real-exports).
 
 ## Same person, different records
 

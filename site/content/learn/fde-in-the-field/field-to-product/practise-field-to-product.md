@@ -3,13 +3,7 @@
 
 ## How to use this practice
 
-These questions are asked the way a behavioural or customer round asks them: "tell me about a time". Each one names the lesson that teaches its idea. Work through them in order:
-
-1. Read the question and set a two-minute timer.
-2. Answer aloud from your own experience, in four parts: the situation, what you did, the result, and what you would change.
-3. Open the outline and compare. Each outline is one worked answer in that shape, not the only good one.
-
-Tilford Software is the FDE's employer, and Wenlow Water and Craven Council are its customers. All three are composites, not real companies, and every figure below is illustrative.
+Use two minutes per question and answer from a real engagement. Describe the customer's underlying need, the evidence it recurred, what you kept customer-specific, and the result. Compare your reasoning against the outline before attempting the follow-up.
 
 > **What you'll practise**
 >

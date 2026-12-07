@@ -3,11 +3,7 @@
 
 ## Start with the second click
 
-- Quorn Logistics, a parcel carrier, plans the next day's delivery routes each evening, and Lena, the forward deployed engineer, wired its "Plan routes" button straight to the planning service, which takes about four minutes to route 2,000 parcels across 40 vans.
-- A proxy in Quorn's network closed any request after 60 seconds, so after a minute the screen showed "Something went wrong. Please try again." Tom, the planner, tried again, then twice more.
-- The planning service had never stopped: it ran four plans, and the last two to finish wrote different route sheets.
-- Some drivers printed one version and some the other, and 130 parcels went out on two vans.
-- Nothing had gone wrong except the wait, and the screen told Tom to repeat an action that was still running. Call this **the second click**.
+Quorn's route planner took four minutes for 2,000 parcels, but the proxy closed requests at 60 seconds. Clicking again risked launching duplicate jobs. Return a job ID and show whether work is queued, running, finished or failed.
 
 > **What you'll learn**
 >
@@ -19,8 +15,7 @@
 
 ## Every screen has more than one state
 
-- Designers draw the happy path: a list full of data. The operator also meets the screen while it loads, when there is nothing to show, when input is wrong and when a call fails.
-- Each state needs its own design.
+Design loading, empty, error, partial success and stale states as explicitly as the happy path. Tell the operator what happened, what saved, and whether it is safe to retry. Reattach to existing work after a refresh.
 
 | State | What the operator needs to know | Quorn example |
 | --- | --- | --- |
@@ -31,8 +26,6 @@
 | Partial | Which parts worked and which did not | "38 of 40 vans planned. 2 vans had no driver assigned." |
 
 *Table 1: Five states to design for every operator screen.*
-
-- A spinner covers the first second or two. Beyond that, say what is loading. Keep what the operator already sees on screen while fresh data loads, instead of blanking the page.
 
 ## Empty is three different things
 
