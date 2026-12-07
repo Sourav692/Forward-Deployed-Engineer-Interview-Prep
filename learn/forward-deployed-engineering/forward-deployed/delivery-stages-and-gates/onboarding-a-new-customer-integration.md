@@ -17,13 +17,7 @@ tags: [onboarding, integration, launch, reconciliation, ownership]
 
 ## Start with the launch with no finish line
 
-- Lydford Housing, a housing association with 24,000 homes, signed up for a repairs integration that copies repair jobs from its housing system to the platform its contractors schedule from, and the vendor's FDE ran the onboarding.
-- The go-live date was fixed in the contract, so the FDE switched on live sync that morning.
-- The backfill of 10,200 open jobs was 60% done, nobody had compared the two systems, and alerts went to the engineer who built the connector, who moved to another customer the next week.
-- Lydford's IT team assumed the vendor owned the integration, and the vendor assumed Lydford did.
-- Three weeks later a tenant reported a leak that had never been booked, and Lydford found 4,080 open jobs the contractors could not see.
-- The backfill had stopped at a record with a missing postcode, and its alert had gone to an inbox nobody read.
-- Call this **the launch with no finish line**: an integration declared live on a date, with no agreed test of whether it was finished.
+Lydford switched on live repair sync when 60% of 10,200 open jobs had been backfilled. Contractors could not see the remaining 4,080 jobs. Use the readiness evidence to determine when the integration is live and who can declare it complete.
 
 > **What you'll learn**
 >
@@ -34,9 +28,7 @@ tags: [onboarding, integration, launch, reconciliation, ownership]
 
 ## Onboarding is a sequence, not a date
 
-- Each new customer of an integration goes through the same steps. The order matters, because each step produces evidence the next one needs.
-
-- The walkthrough shows the sequence for Lydford as it should have run.
+Confirm access and scope, map and test data, backfill and reconcile, then switch on incremental sync and observe it before handover. Require useful output from each stage before proceeding.
 
 <div class="walkthrough learning-widget" id="onboarding-walkthrough">
 <p class="widget-intro">Lydford Housing connects its housing system to the contractors' scheduling platform. Each step shows the work and the evidence it leaves.</p>
@@ -45,13 +37,9 @@ tags: [onboarding, integration, launch, reconciliation, ownership]
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-- The walkthrough is a scripted illustration. Three of its steps have deeper lessons elsewhere: [connecting a customer's account with OAuth](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/connecting-a-customers-account-with-oauth.md) for step 1, the lanes section of [capacity, latency and cost at scale](../../../production-ai-engineering/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale.md) for step 3, and the integration alerts in [production monitoring](../../../production-ai-engineering/production-ai/observability-and-diagnosis/production-monitoring-metrics-drift-and-slos.md) for step 5.
-
-- Live sync can start in shadow during step 4: it writes to a staging copy, and reconciliation compares that copy with the source as well. The switch to writing for real waits for the completion criteria.
-
 ## Four completion criteria
 
-- An integration is live when four facts are true, each with evidence. Until then it is in onboarding, whatever the calendar says.
+Treat completion as observable evidence. Check the backfill, live data movement, reconciliation and the receiving team's ability to support the integration. Capture the evidence and the authorised signer's decision.
 
 | Criterion | Evidence | Who confirms it |
 | --- | --- | --- |
@@ -61,10 +49,6 @@ tags: [onboarding, integration, launch, reconciliation, ownership]
 | Owner named | A named team and person on each side, with deputies, written in the launch contract | Customer sponsor and your delivery lead |
 
 *Table 1: Completion criteria for a customer integration. Each row is checked with evidence, not asserted.*
-
-- These criteria work like the [role-gated stage gates](role-gated-stage-gates.md) of a delivery. Each has evidence behind it and a signer with the right role. A senior person cannot wave one through, and the delivery lead cannot confirm the customer's reconciliation.
-
-- The four are deliberately few. A longer list gets skipped under deadline pressure. These are the four whose absence caused Lydford's incident: an unfinished backfill, no comparison, alerts to nobody and no owner.
 
 ```mermaid
 flowchart LR
@@ -78,10 +62,6 @@ flowchart LR
 ```
 
 *Figure 1: The onboarding sequence. The loop between reconciliation and the criteria is where onboarding spends most of its time.*
-
-- The trade-off is a later go-live. Lydford's contract named a date, and the criteria might not be met by it. Say so early.
-- A two-week delay agreed in advance costs less trust than 4,080 missing repair jobs found by a tenant.
-- If the date cannot move, go live for a subset, such as one estate whose reconciliation is clean, and write the rest into the plan.
 
 ## The launch contract
 
@@ -144,6 +124,10 @@ Each answer is an outline to say in about two minutes. Open the question and try
 </details>
 
 ## References
+
+- [connecting a customer's account with OAuth](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/connecting-a-customers-account-with-oauth.md)
+- [capacity, latency and cost at scale](../../../production-ai-engineering/production-ai/scaling-and-reliability/capacity-latency-and-cost-at-scale.md)
+- [production monitoring](../../../production-ai-engineering/production-ai/observability-and-diagnosis/production-monitoring-metrics-drift-and-slos.md)
 
 1. Google, [Reliable product launches at scale](https://sre.google/sre-book/reliable-product-launches/), Site Reliability Engineering, accessed 18 November 2026. Launch checklists, and making launches repeatable.
 2. Microsoft, [Priority Queue pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/priority-queue), Azure architecture guidance, accessed 18 November 2026. Keeping bulk work from delaying urgent work.

@@ -17,10 +17,7 @@ tags: [practice, interview, scoping, estimates, ROI, customer scenario]
 
 ## How to use this practice
 
-- Customer-scenario rounds often end with "so what would you build first, and when?" These questions drill that part. For each one, answer aloud in two minutes, then compare with the outline.
-- For the arithmetic questions, write the numbers down as you go, as you would on a whiteboard.
-
-Every customer and figure below is fictional.
+Take two minutes per question. Give a scoped first release, a delivery range or a value calculation as requested. Write the working for arithmetic questions and distinguish capacity from budget savings. Compare your result with the outline, then answer the original follow-up aloud.
 
 > **What you'll practise**
 >

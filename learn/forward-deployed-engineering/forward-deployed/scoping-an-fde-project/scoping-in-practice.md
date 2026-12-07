@@ -17,17 +17,13 @@ tags: [scoping, worked case, support copilot, estimation, autonomy, checklist]
 
 ## Start with the request that was three projects
 
-- Rowan Home, a homeware retailer, asked its FDE for an agent that "answers customers and completes common tasks". The FDE scoped it as one project with one estimate. Drafting replies went well.
-- Then the agent was allowed to issue refunds, and a run of wrong refunds reached customers before anyone reviewed them.
-- Call this **the one-project illusion**: one request that hides several levels of risk, scoped as if it were one.
+A single request can imply a product build, integrations and an AI workflow. Use these cases to find the user and outcome, enumerate hidden work, set a release boundary and identify what you must prove before giving a date.
 
 > **What you'll learn**
 >
 > - Scope a consumer product request from business question to staged estimate.
 > - Scope an AI support request by narrowing risk, separating data sources and earning autonomy.
 > - Run the 30-minute practice exercise and the pre-estimate checklist.
-
-- Two worked cases and one timed exercise run the whole method from [Problem, Goal, and Definition of Done](problem-goal-and-definition-of-done.md) onwards in one pass. A checklist closes the module: run it before giving anyone a date.
 
 ## Scope a product request: class booking
 
@@ -130,23 +126,7 @@ A short model answer: a staff-assisted pilot at one property, not a fully automa
 
 ## Check before giving any date
 
-Run this list before a date reaches a team or a customer:
-
-- [ ] **Problem** being solved, and the **users** who feel it
-- [ ] **Success** as a measurable outcome, and the **definition of done**: prototype, MVP, pilot or production
-- [ ] **Surfaces**, **entities**, **states** and end-to-end **workflows**
-- [ ] **Integrations** with outside systems, and **failure modes**
-- [ ] **AI uncertainty**: which behaviour is judgement-based
-- [ ] **Production needs**: scale, speed, cost, security, reliability
-- [ ] **Hidden work**: login, admin, migration, testing, monitoring, support
-- [ ] **Unknowns** needing research or a spike
-- [ ] **MVP**: the smallest useful and safe version
-- [ ] **Estimate** range with its supporting assumptions
-- [ ] **Plan**: milestones, dependencies, critical path, ownership
-- [ ] **Rollout**: pilot, feature flag, alerts, rollback
-- [ ] **Measure**: whether the original outcome improved
-
-The customer usually knows the outcome they want. The FDE's job is to turn it into a route that can be built.
+Before committing, check the user and outcome, the precise level of done, the exclusions, the hardest dependency, the estimate assumptions and the pilot evidence. State what could change the date and who decides if scope moves.
 
 ## Limits of this lesson
 
@@ -176,6 +156,8 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [Problem, Goal, and Definition of Done](problem-goal-and-definition-of-done.md)
 
 1. The repository's scoping guide, *Scoping an FDE Project: Complete Guide*, Module 6 "See the Method in Action" (Topics 6.1 to 6.3) and Module 8 "The Pre-Estimate Checklist", summarised in our own words. The guide is itself based on the fdehandbook.com "Scope a Project" course.
 2. The site's [practise scoping and value questions](practise-scoping-and-value-questions.md) lesson, for timed drills.

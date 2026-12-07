@@ -17,16 +17,9 @@ tags: [scoping, build or buy, configuration, rules, AI fit]
 
 ## Start with the emails that were really meter readings
 
-- Linden Water, a water company, receives 9,000 customer emails a month. Staff read each one and route it to billing, metering, leaks or complaints.
-- Linden asked its FDE for an AI model to classify and route the emails.
-
-The FDE's first week of discovery turned up three things:
-
-- About 60% of the emails were customers sending a meter reading, typed in many different ways.
-- Linden's customer relationship management system already had routing rules that could send a web form to the right queue. Nobody had switched them on.
-- The remaining emails were varied: complaints, questions and reports of leaks, some urgent.
-
-Call this **the AI-shaped request**: a problem that arrives asking for a model when most of it needs none.
+- **Request.** Linden Water wanted an AI classifier for 9,000 customer emails per month.
+- **What discovery found.** About 60% were meter readings. A structured form and existing CRM rules could route those cases immediately.
+- **Where judgement remains.** Examine the 3,600 varied emails separately. Keep a clear path for urgent leak reports.
 
 > **What you'll learn**
 >
@@ -37,19 +30,10 @@ Call this **the AI-shaped request**: a problem that arrives asking for a model w
 
 ## The options, cheapest first
 
-Most requests can be met in more than one way. List the options in order of cost and risk, and stop at the first one that meets the need:
-
-1. **Change the process.** A better form, a removed step, a clearer policy.
-2. **Configure what exists.** Switch on or adjust features in tools the customer already owns.
-3. **Automate with rules.** Fixed logic, workflow automation or an integration between systems.
-4. **Add search.** Help people find known documents or records.
-5. **Buy a product.** A commercial tool that does the job, configured for the customer.
-6. **Build.** Custom software, with or without AI, owned and maintained by someone.
-
-AI can appear at steps 4 to 6. It earns its place when the input is unstructured language or images, the judgement is hard to write as rules, and mistakes can be caught or tolerated.
-
-- Google's Rules of Machine Learning open with the same advice: do not be afraid to launch a product without machine learning.
-- A simple heuristic gives you a baseline and a working system, and a model can come later if the data supports it.
+1. Change the process if structured input or a removed step solves the problem.
+2. Configure a tool the customer already owns, then test deterministic rules or integration.
+3. Add search for known facts or documents. Compare a bought product with a custom build for remaining needs.
+4. Test the simplest option against representative cases, including urgent or ambiguous inputs.
 
 ## When the simpler option wins
 
@@ -119,10 +103,7 @@ The switcher applies the table to Linden's remaining 3,600 varied emails.
 
 ## Impressive or adopted
 
-- Some proposals win the demo and lose the floor. A solution that asks users to change several habits at once, learn a new screen and trust a new kind of output is impressive and disruptive.
-- Adoption, not capability, decides whether it returns anything.
-
-- Prefer the option that fits the way people already work: inside the tool they use all day, at the step where they need it, with a way to correct it. If the impressive option is worth it, phase it: start with the part that fits the current workflow and add the rest once people trust it. The lesson on [diagnosing low adoption](../adoption-and-impact/diagnosing-low-adoption.md) covers what to do when a release goes unused.
+Put the tool where users already work, at the moment they need it. Give them a way to correct mistakes. Add disruptive features after the first version earns adoption.
 
 ## Recommending no AI
 
@@ -189,6 +170,8 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [diagnosing low adoption](../adoption-and-impact/diagnosing-low-adoption.md)
 
 1. Google, [Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml), accessed 17 November 2026. Rule 1: launching without machine learning first.
 2. Martin Fowler, [Utility vs strategic dichotomy](https://martinfowler.com/bliki/UtilityVsStrategicDichotomy.html), accessed 17 November 2026. Buying utility functions and building strategic ones.

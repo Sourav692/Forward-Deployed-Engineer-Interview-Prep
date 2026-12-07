@@ -17,12 +17,7 @@ tags: [planning, milestones, critical path, ownership, scope change, decision lo
 
 ## Start with the integration saved for last
 
-- Pellar Logistics, a freight company, approved its FDE's six-week plan for a dispatch dashboard. The plan was a tidy ticket list. Screens came first because they were easy to show.
-- The connection to Pellar's ageing route-planning system sat in week six.
-
-- In week six the route system turned out to accept updates only in nightly batches. Every screen built on live updates needed rework.
-- The date moved by a month, and nobody had seen it coming, because nothing in the first five weeks had touched the risk.
-- Call this **the last-week integration**: a plan ordered by what is easy to show instead of by what could break it.
+Pellar's dispatch dashboard was built for live updates, but the route-planning integration was left until week six. It only supported nightly batches. Put the dependency that could invalidate the design into the first milestone.
 
 > **What you'll learn**
 >
@@ -30,22 +25,16 @@ tags: [planning, milestones, critical path, ownership, scope change, decision lo
 > - Protect the critical path and give engineers end-to-end ownership.
 > - Run the project with four light documents and spot the signs of drift.
 
-- An estimate says how much work exists. A plan says how the team will remove risk step by step until a usable release ships. The plan rests on the range from [Estimates People Can Trust](estimates-people-can-trust.md) and is run with a few light documents and decision-making meetings.
-
 ## Make each milestone prove something
 
-"End of week two" is a date, not a milestone. A real milestone delivers a working slice, proves a risky assumption, or unlocks the next block of work. The scoping guide's four-step pattern:
-
-1. Check the architecture, data, login and the hardest integration.
-2. Get the core happy path working end to end.
+1. Prove data access, login, architecture and the hardest integration.
+2. Ship a working end-to-end happy path people can try.
 3. Add failure handling, admin operations and analytics.
-4. Test, pilot, monitor and prepare the rollback.
-
-The hardest integration sits in the first milestone on purpose. Risk found in week one is cheap. Risk found in the last week moves the date, as Pellar learned.
+4. Test, pilot and rehearse the rollback.
 
 ## Protect the critical path
 
-- Some work can run in parallel. Some blocks everything behind it. The chain of blocking work is the **critical path**, shown in Figure 1.
+Mark the dependencies that can move the launch date. Run independent work in parallel while protecting the critical path from optional polish. Parallel work reduces calendar time while leaving total effort largely intact.
 
 ```mermaid
 flowchart LR
@@ -58,14 +47,9 @@ flowchart LR
 
 *Figure 1: A critical path with parallel work beside it. Solid arrows block. Dotted work can slip without moving the date, so it never displaces the solid chain.*
 
-- Connect the riskiest dependency early, keep the path visible to everyone, and never let optional polish displace work on it. Parallel work saves calendar time but not total effort.
-
 ## Give engineers a whole outcome
 
-- Do not slice work so finely that everyone owns a layer and nobody owns a result. One engineer can own booking from the user's click through to confirmation and support visibility.
-- Another can own payment through to reconciliation and alerts. Ownership of an outcome is what makes someone notice when the pieces do not join.
-
-- Ownership for the lead is not controlling every file. Agree interfaces early, give engineers meaningful slices, review the riskiest work closely, and decide fast enough that nobody waits.
+Assign engineers complete outcomes. For booking, one owner covers the click through confirmation and support visibility. Another can own payment through reconciliation. Agree interfaces early and review the riskiest choices closely.
 
 ## Price every scope change
 
@@ -162,6 +146,8 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [Estimates People Can Trust](estimates-people-can-trust.md)
 
 1. The repository's scoping guide, *Scoping an FDE Project: Complete Guide*, Module 4 "Turn the Estimate Into a Build Plan" (Topics 4.1 to 4.5) and Module 7 "Run the Project Day to Day" (Topics 7.1 to 7.3 and 7.5 to 7.7), summarised in our own words. The guide is itself based on the fdehandbook.com "Scope a Project" course.
 2. The site's [cross-team ownership and cadence](../delivery-stages-and-gates/cross-team-ownership-and-cadence.md) lesson, for running the plan once delivery starts.

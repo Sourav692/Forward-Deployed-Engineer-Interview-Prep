@@ -3,12 +3,7 @@
 
 ## Start with the defensive first reply
 
-- Selwood Pharmacy, a chain of 120 pharmacies, runs an assistant its FDE built that drafts a short summary of a patient's repeat prescriptions for the pharmacist. It passed every staging test.
-- On the first Monday after go-live, pharmacists in 40 branches saw "Summary unavailable" on every patient, and Selwood's IT manager emailed at 08:50.
-- The FDE checked the dashboards, saw green, and replied at 09:05: "Our service is healthy. This looks like a problem on your network." Then the FDE went quiet and started debugging.
-- Nobody at Selwood heard anything for three hours while queues formed at the counters, and at 12:10 Selwood's operations director phoned the vendor's vice president.
-- The cause was a proxy rule in the branch network, so the FDE was half right, but the customer remembered the reply, not the root cause.
-- Call this **the defensive first reply**: a first message that argued about whose fault it was, before anyone knew, and promised nothing.
+Forty of Selwood's 120 branches saw “Summary unavailable” on the first Monday. Healthy service dashboards did not explain the branch-specific failure. Acknowledge the impact, restore a safe workflow and give a time for the next update.
 
 > **What you'll learn**
 >
@@ -21,16 +16,7 @@
 
 ## Acknowledge before you diagnose
 
-- The customer's first message tells you something hurts. Your first reply has one job: show that a named person has it and is working on it. It does not need a cause, and it must not guess one.
-
-- Three things go wrong in first replies. The engineer defends the system ("our service is healthy"), which tells the customer their report is doubted.
-- The engineer blames the estate ("your network"), which starts an argument nobody can settle yet.
-- Or the engineer says nothing until there is an answer, which leaves the customer to fill the silence with the worst story.
-
-- Ownership of the cause is a question for later. Ownership of the problem starts now, and it is yours, because the customer brought it to you.
-- You can own the problem while the cause sits in their proxy, a vendor's API or your own code.
-
-- The switcher compares Selwood's real first reply with one that would have stabilised the morning.
+In the first reply, name an incident owner, repeat the observed symptom and explain what you will check. Give the next update time. Keep the cause open until the evidence supports it.
 
 <div class="learning-widget evidence-switcher" id="first-reply-switcher">
 <p class="widget-intro">It is 08:55. Selwood's IT manager reports "Summary unavailable" in 40 branches. Your dashboards show no errors.</p>
@@ -43,12 +29,9 @@
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-- Green dashboards are evidence, but only about what our dashboards measure. Selwood's requests never reached the service, so nothing was there to turn red.
-- Treat a green dashboard during a customer report as a question: what would the customer see that we cannot?
-
 ## Ask about the business impact
 
-- Before you open a log, find out how bad it is in the customer's terms. Impact decides severity, who joins and how often you update. It also tells you where to look, because the shape of the impact is the first clue.
+Ask which branches and users are affected, what work is blocked, when it started and how staff are coping. Use the answers for severity and staffing. Compare affected branches with the branches that still work to narrow the cause.
 
 | Question | Why you ask it | Selwood's answer |
 | --- | --- | --- |
@@ -59,10 +42,6 @@
 | What changed on your side recently? | Opens the timeline without accusing. | "Nothing that we know of." |
 
 *Table 1: Impact questions for the first conversation. The answers set severity and narrow the search.*
-
-- The answer to the first question did most of the work at Selwood. Forty branches failing and 80 working meant the service could not be down. Something those 40 branches shared was different. A later lesson in this module, [isolate the failing boundary](/learn/forward-deployed/debugging-customer-environment/isolate-the-failing-boundary), turns that clue into experiments.
-
-- Write the answers down where everyone working the problem can see them. The person on the call will forget the numbers once the debugging starts.
 
 ## Promise the next update, not the fix
 
@@ -179,6 +158,8 @@ Each answer is an outline to say in about two minutes. Open the question and try
 </details>
 
 ## References
+
+- [isolate the failing boundary](/learn/forward-deployed/debugging-customer-environment/isolate-the-failing-boundary)
 
 1. Google, [Effective troubleshooting](https://sre.google/sre-book/effective-troubleshooting/), Site Reliability Engineering, accessed 17 November 2026. Triage before diagnosis, and asking what touched the system last.
 2. Google, [Managing incidents](https://sre.google/sre-book/managing-incidents/), Site Reliability Engineering, accessed 17 November 2026. A single owner and regular updates during an incident.

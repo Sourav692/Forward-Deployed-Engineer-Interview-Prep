@@ -17,10 +17,7 @@ tags: [security review, gate evidence, credentials, data residency, multi-tenanc
 
 ## Start with the signature that said "reviewed"
 
-- An FDE's agent for a bank passed its security gate on day 2.
-- The right person signed, the bank's security reviewer, and the evidence field said "Reviewed, looks fine." Six weeks after go-live a penetration tester pasted an instruction into a customer message, and the agent revealed another customer's account notes.
-- When the bank asked whether prompt-injection tests had run before the gate, the FDE could not say. The signature was real, but nobody knew what it attested to.
-- Call this **the rubber-stamp gate**: the right signer with evidence that cannot prove anything.
+A bank's security gate said “Reviewed, looks fine”. Later testing found that untrusted customer text could lead the assistant to expose another customer's notes. Require evidence of specific isolation and safety checks before accepting a signature.
 
 > **What you'll learn**
 >
@@ -31,9 +28,7 @@ tags: [security review, gate evidence, credentials, data residency, multi-tenanc
 
 ## Give gate evidence a required shape
 
-- The gates in [role-gated stage gates](role-gated-stage-gates.md) stop the wrong person from signing. That is a real control. But a gate is only as strong as what counts as enough evidence, and that is a separate design question from whether the gate exists.
-
-"Security review" can mean many things. Only one of them is what the gate should mean.
+A useful gate record names the check, scope, result, reviewer and evidence location. Require the security reviewer to verify coverage of access control, tenant separation and handling of untrusted input. Route missing or failed evidence to the owner before go-live.
 
 | What a thorough review might cover | Does a generic "security review passed" prove it? |
 |---|---|
@@ -44,12 +39,6 @@ tags: [security review, gate evidence, credentials, data residency, multi-tenanc
 | Ongoing production monitoring | No; that is continuous, not a one-time gate |
 
 *Table 1: What a security review might cover, and what a generic pass proves.*
-
-- If the evidence is a sentence such as "looks fine", a reviewer could sign after checking a paperwork item and never run one adversarial test against a system about to touch real customer data.
-- The gate cannot tell a thorough review from a rubber stamp, because the evidence has no required shape.
-
-- The fix is to make the evidence a checklist, not a sentence. Adversarial testing done, permission boundaries tested and data agreements signed must all be explicitly present before the gate can pass.
-- Figure 1 shows the difference. It is the same discipline as intake refusing to start without a measurable metric, applied to what a signature attests to.
 
 ```mermaid
 flowchart TB
@@ -68,14 +57,7 @@ flowchart TB
 
 ## Treat delivery credentials as production secrets
 
-- Early in a fast delivery, the team connects to a customer's real systems, such as a support tool, a CRM or a knowledge base. The delivery tooling therefore holds live credentials during the engagement. This is one layer earlier than the deployed system's credential handling, and easy to miss because attention is on the product.
-
-The exposure is concentrated in two windows:
-
-- when sources are first connected;
-- when the system starts running against the customer's real environment.
-
-A data-access gate proves a human attested that access is live. It does not prove the credentials were stored in a vault, scoped only to what this engagement needs, and revoked cleanly at handover. Those requirements are the same as for any system holding live customer credentials.
+Use scoped credentials for onboarding and testing. Keep them in approved secret storage, limit access and lifetime, and revoke or rotate them when the engagement ends. Keep credentials and raw customer data out of gate evidence.
 
 ## Apply residency to what the process creates
 
@@ -154,6 +136,8 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [role-gated stage gates](role-gated-stage-gates.md)
 
 1. OWASP GenAI Security Project, [LLM01: Prompt injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/), accessed 18 November 2026. The adversarial tests a security review should cover.
 2. OWASP Cheat Sheet Series, [Secrets management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html), accessed 18 November 2026. Storing, scoping and revoking credentials.

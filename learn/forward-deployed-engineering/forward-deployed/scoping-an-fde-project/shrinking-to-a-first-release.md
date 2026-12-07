@@ -17,11 +17,7 @@ tags: [scoping, MVP, prioritisation, first release, riskiest assumption]
 
 ## Start with the release that had everything
 
-- Northgate Engineering, an engineering firm, gave its FDE team six weeks to build a document assistant. The request listed chat, Slack, email, permissions, analytics, many languages, document editing and automatic actions.
-- The FDE leading it accepted all of it, and every stakeholder left the kick-off happy.
-
-- At week six, each feature was half built. Chat worked in English but leaked a restricted document in testing, because permissions had slipped behind the Slack integration. Nothing could go to users.
-- Nobody had learned whether staff wanted the assistant at all. Call this **the whole-list release**: a first release sized by what people asked for instead of by what the outcome needs.
+A first release fails when the team tries to prove every proposed feature at once. Choose one user, one end-to-end task and one outcome that can be measured. Put the rest on an explicit later list.
 
 > **What you'll learn**
 >
@@ -29,24 +25,15 @@ tags: [scoping, MVP, prioritisation, first release, riskiest assumption]
 > - Sort every request into must-have, should-have and later.
 > - Choose the first release around the assumption most likely to kill the project.
 
-- A large number attached to a large wish list is not a plan. The lead's job is to find the narrowest release that delivers the core outcome safely, using the sizes from [Sizing the Work a Demo Hides](the-system-behind-the-screens.md) to show what each cut saves.
-
 ## Make the MVP narrow, not sloppy
 
-- An MVP serves a clearly defined group of users, is safe to run, and answers a real question about the product or about how it is being built.
-- Narrow means fewer users, fewer workflows and fewer integrations. It never means skipping safety.
-
-- The value of a first release rises with the core value users get and with how fast the team learns. It falls with what it costs to deliver. Compare options on those three terms.
+Keep the first workflow narrow and production habits sound. Identity, data controls, monitoring, evaluation and fallback still matter inside the pilot boundary. Reduce exposure by choosing fewer users, actions and cases.
 
 ## Sort every request into three buckets
 
-Put each request in one of three buckets:
-
-- **Must-have** items are needed for the core outcome or for safe operation.
-- **Should-have** items are useful soon but can be done by hand for now.
-- **Later** items are valuable once the core workflow has proved itself.
-
-Figure 1 shows the sorting questions in order.
+- **First release.** The core workflow and the controls needed to put it in front of real users.
+- **Later.** Valuable ideas that can wait without invalidating the pilot.
+- **Excluded.** Work that changes the objective, carries unacceptable risk, or lacks a path to evidence.
 
 ```mermaid
 flowchart TD
@@ -58,8 +45,6 @@ flowchart TD
 ```
 
 *Figure 1: Sorting a request. Safety lands in must-have, whatever its size.*
-
-The scoping guide's class-booking product shows the split.
 
 | First release | Held back |
 |---|---|
@@ -73,8 +58,7 @@ The scoping guide's class-booking product shows the split.
 
 ## Keep manual steps that teach something
 
-- Automate the core value, not every task around it. Early on, support staff can approve refunds, an operator can upload a spreadsheet, and a small script can produce the weekly report.
-- Replace each manual step only when volume or error rates justify it. A manual step still needs an owner, a safe procedure and a way to measure its load.
+Keep a manual step when it teaches you what to automate or provides needed supervision. Name the owner, capacity and exit criterion so the manual step does not become an invisible operational dependency.
 
 ## Retire the riskiest assumption first
 
@@ -141,6 +125,8 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [Sizing the Work a Demo Hides](the-system-behind-the-screens.md)
 
 1. The repository's scoping guide, *Scoping an FDE Project: Complete Guide*, Module 3 Topic 3.2 "Cut scope without losing the outcome", summarised in our own words. The guide is itself based on the fdehandbook.com "Scope a Project" course.
 2. The site's [choosing the first use case](../customer-discovery/choosing-the-first-use-case.md) lesson, for picking the workflow the first release serves.

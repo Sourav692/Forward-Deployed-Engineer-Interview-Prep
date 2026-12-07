@@ -17,11 +17,7 @@ tags: [debugging, timelines, change management, configuration drift, hypotheses]
 
 ## Start with the dead end of "nothing changed"
 
-- Coniston Housing, a housing association with 18,000 homes, runs an assistant its FDE built to sort tenants' repair requests by trade and urgency.
-- After two clean months it began, one Tuesday, sending every request to the "general" queue, and supervisors sorted requests by hand. The FDE asked Coniston's IT team what had changed.
-- "Nothing," they said, and they believed it. The FDE's own release log showed no deployment that week either, so two days went on reading code that had worked for two months.
-- On the third day the FDE noticed that a routine security rebuild of the container image had pulled a new minor version of an SDK, which parsed one field of the model's response differently.
-- Nobody had released anything, and something had still changed. Call this **the dead end of "nothing changed"**: two honest teams, each sure of their side, and no timeline to test the claim against.
+After two quiet months, Coniston's repair assistant sent every request to the general queue. The customer reported no changes. Treat that as a hypothesis and build a timeline from successful and failing requests.
 
 > **What you'll learn**
 >
@@ -33,19 +29,11 @@ tags: [debugging, timelines, change management, configuration drift, hypotheses]
 
 ## Bracket the fault
 
-- Every fault has a window: the last time the system worked and the first time it did not. The change that caused it almost always sits inside that window.
-- Narrowing the window is the cheapest way to narrow the cause.
-
-- Find both edges from evidence, not memory. The last success is the timestamp of the last request that produced a correct result. The first failure is the timestamp of the first wrong one.
-- At Coniston, the classifier's own output gave both: the last request sent to a trade queue was at 06:41 on Tuesday, and the next request, at 06:58, went to "general". The window was 17 minutes wide.
-
-- A user's report is a poor edge. "Since this morning" usually means "since I noticed". Use it to start the search, then find the real edges in logs or data. A wide window is still useful.
-- A window of two days rules out every change made before it.
+Identify the last confirmed success and first confirmed failure from request evidence. Narrow the window with sample requests or logs. Record boundaries as observations, not estimates people remember after the incident.
 
 ## Line up the clocks
 
-- A timeline mixes timestamps from many systems, and they rarely agree on the time zone. The customer's servers may log local time. Your service may log UTC.
-- A vendor's support portal may show its own head office time. A one-hour gap between two clocks can put a change on the wrong side of the window.
+Normalise timestamps to UTC and keep original timestamps and zones. Use shared request identifiers to align systems. Mark clock skew or uncertainty where event order is unclear.
 
 | Source | What it recorded | Clock | In UTC |
 | --- | --- | --- | --- |
@@ -56,14 +44,6 @@ tags: [debugging, timelines, change management, configuration drift, hypotheses]
 | Coniston proxy | Certificate rotated | UK local, BST | 08:15 |
 
 *Table 1: Coniston's timeline converted to UTC. The certificate rotation, a tempting suspect, happened after the first failure.*
-
-Three rules keep a timeline honest:
-
-- **Convert everything to UTC** and keep the original value beside it, with its source.
-- **Record the offset**, not only the zone name. Summer time changes the offset twice a year.
-- **Mark approximate times** as approximate. A user's "about seven" is a range, not a point.
-
-Converting Coniston's times cleared one suspect at once. The proxy certificate rotation looked like a cause until its 08:15 local time became 07:15 UTC, after the first failure at 06:58.
 
 ## Where changes hide
 

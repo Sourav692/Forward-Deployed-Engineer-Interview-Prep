@@ -3,12 +3,7 @@
 
 ## Start with the queue nobody watched
 
-- Dunmore Pharmacy, a chain of 40 pharmacies, had an FDE build an assistant that sorts repeat-prescription requests and drafts replies for pharmacists to approve.
-- After twelve weeks the sponsor signed off, and the FDE moved to another customer after a 90-minute handover call and a wiki page.
-- Six weeks later a doctors' practice system changed one field's format, and the assistant began putting those requests in an "unclassified" queue nobody watched.
-- About 210 a day landed there, and nine days passed before a pharmacist noticed the phones ringing about late prescriptions.
-- Asked who owned the system, pharmacy operations said IT, IT said the business, and the vendor said the field mapping was customer configuration.
-- Call this **the orphaned system**: a working system with no single person accountable for keeping it working.
+Dunmore signed off its prescription assistant after a 90-minute handover and a wiki page. Six weeks later, an upstream format change sent about 210 requests a day into a queue nobody watched. Completion requires the receiving team to detect and recover from a fault.
 
 > **What you'll learn**
 >
@@ -19,7 +14,7 @@
 
 ## What the receiving team must be able to do
 
-A handover is complete when the receiving team can run the system without the FDE. Documents help, but the test is what people can do. Group it in three verbs:
+Run a rehearsal with the receiving team. Have them operate the workflow, notice a stuck queue through its alerts, and recover using the runbook and their own access. Record gaps before the FDE steps back.
 
 | Verb | What the team must be able to do | Dunmore example |
 | --- | --- | --- |
@@ -29,21 +24,11 @@ A handover is complete when the receiving team can run the system without the FD
 
 *Table 1: Operate, monitor, fix. Each row is checked by watching the team do it, not by asking whether they read the page.*
 
-- Dunmore's team could operate the system. Nobody could monitor it, because no alert existed for the queue that mattered. Nobody had practised the fix, because the FDE had always done it.
-
-- Google's Site Reliability Engineering (SRE) book describes a production readiness review, in which the team that will run a service checks its reliability needs before taking it on.
-- A field handover borrows the same idea: the receiver inspects the system before accepting it.
-
 ## Customer duties and support boundaries
 
-Ownership has several layers, and each needs a named holder. Write them into the support agreement before go-live:
-
-- **Business owner.** A person in the customer's operations who is accountable for the outcome, decides on changes and owns the rules the system applies.
-- **Technical owner.** A person in the customer's IT team who runs the platform, the integrations and the on-call rota.
-- **Vendor support.** Your company's support desk, for faults in the product itself, under its normal service levels.
-- **Product team.** Engineering at your company, reached through vendor support, never directly by users.
-
-The customer also has duties that no vendor can perform for them: telling the technical owner before upstream systems change, keeping access and data owners current, and staffing the rota. Write those down too. Figure 1 shows the route a problem takes.
+- **Business owner.** Owns the outcome, operating rules and decisions about scope.
+- **Technical owner.** Runs integrations, permissions and on-call response.
+- **Support owner.** Set the escalation route, response expectations and what stays with the vendor. Rehearse the handoff between teams.
 
 ```mermaid
 flowchart LR
@@ -56,8 +41,6 @@ flowchart LR
 ```
 
 *Figure 1: The support route agreed at Dunmore after the incident. Each box is a named person or desk with a response time.*
-
-- The site's [where the role ends](/learn/fde-in-the-field/fde-role-and-boundaries/where-the-role-ends) lesson explains why the FDE must not remain the hidden support desk. This lesson covers how to make the alternative real. Keeping that boundary while you cover several customers at once is part of [capacity and cross-team delivery](/learn/fde-in-the-field/field-to-product/capacity-and-cross-team-delivery).
 
 ## The handover checklist
 
@@ -142,6 +125,8 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [capacity and cross-team delivery](/learn/fde-in-the-field/field-to-product/capacity-and-cross-team-delivery)
 
 1. Google SRE, [The evolving SRE engagement model](https://sre.google/sre-book/evolving-sre-engagement-model/), accessed 17 November 2026. The production readiness review a receiving team runs before taking on a service.
 2. Google SRE, [Accelerating SREs to on-call and beyond](https://sre.google/sre-book/accelerating-sre-on-call/), accessed 17 November 2026. Building the skills to run a system through practice and shadowing.

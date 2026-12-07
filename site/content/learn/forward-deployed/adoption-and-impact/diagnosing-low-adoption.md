@@ -3,10 +3,7 @@
 
 ## Start with the better model
 
-- Corrin Tools, a hardware distributor, had its FDE build its trade-counter staff an assistant that finds a part from a customer's description. Six weeks after launch, staff used it on fewer than one order in ten.
-- The FDE spent the next month on a larger model and better search, and accuracy rose from 88% to 94%. Use did not move.
-- When the FDE finally stood at the counter, the reason was plain: staff took orders standing at a till, and the assistant ran on a desktop in the back office.
-- Call this **the model reflex**: answering an adoption problem with a quality fix.
+Corrin's part-finding assistant went from 88% to 94% accuracy. Staff still used it on fewer than one order in ten. Observe the counter workflow before spending another month on model quality.
 
 > **What you'll learn**
 >
@@ -16,7 +13,7 @@
 
 ## Investigate fit before quality
 
-"It launched; nobody uses it" is an interview prompt and a common field reality. The question bank's scale-up case ends with this follow-up: the system is technically ready but users are not adopting it, so what should be investigated? Its list has nine items, and they fall into three groups.
+Check whether the task matters, whether the tool fits the moment of work and whether people trust and can operate it. Compare adopters with non-adopters by role, shift and task. Improve output quality where evidence connects it to the drop-off.
 
 | Question behind the symptom | What to investigate |
 |---|---|
@@ -25,9 +22,6 @@
 | Is it good enough to rely on? | User trust, response quality, latency |
 
 *Table 1: The nine causes of low adoption, grouped by the question behind them. Investigate from the top row down.*
-
-- Start at the top, as Figure 1 shows. A fast, accurate assistant for a problem nobody feels will not be adopted, and no amount of quality work changes that.
-- Only once the first two rows check out is a quality or latency fix likely to move usage.
 
 ```mermaid
 flowchart TD
@@ -46,11 +40,7 @@ flowchart TD
 
 ## Plan adoption measurement from the start
 
-- Adoption is easier to diagnose when it was planned for. The bank lists change management and adoption measurement among the things to cover when scaling a prototype from 100 to 100,000 users.
-- Its rollout questions ask, before launch, how adoption and business impact will be measured.
-
-- The account-research case shows what that looks like. Its success metrics include seller adoption and time saved alongside brief accuracy and citation coverage. Measuring adoption next to quality makes the gap visible early.
-- High accuracy with low adoption points straight to fit or friction.
+Measure eligible users and tasks, first use, repeat use, task completion and reasons for abandonment. Set a baseline and review results by segment. Pair usage with a customer outcome so activity has a meaningful interpretation.
 
 ## Worked example: the unused account-brief assistant
 

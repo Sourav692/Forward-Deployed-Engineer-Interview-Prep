@@ -17,10 +17,7 @@ tags: [architecture, integration patterns, rate limits, capacity, Little's law]
 
 ## Start with nine o'clock
 
-- Ansel Travel, a travel agency, had its FDE build a service that let customers change flight bookings online. Each change called an airline's booking API, and in testing, at a few requests a second, it worked.
-- On the first Monday the agency's 09:00 email went out, and requests jumped from about 5 a second to 50 a second for ten minutes. The airline's API allowed 20 a second and rejected the rest.
-- About 18,000 changes failed in ten minutes, retries made it worse, and the call centre took the overflow. The requirements had said "handle peak load".
-- Nobody had written down the peak, the airline's limit, or what should happen to a request the airline could not take yet. Call this **the unsized peak**.
+Ansel’s 09:00 email drove booking changes from 5 to 50 requests per second for ten minutes. The airline accepted 20 per second. About 18,000 changes failed. Specify expected peak load and what the system does with the excess.
 
 > **What you'll learn**
 >
@@ -31,7 +28,7 @@ tags: [architecture, integration patterns, rate limits, capacity, Little's law]
 
 ## One pattern per need, not per system
 
-Requirements describe needs: a customer waiting for an answer, a request that must not be lost, a nightly total, a change other systems should hear about. Each need suits a different **integration pattern**:
+Map each requirement to a mechanism and an observable test. For example, a queue decouples acceptance from processing, retries handle transient failures, and idempotency protects externally visible writes. Combine patterns only where the workload needs them.
 
 | Pattern | How it works | Fits when | Ansel example |
 | --- | --- | --- | --- |
@@ -42,29 +39,10 @@ Requirements describe needs: a customer waiting for an answer, a request that mu
 
 *Table 1: Four integration patterns. One system often uses several, one per need.*
 
-- The book *Enterprise Integration Patterns* by Gregor Hohpe and Bobby Woolf catalogues these and many variants. The main choice is simpler than the catalogue: does someone wait for the answer, and can the request be lost?
-
-- Synchronous calls are simplest to build and debug, but they tie the caller's speed and availability to the slowest system in the chain.
-- Queues add moving parts, yet they let each side run at its own pace and survive the other side being down for a while.
-
 ## Rate limits against throughput
 
-A **rate limit** is the most requests an upstream system will accept in a period. Before choosing a pattern, compare it with the throughput you need at peak, not on average:
-
-- **Required throughput at peak:** 50 requests a second for 10 minutes at Ansel.
-- **Upstream limit:** 20 requests a second.
-- **Gap:** 30 requests a second that cannot be served when they arrive.
-
-There are four ways to close a gap like that, and most designs use more than one:
-
-1. **Queue and smooth.** Accept requests at once, store them, and send them upstream at 20 a second.
-2. **Reduce calls.** Cache answers that do not change often, and combine requests where the API allows.
-3. **Raise the limit.** Ask the upstream owner, with numbers. Sometimes a higher tier costs money.
-4. **Shape the demand.** Stagger the 09:00 email over an hour, which flattens the spike at its source.
-
-Respect the limit with **backoff**: when the upstream signals overload, wait longer before each retry, and add some randomness so all clients do not retry together. Google's guidance on rate limiting describes these techniques.
-
-- The switcher compares Ansel's 09:00 spike with direct calls and with a queue in front of the airline.
+- **Size the gap.** At 50 arrivals and 20 completions per second, the queue grows by 30 per second. Over 600 seconds, that is 18,000 requests. At 5 new requests per second afterwards, it drains at 15 per second and clears in 20 minutes.
+- **Reduce demand or increase capacity.** Cache or batch when supported, stagger the email, or negotiate upstream quota. Use bounded retries with backoff and jitter. Track queue age and depth.
 
 <div class="learning-widget evidence-switcher" id="spike-switcher">
 <p class="widget-intro">From 09:00 to 09:10, 50 change requests arrive each second. The airline accepts 20 a second. Normal traffic is 5 a second.</p>
@@ -76,9 +54,6 @@ Respect the limit with **backoff**: when the upstream signals overload, wait lon
 <section id="queued-result" class="mode-panel" data-announcement="Queue in front selected. Backlog of 18,000 clears by about 09:30."><h4>Queue in front</h4><ul><li>Every request is accepted and confirmed as received.</li><li>The backlog peaks at about 18,000 at 09:10, then drains at 15 a second.</li><li>It clears by about 09:30. The longest wait is about 15 minutes, with an email when confirmed.</li></ul><p>Nothing fails. Some customers wait, and they are told so.</p></section>
 <p class="switch-status" aria-live="polite"></p>
 </div>
-
-- The queue numbers come from simple arithmetic. During the spike, 30 extra requests a second build up for 600 seconds, which is 18,000.
-- Afterwards, the airline takes 20 a second while 5 new ones arrive, so the backlog falls by 15 a second and clears in 1,200 seconds, 20 minutes.
 
 ## Sizing capacity with Little's law
 

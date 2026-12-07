@@ -3,11 +3,7 @@
 
 ## Start with the two per cent
 
-- Fallow Foods, a food wholesaler, had its FDE build an assistant that recommends whether to approve each restaurant claim for a short or damaged delivery, and for how much.
-- Credit controllers review the recommendation and record the decision. After a month the dashboard showed an override rate of 2%, 12 changes in 620 decisions, and the sponsor asked about a second team.
-- A senior controller then checked 200 accepted recommendations by hand and found 23 wrong, 11.5%, most of them paying in full on claims with no photo of the damage.
-- Median time to accept was 8 seconds, and the finance ledger showed 1,000 credit notes that month against the tool's 620 decisions. The other 380 had been finished in a spreadsheet.
-- Call this **the quiet agreement**: a low override rate read as success when nobody measured whether the accepted answers were right.
+Fallow Foods recorded 12 changes across 620 in-tool decisions, a 2% override rate. An expert review found 23 errors in 200 accepted decisions. Review accepted recommendations and count decisions completed outside the tool before expanding.
 
 > **What you'll learn**
 >
@@ -18,17 +14,11 @@
 
 ## What an override rate can tell you
 
-- An **override** is a recorded case where the user changed or rejected the tool's recommendation. The override rate is overrides divided by decisions made in the tool. It measures disagreement, not correctness.
-
-- A low rate fits two very different stories. The tool may be right and users rightly agree. Or users may accept without reading.
-- A high rate also fits two stories: the tool is wrong and users catch it, or the tool is right and users distrust it. The rate alone cannot tell you which.
-
-- To read it, you need ground truth on a sample, and that comes from spot checks.
+**Override rate** is modified or rejected recommendations divided by decisions made in the tool. A low rate can reflect accuracy or unchecked acceptance. A high rate can reflect poor output or an engaged review process. Read overrides with a judgement sample and completion data.
 
 ## Three patterns of trust
 
-- People can over-rely on automated advice, accepting it without checking, especially when busy. Researchers call this automation bias. The opposite failure is avoidance: people distrust the tool and work around it.
-- The goal is **calibrated trust**, where users accept good recommendations and catch bad ones. The switcher shows the signals for each pattern.
+Distinguish calibrated trust, automatic acceptance and avoidance. Look at which bad recommendations users caught and which good ones they accepted. Observe bypassed work before deciding whether to improve the model, interface or training.
 
 <div class="learning-widget evidence-switcher" id="trust-switcher">
 <p class="widget-intro">The same override rate can mean different things. Pick a pattern to see its signals and the response it calls for.</p>
@@ -42,9 +32,6 @@
 <section id="calibrated-result" class="mode-panel" data-announcement="Calibrated selected. Overrides match the real error rate."><h4>Calibrated</h4><ul><li>Overrides land on the cases spot checks would mark wrong.</li><li>Spot-check errors among accepted answers are low.</li><li>Decision time rises on harder cases and falls on easy ones.</li></ul><p>Response: keep sampling, and watch for drift as cases change.</p></section>
 <p class="switch-status" aria-live="polite"></p>
 </div>
-
-- The response to blind acceptance is not friction on every case. Adding a confirmation click to every decision teaches people to click twice. Put the friction where the risk is: high amounts, missing evidence, unusual claims.
-- Google's People + AI Guidebook calls this helping users calibrate their trust, by showing what the system is confident about and where it may be wrong.
 
 ## Spot checks
 

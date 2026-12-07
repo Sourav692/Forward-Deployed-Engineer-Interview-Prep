@@ -3,10 +3,7 @@
 
 ## Start with three words nobody could test
 
-- Corran Insurance asked its FDE for a new online claims form. The requirements document had one line on quality: the form must be "fast, secure and always available".
-- The FDE built to that line, and the arguments started at the first demo. The claims director timed a submission at four seconds and called it slow.
-- Security asked whether claim photos were scanned for malware, which nobody had planned. Operations asked why the form failed every night between 01:00 and 03:00.
-- The form did exactly what the document said, and the document said nothing anyone could check. Call this **the untestable adjective**: a word that sounds like a requirement and settles nothing.
+Corran asked for a claims form that was “fast, secure and always available”. A four-second upload, missing malware checks and a nightly outage revealed three different interpretations. Turn each quality claim into a pass/fail test.
 
 > **What you'll learn**
 >
@@ -17,25 +14,13 @@
 
 ## Two kinds of requirement
 
-- A **functional requirement** says what the system does: "a policyholder can submit a claim with up to ten photos".
-- A **non-functional requirement** says how well it does it: how fast, how available, how secure, at what scale.
-
-- Functional requirements usually come from users and the process owner. Non-functional ones come from operations, security, legal and the sponsor's tolerance for failure, and they are the ones teams forget to ask about. They also shape the architecture more: a form that must work during the policy system's nightly downtime needs a queue, whatever its fields are.
-
-- A requirement is ready when someone other than its author could check it and agree whether it passed. That is the test for every line in this lesson.
+- **Functional.** What a user can do, such as submit a claim with up to ten photos.
+- **Non-functional.** How it must behave under a stated workload, including latency, availability and security.
+- **Acceptance.** Define the condition, action and expected result so another person can run the check.
 
 ## User stories and acceptance criteria
 
-- A **user story** names who needs something, what they need and why: "As a policyholder with a damaged car, I want to submit my claim online with photos, so that I do not have to phone during working hours." The why matters, because it tells the team which trade-offs the user would accept.
-
-A story on its own is a conversation starter. **Acceptance criteria** make it testable. Write them as concrete cases with a starting state, an action and an expected result. Most teams write the happy path and stop. The cases that cause incidents are the others:
-
-- **Partial failure.** Seven of ten photos upload, then the connection drops.
-- **Duplicates.** The policyholder presses submit twice, or retries after a timeout.
-- **Invalid or missing input.** A policy number that does not exist, a photo over the size limit.
-- **Downstream failure.** The policy system is down when the claim arrives.
-
-Table 1 shows criteria for Corran's story, covering each case.
+Write each story around the user's goal, then test the happy path and failures. Include partial uploads, duplicate submissions and a downstream outage. State what the customer sees and what the system keeps or retries.
 
 | Case | Given | When | Then |
 | --- | --- | --- | --- |
@@ -46,9 +31,6 @@ Table 1 shows criteria for Corran's story, covering each case.
 | Invalid policy | The policy number does not exist | The user submits | The form explains the problem and no claim is created |
 
 *Table 1: Acceptance criteria for one story. Four of the five rows describe things going wrong.*
-
-- The duplicate rule needs a definition the business agrees with. Same policy and incident date within 24 hours is a business decision, not a technical one.
-- In the system it becomes an **idempotency key**, a value that lets the system recognise a repeated request and return the original result.
 
 > **Pitfall:** Acceptance criteria that repeat the story. "The user can submit a claim" is the story again. A criterion names a state, an action and a result someone can observe.
 
@@ -76,10 +58,7 @@ Three habits make the numbers useful:
 
 ## When the upstream cannot meet the target
 
-- Some targets are impossible because of a system you do not control. Corran's policy system answered lookups in 2.5 seconds at the 95th percentile and was offline for maintenance from 01:00 to 03:00 every night.
-- A 3-second submission with a live policy check, available all night, could not be built on top of it.
-
-- Figure 1 shows the two ways out: change the design or change the target.
+Corran's policy lookup took 2.5 seconds at the 95th percentile and went offline from 01:00 to 03:00. Put that lookup behind a queue, issue the claim reference immediately and route failed checks to a handler within an hour. If deferral is unacceptable, renegotiate the target and state the dependency.
 
 ```mermaid
 flowchart TD
@@ -93,11 +72,6 @@ flowchart TD
 ```
 
 *Figure 1: Options when an upstream system cannot meet a requirement. Either the design stops depending on the live call, or the target changes by agreement.*
-
-- Corran chose to accept every claim at once, give the reference immediately and run the policy check from a queue. Claims that failed the check went to a handler within the hour.
-- The target held, and the dependency moved off the user's path.
-
-- Whatever you choose, write the dependency into the requirement: "the target assumes policy checks run after submission". A target that silently depends on another team's system will be missed and argued about later.
 
 ## Checking a requirement before you accept it
 

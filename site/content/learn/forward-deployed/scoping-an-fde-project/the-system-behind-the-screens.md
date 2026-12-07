@@ -3,10 +3,7 @@
 
 ## Start with the afternoon demo
 
-- Lantern Learning, a training company, asked its FDE for an AI mock-interview assistant. The FDE wired one chat screen to a model in an afternoon, and it gave sensible feedback on three test answers.
-- The sponsor left the demo with "two weeks to launch".
-- Two weeks later nobody could say whether the feedback was good: the same answer got praise one day and criticism the next, learners were shown stale course material, and support could not reset a learner's session without a developer.
-- Call this **the demo-sized estimate**: sizing a product by what the demo shows instead of by what sits underneath it.
+A booking demo can be built in an afternoon. A product also has to handle reservations, capacity, cancellation, payments, refunds and operator recovery. Estimate each workflow and integration behind the screens.
 
 > **What you'll learn**
 >
@@ -16,15 +13,9 @@
 > - Tell predictable logic from judgement and answer the seven questions every AI estimate must cover.
 > - Plan document lookup and the test set as work of their own.
 
-- A demo shows two things: the surface and, for AI, the first model call. The project is everything beneath them. Once the goal and level of done are set, as in [Problem, Goal, and Definition of Done](/learn/forward-deployed/scoping-an-fde-project/problem-goal-and-definition-of-done), dig through the product first and then through the AI.
-
 ## Dig from surfaces down to workflows
 
-- Tempo Studios, a chain of fitness studios, shows the product half of the problem.
-- Its team counted six screens for a class-booking product (schedule, class detail, booking, checkout, account and admin) and quoted three weeks at two or three days a screen. The screens were finished on time.
-- The product could not run, because the waitlist, refunds and cancellations lived underneath them.
-
-- Work through four layers, top to bottom. The walkthrough takes Tempo's booking product through each one.
+For each surface, trace the user action, state change, data owner, external calls and failure path. Then trace the operator's version of the same action. Estimate work by workflow and state transition.
 
 <div class="walkthrough learning-widget" id="layers-walkthrough">
 <p class="widget-intro">Dig through the four layers of a class-booking product. Each step shows what the layer holds and what it adds to the estimate.</p>
@@ -32,8 +23,6 @@
 <div class="step-panels"><section id="layers-step-0" class="step-panel" aria-labelledby="layers-heading-0"><h4 id="layers-heading-0">1. Surfaces: what people touch</h4><dl><dt>Holds</dt><dd>Web pages and dashboards, mobile apps with their notifications and permissions, admin tools for settings and refunds, and operational views for reports, alerts and moderation.</dd><dt>Adds</dt><dd>The visible part of the estimate, and the only part a screen count sees.</dd></dl></section><section id="layers-step-1" class="step-panel" aria-labelledby="layers-heading-1"><h4 id="layers-heading-1">2. Entities: the business nouns</h4><dl><dt>Holds</dt><dd>Users, instructors, classes, sessions, studios, rooms, memberships, bookings and payments.</dd><dt>Adds</dt><dd>Data design, and the relations each screen depends on.</dd></dl></section><section id="layers-step-2" class="step-panel" aria-labelledby="layers-heading-2"><h4 id="layers-heading-2">3. States: how the nouns change</h4><dl><dt>Holds</dt><dd>A booking is never only "booked". It may be available, reserved, paid, confirmed, attended, waitlisted, promoted from the waitlist or refunded.</dd><dt>Adds</dt><dd>Rules for each transition: who may trigger it, what must already be true, what gets recorded and what happens on failure. One "Book" button can hide a dozen of these.</dd></dl></section><section id="layers-step-3" class="step-panel" aria-labelledby="layers-heading-3"><h4 id="layers-heading-3">4. Workflows: the journeys</h4><dl><dt>Holds</dt><dd>The journey in plain words, before any architecture: pick a class, check space, check membership, take payment, hold the seat, confirm, notify, update the admin view.</dd><dt>Adds</dt><dd>The failure paths you find when you break the journey on purpose.</dd></dl></section></div>
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
-
-- Then break the workflow on purpose. Two people grab the last seat at once. Payment succeeds but saving the booking fails. The instructor cancels an hour before class. These are not edge cases. They are part of the product, and Figure 1 shows where they sit.
 
 ```mermaid
 flowchart LR
@@ -48,7 +37,7 @@ flowchart LR
 
 ## Judge complexity by interaction, not size
 
-- A page count is a poor proxy for effort. A project is hard when many rules, systems and failure paths interact. A content platform and a booking platform of similar size show the difference.
+Judge complexity by interactions: which states can change together, which rules vary, and where an external system or person must agree. A small screen can hide concurrency, permissions and reconciliation.
 
 | Question | Content platform | Booking platform |
 |---|---|---|
@@ -59,15 +48,6 @@ flowchart LR
 | What does operating it involve? | Managing content | Scheduling, refunds, waitlists, no-shows, support |
 
 *Table 1: Two platforms of similar size. The booking platform is harder on every row.*
-
-Six properties quietly inflate an estimate:
-
-- **Concurrency.** Many users editing the same thing at once.
-- **Money.** It brings refunds, reconciliation and audit trails.
-- **Role-based permissions.**
-- **Physical-world state.** Software that must match a room, a shipment or a person's calendar.
-- **Outside systems.** Dependence on systems outside the team's control.
-- **Irreversible actions.** Actions that cannot be undone.
 
 ## Count the work the demo hides
 
@@ -91,15 +71,7 @@ Before committing to a date, check:
 
 ## Separate predictable logic from judgement
 
-- Everything above applies to an AI product too. AI then adds two jobs that ordinary software estimates leave out: keeping unpredictable behaviour within bounds, and proving that behaviour is good enough.
-- "The model can do it" marks the start of that work, not its end.
-
-Two kinds of logic sit in an AI product:
-
-- **Predictable logic** gives the same output for the same input. When a payment succeeds, mark the booking paid.
-- **Judgement-based logic** has several reasonable outputs. Decide whether an interview answer is strong.
-
-Judgement cannot be tested by checking one expected value. Something has to measure quality across many cases. That measurement is the extra work, and it is why Lantern's demo, which worked on three examples, said little about the project.
+Keep state changes and business rules in deterministic code. Use AI for judgement over open-ended input where its output can be checked. Gate any action that can change customer state.
 
 ## Answer the seven questions before sizing
 
@@ -241,6 +213,8 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [Problem, Goal, and Definition of Done](/learn/forward-deployed/scoping-an-fde-project/problem-goal-and-definition-of-done)
 
 1. The repository's scoping guide, *Scoping an FDE Project: Complete Guide*, Module 2 "Figure Out What You Are Really Building" (Topics 2.1 to 2.3) and Module 3 Topic 3.1 "Estimate AI as a product, not a single API call", summarised in our own words. The guide is itself based on the fdehandbook.com "Scope a Project" course.
 2. The site's [stakeholder and workflow maps](/learn/forward-deployed/customer-discovery/stakeholder-and-workflow-maps) lesson, for tracing real workflows and their exceptions.

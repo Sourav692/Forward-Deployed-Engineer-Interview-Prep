@@ -3,11 +3,7 @@
 
 ## Start with the sandbox that lied
 
-- Bramwell Manufacturing, a pump maker, wanted a tool that predicted which machines would need repair, built on its maintenance work orders.
-- Its FDE was given a sandbox of 5,000 work orders, each with a machine ID, a fault code and a closing date, and had a working prototype in two weeks.
-- Then production access arrived: 410,000 work orders over twelve years. A third had no fault code, because technicians typed the fault into a free-text note. Machine IDs had changed format in 2019.
-- The legacy work-order system allowed one export a night, and its only administrator worked there two days a week. The prototype's design survived, but the date did not: the data work alone took six more weeks.
-- Someone had picked clean records to make the demo easy. Call this **the clean sample**.
+Bramwell's sandbox had 5,000 clean work orders. Production had 410,000, a third with missing fault codes, changing machine identifiers and one nightly export. The prototype proved the workflow. The readiness audit exposed work that changed the delivery date.
 
 > **What you'll learn**
 >
@@ -19,7 +15,7 @@
 
 ## What a readiness audit covers
 
-A **readiness audit** checks, before any date is promised, whether what the design depends on exists and works as assumed. It covers four areas:
+Verify the source of truth, access, environments and operational limits before you commit. Name the owner and test for each dependency. At Bramwell, the asset register owned machine facts and work orders carried a copy with inconsistent history.
 
 | Area | Questions to answer | Evidence to collect |
 | --- | --- | --- |
@@ -30,17 +26,9 @@ A **readiness audit** checks, before any date is promised, whether what the desi
 
 *Table 1: The four areas of a readiness audit. Each row ends in evidence, not a verbal assurance.*
 
-- The audit also finds **dependencies** and the **source of truth** for each fact the design uses. At Bramwell, machine details lived in both the work-order system and the asset register. The asset register was the system of record. The tool joined to it instead of trusting the copy in work orders. The lesson on [stakeholder and workflow maps](/learn/forward-deployed/customer-discovery/stakeholder-and-workflow-maps) covers choosing the source of truth.
-
 ## Data readiness: profile the real thing
 
-**Data profiling** means measuring a dataset before trusting it. Profile a real production extract, not a sample someone chose. Three questions decide whether data is ready:
-
-- **Is it available?** Can you get it, how often, how far back, with whose approval?
-- **Is it good enough?** Missing values, duplicates, inconsistent formats, impossible values such as a repair closed before it opened.
-- **Is it representative?** Does it cover all sites, years, product types and the rare cases the tool must handle?
-
-The switcher compares Bramwell's sandbox profile with its production profile.
+Profile a real production extract for missingness, duplicates, inconsistent values, coverage and rare cases. Check approval, export frequency and usable history. If only a curated sample is available, make the resulting estimate conditional.
 
 <div class="learning-widget evidence-switcher" id="profile-switcher">
 <p class="widget-intro">The same profiling queries, run on the sandbox and on a production extract. The figures are illustrative.</p>
@@ -53,23 +41,11 @@ The switcher compares Bramwell's sandbox profile with its production profile.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-- Ask for the production extract, or a random sample of it, in week one. If the data owner refuses, profile it inside their environment with them, and record the delay as a risk to the date.
-
 > **Pitfall:** Building on a curated sample. Ask who chose the sample and how. The answer is often "the good ones".
 
 ## Access, permissions and limits
 
-Access often stalls FDE work, because it needs approvals from several teams. Confirm every item in week one, with a working test, not a promise:
-
-- **Credentials and accounts** for each system, including service accounts for automated jobs.
-- **Permissions** at the right level: read only where possible, and the specific tables or APIs needed.
-- **Network paths** from where your code runs to each system, through firewalls and proxies.
-- **Platform limits**: API rate limits, export schedules, storage and compute quotas, maximum file sizes.
-- **Environments**: whether a sandbox exists, how it differs from production, and how code moves between them.
-
-**Sandbox versus production** deserves its own check. Sandboxes often have older software versions, fewer records, no rate limits and different permissions. Run at least one read against production early, even a small one, to find the differences while there is time.
-
-- While access is pending, keep moving: build against synthetic data shaped like the real schema, write the tests, and prepare the deployment. Report the dependency and its date to the sponsor every week.
+Test credentials, permissions and network paths from the intended runtime. Record rate limits, export schedules and quotas. Compare sandbox and production at the boundary where the code will actually run.
 
 ## Legacy systems and undocumented scripts
 

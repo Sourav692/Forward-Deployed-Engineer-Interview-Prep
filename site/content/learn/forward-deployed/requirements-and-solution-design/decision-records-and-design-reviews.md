@@ -3,11 +3,7 @@
 
 ## Start with the design the sponsor approved
 
-- Merrow Housing, a housing association, wanted tenant repair requests sent automatically to its contractors' job system. Its FDE proposed a small integration service on a virtual machine: quick to build, on familiar tools.
-- The sponsor approved it in a steering meeting in week two. In week four, Merrow's platform engineering team rejected it at security review.
-- Every integration at Merrow ran on a managed integration platform they supported, and a standalone virtual machine meant patching, monitoring and on-call duty nobody had agreed to take.
-- The FDE rebuilt on the platform, and two weeks were lost. The design was sound and the approval was real, but the people who would run the system had not been asked.
-- Call this **approval from the wrong room**.
+A sponsor can approve the outcome and an engineering team can still reject the proposed design. Record the decision and its constraints, then ask the right audience to review the risks they own.
 
 > **What you'll learn**
 >
@@ -18,7 +14,7 @@
 
 ## What a decision record holds
 
-An **architecture decision record**, or ADR, is a short document that captures one significant design decision. Michael Nygard proposed the format in 2011: a numbered record per decision, kept with the code, in plain language. A typical ADR has six parts:
+Record the context, the decision, alternatives, reasons, consequences and conditions for revisiting it. Name the owner and date. Keep the record short enough that an engineer can check the assumptions before changing the design.
 
 | Part | What it says | Merrow example |
 | --- | --- | --- |
@@ -31,9 +27,6 @@ An **architecture decision record**, or ADR, is a short document that captures o
 
 *Table 1: The parts of an ADR. Options and consequences are the parts readers need most a year later.*
 
-- Write an ADR when a decision is hard to reverse, affects other teams, or will puzzle someone later. Keep it to a page.
-- Never edit an accepted ADR to change its decision: write a new one that supersedes it, so the history stays readable. Figure 1 shows the lifecycle.
-
 ```mermaid
 flowchart LR
   P["Proposed"] --> R{"Design review"}
@@ -43,8 +36,6 @@ flowchart LR
 ```
 
 *Figure 1: An ADR's lifecycle. A rejected or superseded record stays in place. The reasoning behind every change is kept.*
-
-- For an FDE, ADRs serve a second purpose: they are part of the handover. When the engagement ends, the customer's engineers inherit the reasons, not only the system.
 
 ## Lower build effort or lower running effort
 
@@ -63,7 +54,9 @@ flowchart LR
 
 ## One decision, three audiences
 
-- The same decision means different things to different readers. Explaining it the same way to everyone loses most of them. The switcher shows the Merrow decision explained three ways.
+- **Sponsor.** Business outcome, cost, timing and risk accepted.
+- **Engineering.** Interfaces, failure modes, recovery and operational burden.
+- **Security and operations.** Evidence and controls required before taking ownership.
 
 <div class="learning-widget evidence-switcher" id="audience-switcher">
 <p class="widget-intro">One decision, the managed integration platform, explained to three audiences. The facts are the same. The emphasis changes.</p>
@@ -77,8 +70,6 @@ flowchart LR
 <section id="operations-result" class="mode-panel" data-announcement="Operations selected. Alerts, runbook and ownership."><h4>For operations and support</h4><ul><li>An alert fires when more than ten requests fail in an hour.</li><li>The runbook covers replaying failed requests and contractor outages.</li><li>Platform engineering owns the flows. The repairs team owns the data.</li></ul><p>What wakes them up, what they do and who owns what.</p></section>
 <p class="switch-status" aria-live="polite"></p>
 </div>
-
-- The ADR holds all three views in one record. In meetings, lead with the view the audience needs and keep the rest for questions. Briefing a whole steering group from one fact sheet, and choosing the order of the briefings, is taught in [one design, three audiences](/learn/fde-in-the-field/stakeholder-communication/one-design-three-audiences).
 
 ## Running a design review
 
@@ -152,6 +143,8 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [one design, three audiences](/learn/fde-in-the-field/stakeholder-communication/one-design-three-audiences)
 
 1. Michael Nygard, [Documenting architecture decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions), Cognitect, 2011, accessed 17 November 2026. The original ADR format.
 2. ADR GitHub organisation, [Architectural decision records](https://adr.github.io/), accessed 17 November 2026. Templates and tooling.

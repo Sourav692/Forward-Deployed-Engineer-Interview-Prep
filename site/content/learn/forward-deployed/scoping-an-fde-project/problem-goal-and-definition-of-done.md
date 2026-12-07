@@ -3,20 +3,13 @@
 
 ## Start with the project nobody could finish
 
-- Ashby Mutual, an insurer, asked its FDE for "an AI support agent", and the FDE's team started coding the happy path on day one.
-- In week three a rule surfaced that nobody had mentioned: some policy changes need a second approver. The account-system integration turned out harder than expected, and the date slipped.
-
-- At the review the FDE reported the pilot done. The sponsor asked why customers could not use it yet, because the sponsor had been pricing a full release. Nobody had been careless. They had never agreed what the work was.
-- Call this **the moving finish line**: a project whose end was never written down, so every party measures it against a different one.
+Ashby Mutual asked for an AI support agent. The team built a pilot while the sponsor expected a customer-facing release. A missing second-approval rule and a harder-than-expected integration surfaced after coding began. Agree on the outcome, boundaries and release level before estimating.
 
 > **What you'll learn**
 >
 > - Explain why projects usually fail in their first week rather than their last.
 > - Turn a solution-shaped request into a problem with a measurable goal.
 > - Separate a prototype, an MVP and a production service before any date is discussed.
-
-- Scoping is not predicting the future. It is writing down what is in, what is assumed and what is still open, so everyone shares one picture.
-- The first three things to pin down are the real problem, a goal with a number in it, and which kind of "done" is being bought.
 
 ## Draw the map before writing code
 
@@ -37,7 +30,9 @@ It will be wrong in places. Its job is to be shared and to be updated as facts a
 
 ## Start from the problem, not the requested solution
 
-"We want an AI support agent" is a solution, not a problem. The scoping guide behind this module models delivery as a chain, shown in Figure 1. The chain starts with the problem because every later link depends on it.
+- **Problem.** Identify the affected user, the current task and the observable failure.
+- **Evidence.** Ask for examples and a baseline. Check whether the requested tool would address the cause.
+- **Scope.** Agree on the smallest workflow change worth testing and the rule, person or system that can block it.
 
 ```mermaid
 flowchart LR
@@ -48,29 +43,13 @@ flowchart LR
 
 *Figure 1: The delivery chain. Each link rests on the one before it, and measuring at the end only means something if the problem at the start was written down.*
 
-Three questions find the problem:
-
-1. **Who feels the pain?** The customer, the support agent, an operator or a manager.
-2. **What is slow, costly, risky or frustrating today?**
-3. **Which result would make the project worth its cost?**
-
 ## Put a number in the goal
 
-- A goal without a number cannot be checked. "Build an AI assistant for support" gives the team nothing to aim at.
-- "Cut average ticket handling time from 12 minutes to under 5, with no rise in escalations or complaints" does.
-
-Once the goal has a number, the technical questions gain a purpose:
-
-- Which ticket types count?
-- May the system only read data, or also change accounts?
-- How many mistakes are acceptable?
-- Where must a human approve?
-
-Each question now has an answer that either helps or hurts the number. For how to choose a metric the customer recognises, see [success metrics and evaluation data](/learn/forward-deployed/customer-discovery/success-metrics-and-evaluation-data).
+State who improves, by how much, over what period and against which baseline. Pair the target with a guardrail. In support, faster handling only counts if resolution and safety hold.
 
 ## Agree which "done" is being built
 
-- A demo, a small pilot and a production service are three different projects with three different price tags.
+Agree on what the customer can do when you say “done”. A demo shows a flow. A pilot puts a supervised version in real work with a fallback. Production needs owners, support, monitoring and a tested recovery route.
 
 | Level | Its purpose | What it typically contains |
 |---|---|---|
@@ -79,8 +58,6 @@ Each question now has an answer that either helps or hurts the number. For how t
 | Production | Serve real customers reliably | Security, monitoring, support, rollback, scale, recovery, compliance |
 
 *Table 1: Three levels of done. Each row adds work the row above leaves out.*
-
-- Ask one question before any date is mentioned: "When you say done, do you mean a demo, a pilot for about 20 users, or a full release?"
 
 > **Pitfall:** A date given before "done" is defined is a date for the wrong project. The customer may be pricing a production service while the team is pricing a demo. Settle the level first.
 

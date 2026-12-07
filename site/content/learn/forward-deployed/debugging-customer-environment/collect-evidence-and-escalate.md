@@ -3,11 +3,7 @@
 
 ## Start with the escalation that bounced
 
-- Salcombe Clinics, a group of outpatient clinics, runs an assistant its FDE built to read scanned referral letters and draft appointment requests.
-- One week some PDF uploads started to hang: the progress bar reached the end and the spinner kept turning, with no error in the browser or the service's logs.
-- The FDE asked Salcombe's IT team for a browser network capture of a failing upload, a copy of a patient's letter and a staff password "so I can log in and try", and suggested switching off the proxy's TLS inspection for an hour.
-- Salcombe's information governance lead refused all four. Meanwhile the FDE escalated to the product team with one line, "Uploads hanging at Salcombe, please look." Answering the product team's eleven questions took two days.
-- Call this **the escalation that bounced**: evidence asked for in ways the customer could not allow, and an escalation that carried none of it.
+Some Salcombe PDF uploads hung without an application error. A full capture could contain clinical information. Ask the customer's operator to collect the smallest redacted evidence that identifies the failing boundary.
 
 > **What you'll learn**
 >
@@ -20,8 +16,7 @@
 
 ## The upload that hangs without an error
 
-- A hang with no error is a request that left one place and never arrived anywhere that could answer it. Something on the path is holding it, dropping it or waiting for it.
-- The plan is to find where the bytes stop.
+Follow the upload from browser to ingress and service using a timestamp and request ID. Check where progress stops, whether a response arrives and which component times out. If the application never received the request, ask the owner of the earlier hop to investigate.
 
 <div class="walkthrough learning-widget" id="upload-walkthrough">
 <p class="widget-intro">Some PDF uploads at Salcombe hang at 100% with no error. Each step shows what to do and what it found.</p>
@@ -47,12 +42,9 @@ sequenceDiagram
 
 *Figure 1: Where the bytes stopped. The large upload never reached your side, so your logs had nothing to show.*
 
-- Two lessons generalise. First, silence in your logs is evidence: the request did not reach you, so look upstream. Second, a hang is partly your bug even when the limit is theirs.
-- Code that waits forever turns any fault on the path into a mystery. Every network call needs a timeout and an error the user can read.
-
 ## A privacy-safe evidence packet
 
-- You need evidence from an estate you do not control, holding data you may not see. Ask for metadata that locates the fault, not content that shows it.
+Collect correlation IDs, UTC timestamps, expected and actual behaviour, scope, versions and redacted errors. Keep credentials, tokens and personal data out of packets. Review restricted evidence with the customer inside their approved environment and have exposed secrets rotated.
 
 | Ask for | Never ask for |
 | --- | --- |
@@ -64,8 +56,6 @@ sequenceDiagram
 | A synthetic input that fails the same way | Copies of production data on your laptop |
 
 *Table 1: What a privacy-safe evidence packet holds. Metadata locates most faults without exposing anyone's data.*
-
-- If a capture or log is needed, ask the customer's staff to produce it and to redact it before it leaves their estate, or to read it with you on a call. If a secret was shared by mistake, say so at once and ask them to rotate it. The [secrets and leaks](/learn/fde-deploying-in-the-estate/networks-and-identity/secrets-and-leaks) lesson covers what to do when a credential lands in the wrong place.
 
 ## Workarounds you must refuse
 
@@ -159,6 +149,8 @@ Each answer is an outline to say in about two minutes. Open the question and try
 </details>
 
 ## References
+
+- [secrets and leaks](/learn/fde-deploying-in-the-estate/networks-and-identity/secrets-and-leaks)
 
 1. OWASP, [Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html), accessed 17 November 2026. Data that should never be logged, such as session identifiers and passwords.
 2. nginx, [Module ngx_http_core_module](https://nginx.org/en/docs/http/ngx_http_core_module.html), accessed 17 November 2026. Request body size limits and body timeouts on a proxy, such as client_max_body_size and client_body_timeout.

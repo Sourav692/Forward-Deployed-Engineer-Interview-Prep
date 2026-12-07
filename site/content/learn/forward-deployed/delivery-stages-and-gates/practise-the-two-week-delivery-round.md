@@ -3,12 +3,7 @@
 
 ## How to use this practice
 
-- The prompt, from the DevRev interview preparation guide: design a delivery framework that takes a customer from scoping doc to deployed AI agent in under two weeks.
-
-- Seven boxes in a row are easy to draw in an hour. The round is won by showing which boxes are enforced gates and naming openly which parts are not built. Read the 60-minute plan first.
-- Then answer each follow-up question aloud before opening the outline.
-
-Northwind Logistics and its figures are fictional.
+Practice the DevRev prompt: design a delivery framework that takes a customer from scoping doc to deployed AI agent in under two weeks. Use the timed plan, then answer the follow-ups aloud. Show how each gate is enforced and say what the framework leaves out.
 
 > **What you'll practise**
 >
@@ -71,14 +66,7 @@ Then scope out loud: the pipeline is a state machine with role-gated checkpoints
 
 ## Worked example: the first eight minutes
 
-Taught in [delivery as a repeatable process](/learn/forward-deployed/delivery-stages-and-gates/delivery-as-a-repeatable-process).
-
-- The interviewer reads the prompt. The candidate opens with the framing: operating model, gates as code. They ask whether two weeks is a hard SLA.
-- Suppose the interviewer says it is a target, so a failed gate will slip the date rather than abort. They ask who owns go/no-go.
-- Suppose the answer is the customer's sponsor, so the final gate's allowed role is the executive sponsor. They state the provisioning layer is out of scope.
-
-- Then they anchor on Northwind's two metrics and note intake would refuse anything vaguer.
-- Eight minutes in, the interviewer knows the design's shape, its scope boundary and the first high-signal idea, before a single box is drawn. Every remaining phase builds on answers already given.
+Use the first eight minutes to establish whether two weeks is a target or a hard commitment, who owns go/no-go and which preconditions must already hold. Restate the decision the interviewer gives you before drawing the delivery stages.
 
 ## Framing and reuse
 

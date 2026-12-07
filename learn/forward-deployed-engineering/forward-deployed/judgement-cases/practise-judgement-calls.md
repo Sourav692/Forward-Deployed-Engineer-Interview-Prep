@@ -17,13 +17,7 @@ tags: [practice, judgement, prioritisation, use cases, data quality, scale-up, w
 
 ## How to use this practice
 
-- The other pages in this module are full cases you design over 45 minutes. This page drills the step those cases end on: a decision written down so that a sponsor can act on it.
-- Interviewers ask for it as "send me your recommendation" or "what would you tell the customer?", and a take-home often ends with the same request.
-
-- Pick one case. Give yourself 20 minutes and write the recommendation in the five parts below, on one page. Score it against the rubric before you open the outline.
-- Then try a second case of a different type.
-
-Every customer and figure below is fictional.
+Write one page in 20 minutes. Open with what the sponsor should decide, then give evidence, the trade-off, what would change the decision and an owner with a date. Score your answer before opening the outline. Repeat with a different case type.
 
 > **What you'll practise**
 >
@@ -34,13 +28,11 @@ Every customer and figure below is fictional.
 
 ## The one-page recommendation
 
-Write it in five parts, in this order. A sponsor who reads only the first line should still know what you advise.
-
-1. **Decision.** One sentence: what to do, for whom, by when.
-2. **Why.** Two or three reasons, each with a number from the case.
-3. **What it costs and risks.** The main trade-off, and what you are choosing not to do.
-4. **What would change my mind.** The evidence that would reverse the decision, and the kill criteria for the pilot.
-5. **Next step.** One action with an owner and a date.
+1. **Decision.** State what to do, for whom and by when.
+2. **Evidence.** Give two or three reasons tied to the case numbers.
+3. **Trade-off.** Name the cost, risk and option you are giving up.
+4. **Reversal.** State the evidence or pilot kill criterion that changes your recommendation.
+5. **Next action.** Name one owner and date.
 
 ## The rubric
 
