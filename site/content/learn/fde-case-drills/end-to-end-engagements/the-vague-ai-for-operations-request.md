@@ -3,13 +3,7 @@
 
 ## Start with a request for AI in operations
 
-- Alderley Foods, a fictional food manufacturer with three plants, sends a one-line brief: "We want AI in operations. Can you show something in six weeks?" The chief operating officer (COO) signs it.
-- There is no named task, no data list and no owner below the COO.
-
-- A year earlier, another vendor answered a brief like this with a chatbot over Alderley's standard operating procedures. It demonstrated well.
-- Six months later it had eleven users, none of them on the production floor, because the people with the real pain never asked it anything.
-
-- That vendor built for the words in the request, not for the work behind them. Call this **the answer looking for an operation**: a capable system aimed at no task anyone owns.
+Alderley asks for “AI in operations” in six weeks. Three plants have no common task owner for the request, and a previous procedure chatbot won a demo but did not become useful work. Identify a repetitive decision with a baseline and a sponsor who can grant a real pilot.
 
 > **What you'll learn**
 >
@@ -21,8 +15,7 @@
 
 ## Discover: find the work behind the request
 
-- Your first meeting is with the COO. The goal is not to propose anything. It is to find which decisions or tasks hurt, who does them and how often.
-- Table 1 is a short role-play of the first ten minutes.
+Ask the COO which tasks are frequent or expensive, then watch someone do the work. Twelve observed certificate checks averaged 15 minutes, mostly transferring and comparing values. At 40 checks per week the task takes 600 minutes, or ten hours, and already has a human sign-off.
 
 | You ask | The COO says | What you learn |
 | --- | --- | --- |
@@ -34,11 +27,6 @@
 
 *Table 1: The opening role-play. Each question asks about work, volume, consequence or ownership, never about technology.*
 
-- After the meeting you watch the work.
-- You sit with a QA lead for half a day and time 12 certificate checks: about 15 minutes each, mostly re-typing values from a PDF into a spreadsheet and comparing them with the ingredient specification. That gives 40 × 15 = 600 minutes, or 10 hours a week, on one task with clear inputs and a human check already in place.
-
-- You end discovery with three candidates and a readiness view of each.
-
 | Candidate | Volume | Data today | Owner | Risk if wrong |
 | --- | --- | --- | --- | --- |
 | Supplier certificate checks | 40 a week | Three months of PDFs, specifications in the ERP | Head of quality | Medium: a QA lead still signs |
@@ -49,8 +37,7 @@
 
 ## Design: a pilot sized to the evidence
 
-- Certificate checks win. The task is frequent, the inputs are documents, a person already signs every result and one owner can say yes.
-- Scheduling has more value on paper, but three plant managers disagree on the rules, so a model would learn an argument.
+Pilot one plant for four weeks, about 160 checks. Extract values, compare to the ERP specification and prefill the form while QA signs. Target five minutes per check with no missed mismatch in 40 second reviews. That is 400 minutes saved weekly, about 320 hours over 48 working weeks at one plant. Quality owns the decision to scale, extend or stop.
 
 ```mermaid
 flowchart LR
@@ -65,16 +52,6 @@ flowchart LR
 ```
 
 *Figure 1: From a vague request to a pilot with a decision at the end. The "no" branch is a valid outcome, not a failure.*
-
-The pilot design fits on one page:
-
-- **Scope.** One plant, four weeks, every incoming certificate, about 160 in total.
-- **Mechanism.** Extract the values from each certificate, compare them with the specification in the ERP, and show the QA lead a pre-filled check with mismatches highlighted. The lead still signs.
-- **Baseline.** 15 minutes per check, timed in week 0.
-- **Success.** Five minutes per check, and no mismatch missed when a second lead re-checks a sample of 40.
-- **Exit.** Scale, extend or stop, decided by the head of quality against those two numbers.
-
-At five minutes, the saving is 10 minutes × 40 = 400 minutes a week, about 6.7 hours. Over 48 working weeks that is about 320 hours a year at one plant. The numbers are small on purpose: they are ones the head of quality can check.
 
 ## The constraint changes: a rare task and missing history
 

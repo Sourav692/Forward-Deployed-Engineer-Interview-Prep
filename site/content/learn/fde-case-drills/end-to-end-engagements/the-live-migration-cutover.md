@@ -3,13 +3,9 @@
 
 ## Start with the request from Jedburgh Building Society
 
-Jedburgh Building Society, a fictional mutual, is moving its savings accounts from a legacy servicing system to your company's platform. It holds 412,000 accounts and 61.3 million transactions from nine years. The chief operating officer writes:
+Jedburgh needs to move 412,000 savings accounts and 61.3 million transactions. A 31-hour rehearsal showed that moving all history inside the weekend left too little room for evidence and recovery. Move most data before the change window.
 
 > "We want to move over the August bank holiday weekend. Branches close Saturday at noon and open again Tuesday at nine. Members must not notice."
-
-- The first plan was a single move inside the weekend. Freeze the legacy system on Saturday at 18:00, copy everything, check it and open on the new platform.
-- The first rehearsal copied the full history in 31 hours. That left no time to reconcile, and none to roll back if the checks failed.
-- Call this **the freeze that does not fit**: a cutover plan that assumes the whole move happens inside the window.
 
 > **What you'll learn**
 >
@@ -20,30 +16,11 @@ Jedburgh Building Society, a fictional mutual, is moving its savings accounts fr
 
 ## Discover: the window, the signatories and the way back
 
-- The window ran from Saturday 18:00 to Tuesday 09:00, 63 hours. Inside it you needed the final move, reconciliation, a go or no-go decision, and enough time left to undo everything if the answer was no.
-
-Discovery found the facts that shaped the plan:
-
-- **Who signs.** The finance controller signs that the money is right. The head of savings operations owns the go or no-go call and any rollback.
-- **What else moves.** The payments feed, standing orders and statement runs all read account data. Each needed a switch-over step.
-- **What rollback means.** Before go-live, rollback is switching back to a legacy system that never stopped being correct. After go-live, it means carrying every new transaction back.
-
-The 31-hour rehearsal changed the design. Most data had to move before the window, not during it.
+The window is 63 hours, from Saturday 18:00 to Tuesday 09:00. Finance signs the balance evidence and savings operations owns go/no-go. Include payments, standing orders and statements. Before go-live, legacy is still correct. After go-live, rollback has to carry new transactions back.
 
 ## Design: move early, keep in sync, gate on money
 
-- The history was bulk-loaded two weeks before the weekend. A change data capture (CDC) feed then copied every change from the legacy database to the platform as it happened.
-- In the window, only the final changes since the last sync needed to move. In rehearsal that took 2 hours 40 minutes.
-
-Acceptance was agreed in writing before the first rehearsal. Every level had to pass:
-
-- Account and transaction counts equal per product.
-- Total balance per product equal to the penny.
-- Balance equal for every single account.
-- Accrued interest equal per account.
-- A deep comparison of the full history for a sample of 500 accounts.
-
-Figure 1 shows the weekend with its gates.
+Bulk-load history two weeks ahead and use change capture for updates. Rehearse the final delta, which took 2 hours 40 minutes. Check counts and totals per product, each balance and accrued interest to the penny, and a 500-account history sample. Roll back if balances cannot be trusted or payments stay unavailable beyond two hours.
 
 ```mermaid
 flowchart TD
@@ -60,8 +37,6 @@ flowchart TD
 ```
 
 *Figure 1: Jedburgh's cutover weekend. Before the go decision, rollback is free. After it, rollback carries live transactions back.*
-
-- The rollback triggers were written down too: balances that cannot be trusted across the platform, or payments unavailable for more than two hours.
 
 ## A constraint changes: counts match, balances do not
 

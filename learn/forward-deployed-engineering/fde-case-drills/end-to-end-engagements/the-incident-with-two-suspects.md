@@ -17,16 +17,9 @@ tags: [simulation, incident response, latency, model provider, rollback, idempot
 
 ## Start with the message from Hesketh Retail
 
-Hesketh Retail, a fictional homeware chain, runs your order-support assistant. It answers customer chats about orders and can issue goodwill credits under £20. At 14:31 on a Tuesday, Hesketh's head of customer service writes:
+Hesketh released 2.8 at 14:05. The provider reported errors at 14:22. By 14:25, chat failures reached 6.1% from 0.4% and p95 rose from 3.1 to 9.8 seconds. Treat both as hypotheses and protect customers while testing them.
 
 > "Chats are timing out and customers are complaining on social media. Your team shipped something this afternoon. Is this you?"
-
-- Your team had released version 2.8 at 14:05. By 14:25 the share of failed chats had risen from 0.4% to 6.1%, and the 95th percentile (p95) response time from 3.1 to 9.8 seconds.
-- At 14:22 the model provider's status page had posted "elevated error rates".
-
-- For twenty minutes the call went round in circles. Half the team blamed the provider and waited for its fix.
-- The other half blamed the release but did not want to roll back something the provider might explain. Nobody had taken charge, so nobody chose.
-- Call this **the two-suspect stall**: an incident where a plausible second cause becomes a reason not to act on the first.
 
 > **What you'll learn**
 >
@@ -37,18 +30,11 @@ Hesketh Retail, a fictional homeware chain, runs your order-support assistant. I
 
 ## Discover: who owns this, and what is known
 
-- Three parties had a stake. Hesketh's platform team ran the cluster and gateway. Your team owned the assistant service and its release. The provider owned the model API.
-- Hesketh's incident process names an incident commander from their on-call rota. That was the first call. You took the role of technical lead for the assistant, and one engineer wrote the timeline.
-
-- The incident commander set three things in the first ten minutes: severity two, an update to the customer-service lead every 30 minutes, and one channel for decisions. You owned the next question: which layer is failing?
-
-- The first update said what you knew and what you did not. Chats were failing at about 6%, two causes were under test, and the next update would come at 15:00.
-- Promising a cause before you have one costs trust you need later.
+Hesketh owns incident command and the gateway. Your team owns the assistant and release. The provider owns its API. Put severity, decision channel and a 30-minute customer update cadence in one timeline. Report the observed impact and what you are testing.
 
 ## Design the diagnosis: measure each hop
 
-- A chat crosses the gateway, the assistant, the order system and the model API. Each hop records its own latency and errors in the traces. Read them by hop before you form a theory.
-- Table 1 shows the numbers from 14:30, set against the same hour a week earlier.
+Trace gateway, assistant, order system and provider separately. Provider call errors rose from 0.3% to 2%. The release also increased calls per turn from 1.2 to 3.4 and retried failures three times at once. Compare versions and control retry pressure before attributing the whole incident to one layer.
 
 | Measure | Last week | 14:30 today |
 | --- | --- | --- |
@@ -59,12 +45,6 @@ Hesketh Retail, a fictional homeware chain, runs your order-support assistant. I
 | Order system p95 latency | 0.2 s | 0.2 s |
 
 *Table 1: Per-hop measurements at Hesketh. The order system is clean. The model calls are worse, and there are almost three times as many of them.*
-
-- The table holds both suspects. The provider was degraded: errors per call rose almost sevenfold.
-- The release had changed the shape of the work: version 2.8 added an order-history tool, and the assistant now made 3.4 model calls per turn.
-- Each failed call was retried three times at once, with no backoff. More calls per chat meant more chances to fail, and the retries added load to a provider already struggling.
-
-- Figure 1 shows how the evidence pointed to a test rather than a verdict.
 
 ```mermaid
 flowchart TD

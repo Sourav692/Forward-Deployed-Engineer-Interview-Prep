@@ -3,14 +3,7 @@
 
 ## Start with a spreadsheet that is the process
 
-- Carrick Council, a fictional local authority, approves about 90 spending requests a month across six departments. Each request is a row in a shared spreadsheet with 14 tabs.
-- Approvers are told by email, and a column of formulas works out who should approve next. The head of procurement asks: "Replace the spreadsheet with a proper app.
-- Approvals take nine working days and we lose track of them."
-
-- Last summer, a £18,000 request for road repairs sat for three weeks. The approver was on leave, the formula still pointed at her, and nobody else could see the request was stuck.
-- The contractor's price expired and the job cost more.
-
-- The spreadsheet held the rules, the data, the history and the routing, and no one could see any of them clearly. Call this **the spreadsheet that is the process**: a tool whose hidden logic nobody owns.
+Carrick processes about 90 spending requests a month across six departments. A 14-tab spreadsheet encodes approval policy, and users wait nine working days. A £18,000 request stalled for three weeks while its approver was on leave. Extract the actual rules before replacing the sheet.
 
 > **What you'll learn**
 >
@@ -22,7 +15,7 @@
 
 ## Discover: the rules hiding in the formulas
 
-- Before designing screens, list the rules. You read the formulas with the procurement lead, then check them against the council's financial regulations, because the spreadsheet may have drifted from the written policy.
+Read formulas with procurement, compare them with signed financial rules and trace real approvals around the £5,000 and £25,000 thresholds. Record exceptions, temporary delegates, missing owners and which facts change routing.
 
 | Amount | Approver | Notes |
 | --- | --- | --- |
@@ -32,17 +25,9 @@
 
 *Table 1: The approval rules in the financial regulations. The spreadsheet had a fourth band that the regulations did not, added by someone who had left.*
 
-- Discovery also finds the work around the spreadsheet. After approval, a finance officer re-types each request into the legacy finance system to raise a purchase order.
-- About one in 30 has a typing error in the amount or supplier. That re-typing becomes a requirement of its own.
-
 ## Design: rules as data, history as a log
 
-The app has four parts. Figure 1 shows how a request moves through them.
-
-- **Request.** Department, amount, supplier, reason, requester and a reference number.
-- **Rules table.** Rows of department, amount band, approver role and order, each with an effective-from date. Rules are data the procurement lead can change through an admin screen, not code.
-- **Approval steps.** Created when a request is submitted, from the rules in force that day. Each step records who approved, when and under which rule version.
-- **Audit log.** Every change to a request or a rule, with who and when.
+Keep a typed request, a versioned rules table, explicit approval state and an append-only audit trail. Resolve each approver from the rule in force when the request advanced. Preserve the evidence, policy version and actor behind every transition.
 
 ```mermaid
 flowchart LR
@@ -56,11 +41,6 @@ flowchart LR
 ```
 
 *Figure 1: The approvals flow. Rules are looked up once, at submission, and the approver lookup checks delegations on every step.*
-
-- A request waiting more than three working days on one step is shown to the procurement lead on a daily list, so a stuck request is visible.
-
-- For the move off the spreadsheet, plan three steps. Load the 60 open requests into the app with their approvals so far. Run both for two weeks, with new requests only in the app.
-- Then make the spreadsheet read only and keep it as the record of older requests.
 
 ## The constraint changes: new rules and temporary approvers
 

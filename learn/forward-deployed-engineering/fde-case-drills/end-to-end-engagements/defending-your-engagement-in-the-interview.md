@@ -17,15 +17,7 @@ tags: [interview, design defence, trade-offs, challenge, communication]
 
 ## Start with the answer that folded
 
-- A candidate finishes a strong 40 minutes on a case like [document processing in a legacy estate](document-processing-in-a-legacy-estate.md). The design for Selsey Water runs extraction inside the customer's network, imports through the ERP's batch file and sends payment amounts that fail a check to a clerk.
-
-- The interviewer leans back. "A hosted model would be more accurate. Why not use one?"
-
-- The candidate says, "Good point, I would switch to a hosted model." The interviewer writes a note. The design had no outbound internet as its first constraint, stated by the candidate 30 minutes earlier.
-- The candidate dropped it at the first push.
-
-- A second candidate, given the same challenge, argues for five minutes that self-hosting is always better. Neither listened to what the question tested.
-- Call this **the fold-or-fortress reflex**: answering a challenge by giving up the design or by defending all of it, instead of sorting what the challenge is about.
+A candidate designs Selsey's invoice extraction inside the customer network. Asked why they skipped a hosted model, they abandon the choice without testing the new claim. Tie your answer to the data boundary, accuracy evidence and the constraint that would change your decision.
 
 > **What you'll learn**
 >
@@ -35,21 +27,15 @@ tags: [interview, design defence, trade-offs, challenge, communication]
 > - Hold, concede or adapt, and say which you are doing.
 > - Close with your final position, what changed and the risks that remain.
 
+**Related lessons.** [document processing in a legacy estate](document-processing-in-a-legacy-estate.md).
+
 ## What the challenge tests
 
-- At the end of a case, the interviewer has seen your design. The challenge tests something else: whether your decisions rest on reasons you can name, and whether you change them for good reasons only.
-
-They listen for three things:
-
-- **You know why you chose.** Each key decision traces to a constraint, a measure or evidence from the engagement.
-- **You know what you gave up.** You can name the cost of each decision without being asked.
-- **You know what would change your mind.** A fact, a number or a priority that would make you choose differently.
-
-A candidate who can say all three for each decision does not need to win every exchange. The challenge is a conversation about judgement, not a contest.
+A challenge tests whether you can name the reason, the trade-off and the evidence threshold for revisiting it. State the strongest version of the objection. Then hold, concede or adapt based on the constraint it changes.
 
 ## Present the final solution in three minutes
 
-- Before the challenges begin, give a short, structured summary. Use the same five parts for any engagement.
+Use three minutes to give the outcome, the end-to-end design, the highest-impact decisions, the trade-offs and the evidence for launch. State the main compromise and the next checkpoint so the interviewer can probe a real decision.
 
 | Part | Time | Selsey Water example |
 | --- | --- | --- |
@@ -60,8 +46,6 @@ A candidate who can say all three for each decision does not need to win every e
 | Evidence and next step | 30 seconds | Per-field accuracy, 57 of 60 amount errors caught before import. Next: raise the review limit when accuracy holds. |
 
 *Table 1: A three-minute summary. Naming the costs of your own decisions answers half the challenges before they come.*
-
-- The fourth row matters most. Stating what you gave up shows you weighed it, and it gives the interviewer less to catch you on.
 
 ## Sort the challenge before you answer
 

@@ -3,12 +3,8 @@
 
 ## How to use this practice
 
-This brief is longer than [brief 1](/learn/fde-take-home/take-home-assignments/practise-take-home-brief-1) and its traps are different: retrieval, citations and a line the assistant must not cross. Use it the same way.
-
-1. **Full run.** Set a five-hour timer and build it. Then answer the defence questions aloud, as in the Demo or Take-Home round.
-2. **Paper run.** Spend 30 minutes writing your scope, build plan and README outline without code, then compare them with the outlines below.
-
-Open each outline only after you have written your own. They are one sound answer, not the only one. Brora Mutual is a composite: it, its documents and every figure below are illustrative, not a real customer.
+- **Full run.** Build in five hours and answer the original defence questions aloud. Test the evidence and citations and make the assistant's boundary visible in the demo.
+- **Paper run.** Take 30 minutes for scope, build plan, evaluation and README outline. Use [the first brief](/learn/fde-take-home/take-home-assignments/practise-take-home-brief-1) to compare how the time box and failure cases differ.
 
 > **What you'll practise**
 >

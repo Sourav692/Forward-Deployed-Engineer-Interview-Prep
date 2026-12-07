@@ -3,15 +3,9 @@
 
 ## Start with the everything slice
 
-The Whitby Outdoor brief from [how take-homes are scored](/learn/fde-take-home/take-home-assignments/how-take-homes-are-scored) quotes the head of customer service:
+Whitby's pack contains 150 emails, six policy pages and 40 sample orders. Starting on five features at once left no complete path after four hours. Choose a thin slice you can run and evaluate within the time allowed.
 
 > "We'd like a tool that reads each incoming email, looks up the order, drafts a reply in our tone of voice and sends it when it is confident. My team should see a dashboard of what came in."
-
-- The pack holds 150 anonymised emails, six policy pages and a file of 40 sample orders. The suggested time is four hours.
-
-- A candidate reads the quote as a feature list and starts on all five items at once.
-- At the four-hour mark the order lookup works for some emails, the dashboard has two charts with test data, auto-send has no threshold, and no email goes from inbox to a correct draft.
-- Every part has started and none is finished. Call this **the everything slice**: treating each line of the brief as a requirement, and ending with five partial features instead of one working path.
 
 > **What you'll learn**
 >
@@ -20,9 +14,11 @@ The Whitby Outdoor brief from [how take-homes are scored](/learn/fde-take-home/t
 > - Cut the brief to one thin slice using two tests.
 > - Budget the time box before you start building.
 
+**Related lessons.** [how take-homes are scored](/learn/fde-take-home/take-home-assignments/how-take-homes-are-scored).
+
 ## Read the brief for four things
 
-- Read the brief three times before you plan. Each time, look for something different and write it down.
+Extract the user's task, mandatory deliverables, operational constraints and what a reviewer will test. Rank the hidden failure modes and decide how to demonstrate one safe outcome. Use the sample data to confirm that your first slice is feasible.
 
 | What to find | Question to ask | Whitby Outdoor |
 | --- | --- | --- |
@@ -33,15 +29,9 @@ The Whitby Outdoor brief from [how take-homes are scored](/learn/fde-take-home/t
 
 *Table 1: Four things to find in any brief, applied to the Whitby Outdoor brief.*
 
-- The hidden test matters most. Briefs written as customer requests can contain one request that a careful engineer should push back on, or a constraint that rules out the obvious design.
-- Here, "sends it when it is confident" is the trap. Nothing in the pack lets you measure confidence, so automatic sending cannot be justified in four hours.
-
 ## Ask, or write down your assumptions
 
-- Some teams let you email questions. Use it once, early, with three or four short questions that change your design.
-- For Whitby: "May the tool send replies, or only draft them?" and "Which emails must always reach a person?"
-
-- If you cannot ask, or the answer does not arrive in time, decide and write the assumption down. Each assumption gets three parts.
+Ask only questions that change scope or design, such as whether the tool may send replies or only draft them. If no answer is available, state the assumption in the README, explain its consequence and choose a conservative default.
 
 | Assumption | Why I made it | What changes if it is wrong |
 | --- | --- | --- |
@@ -50,8 +40,6 @@ The Whitby Outdoor brief from [how take-homes are scored](/learn/fde-take-home/t
 | Emails are English. | All 150 samples are English. | Detect language and route others to a person. |
 
 *Table 2: An assumption log. Reviewers score a stated, reasoned assumption as judgement. An unstated one looks like a gap.*
-
-- This log goes into your README. It also gives you answers ready for the follow-up, when the interviewer asks "What if the customer wanted auto-send?"
 
 ## Cut to one thin slice
 

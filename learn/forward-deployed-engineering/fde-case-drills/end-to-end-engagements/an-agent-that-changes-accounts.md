@@ -17,13 +17,7 @@ tags: [simulation, agents, approvals, idempotency, durable state, tool scopes]
 
 ## Start with an agent that could do anything
 
-- Elstow Bank, a fictional business bank, handles about 1,800 fee disputes a month. A business customer writes in, an operations analyst reads the account history and the fee rules, and decides whether to refund.
-- The head of operations asks: "Can an agent investigate these cases and fix the account, with an analyst signing off?"
-
-- A vendor's demonstration had shown an agent with one broad tool that could update any account field. It refunded a fee, then, asked a follow-up, changed the customer's correspondence address because the email mentioned a move.
-- Nobody had approved the second action. The bank's risk team stopped the evaluation.
-
-- The agent was capable, and its tools let it do anything the model decided. Call this **the open hand**: an agent whose reach is set by its tools, not by what the business approved.
+Elstow handles about 1,800 fee disputes a month. It wants help investigating each dispute and applying approved refunds. A generic account-update tool grants more authority than this workflow needs. Bound the first release to one fee refund and a case note.
 
 > **What you'll learn**
 >
@@ -35,8 +29,7 @@ tags: [simulation, agents, approvals, idempotency, durable state, tool scopes]
 
 ## Discover: what an analyst does with a case
 
-- You sit with three analysts for a day and follow 20 cases.
-- Each case has the same shape: read the customer's message, pull the account and its fees, check the fee rules, decide, refund or decline, and write a note. Table 1 sorts the steps.
+Observe three analysts across 20 cases. Follow the message, account history, fee policy, decision and note. Analysts can approve up to £50 per fee. Send larger refunds and different account changes through the existing process.
 
 | Step | Who does it in the design | Why |
 | --- | --- | --- |
@@ -49,11 +42,11 @@ tags: [simulation, agents, approvals, idempotency, durable state, tool scopes]
 
 *Table 1: The case split into steps. The model reads and writes prose. Code fetches, checks rules and changes accounts.*
 
-- The fee rules allow analysts to refund up to £50 per fee without a manager. Larger refunds, and anything other than a fee refund, stay outside the agent's scope.
-
 ## Design: narrow tools, bound approvals, durable state
 
-- The agent is a workflow with model steps inside it, not a free loop. Figure 1 shows the states a case moves through.
+- **Tools.** Allow scoped investigation reads, one named-fee refund up to £50 with an idempotency key, and a case note.
+- **Approval.** Show the account, fee, amount and reason. Bind the approval to that exact payload and recheck that the account is open and the fee remains unrefunded.
+- **State.** Persist step results, outstanding approval and execution outcome. Over two weeks, analysts approved 362 of 410 proposals unchanged, edited 31 and declined 17. Median approval-to-refund time was 25 minutes.
 
 ```mermaid
 stateDiagram-v2
@@ -70,12 +63,6 @@ stateDiagram-v2
 ```
 
 *Figure 1: The case workflow. Each state is saved before the next step starts, and the path from approval back to gathering is what catches stale approvals.*
-
-- **Tools.** Read tools fetch the account, fees and past refunds. One write tool refunds a single named fee, up to £50, and needs an idempotency key. A second adds a case note. There is no tool for addresses or limits. The agent's service account can call only these.
-- **Approval binding.** The analyst sees the exact action: account, fee, amount and reason. The approval stores a hash of that action and a snapshot of its preconditions, such as the fee still being unrefunded and the account open.
-- **State.** Every case's state, step results and the action awaiting approval live in a durable workflow store, not in the agent's memory.
-
-Pilot results over two weeks: 410 cases, analysts approved 362 proposals unchanged, edited 31 and declined 17. Median time from approval to refund was 25 minutes.
 
 ## The constraint changes: stale approvals and a restart
 

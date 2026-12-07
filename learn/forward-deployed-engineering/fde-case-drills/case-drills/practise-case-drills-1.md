@@ -17,16 +17,12 @@ tags: [practice, decomposition, case study, healthcare, integration, operations,
 
 ## How to use this practice
 
-Each drill is a short case of the kind a decomposition or case-study round opens with. Give each one 20 minutes with a timer running:
+Run each case in **20 minutes**.
 
-1. Spend 2 minutes reading the brief and writing the questions you would ask.
-2. Spend 6 minutes breaking the problem into parts, aloud.
-3. Spend 8 minutes sketching the design or the decision and talking through it.
-4. Spend 4 minutes on the follow-up questions, answering before you open each one.
-
-The six drills come in three pairs, and one pair makes a 40-minute sitting: healthcare (drills 1 and 2), operations (drills 3 and 4), and platform and strategy (drills 5 and 6). Drill 6 has no system to draw at first. Its design stage is a decision method and a first build.
-
-- Open the outlines only after you have answered. They are one sound answer, not the only one. Every customer and figure below is a composite.
+1. **2 minutes.** Read the brief and write the questions you would ask.
+2. **6 minutes.** Explain the user, outcome, constraints and workstreams aloud.
+3. **8 minutes.** Sketch the design or decision. Name the main trade-off, failure path and proof of success.
+4. **4 minutes.** Answer the follow-up before opening the outline. Note what evidence would change your answer.
 
 > **What you'll practise**
 >

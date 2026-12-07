@@ -17,13 +17,9 @@ tags: [simulation, private network, proxies, TLS inspection, offline install, ch
 
 ## Start with the request from Glamis Utilities
 
-Glamis Utilities, a fictional water company, runs its maintenance systems on a private network segment. Its head of asset operations sends this request:
+A prior Glamis install hung when its container tried to fetch a tokenizer and packages at startup. The operations network blocks those calls. Prove that the release starts, runs and rolls back using only approved internal paths.
 
 > "Our field engineers lose an hour a day searching manuals and old work orders. We want your assistant running inside our network by the end of the quarter. Security says nothing leaves except through the proxy, and your engineers can touch our systems only in change windows."
-
-- Glamis had tried a pilot with another supplier the year before. On install night the container started, then hung. At startup it tried to download a tokenizer file and two Python packages from the internet.
-- The firewall dropped the calls without an error, and the two-hour change window ran out while the team read logs.
-- Call this **the install that phones home**: software that assumes the internet at runtime, shipped into a network that has none.
 
 > **What you'll learn**
 >
@@ -34,8 +30,7 @@ Glamis Utilities, a fictional water company, runs its maintenance systems on a p
 
 ## Discover: map the network before the design
 
-- The first meeting is about the network, not the model. You want facts that change the design, each with a named owner at Glamis.
-- Table 1 shows the questions and what each answer did to the plan.
+Map where the service runs, the install window, outbound routes, transfer process, registry, certificates and operating access. Have Glamis name each dependency owner. Rehearse with equivalent networking, trust and identity before booking the window.
 
 | Question | Answer at Glamis | Design consequence |
 | --- | --- | --- |
@@ -48,12 +43,9 @@ Glamis Utilities, a fictional water company, runs its maintenance systems on a p
 
 *Table 1: The network questionnaire for Glamis. Each answer changes the build, the plan or the handover.*
 
-- Two more facts mattered. The work-order database was reachable only as a read-only replica. The hosted model API was the only external dependency, so the allow list needed one hostname.
-- Fewer outbound hosts means fewer approvals, and less to break when the policy changes.
-
 ## Design: an artefact that never phones home
 
-- The design rule was simple to state: everything the service needs at startup is inside the bundle or inside Glamis's network. Figure 1 shows the result.
+Build and sign the bundle outside. Include pinned images, packages and model assets. Supply environment settings and secrets at deploy time. Preflight local services, storage, network and trust, then install in an isolated rehearsal with a known-good rollback artefact.
 
 ```mermaid
 flowchart LR
@@ -68,13 +60,6 @@ flowchart LR
 ```
 
 *Figure 1: The Glamis deployment. Solid lines are runtime traffic, dotted lines are the install path. Only one call crosses the proxy.*
-
-Four choices made it work:
-
-- **Build once, outside.** The image holds pinned dependencies, the tokenizer and the small embedding model used for search. It ships with a software bill of materials, a vulnerability scan and a signature that Glamis verifies on import.
-- **Configuration from the environment.** The proxy address, the list of internal names that bypass it, and the path to a trust bundle are settings, not code.
-- **A startup preflight.** Before serving traffic, the service checks DNS, the proxy, the TLS chain, the model API and the replica, and prints one line per layer. A failure names its layer instead of "connection failed".
-- **Proof before shipping.** You run the image in a test network with all egress blocked except a stand-in proxy. If it starts, it does not phone home.
 
 ## A constraint changes: inspection and a shorter window
 

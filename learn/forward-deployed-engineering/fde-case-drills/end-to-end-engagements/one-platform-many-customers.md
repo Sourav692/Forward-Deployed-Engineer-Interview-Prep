@@ -17,14 +17,7 @@ tags: [multi-tenant, configuration, extensions, templates, upgrades, identity]
 
 ## Start with the fork that could not take a fix
 
-- Ludlow Software, a fictional vendor, sells a case-management platform with an AI triage assistant.
-- Two years ago a field engineer onboarded a large customer by copying the codebase into a customer branch and changing what it asked for. The customer went live in five weeks.
-
-- Last spring Ludlow shipped a security fix to its core. The fix reached every customer on the main line in two days. It reached the branch customer after eleven weeks, because the fix touched files the branch had changed and somebody had to merge them by hand.
-- For those eleven weeks the customer ran a version Ludlow knew was unsafe.
-
-- Ludlow now asks you to onboard three new customers, each with its own identity provider, policies and requests.
-- Call the old shortcut **the friendly fork**: a copy made to help one customer that quietly removes them from every later fix.
+Ludlow's customer fork went live in five weeks. Later the main line received a security fix in two days, while the fork needed separate work. Make tenant variation explicit so customers can still take the same upgrade.
 
 > **What you'll learn**
 >
@@ -36,9 +29,7 @@ tags: [multi-tenant, configuration, extensions, templates, upgrades, identity]
 
 ## Discover: what each customer needs to be different
 
-- The three customers are Morpeth Health, a hospital trust, Nairn Council, a local authority, and Otley Bank. All three use Ludlow's shared intake triage template, as do five other Ludlow customers.
-
-- Spend the first week listing every difference each customer asks for, then ask why. A request often names a solution when the need is smaller.
+Classify each need as **configure**, **extend**, **add to core**, or **decline**. Confirm the job behind the requested feature. A typed custom field belongs in a supported extension point. A reusable policy belongs in shared code with a controlled rollout.
 
 | Customer | Request as stated | Need underneath | Class |
 | --- | --- | --- | --- |
@@ -50,18 +41,9 @@ tags: [multi-tenant, configuration, extensions, templates, upgrades, identity]
 
 *Table 1: Requests sorted by class. The dual-approval request goes to core because other regulated customers will ask for it.*
 
-Four classes cover every request:
-
-- **Configure.** The setting exists. Set a value for this tenant.
-- **Extend.** A declared extension point fits, such as typed custom fields or a webhook. The customer's schema lives in its own namespace.
-- **Contribute to core.** The need is general. Build it once, behind a tenant flag.
-- **Decline.** The request weakens a control or costs other customers. Offer an alternative.
-
-There is no fifth class called "change the code for this customer". That is the friendly fork.
-
 ## Design: one core, many tenant configurations
 
-Figure 1 shows the shape you agree with Ludlow's architects.
+Map SAML or OIDC groups to common roles. Validate versioned tenant settings on save and upgrade. Pin workflow template versions and roll them out tenant by tenant. Keep typed custom fields in the tenant's namespace, outside the shared case schema.
 
 ```mermaid
 flowchart LR
@@ -79,13 +61,6 @@ flowchart LR
 ```
 
 *Figure 1: Ludlow's platform. Differences live in configuration, adapters, pinned template versions and namespaced extensions. The core has one code line.*
-
-Four design rules carry the weight:
-
-- **Identity through adapters, roles in one model.** Each identity provider speaks SAML or OpenID Connect (OIDC). An adapter per protocol maps the provider's group claims onto Ludlow's internal roles. Morpeth's "Ward Sister" and Otley's "Ops Analyst" groups both become the reviewer role.
-- **Tenant configuration is data with a schema.** Retention periods, session limits, approval thresholds and feature flags sit in a versioned configuration document per tenant. The platform validates it on save and on every upgrade.
-- **Templates are versioned and pinned.** Each tenant runs a named template version, such as intake triage 3.1. A new version rolls out tenant by tenant, not to everyone at once.
-- **Extensions live in a namespace.** Otley's risk tier becomes a field in `ext_otley`, declared with a type, not a new column in the core case table.
 
 ## A constraint changes: three problems in one week
 

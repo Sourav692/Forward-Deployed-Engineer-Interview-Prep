@@ -3,15 +3,9 @@
 
 ## Start with the request from Kirkby Freight
 
-- Kirkby Freight, a fictional haulage firm, runs a control room of 45 shipment controllers over three shifts. Six weeks ago your team deployed an exception assistant.
-- When a shipment is late, damaged or stuck, it suggests the next action: rebook with another carrier, warn the customer or escalate. On 600 past exceptions its suggestions matched senior controllers' choices 91% of the time. It has been up 99.7% of the time since launch.
-
-Kirkby's head of operations writes:
+Kirkby's assistant matched senior controllers on 91% of 600 past shipment exceptions and was up 99.7% of the time. Across 45 controllers and three shifts, adoption still faltered. Observe where controllers actually make and record decisions.
 
 > "The dashboard says it works. My team leads say nobody uses it. Which is true?"
-
-- Both were. Nine of the 45 controllers used the assistant daily. The rest worked from a shared spreadsheet, the exceptions tracker, edited about 220 times a day.
-- Every technical measure was green, and the room had gone round the system. Call this **the silent bypass**: a working system that users quietly replace with the tool they had before.
 
 > **What you'll learn**
 >
@@ -22,16 +16,7 @@ Kirkby's head of operations writes:
 
 ## Discover: watch a shift, then read the numbers
 
-Surveys tell you what people think they do. You asked to sit with one controller on each shift for a full shift. Four findings came out of those three days:
-
-- **The spreadsheet held what the tool did not.** Controllers wrote carrier promises ("truck by 16:00") and handover notes for the next shift. The assistant had no place for either.
-- **Recording an action took six clicks.** The spreadsheet took one cell.
-- **Suggestions came without reasons.** Experienced controllers would not act on "rebook" without knowing why.
-- **The daily meeting counted rows in the spreadsheet.** Team leads reported from it each morning, so using the tool made a controller's work invisible.
-
-The usage data added a second pattern. Of the nine daily users, four accepted 98% of suggestions, with a median of four seconds from display to acceptance. Four seconds is too short to read the shipment.
-
-Figure 1 shows the frame you used to sort the causes.
+Watch one controller per shift. The spreadsheet held carrier promises and handover notes, logging an action took six clicks in the assistant, suggestions had no reasons, and the morning report still counted spreadsheet rows. Four of nine daily users accepted 98% of suggestions in a median four seconds, which warrants a review of accepted cases.
 
 ```mermaid
 flowchart TD
@@ -48,14 +33,10 @@ flowchart TD
 
 ## Design: a four-week plan with measures
 
-You proposed four weeks, each targeting one cause, with the same measures read every Friday: daily active controllers, spreadsheet edits per day, override rate, time to accept, and the share of exceptions resolved within their service level.
-
-- **Week 1, fit.** Add carrier promises and handover notes to the assistant. Cut recording the three most common actions to one click.
-- **Week 2, trust.** Show the reason and evidence with each suggestion, such as "carrier's arrival slipped six hours, 40 similar cases rebooked".
-- **Week 3, asked.** One champion per shift. The head of operations moves the morning report to the assistant's dashboard. Spreadsheet columns the assistant now covers become read-only, not deleted.
-- **Week 4, measure.** Compare against week 0 and agree a date to retire the spreadsheet, or a reason not to.
-
-The head of operations owned the plan. Your team owned the product changes. Changing the morning meeting was the step only Kirkby could take.
+1. **Fit.** Add promises and handovers and reduce common actions to one click.
+2. **Trust.** Show reasons and supporting evidence with recommendations.
+3. **Adoption.** Name a champion per shift and move the morning report to the new dashboard. Make replaced spreadsheet columns read-only.
+4. **Decision.** Each Friday compare active users, spreadsheet edits, time to accept, overrides and SLA completion against week zero. Operations owns adoption. The delivery team owns product fixes.
 
 ## A constraint changes: a costly accepted suggestion
 
