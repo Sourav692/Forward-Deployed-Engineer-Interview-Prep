@@ -3,11 +3,7 @@
 
 ## Start with the twenty-one days
 
-- Tempo Studios, the studio chain from [Sizing the Work a Demo Hides](/learn/forward-deployed/scoping-an-fde-project/the-system-behind-the-screens), asked its FDE how long the booking MVP would take. The FDE answered "21 working days". The sponsor booked a launch event for day 25.
-
-- On day 12 the team learned that the payment provider did not support Tempo's refund rules. Nobody had written that assumption down, so nobody had tested it.
-- The work grew by two weeks, and the FDE spent a week defending a number whose basis had gone.
-- Call this **the bare number**: an estimate stripped of the assumptions and risks that would let anyone check it.
+Tempo promised a booking launch after a 21-day estimate. The sponsor booked a launch event for day 25. On day 12 the team learned its payment provider could not handle the refund policy. The estimate moved by two weeks because the refund assumption had never been tested.
 
 > **What you'll learn**
 >
@@ -15,21 +11,9 @@
 > - Give a range with best, expected and risk cases, and say what moves it.
 > - Re-estimate openly when an assumption fails, and speak clearly under uncertainty.
 
-- Precision early in a project is usually invented. A trustworthy estimate is one another engineer can read, question and challenge, built from the scoped first release in [Shrinking to a First Release](/learn/forward-deployed/scoping-an-fde-project/shrinking-to-a-first-release).
-
 ## Break the work into deliverables
 
-Estimate deliverables, not the project as a whole. The scoping guide's breakdown runs:
-
-1. Product clarification and technical design.
-2. The front end.
-3. The back end and data.
-4. Integrations and infrastructure.
-5. The AI workflow with its quality testing.
-6. Admin and operations.
-7. Testing, rollout and monitoring.
-
-Each can be estimated and challenged on its own.
+Size these deliverables separately: discovery and design, frontend, backend and data, integrations and infrastructure, AI workflow and evaluation, admin and operations, and rollout and monitoring. Put an owner and evidence requirement against the riskiest dependency.
 
 ## Separate what is known from what is guessed
 
@@ -56,27 +40,13 @@ flowchart LR
 
 ## Give a range and say what moves it
 
-"21 working days" early in a project is false precision. "Three to five weeks" is more honest, provided the lead can say what keeps it near three and what pushes it to five. Think in three cases:
-
-- **Best case:** the known path works.
-- **Expected case:** includes normal rework and review.
-- **Risk case:** a major assumption fails or scope grows.
-
-The range should narrow as the team learns and integrates.
-
-- Write the assumptions next to the range. A usable estimate reads: for one experienced engineer, the MVP is about three to five weeks. That assumes hosted login, hosted payment checkout and an existing design system.
-- A production pilot is about six to eight weeks. The largest unknowns are the refund rules and the door-access integration.
+- **Estimate in ranges.** Separate the best, expected and risk cases. Say what discovery would move the range.
+- **Name the assumptions.** One experienced engineer can deliver Tempo's narrow MVP in three to five weeks with hosted login, hosted checkout and an existing design system. A supported production pilot takes six to eight weeks.
+- **Retire risk first.** Check refunds and door access before using either in a release commitment.
 
 ## Re-estimate when a fact changes
 
-Never defend a number whose assumptions have failed. Re-estimate:
-
-- after the first integration
-- after a spike
-- when scope changes
-- when the target moves from demo to pilot
-
-Explain the change in terms of work. The estimate moved from four weeks to six because the new requirement adds custom permissions and a data migration. Then offer the trade-off.
+Re-estimate when the first integration, spike, scope change or pilot requirement invalidates an assumption. State the added work, the new range and the feature, date or staffing trade-off.
 
 > **Pitfall:** "This should take about three weeks" hides the one risk that matters. A stronger version names it: the core workflow is likely three to four weeks, the biggest risk is payment reconciliation, so run a two-day spike on it before committing to a final date.
 
@@ -156,6 +126,9 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [Sizing the Work a Demo Hides](/learn/forward-deployed/scoping-an-fde-project/the-system-behind-the-screens)
+- [Shrinking to a First Release](/learn/forward-deployed/scoping-an-fde-project/shrinking-to-a-first-release)
 
 1. The repository's scoping guide, *Scoping an FDE Project: Complete Guide*, Module 2 Topic 2.2 ("Do not hide uncertainty behind confidence"), Module 3 Topic 3.3 "Turn scope into an estimate people can trust" and Module 7 Topic 7.4 "How to speak clearly when you are not certain", summarised in our own words. The guide is itself based on the fdehandbook.com "Scope a Project" course.
 2. The site's [from estimate to build plan](/learn/forward-deployed/scoping-an-fde-project/from-estimate-to-build-plan) lesson, for turning the range into milestones.

@@ -17,12 +17,7 @@ tags: [adoption, training, champions, change management, onboarding]
 
 ## Start with the well-rated course
 
-- Elstree Council, a local authority, had its FDE add an assistant to its housing repairs contact centre that suggests the repair category, priority and trade while an adviser takes a call.
-- The goal was fewer jobs sent to the wrong trade, which cost a wasted visit each time. All 45 advisers attended one two-hour classroom session the FDE ran, and rated it 4.6 out of 5.
-- Four weeks later, advisers accepted or edited the suggestion on only 30% of calls and typed into the old free-text box on the rest.
-- The late shift and the Saturday team had watched a recording instead of attending.
-- In week six Priya, the one team leader who had championed the tool, left for another council, and use on her team fell from 70% of calls to 35% within a fortnight.
-- Call this **the well-rated course**: training judged by the room's reaction while the work stays the same.
+All 45 Elstree advisers attended training and rated it 4.6 out of 5. Use on one team dropped from 70% to 35% after its champion left. Attendance and satisfaction had not shown whether advisers could use the tool under pressure without ongoing support. Measure behaviour and the rate of repairs sent to the wrong trade.
 
 > **What you'll learn**
 >
@@ -34,7 +29,7 @@ tags: [adoption, training, champions, change management, onboarding]
 
 ## Train by role, not by headcount
 
-- Different roles need different things from the same tool. One session for everyone teaches each person a little of what they need and a lot of what they do not.
+Train each role on its actual task and failure path. Run live sessions across shifts and give new users a floor walker or champion who can help during real work.
 
 | Role | What they need to learn | Format | When |
 | --- | --- | --- | --- |
@@ -46,12 +41,9 @@ tags: [adoption, training, champions, change management, onboarding]
 
 *Table 1: Onboarding by role at Elstree. The format follows what each role does with the tool.*
 
-- Shifts need the same care. People on late, night and weekend shifts often get a recording while day staff get a trainer. Run live sessions inside every shift, even if that means more sessions.
-- Put a floor walker, someone who knows the tool well, on each shift for the first live week.
-
 ## Training that changes behaviour
 
-- The Kirkpatrick model separates four levels of training evaluation: reaction, learning, behaviour and results. Elstree measured the first and assumed the rest.
+Evaluate reaction, learning, behaviour and results separately. Use realistic practice cases to test skill, then measure whether staff use it correctly and whether the workflow outcome improves.
 
 ```mermaid
 flowchart LR
@@ -61,14 +53,6 @@ flowchart LR
 ```
 
 *Figure 1: Elstree's training at the four Kirkpatrick levels. A high score at the first level said nothing about the third.*
-
-When people like the training and carry on as before, look for three causes:
-
-- **No practice on the real task.** A demo shows the tool. A session where each adviser handles ten recorded calls with it builds the skill.
-- **The old way is still easier.** If the free-text box is quicker, people use it. Make the new path the shorter one, for example by putting the suggestion where the cursor already is. Removing the old path needs the process owner's agreement and a fallback.
-- **Nothing around them changed.** If team leaders still coach on call length alone, advisers optimise for call length. Add use and accuracy to what leaders review.
-
-Measure behaviour directly. Track the share of calls where the suggestion was used, by adviser and by week, from the system's own records. That number shows within days whether training worked.
 
 ## Champions
 

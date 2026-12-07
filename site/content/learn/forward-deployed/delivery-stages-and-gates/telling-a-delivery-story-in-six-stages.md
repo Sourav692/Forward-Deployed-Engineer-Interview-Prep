@@ -3,11 +3,7 @@
 
 ## Start with the eleven-minute model
 
-- Six months after go-live, a subscription business's new chief operating officer asked the FDE who had delivered its churn model to walk through the project.
-- The FDE spent eleven of the fifteen minutes on feature engineering and why gradient boosting beat logistic regression. Asked how the scores reached the marketing team, the FDE said "through an API".
-- Asked what had changed for the business, the FDE guessed. The new COO left unsure the project had been worth funding. Call this **the model lecture**: an end-to-end question answered as an algorithm talk.
-
-- Interviewers ask the same question as "Walk me through an end-to-end AI project you delivered", and they score the same mistake.
+A churn project lead spent eleven of fifteen minutes on model selection. The sponsor wanted to know who used the scores, what changed and how the change was measured. Lead with the business decision the system supported.
 
 > **What you'll learn**
 >
@@ -18,7 +14,7 @@
 
 ## Tell it in six stages
 
-"Walk me through an end-to-end AI project" is a storytelling question in disguise. It checks ownership from business problem to measured impact. It probes five things at once: end-to-end ownership, systems thinking, production experience, trade-off awareness, and the ability to simplify for a stakeholder. Six stages cover all five, and keep the answer from becoming either a chronology or an algorithm lecture.
+Use six stages to carry one project from discovery to measured impact. In each stage, name the decision you owned, an artefact or outcome and a trade-off. Use one or two sentences until the interviewer asks for depth.
 
 | # | Stage | What to cover |
 |---|---|---|
@@ -30,8 +26,6 @@
 | 6 | Impact and learnings | Business and model metrics; what would be improved |
 
 *Table 1: The six stages of a delivery story and what each one covers.*
-
-- The shape matters. Two stages build context, one is modelling, two are engineering and production, and one is reflection. Figure 1 shows that shape. Candidates who over-invest in stage 3 under-invest in the other five.
 
 ```mermaid
 flowchart LR
@@ -55,18 +49,7 @@ flowchart LR
 
 ## Lead with value and numbers
 
-- Anchor every stage to business value. Use specific numbers for accuracy, latency and revenue. Show why a choice was made, as well as that it was made.
-- Show cross-functional work, and mention failures and iterations, which add credibility.
-
-The opposite habits lose the round:
-
-- jumping to algorithms without context;
-- listing tools like a CV;
-- describing a toy or academic project;
-- skipping production;
-- claiming impact without measured results.
-
-Ignoring production is the clearest red flag, because it suggests the story ended at "we trained a model".
+Give the baseline, result and measurement context in the units a stakeholder recognises. Use technical numbers to explain a decision, such as a recall trade-off or latency budget. End with what users did differently and how you know.
 
 ## Go deep only where asked
 

@@ -17,9 +17,7 @@ tags: [RACI, ownership, cadence, stakeholders, data contracts, cross-team delive
 
 ## Start with the fourth weekly sync
 
-- An FDE joined a retailer's forecasting platform in month two, when five teams were meeting four times a week. Each meeting opened with every team reading out its status.
-- The ingestion team's schema change came up in the third meeting, after the forecasting team the FDE worked with had already trained on the old schema. Nobody owned the decision to change the schema.
-- Everyone had been told, in a meeting, after the fact, and the forecast release slipped three weeks. Call this **the status-meeting spiral**: adding meetings to fix a problem that comes from unclear ownership.
+Five retail platform teams met four times a week. A schema change still reached forecasting after training began on the old schema. Give the shared interface a named owner and a change process before adding another meeting.
 
 > **What you'll learn**
 >
@@ -30,22 +28,11 @@ tags: [RACI, ownership, cadence, stakeholders, data contracts, cross-team delive
 
 ## Map the stakeholders and their definitions of done
 
-- The hard part of a cross-team AI platform is rarely the technology. It is aligning teams with different priorities and tightly coupled dependencies.
-- Naming that first, then showing three mechanisms that address it, is what separates a senior answer from "we had a lot of syncs".
-
-The example is a global data and AI platform producing seller and executive insights. Five groups were tightly coupled:
-
-- **Software teams** owned upstream applications and APIs.
-- **Data engineering** built ingestion and the lake.
-- **AI and ML engineers** built forecasting and insight models.
-- **A project manager** handled timelines and coordination.
-- **Business stakeholders** defined success metrics and consumed the outputs.
-
-Each group had a different stake and a different meaning of "done". Their dependencies were tight enough that one team's delay cascaded into the others. That coupling, not any single technical problem, was the main challenge.
+Ask each team what it delivers, what it depends on and how it knows it is done. Translate disagreements into explicit dependencies, acceptance checks and owners. Use the stakeholder map to identify who must decide when priorities conflict.
 
 ## Give every workstream one accountable owner
 
-- A RACI removes ownership ambiguity. For each workstream it names who is Responsible for doing the work, who is Accountable for the outcome, who is Consulted before decisions and who is Informed after them.
+Use RACI to distinguish who does the work, who answers for the outcome, who must be consulted and who only needs updates. Assign exactly one accountable owner per deliverable and a named owner for shared interfaces.
 
 | Workstream | Responsible | Accountable | Consulted | Informed |
 |---|---|---|---|---|
@@ -57,8 +44,6 @@ Each group had a different stake and a different meaning of "done". Their depend
 | Programme delivery | Project manager | Programme sponsor | All teams | Leadership |
 
 *Table 1: The RACI for the platform. DE is data engineering, PM the project manager and BI business intelligence.*
-
-- A workstream with an unclear owner is where cross-team projects quietly stall. Exactly one accountable owner per deliverable sped up decisions and put accountability at every stage. The delivery gates in [role-gated stage gates](role-gated-stage-gates.md) are the same idea with harder edges: a named role may sign, and no one else.
 
 ## Match meeting frequency to altitude
 
@@ -156,6 +141,8 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [role-gated stage gates](role-gated-stage-gates.md)
 
 1. Wikipedia, [Responsibility assignment matrix](https://en.wikipedia.org/wiki/Responsibility_assignment_matrix), accessed 18 November 2026. The RACI roles and the rule of one accountable person per task.
 2. Martin Fowler, [Consumer-driven contracts: a service evolution pattern](https://martinfowler.com/articles/consumerDrivenContracts.html), accessed 18 November 2026. Agreeing interfaces between producer and consumer teams.

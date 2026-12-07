@@ -3,9 +3,7 @@
 
 ## Start with the line in the plan
 
-- An FDE's two-week plan for a retailer had a sensible line in its risk register: "Data access delays.
-- Mitigation: delivery lead escalates on day 3." On day 3 the delivery lead was at another customer's go-live, and the FDE, deep in the build, assumed someone was chasing the access request. Nobody was.
-- Access arrived on day 8, and the date slipped by a week. Call this **the reminder mitigation**: a risk response that works only if someone remembers it at the moment they are busiest.
+A plan said the delivery lead would chase blocked data access on day 3. Nobody did, and access arrived on day 8. Give the risk a trigger, accountable owner and escalation action that runs even when the team is busy.
 
 > **What you'll learn**
 >
@@ -16,7 +14,9 @@
 
 ## Turn each risk into a check
 
-- A risk mitigation that lives as a reminder on a tracker is not a mitigation. The delivery framework answers each named risk with a mechanism, not a to-do item.
+- **Access.** Test the needed permissions and trigger escalation at the deadline when evidence is missing.
+- **Scope.** Record change requests and block changes that have not been priced and approved.
+- **Release.** Turn quality, security and rollback requirements into checks with evidence before progression.
 
 | Risk | Mitigation | How it is enforced |
 |---|---|---|
@@ -26,8 +26,6 @@
 | No customer SME | Make the SME a contractual prerequisite | Also enforced at intake; three of the six gates need an SME signature, so an engagement with no SME can never finish |
 
 *Table 1: The four named delivery risks and the check that enforces each mitigation.*
-
-- The escalation is automatic because a person remembering to chase access is the very thing that fails under load. It fires whether anyone is watching or not. Figure 1 shows where each check sits.
 
 ```mermaid
 flowchart LR
@@ -44,18 +42,11 @@ flowchart LR
 
 *Figure 1: Three of the four risks have a check that runs by itself. Scope-change control is the gap.*
 
-- Scope-change control is the honest gap. The interview script marks it not yet built and suggests reusing the sign-off pattern for a scope-change request that requires the sponsor role. The handbook sizes that as low effort.
-- So three of the four mitigations are real checks today.
-
-- The script counts this two ways. Its risk table shows three of four built, while its closing summary says "two of four" are automatic. The table is the more specific statement.
-- Treat three as the accurate figure and say the scope-change check is the missing one.
-
 > **Warning: a reminder on a tracker is not a mitigation.** "Escalate on day 3" written in a plan depends on someone's calendar. Written as a check against the engagement's day and gate state, it cannot be forgotten.
 
 ## Accept that some engagements should not be two weeks
 
-- The prep guide states an honest limit: some engagements should not be two weeks, and knowing which to reject is part of the framework. Intake refusal makes that judgement literal.
-- Not every request should have a clock started against it.
+Refuse or re-scope at intake when access, data, governance or a new connector makes the standard timeline untestable. Name the evidence needed to start the clock and the owner responsible for providing it.
 
 ## Read five metrics, not one
 

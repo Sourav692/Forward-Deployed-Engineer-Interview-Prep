@@ -3,10 +3,7 @@
 
 ## Start with the director who signed
 
-- An FDE's engagement with an insurer was two days behind on an agent that drafted claim letters. The FDE had written the rollback plan but never run it.
-- To save a day, the delivery director, the most senior person on the engagement, signed the "rollback tested" gate himself.
-- On the second day of limited production the agent sent 40 letters with the wrong policy dates. The rollback failed on a configuration step nobody had rehearsed, and letters kept going out for three more hours.
-- Call this **the senior override**: a gate that the person under the most deadline pressure can wave through.
+An insurer's director signed the rollback gate before anyone tested it. After 40 incorrect claim letters went out, the team discovered the rollback could not be executed as planned. A gate needs the correct signer and evidence of a completed check.
 
 > **What you'll learn**
 >
@@ -17,7 +14,7 @@
 
 ## Name six gates and six signers
 
-- A stage is not done because time passed. It is done because a specific, checkable fact is true and the right role has said so with evidence. The six gates between the stages of [delivery as a repeatable process](/learn/forward-deployed/delivery-stages-and-gates/delivery-as-a-repeatable-process) are where that rule lives.
+For each stage transition, record what must be true, the evidence that proves it and the role authorised to sign. The evaluation signer can be named differently across source documents. Use the responsibility and authority attached to the role.
 
 | Gate | Blocks entry to | Who signs it |
 |---|---|---|
@@ -30,14 +27,9 @@
 
 *Table 1: The six gates, the stage each blocks and the only role that may sign it.*
 
-- The sources use two labels for one role. The delivery framework's README calls the signer of the evaluation and rollback gates the "FDE lead".
-- The theory doc and handbook call the same role the Forward Deployed Architect. Both mean the delivery lead on the engagement.
-
-- A gate sign-off has the same shape as an attribute-based access decision: a named rule, deny overriding allow, and an explicit reason. The FDA cannot pass the security gate, because only a security reviewer can. This is not bureaucracy. It is the rule that no model is ever the enforcement point, applied to people: the person closest to the work is not automatically the person authorised to certify it is safe.
-
 ## Deny on role, evidence and order
 
-- Every sign-off attempt is checked against three rules, and any one of them denies.
+Deny the transition if the role is wrong, evidence is missing or the preceding gate has not passed. Log allowed and denied attempts with the stage, actor and reason so someone can resolve a stall.
 
 | Rule | Denies when |
 |---|---|
@@ -46,8 +38,6 @@
 | Prior gate incomplete | An earlier gate has not passed; no signing out of order |
 
 *Table 2: The three deny rules. Any one of them denies the attempt.*
-
-- Every attempt, allowed or denied, goes into the event log. A checkbox anyone can tick is a status. A gate is a decision with a named authority behind it.
 
 ## Tell the look-alike gates apart
 
@@ -205,6 +195,8 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [delivery as a repeatable process](/learn/forward-deployed/delivery-stages-and-gates/delivery-as-a-repeatable-process)
 
 1. NIST CSRC, [Glossary: separation of duty](https://csrc.nist.gov/glossary/term/separation_of_duty), accessed 18 November 2026. No user should hold enough privileges to misuse the system alone, the principle behind role-gated sign-off.
 2. The Twelve-Factor App, [Dev/prod parity](https://12factor.net/dev-prod-parity), accessed 18 November 2026. Keeping environments as similar as possible.

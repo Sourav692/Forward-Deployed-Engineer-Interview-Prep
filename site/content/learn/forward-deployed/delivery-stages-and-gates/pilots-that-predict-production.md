@@ -3,12 +3,7 @@
 
 ## Start with the ten friendly dispatchers
 
-- Caverly Logistics, a parcel carrier, asked its FDE for an assistant that drafts the fix for a failed delivery, such as a wrong address or a damaged parcel.
-- Dispatchers handled about 1,200 of these exceptions a day across three depots.
-- The FDE ran a three-week pilot with ten volunteer day-shift dispatchers at the main depot, and median handling time fell from 9 minutes to 5.
-- The sponsor approved a rollout to all three depots, day and night shifts, about 60 people.
-- Two weeks later, exceptions reopened within a week had risen from 6% to 14%, and the night shift, mostly agency staff, had stopped using the tool.
-- The pilot had answered "can keen people use this?" while the sponsor heard "will this work for everyone?" Call this **the friendly-room pilot**: a pilot whose users and measures were chosen, without meaning to, so that it would succeed.
+Caverly handled about 1,200 exceptions a day. Its ten volunteer day-shift dispatchers improved median handling time from nine minutes to six in one depot. It did not yet show what would happen across sites, agency staff and night shifts. Choose pilot participants around the rollout you intend to make.
 
 > **What you'll learn**
 >
@@ -19,7 +14,10 @@
 
 ## Four stages, four questions
 
-- Teams use these words loosely. A sponsor who hears "pilot" expects a production decision, while an engineer may mean a demo on real data. Name each stage by the question it answers.
+- **Proof of concept.** Can the hardest capability work on a small test?
+- **Prototype.** Can users complete the proposed workflow?
+- **Pilot.** Does real work improve under supervision, with a fallback and incident owner?
+- **Production.** Can the owning team operate, recover and maintain the system at its intended scope?
 
 | Stage | Question it answers | Who takes part | Typical length | Exit evidence |
 | --- | --- | --- | --- | --- |
@@ -30,25 +28,9 @@
 
 *Table 1: Four stages by the question each answers. The lengths are planning ranges, not rules.*
 
-- A proof of concept may be fragile, and a prototype may be manual behind the scenes. A pilot runs on real work. It needs a fallback, support and an owner for incidents.
-- Production adds the owning team, monitoring and a handover.
-
-- Who signs each gate is covered in [role-gated stage gates](/learn/forward-deployed/delivery-stages-and-gates/role-gated-stage-gates). This lesson covers what the pilot must show.
-
 ## Who takes part and how long it runs
 
-- A pilot predicts production only if its users and its conditions look like production. Volunteers are keen, skilled and forgiving. Real users include the busy, the sceptical and the new.
-
-Choose pilot users on four points.
-
-- **Cover every critical group.** Each shift, site, role and skill level that will use the tool. At Caverly that meant the night shift and the agency staff.
-- **Include the hardest cases.** The users with the worst data, the oddest exceptions or the oldest equipment.
-- **Mix the willing and the doubtful.** Keen users show the ceiling. Doubtful users show what adoption will look like.
-- **Keep a comparison group.** Similar users doing the same work the old way, measured the same way.
-
-Run the pilot for at least one full business cycle. It should meet month-end, a peak day or a holiday surge. Run it long enough for novelty to fade. People who know they are being watched often work differently for a while, which researchers call the Hawthorne effect.
-
-- Agree before the pilot starts which results mean expand, fix and rerun, or stop. Thresholds written down first cannot drift once the numbers arrive.
+Cover every critical shift, site, role and skill level. Include ordinary users, sceptics and cases outside the happy path. Run long enough to capture meaningful demand variation and compare results by segment.
 
 ## A scorecard with three rows
 

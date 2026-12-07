@@ -3,13 +3,7 @@
 
 ## Start with the three-change fix
 
-- Brancaster Freight, a freight forwarder, runs a service its FDE built to extract fields from customs documents.
-- Six workers sit behind a load balancer in Brancaster's private cloud, and each calls a hosted extraction API through Brancaster's outbound proxy.
-- One week about one document in six began failing with "connection reset", apparently at random.
-- Under pressure the FDE shipped three changes in one release, a longer timeout, a newer SDK and three attempts instead of one, and failures fell to about one in 200. Nobody knew which change had helped.
-- Two weeks later, at the month-end peak, the retries tripled traffic to the proxy and failures climbed again.
-- The cause was one worker built by hand without the proxy's certificate, and retries had hidden it by landing on other workers.
-- Call this **the three-change fix**: several changes at once, a symptom that fades and a cause that stays.
+At Brancaster about one extraction in six failed with a connection reset. Changing several settings at once could mask the fault without showing which change helped. Compare passing and failing requests before changing behaviour.
 
 > **What you'll learn**
 >
@@ -21,7 +15,7 @@
 
 ## The path a request takes
 
-- A request in a customer's estate crosses many boundaries, and each can fail on its own. Name them before you guess. A fault lives at one boundary, and the test is to find which.
+Trace the app, worker, proxy, network and partner API. Test a permitted request from the midpoint to separate local behaviour from the next hop. Compare affected and unaffected instances. DNS and TLS errors suggest network or transport boundaries, 401 and 403 suggest authentication or authorisation, and 500 suggests a server-side failure. Confirm the boundary with evidence.
 
 ```mermaid
 flowchart LR
@@ -38,19 +32,9 @@ flowchart LR
 
 *Figure 1: The boundaries one request crosses. Testing on either side of a boundary shows whether the fault is before it or after it.*
 
-Two techniques narrow the path quickly:
-
-- **Split it in half.** Test from the middle. If a call from the worker's host to the API works without your code, the fault is in your app, SDK or runtime. If it fails, the fault is further along. Repeat on the failing half.
-- **Read the error for its layer.** A name that does not resolve is DNS. A certificate error is TLS. A 401 or 403 is auth. A reset connection is often a proxy or a TLS failure. A 500 is the service. The [following a request through the network](/learn/fde-deploying-in-the-estate/networks-and-identity/following-a-request-through-the-network) lesson matches errors to layers in depth.
-
-At Brancaster, "connection reset" pointed at the network, proxy or TLS boundary. That ruled out the SDK and the timeout, two of the three changes the team made.
-
 ## One variable per experiment
 
-- An **experiment** here is a change you make to learn something, with a prediction written before you run it. If you change two things and the result changes, you cannot say which one did it.
-- You also cannot undo the one that did nothing, so it stays in the system as an unexplained change.
-
-Write each experiment as a line in the incident log:
+Log one hypothesis, one change, the predicted result and how to undo the experiment. Hold the input and environment constant where possible. Keep the observation even if it rules out your hypothesis.
 
 | Field | Brancaster example |
 | --- | --- |
@@ -61,9 +45,6 @@ Write each experiment as a line in the incident log:
 | Decision | Keep the hypothesis. Compare worker 4 with worker 1. |
 
 *Table 1: One experiment, written before it runs. The prediction makes the result mean something.*
-
-- One variable at a time feels slow when the customer is waiting. It is faster than a fix nobody can explain, which returns at the worst moment.
-- When you must mitigate fast, do it as a separate, reversible step, such as taking worker 4 out of the pool, and record it as mitigation, not as a fix.
 
 ## Compare healthy and failing requests
 
@@ -155,6 +136,8 @@ Each answer is an outline to say in about two minutes. Open each question and tr
 </details>
 
 ## References
+
+- [following a request through the network](/learn/fde-deploying-in-the-estate/networks-and-identity/following-a-request-through-the-network)
 
 1. Google, [Effective troubleshooting](https://sre.google/sre-book/effective-troubleshooting/), Site Reliability Engineering, accessed 17 November 2026. Splitting the system in half and testing hypotheses one at a time.
 2. Brendan Gregg, [The USE Method](https://www.brendangregg.com/usemethod.html), accessed 17 November 2026. Checking utilisation, saturation and errors per resource to find a slow component.

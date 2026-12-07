@@ -17,10 +17,7 @@ tags: [delivery framework, two-week delivery, operating model, intake, accelerat
 
 ## Start with the second customer
 
-- An FDE delivered a support agent for a first customer in twelve days, working evenings with one other engineer, writing three connectors from scratch and hand-tuning every prompt.
-- The sponsor was delighted, and sales promised the same two weeks to the next customer.
-- The second customer had a different ticketing tool and a different knowledge base, and nothing from the first build fitted without rework. The same two engineers were still supporting the first customer.
-- Day 14 passed with the connectors half written and no agreed success metric. Call this **the heroic first delivery**: a schedule met once by effort, and promised again as if it were a process.
+The first agent shipped in twelve days with late nights and three bespoke connectors. The next customer had different systems and none of that work transferred. A repeatable two-week delivery starts by identifying what can be reused and what stops the clock.
 
 > **What you'll learn**
 >
@@ -31,24 +28,11 @@ tags: [delivery framework, two-week delivery, operating model, intake, accelerat
 
 ## Design the assembly line, not the agent
 
-- The prompt comes from the DevRev interview preparation guide: design a delivery framework that takes a customer from a scoping doc to a deployed AI agent in under two weeks.
-- In plain terms, a new customer arrives on day 0 with a rough page of what they want. By day 14 a real agent must be live in production for them.
-- And it must get there the same reliable way every time, not through a fresh round of heroics per customer.
-
-- This is a process and operating-model problem, not a software architecture problem. The instinct "there is nothing to build, it is a process diagram" is wrong.
-- The prep guide asks for an answer as a system with inputs, stages, artefacts, gates and metrics. A system with stages and gates is a state machine, and a state machine is code.
-- The repository's delivery framework treats it with the same discipline as the RAG (retrieval-augmented generation) and agent-platform designs.
+Treat the 14-day target as an operating model. Define intake, the sequence of stages, their exit evidence and who can sign. Keep per-customer variation in configuration and measurable acceptance criteria.
 
 ## Make speed a side effect of reuse
 
-"Work faster" is the trap. So is "hire more people". Two weeks is possible only if most of the work existed before the customer showed up. If every engagement writes connectors, prompt templates and guardrail policies from a blank page, two weeks is a wish, not a schedule.
-
-So the real test is whether speed can be a side effect of reuse and hard gates. Every good answer stacks two questions:
-
-- **How is two weeks achievable for a different customer each time?** Through a library of reusable assets, such as connectors, prompt templates, tool definitions and guardrail policies, that most of each stage is assembled from.
-- **How is each stage known to be safe to leave, not merely finished on time?** Through gates: named, checkable conditions signed off by the right role, never by the person closest to the work approving their own progress.
-
-A weak answer draws seven boxes, scoping to data to build to test to launch, and stops. That is a checklist, and checklists get skipped under deadline pressure. A strong answer spends its time on what is reused versus bespoke at each stage, and on the checkable fact that must hold before the next stage may start.
+Reuse connector contracts, deployment templates and baseline evaluation. Configure the customer's workflow, data and policies. Reject or re-scope work that needs an unproven dependency before promising the same timeline.
 
 ## Walk the fourteen days
 

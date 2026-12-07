@@ -7207,9 +7207,9 @@
       "credit": "Based on the fdehandbook.com \"Scope a Project\" course, summarised in our own words.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/problem-goal-and-definition-of-done.md",
-      "estMinutes": 9,
+      "estMinutes": 8,
       "href": "/learn/forward-deployed/scoping-an-fde-project/problem-goal-and-definition-of-done",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "the-system-behind-the-screens",
@@ -7221,9 +7221,9 @@
       "credit": "Based on the fdehandbook.com \"Scope a Project\" course, summarised in our own words.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/the-system-behind-the-screens.md",
-      "estMinutes": 15,
+      "estMinutes": 13,
       "href": "/learn/forward-deployed/scoping-an-fde-project/the-system-behind-the-screens",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "shrinking-to-a-first-release",
@@ -7235,9 +7235,9 @@
       "credit": "Based on the fdehandbook.com \"Scope a Project\" course, summarised in our own words.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/shrinking-to-a-first-release.md",
-      "estMinutes": 8,
+      "estMinutes": 7,
       "href": "/learn/forward-deployed/scoping-an-fde-project/shrinking-to-a-first-release",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "estimates-people-can-trust",
@@ -7249,9 +7249,9 @@
       "credit": "Based on the fdehandbook.com \"Scope a Project\" course, summarised in our own words.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/estimates-people-can-trust.md",
-      "estMinutes": 9,
+      "estMinutes": 8,
       "href": "/learn/forward-deployed/scoping-an-fde-project/estimates-people-can-trust",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "from-estimate-to-build-plan",
@@ -7263,9 +7263,9 @@
       "credit": "Based on the fdehandbook.com \"Scope a Project\" course, summarised in our own words.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/from-estimate-to-build-plan.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/scoping-an-fde-project/from-estimate-to-build-plan",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "scoping-in-practice",
@@ -7277,9 +7277,9 @@
       "credit": "Based on the fdehandbook.com \"Scope a Project\" course, summarised in our own words.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/scoping-in-practice.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/forward-deployed/scoping-an-fde-project/scoping-in-practice",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "baselines-value-and-roi",
@@ -7289,9 +7289,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/baselines-value-and-roi.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/forward-deployed/scoping-an-fde-project/baselines-value-and-roi",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "build-buy-configure-or-no-ai",
@@ -7301,9 +7301,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/build-buy-configure-or-no-ai.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/forward-deployed/scoping-an-fde-project/build-buy-configure-or-no-ai",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-scoping-and-value-questions",
@@ -7315,7 +7315,7 @@
       "source": "learn/forward-deployed-engineering/forward-deployed/scoping-an-fde-project/practise-scoping-and-value-questions.md",
       "estMinutes": 8,
       "href": "/learn/forward-deployed/scoping-an-fde-project/practise-scoping-and-value-questions",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "requirements-you-can-test",
@@ -7325,9 +7325,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/requirements-you-can-test.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/forward-deployed/requirements-and-solution-design/requirements-you-can-test",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "managing-change-and-scope-creep",
@@ -7337,9 +7337,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/managing-change-and-scope-creep.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/requirements-and-solution-design/managing-change-and-scope-creep",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "technical-readiness-before-you-commit",
@@ -7349,9 +7349,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/technical-readiness-before-you-commit.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/requirements-and-solution-design/technical-readiness-before-you-commit",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "from-requirements-to-architecture",
@@ -7361,9 +7361,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/from-requirements-to-architecture.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/forward-deployed/requirements-and-solution-design/from-requirements-to-architecture",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "decision-records-and-design-reviews",
@@ -7373,9 +7373,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews.md",
-      "estMinutes": 11,
+      "estMinutes": 10,
       "href": "/learn/forward-deployed/requirements-and-solution-design/decision-records-and-design-reviews",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-requirements-and-design-1",
@@ -7387,7 +7387,7 @@
       "source": "learn/forward-deployed-engineering/forward-deployed/requirements-and-solution-design/practise-requirements-and-design-1.md",
       "estMinutes": 15,
       "href": "/learn/forward-deployed/requirements-and-solution-design/practise-requirements-and-design-1",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-judgement-calls",
@@ -7399,7 +7399,7 @@
       "source": "learn/forward-deployed-engineering/forward-deployed/judgement-cases/practise-judgement-calls.md",
       "estMinutes": 14,
       "href": "/learn/forward-deployed/judgement-cases/practise-judgement-calls",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "stabilise-the-customer-first",
@@ -7409,9 +7409,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/debugging-customer-environment/stabilise-the-customer-first.md",
-      "estMinutes": 13,
+      "estMinutes": 11,
       "href": "/learn/forward-deployed/debugging-customer-environment/stabilise-the-customer-first",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "build-the-change-timeline",
@@ -7421,9 +7421,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/debugging-customer-environment/build-the-change-timeline.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/debugging-customer-environment/build-the-change-timeline",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "isolate-the-failing-boundary",
@@ -7433,9 +7433,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/debugging-customer-environment/isolate-the-failing-boundary.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/forward-deployed/debugging-customer-environment/isolate-the-failing-boundary",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "collect-evidence-and-escalate",
@@ -7445,9 +7445,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/debugging-customer-environment/collect-evidence-and-escalate.md",
-      "estMinutes": 14,
+      "estMinutes": 12,
       "href": "/learn/forward-deployed/debugging-customer-environment/collect-evidence-and-escalate",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-debugging-customer-environment",
@@ -7457,9 +7457,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/debugging-customer-environment/practise-debugging-customer-environment.md",
-      "estMinutes": 7,
+      "estMinutes": 6,
       "href": "/learn/forward-deployed/debugging-customer-environment/practise-debugging-customer-environment",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "pilots-that-predict-production",
@@ -7469,9 +7469,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/pilots-that-predict-production.md",
-      "estMinutes": 14,
+      "estMinutes": 12,
       "href": "/learn/forward-deployed/delivery-stages-and-gates/pilots-that-predict-production",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "handover-and-ownership",
@@ -7481,9 +7481,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/handover-and-ownership.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/forward-deployed/delivery-stages-and-gates/handover-and-ownership",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "onboarding-a-new-customer-integration",
@@ -7493,9 +7493,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/onboarding-a-new-customer-integration.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/delivery-stages-and-gates/onboarding-a-new-customer-integration",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-pilots-and-handover",
@@ -7507,7 +7507,7 @@
       "source": "learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/practise-pilots-and-handover.md",
       "estMinutes": 10,
       "href": "/learn/forward-deployed/delivery-stages-and-gates/practise-pilots-and-handover",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "training-and-champions",
@@ -7517,9 +7517,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/training-and-champions.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/forward-deployed/adoption-and-impact/training-and-champions",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "measuring-trust-and-overrides",
@@ -7529,9 +7529,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/measuring-trust-and-overrides.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/adoption-and-impact/measuring-trust-and-overrides",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-adoption-and-value",
@@ -7543,7 +7543,7 @@
       "source": "learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/practise-adoption-and-value.md",
       "estMinutes": 10,
       "href": "/learn/forward-deployed/adoption-and-impact/practise-adoption-and-value",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "telling-a-delivery-story-in-six-stages",
@@ -7553,9 +7553,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/telling-a-delivery-story-in-six-stages.md",
-      "estMinutes": 11,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/delivery-stages-and-gates/telling-a-delivery-story-in-six-stages",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "delivery-as-a-repeatable-process",
@@ -7567,9 +7567,9 @@
       "credit": "Builds on the delivery-framework prompt in the DevRev interview preparation guide, summarised in our own words.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/delivery-as-a-repeatable-process.md",
-      "estMinutes": 12,
+      "estMinutes": 10,
       "href": "/learn/forward-deployed/delivery-stages-and-gates/delivery-as-a-repeatable-process",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "role-gated-stage-gates",
@@ -7581,9 +7581,9 @@
       "credit": "Builds on the delivery-framework prompt in the DevRev interview preparation guide, summarised in our own words.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/role-gated-stage-gates.md",
-      "estMinutes": 14,
+      "estMinutes": 13,
       "href": "/learn/forward-deployed/delivery-stages-and-gates/role-gated-stage-gates",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "risk-checks-and-delivery-metrics",
@@ -7595,9 +7595,9 @@
       "credit": "Builds on the delivery-framework prompt in the DevRev interview preparation guide, summarised in our own words.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/risk-checks-and-delivery-metrics.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/delivery-stages-and-gates/risk-checks-and-delivery-metrics",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "securing-the-delivery-process",
@@ -7607,9 +7607,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/securing-the-delivery-process.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/delivery-stages-and-gates/securing-the-delivery-process",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "cross-team-ownership-and-cadence",
@@ -7619,9 +7619,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/cross-team-ownership-and-cadence.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/delivery-stages-and-gates/cross-team-ownership-and-cadence",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-the-two-week-delivery-round",
@@ -7633,9 +7633,9 @@
       "credit": "Builds on the delivery-framework prompt in the DevRev interview preparation guide, summarised in our own words.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/delivery-stages-and-gates/practise-the-two-week-delivery-round.md",
-      "estMinutes": 12,
+      "estMinutes": 11,
       "href": "/learn/forward-deployed/delivery-stages-and-gates/practise-the-two-week-delivery-round",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "rolling-out-with-a-way-back",
@@ -7647,9 +7647,9 @@
       "credit": "Based on the fdehandbook.com \"Scope a Project\" course, summarised in our own words.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/rolling-out-with-a-way-back.md",
-      "estMinutes": 9,
+      "estMinutes": 7,
       "href": "/learn/forward-deployed/adoption-and-impact/rolling-out-with-a-way-back",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "proving-business-impact",
@@ -7661,9 +7661,9 @@
       "credit": "Based on the fdehandbook.com \"Scope a Project\" course, summarised in our own words. Its delivery metrics build on the DevRev interview preparation guide's delivery-framework prompt.",
       "rights": "permitted",
       "source": "learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/proving-business-impact.md",
-      "estMinutes": 19,
+      "estMinutes": 17,
       "href": "/learn/forward-deployed/adoption-and-impact/proving-business-impact",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "diagnosing-low-adoption",
@@ -7673,9 +7673,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/adoption-and-impact/diagnosing-low-adoption.md",
-      "estMinutes": 8,
+      "estMinutes": 7,
       "href": "/learn/forward-deployed/adoption-and-impact/diagnosing-low-adoption",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "etl-elt-batch-or-stream",

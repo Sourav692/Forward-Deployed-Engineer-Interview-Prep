@@ -17,12 +17,7 @@ tags: [practice, interview, debugging, SDK, configuration drift]
 
 ## How to use this practice
 
-- These questions put you in a customer's estate with a fault you did not cause and cannot see directly. Answer aloud as if the customer's engineering lead is on the call, then compare with the outline.
-- Each answer should show the order you work in: stabilise, bracket, isolate, then fix and prevent.
-
-Every customer and figure below is fictional.
-
-- A related question, a service that keeps hanging and a team that keeps restarting it, is answered in [practise operating after go-live](../../fde-deploying-in-the-estate/operating-after-go-live/practise-operating-after-go-live.md), practice question 9.
+Answer as if the customer's engineering lead were on the call. Give the containment action, the evidence window, the next boundary test and the verification and prevention steps. Compare against the outline and make your second attempt more specific.
 
 > **What you'll practise**
 >
@@ -80,6 +75,8 @@ Taught in [build the change timeline](build-the-change-timeline.md).
 </details>
 
 ## References
+
+- [practise operating after go-live](../../fde-deploying-in-the-estate/operating-after-go-live/practise-operating-after-go-live.md)
 
 1. The lessons linked under each heading in this module.
 

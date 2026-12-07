@@ -17,11 +17,7 @@ tags: [scope, change control, assumptions, dependencies, go/no-go]
 
 ## Start with nine small requests
 
-- Ellery Logistics, a parcel carrier, agreed a six-week build of a route-planning dashboard for its depot managers, led by an FDE. In week two a manager asked the FDE for a column showing driver breaks.
-- In week three another wanted a spreadsheet export. Then came a mobile view, a print layout, two more filters, a colour for late routes, a second depot's time zone and a weekly summary email.
-- Each took between half a day and two days, each was reasonable, and the FDE agreed each one in a corridor.
-- By week five about three weeks of work had been added, the six-week date had gone, and the sponsor asked why nobody had told her.
-- Call this **death by small must-haves**: a project that grows one small yes at a time, with nobody deciding the trade.
+One change request may be cheap. Nine can make the delivery date untenable without any individual decision looking significant. Log added effort and raise the cumulative impact before it becomes a surprise.
 
 > **What you'll learn**
 >
@@ -32,7 +28,9 @@ tags: [scope, change control, assumptions, dependencies, go/no-go]
 
 ## Three logs that protect the scope
 
-- A scope document says what will be built. Three short logs say what it rests on. Keep them in one shared place the sponsor can read.
+- **Assumptions log.** Record what you believe, who can confirm it, when they will check and what breaks if it is wrong.
+- **Exclusions log.** Record what the first release omits and who agreed.
+- **Change log.** Record requests, estimated impact, decisions and the cumulative cost against the plan.
 
 | Log | What goes in it | Ellery example |
 | --- | --- | --- |
@@ -42,25 +40,9 @@ tags: [scope, change control, assumptions, dependencies, go/no-go]
 
 *Table 1: The three logs. An unlogged assumption becomes a surprise. An unlogged exclusion becomes "always implied".*
 
-- Each assumption needs a check, not only a record.
-- Give it an owner and a date, and test the riskiest first: if depot data arrives at 06:30 instead of 05:00, every plan is late and the dashboard is useless for morning dispatch.
-- A one-day check in week one costs far less than finding out in week five.
-
-- The exclusions log does the most work against scope creep. A request that matches a logged exclusion is plainly a change, and nobody has to argue about it.
-
 ## A change-impact note for every change
 
-Every request that is not in the agreed scope gets a short **change-impact note** before anyone says yes. It takes ten minutes to write and answers five questions:
-
-1. **What is asked, and by whom?**
-2. **Why do they need it?** The reason helps find a cheaper version.
-3. **What does it cost?** Effort in days, and any new dependency or risk.
-4. **What does it move?** The date, another feature, or the budget.
-5. **Who decides, and by when?** Usually the sponsor.
-
-The note is not a way to say no. Many changes are worth doing. It makes the trade visible so that the person who owns the budget chooses it.
-
-The switcher replays Ellery's week three under two habits.
+For every proposed change, write why it is needed, what it adds, what it displaces and who decides by when. Give the sponsor meaningful options such as a smaller scope, a later date or additional budget.
 
 <div class="learning-widget evidence-switcher" id="change-switcher">
 <p class="widget-intro">A depot manager asks for a spreadsheet export in week three. Compare saying yes in the corridor with writing a change-impact note.</p>
@@ -73,21 +55,11 @@ The switcher replays Ellery's week three under two habits.
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-- Batching helps. Review all open change notes in one weekly slot with the sponsor, instead of deciding each one in the moment. Small requests are easier to judge side by side.
-
 > **Pitfall:** Absorbing small changes to look helpful. Each one is cheap, but the total is not, and the sponsor loses the chance to choose.
 
 ## "It was always implied"
 
-- Some requests arrive as corrections: "Of course it has to work on a phone. That was always implied." The customer is not lying. They assumed something they never said, and the scope document did not exclude it.
-
-Handle it in three steps:
-
-1. **Check the record.** Look at the requirements, exclusions log and meeting notes. If the exclusion is logged and agreed, show it calmly.
-2. **Ask about the need, not the history.** Who needs the phone view, when, for what? Often a smaller version covers it, such as one read-only page.
-3. **Treat it as a change.** Write a change-impact note, even if your company absorbs the cost as goodwill. The record keeps the next request honest.
-
-If the record is silent, share the cost. Arguing about who should have written it down wastes more time than the feature. Add the missing exclusions to the log so the same gap cannot recur.
+When someone says a change was implied, check the agreement and ask which user task it affects. Offer a bounded version if it solves the need. Record the change even if you absorb its cost.
 
 ## Small must-haves that add up
 

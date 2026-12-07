@@ -17,10 +17,7 @@ tags: [practice, interview, adoption, business value, customer scenario]
 
 ## How to use this practice
 
-- These questions start after launch: people are not using the tool, or the value is in dispute. Some ask you to produce a plan, a scorecard or a calculation.
-- Answer aloud first, writing the key items down, then compare with the outline. Check every calculation yourself.
-
-Every customer and figure below is fictional.
+Answer each prompt aloud with a plan, scorecard or calculation. Write the denominator and baseline for adoption measures, and distinguish realised cash from freed time in value claims. Open the outline after you have given an answer and compare the follow-up.
 
 > **What you'll practise**
 >

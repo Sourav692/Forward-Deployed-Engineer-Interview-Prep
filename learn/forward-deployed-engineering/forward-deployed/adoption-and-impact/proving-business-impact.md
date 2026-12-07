@@ -17,10 +17,7 @@ tags: [business impact, metrics, wrap-up report, baseline, comparison group, rea
 
 ## Start with the slide-deck saving
 
-- Caverly Logistics, a parcel carrier, runs an assistant its FDE built to draft fixes for failed deliveries at two of its three depots. The business case promised £480,000 a year.
-- Six months after launch the sponsor's board slide said "£240,000 saved so far", and the finance director asked the FDE where the money was. Headcount had not changed and the budget line was almost the same.
-- Two other things had moved in those six months: a large retail customer had added address checks at its checkout, which cut the slowest kind of exception, and the team had hired four new starters.
-- The £240,000 was half the yearly estimate, written as if it had happened. Call this **the slide-deck saving**: a projected saving reported as a realised one.
+Caverly's business case promised £480,000 a year. Six months later the board slide claimed £240,000 saved. Headcount and the spend line had barely moved. Separate forecast value, capacity made available and cash verified against the budget.
 
 > **What you'll learn**
 >
@@ -32,7 +29,7 @@ tags: [business impact, metrics, wrap-up report, baseline, comparison group, rea
 
 ## Watch the workflow, not just the servers
 
-- Healthy servers do not mean a healthy product, and a busy product does not mean the business moved. Three kinds of signal answer three different questions.
+Track reliability and performance, use of the workflow, and the business outcome. A healthy service can still go unused. A frequently used feature can also fail to move the target metric.
 
 | What is being asked | Kind of signal | Examples |
 |---|---|---|
@@ -41,8 +38,6 @@ tags: [business impact, metrics, wrap-up report, baseline, comparison group, rea
 | Did the business problem improve? | Business | Time to resolve, support cost, conversion, retention, customer satisfaction |
 
 *Table 1: Three kinds of signal. Only the business row answers the question the project was funded to answer.*
-
-- Each layer can look healthy while the one above it fails, as Figure 1 shows.
 
 ```mermaid
 flowchart LR
@@ -55,17 +50,9 @@ flowchart LR
 
 ## Report what changed, not what shipped
 
-A good wrap-up compares the outcome with the original target and names the next bottleneck. Take a support assistant piloted with 25 agents:
-
-- Median resolution time fell from 12 minutes to 7.
-- Escalations stayed within 1 percentage point of normal.
-- The largest failure type was outdated policy lookups.
-- The next step is therefore automatic knowledge refresh and lookup-quality tests.
-
-Every part of that report does work. The pilot size bounds the claim. The before-and-after figure ties to the scoped goal. The escalation figure shows the gain did not come at a hidden cost. The failure type sets the next piece of work.
-
-- Now read the 12-to-7 result against the scoped goal of "under 5 minutes". The pilot improved handling time substantially but did not reach that target.
-- An honest wrap-up says so and names what stands between 7 and 5.
+- **Outcome.** Median resolution fell from 12 to 7 minutes for 25 pilot agents.
+- **Guardrail.** Escalations stayed within 1 percentage point of normal.
+- **Next decision.** Outdated policy lookups dominated the failures, so prioritise refresh and lookup quality.
 
 > **Warning: "we deployed it and people are using it" is not evidence of impact.** It reports activity. Delivery is done when the original problem measurably improved and the team can operate the system.
 

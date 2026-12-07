@@ -3,13 +3,8 @@
 
 ## Start with the savings nobody could find
 
-- Wexford Retail, an online retailer, handles 20,000 return requests a month.
-- A proposal for an AI assistant promised to save four minutes on each one: 80,000 minutes, or about 1,333 staff hours a month, which the proposal valued at £26,000.
-
-- The FDE inherited the proposal. At the first review the finance director asked one question: which budget line goes down? Nobody could answer. The returns team was salaried and would stay the same size.
-- Nobody had timed a return. The four minutes was a guess. The £26,000 described time, not money.
-
-- The FDE's job is to turn a claim like this into a number the customer can check. Call the gap between minutes saved and money saved **the phantom saving**.
+- **The claim.** Wexford expected four minutes saved on each of 20,000 returns a month, 80,000 minutes, or about 1,333 hours valued at £26,000.
+- **The finance question.** Nobody had timed the work, and the same salaried team would still handle it. Name the budget line that actually falls before counting cash.
 
 > **What you'll learn**
 >
@@ -21,24 +16,14 @@
 
 ## Building a baseline when nobody measures
 
-- A **baseline** is a measurement of the current process, taken before you change it, using the same method you will use afterwards. Without one, any improvement is a claim.
-
-Few customers have one ready. Build it from what exists:
-
-- **System timestamps.** Ticket, order or case systems usually record when a case opens and closes. That gives elapsed time for every case, though not effort.
-- **Timed samples.** Sit with staff and time 30 to 50 real cases across a normal week. That gives effort per case.
-- **Work sampling.** Note at random moments what each person is doing. That shows how time splits across tasks without timing every case.
-- **Error and rework records.** Complaints, refunds reversed, cases reopened.
-
-Record the median and the spread, not one average: a process where most cases take three minutes and a few take an hour behaves differently from one where all take seven. Agree the method and the numbers with the customer before the pilot starts, because people work differently once a change is announced.
-
-- At Wexford, a week of timed samples showed a median of six minutes per return. A trial of the assistant cut it to three. The saving was three minutes, not four.
+- Use ticket timestamps for elapsed time and timed samples across a normal week for staff effort. Sample 30–50 real cases across types and shifts.
+- Capture rework, error rates and volume. Read the same signals with the same method after the change. Report the median and spread. Wexford’s measured median went from six minutes to three, so the observed saving was three minutes per return.
 
 > **Pitfall:** Measuring the baseline after the pilot starts. The announcement alone changes behaviour, and you lose the before picture.
 
 ## Four kinds of value
 
-- Value comes in different units. Keep each one separate and report it in its own unit, because they reach the business through different routes.
+Use separate measures for time, quality, throughput and cost. A time saving can coexist with more costly errors, so compare each measure against the baseline.
 
 | Lens | What it measures | Wexford example | Reaches the business as |
 | --- | --- | --- | --- |
@@ -49,11 +34,9 @@ Record the median and the spread, not one average: a process where most cases ta
 
 *Table 1: Four lenses on the same change. Converting quality or throughput into minutes hides how each one pays.*
 
-- A change can score well on one lens and badly on another. A faster process that raises the error rate can lose more in wrong refunds than it saves in time. Report all four.
-
 ## When saved minutes become money
 
-- Freed time turns into money only when someone acts on it. Figure 1 shows the four paths freed capacity can take.
+Wexford spent on about 1,000 agency hours each month. Finance assumed it could cut 40% of the hours freed by the assistant. Ask the budget owner to commit to a specific action. Report the rest as capacity.
 
 ```mermaid
 flowchart LR
@@ -65,11 +48,6 @@ flowchart LR
 ```
 
 *Figure 1: Where freed capacity goes. Only the first path lowers spend this year. The second avoids future spend. The last path, the default, returns nothing.*
-
-- At Wexford, the in-house team would stay the same size, but the company bought about 1,000 agency contractor hours a month. Cutting contractor hours was the only path to money this year.
-- The finance team judged that 40% of the freed hours could come out of the contractor budget. The rest would be absorbed during quieter weeks.
-
-- Ask the customer which path they will take before you count any money. If the answer is "none", report the value as capacity and quality, not cash.
 
 ## ROI with stated assumptions
 
