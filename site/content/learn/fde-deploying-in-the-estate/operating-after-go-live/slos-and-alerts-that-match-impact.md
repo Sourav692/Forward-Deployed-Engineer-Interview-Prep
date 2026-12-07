@@ -3,11 +3,7 @@
 
 ## Start with the busy pager and the silent night
 
-- Pennick Logistics handles about 1.5 million orders a month: around 2,500 an hour in the day and 300 an hour at night.
-- After go-live its on-call engineer was paged whenever any worker's CPU passed 80% for five minutes, 41 times in the first month, and no page matched a delayed order.
-- Then, from 01:10 to 04:10 one night, the carrier's label service rejected every request, and no order could be dispatched without a label. The workers failed fast, CPU sat at 12% and nobody was paged.
-- At 06:00 the day shift lead rang Gwen, the forward deployed engineer, with 900 stuck orders, and the first lorries left half empty.
-- Call this **the busy pager and the silent night**: alerts tuned to how hard the machines work, not to whether the customer's work gets done.
+Pennick paged 41 times for high CPU without a delayed order. A three-hour carrier outage stopped dispatch and never paged the team. Alert on failed or delayed customer outcomes and attach the dependency evidence.
 
 > **What you'll learn**
 >
@@ -18,17 +14,11 @@
 
 ## SLI, SLO and SLA in the customer's words
 
-Three terms do the work, and they are easy to mix up.
-
-- A **service level indicator (SLI)** is a measurement of how the service behaves for its users, written as a ratio: good events divided by valid events. For Pennick: orders confirmed by a warehouse within 30 minutes, divided by orders accepted.
-- A **service level objective (SLO)** is the target for that ratio over a window. For example, 99.5% of orders confirmed within 30 minutes, over a rolling 30 days.
-- A **service level agreement (SLA)** is a contract with consequences, such as service credits. It is usually looser than the SLO. The team then acts before the contract is at risk.
-
-Write the SLO with the customer's operations lead, not for them. They know what a late order costs and which delays their staff can absorb. The site's [define working with SLIs and SLOs](/learn/production-ai/observability-and-diagnosis/define-working-with-slis-and-slos) lesson covers the layers of an AI system's indicators. This lesson takes the field view: turning one customer's journey into targets and alerts.
+An SLI measures a user-visible result, an SLO gives its target over a window, and an SLA is the contractual commitment. Define good and eligible events and the source of truth. Use error-budget burn and impact to choose when to page.
 
 ## Choosing indicators from the journey
 
-- Start from what the customer's users do, then find where to measure it. Each SLI needs a precise good event, a precise valid event and a named data source.
+Pick a completed user task and define which attempts are eligible. Measure a good result against a concrete time or quality bar. Declare how malformed requests and planned exclusions are handled. Verify timestamps and identifiers from the system that records the outcome.
 
 | SLI | Good event | Valid event | Measured at |
 | --- | --- | --- | --- |
@@ -38,12 +28,6 @@ Write the SLO with the customer's operations lead, not for them. They know what 
 | Label success | Carrier returns a valid label | Label request for a dispatched order | Adapter logs |
 
 *Table 1: Pennick's indicators. Each is a ratio the team can compute from data it already has.*
-
-The details decide whether the number means anything.
-
-- **Exclude what is not the service's fault, explicitly.** A malformed request that gets a 400 is not valid. Write that rule down, or the ratio becomes an argument.
-- **Measure as close to the user as you can.** The load balancer sees requests the application never logs, such as those that time out on the way in.
-- **Prefer the outcome over the call.** Order dispatch catches the silent failures that API availability misses. Keep a few indicators, three or four, not twenty.
 
 ## Error-budget arithmetic
 

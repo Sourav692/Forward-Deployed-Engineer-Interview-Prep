@@ -3,13 +3,7 @@
 
 ## Start with the half file that counted as whole
 
-- Morvah Freight, a parcel carrier, asked for a customer-service assistant that answers "where is my parcel?".
-- Delivery confirmations came from a partner courier as one comma-separated values (CSV) file each night, dropped on Morvah's secure file transfer server, and Hamid, the forward deployed engineer, wrote a loader that checked the drop folder every five minutes, loaded any file it had not seen and recorded the file name as done.
-- One night the partner's link was slow and the upload ran from 02:12 to 02:31.
-- At 02:15 the loader read the 3,100 rows that had arrived, dropped the last one because it was cut off mid-line, and marked the name as done.
-- When the upload finished, it skipped the file it had already processed.
-- In the morning, 5,300 delivered parcels still showed "in transit", and over the next two days 600 customers opened missing-parcel claims for parcels sitting on their doorsteps.
-- Nothing in the folder said the file was finished, and the loader assumed it was. Call this **the half file that counted as whole**.
+Morvah loaded a courier CSV while it was still arriving and counted the partial file as complete. Give the loader evidence of completion, validate and reconcile the contents, then mark the delivery processed.
 
 > **What you'll learn**
 >
@@ -20,18 +14,7 @@
 
 ## SOAP: a contract written in XML
 
-- Many enterprise systems built before about 2010 expose SOAP services, and they are still in daily use. SOAP (originally Simple Object Access Protocol) sends messages written in XML (Extensible Markup Language), usually over HTTP.
-- Each message is an **envelope** holding an optional **header**, for things like security tokens, and a **body** with the request or response.
-
-- A SOAP service is described by a WSDL (Web Services Description Language) document. It lists the operations, the exact structure of each message and the address to call. Most languages can generate a client from it.
-
-What to check when you connect:
-
-- **Save the WSDL.** Keep the version you built against in your repository. When the partner changes the service, compare the new one with it before anything breaks.
-- **Read the body for errors.** A failed call returns a **fault** element in the body, with an HTTP error status, often 500. The fault says whether the problem was your request or their server. Log it in full.
-- **Respect namespaces.** XML elements belong to namespaces. An element in the wrong namespace may be ignored without an error. A field you send can disappear.
-- **Set timeouts.** SOAP services are often slow and messages large. Set a timeout per operation, and agree with the owner how many calls you may make at once.
-- **Ask about security headers.** Some services require signed or token-bearing headers in a standard called WS-Security. Generated clients do not always add them for you.
+Treat the WSDL and schemas as the SOAP contract. Generate or verify clients against known responses, set timeouts, and handle SOAP faults separately from transport failures. Confirm how pagination, authentication and retries work with the owner.
 
 ## SFTP drops: files with no handshake
 

@@ -3,10 +3,7 @@
 
 ## Start with the answer that stayed
 
-- Hallam Clinic, a group of private clinics, gave its staff an assistant over 9,000 documents: clinical protocols, rotas, HR policies and management papers.
-- Dev, the forward deployed engineer, filtered retrieval by the user's groups and tested that filter carefully, then cached answers for 24 hours, keyed by the question text, to save cost.
-- On a Tuesday a clinic manager asked about a restructuring proposal and got a summary drawn from a confidential board paper she could read. That afternoon a receptionist asked the same question in the same words, and the cache returned the stored answer without running retrieval.
-- The filter worked every time it ran; the cache meant it did not run. Call this **the answer that outlived its permission**.
+Hallam filtered search by user groups, then cached answers for 24 hours by question text alone. A cached answer could leak the manager's view. Apply the access boundary to derived passages, answers, citations and cache entries.
 
 > **What you'll learn**
 >
@@ -18,21 +15,13 @@
 
 ## Filter before you search
 
-**Permission-aware retrieval** means a user can only retrieve passages from documents they could open in the source system. The rule sounds simple. The design choices are where it fails:
+Propagate source permissions and check them before retrieved content reaches the model. Verify tenant and document context at read time. Define how revocations and deletions invalidate indexes, caches and previously generated citations.
 
-- **Copy permissions at ingestion.** Store each chunk with the groups or users allowed to read its document, taken from the source system's access list.
-- **Filter inside the search.** Pass the user's groups to the search as a filter, so forbidden chunks are never candidates. Filtering after retrieval leaves the top results empty or reveals that something was hidden.
-- **Never filter after generation.** Once a forbidden passage reaches the model, its content can appear in the answer in paraphrase. No output filter reliably catches that.
-- **Resolve groups at query time.** Look up the user's current groups from the identity provider for each request, or from a cache with a short expiry.
-
-The site's [permission-aware ingestion](/learn/production-ai/enterprise-rag-in-production/permission-aware-ingestion) and [pushing policy into the index](/learn/production-ai/enterprise-rag-in-production/pushing-policy-into-the-index) lessons go deeper. This lesson covers where the field version breaks.
+**Related lessons.** [pushing policy into the index](/learn/production-ai/enterprise-rag-in-production/pushing-policy-into-the-index).
 
 ## Caches that leak
 
-- Every cache between the user and the source is a place where a permission check can be skipped.
-- Hallam had three: the answer cache, a cache of retrieved passages, and the user's chat history, which was shown when a colleague opened a shared screen.
-
-The switcher compares three ways to key Hallam's answer cache.
+Key caches by the security context of the request and recheck permissions before reuse. Keep answer caches, retrieved passages and chat history in the deletion and revocation plan. A short lifetime reduces exposure while event-driven invalidation handles access changes promptly.
 
 <div class="learning-widget evidence-switcher" id="cache-switcher">
 <p class="widget-intro">A manager and a receptionist ask "What is the status of the restructuring?" on the same day. Only the manager can read the board paper.</p>
@@ -46,8 +35,6 @@ The switcher compares three ways to key Hallam's answer cache.
 <section id="scope-result" class="mode-panel" data-announcement="Question and source set key selected. Reused only when the user can read every source."><h4>Question and source set</h4><ul><li>The entry stores the documents the answer was built from.</li><li>Before serving it, the system checks the asking user can read every one of them, using current permissions.</li><li>Any permission change on a source document clears entries built from it.</li></ul><p>More work per request. Safe across users and after revocation.</p></section>
 <p class="switch-status" aria-live="polite"></p>
 </div>
-
-- Hallam moved to the third design and cut the expiry to one hour. Apply the same thinking to every derived copy: summaries, embeddings, evaluation sets built from production questions, and logs.
 
 ## Revocations and deletions travel
 

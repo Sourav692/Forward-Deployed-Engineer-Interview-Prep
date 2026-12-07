@@ -17,11 +17,7 @@ tags: [service accounts, least privilege, RBAC, ABAC, provisioning, access]
 
 ## Start with the key that outlived its owner
 
-- Cromer Insurance ran a nightly job that sent suspicious claims to its fraud team.
-- Hannah, an analyst, had set it up with an API key created under her own user, with administrator rights, because that was the quickest way to make it work.
-- She left in March, and IT disabled her single sign-on account the same day. The key lived in the claims system's own user store, not in the directory, so it kept working.
-- In August a security review found an administrator key belonging to someone who had left five months earlier and revoked it at once. That night the fraud export stopped, and Kwesi, the forward deployed engineer supporting Cromer's claims assistant, took the call: nobody had known the export depended on Hannah.
-- Call this **the ghost credential**: access that belongs to nobody and so is removed by nobody, until removing it breaks something.
+Cromer's nightly job used an analyst's administrator key. Disabling her SSO account did not revoke a key issued by the claims system. Give the job a dedicated identity with a named owner and expiry or rotation.
 
 > **What you'll learn**
 >
@@ -32,10 +28,7 @@ tags: [service accounts, least privilege, RBAC, ABAC, provisioning, access]
 
 ## Delegated or service access
 
-Every call your system makes runs as some identity. There are two kinds:
-
-- **Delegated access.** The system acts on behalf of a signed-in user, with that user's permissions. An assistant reading claims for a handler sees only the claims that handler may see.
-- **Service access.** The system acts as itself, through a **service account** or workload identity, with permissions granted to the service. A nightly job with no user present needs this.
+Use delegated identity for interactive work that must enforce a user's permissions. Use a dedicated service identity for bounded background tasks. Scope it to the resources and operations it needs and verify what happens when the identity is revoked.
 
 | Use | Fits | Risk if misused |
 | --- | --- | --- |
@@ -44,7 +37,7 @@ Every call your system makes runs as some identity. There are two kinds:
 
 *Table 1: Delegated and service access. Most systems need both, for different calls.*
 
-- The second risk has a name, the **confused deputy**: a powerful service tricked or careless enough to act for a user beyond that user's rights. AI assistants are prone to it, because they take requests in plain language and call tools on the user's behalf. Default to delegated access for anything a user asks for. Keep service access for work no user starts, and give each job its own account, owned by a team. The site's [delegated authority](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority.md) lesson covers the agent case in depth, and [agents that touch business systems](../../fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems.md) applies it to an MCP server. For a connector to a software-as-a-service system, [authenticating as whom](../../enterprise-integration/connecting-enterprise-systems/authenticating-as-whom.md) shows both kinds over OAuth.
+**Related lessons.** [delegated authority](../../../production-ai-engineering/production-ai/security-tenancy-prompt-injection/delegated-authority-and-zero-ambient-authority.md), [agents that touch business systems](../../fde-building-in-the-estate/ai-delivery-in-customer-estates/agents-that-touch-business-systems.md), [authenticating as whom](../../enterprise-integration/connecting-enterprise-systems/authenticating-as-whom.md).
 
 ## Roles first, then attributes
 

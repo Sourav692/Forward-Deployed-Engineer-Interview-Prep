@@ -3,12 +3,7 @@
 
 ## Start with the slow yes
 
-- Zara, a forward deployed engineer, is called in by Felbrigg Lettings, a letting agency that collects rent through a payments provider.
-- Its receiver checked each `payment.succeeded` webhook's signature, then wrote the payment to the rent ledger, cleared any arrears flag, rendered a PDF receipt and emailed it, and only then returned 200.
-- On the first of the month, 6,200 tenants paid between 07:00 and 09:00, the ledger slowed to about 14 seconds a request, and the provider, which waits 10 seconds, retried every delivery that ran past that.
-- The receiver kept no record of handled events, so each retry did the work again: by 09:30 the ledger showed 1,870 tenants as having paid twice, and some three times.
-- Finance caught it an hour before the landlord payout run would have paid out on credits that did not exist.
-- The receiver said yes only after doing everything, and could not recognise an event it had already handled. Call this **the slow yes**.
+Felbrigg waited for ledger writes, receipt generation and email before acknowledging payments. At 6,200 payments in two hours, slow acknowledgements prompted retry traffic. Authenticate, persist the event, acknowledge promptly and do the business work asynchronously.
 
 > **What you'll learn**
 >
@@ -20,7 +15,7 @@
 
 ## A public endpoint and its threats
 
-- A webhook receiver is an HTTPS endpoint on the internet. Assume anyone can find it and send it anything. [Rate limits, backlogs and two-way sync](/learn/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync) shows how webhook events feed a sync, and [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs) shows why events alone are not enough. This lesson builds the receiver in front of them.
+Treat the receiver as a public trust boundary. Verify provider signatures, enforce timestamp and replay limits, bound payload size, and persist event identity for deduplication. Return success only after durable intake.
 
 | Threat | What the attacker or fault does | Defence |
 |---|---|---|
@@ -31,9 +26,7 @@
 
 *Table 1: The receiver's threat model. The first three are about the message. The fourth is about whose message it is.*
 
-- Replay needs no attacker. The provider's own retries are replays. Felbrigg's failure was a replay with no bad actor anywhere.
-
-- The cross-tenant case appears when one receiver serves many customers. Give each tenant its own endpoint path or identifier, look up that tenant's secret from it, and reject an event whose account ID belongs to someone else. Never let the event body choose which secret verifies it. How tenant identity is carried through the rest of the system is taught in [tenant isolation levels](/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels).
+**Related lessons.** [Rate limits, backlogs and two-way sync](/learn/enterprise-integration/connecting-enterprise-systems/rate-limits-backlogs-and-two-way-sync), [tenant isolation levels](/learn/production-ai/security-tenancy-prompt-injection/tenant-isolation-levels).
 
 ## Verify, then parse, then act
 

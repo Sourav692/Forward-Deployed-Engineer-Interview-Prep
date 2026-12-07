@@ -3,11 +3,7 @@
 
 ## Start with the borrowed number
 
-- Nia, a forward deployed engineer, joined Stanway Outdoor, a retailer of tents, boots and camping kit with 22 shops and its own website, after its first marketplace connector oversold.
-- The connector pushed stock every 30 minutes from the ERP (enterprise resource planning) system, because the ERP had a tidy API and the warehouse system did not, but the ERP's stock figure is a finance copy that the warehouse posts to once a night.
-- On a Saturday in May the marketplace featured Stanway's two-person tent: the website and shops sold the last units by 11:00, the ERP still showed 39, and by 18:00 the marketplace had sold 37 tents that did not exist.
-- Stanway cancelled and refunded 37 orders, and the marketplace suspended the listing for a week over the cancellation rate. Every call had succeeded. The connector read a copy and treated it as the owner.
-- Call this **the borrowed number**.
+Stanway pushed stock every 30 minutes from a convenient ERP copy and oversold. Use the system that owns the stock available to sell, and distinguish confirmed stock from a lagging finance projection.
 
 > **What you'll learn**
 >
@@ -19,7 +15,7 @@
 
 ## Name each system by its job
 
-- Product names hide what a system is for. Name each by its responsibility, as [owners before boxes](/learn/enterprise-integration/framing-an-integration/owners-before-boxes) teaches, then decide which facts it owns.
+Map the marketplace, warehouse, order management and finance systems to the facts they own. For each flow, identify who produces the data, who consumes it and how to reconcile disagreement.
 
 | Label | Its job | What it owns |
 |---|---|---|
@@ -31,16 +27,7 @@
 
 *Table 1: Stanway's systems by responsibility. The ERP holds a stock figure but does not own it.*
 
-The ownership map gives each field one owner and one direction:
-
-- **Content:** PIM to marketplace.
-- **Price:** ERP to marketplace.
-- **Available-to-sell:** OMS, computed from WMS on-hand minus open allocations, to marketplace.
-- **Order as placed:** marketplace to OMS.
-- **Order status, shipment and tracking:** WMS to OMS to marketplace.
-- **Invoice:** OMS to ERP.
-
-The integration owns none of these. It owns only its **control state**: ID mappings (SKU to listing ID, marketplace order ID to OMS order ID), event-ID records, checkpoints, the last version sent per item, delivery status and an audit trail. How to model that state so a restart resumes cleanly is in [modelling the integration's own state](/learn/engineering-foundations/sql-and-data-modelling/modelling-the-integrations-own-state).
+**Related lessons.** [owners before boxes](/learn/enterprise-integration/framing-an-integration/owners-before-boxes), [modelling the integration's own state](/learn/engineering-foundations/sql-and-data-modelling/modelling-the-integrations-own-state).
 
 ## Four flows, one direction each
 

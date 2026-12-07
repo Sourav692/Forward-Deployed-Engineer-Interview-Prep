@@ -17,12 +17,7 @@ tags: [integration, transport, webhooks, polling, REST, WebSockets, asynchronous
 
 ## Start with the webhook that never came
 
-- Kwame, a forward deployed engineer, built the booking feed for Lamorna Holidays, a tour operator that sells packages with rooms at partner hotels.
-- When a hotel confirms a room, its booking system sends Lamorna a webhook, an HTTP call saying "booking confirmed", and Lamorna emails the customer. One Friday a failed deployment took the receiver down for 40 minutes.
-- The hotel group retried each webhook three times over 15 minutes and then gave up, as its documentation said it would, so 212 confirmations were never delivered.
-- Nothing alerted, because the receiver had no record of events it never received.
-- Over the weekend 31 customers booked elsewhere, and on Monday a hotel asked why Lamorna had not collected payment for rooms it was holding. The design trusted one push channel to deliver every event.
-- Call this **the webhook that never came**.
+Lamorna's webhook receiver went down for 40 minutes. The provider's limited retries expired and room confirmations went missing. Pick a transport with an explicit replay or reconciliation route as well as a target for freshness.
 
 > **What you'll learn**
 >
@@ -34,12 +29,7 @@ tags: [integration, transport, webhooks, polling, REST, WebSockets, asynchronous
 
 ## Pull or push
 
-Every transport answers one question: who starts the conversation?
-
-- **Pull.** The system that wants the data asks for it. It controls the pace and can always ask again. The cost is delay, up to the interval between asks, and the calls that find nothing new.
-- **Push.** The system that has the data sends it when something happens. Delivery is fast and there are no empty calls. The cost is that the receiver must be reachable, must cope with bursts, and depends on the sender's retry rules. When the sender stops retrying, the event is gone.
-
-Neither is better in general. Pull puts control with the receiver. Push puts it with the sender. In an integration between two companies, the sender is usually the other company. Push then means relying on rules you do not control.
+Pull puts pacing and checkpoints with the consumer. Push reduces delay and puts delivery pressure on the receiver. In either case, define acknowledgement, retries, deduplication and how to recover a gap.
 
 ## Four transports and their fit
 

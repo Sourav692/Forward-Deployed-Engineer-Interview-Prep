@@ -17,12 +17,7 @@ tags: [product feedback, product requirements, evidence, customisation, prioriti
 
 ## Start with the same script written twice
 
-- Hana is a forward deployed engineer at Tilford Software, whose platform routes work orders to field crews.
-- At Wenlow Water, supervisors moved work orders one at a time whenever a crew was off sick: about 300 moves a week at two minutes each, ten hours of supervisor time.
-- Hana wrote a bulk-reassign script in three days and filed a one-line ticket: "Wenlow wants bulk reassign. Urgent." The product team read it as one customer's preference and closed it.
-- Two months later, another Tilford FDE wrote nearly the same script for Craven Council's highway repair teams.
-- Support had logged 11 tickets from five customers asking to move many tasks at once, and nobody had connected them. Each field team solved the problem privately, so the product team never saw it.
-- Call this **the invisible pattern**.
+Wenlow supervisors spent about ten hours a week moving 300 work orders. A script solved one customer’s problem, but the product ticket gave no evidence other customers shared it. Record the job, frequency, cost and workaround before asking product to invest.
 
 > **What you'll learn**
 >
@@ -33,20 +28,11 @@ tags: [product feedback, product requirements, evidence, customisation, prioriti
 
 ## The request and the need behind it
 
-- Customers ask for solutions: "a bulk-reassign button", "an export to a spreadsheet", "a nightly email of open jobs". Each request hides a need, the job the customer is trying to get done.
-- At Tilford, three of those requests came from the same need: move work quickly when a team is unavailable.
-
-Record both every time you log feedback:
-
-- **The request**, in the customer's words.
-- **The need**, in your words: who is trying to do what, and what stops them.
-- **The current workaround** and what it costs: hours, errors, a script someone must maintain.
-
-Grouping by need, not by request, is what makes patterns visible. Five customers asking for five different features may share one need. One customer asking loudly for one feature may have a need nobody else shares.
+Translate a feature request into the job people are trying to finish. Validate the job with more than one customer or workflow. Preserve the intake evidence separately from your proposed interface.
 
 ## Three tests for a reusable need
 
-- A need is worth taking to product when it passes three tests. None is enough alone.
+Check spread, product fit and the cost of maintenance. Tilford found five customers with the reassignment need and two scripts that needed retesting at each of four yearly releases. Preserve a customer-specific route when reuse is weak or the product investment cannot yet be justified.
 
 | Test | Points to one-off | Points to reusable |
 | --- | --- | --- |
@@ -55,12 +41,6 @@ Grouping by need, not by request, is what makes patterns visible. Five customers
 | Cost of staying custom | Cheap to carry, rarely touched | Scripts that break on upgrades, repeated FDE time, deals at risk |
 
 *Table 1: Three tests for a reusable need. Count customers, not tickets, because one customer can file many.*
-
-- At Tilford, the reassign need passed all three. Five customers had it. It came from the platform assigning work to one crew at a time.
-- Two scripts already needed retesting at each of Tilford's four platform releases a year.
-
-- A need can fail the spread test and still matter. One customer whose renewal depends on it is a commercial question for your account team.
-- Name it that way, and do not dress it up as a pattern.
 
 ## Evidence a product team will act on
 

@@ -3,11 +3,7 @@
 
 ## Start with the paid-but-pending order
 
-- Mossgiel Retail, a clothing chain, takes online orders through three services: stock, payments and orders. Checkout reserves stock, charges the card, then marks the order paid.
-- On a busy Saturday the orders database stalled for 40 seconds. The payment provider charged 312 customers, but the step that marks orders paid timed out, so those orders stayed "pending" with their stock still reserved.
-- Customers saw a charge and no confirmation, and many pressed "Pay" again. The web app, the API gateway and the order service each retried, and some customers were charged twice.
-- On Monday Ceri, the forward deployed engineer, got the finance team's list of complaints and had to work out, order by order, how far each checkout had got.
-- Call this **the paid-but-pending order**: work that finished in one system and not the next, with no record of which steps ran.
+Mossgiel charged 312 customers while its orders database stalled. Their orders stayed pending despite payment. Reconcile provider truth with order state before retrying any charge or releasing stock.
 
 > **What you'll learn**
 >
@@ -19,8 +15,7 @@
 
 ## Where a workflow can stop halfway
 
-- A **partial failure** leaves some steps done and others not. In a single database you would wrap the steps in one transaction. Across three services and a payment provider, there is no shared transaction.
-- Each step commits on its own.
+List which steps can commit independently. Give each action a stable identity, record progress and define recovery for an uncertain outcome. Compensate or route to review if completing the remaining step is unsafe.
 
 ```mermaid
 flowchart LR
@@ -33,22 +28,13 @@ flowchart LR
 
 *Figure 1: Mossgiel's checkout. Each step commits on its own. Each failure point needs its own way forward or back.*
 
-- The hardest case is a **timeout**. A timeout does not mean the call failed. It means you do not know. The payment provider may have charged the card and the reply was lost.
-- Before you retry or undo anything, find out what happened, by asking the other system for the result under a known key.
-
-- Record each step's state in the order record (reserved, charged, paid, shipped) with the provider's reference. Then a reconciliation job can find orders stuck between states and finish them. The T1.5 lesson on [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs) covers reconciliation in depth.
+**Related lessons.** [recoverable data syncs](/learn/engineering-foundations/distributed-systems-essentials/recoverable-data-syncs).
 
 ## Duplicates and events out of order
 
-Most queues and webhook senders deliver **at least once**. A message can arrive twice, and two messages can arrive in the wrong order. Your consumer must tolerate both.
+Use a stable idempotency key for each externally visible effect. Record committed effects so replay can resume safely. Treat ordering separately: compare event versions, ignore stale events and reconcile with the source when a gap or uncertain write could change the outcome.
 
-- **Duplicates.** Give each operation an **idempotency key**, such as the order ID plus the step. The consumer stores keys it has processed and skips a repeat. Payment providers accept the same key on a charge request and return the first result instead of charging twice.
-- **Out of order.** Each event carries a version or a sequence number for its record. The consumer applies an event only if its version is newer than the stored one. A "stock updated, version 7" event that arrives after version 9 is logged and dropped.
-- **Missing context.** If an event refers to a record you have not seen yet, park it briefly and retry, or fetch the current state from the source.
-
-When the event carries a full snapshot of the record, the newest version wins and older ones can be dropped. When events carry changes ("add 5 units"), you cannot drop one. Apply them in sequence and hold any that arrive early.
-
-- The T1.5 lesson on [duplicates in both directions](/learn/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions) covers deduplication stores in depth, and [the webhook receiver](/learn/enterprise-integration/receiving-webhooks-safely/the-webhook-receiver) applies both rules at a partner's front door.
+**Related lessons.** [duplicates in both directions](/learn/engineering-foundations/distributed-systems-essentials/duplicates-in-both-directions), [the webhook receiver](/learn/enterprise-integration/receiving-webhooks-safely/the-webhook-receiver).
 
 ## Retries that help and retries that hurt
 

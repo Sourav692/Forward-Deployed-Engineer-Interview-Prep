@@ -3,12 +3,7 @@
 
 ## Start with the export that never added up
 
-- Fowey Foods, a food wholesaler, was moving 2,000,000 customer accounts from its old ordering platform into a partner's new customer relationship management (CRM) system while the old platform stayed live and customers kept ordering.
-- Rhys, the forward deployed engineer, wrote the first script: it read accounts 1,000 at a time, sorted by last-modified time, using "skip N, take 1,000", and sent each page to the CRM as two batches of 500 that created a record for every account.
-- Accounts changed during the run moved within the sort order, so some pages repeated accounts and others skipped them.
-- One account with a malformed postcode made the CRM reject its whole batch of 500, and the script retried that batch 40 times before giving up.
-- At hour six the script crashed, and the only way to resume was to start again from zero.
-- When Rhys compared totals, the CRM held 3,870 accounts twice and was missing 4,120, and nobody could say which. Call this **the export that never added up**.
+Fowey moved two million accounts while customers kept ordering. Offset paging over mutable rows missed or repeated records. Use a stable cut or cursor, idempotent writes and a reconciliation step.
 
 > **What you'll learn**
 >
@@ -20,21 +15,13 @@
 
 ## Paging over data that moves
 
-**Offset paging** ("skip 300,000, take 1,000") counts positions. When rows are added, removed or re-sorted above the read position, every later page shifts. You get repeats and gaps. **Cursor paging** ("the next 1,000 after this key") starts each page after the last key read, so changes elsewhere do not move it. [Pagination, filtering and versioning](/learn/engineering-foundations/apis-and-backend/pagination-filtering-and-versioning) shows both in detail. For a bulk transfer, two choices follow.
+Page on a stable ordered key with a tie breaker. Persist progress only after the destination accepts the batch. If the source changes during the transfer, combine the initial read with change capture or a catch-up pass and verify counts and keys.
 
-- **Sort by a key that never changes.** For a full copy, page by account ID. Fowey sorted by last-modified time, and every update during the run moved an account to the end of the list. Sorted by ID, an account stays where it is however often it changes.
-- **Catch changes in a second pass.** A full copy by ID reads each account once, at some moment during the run. Accounts that change after their page was read are stale in the target. Record when the transfer started. When it finishes, read every account changed since then, minus a few minutes of overlap, and send those again. Why the overlap is needed (ties and late commits at the boundary) is taught in [incremental loads and watermarks](/learn/fde-building-in-the-estate/customer-data-pipelines/incremental-loads-and-watermarks).
-
-The full copy sets the baseline and the change pass brings it up to date. The same shape, run against a live pipeline, is taught in [backfills while live](/learn/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live).
+**Related lessons.** [Pagination, filtering and versioning](/learn/engineering-foundations/apis-and-backend/pagination-filtering-and-versioning), [backfills while live](/learn/fde-building-in-the-estate/customer-data-pipelines/backfills-while-live).
 
 ## Batch writes and partial failure
 
-Sending one record per call wastes most of a rate limit. Partners offer **batch** or bulk endpoints that take many records per call. They come in two kinds, and you must know which you have.
-
-- **All or nothing.** The batch succeeds or fails as one. One bad record fails the other 499. Google's API guidance (AIP-233) calls this atomic.
-- **Per-item results.** The call returns a result for each record. Most succeed, some fail, and the response says which.
-
-With per-item results, sort each failure into one of three classes.
+Check whether a batch is atomic or returns per-record status. For atomic failure, isolate the invalid item before retrying the valid group. For item-level results, checkpoint successes and retry only transient failures. Reconcile identifiers and keep permanent rejects distinct.
 
 | Result | Examples | What to do |
 | --- | --- | --- |
@@ -44,10 +31,7 @@ With per-item results, sort each failure into one of three classes.
 
 *Table 1: Per-item results. Retrying a permanent failure wastes calls and never succeeds.*
 
-- With an all-or-nothing endpoint, split a failed batch in half and resend each half. Repeat until the bad record is alone, then move it to the review list.
-- A batch of 500 with one bad record takes about 9 halvings to isolate it.
-
-- Every write should be an **upsert keyed on the source ID**: "create account F-102938, or update it if it exists". Fowey's script created records, and every repeated page made a duplicate. With upserts, a page sent twice changes nothing the second time. That property is what makes retries and resumes safe. Go deeper: [idempotent writes and long-running jobs](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs).
+**Related lessons.** [idempotent writes and long-running jobs](/learn/engineering-foundations/apis-and-backend/idempotent-writes-and-long-running-jobs).
 
 ## Concurrency inside the rate limit
 

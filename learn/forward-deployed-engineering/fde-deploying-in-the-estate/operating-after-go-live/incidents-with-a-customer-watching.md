@@ -17,12 +17,7 @@ tags: [incident response, communication, vendors, postmortems, on-call]
 
 ## Start with the incident nobody held
 
-- Ravensworth Insurance triages new claims with an AI system your team built: a claims portal, a document vendor that extracts text from attachments, and a triage service that asks a hosted model, run by a second vendor, for a category and urgency before the claim reaches a handler's queue.
-- At 09:20 one Monday about 40% of model calls started timing out after 30 seconds, and retries slowed triage to a crawl.
-- Yusuf, the forward deployed engineer, a Ravensworth IT engineer and a platform engineer at your company each restarted something, and each assumed another was telling the business. Nobody was.
-- At 10:30 the claims director heard from a broker that urgent claims were not being picked up, with 1,400 claims waiting.
-- The model vendor's status page was green and its support desk said the fault was not on its side; it confirmed a regional degradation at 13:10.
-- Call this **the incident nobody held**: capable people working hard, with no one declaring it, owning it or telling the customer.
+At 09:20, about 40% of Ravensworth's model calls began timing out after 30 seconds. Retries worsened queue delays for claims. Name an incident lead, limit retry amplification and switch to an agreed fallback while you investigate.
 
 > **What you'll learn**
 >
@@ -34,7 +29,7 @@ tags: [incident response, communication, vendors, postmortems, on-call]
 
 ## Severity and ownership
 
-**Severity** is a label for how badly customers are hurt right now. It decides who joins, how often you update and whether people are woken. Define it in the customer's terms before go-live, and agree it with their operations lead.
+Set severity by the customer task blocked, scope, duration and risk. Assign incident command, technical response and customer communication. Give the next update time and keep one timeline of evidence and decisions.
 
 | Severity | Ravensworth definition | Response |
 | --- | --- | --- |
@@ -44,19 +39,11 @@ tags: [incident response, communication, vendors, postmortems, on-call]
 
 *Table 1: Ravensworth's severity levels. Impact sets the level, not the cause or how hard the fix looks.*
 
-- When in doubt, choose the higher severity. Downgrading later costs little. Starting low delays the right people.
-
-Severity is half the answer. The other half is named roles, following the incident command practice that Google and PagerDuty describe:
-
-- **Incident lead.** Holds the incident. Decides, assigns work, keeps the timeline. Does not debug.
-- **Communications lead.** Writes and sends every customer update on schedule.
-- **Investigators.** Debug and mitigate, and report findings to the lead before acting.
-
-Agree in writing which organisation fills each role for which systems, and when this rota takes over from cutover's hypercare; [cutover and rollback decisions](../releases-cutover-and-recovery/cutover-and-rollback-decisions.md) covers the window before it. At Ravensworth, your team leads incidents in the triage service. Ravensworth IT leads incidents in its network and identity systems. Each vendor is an investigator for its own service, reached through its support contract.
+**Related lessons.** [cutover and rollback decisions](../releases-cutover-and-recovery/cutover-and-rollback-decisions.md).
 
 ## The first 15 minutes
 
-- The first quarter of an hour sets the tone for the rest. The walkthrough replays Ravensworth's morning as it should have gone.
+Declare the incident, assign roles, contain impact and send a timed customer update. Record the evidence and owner for each change. Preserve diagnostic state before any restart that could erase it. Use the walkthrough to practise who decides and who communicates.
 
 <div class="walkthrough learning-widget" id="first-fifteen-walkthrough">
 <p class="widget-intro">It is 09:24. An alert shows triage throughput has dropped by half. Each step shows the time box, what to do and the check before moving on.</p>
@@ -65,11 +52,7 @@ Agree in writing which organisation fills each role for which systems, and when 
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-- Two habits carry the rest. First, the lead approves each change, and the log records it, so three people never restart three things at once.
-- Second, a restart that clears the symptom buys time but is not a fix. It wipes the state that explains the fault, and the fault returns.
-- Capture evidence first, then keep looking for the cause after service recovers.
-
-- The first reply to an upset customer is taught in [stabilise the customer first](../../forward-deployed/debugging-customer-environment/stabilise-the-customer-first.md). The site's [diagnosing production incidents](../../../production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md) lesson covers the debugging steps in depth.
+**Related lessons.** [stabilise the customer first](../../forward-deployed/debugging-customer-environment/stabilise-the-customer-first.md), [diagnosing production incidents](../../../production-ai-engineering/production-ai/observability-and-diagnosis/diagnosing-production-incidents.md).
 
 ## Updates before you know the cause
 

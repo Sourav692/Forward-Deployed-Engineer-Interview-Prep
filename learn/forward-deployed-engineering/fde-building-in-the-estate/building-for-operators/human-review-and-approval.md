@@ -17,11 +17,7 @@ tags: [review queue, approval, optimistic concurrency, audit history, human in t
 
 ## Start with the overpaid claim
 
-- Pelham Insurance, a home insurer, reviews every claim a model has read before paying it, on a review screen that Marcus, the forward deployed engineer, built to save whatever arrived last.
-- One morning a water-damage claim arrived with a proposed payout of £4,200, and two handlers opened it within a minute of each other.
-- Aisha spotted that the model had missed the £400 excess and the depreciation on a five-year-old carpet, corrected the payout to £2,400 and saved at 10:14:02.
-- Ben, still looking at the version he had loaded earlier, approved at 10:14:09. His approval wrote the whole record back, £4,200 included, over Aisha's correction, and Pelham paid £1,800 too much.
-- The record showed only "last modified by Ben", so Aisha's correction left no trace. Call this **the silent overwrite**.
+Two Pelham handlers opened the same £4,200 claim. Saving whichever arrived last could overwrite a valid reduction to £2,400. Check record version on submit and surface a conflict before paying.
 
 > **What you'll learn**
 >
@@ -33,15 +29,7 @@ tags: [review queue, approval, optimistic concurrency, audit history, human in t
 
 ## The review queue
 
-- A **review queue** is the list of items waiting for a person's decision. Three design choices shape it.
-
-**What enters the queue.** Not every item needs a person. Pelham routes a claim to review when the model's extraction fails a business check, when its confidence is below a threshold measured on past claims, or when the payout is over £1,000. Everything else is paid automatically and sampled for quality. The thresholds come from measured error, not intuition.
-
-**What order it is worked in.** Order by what the business cares about: claims near their service deadline first, then by value. A queue sorted by arrival time hides the urgent items, which is the same mistake as the dashboard of everything in [screens built around decisions](screens-built-around-decisions.md).
-
-**Who works each item.** A handler takes the next item, and the queue marks it as theirs. This is the first defence against two people working on the same claim.
-
-- Each item moves through a small set of states. Figure 1 shows Pelham's.
+Route exceptions using confidence, value and policy. Prioritise by age and risk, assign work clearly and show the evidence needed for a decision. Record who approved, which version they saw and how disagreement or timeout is handled.
 
 ```mermaid
 stateDiagram-v2
@@ -59,18 +47,11 @@ stateDiagram-v2
 
 *Figure 1: Review states at Pelham. A claim taken by a handler returns to the queue if the lease expires, and a claim above the handler's limit goes to a senior.*
 
+**Related lessons.** [screens built around decisions](screens-built-around-decisions.md).
+
 ## Corrections are data
 
-- When Aisha changes £4,200 to £2,400, the system should keep both numbers.
-- Store each correction as its own record: the field, the original value, the new value, who changed it, when, and a reason chosen from a short list, such as "excess not applied" or "depreciation missed".
-
-This pays three times:
-
-- **Trust.** Anyone can see that the model proposed £4,200 and a person changed it.
-- **Measurement.** Correction rates per field show where the model is weak. If 30% of payouts are corrected for a missed excess, that is a fix for the extraction, not for the handlers.
-- **Review thresholds.** The routing thresholds in the queue are set and reset from these measured correction rates.
-
-Never write the correction over the model's output and lose the original. That throws away the evidence needed to improve the system.
+Store the before and after values, editor, time and reason as a correction record. Use corrections to explain an outcome, locate recurring failures and build verified evaluation examples. Preserve the original model result alongside the accepted value.
 
 ## Two reviewers, one record
 

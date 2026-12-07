@@ -3,10 +3,7 @@
 
 ## Start with the bigger pool that sank the database
 
-- Mossgiel Retail's customer service portal shows an order history page for each caller. At the Monday peak, about 60 pages a second, the page took 3 seconds, and logs showed requests waiting for a database connection.
-- Before Ceri, the forward deployed engineer, had read a trace, the team raised the connection pool on each of the 8 application instances from 20 to 50.
-- The database allowed 300 connections, and the instances now asked for 400. New connections were refused, the admitted ones fought over 8 CPU cores, and the page went from slow to failing.
-- Call this **the bigger pool that sank the database**: a fix aimed at the symptom you can see, the wait for a connection, that adds load to the resource that was already full.
+Eight Mossgiel instances raised connection pools from 20 to 50 each. Their combined capacity exceeded the database's 300 connections. Trace demand before giving every caller a larger pool.
 
 > **What you'll learn**
 >
@@ -17,7 +14,7 @@
 
 ## Measure where the time goes
 
-- Every slow request spends its time somewhere: in your code, waiting for a pool, in the database, or in another service. A trace shows each part. Read it before you change anything. Start from the symptom the customer feels, then open the dashboards and traces that explain it, as [SLOs and alerts that match impact](/learn/fde-deploying-in-the-estate/operating-after-go-live/slos-and-alerts-that-match-impact#where-causes-belong) describes. [Telemetry the customer can use](/learn/fde-deploying-in-the-estate/operating-after-go-live/telemetry-the-customer-can-use) covers adding the spans a trace needs.
+Break end-to-end latency into execution, queue and downstream waits. Compare slow and healthy traces. Check connection use, expensive queries and dependency saturation. Change one limiting factor and retest at the same load.
 
 | What the trace shows | Likely fix |
 | --- | --- |
@@ -29,7 +26,7 @@
 
 *Table 1: Symptoms and the fix they point to. Capacity comes last, once the work itself is efficient.*
 
-- Mossgiel's trace showed each order history page making 51 queries: one for the caller's 50 recent orders, then one per order for its items.
+**Related lessons.** [SLOs and alerts that match impact](/learn/fde-deploying-in-the-estate/operating-after-go-live/slos-and-alerts-that-match-impact#where-causes-belong), [Telemetry the customer can use](/learn/fde-deploying-in-the-estate/operating-after-go-live/telemetry-the-customer-can-use).
 
 ## Repeated per-row queries
 

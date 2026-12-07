@@ -17,12 +17,7 @@ tags: [concurrency, asyncio, threads, processes, timeouts, cancellation, partial
 
 ## Start with the frozen event loop
 
-- Garrow Software runs its invoicing API as an async Python service: four worker processes, each with one event loop.
-- Before month end, Tomasz, the forward deployed engineer on the account, added a tax calculation to every invoice using a tax vendor's Python software development kit (SDK).
-- The SDK made ordinary blocking HTTP calls that took about 300 milliseconds each. With a handful of test requests nothing looked wrong.
-- On the last day of the month traffic reached 40 invoice requests a second, while each process could handle only about three.
-- Requests queued, health checks waited behind them past their 2-second timeout, and the load balancer restarted instances in the middle of invoicing.
-- No line of the code was wrong on its own: a blocking call sat in a place that assumed nothing blocks. Call this **the frozen event loop**.
+Garrow's async service called a blocking tax SDK for about 300 milliseconds per request. Under load it stalled each event loop. Isolate blocking calls and size concurrency against the dependency's actual capacity.
 
 > **What you'll learn**
 >
@@ -33,7 +28,7 @@ tags: [concurrency, asyncio, threads, processes, timeouts, cancellation, partial
 
 ## Async, threads and processes
 
-- Concurrency means making progress on several tasks over the same period. The right tool depends on what the tasks spend their time doing.
+Use async for non-blocking I/O, a bounded thread pool for blocking I/O, and processes for CPU-heavy work when appropriate. Measure saturation and tail latency. Apply timeouts and retain room for cancellation and recovery.
 
 | Tool | Good for | How it waits | Watch out for |
 | --- | --- | --- | --- |
@@ -43,23 +38,9 @@ tags: [concurrency, asyncio, threads, processes, timeouts, cancellation, partial
 
 *Table 1: Three concurrency tools. Waiting on the network suits async or threads. Computing suits processes.*
 
-- Most field code waits: on databases, partner APIs and files. Async handles thousands of such waits cheaply, but only if every library on the path cooperates with the loop. Threads work with any library, blocking or not, at a higher cost per task. Processes are for work that keeps a CPU busy, because in standard Python only separate processes run Python code in parallel. For the async and sync basics in a service you design yourself, see [keep the request path free](../../../start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md). This lesson covers the harder case: a customer's service you did not design, with libraries you cannot change.
-
-- Resources follow the same choice. Every concurrent task can hold a connection, a file handle or memory.
-- Open them with context managers so they close on errors, and share pools, such as one HTTP client or one database pool per process, instead of opening one per task.
-
 ## A blocking SDK in an async service
 
-- An event loop runs one task at a time and switches only when a task awaits. A blocking call never awaits. The loop and every request on it stop until the call returns.
-- Garrow's 300-millisecond SDK call was a 300-millisecond pause for every request in that process.
-
-There are three fixes, in order of preference:
-
-1. **Use an async client** if the vendor offers one, or call the vendor's HTTP API with your async HTTP library.
-2. **Run the blocking call in a thread.** In Python, `asyncio.to_thread` hands the call to a thread pool and lets the loop await the result. The loop keeps serving other requests.
-3. **Move the work off the request path.** If the result is not needed in the response, put the job on a queue and let a worker call the SDK.
-
-Garrow took the second fix. The thread pool needs a size. By Little's law, 40 requests a second times 0.3 seconds is 12 calls in flight on average. The vendor allowed 20 concurrent calls per account, so Garrow capped the SDK at 20 across the service, five per process, with a semaphore around the threaded call.
+Prefer a genuinely async client for the tax call. If only blocking I/O is available, offload it to a bounded worker pool and cap vendor concurrency separately. If delay can move off the request path, queue the task and expose its state. Test against production-like bursts.
 
 ```mermaid
 flowchart LR
@@ -73,8 +54,6 @@ flowchart LR
 ```
 
 *Figure 1: Garrow's fix. The blocking SDK runs in a thread pool behind a semaphore, and the event loop stays free for other requests and health checks.*
-
-- The site's [keep the request path free](../../../start-here/engineering-foundations/apis-and-backend/keep-the-request-path-free.md) lesson covers matching async and sync to the work and handing long jobs to a task queue.
 
 ## Bounded concurrency
 

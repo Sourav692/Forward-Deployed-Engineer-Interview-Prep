@@ -17,11 +17,7 @@ tags: [latency, percentiles, queues, backpressure, load testing]
 
 ## Start with the average that hid the queue
 
-- Mossgiel Retail opened its winter sale at 09:00.
-- The operations dashboard showed the order API's average response time steady at 120 ms all morning, yet 1 in 50 customers waited over a second at checkout, and the stock-update queue held 28,500 messages by 09:05.
-- The consumers' CPU sat at 15 per cent, so nobody added capacity, and shop staff saw items sell out that the website still showed in stock.
-- Ceri, the forward deployed engineer, was asked why the dashboard said everything was fine.
-- Call this **the average that hid the queue**: a mean that stayed flat while the slowest requests and the backlog grew, and a CPU graph that pointed away from the real limit.
+Mossgiel checkout averaged 120 ms, but one in 50 requests took over a second and the stock queue reached 28,500 messages. Measure tail latency and backlog age under the load pattern users experience.
 
 > **What you'll learn**
 >
@@ -33,8 +29,7 @@ tags: [latency, percentiles, queues, backpressure, load testing]
 
 ## Percentiles, not averages
 
-- A **percentile** is the latency below which a share of requests fall. The p50 is the median, and the p99 is the time that 99 in 100 requests beat.
-- Averages blend fast and slow requests into a number nobody experienced.
+Use p50 for the typical request and p95 or p99 for the tail. Split by route and outcome. In load tests, report arrival rate, completion rate, latency, queue age and errors together so the bottleneck is visible.
 
 | Morning | Requests | Average | p50 | p99 |
 | --- | --- | --- | --- | --- |
@@ -42,10 +37,6 @@ tags: [latency, percentiles, queues, backpressure, load testing]
 | Sale opens | 980 at 100 ms, 20 at 1,100 ms | 120 ms | 100 ms | 1,100 ms |
 
 *Table 1: The same average, two very different experiences. Twenty slow checkouts in a thousand are invisible in the mean.*
-
-- The tail matters more than its share suggests. A page that makes 10 backend calls waits for the slowest.
-- If each call has a 1 in 100 chance of being slow, the page is slow about 1 − 0.99¹⁰ ≈ 9.6 per cent of the time.
-- Set targets on p95 or p99, and alert on them.
 
 ## Little's law
 

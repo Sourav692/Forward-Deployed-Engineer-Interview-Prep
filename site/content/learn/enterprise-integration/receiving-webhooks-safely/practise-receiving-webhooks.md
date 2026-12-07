@@ -3,12 +3,7 @@
 
 ## How to use this practice
 
-- These questions ask you to design a webhook receiver or repair one from a short brief. Answer aloud as if at a whiteboard.
-- Draw the request path and the worker path separately, and say what each reply tells the provider. Then compare with the outline. The concept questions sit in the lesson's Interview angle.
-
-Give yourself four minutes for each before opening the outline.
-
-Every customer and figure below is fictional.
+Take four minutes per case. Draw the receiver path and worker path separately. Name the authentication check, durable acknowledgement, duplicate behaviour and recovery path. Give the original follow-up before reading its outline.
 
 > **What you'll practise**
 >

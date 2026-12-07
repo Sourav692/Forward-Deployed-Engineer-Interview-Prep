@@ -17,12 +17,7 @@ tags: [secrets, rotation, incident response, containers, logging]
 
 ## Start with the secret with many copies
 
-- Esher Pharma, a drug maker, ran a search assistant over its lab reports. Its database password reached the service in two careless ways.
-- The build passed it as a build argument, which wrote it into the container image's metadata, and debug logging printed the full connection string at startup.
-- The image sat in a registry that a partner's contractors could pull from, and the logs went to Esher's central log platform, kept for 90 days and searchable by about 400 staff.
-- A contractor noticed the password and reported it.
-- When Lin, the forward deployed engineer, changed it, the service went down for 40 minutes: there was one database user, and its six replicas each held the old password until they were redeployed one by one.
-- Call this **the secret with many copies**: one value spread to places nobody listed, each of which must be found before the leak is closed.
+Esher's database password entered image metadata through the build and got printed in startup logs. Remove both paths, rotate the credential, and investigate who could access the copies.
 
 > **What you'll learn**
 >
@@ -33,8 +28,7 @@ tags: [secrets, rotation, incident response, containers, logging]
 
 ## Where a secret should live
 
-- A **secret** is any value that grants access: a password, an API key, a token, a private key. Each copy is another place it can leak from.
-- The goal is one stored copy, read at runtime by the identities that need it.
+Use a secret store and deliver only the required value to authorised workloads at runtime. Keep it out of builds, logs and diagnostics. Prefer short-lived credentials when supported and rehearse rotation and revocation.
 
 | Place | Who can read it | Verdict |
 | --- | --- | --- |
@@ -46,9 +40,6 @@ tags: [secrets, rotation, incident response, containers, logging]
 | Workload identity, no stored secret | The platform issues short-lived credentials | Best where supported |
 
 *Table 1: Places a secret can live. The fewer readers and the shorter the life, the better.*
-
-- A **secrets manager** stores values encrypted, controls who can read each one, logs every read and supports rotation. The service's configuration holds a reference, such as a secret's name, not the value.
-- The best secret is none at all: with **workload identity**, the platform proves the service's identity to the database or cloud API and receives a short-lived credential, so nothing long-lived exists to leak.
 
 ## Getting the secret to the process
 

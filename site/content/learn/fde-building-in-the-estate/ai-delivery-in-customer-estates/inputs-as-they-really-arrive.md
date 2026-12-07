@@ -3,11 +3,7 @@
 
 ## Start with the tidy old tariff
 
-- Brisco Utilities, an energy and water supplier, gave its contact-centre agents an assistant that answered tariff and policy questions from 4,200 internal documents.
-- Imran, the forward deployed engineer, built the ingestion, and the assistant scored well on questions the project team wrote.
-- In April new standing charges took effect, but the new tariff schedule existed only as a scanned PDF: plain text extraction found no text layer and stored a near-empty page, while last year's Word schedule parsed cleanly.
-- For two weeks the assistant quoted last year's charge with a confident citation, and 310 customers were given the wrong figure before a team leader noticed. Nothing in the model was wrong.
-- Call this **the tidy stale answer**: the current document was unreadable and the old one was easy to read.
+Brisco's new tariff was a scanned PDF, so text extraction left it out. The assistant answered from a readable but obsolete tariff. Test ingestion on representative formats and check which version reaches retrieval.
 
 > **What you'll learn**
 >
@@ -18,7 +14,7 @@
 
 ## Sort the corpus before choosing tools
 
-A customer rarely knows what is in their own document store. Before picking a parser or a chunk size, take a random sample of about 50 documents, open each one, and sort them by how they were made. Brisco's sample, scaled to the full corpus, looked like this:
+Sample about 50 documents across formats and owners. Record scans, tables, source dates, duplicates and access restrictions. Choose parsing per type and inspect the extracted content before deciding how to chunk it.
 
 | Type | Documents | Share | What goes wrong | Handling |
 | --- | --- | --- | --- | --- |
@@ -28,13 +24,6 @@ A customer rarely knows what is in their own document store. Before picking a pa
 | Spreadsheets | 300 | 7% | Merged cells, several tables per sheet | One record per row, headers repeated |
 
 *Table 1: Brisco's corpus by type. The 17% that were scans held most of the tariff schedules.*
-
-- Two questions follow from the table. Which types answer the most user questions? And which types fail silently?
-- At Brisco the answer to both was the scanned tariff schedules: a small share of documents behind a large share of questions. Spend parsing effort there first.
-
-- Count failures you cannot see as well as those you can. A parser that returns an empty page raises no error.
-- Add a check at ingestion: flag any page with fewer than a set number of characters, any table with a single column, and any document whose text is mostly symbols.
-- Send those to a person or a stronger parser.
 
 ## Scanned pages and tables
 

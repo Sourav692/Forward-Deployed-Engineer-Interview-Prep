@@ -3,12 +3,7 @@
 
 ## Start with the questionnaire without a map
 
-- Sandling Pay, a payments firm, piloted a shared document service that extracted dispute fields from receipts for fourteen customers on one deployment.
-- Its security reviewer sent a 120-row questionnaire, and the team answered every row within a week. The reviewer replied with one line asking for the data flow diagram and the threat model. There was no diagram.
-- While drawing one, Ama, the forward deployed engineer on the pilot, reached the results cache.
-- Results were keyed by document number and page, and document numbers were counters per customer, so Sandling's document 4812 and another customer's document 4812 shared a key.
-- The pilot logs showed a Sandling analyst opening another customer's extracted invoice for a few seconds. Every answer was true, and none covered the cache.
-- Call this **the questionnaire without a map**: a list of controls that nobody checked against the path the data takes.
+Sandling's team answered a 120-row checklist without a data-flow diagram. The reviewer could not tell which boundaries the answers covered. Trace one document through the service before claiming a control applies.
 
 > **What you'll learn**
 >
@@ -19,21 +14,11 @@
 
 ## What a threat model gives a security review
 
-- A **threat model** is a structured answer to four questions. What are we working on? What can go wrong? What are we going to do about it? Did we do a good enough job?
-- The threat modelling manifesto (linked in References) frames the work around these four questions.
-
-A questionnaire asks whether controls exist. A threat model shows where they apply and what is left. Reviewers ask for it because it is the only document that ties your controls to their data. In a review, it does three jobs:
-
-- **It shows you know the system.** A diagram with every store and boundary tells the reviewer your team has looked.
-- **It focuses the review.** The reviewer can test the riskiest boundaries instead of every row.
-- **It records decisions.** Each accepted risk has an owner and a reason, which is what an auditor asks for later.
-
-Keep it short. Sandling's final threat model was a diagram, a table of 18 threats and a page of accepted risks. It was more useful to the reviewer than the 120 rows.
+Describe the system and assets, identify failures at trust boundaries, choose mitigations, and test them. Tie each material risk to an owner, evidence and residual exposure the reviewer can accept.
 
 ## Draw the data flow and its trust boundaries
 
-- Start from the path one document takes, not from a list of attacks. Name every element that receives, stores or moves the data.
-- Then mark the **trust boundaries**: the lines where data or control passes between parties that trust each other differently.
+Trace the document from browser through processing, stores and operators. Mark where it crosses public ingress, tenant boundaries, provider boundaries and administrative access. Attach the mitigation and test to the exact boundary it protects.
 
 ```mermaid
 flowchart LR
@@ -60,15 +45,6 @@ flowchart LR
 ```
 
 *Figure 1: The document service's data flow. Each subgraph marks a trust boundary. The tenant boundary runs through every store, including the cache.*
-
-Four boundaries matter in this service:
-
-- **Internet to service.** Anything the browser sends, including the file, its name and its declared type, is untrusted.
-- **Tenant to tenant.** Fourteen customers share every store. The boundary is invisible on the diagram unless you write the tenant into each key.
-- **Service to third party.** Document text leaves for the model provider.
-- **Staff to customer data.** Support engineers can read results through the console.
-
-Elements people forget are the ones that cause incidents: caches, queues, logs, search indexes, admin consoles and exports. If your diagram has none of them, it is incomplete.
 
 ## Walk each element for what can go wrong
 

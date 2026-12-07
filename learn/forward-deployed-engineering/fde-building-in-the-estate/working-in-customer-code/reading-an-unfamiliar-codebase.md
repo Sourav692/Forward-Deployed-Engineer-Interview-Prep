@@ -17,10 +17,7 @@ tags: [codebase navigation, debugging, tracing, Python, TypeScript, field engine
 
 ## Start with the cover-to-cover read
 
-- Garrow Software's finance team reported that the October revenue dashboard showed £48,200 while the finance ledger said £51,700.
-- Tomasz, the forward deployed engineer on the account, had never seen the code: a Python backend and a TypeScript frontend, about 180,000 lines in one repository.
-- He started with the README and read the backend package by package, making notes on each module. Two days later he knew the folder layout well and still had not found the bug.
-- Bea, Garrow's backend developer, found it the next morning in forty minutes, by a different route. Call this **the cover-to-cover read**: studying a codebase in general when the task needs one path through it.
+Garrow's dashboard showed £48,200 while the ledger said £51,700. Reading 180,000 lines from the beginning delayed the investigation. Trace that one report from browser request to query and reconcile each boundary.
 
 > **What you'll learn**
 >
@@ -31,16 +28,7 @@ tags: [codebase navigation, debugging, tracing, Python, TypeScript, field engine
 
 ## Start from the symptom, not the README
 
-- A codebase is too large to read before acting. The task gives you something smaller: a wrong number, an error message, a slow page. That symptom belongs to one request, and one request touches a thin slice of the code.
-
-Turn the task into a question you can answer by following data:
-
-- **What does the user see?** A dashboard figure of £48,200 for October.
-- **What should they see?** £51,700, the ledger figure, which finance trusts.
-- **Which request produces it?** Whatever the dashboard calls when it loads October.
-- **Where could the difference arise?** In the inputs sent, the query, the calculation or the display.
-
-The README and architecture notes still help, but as a map you consult while tracing, not as a book to finish first. Ten minutes on them is usually enough to learn how to run the system and where the main folders are.
+Start at an observable symptom. Find the entry point, request ID, data read and transformation behind it. Follow the shortest path to the suspected divergence and rerun with a small failing example.
 
 ## Find the entry points
 

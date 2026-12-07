@@ -17,10 +17,7 @@ tags: [agents, workflows, autonomy, approvals, budgets]
 
 ## Start with autonomy by default
 
-- Arden Bank handles about 8,000 card disputes a month: a case handler investigates, contacts the merchant if needed, and may give a provisional credit while the case is open.
-- Grace, the forward deployed engineer, built one agent for the whole job, with 14 tools from reading statements to issuing credits, deciding each next step itself.
-- In a 500-dispute pilot, a credit call timed out and the agent retried it, so six customers got the same credit twice; on another dispute it called the statement tool 40 times in a loop.
-- Only one step, the investigation, needed a model to choose its own path. Call this **autonomy by default**: giving a model a whole process when most of it could be drawn in advance.
+Arden put card disputes behind an agent with 14 tools. A timed-out credit was retried and could apply twice. Trace which steps need flexible reasoning and which require a deterministic, recoverable write path.
 
 > **What you'll learn**
 >
@@ -31,8 +28,7 @@ tags: [agents, workflows, autonomy, approvals, budgets]
 
 ## An autonomy scale
 
-- Anthropic's guide to building agents draws the main line clearly. In a **workflow**, models and tools run along code paths someone defined in advance. In an **agent**, the model directs its own process and tool use.
-- Between the two sit useful middle levels.
+Use a workflow when the steps and policy are known. Add model calls inside bounded stages for ambiguous work. Give an agent freedom over the next step only when the task requires it and there are enforceable action and time limits.
 
 | Level | Who decides the next step | Fits when | Arden example |
 | --- | --- | --- | --- |
@@ -42,8 +38,6 @@ tags: [agents, workflows, autonomy, approvals, budgets]
 | Open agent | The model, end to end | Steps cannot be known in advance and errors are cheap | Rarely right for a process that moves money |
 
 *Table 1: An autonomy scale. Choose the lowest level that handles the task, step by step.*
-
-- Each level up handles more variety. It also costs more per task, is harder to test, and fails in less predictable ways.
 
 ## Draw the workflow first
 

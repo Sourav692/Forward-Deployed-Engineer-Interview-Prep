@@ -3,13 +3,7 @@
 
 ## Start with the rollback nobody could call
 
-- Thornbury Freight switched from its old booking system to the new one at 22:00 on a Saturday, after the migration had reconciled cleanly.
-- By 07:00 on Sunday, two of its nine depots could not print collection labels. A call began at 07:15 with eleven people.
-- The operations director wanted to roll back, Bisi, the forward deployed engineer, wanted two hours to fix the label template, and the IT manager said the change board had approved going forward, not back.
-- Nobody had written down what would trigger a rollback or who could order one, and at 10:30 the operations director decided alone.
-- The rollback restored the old system without the 1,140 bookings customers had made on the new one since 22:00.
-- Staff re-keyed them from exports on Sunday afternoon and missed 63, whose collections did not happen on Monday.
-- Call this **the rollback nobody could call**: a cutover planned in detail for going forward, with nothing decided about going back.
+Thornbury's migration reconciled, but two of nine depots could not print labels after the switch. The team had no shared rollback decision. Agree thresholds, signer and last safe rollback time before cutover.
 
 > **What you'll learn**
 >
@@ -20,8 +14,7 @@
 
 ## The cutover checklist
 
-- A **cutover** is the moment work moves from the old system to the new one. A **checklist** turns it into steps a tired team can follow at 02:00.
-- Each step has an owner, an expected duration, a check that proves it worked, and what to do if the check fails.
+Write a timed checklist with an owner, evidence and a stop condition at each step. Reconcile data, test real operator flows, and record which system owns writes during the move. Rehearse the rollback against those same checks.
 
 | Phase | When | Items |
 | --- | --- | --- |
@@ -32,8 +25,6 @@
 | Hypercare | First one to two weeks | Daily review of triggers and defects. Reverse sync running. Rollback still possible until the agreed end |
 
 *Table 1: A cutover checklist by phase. Thornbury's plan had the cutover row only.*
-
-- Rehearse the cutover at least once, against a full-size copy, with a stopwatch. The rehearsal finds the step that takes three hours instead of thirty minutes, and it is the only honest test of the rollback.
 
 ## Rollback triggers decided in advance
 

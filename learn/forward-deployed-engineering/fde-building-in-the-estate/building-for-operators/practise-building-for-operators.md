@@ -17,10 +17,7 @@ tags: [practice, interview, operator UI, review queue, testing, acceptance]
 
 ## How to use this practice
 
-- These questions ask you to produce something: a screen design, a test plan, a list of fixtures, an experiment or a release plan. Answer aloud as if at a whiteboard, writing the key items down.
-- Then compare with the outline.
-
-Every customer and figure below is fictional.
+Sketch the operator's decision and the states they will see. Include error, retry and conflict handling and one customer acceptance test. Compare your design with the outline after giving the original follow-up a first attempt.
 
 > **What you'll practise**
 >

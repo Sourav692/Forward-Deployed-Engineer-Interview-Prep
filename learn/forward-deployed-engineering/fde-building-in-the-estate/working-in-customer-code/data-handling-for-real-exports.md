@@ -17,12 +17,7 @@ tags: [streaming, validation, quarantine, memory limits, deduplication, data imp
 
 ## Start with the load-it-all import
 
-- Hythe Shipping exports every shipment status event as one CSV file each night.
-- During the pilot the file held one month of history, 300 MB, and Owen, the forward deployed engineer, wrote an import that read it all into memory, checked it and loaded it into the reporting database in four minutes.
-- At go-live Hythe switched the export to twelve months: 9 GB and 38 million rows.
-- The import ran in a container with a 4 GB memory limit, and the container was killed halfway through reading the file. Owen raised the limit.
-- Forty minutes in, at row 6.2 million, one row held the date "31/02/2026", the parser raised an error and nothing was loaded.
-- Call this **the load-it-all import**: code that assumes the whole file fits in memory and every row is clean.
+Hythe's pilot CSV was 300 MB. Go-live expanded it to 9 GB and 38 million rows. Stream records with bounded memory, write in batches and keep a reject log and resumable checkpoint.
 
 > **What you'll learn**
 >
@@ -34,10 +29,7 @@ tags: [streaming, validation, quarantine, memory limits, deduplication, data imp
 
 ## Stream instead of load
 
-**Streaming** means reading one record, handling it, and moving on, so only a small window of the file is in memory at a time. In Python, iterating over an open file reads one line at a time, and the standard `csv` reader turns each line into a row the same way. Wrapping the steps in generator functions keeps the whole pipeline lazy: nothing is read until the next step asks for it.
-
-- Writes stream too. Inserting one row per database call is slow, and collecting all rows before writing defeats the point.
-- Group valid rows into batches of a fixed size, such as 5,000, and write each batch in one call.
+Read incrementally and stop the parser from accumulating all rows or errors. Batch valid writes with an explicit limit. Measure throughput, memory and bad-row rate at the real export size before choosing the container limit.
 
 ```mermaid
 flowchart LR
@@ -52,8 +44,6 @@ flowchart LR
 ```
 
 *Figure 1: A streaming import. Memory holds one batch and the counters, whatever the file's size.*
-
-- The design also makes a run restartable. Record the last row number in each committed batch. If the import dies at row 6.2 million, the next run skips to that point instead of starting again.
 
 ## Validate each row as it passes
 

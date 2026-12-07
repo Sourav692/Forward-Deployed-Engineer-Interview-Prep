@@ -17,12 +17,7 @@ tags: [maintenance, model upgrades, data quality, schema drift, runbooks]
 
 ## Start with the average that hid a format
 
-- Ravensworth Insurance triages about 3,000 claims a day with a hosted model that suggests a category for each claim; handlers fix wrong categories by hand.
-- When the vendor announced the retirement of the model version in 60 days, Yusuf, the forward deployed engineer, ran the evaluation set against the new version.
-- Correct categories rose from 91% to 93%, and the team switched the following week. Nine days later the largest broker complained.
-- Its claims arrive as scanned schedules with several columns, about 8% of daily volume, and on those correct categories had fallen from 90% to 61% because the new model read the columns in a different order.
-- About 630 claims had gone to the wrong team. The other formats had improved from about 91% to 96%, which lifted the average and hid the loss.
-- Call this **the average that hid a format**: an upgrade judged on one overall number, while one group of users pays for everyone else's gain.
+Ravensworth upgraded a model after average evaluation accuracy rose from 91% to 93%. A later production format regressed. Review important slices and downstream formats before switching.
 
 > **What you'll learn**
 >
@@ -34,7 +29,7 @@ tags: [maintenance, model upgrades, data quality, schema drift, runbooks]
 
 ## What changes underneath you
 
-- A system that nobody touches still changes, because the things it depends on change. Plan for each kind.
+Inventory dependencies, versions, owners and end-of-life dates. Keep a repeatable test set and a known-good revert target. Test changes to providers, policy data, runtime and input distribution even when application code is stable.
 
 | Change | How you hear about it | How you test it |
 | --- | --- | --- |
@@ -45,12 +40,6 @@ tags: [maintenance, model upgrades, data quality, schema drift, runbooks]
 | Customer process | Their change board, if you are on it | Review of SLIs and dashboards |
 
 *Table 1: Sources of change. The last two rarely announce themselves, so monitoring must catch them.*
-
-Some habits make this routine instead of a scramble:
-
-- **Pin versions.** Libraries through lockfiles, base images by digest, models by their full version name, never an alias that moves.
-- **Keep a register.** One list of every dependency, vendor API and model version, its owner and its end-of-support date. Subscribe the team's shared inbox to each vendor's notices.
-- **Upgrade on a schedule.** A monthly patch window for libraries and images, with security fixes applied sooner. Small regular upgrades are easier to test and roll back than a large one forced by a deadline.
 
 ## Upgrading a model without losing a format
 

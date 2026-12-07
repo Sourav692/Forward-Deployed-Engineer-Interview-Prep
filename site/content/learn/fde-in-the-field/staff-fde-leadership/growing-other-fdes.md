@@ -3,13 +3,7 @@
 
 ## Start with the release that waited for one person
 
-- Owen was the strongest senior FDE at Dunholme Systems, an AI platform company, and led the engineering on three deployments: Sedbergh Health, Wigton Ports and Ravenglass Insurance. Customers asked for him by name.
-- He reviewed every pull request on all three and made every design call, so his team of seven asked Owen whenever a question came up.
-- Review requests waited an average of three working days, and Owen answered messages late at night and at weekends.
-- In July he took two weeks of leave, and a Wigton Ports release stopped on a question about how many times to retry a failed call to the port's berth system.
-- Two engineers on the team knew enough to decide, and neither felt they were allowed to. The release waited six working days, and the port's operations manager asked Dunholme's account lead whether the team was understaffed.
-
-- Call this **the one-door team**: every decision passes through one person's door, so the team moves at the speed of that person's calendar.
+Owen made every design decision and reviewed every change on three deployments. Seven engineers waited for his judgement and review requests averaged three working days. Transfer decisions and standards so the team can move without a single reviewer.
 
 > **What you'll learn**
 >
@@ -20,18 +14,7 @@
 
 ## How a strong engineer becomes the bottleneck
 
-- Bottlenecks usually start with competence. Owen was right more often than others. People asked him first. Each answer saved a little time that day.
-- Over a year, the team stopped making decisions, and Owen stopped noticing that he made all of them.
-
-Watch for these signals:
-
-- **Work waits in one person's queue.** Reviews, design questions or customer replies sit until one name is free.
-- **People ask permission, not advice.** "Can I do X?" instead of "I plan to do X because Y. Any concerns?"
-- **One person is the only one who can explain a system** to the customer or to support.
-- **Hero hours.** The person works evenings to keep up, and the team treats that as normal.
-- **Absence stops delivery.** Leave, illness or a sales trip pauses a deployment.
-
-Figure 1 shows the shape of the problem and the shape of the fix.
+A bottleneck can start with a helpful expert. Identify the decisions people repeatedly escalate, write the review criteria, pair on examples, and delegate with clear boundaries. Measure time to decision and quality after delegation.
 
 ```mermaid
 flowchart LR

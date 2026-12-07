@@ -3,9 +3,7 @@
 
 ## Start with the best-efforts yes
 
-- Brackley Media, from [demos that tell the truth](/learn/fde-in-the-field/stakeholder-communication/demos-that-tell-the-truth), signed for a newsroom-wide release of its archive search assistant. To close the deal, your company's account executive had promised Brackley's head of news ten features by 1 September, the start of the autumn schedule, and nobody on the FDE team had sized them. Megan, the FDE lead, learned this at kickoff, three weeks of build time before the date, and said "We'll do our best." The team worked two weekends and shipped seven features on 1 September, most of them half-tested. The feature that holds back clips with unknown rights had a fault, the rights team asked for the release to be pulled, and within a fortnight producers had stopped using it.
-
-- Call this **the best-efforts yes**: accepting a date and a scope you have not sized, and paying for it in quality.
+Sales promised ten newsroom features by 1 September before FDEs sized them. At kickoff, turn the promise into options that keep the business deadline and expose which features or risks move.
 
 > **What you'll learn**
 >
@@ -15,15 +13,11 @@
 > - Reconcile two departments' acceptance criteria that cannot both be met.
 > - Escalate a priority conflict between senior people.
 
+**Related lessons.** [demos that tell the truth](/learn/fde-in-the-field/stakeholder-communication/demos-that-tell-the-truth).
+
 ## Date, scope and quality are one decision
 
-- Any plan fixes three things: when it ships, what it includes and how well it works. Fix two and the third is set.
-- A fixed date with fixed scope sets the quality, and quality falls without anyone choosing it, as at Brackley.
-
-- So negotiate on scope. Quality is the one you should not trade, because users meet its failures in production, where they cost most to fix and do most damage to trust.
-- The date often matters for a real reason, such as a season, a regulation or a board meeting. Scope is usually the most flexible, because a feature that misses one date can follow on the next.
-
-- Basecamp's Shape Up calls this **fixed time, variable scope**: set how much time the work deserves, then shape the scope to fit it. It suits FDE work, where the date usually comes from the customer's business.
+Put date, scope and acceptance quality in the same decision. Show a feasible first release, the cost of keeping all scope, and any dependencies that can move the date. Ask the accountable owner to choose.
 
 > **Key distinction:** Negotiating the estimate ("could you do it in fewer days?") changes nothing about the work. Negotiating the scope ("which of these must exist on the first day?") changes the work to fit the date.
 

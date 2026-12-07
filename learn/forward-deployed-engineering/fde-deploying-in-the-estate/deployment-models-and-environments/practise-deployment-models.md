@@ -17,10 +17,7 @@ tags: [practice, interview, deployment models, isolation, disconnected install, 
 
 ## How to use this practice
 
-- These questions ask you to produce something: a comparison, a matrix, a plan, a diagnosis or a calculation. Answer aloud as if at a whiteboard, writing the key items down. Then compare with the outline.
-- Where the work is a file, such as an image definition or a set of manifests, describe its contents line by line instead of writing it out.
-
-Every customer and figure below is fictional.
+Take each scenario from constraints to a hosting choice. Name provision, patching, data storage and on-call owners. For a manifest or image question, describe the fields and their checks, then compare with the outline.
 
 > **What you'll practise**
 >

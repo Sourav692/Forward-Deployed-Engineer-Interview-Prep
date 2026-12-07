@@ -3,11 +3,7 @@
 
 ## Start with the FDE who became the help desk
 
-- Tom, a forward deployed engineer, is four months into an engagement with Calder Insurance.
-- He fixed a broken report export in week two as a favour, and reset two passwords in week five because the IT queue was slow.
-- By month four, Calder's staff message him first for printer faults, laptop updates and spreadsheet formulas.
-- He is busy every day and liked by everyone, and the claims-triage system he was hired to deliver is six weeks late.
-- Call this **help-desk drift**: small favours that each look harmless, until the FDE has become free support and the outcome nobody else owns slips.
+Tom's early favours at Calder turned him into the help desk. The claims-triage project stalled while he handled password and printer requests. Route unrelated work to the right owner and protect time for the engagement outcome.
 
 > **What you'll learn**
 >
@@ -18,13 +14,7 @@
 
 ## Three kinds of request
 
-Owning the outcome means making sure every piece of work has an owner. It does not mean being that owner. Every request that reaches an FDE falls into one of three groups:
-
-- **Take it.** The work moves the agreed outcome and nobody else is better placed: the pipeline, the integration, the review queue.
-- **Route it.** The work matters, but someone else owns it: the customer's IT team, your company's support desk, the product team. Your job is to get it to them with enough detail that it gets done.
-- **Decline it.** The work is outside the engagement and would cost the outcome, or it is not yours to approve. Say no clearly and say who can say yes.
-
-Figure 1 shows the questions that sort a request.
+Sort requests into work you own, work you need to coordinate, and work that belongs elsewhere. For a blocked dependency, name the next owner and decision. Close the loop without taking over permanent responsibility.
 
 ```mermaid
 flowchart TD
@@ -38,9 +28,6 @@ flowchart TD
 ```
 
 *Figure 1: Sorting a request. Most help-desk drift happens at the first question, when a request that does not move the outcome gets taken anyway.*
-
-- At Calder, the report export in week two moved the outcome: claims staff needed it to test the triage flow. The password resets did not, and the IT team owned them.
-- Tom should have routed them, with the ticket numbers, and told the sponsor the IT queue was slowing the project.
 
 > **Pitfall:** Saying yes to small favours feels like good service. Each one teaches the customer that the FDE is the fastest route for anything, and the next request is bigger.
 

@@ -17,14 +17,7 @@ tags: [platform, product feedback, investment proposal, influence, field evidenc
 
 ## Start with the seventh rebuild
 
-- Dunholme Systems, an AI platform company, sells an assistant that answers staff questions from a customer's own documents.
-- The assistant must show each user only the documents they may open in the source system, and the platform did not do this, so each FDE team built its own job to copy permissions from the customer's document store.
-- By spring, six deployments had built that job, each slightly differently. Carys, the FDE lead at Ravenglass Insurance, the seventh deployment, copied the job from an earlier deployment under deadline pressure.
-- The copy did not handle groups nested inside other groups, and for three days claims handlers could see notes from a restricted fraud investigation.
-- Every FDE lead had raised the gap in their retrospective, so the product team had heard about it many times, as seven separate complaints.
-- Its roadmap that year was new connectors and a voice interface, both tied to sales commitments.
-
-- Call this **the seventh rebuild**: a gap the field patches again and again, because each patch is cheaper than the argument for fixing it once.
+Six deployments independently copied document permissions into their assistants. Another implementation would add cost and another security variant. Use evidence from the six builds to propose a shared capability and define its owner.
 
 > **What you'll learn**
 >
@@ -35,9 +28,7 @@ tags: [platform, product feedback, investment proposal, influence, field evidenc
 
 ## Spotting a repeated gap
 
-- One customer asking for something is a request. The same workaround built in several deployments is a platform gap. The difference is evidence, and the field produces it only if someone writes it down.
-
-- Keep a **field gap log**: one row each time a deployment works around something the platform does not do. Each row records the deployment, the gap, the workaround, the engineer-weeks spent and any incident it caused.
+Count how often the gap appears, what it costs and which risks vary across workarounds. Show a reusable contract and estimate migration. Compare the platform investment with continued per-customer delivery.
 
 | Deployment | Workaround | Engineer-weeks | Incidents |
 |---|---|---|---|
@@ -46,11 +37,6 @@ tags: [platform, product feedback, investment proposal, influence, field evidenc
 | Ravenglass Insurance | Copied sync job, missed nested groups | 4 | One exposure, three days |
 
 *Table 1: Three of seven rows for the permission gap. Across all seven deployments the workaround cost 28 engineer-weeks.*
-
-- Google's SRE book calls repetitive, manual, automatable work **toil**, and warns that toil expands to fill the time available unless it is capped.
-- A workaround rebuilt in each deployment is toil at the level of the whole FDE practice.
-
-- At Dunholme, the staff FDE set a simple trigger: when three deployments log the same gap, it gets costed and reviewed. The permission gap passed that trigger long before Ravenglass.
 
 ## Costing the gap
 

@@ -17,10 +17,7 @@ tags: [practice, interview, releases, migrations, recovery, AI system design]
 
 ## How to use this practice
 
-- These questions put you in a customer's estate on release day, mid-migration or after something has broken.
-- Answer aloud as if the customer's change board is listening: name the first thing you would check or decide, and why. Then compare with the outline.
-
-Every customer and figure below is fictional.
+State the artefact or data state, the decision you must make and the evidence that authorises it. Use abort and rollback conditions and name the owner. Compare your answer with the original outline and follow-up.
 
 > **What you'll practise**
 >

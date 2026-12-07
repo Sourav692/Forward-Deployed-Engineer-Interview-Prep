@@ -3,19 +3,15 @@
 
 ## How to use this practice
 
-Decomposition rounds give you a vague problem and watch how you break it down. Interviewers listen for the order of your questions more than for a clever design. Each question below takes ten minutes:
-
-1. Spend two minutes writing the questions you would ask.
-2. Spend six minutes talking through the breakdown aloud.
-3. Spend two minutes comparing with the outline.
-
-The moves come from [judgement under uncertainty](/learn/fde-in-the-field/fde-role-and-boundaries/judgement-under-uncertainty). For full decomposition cases scored on six outputs, use [practise decomposition interview cases](/learn/forward-deployed/customer-discovery/practise-decomposition-interview-cases). Every customer below is a composite, not a real customer.
+Use ten minutes per case. Write clarification questions for two minutes, talk through your decomposition for six, and spend two comparing against the outline. Check that you identified the user, decision, constraints, evidence and a bounded first step before naming a design.
 
 > **What you'll practise**
 >
 > - Turning an unfamiliar problem into questions you can answer this week.
 > - Choosing the smallest slice that would change someone's decision.
 > - Talking through an end-to-end approach in a fixed order.
+
+**Related lessons.** [practise decomposition interview cases](/learn/forward-deployed/customer-discovery/practise-decomposition-interview-cases).
 
 ## The breakdown in one picture
 

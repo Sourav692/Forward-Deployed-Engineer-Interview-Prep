@@ -17,14 +17,7 @@ tags: [staff engineer, architecture standards, exceptions, architecture review, 
 
 ## Start with the fix that stayed at one customer
 
-- Dunholme Systems, an AI platform company, had nine customer deployments live, each built by a different FDE team.
-- In March, Imran, the FDE lead at Sedbergh Health, a hospital group, found a service account key stored in a plain configuration file.
-- He moved it into the hospital's secrets vault, added a rotation job and closed the ticket. Nobody asked where the pattern came from: an internal starter repository that five of the other eight deployments had copied.
-- In September, a support engineer at Wigton Ports, a port operator, attached that configuration file to a ticket in a shared tracker.
-- The key was valid and had write access to the port's scheduling data, and the incident took two weeks to close and a letter to the port's board.
-- Every team had done good work inside its own engagement, and the fix stayed at the customer where it was found.
-
-- Call this **the fix that stayed home**: a problem solved once and left unsolved everywhere else, because nobody's job covered the gap between deployments.
+Imran fixed a service-account secret at one hospital. The same pattern had come from the company starter repository, so other deployments could repeat it. Correct the source pattern, identify owners and track migration across engagements.
 
 > **What you'll learn**
 >
@@ -35,11 +28,7 @@ tags: [staff engineer, architecture standards, exceptions, architecture review, 
 
 ## What changes at staff level
 
-- A senior FDE owns one engagement and its outcome. A staff FDE owns problems that span engagements: the patterns every team copies, the risks every deployment shares and the people who will lead the next engagements.
-- The work moves from building one system well to making many systems better without building them yourself.
-
-- Will Larson describes four common shapes of staff-plus roles: the tech lead who guides one team, the architect who owns direction in an area, the solver who goes from hotspot to hotspot, and the right hand who extends an executive's reach.
-- A staff FDE is often a blend of architect and solver. You set direction for how deployments are built, and you go where the field is struggling.
+Senior scope can mean delivering one difficult engagement. Staff scope includes risks and capabilities that span teams. Show the standard, tool or coaching mechanism others adopted and the outcome that improved without your direct involvement.
 
 | Dimension | Senior FDE | Staff FDE |
 |---|---|---|
@@ -55,25 +44,7 @@ tags: [staff engineer, architecture standards, exceptions, architecture review, 
 
 ## Standards that travel
 
-- A **standard** is a short written rule that every deployment follows unless it holds a recorded exception. Too few standards and each team relearns the same lessons at a customer's expense.
-- Too many and FDE teams cannot adapt to estates that differ, which is the reason the role exists.
-
-Standardise a decision when it meets at least one of these tests:
-
-- **A mistake is expensive or hard to undo**, such as how secrets are stored or how customer data leaves the estate.
-- **Other teams depend on it**, such as the log format your support desk reads or the upgrade path product ships.
-- **It has already gone wrong twice** in different deployments.
-
-Leave a decision local when the customer's estate drives it, such as which ticketing tool to integrate or which cloud region to use.
-
-At Dunholme, the staff FDE proposed four standards after the Wigton incident:
-
-1. **S1:** secrets live in the customer's vault, never in configuration files or code.
-2. **S2:** every model call is logged with a request ID and kept for the customer's retention period.
-3. **S3:** an evaluation set runs before every release, and the result is kept with the release notes.
-4. **S4:** customer-specific behaviour sits behind configuration or an extension point, never in a fork of the product.
-
-Each standard states the rule, why it exists and how to check it. Write the reason down, because a team that understands the reason can spot when an exception is fair.
+Set a standard where mistakes are expensive, teams repeat the same choice or a shared interface needs consistency. Publish the rule, owner and evidence check. Record justified exceptions with an expiry and follow up on adoption.
 
 ## Exceptions with a reason
 

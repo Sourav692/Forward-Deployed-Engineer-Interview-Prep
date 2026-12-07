@@ -3,11 +3,7 @@
 
 ## Start with the day that counted twice
 
-- Kilbride Energy, the supplier from the first lesson, moved its meter files to a new storage location, and for 90 days the provider kept writing to the old one.
-- The daily batch read the new location, loaded nothing for those days and raised no alarm.
-- The files were safe, so Joel, the forward deployed engineer, wrote a backfill that read every file from the start of the gap to the latest and inserted the readings, and started it on a Tuesday afternoon. It ran into Wednesday's 06:00 daily load and both read Tuesday's file, so Tuesday counted twice. It took most of the warehouse's capacity, so the daily load finished five hours late and the billing assistant showed stale data all morning.
-- And for three of the 90 days the provider had later sent corrected files, which the backfill ignored in favour of the originals.
-- Call this **the backfill that fought the daily load**: two jobs writing the same tables with no agreed boundary.
+Kilbride missed 90 days after a source moved. A backfill that overlapped the daily load duplicated readings. Make the historical cut explicit and reconcile the partitions shared with live ingestion.
 
 > **What you'll learn**
 >
@@ -18,12 +14,7 @@
 
 ## Draw the boundary first
 
-- A **backfill** loads historical data that the normal pipeline missed or never had. Running one while the daily load continues is safe only if each day has exactly one owner.
-
-- Pick a **cutover date** and write it down. Kilbride chose 12 March. The daily load owns 12 March and every day after it. The backfill owns the 90 days before it, 12 December to 11 March.
-- Neither touches the other's days. They can never write the same partition.
-
-Figure 1 shows the split.
+Choose a cutover watermark or range boundary. Let the live pipeline own new data, assign past partitions to the backfill and decide who can write any overlap. Rerun a partition safely and reconcile counts and totals by date.
 
 ```mermaid
 flowchart LR
@@ -39,11 +30,6 @@ flowchart LR
 ```
 
 *Figure 1: One owner per day. A run table records which job owns each day and whether it is done.*
-
-- Count the days. 12 December to 11 March is 20 days in December, 31 in January, 28 in February and 11 in March: 90 in a non-leap year.
-- Ending on 10 March would have left a one-day gap. An off-by-one error at the boundary doubles or skips a day. Write both ends down and check the count.
-
-- A **run table** with one row per day, its owner, its last run ID and its status makes the boundary visible. Either job refuses to write a day it does not own.
 
 ## Write so any day can be rerun
 

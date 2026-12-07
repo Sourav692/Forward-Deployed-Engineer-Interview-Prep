@@ -3,10 +3,7 @@
 
 ## Start with facts baked into weights
 
-- Oakham Legal, a law firm, wanted a tool that answers associates' questions from its employment practice notes, current and in the firm's own voice.
-- Noor, the forward deployed engineer, fine-tuned a model on 3,000 past advice notes, and the partners liked the tone at once.
-- In January the firm revised its notice-period guidance, and the tool kept giving the old answer, confidently, in house style, citing nothing that associates could check. Updating it meant new examples and a new training run.
-- Call this **facts baked into weights**: knowledge put into the model's parameters, where nobody can update or check it between training runs.
+Oakham tuned a model on old advice notes. The voice matched, but the model kept giving superseded notice-period advice. Separate changing facts from stable behaviour and judge each on its own examples.
 
 > **What you'll learn**
 >
@@ -17,8 +14,7 @@
 
 ## Read the failures before choosing
 
-- Each technique fixes a different cause of failure.
-- So the first step is a small evaluation set, about 100 to 200 real questions with accepted answers, and an honest look at why the current attempt fails on each one.
+Label failures on about 100–200 real cases. Use prompting for instructions or format, retrieval for current evidence and fine-tuning when repeated task behaviour needs to change and you have training and held-out data. Re-run the same evaluation after each change.
 
 | What you see | Likely cause | Technique that addresses it |
 | --- | --- | --- |
@@ -28,8 +24,6 @@
 | Right facts in the prompt, wrong conclusion | The task needs more reasoning | A stronger model, or the task broken into steps |
 
 *Table 1: Failure causes and the technique that addresses each. Most failure sets mix several causes. Count them.*
-
-- At Oakham, the team relabelled 200 failed answers. Most were out-of-date facts. A handful were style. Count by cause, and fix the largest group first.
 
 ## Prompting first, as a template
 

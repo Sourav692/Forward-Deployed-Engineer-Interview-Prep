@@ -3,11 +3,7 @@
 
 ## Start with the default-config blind spot
 
-- Islay Bank runs a statement-export product that a software vendor installs at several banks. Each night the export writes 210,000 account balances for the bank's reconciliation system.
-- One October morning reconciliation flagged 37 accounts with impossible balances, and the next night 41 different ones.
-- The vendor's support team ran the export on their test environment with the product's default settings, saw every row come out right and closed the ticket as "cannot reproduce".
-- Nadia, the vendor's forward deployed engineer for Islay, asked for the bank's configuration file instead. It differed from the default in 14 settings, and two of them, set years earlier for an old mainframe reader, turned quoting off and changed the separator to a comma.
-- Every broken row had an account name containing a comma. Call this **the default-config blind spot**: testing the product as you ship it, when the customer runs it as they configured it.
+Islay's nightly exports failed on different accounts. The vendor's default configuration could not reproduce the issue. Capture the affected settings, runtime, data shape and version before drawing conclusions.
 
 > **What you'll learn**
 >
@@ -18,10 +14,7 @@
 
 ## Reproduce before you reason
 
-- Theories are cheap, and without a reproduction you cannot tell which one is right. A reproduction is the first piece of evidence that you are looking at the same failure as the customer.
-- Until you have one, every fix is a guess.
-
-A failure depends on four inputs. Capture all four before trying anything:
+Find the smallest repeatable failure that preserves the symptom. Compare a healthy run with a failing one and control inputs while isolating the difference. Add a regression test before deploying the smallest fix.
 
 | Input | What to capture | Islay example |
 | --- | --- | --- |
@@ -31,10 +24,6 @@ A failure depends on four inputs. Capture all four before trying anything:
 | Environment | Operating system, time zone, locale, database version | No relevant difference |
 
 *Table 1: The four inputs behind a failure. Support had matched the version and environment, and missed the other two.*
-
-- Sensitive data needs care. A bank cannot send real account records to a vendor.
-- Ask the customer to run a small script in their environment that copies one failing record with names and numbers replaced, keeping the characters that matter, such as the comma.
-- Check that the anonymised record still fails before you use it.
 
 ## Isolate by halving
 

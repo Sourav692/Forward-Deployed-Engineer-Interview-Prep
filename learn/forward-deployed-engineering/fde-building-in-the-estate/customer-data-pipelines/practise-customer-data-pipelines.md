@@ -17,15 +17,15 @@ tags: [practice, interview, data pipelines, incremental loads, entity resolution
 
 ## How to use this practice
 
-- These questions ask you to design part of a pipeline from a short brief. Answer aloud as if at a whiteboard, sketch the tables or the flow, and work through the numbers. Then compare with the outline. The backfill question sits in the [backfills while live](backfills-while-live.md) lesson's Interview angle.
-
-Every customer and figure below is fictional.
+Draw the source, target and checkpoint before naming a tool. State the key, how deletes and late data arrive and how a retry remains safe. Work out volumes and recovery limits, then compare with the outline.
 
 > **What you'll practise**
 >
 > - Designing an incremental read that survives tied timestamps.
 > - Deciding a match when the evidence conflicts.
 > - Keeping daily totals right when late data arrives twice.
+
+**Related lessons.** [backfills while live](backfills-while-live.md).
 
 ## Incremental loads
 

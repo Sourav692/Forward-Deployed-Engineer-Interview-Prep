@@ -17,12 +17,7 @@ tags: [testing, contract tests, fixtures, mocks, failure injection, test data]
 
 ## Start with the green mock
 
-- Rydal Water, a water company, reads 210,000 smart meters through a vendor's platform.
-- Sana, the forward deployed engineer, built an import that pulls daily readings and texts any home whose use jumps far above its normal pattern, and wrote 340 tests for it, all green.
-- Most called a mock of the vendor's API written from the vendor's documentation in March.
-- In September, the vendor rolled out a meter model that reported litres instead of cubic metres, with a new `unit` field to say so.
-- The mock had no `unit` field, the import read 1,240 litres as 1,240 cubic metres, and overnight 3,100 households were warned of a major leak.
-- The tests had checked the code against a picture of the vendor that had stopped being true. Call this **the green mock**.
+Rydal's 340 tests stayed green because they mostly used an API mock based on older documentation. A new meter format broke real imports. Test representative source fixtures and contracts as well as isolated code.
 
 > **What you'll learn**
 >
@@ -34,7 +29,7 @@ tags: [testing, contract tests, fixtures, mocks, failure injection, test data]
 
 ## Four kinds of test, four kinds of failure
 
-- Each kind of test answers a different question. A good plan uses each where it is cheapest to catch a given failure.
+Use unit tests for logic, contract tests for provider assumptions, integration tests for the real boundary and end-to-end tests for a small set of customer workflows. Allocate the expensive tests to failures the cheaper tests cannot see.
 
 | Test | Checks | Catches | Cost | Rydal example |
 | --- | --- | --- | --- | --- |
@@ -44,11 +39,6 @@ tags: [testing, contract tests, fixtures, mocks, failure injection, test data]
 | End-to-end | A whole user journey through deployed parts | Wiring, configuration and the paths people take | Minutes each, often flaky | A reading arrives, a leak is flagged, a handler sees it on screen |
 
 *Table 1: Four kinds of test and the failures each is cheapest at catching.*
-
-- The usual shape is many unit tests, fewer integration and contract tests, and a handful of end-to-end tests for the journeys that matter most. Martin Fowler's site describes this as the test pyramid.
-- The shape is a guide, not a target: in integration-heavy FDE work, contract and integration tests often catch more real failures than extra unit tests do.
-
-- Figure 1 shows where each kind of test sits in Rydal's import.
 
 ```mermaid
 flowchart LR

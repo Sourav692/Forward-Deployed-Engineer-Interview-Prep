@@ -3,9 +3,7 @@
 
 ## Start with one error for three faults
 
-- Dalby Freight, a logistics firm, asked for a route-planning service inside its own data centre, calling Dalby's order system at `erp.dalby.internal` and a hosted model API on the internet.
-- On install day every call logged one line: "connection failed". Tomas, the forward deployed engineer, tested both calls from his laptop over the VPN, and both worked. It took him two days, with Mei from Dalby's network team, to find three faults in three layers: the container platform's DNS did not forward `dalby.internal` names, calls to the model API ignored Dalby's proxy and were dropped at the firewall, and once the proxy was set, its TLS inspection presented a certificate the container did not trust.
-- The code reported all three the same way. Call this **the flattened error**: a failure message that hides which layer broke.
+Dalby's laptop could reach both dependencies, but the service in the data centre logged only “connection failed”. Test from the failing workload's network and identity, and isolate the first boundary with different behaviour.
 
 > **What you'll learn**
 >
@@ -16,7 +14,7 @@
 
 ## Four layers, four kinds of failure
 
-- Every HTTPS call crosses four steps in order. A failure at one layer stops the call before the next starts. The first layer that fails tells you where to look.
+Check name resolution, connection and routing, TLS, then the HTTP response and authorisation. Record the exact failing hop and the evidence. Repeat from the workload environment instead of assuming a VPN laptop has the same route and trust settings.
 
 | Layer | What it does | How a failure shows | A quick check |
 | --- | --- | --- | --- |
@@ -27,13 +25,6 @@
 
 *Table 1: The four layers of an HTTPS call, what their failures look like and a command to test each one.*
 
-- Tell the two TCP failures apart. **Refused** arrives at once: a host answered, but nothing listens on that port. **Timed out** takes seconds: a firewall dropped the packets or no route exists.
-- Refused points at the server. A timeout points at the path.
-
-- Run every check from where the code runs. Your laptop on the VPN has a different resolver, routes and trust store. During a live incident, [isolate the failing boundary](/learn/forward-deployed/debugging-customer-environment/isolate-the-failing-boundary) walks the same path to find which hop broke.
-
-- The walkthrough traces one of Tomas's calls, from the container to Dalby's order system.
-
 <div class="walkthrough learning-widget" id="request-walkthrough">
 <p class="widget-intro">Trace one call from the route-planning container to the order system. Each step shows the check, what failure looks like and what Dalby's network did.</p>
 <div class="step-controls" hidden role="group" aria-label="Request layers"><button type="button" data-step="0" aria-pressed="false" aria-controls="req-step-0">1. DNS</button><button type="button" data-step="1" aria-pressed="false" aria-controls="req-step-1">2. TCP</button><button type="button" data-step="2" aria-pressed="false" aria-controls="req-step-2">3. TLS</button><button type="button" data-step="3" aria-pressed="false" aria-controls="req-step-3">4. HTTP</button></div>
@@ -41,7 +32,7 @@
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
 
-- The walkthrough is a scripted illustration. The lasting fix was in the code: log which layer failed, with the address and the error, so the next fault takes minutes instead of days.
+**Related lessons.** [isolate the failing boundary](/learn/forward-deployed/debugging-customer-environment/isolate-the-failing-boundary).
 
 ## When the hostname fails and the IP works
 

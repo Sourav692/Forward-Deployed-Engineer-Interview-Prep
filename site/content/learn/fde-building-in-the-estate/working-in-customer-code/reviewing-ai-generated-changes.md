@@ -3,11 +3,7 @@
 
 ## Start with the plausible patch
 
-- Islay Bank sends a payments file to its clearing provider every afternoon, and the upload sometimes failed on network blips. Callum, the forward deployed engineer, asked an AI coding assistant to add retries.
-- The patch looked tidy: a retry library, a retry loop, every test passing. Three things in it went unread. A handler caught every exception, logged it at debug level and returned nothing.
-- The default timeout dropped from 30 seconds to 5. A status field was renamed from `batchId` to `batch_id`, and the dashboard that read it had shown blanks since the release.
-- Two weeks later the bank's client certificate expired, the handler swallowed the authentication error, the job reported success, and 312 supplier payments missed that day's clearing.
-- Call this **the plausible patch**: a change that reads fluently, passes its tests and hides what it changed.
+An AI-written retry patch passed tests but caught every exception and silently returned. Review the failure contract and effect of each retry, in addition to the successful path.
 
 > **What you'll learn**
 >
@@ -18,17 +14,7 @@
 
 ## Review it as a stranger's code
 
-- An assistant writes code that looks like the code around it. That fluency makes review harder, because nothing looks out of place.
-- Treat the patch as if an unknown contributor sent it, and remember that you, not the tool, are accountable for what you merge into a customer's system.
-
-Habits that help:
-
-- **Ask for small diffs.** One concern per change. A retry change should not also rename fields.
-- **Read every line,** including tests and configuration. Assistants often edit more than you asked for.
-- **Check the intent against the diff.** Write one sentence for what the change should do, then list everything the diff does beyond it.
-- **Distrust passing tests.** Ask what the tests mock. Islay's tests replaced the upload with a fake that always succeeded. No test ever reached the failure path.
-
-Google's engineering practices list what a reviewer looks for: design, behaviour, complexity, tests, naming and comments. All of it applies, with more weight on behaviour, because that is where fluent code hides surprises. The walkthrough reviews Callum's patch in four passes.
+Treat generated code as an unfamiliar contribution. Trace inputs, state changes and error paths, then verify the APIs and assumptions. Add tests for timeouts, permanent errors, duplication, and what the caller sees when attempts run out.
 
 <div class="walkthrough learning-widget" id="review-walkthrough">
 <p class="widget-intro">Review the retry patch for Islay's payment upload in four passes. Each pass shows what to look for and what it finds.</p>
@@ -36,8 +22,6 @@ Google's engineering practices list what a reviewer looks for: design, behaviour
 <div class="step-panels"><section id="review-step-0" class="step-panel" aria-labelledby="review-heading-0"><h4 id="review-heading-0">1. Compare intent with the diff</h4><dl><dt>Look for</dt><dd>Everything the diff does beyond "retry the upload on network errors".</dd><dt>Finds</dt><dd>A new library, a changed timeout, a renamed status field and a broad error handler.</dd><dt>Action</dt><dd>Ask for the rename and the timeout change to come out, or be justified separately.</dd></dl></section><section id="review-step-1" class="step-panel" aria-labelledby="review-heading-1"><h4 id="review-heading-1">2. Follow every error path</h4><dl><dt>Look for</dt><dd>Handlers that catch everything, return defaults or log quietly.</dd><dt>Finds</dt><dd>All exceptions caught, logged at debug and turned into a normal return. Authentication errors are retried as if they were network blips.</dd><dt>Action</dt><dd>Retry only network errors and timeouts. Let every other error fail the job loudly.</dd></dl></section><section id="review-step-2" class="step-panel" aria-labelledby="review-heading-2"><h4 id="review-heading-2">3. Question the new dependency</h4><dl><dt>Look for</dt><dd>Need, maintenance, licence, advisories and the bank's approved list.</dd><dt>Finds</dt><dd>One maintainer, last release 19 months ago, not on the approved list. The bank's HTTP client already supports retries.</dd><dt>Action</dt><dd>Drop the library and configure retries in the existing client.</dd></dl></section><section id="review-step-3" class="step-panel" aria-labelledby="review-heading-3"><h4 id="review-heading-3">4. Check interfaces and defaults</h4><dl><dt>Look for</dt><dd>Changed defaults, field names, error types and output formats.</dd><dt>Finds</dt><dd>The timeout fell from 30 to 5 seconds, too short for a large file. The renamed field breaks the dashboard.</dd><dt>Action</dt><dd>Restore both. Search for every reader of the status output before any future rename.</dd></dl></section></div>
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
-
-- The walkthrough is a scripted illustration. Each pass looks for one kind of problem, which is easier than hunting for all of them in one read.
 
 ## Swallowed exceptions
 

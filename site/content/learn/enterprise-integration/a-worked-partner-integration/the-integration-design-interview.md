@@ -3,12 +3,7 @@
 
 ## Start with the diagram with no owner
 
-- Aled, a candidate for a forward deployed role, was given a one-line prompt: "A retailer wants its stock levels on an online marketplace.
-- Design it." Within three minutes he had drawn a message queue, a stream processor, a cache and a sync service, with arrows in both directions.
-- Then the interviewer asked which system owned the number being sent, and Aled did not know.
-- Everything he drew was reasonable, and none of it could be judged without an owner, the only question that decides whether the marketplace oversells. Call this **the diagram with no owner**.
-
-- This lesson replays the round properly, using Stanway Outdoor from [designing a retailer marketplace integration](/learn/enterprise-integration/a-worked-partner-integration/designing-a-retailer-marketplace-integration). The order of the answer matters as much as its content. The general shape of a design round is in [the twelve-part design framework](/learn/ai-systems-design/design-framework/the-twelve-part-design-framework); an integration round compresses it around ownership and one flow.
+Aled drew bidirectional sync before identifying which system owned the stock number sent to shoppers. Start with the business flow and authority, then trace one update before adding throughput and failure handling.
 
 > **What you'll learn**
 >
@@ -18,16 +13,11 @@
 > - Which scale, security and observability points to add, and when.
 > - How to close on the main trade-off in one sentence.
 
+**Related lessons.** [the twelve-part design framework](/learn/ai-systems-design/design-framework/the-twelve-part-design-framework).
+
 ## Minutes 0 to 5: owners and numbers
 
-Ask before you draw. Each answer narrows the design.
-
-- **Which systems hold a stock figure, and which owns the one buyers should see?** At Stanway, order management (OMS) owns available-to-sell: warehouse on-hand minus open allocations. The ERP (enterprise resource planning) system holds a nightly finance copy.
-- **How many items and how fast do they change?** 12,000 listed SKUs (stock keeping units). Normal load is about 4 stock changes a second. A sale peak reaches 40.
-- **What does the marketplace allow?** 20 API calls a second, and a bulk stock call that takes up to 500 SKUs.
-- **How fresh, and what does an oversell cost?** A target of 60 seconds. Each oversell is a cancellation, and the marketplace suspends listings with too many.
-
-Say the result aloud: "OMS owns available-to-sell, flowing one way to the marketplace, within a minute." That sentence is the spine of everything after it.
+Ask which stock number buyers need, who owns it, how stale it can be and what an oversell costs. Name peak traffic and upstream limits. Confirm how you will judge correctness before you draw boxes.
 
 ## Minutes 5 to 15: one core flow
 

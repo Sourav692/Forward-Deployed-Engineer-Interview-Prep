@@ -3,11 +3,7 @@
 
 ## Start with the month-end ceiling
 
-- Alston Telecom, a fictional mobile operator, ran a billing-reconciliation service on two of its own Linux servers.
-- Priya, the vendor's forward deployed engineer, had installed it as a systemd service under a dedicated user, `recon`, and for three weeks it handled the daily call-record files.
-- On the last day of the month the monthly run opened 1,600 batch files in parallel, plus its database and network connections, and within minutes the log filled with "Too many open files".
-- Priya ran `ulimit -n` in her own shell, saw 65,536 and ruled the limit out.
-- Her shell and the service were different processes: the service ran with a limit of 1,024 open files, which the daily run never came near. Call this **the invisible ceiling**.
+Alston's reconciliation service worked daily until month-end opened 1,600 files plus database and network connections. Check limits on the running service and cap simultaneous work.
 
 > **What you'll learn**
 >
@@ -18,10 +14,7 @@
 
 ## Processes and the user they run as
 
-- A **process** is a running program. Each has a process ID (PID), a parent, a user and group it runs as, and its own limits and open files.
-- On customer servers your service usually runs under **systemd**, the service manager, as a dedicated non-root user.
-
-The commands that answer "what is running and as whom" are few:
+Check the process identity, service manager settings, open descriptors, memory and CPU limits. Test from the running user's context. A shell on the same machine can have different permissions and limits.
 
 | Question | Command | What to read |
 | --- | --- | --- |
@@ -32,8 +25,6 @@ The commands that answer "what is running and as whom" are few:
 | Which user and groups is that? | `id recon` | User ID, group IDs |
 
 *Table 1: Commands for the first five minutes on a customer's Linux server.*
-
-- Every answer is about one process. That is the lesson Priya learned: run the checks against the PID that failed, not against your login shell.
 
 ## File permissions along the whole path
 

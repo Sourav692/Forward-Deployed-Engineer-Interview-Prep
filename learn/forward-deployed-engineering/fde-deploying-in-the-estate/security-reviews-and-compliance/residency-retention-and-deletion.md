@@ -17,12 +17,7 @@ tags: [data residency, retention, deletion, backups, logging, compliance]
 
 ## Start with the copies the deletion forgot
 
-- Thirlby Legal, a law firm, used a document assistant to search and summarise its matter files.
-- Its contract said matter data stays in the United Kingdom, and that every copy of a matter is gone within 30 days of Thirlby instructing deletion.
-- When a client withdrew, Dafydd, the forward deployed engineer, deleted the matter's rows and files from the primary database and object store on day 2 and confirmed by email.
-- On day 20, Thirlby's information security team checked. The search index still returned snippets from the matter. Nightly backups, kept for 35 days, held full copies and were replicated to another country for disaster recovery.
-- Application logs, shipped to a log service hosted abroad, held request bodies with matter text for 90 days. A support engineer's export of the matter sat on a closed ticket.
-- Each copy had a sensible reason to exist, and nobody had listed them. Call this **the copies the deletion forgot**: data removed from where the team looks, and left everywhere it had flowed.
+Thirlby promised UK residency and deletion within 30 days. Removing primary rows and files on day two left derived copies to account for. Inventory every copy before making a deletion promise.
 
 > **What you'll learn**
 >
@@ -33,7 +28,7 @@ tags: [data residency, retention, deletion, backups, logging, compliance]
 
 ## Three rules, each a control
 
-- A rule in a contract is a promise. It becomes a control when something enforces it and something shows it was enforced.
+Map residency, retention and deletion to an enforcement mechanism, owner and audit signal. Include caches, indexes, backups, logs and processors. Define exceptions and what happens when a backup is restored.
 
 | Rule | Mechanism that enforces it | Evidence |
 | --- | --- | --- |
@@ -43,12 +38,9 @@ tags: [data residency, retention, deletion, backups, logging, compliance]
 
 *Table 1: Residency, retention and deletion as controls.*
 
-- Retention has two edges. A maximum limits risk and meets privacy rules. A minimum meets legal and regulatory duties, such as keeping records for a set number of years.
-- A **legal hold** pauses deletion for data relevant to a dispute, and it overrides a deletion request. Check for one before deleting anything.
-
 ## Build an inventory of every copy
 
-- You cannot control copies you have not listed. Start from the threat model's data flow and ask, for each element, whether it stores customer data, where and for how long.
+List primary rows and files, derived copies such as indexes and summaries, and operational copies such as logs, exports and backups. For each, record location, end-of-life, deletion mechanism and evidence. Prevent a restore from reintroducing a deletion.
 
 ```mermaid
 flowchart LR
@@ -67,12 +59,6 @@ flowchart LR
 ```
 
 *Figure 1: Thirlby's data before the fix. Four flows carry matter data outside the agreed region or outside any retention rule.*
-
-Copies fall into three groups:
-
-- **Primary copies.** Database rows and stored files. Teams always find these.
-- **Derived copies.** Search indexes, embeddings, caches, summaries, analytics tables and fine-tuning sets. They hold the content in another form, and deleting the source does not touch them.
-- **Operational copies.** Logs, traces, error reports, backups, replicas, queue dead-letter stores, support exports and data in a third party's systems, such as a model provider's request logs.
 
 | Copy | Location | Kept for | How it is deleted |
 | --- | --- | --- | --- |

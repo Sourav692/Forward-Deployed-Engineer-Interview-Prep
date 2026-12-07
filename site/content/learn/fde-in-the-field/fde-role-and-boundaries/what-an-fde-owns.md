@@ -3,10 +3,7 @@
 
 ## Start with a project that shipped and changed nothing
 
-- Dana, a forward deployed engineer, joins Harlow Freight, a customs broker that files about 4,000 import declarations a month, each one read from a commercial invoice, given a tariff code and keyed into a government portal.
-- A vendor team has already built an extraction tool in six weeks, and it passed every acceptance test in the statement of work.
-- Three months on, the brokers still key most declarations by hand: the tool's output lands in a shared folder they never open, the tariff codes need a second check anyway, and nobody asked how the brokers' day runs.
-- The contract was delivered in full and the customer's problem is untouched. Call this the **delivered-but-unused** failure: everyone did their job, and nobody owned the result.
+Harlow's extraction tool passed acceptance tests while customs brokers still keyed most declarations by hand. Dana's work starts by finding the workflow gap and ends when the customer can use the system to achieve the agreed outcome.
 
 > **What you'll learn**
 >
@@ -17,19 +14,11 @@
 
 ## The one-sentence definition
 
-- A **forward deployed engineer (FDE)** is an engineer who works inside a customer's environment and owns getting a working system into use there, measured by the customer's outcome.
-
-Three words in that sentence carry the weight:
-
-- **Inside.** The FDE works where the problem lives: the customer's data, systems, security rules and people. Much of the job is learning an estate nobody documented.
-- **Owns.** The FDE is accountable end to end, from the vague first request to a system someone else can run. When a step falls between teams, the FDE picks it up or gets it owned.
-- **Outcome.** Success is a change in the customer's numbers, such as hours saved or errors avoided, not a feature list or a closed ticket.
-
-An **output** is what you built. An **outcome** is what changed because of it. The Harlow tool was a good output with no outcome.
+An FDE builds with the customer and owns moving a working system into real use. Define the outcome, prove a narrow release, integrate it into daily work and hand it to named owners. Measure the workflow change as well as the deployment.
 
 ## Who owns what around the customer
 
-- Customers meet several technical roles. Each one is real and useful. They differ in what they are accountable for, and that difference shows up in what each does when something goes wrong. Table 1 compares them.
+Compare roles by the outcome they own: pre-sales proof, implementation, product capability, platform design or ongoing support. Skills overlap. Assign the relevant decision and escalation to one person at each boundary.
 
 | Role | Accountable for | Typical horizon | Writes production code? | Done when |
 | --- | --- | --- | --- | --- |
@@ -40,16 +29,6 @@ An **output** is what you built. An **outcome** is what changed because of it. T
 | **Forward deployed engineer** | **The customer's outcome from a working system** | **The engagement, then the handover** | **Yes, in and around the customer's systems** | **The customer's metric moves and someone can run it** |
 
 *Table 1: Roles near the customer, compared by accountability. Titles vary by company, so compare duties rather than names.*
-
-- The rows overlap in skills. An FDE demos like a solutions engineer, designs like an architect and writes code like a product engineer. The last column is where they part.
-- Only the FDE is done when the customer's metric moves.
-
-Two further differences matter in interviews:
-
-- **Against product engineering**, the FDE trades depth for breadth. A product engineer goes deep on one capability for many customers. An FDE goes wide across one customer's stack, then reports what recurs so the product team can build it once.
-- **Against consulting**, the FDE leaves running software behind, not only a recommendation. The FDE also carries the product's interests into the room: a request that would fork the product for one customer gets pushed back on, even when the customer is paying.
-
-The site's [three roles lesson](/learn/orientation/the-fde-role/three-roles-three-questions) compares the FDE with AI engineers and agentic engineers. This lesson covers the roles a customer meets.
 
 ## The same week under two ways of working
 
