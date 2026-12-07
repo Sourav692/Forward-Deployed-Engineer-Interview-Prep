@@ -17,13 +17,9 @@ tags: [practice, interview, decomposition, case study, data platform]
 
 ## How to use this practice
 
-Decomposition skill comes from repetition on varied cases, not from one rehearsed answer. Run each case below with the method from [the discovery conversation](the-discovery-conversation.md), aloud and against a clock. For each case:
-
-1. Set a 45-minute timer and work the case aloud, producing the six outputs listed in the next section.
-2. Open the outline and compare. Note which output you missed.
-3. Say the follow-up answer too, because interviewers usually push once.
-
-Each section names the lesson that teaches its ideas. Cases 7 to 10 are discovery-first cases with fictional customers. For ten-minute drills where the industry itself is unfamiliar, use [practise breaking down the unknown](../../fde-in-the-field/fde-role-and-boundaries/practise-fde-role-and-boundaries-decomposition.md).
+- **Do 8–10 timed cases.** Use the [discovery method](the-discovery-conversation.md) in each 45-minute session.
+- **Check your six outputs.** Open the outline, compare decisions and answer the follow-up aloud. Cases 7–10 use fictional customers and put discovery first.
+- **For a shorter drill.** Use [breaking down the unknown](../../fde-in-the-field/fde-role-and-boundaries/practise-fde-role-and-boundaries-decomposition.md) for ten-minute cases in unfamiliar domains.
 
 > **What you'll practise**
 >
@@ -34,16 +30,14 @@ Each section names the lesson that teaches its ideas. Cases 7 to 10 are discover
 
 ## Produce the same six outputs every time
 
-Practise 8 to 10 cases in 45-minute sessions. For each case, force out:
+1. Five clarifying questions.
+2. Three to five workstreams.
+3. Three measurable success metrics.
+4. Two major trade-offs.
+5. Three failure modes.
+6. A phased plan from MVP to production.
 
-- Five clarifying questions.
-- Three to five workstreams.
-- Three measurable success metrics.
-- Two major trade-offs.
-- Three failure modes.
-- A phased plan from MVP to production.
-
-A fixed output list makes practice comparable across cases. It also exposes the weak step. A case that ends with six workstreams but no metrics shows where to practise next.
+Log whichever output you skipped or supported with the weakest evidence. Focus the next run on that gap.
 
 ## Knowledge and search cases
 

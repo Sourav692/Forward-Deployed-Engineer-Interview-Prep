@@ -7109,9 +7109,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/customer-discovery/the-discovery-conversation.md",
-      "estMinutes": 15,
+      "estMinutes": 12,
       "href": "/learn/forward-deployed/customer-discovery/the-discovery-conversation",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "decomposing-a-solution-into-workstreams",
@@ -7121,9 +7121,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/customer-discovery/decomposing-a-solution-into-workstreams.md",
-      "estMinutes": 10,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/customer-discovery/decomposing-a-solution-into-workstreams",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "success-metrics-and-evaluation-data",
@@ -7145,9 +7145,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/customer-discovery/choosing-the-first-use-case.md",
-      "estMinutes": 10,
+      "estMinutes": 8,
       "href": "/learn/forward-deployed/customer-discovery/choosing-the-first-use-case",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-decomposition-interview-cases",
@@ -7159,7 +7159,7 @@
       "source": "learn/forward-deployed-engineering/forward-deployed/customer-discovery/practise-decomposition-interview-cases.md",
       "estMinutes": 11,
       "href": "/learn/forward-deployed/customer-discovery/practise-decomposition-interview-cases",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "observing-the-work",
@@ -7169,9 +7169,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/customer-discovery/observing-the-work.md",
-      "estMinutes": 13,
+      "estMinutes": 10,
       "href": "/learn/forward-deployed/customer-discovery/observing-the-work",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "stakeholder-and-workflow-maps",
@@ -7181,9 +7181,9 @@
       "kind": "sync",
       "publish": "own",
       "source": "learn/forward-deployed-engineering/forward-deployed/customer-discovery/stakeholder-and-workflow-maps.md",
-      "estMinutes": 12,
+      "estMinutes": 9,
       "href": "/learn/forward-deployed/customer-discovery/stakeholder-and-workflow-maps",
-      "updated": "2026-12-06"
+      "updated": "2026-12-07"
     },
     {
       "slug": "practise-discovery-questions-1",
@@ -7195,7 +7195,7 @@
       "source": "learn/forward-deployed-engineering/forward-deployed/customer-discovery/practise-discovery-questions-1.md",
       "estMinutes": 14,
       "href": "/learn/forward-deployed/customer-discovery/practise-discovery-questions-1",
-      "updated": "2026-11-19"
+      "updated": "2026-12-07"
     },
     {
       "slug": "problem-goal-and-definition-of-done",

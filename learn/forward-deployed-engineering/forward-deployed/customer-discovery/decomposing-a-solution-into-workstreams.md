@@ -17,10 +17,9 @@ tags: [decomposition, workstreams, agents, read and write, debugging]
 
 ## Start with the box labelled "the AI"
 
-- Castlegate Retail, an online retailer, signed off a support assistant from a one-page plan with three boxes: the customer, "the AI" and the order system. The FDE on the engagement estimated six weeks.
-- By week four the middle box had come apart.
-- Nobody owned customer authentication, nobody had planned how a conversation summary reached the CRM, and when the order system timed out, the assistant retried and issued the same refund twice.
-- Call this **the one-box design**: a plan that names the model and hides the work around it.
+- **Plan.** Castlegate estimated six weeks for a support assistant drawn as three boxes: customer, AI and orders.
+- **Missing work.** Nobody owned authentication or CRM summaries, and a retry after a timeout issued a second refund.
+- **Decomposition output.** Give each workflow step an accountable owner, a failure path and a way to verify it.
 
 > **What you'll learn**
 >
@@ -31,9 +30,8 @@ tags: [decomposition, workstreams, agents, read and write, debugging]
 
 ## Follow the workflow, not the model
 
-- Decomposition is not listing technologies. It is cutting the workflow into steps that each have one job, one owner and one way to fail. It starts only after [the discovery conversation](the-discovery-conversation.md) has fixed the user and the outcome.
-
-- Decompose along the path a request takes through the business. A customer-support agent shows the shape, in Figure 1.
+- **Start with the user and outcome** from [the discovery conversation](the-discovery-conversation.md). Trace a real request and name the job, owner and failure signal for each step. Use the resulting map to estimate the work.
+- **For document processing.** Separate ingestion and file checks, OCR or multimodal extraction, schema and business-rule validation, human review and audit storage. Add versioned reprocessing and choose batch or online execution. Track retries, idempotency, lineage and format drift.
 
 ```mermaid
 flowchart LR
@@ -51,40 +49,22 @@ flowchart LR
 
 *Figure 1: A customer-support agent decomposed along the business workflow. The model sits in intent classification, retrieval and the recommendation. The rest is integration, identity and record-keeping, and the write step sits behind a gate.*
 
-- The model appears in only some of those steps. Most of them are integration, identity and record-keeping work. A part that is not on the diagram never gets an owner or an estimate.
-- So the decomposition is also the first draft of the work plan.
-
-Document processing follows the same rule. A bank extracting data from millions of documents needs these parts:
-
-- Ingestion, file validation and document classification.
-- Optical character recognition (OCR) or multimodal extraction, with schema-constrained output.
-- Confidence scoring and validation against business rules.
-- Human review, correction feedback and audit storage.
-- Reprocessing with model versioning.
-
-Around those sit the operational questions: batch or online, idempotency, retries, data lineage and document-format drift.
-
 ## Separate reading from acting
 
-- Every component either reads something or changes something. Keep the two apart. A wrong read produces a bad draft. A wrong write issues a refund, restarts a service or updates a customer record.
-
-The design principle for workflow agents is plain: assume the model will sometimes make the wrong decision, and design so the blast radius is limited. That turns into concrete parts:
-
-- Tool schemas and read-versus-write separation.
-- Idempotency, so a retry never acts twice.
-- Approval gates and permissions.
-- Timeouts, retries and a guard against non-termination.
-- Observability, plus replay and recovery.
+- **Reads** retrieve evidence to draft an answer. **Writes** change a system, such as issuing a refund or updating a record.
+- **Protect writes.** Use typed tool schemas, least privilege and approval gates. Give actions an idempotency key so a retry can reconcile an earlier attempt before acting.
+- **Plan recovery.** Bound retries and execution time. Add traces and replay for failures that need investigation.
 
 > **Warning:** A write-capable tool with no approval gate makes every model error a business error. Start read-only or assistive. Add write actions one at a time, behind a gate, once evaluation shows the read path is reliable.
 
 ## Split a complaint into layers
 
-- Decomposition is also how to debug. "Answers are unreliable" or "responses are slow" each cover several distinct failures, and each layer needs its own measurement. For a RAG assistant, separate retrieval, context assembly, synthesis, prompt, output format, evaluation and user experience, and measure retrieval first (recall@k, precision@k) before judging the answer. For latency, first ask which latency (time to first token, between tokens, total or perceived), then time each hop on the request path. [Component and trajectory metrics](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md) and [latency: prefill, decode, streaming and the tail](../../../production-ai-engineering/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail.md) teach each layer in depth.
+- **Unreliable answers.** Separate retrieval, context assembly, synthesis and output validation. Start with recall@k and precision@k before attributing bad answers to the model. See [component and trajectory metrics](../../../production-ai-engineering/production-ai/evaluation-and-release-gates/component-and-trajectory-metrics.md).
+- **Slow responses.** Separate time to first token, inter-token time, total time and perceived latency. Time each hop to locate the bottleneck. See [latency and streaming](../../../production-ai-engineering/production-ai/cost-and-latency/latency-prefill-decode-streaming-and-the-tail.md).
 
 ## Name the kind of problem before the fix
 
-"Would you fine-tune the model?" is a common follow-up. Classify the problem first, because each class has a different fix.
+Classify the failure before choosing a fix. Fine-tuning targets model behaviour. Use the table to distinguish that case from missing facts, broken workflow logic and performance problems.
 
 | What is going wrong | Kind of problem | Where the fix usually lives |
 |---|---|---|
@@ -95,11 +75,9 @@ The design principle for workflow agents is plain: assume the model will sometim
 
 *Table 1: Four kinds of answer problem and where each fix lives.*
 
-- Fine-tuning addresses only the second row. Proposing it for the other three spends weeks on the wrong layer.
-
 ## Worked example: an agent across Salesforce, SAP, Jira and email
 
-- A customer wants an agent that reads incoming requests and acts across Salesforce, SAP, Jira and email. Decompose it before choosing a framework. The walkthrough builds the decomposition in four passes.
+Trace a request across Salesforce, SAP, Jira and email. Watch for the read/write boundary. At Castlegate, it translates into three workstreams: authentication, CRM summary delivery and refund execution with approval and idempotency.
 
 <div class="walkthrough learning-widget" data-stepper id="agent-walkthrough">
 <p class="widget-intro">Decompose the cross-system agent one pass at a time. Each step shows what is added and the failure it prevents.</p>
@@ -107,11 +85,6 @@ The design principle for workflow agents is plain: assume the model will sometim
 <div class="step-panels"><section id="agent-step-0" class="step-panel" aria-labelledby="agent-heading-0"><h4 id="agent-heading-0">1. Read the request</h4><dl><dt>Added</dt><dd>Intent classification on each incoming request. Retrieved email content is treated as untrusted input.</dd><dt>Prevents</dt><dd>Prompt injection arriving inside an email and steering the agent.</dd></dl></section><section id="agent-step-1" class="step-panel" aria-labelledby="agent-heading-1"><h4 id="agent-heading-1">2. Turn each system into a tool</h4><dl><dt>Added</dt><dd>One tool with a schema per target system, each tagged read or write. The agent's progress is persisted state.</dd><dt>Prevents</dt><dd>Untyped calls, and a crash that forces a restart instead of a replay.</dd></dl></section><section id="agent-step-2" class="step-panel" aria-labelledby="agent-heading-2"><h4 id="agent-heading-2">3. Contain the writes</h4><dl><dt>Added</dt><dd>Approval gates and per-user permissions on write tools, idempotency on every write, timeouts, retries and a step limit, and a log of every tool call.</dd><dt>Prevents</dt><dd>Double actions on retry, a looping agent, and failures nobody can trace or replay.</dd></dl></section><section id="agent-step-3" class="step-panel" aria-labelledby="agent-heading-3"><h4 id="agent-heading-3">4. Answer the refund follow-up</h4><dl><dt>Question</dt><dd>"Should the agent issue a refund automatically?"</dd><dt>Answer</dt><dd>A refund is a write with money attached. It belongs behind a human approval gate until evaluation proves the read path and the policy check are reliable.</dd></dl></section></div>
 <div class="step-footer" hidden><button type="button" data-walk="previous">Previous</button><p class="step-status" aria-live="polite"></p><button type="button" data-walk="next">Next step</button></div>
 </div>
-
-- The refund answer came from the decomposition rather than from instinct. Step 3 had already placed every write behind a gate.
-
-- Castlegate's three gaps map onto Figure 1 the same way. Customer authentication becomes its own component with an owner. The CRM summary becomes a drawn step with an estimate.
-- The refund becomes an idempotent write behind the approval gate: after a timeout, the retry checks for the first refund before acting.
 
 ## Limits of this lesson
 

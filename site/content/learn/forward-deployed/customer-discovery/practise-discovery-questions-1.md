@@ -3,13 +3,8 @@
 
 ## How to use this practice
 
-Customer-scenario rounds ask questions like these, often in role-play. For each one:
-
-1. Answer aloud in two minutes.
-2. Open the outline and note what you missed.
-3. Answer the follow-up too, because interviewers usually push once.
-
-Open-problem breakdowns are in [practise decomposition interview cases](/learn/forward-deployed/customer-discovery/practise-decomposition-interview-cases). All customers and figures are fictional.
+- **Run one exercise aloud.** Pick a question family and state what evidence you would collect and who can act on it.
+- **Compare with the outline.** Name one missed constraint or assumption, then answer the original follow-up without reopening the outline.
 
 > **What you'll practise**
 >

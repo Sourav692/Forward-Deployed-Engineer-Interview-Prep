@@ -3,12 +3,9 @@
 
 ## Start with the diagram drawn at the kickoff
 
-- A regional insurer's head of customer service opens the kickoff with one line: "We want AI to improve support." The FDE, keen to show momentum, has a retrieval index, an agent and three tools on the whiteboard before the coffee is cold.
-- Three weeks later the sponsor asks how they will know in three months whether it worked.
-- Nobody can answer, because nobody asked who handles the tickets, which ones take longest, or whether the goal was deflection, speed or quality.
-- Call this **the premature diagram**: a design drawn before anyone agreed what it was for.
-
-- A decomposition round replays this meeting in 45 minutes, and interviewers score the same mistake.
+- **Kickoff.** An insurer asks for AI to improve customer support. The FDE sketches an agent, a retrieval index and three tools.
+- **What breaks.** Three weeks later, the sponsor asks how they will judge the project. The team never agreed which tickets to improve or whether success meant faster handling, better resolution or fewer tickets.
+- **Discovery output.** Name the user, workflow and measurable outcome before proposing a design.
 
 > **What you'll learn**
 >
@@ -19,12 +16,13 @@
 
 ## Start from the prompt as given
 
-- The interview version of that kickoff is a one-line prompt: "A large enterprise wants to use AI to improve customer support.
-- How would you approach it?" It is not an invitation to draw a retrieval-augmented generation (RAG) diagram. It tests whether you can turn an ambiguous ask into a user, an outcome and a set of constraints before proposing anything.
-- Like the sponsor's line, it says nothing about who the user is, what is slow today, or how anyone would know the project worked.
+> “A large enterprise wants to use AI to improve customer support. How would you approach it?”
 
-- A design cannot be judged against an outcome nobody stated. So the round is scored on the order of work as much as on the answer.
-- The question bank this module draws on recommends seven steps, shown in Figure 1.
+1. **Identify the user and workflow.** Ask who handles tickets, where they wait and which cases consume the most effort.
+2. **Define success and constraints.** Pick a target, a guardrail and the operational limits you need to respect.
+3. **Propose the first version.** Name the workstreams, failure modes and evidence needed for a wider rollout.
+
+The diagram expands this into the seven-step interview sequence.
 
 ```mermaid
 flowchart TD
@@ -42,21 +40,15 @@ flowchart TD
 
 *Figure 1: The seven steps of a decomposition round. The solution first appears at step five, after four framing steps that make it checkable.*
 
-- The solution does not appear until step five. The four framing steps come first, and they are what make the later steps checkable.
-
 ## Open with one framing sentence
 
-Say what will happen before doing it. One reusable opening fits almost every case:
+> “I’ll clarify who does the work, where it breaks and how we’ll measure improvement. Then I’ll state my assumptions and walk through the first use case, integrations, evaluation and rollout.”
 
-- Clarify the business outcome, the primary user, the current workflow, the constraints and how success will be measured.
-- Make assumptions explicit where information is missing.
-- Then decompose into use-case selection, data and integrations, the AI workflow, evaluation, production architecture and rollout.
-
-That sentence buys time without looking evasive. It also tells the interviewer the shape of the next 40 minutes, so they can steer early instead of interrupting late.
+Use this opening to give the interviewer an early chance to steer.
 
 ## Ask the questions that change the design
 
-- A clarifying question is only worth asking if its answer changes something. The questions fall into five families, and each family settles a different part of the design.
+Start with five questions whose answers could change scope or architecture. State assumptions for the rest.
 
 | What is still unknown | Questions to ask |
 |---|---|
@@ -68,39 +60,23 @@ That sentence buys time without looking evasive. It also tells the interviewer t
 
 *Table 1: The five families of clarifying questions and the part of the design each one settles.*
 
-- Five questions are usually enough to start. Pick the ones whose answers would move the design most, and state an assumption for the rest.
-
 > **Warning:** "I would use RAG and agents" is the most common losing opening. It names a technology before naming a user or an outcome. Every later choice then has nothing to be measured against, and the interviewer marks the answer as solution-first.
 
 ## Listen for what the interviewer is scoring
 
-Public guidance on decomposition interviews emphasises a set of signals. Read them as a checklist of behaviours, not topics:
-
-- Clarifying before solving.
-- Finding the real user and the business outcome.
-- Splitting the problem into clean workstreams.
-- Making assumptions explicit.
-- Defining measurable success.
-- Naming risks and failure modes.
-- Discussing trade-offs instead of asserting one best design.
-- Moving from prototype to production.
-- Communicating clearly while the problem changes.
-
-Only one of the nine is about the architecture itself. The rest are about judgement and communication.
+- **Frame the problem.** Find the real user and business outcome. State assumptions as the case changes.
+- **Make the work testable.** Name distinct workstreams, failure modes, and a baseline with a guardrail.
+- **Show delivery judgement.** Explain your trade-offs and how the pilot earns a production rollout.
 
 ## Avoid the ten common mistakes
 
-The list of common mistakes mirrors the signals, and each mistake skips one kind of step:
-
-- **Framing skipped.** Starting with "RAG and agents", never asking who the user is, and treating automation as the goal.
-- **Risk skipped.** Ignoring permissions and data governance, discussing accuracy with no evaluation defined, and designing only the happy path.
-- **Rollout skipped.** Forgetting human escalation, ignoring latency and cost, and treating a prototype as a production system.
-
-The tenth mistake sums up the rest: an impressive technical answer that never connects to business impact.
+- **Solution-first opening.** Asking for RAG before understanding the user or treating automation as the outcome.
+- **Incomplete risk plan.** Skipping permissions, evaluation, failure paths, human escalation, latency or cost.
+- **Missing delivery plan.** Presenting the prototype as production-ready or leaving business impact undefined.
 
 ## Worked example: opening the customer-support prompt
 
-- Take the support prompt from the opening story. The switcher compares the two ways the first two minutes can go.
+Compare two openings for the same support request. After the meeting, use [observing the work](/learn/forward-deployed/customer-discovery/observing-the-work) to test what you heard against real cases.
 
 <div class="learning-widget evidence-switcher" id="opening-switcher">
 <p class="widget-intro">The same customer-support prompt, opened two ways. Compare what each opening fixes before any component is drawn.</p>
@@ -113,12 +89,11 @@ The tenth mistake sums up the rest: an impressive technical answer that never co
 <p class="switch-status" aria-live="polite"></p>
 </div>
 
-- In a real engagement the framed questions are only the start. The next lesson, [observing the work](/learn/forward-deployed/customer-discovery/observing-the-work), covers what no meeting shows you.
-
 ## Tell the decomposition round from the design round
 
-- Many FDE loops also include an AI system design round, and the two overlap. Decomposition asks what to solve and how to break it down.
-- System design asks how to build and run the solution once the problem is fixed. Company names for the rounds vary, so read Table 2 as a preparation guide, not a rubric.
+- **Decomposition prompt.** “Our support team is overwhelmed. How could AI help?” Find the bottleneck, then propose a bounded pilot such as agent-approved drafts for delivery tickets. Measure handling time with resolution rate as the guardrail.
+- **System design prompt.** “Design that support copilot for 5,000 agents.” Trace policy ingestion, permission-aware retrieval, order lookup and draft generation. Explain what happens when evidence is weak or tools fail, and how you meet latency, cost and release goals.
+- **Prepare one level deeper.** Be ready to explain an API contract, data model or retrieval decision for any workstream you name. Use [the design framework](/learn/ai-systems-design/design-framework/the-twelve-part-design-framework) for the architecture round.
 
 | | Decomposition round | AI system design round |
 |---|---|---|
@@ -130,26 +105,6 @@ The tenth mistake sums up the rest: an impressive technical answer that never co
 | Common weak answer | "Let's build a RAG chatbot" before the user is known | Boxes on a whiteboard with no behaviour, bottleneck or failure explained |
 
 *Table 2: The two rounds compared. A design round still opens with requirements, and a decomposition round still needs technical depth.*
-
-- The customer-support prompt shows the difference. As a decomposition prompt it reads "Our support team is overwhelmed. How could AI help?" The framed opening above finds the user and outcome.
-- A good close then names the first version and its parts: "I'd start with policy lookup and reply drafting for delivery tickets, as a copilot that agents approve. It breaks into ticket classification, permission-aware retrieval, draft generation and agent review.
-- Success is lower handling time with no drop in resolution rate."
-
-As a design prompt the same case reads "Design that support copilot for 5,000 agents." The problem is now given, and the time goes on how the parts behave together:
-
-- how policy documents are ingested, versioned, indexed and filtered by permission;
-- how one request retrieves policies and fetches the current order;
-- how the model is chosen and its context is built;
-- what happens on low retrieval confidence, conflicting policies or an order API timeout;
-- how concurrency, latency, token use and cost stay within budget;
-- how answer quality is evaluated, failures are traced and changes are released.
-
-Practise both openings until each is automatic.
-
-- **Decomposition:** "Before choosing a solution, I want to understand whose workflow is failing, what outcome matters and what data we can reach."
-- **System design:** "I'll confirm the requirements and scale, draw the end-to-end architecture, then work through the highest-risk quality and operational trade-offs."
-
-Decomposition still includes technical reasoning. Once the first version is named, an interviewer may push into the data model, an API contract or the retrieval method. Be ready to go one level down on any workstream you named. The design round's method is in [the twelve-part design framework](/learn/ai-systems-design/design-framework/the-twelve-part-design-framework).
 
 ## Limits of this lesson
 
