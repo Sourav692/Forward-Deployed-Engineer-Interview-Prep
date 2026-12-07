@@ -1,5 +1,5 @@
 // Automated checks for built guides. From the repository's site/ folder (Playwright resolves there):
-//   node ../.claude/skills/fdp-lesson-page-builder/scripts/check-guide.mjs .. <guide.html>...
+//   node ../.claude/skills/course-content/scripts/check-guide.mjs .. <guide.html>...
 // Checks: title form, em dashes, banned words, course numbering, duplicate ids, external loads,
 // notebook links to missing files, sideways scroll at 390px, SVG labels spilling out of boxes.
 import { createRequire } from 'node:module'

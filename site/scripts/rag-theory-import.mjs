@@ -41,7 +41,7 @@
  * blocks them) and they load /labs/_site-tokens.css and /labs/_site-lab.js, which give them the
  * site's tokens, embedded mode and theme. A lab that would make a request (fetch, XHR, sockets,
  * dynamic import, an external src, href or url()) fails the import (SEC-02): labs run offline.
- * Interview guides: a lesson folder may hold a `guide.html` (fdp-lesson-page-builder skill), a
+ * Interview guides: a lesson folder may hold a `guide.html` (course-content skill, guide step), a
  * standalone page copied to /guides/rag/<track>/<module>/<lesson>.html. Its Google Fonts links
  * become /guides/_fonts/guide-fonts.css (self-hosted, since font-src 'self' blocks Google's),
  * and the lesson gets a ```guide fence after its "What you'll learn" callout. A guide that would
